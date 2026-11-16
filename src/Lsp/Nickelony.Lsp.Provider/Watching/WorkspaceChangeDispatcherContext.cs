@@ -10,7 +10,7 @@ namespace Nickelony.Lsp.Provider;
 /// the watcher of a missing root again.
 /// </remarks>
 internal sealed record WorkspaceChangeDispatcherContext(
-	IReadOnlyList<string> WorkspaceRootDirectoryPaths,
+	IReadOnlyList<string> WorkspaceRootFolderPaths,
 	string WorkspaceRootsDisplayText,
 	string ProviderDisplayName,
 	IReadOnlyList<FileWatchSpecification> WatchSpecifications,

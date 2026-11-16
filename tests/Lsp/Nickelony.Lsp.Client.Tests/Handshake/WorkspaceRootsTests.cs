@@ -181,7 +181,7 @@ public sealed class WorkspaceRootsTests
 	public void Create_WithARelativeRoot_NamesTheParameter()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create(["relative/root"], TestPaths.Identity));
-		Assert.AreEqual("workspaceRootDirectoryPaths", exception.ParamName);
+		Assert.AreEqual("workspaceRootFolderPaths", exception.ParamName);
 	}
 
 	[TestMethod]

@@ -33,7 +33,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 			TestProviders.Create(["relative/root"], new FakeLanguageServerClient())
 		);
 
-		Assert.AreEqual("workspaceRootDirectoryPaths", exception.ParamName);
+		Assert.AreEqual("workspaceRootFolderPaths", exception.ParamName);
 	}
 
 	[TestMethod]
@@ -110,7 +110,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		using var client = new FakeLanguageServerClient { IsReady = false, StartResult = false };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [s_workspaceRoot],
+			workspaceRootFolderPaths: [s_workspaceRoot],
 			client,
 			logger: logger,
 
@@ -143,7 +143,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [s_workspaceRoot],
+			workspaceRootFolderPaths: [s_workspaceRoot],
 			client,
 			logger: logger,
 

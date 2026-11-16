@@ -25,6 +25,7 @@ A host consumes the contract, whatever provider backs it:
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.Lsp.Provider.Abstractions;
+using Nickelony.Toolkit.LocalPaths;
 
 // GetProvider returns the provider that the host built, for example a Lua or a Roslyn provider.
 ILanguageServerFeatureProvider provider = GetProvider();
@@ -34,15 +35,15 @@ provider.DiagnosticsUpdated += (_, eventArgs) =>
     // eventArgs.Diagnostics is an owned snapshot; marshal to the UI thread.
 };
 
-string filePath = "/home/user/workspace/main.lua";
+DocumentUri documentUri = DocumentUri.FromLocalPath("/home/user/workspace/main.lua");
 string sourceText = "local greeting = 'hi'\nprint(gre";
 
-provider.OpenDocument(filePath, sourceText);
+provider.OpenDocument(documentUri, sourceText);
 
 IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-    new CompletionRequest(filePath, sourceText, caretOffset: sourceText.Length));
+    new CompletionRequest(documentUri, sourceText, caretOffset: sourceText.Length));
 
-provider.CloseDocument(filePath);
+provider.CloseDocument(documentUri);
 ```
 
 A language provider implements the same contract; see the

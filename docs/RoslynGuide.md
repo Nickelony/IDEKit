@@ -23,7 +23,7 @@ LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(
     RoslynLanguage.CSharp,
     new RoslynLanguageServerOptions { MaxAutoLoadProjects = 20 });
 
-using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootDirectoryPath], serverExecutablePath);
+using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootFolderPath], serverExecutablePath);
 ```
 
 ## Server acquisition
@@ -286,7 +286,7 @@ profile = profile with
     },
 };
 
-using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootDirectoryPath], serverExecutablePath);
+using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootFolderPath], serverExecutablePath);
 ```
 
 An extension adds request handlers to the server, and a host talks to one with `SendDocumentRequestAsync`, which sends the request

@@ -28,14 +28,14 @@ dotnet add package Nickelony.Lsp.Roslyn --prerelease
 using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Roslyn;
 
-string workspaceRootDirectoryPath = "/home/user/workspace";        // any absolute local path
+string workspaceRootFolderPath = "/home/user/workspace";        // any absolute local path
 string serverExecutablePath = "/home/user/.dotnet/tools/roslyn-language-server";
 
 var profile = RoslynLanguageServerProfileFactory.Create(
     RoslynLanguage.CSharp,                                   // or RoslynLanguage.VisualBasic
     new RoslynLanguageServerOptions { MaxAutoLoadProjects = 20 });
 
-using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootDirectoryPath], serverExecutablePath);
+using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootFolderPath], serverExecutablePath);
 ```
 
 The provider launches the `roslyn-language-server` executable at `serverExecutablePath`; the [Roslyn guide](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#server-acquisition) owns how to install it.

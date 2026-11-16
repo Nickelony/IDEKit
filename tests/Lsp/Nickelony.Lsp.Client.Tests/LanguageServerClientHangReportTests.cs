@@ -74,7 +74,7 @@ public sealed class LanguageServerClientHangReportTests
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: new StdioLanguageServerTransport(
 				"dotnet",
@@ -160,7 +160,7 @@ public sealed class LanguageServerClientHangReportTests
 	private static LanguageServerClient CreateHangingClient(RecordingLogger logger, string logFile)
 	{
 		return new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: new StdioLanguageServerTransport(
 				"dotnet",

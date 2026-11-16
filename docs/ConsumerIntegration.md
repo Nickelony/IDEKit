@@ -20,7 +20,7 @@ closes callback admission before releasing those resources; synchronous `Dispose
 teardown while `DisposeAsync` awaits it, so neither form can tear the provider down twice or skip it.
 
 To drive a host-managed client instead of launching a server, use the provider's `Create` factory (for
-example `LanguageServerFeatureProvider.Create(LuaLanguageServerProfileFactory.Create(), workspaceRootDirectoryPaths, client)`);
+example `LanguageServerFeatureProvider.Create(LuaLanguageServerProfileFactory.Create(), workspaceRootFolderPaths, client)`);
 it takes a supplied `ILanguageServerClient` and transfers ownership of it to the provider. A host that needs
 only a process setting, such as an environment variable, an extra argument or the working directory, keeps the
 provider-created client and overrides the profile's `Launch` instead:
@@ -35,7 +35,7 @@ using Nickelony.Lsp.Provider;
 // token, and the handlers OnDiagnosticsUpdated and OnSemanticTokensUpdated.
 var provider = new LanguageServerFeatureProvider(
     LuaLanguageServerProfileFactory.Create(),
-    workspaceRootDirectoryPaths: [workspaceRoot],
+    workspaceRootFolderPaths: [workspaceRoot],
     serverExecutablePath: luaLanguageServerPath,
     logger: logger);
 
@@ -189,7 +189,7 @@ its report and the event with it. `WorkspaceFileWatchFailure` carries a code and
 ```csharp
 var provider = new LanguageServerFeatureProvider(
     LuaLanguageServerProfileFactory.Create(),
-    workspaceRootDirectoryPaths: [workspaceRoot],
+    workspaceRootFolderPaths: [workspaceRoot],
     serverExecutablePath: luaLanguageServerPath);
 
 provider.StartupFailed += (_, eventArgs) =>

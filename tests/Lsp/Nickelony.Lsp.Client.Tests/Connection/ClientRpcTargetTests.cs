@@ -490,7 +490,7 @@ public sealed class ClientRpcTargetTests
 	{
 		using var fixture = new TestHost(serverOutput: LanguageServerOutputOptions.Default with { MaxLoggedTextCharacters = 10 });
 
-		fixture.Target.LogMessage(new WindowMessageParams(MessageType.Information, "0123456789-and-the-rest"));
+		fixture.Target.LogMessage(new WindowMessageParams(MessageType.Info, "0123456789-and-the-rest"));
 
 		Assert.Contains(
 			log => log == "Info|[LS window/logMessage] 0123456789 [cut: 23 characters]|",

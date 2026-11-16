@@ -247,7 +247,7 @@ public sealed partial class LanguageServerClientTests
 		using var startupCancellation = new CancellationTokenSource();
 
 		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: new StdioLanguageServerTransport(Path.Combine(Environment.SystemDirectory, "cmd.exe")),
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -284,7 +284,7 @@ public sealed partial class LanguageServerClientTests
 		using var startupCancellation = new CancellationTokenSource();
 
 		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: new StdioLanguageServerTransport(Path.Combine(Environment.SystemDirectory, "cmd.exe")),
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -426,7 +426,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task SendMethods_WithBlankMethod_ThrowArgumentException()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions

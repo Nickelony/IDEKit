@@ -72,7 +72,7 @@ public sealed partial class LanguageServerClientTests
 		for (int i = 0; i < 2; i++)
 		{
 			var client = new LanguageServerClient(
-				workspaceRootDirectoryPaths: [TestPaths.Root],
+				workspaceRootFolderPaths: [TestPaths.Root],
 				transport: s_exampleTransport,
 				hooks: null,
 				options: s_defaultClientOptions
@@ -98,7 +98,7 @@ public sealed partial class LanguageServerClientTests
 		for (int i = 0; i < 2; i++)
 		{
 			var client = new LanguageServerClient(
-				workspaceRootDirectoryPaths: [TestPaths.Root],
+				workspaceRootFolderPaths: [TestPaths.Root],
 				transport: s_exampleTransport,
 				hooks: null,
 				options: s_defaultClientOptions
@@ -119,7 +119,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task DisposeAsync_WhenAnotherCallerOwnsTeardown_CompletesOnlyAfterTeardownFinishes()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -155,7 +155,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task Dispose_WhenAnotherCallerOwnsTeardown_BlocksUntilTeardownFinishes()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -185,7 +185,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task EnsureStartedAsync_DisposeDuringStartupWait_ReturnsFalseWithoutObjectDisposedException()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -272,7 +272,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport,
 			hooks: null,
 			options,
@@ -309,7 +309,7 @@ public sealed partial class LanguageServerClientTests
 		var transport = new RecordingLanguageServerTransport((_, _) => throw expectedException);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport,
 			hooks: null,
 			options: LanguageServerClientOptions.Default,
@@ -359,7 +359,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport,
 			hooks: null,
 			options: LanguageServerClientOptions.Default,
@@ -410,7 +410,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport,
 			hooks: null,
 			options: LanguageServerClientOptions.Default,
@@ -657,7 +657,7 @@ public sealed partial class LanguageServerClientTests
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_defaultClientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -707,7 +707,7 @@ public sealed partial class LanguageServerClientTests
 		using var startupCancellation = new CancellationTokenSource();
 
 		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: new StdioLanguageServerTransport(Path.Combine(Environment.SystemDirectory, "cmd.exe")),
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -741,7 +741,7 @@ public sealed partial class LanguageServerClientTests
 		var time = new FakeTimeProvider();
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: new StdioLanguageServerTransport(Path.Combine(Environment.SystemDirectory, "cmd.exe")),
 			hooks: null,
 
@@ -924,7 +924,7 @@ public sealed partial class LanguageServerClientTests
 		var abandonedLoop = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 
 			options: LanguageServerClientOptions.Default with
@@ -971,7 +971,7 @@ public sealed partial class LanguageServerClientTests
 			var sessionActivated = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 			await using var client = new LanguageServerClient(
-				workspaceRootDirectoryPaths: [TestPaths.Root],
+				workspaceRootFolderPaths: [TestPaths.Root],
 
 				transport: new RecordingLanguageServerTransport(
 					(_, _) => Task.FromResult<ILanguageServerConnection>(new RecordingLanguageServerConnection(Stream.Null, Stream.Null))

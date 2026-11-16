@@ -26,7 +26,7 @@ public sealed class LanguageServerFeatureProviderSnapshotTrackerTests
 			using var client = new FakeLanguageServerClient { IsReady = false };
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				workspaceFileWatcherFactory: watchers.Factory,
 				workspaceSnapshotTrackerFactory: trackerFactory.Create
@@ -115,9 +115,9 @@ public sealed class LanguageServerFeatureProviderSnapshotTrackerTests
 
 		public RecordingFileSnapshotTracker Tracker { get; } = new();
 
-		public IFileSnapshotTracker Create(string workspaceRootDirectoryPath, IReadOnlyList<FileWatchSpecification> watchSpecifications)
+		public IFileSnapshotTracker Create(string workspaceRootFolderPath, IReadOnlyList<FileWatchSpecification> watchSpecifications)
 		{
-			CreatedRoots.Add(workspaceRootDirectoryPath);
+			CreatedRoots.Add(workspaceRootFolderPath);
 			CreatedSpecifications.Add(watchSpecifications);
 
 			return Tracker;

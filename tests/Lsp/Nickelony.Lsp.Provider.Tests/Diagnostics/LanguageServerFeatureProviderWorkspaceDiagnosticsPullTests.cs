@@ -229,7 +229,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 		};
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: s_reporting,
 			timeProvider: time
@@ -271,7 +271,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 		client.CustomRequestHandlers[Method] = (_, _) => throw new LanguageServerRequestRejectedException(-32603, "The server failed.", null);
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: s_reporting,
 			timeProvider: time
@@ -312,7 +312,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(Report());
 
 		LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: s_reporting,
 			timeProvider: time

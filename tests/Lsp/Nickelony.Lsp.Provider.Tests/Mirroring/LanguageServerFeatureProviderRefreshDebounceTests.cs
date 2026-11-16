@@ -407,7 +407,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 			var watchers = new RecordingFileWatcherFactory();
 
 			Host = new LanguageServerFeatureProviderTestHost(
-				workspaceRootDirectoryPaths: [TestPaths.Root],
+				workspaceRootFolderPaths: [TestPaths.Root],
 				Client,
 				options: options ?? LanguageServerFeatureProviderOptions.Default,
 				workspaceFileWatcherFactory: watchers.Factory,

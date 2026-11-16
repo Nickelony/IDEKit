@@ -372,7 +372,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 			};
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				options,
 				workspaceFileWatcherFactory: watchers.Factory,
@@ -416,7 +416,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 			};
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				workspaceFileWatcherFactory: watchers.Factory,
 				profile: profile

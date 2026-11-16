@@ -58,7 +58,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 			requireTextDocumentSynchronization: false
 		);
 
-		NegotiatedFileOperations operations = negotiated.FileOperations;
+		NegotiatedFileOperationCapabilities operations = negotiated.FileOperations;
 
 		Assert.HasCount(1, operations.WillRename);
 		Assert.AreEqual("**/*.lua", operations.WillRename[0].Pattern.Glob);
@@ -71,17 +71,17 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	public void Negotiate_WithoutFileOperations_ReadsNone()
 	{
 		NegotiatedServerCapabilities negotiated = Negotiate(Response("""{ "textDocumentSync": 2 }"""), requireTextDocumentSynchronization: false);
-		Assert.AreEqual(NegotiatedFileOperations.None, negotiated.FileOperations);
+		Assert.AreEqual(NegotiatedFileOperationCapabilities.None, negotiated.FileOperations);
 	}
 
 	[TestMethod]
-	public void NegotiatedFileOperations_ComparesItsFiltersByContent()
+	public void NegotiatedFileOperationCapabilities_ComparesItsFiltersByContent()
 	{
 		var filter = new FileOperationFilterPayload(null, new FileOperationPatternPayload("**/*.lua", null, null));
 
-		var first = new NegotiatedFileOperations { WillRename = [filter] };
-		var second = new NegotiatedFileOperations { WillRename = [filter] };
-		var other = new NegotiatedFileOperations { DidRename = [filter] };
+		var first = new NegotiatedFileOperationCapabilities { WillRename = [filter] };
+		var second = new NegotiatedFileOperationCapabilities { WillRename = [filter] };
+		var other = new NegotiatedFileOperationCapabilities { DidRename = [filter] };
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());

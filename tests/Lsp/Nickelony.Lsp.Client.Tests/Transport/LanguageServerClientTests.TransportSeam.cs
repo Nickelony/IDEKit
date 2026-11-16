@@ -19,7 +19,7 @@ public sealed partial class LanguageServerClientTests
 		// An in-memory transport names no executable at all: the client hands it only the connect request.
 		var transport = new RecordingLanguageServerTransport((_, _) => Task.FromResult<ILanguageServerConnection>(connection));
 
-		var client = new LanguageServerClient(workspaceRootDirectoryPaths: [TestPaths.Root], transport, hooks: null, options: CreateSeamOptions());
+		var client = new LanguageServerClient(workspaceRootFolderPaths: [TestPaths.Root], transport, hooks: null, options: CreateSeamOptions());
 
 		try
 		{
@@ -98,7 +98,7 @@ public sealed partial class LanguageServerClientTests
 		string missingExecutablePath = Path.Combine(Path.GetTempPath(), $"missing-language-server-{Guid.NewGuid():N}.exe");
 
 		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: new StdioLanguageServerTransport(missingExecutablePath),
 			hooks: null,
 			options: CreateSeamOptions(),

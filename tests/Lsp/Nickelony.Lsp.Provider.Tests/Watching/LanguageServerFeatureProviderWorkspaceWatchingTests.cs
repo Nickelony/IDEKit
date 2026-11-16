@@ -34,7 +34,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 			var watchers = new RecordingFileWatcherFactory { RealWatcherSpecifications = TestProviders.WatchSpecifications };
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				workspaceFileWatcherFactory: watchers.Factory,
 				logger: logger
@@ -108,7 +108,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 			var watchers = new RecordingFileWatcherFactory { RealWatcherSpecifications = TestProviders.WatchSpecifications };
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				workspaceFileWatcherFactory: watchers.Factory,
 				logger: logger,
@@ -152,7 +152,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [s_workspaceRoot],
+			workspaceRootFolderPaths: [s_workspaceRoot],
 			client,
 			workspaceFileWatcherFactory: watchers.Factory,
 
@@ -230,7 +230,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => failures.Count == 1, s_waitTimeout).ConfigureAwait(false));
 		Assert.IsTrue(failures[0].Message.Contains("could not be started", StringComparison.OrdinalIgnoreCase), failures[0].Message);
-		Assert.AreEqual(s_workspaceRoot, failures[0].WorkspaceRootDirectoryPath);
+		Assert.AreEqual(s_workspaceRoot, failures[0].WorkspaceRootFolderPath);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
 	}
 
@@ -402,7 +402,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		WorkspaceFileWatchFailure failure = Assert.ContainsSingle(failures);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, failure.Code);
-		Assert.AreEqual(missingRoot, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(missingRoot, failure.WorkspaceRootFolderPath);
 	}
 
 	[TestMethod]
@@ -513,7 +513,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 			watchers.LatestFor(rootA).Fail(new IOException("Simulated watcher failure."));
 
 			Assert.IsTrue(await TestPolling.ForConditionAsync(() => failures.Count == 1, s_waitTimeout).ConfigureAwait(false));
-			Assert.AreEqual(rootA, failures[0].WorkspaceRootDirectoryPath);
+			Assert.AreEqual(rootA, failures[0].WorkspaceRootFolderPath);
 
 			Assert.AreEqual(
 				1,
@@ -608,7 +608,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 			using var client = new FakeLanguageServerClient { IsReady = false };
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				workspaceFileWatcherFactory: watchers.Factory,
 				profile: TestProviders.CreateProfile(isConfigurationPath: ThrowConfigurationPathProbe)
@@ -669,7 +669,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 			using var logger = new RecordingLogger(LogLevel.Debug);
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				workspaceFileWatcherFactory: watchers.Factory,
 				logger: logger
@@ -786,7 +786,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 			using var client = new FakeLanguageServerClient { IsReady = false };
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
-				workspaceRootDirectoryPaths: [workspaceRoot],
+				workspaceRootFolderPaths: [workspaceRoot],
 				client,
 				workspaceFileWatcherFactory: watchers.Factory,
 				workspaceSnapshotTrackerFactory: (_, _) => tracker

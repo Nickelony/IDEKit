@@ -170,7 +170,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using var client = new FakeStatefulLanguageServerClient();
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: s_reporting,
 

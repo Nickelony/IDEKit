@@ -779,7 +779,7 @@ internal sealed class ClientRpcTarget
 				_logger.LogWarning("[LS {Method}] {Message}", method, messageText);
 				break;
 
-			case MessageType.Information:
+			case MessageType.Info:
 				_logger.LogInformation("[LS {Method}] {Message}", method, messageText);
 				break;
 

@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <see cref="Ranges"/> stays nullable although LSP marks it required, so a missing member does not fail
 /// deserialization of an entire response.
 /// </remarks>
-public sealed record LinkedEditingRangesPayload
+public sealed record LinkedEditingRangesResponse
 {
 	/// <summary>
 	/// The ranges whose content changes together, or <see langword="null"/> when the server sent none.

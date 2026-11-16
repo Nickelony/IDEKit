@@ -13,7 +13,7 @@ public sealed class ServerRequestPayloadScenarioTests
 			"""{ "type": 3, "message": "Reload?", "actions": [ { "title": "Yes" }, { "title": "No" } ] }"""
 		);
 
-		Assert.AreEqual(MessageType.Information, parameters.Type);
+		Assert.AreEqual(MessageType.Info, parameters.Type);
 		Assert.AreEqual("Reload?", parameters.Message);
 		Assert.AreSequenceEqual(["Yes", "No"], parameters.Actions!.Select(static action => action.Title));
 	}

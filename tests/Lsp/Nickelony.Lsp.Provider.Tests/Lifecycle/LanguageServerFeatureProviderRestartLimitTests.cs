@@ -42,7 +42,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		using var client = new FakeStatefulLanguageServerClient();
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: new LanguageServerFeatureProviderOptions { MaxServerRestarts = 1 },
 
@@ -176,7 +176,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		using var client = new FakeStatefulLanguageServerClient { StartResult = false };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 2 }
 		);
@@ -201,7 +201,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		using var client = new FakeStatefulLanguageServerClient { StartResult = false };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 1 }
 		);
@@ -293,7 +293,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		using var client = new FakeStatefulLanguageServerClient();
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 
 			options: new LanguageServerFeatureProviderOptions
@@ -432,7 +432,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 	private static LanguageServerFeatureProvider CreateProvider(FakeStatefulLanguageServerClient client, FakeTimeProvider time, int maxRestarts)
 	{
 		return TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options: new LanguageServerFeatureProviderOptions { MaxServerRestarts = maxRestarts },
 			timeProvider: time

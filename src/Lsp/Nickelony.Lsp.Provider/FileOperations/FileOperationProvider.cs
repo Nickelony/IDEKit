@@ -148,7 +148,7 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 		IReadOnlyList<FileOperationDescriptor> files
 	)
 	{
-		NegotiatedFileOperations negotiated = client.NegotiatedCapabilities.FileOperations;
+		NegotiatedFileOperationCapabilities negotiated = client.NegotiatedCapabilities.FileOperations;
 
 		IReadOnlyList<FileOperationFilterPayload> filters = (kind, isWill) switch
 		{

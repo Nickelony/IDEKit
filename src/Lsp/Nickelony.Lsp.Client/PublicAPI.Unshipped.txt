@@ -49,7 +49,7 @@ Nickelony.Lsp.Client.LanguageServerClient.Dispose() -> void
 Nickelony.Lsp.Client.LanguageServerClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.Lsp.Client.LanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Client.LanguageServerStartupResult!>!
 Nickelony.Lsp.Client.LanguageServerClient.IsReady.get -> bool
-Nickelony.Lsp.Client.LanguageServerClient.LanguageServerClient(System.Collections.Generic.IReadOnlyList<string!>! workspaceRootDirectoryPaths, Nickelony.Lsp.Client.ILanguageServerTransport! transport, Nickelony.Lsp.Client.LanguageServerClientHooks? hooks = null, Nickelony.Lsp.Client.LanguageServerClientOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Lsp.Client.LanguageServerClient.LanguageServerClient(System.Collections.Generic.IReadOnlyList<string!>! workspaceRootFolderPaths, Nickelony.Lsp.Client.ILanguageServerTransport! transport, Nickelony.Lsp.Client.LanguageServerClientHooks? hooks = null, Nickelony.Lsp.Client.LanguageServerClientOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Lsp.Client.LanguageServerClient.NegotiatedCapabilities.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 Nickelony.Lsp.Client.LanguageServerClient.NegotiatedCapabilitiesChanged -> System.EventHandler?
 Nickelony.Lsp.Client.LanguageServerClient.PushSettingsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -157,22 +157,22 @@ Nickelony.Lsp.Client.LanguageServerRequestRejectedException.LanguageServerReques
 Nickelony.Lsp.Client.LanguageServerStartupResult
 Nickelony.Lsp.Client.LanguageServerStartupResult.Exception.get -> System.Exception?
 Nickelony.Lsp.Client.LanguageServerStartupResult.Succeeded.get -> bool
-Nickelony.Lsp.Client.NegotiatedFileOperations
-Nickelony.Lsp.Client.NegotiatedFileOperations.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedFileOperations!
-Nickelony.Lsp.Client.NegotiatedFileOperations.DidCreate.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
-Nickelony.Lsp.Client.NegotiatedFileOperations.DidCreate.init -> void
-Nickelony.Lsp.Client.NegotiatedFileOperations.DidDelete.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
-Nickelony.Lsp.Client.NegotiatedFileOperations.DidDelete.init -> void
-Nickelony.Lsp.Client.NegotiatedFileOperations.DidRename.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
-Nickelony.Lsp.Client.NegotiatedFileOperations.DidRename.init -> void
-Nickelony.Lsp.Client.NegotiatedFileOperations.Equals(Nickelony.Lsp.Client.NegotiatedFileOperations? other) -> bool
-Nickelony.Lsp.Client.NegotiatedFileOperations.NegotiatedFileOperations() -> void
-Nickelony.Lsp.Client.NegotiatedFileOperations.WillCreate.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
-Nickelony.Lsp.Client.NegotiatedFileOperations.WillCreate.init -> void
-Nickelony.Lsp.Client.NegotiatedFileOperations.WillDelete.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
-Nickelony.Lsp.Client.NegotiatedFileOperations.WillDelete.init -> void
-Nickelony.Lsp.Client.NegotiatedFileOperations.WillRename.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
-Nickelony.Lsp.Client.NegotiatedFileOperations.WillRename.init -> void
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities!
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.DidCreate.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.DidCreate.init -> void
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.DidDelete.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.DidDelete.init -> void
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.DidRename.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.DidRename.init -> void
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.Equals(Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities? other) -> bool
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.NegotiatedFileOperationCapabilities() -> void
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.WillCreate.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.WillCreate.init -> void
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.WillDelete.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.WillDelete.init -> void
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.WillRename.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>!
+Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.WillRename.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.CodeActionKinds.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -186,7 +186,7 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.DidSaveIncludesText.init -> vo
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.Equals(Nickelony.Lsp.Client.NegotiatedServerCapabilities? other) -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.init -> void
-Nickelony.Lsp.Client.NegotiatedServerCapabilities.FileOperations.get -> Nickelony.Lsp.Client.NegotiatedFileOperations!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.FileOperations.get -> Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.FileOperations.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.FileWatchers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.FileWatchers.init -> void
@@ -341,9 +341,9 @@ override Nickelony.Lsp.Client.LanguageServerConnectRequest.ToString() -> string!
 override Nickelony.Lsp.Client.LanguageServerOutputOptions.Equals(object? obj) -> bool
 override Nickelony.Lsp.Client.LanguageServerOutputOptions.GetHashCode() -> int
 override Nickelony.Lsp.Client.LanguageServerOutputOptions.ToString() -> string!
-override Nickelony.Lsp.Client.NegotiatedFileOperations.Equals(object? obj) -> bool
-override Nickelony.Lsp.Client.NegotiatedFileOperations.GetHashCode() -> int
-override Nickelony.Lsp.Client.NegotiatedFileOperations.ToString() -> string!
+override Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.GetHashCode() -> int
+override Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.ToString() -> string!
 override Nickelony.Lsp.Client.NegotiatedServerCapabilities.Equals(object? obj) -> bool
 override Nickelony.Lsp.Client.NegotiatedServerCapabilities.GetHashCode() -> int
 override Nickelony.Lsp.Client.NegotiatedServerCapabilities.ToString() -> string!
@@ -410,9 +410,9 @@ static Nickelony.Lsp.Client.LanguageServerOutputOptions.operator ==(Nickelony.Ls
 static Nickelony.Lsp.Client.LanguageServerStartupResult.Failed(System.Exception! exception) -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.LanguageServerStartupResult.NotReady.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.LanguageServerStartupResult.Ready.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
-static Nickelony.Lsp.Client.NegotiatedFileOperations.None.get -> Nickelony.Lsp.Client.NegotiatedFileOperations!
-static Nickelony.Lsp.Client.NegotiatedFileOperations.operator !=(Nickelony.Lsp.Client.NegotiatedFileOperations? left, Nickelony.Lsp.Client.NegotiatedFileOperations? right) -> bool
-static Nickelony.Lsp.Client.NegotiatedFileOperations.operator ==(Nickelony.Lsp.Client.NegotiatedFileOperations? left, Nickelony.Lsp.Client.NegotiatedFileOperations? right) -> bool
+static Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.None.get -> Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities!
+static Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.operator !=(Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities? left, Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities? right) -> bool
+static Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities.operator ==(Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities? left, Nickelony.Lsp.Client.NegotiatedFileOperationCapabilities? right) -> bool
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.None.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator !=(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator ==(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
@@ -476,7 +476,7 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestColorPresentat
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDocumentColorAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.DocumentColorParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.ColorInformationPayload>?>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsLinkedEditing.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsLinkedEditing.init -> void
-static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestLinkedEditingRangeAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.TextDocumentPositionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.LinkedEditingRangesPayload?>!
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestLinkedEditingRangeAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.TextDocumentPositionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.LinkedEditingRangesResponse?>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineValues.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineValues.init -> void
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlineValueAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlineValueParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineValuePayload!>?>!

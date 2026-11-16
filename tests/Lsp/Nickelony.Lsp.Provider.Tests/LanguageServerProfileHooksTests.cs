@@ -14,7 +14,6 @@ public sealed class LanguageServerProfileHooksTests
 		Assert.IsEmpty(hooks.SettingsFactory().AsObject());
 		Assert.IsNotNull(hooks.InitializationOptionsFactory());
 		Assert.IsNull(hooks.SessionStartNotificationsFactory);
-		Assert.IsNull(hooks.ResponsivenessProbe);
 	}
 
 	[TestMethod]

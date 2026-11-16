@@ -87,7 +87,7 @@ public sealed partial class LanguageServerClientTests
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,

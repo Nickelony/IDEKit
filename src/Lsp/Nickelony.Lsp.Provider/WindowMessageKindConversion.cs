@@ -17,7 +17,7 @@ internal static class WindowMessageKindConversion
 		{
 			Protocol.MessageType.Error => WindowMessageKind.Error,
 			Protocol.MessageType.Warning => WindowMessageKind.Warning,
-			Protocol.MessageType.Information => WindowMessageKind.Information,
+			Protocol.MessageType.Info => WindowMessageKind.Information,
 			Protocol.MessageType.Log => WindowMessageKind.Log,
 			Protocol.MessageType.Debug => WindowMessageKind.Debug,
 			_ => WindowMessageKind.Log,

@@ -234,7 +234,7 @@ records the reported loops, so disposal logs no second warning for them.
 
 ## Handshake payloads
 
-`WorkspaceRoots` normalizes the host's root directories once, so the host providers, the `rootUri`, the
+`WorkspaceRoots` normalizes the host's root folders once, so the host providers, the `rootUri`, the
 workspace folders, and the log text all read the same normalized paths. `InitializeParamsBuilder` builds the
 `InitializeParams` record from the roots and the providers, and `ClientCapabilitiesBuilder` rewrites the
 host's capabilities into the payload; the [client guide](ClientGuide.md#capability-negotiation) lists the

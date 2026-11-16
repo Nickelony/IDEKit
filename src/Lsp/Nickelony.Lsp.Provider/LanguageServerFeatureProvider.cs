@@ -35,7 +35,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	private readonly ILanguageServerClient? _client;
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
-	/// <param name="workspaceRootDirectoryPaths">
+	/// <param name="workspaceRootFolderPaths">
 	/// The root
 	/// directories of the current workspace; every entry is watched for external changes. Entries may be nested,
 	/// but a duplicate is rejected when <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> treats two
@@ -56,23 +56,23 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
+	/// <paramref name="workspaceRootFolderPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
 	/// or duplicate entry; or a watch specification of <paramref name="profile"/>
 	/// has an invalid filter (<see langword="null"/>, empty, whitespace-only, <c>.</c> or <c>..</c>, rooted,
 	/// or containing a directory separator).
 	/// </exception>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="profile"/> or <paramref name="workspaceRootDirectoryPaths"/> is <see langword="null"/>.
+	/// <paramref name="profile"/> or <paramref name="workspaceRootFolderPaths"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="PathTooLongException">
-	/// A workspace root directory path exceeds the platform-specific maximum length.
+	/// A workspace root folder path exceeds the platform-specific maximum length.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// A workspace root directory path contains a colon that is not part of a volume identifier.
+	/// A workspace root folder path contains a colon that is not part of a volume identifier.
 	/// </exception>
 	public LanguageServerFeatureProvider(
 		LanguageServerProfile profile,
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		string? serverExecutablePath,
 		LanguageServerFeatureProviderHooks? hooks = null,
 		LanguageServerFeatureProviderOptions? options = null,
@@ -80,14 +80,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	)
 		: this(
 			profile,
-			workspaceRootDirectoryPaths,
-			created: CreateClient(profile, workspaceRootDirectoryPaths, serverExecutablePath, hooks, providerOptions: options, logger),
+			workspaceRootFolderPaths,
+			created: CreateClient(profile, workspaceRootFolderPaths, serverExecutablePath, hooks, providerOptions: options, logger),
 			options,
 			logger
 		) { }
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
-	/// <param name="workspaceRootDirectoryPaths">
+	/// <param name="workspaceRootFolderPaths">
 	/// The workspace roots, in caller order; see the public constructor for the accepted entries.
 	/// </param>
 	/// <param name="created">
@@ -100,12 +100,12 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	private LanguageServerFeatureProvider(
 		LanguageServerProfile profile,
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		CreatedClient created,
 		LanguageServerFeatureProviderOptions? options,
 		ILogger? logger
 	)
-		: this(profile, workspaceRootDirectoryPaths, client: created.Client, options, logger)
+		: this(profile, workspaceRootFolderPaths, client: created.Client, options, logger)
 	{
 		ClientSpecification = created.Specification;
 		ClientHooks = created.Hooks;
@@ -115,7 +115,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	}
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
-	/// <param name="workspaceRootDirectoryPaths">
+	/// <param name="workspaceRootFolderPaths">
 	/// The workspace roots, in caller order; see the public constructor for the accepted entries.
 	/// </param>
 	/// <param name="client">
@@ -144,7 +144,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </remarks>
 	internal LanguageServerFeatureProvider(
 		LanguageServerProfile profile,
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		ILanguageServerClient? client,
 		LanguageServerFeatureProviderOptions? options = null,
 		ILogger? logger = null,
@@ -168,8 +168,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 			LanguageServerFeatureProviderOptions providerOptions = options ?? LanguageServerFeatureProviderOptions.Default;
 
-			IReadOnlyList<string> normalizedWorkspaceRootDirectoryPaths = LocalPath.NormalizeRoots(
-				workspaceRootDirectoryPaths,
+			IReadOnlyList<string> normalizedWorkspaceRootFolderPaths = LocalPath.NormalizeRoots(
+				workspaceRootFolderPaths,
 				providerOptions.DocumentIdentity
 			);
 
@@ -181,7 +181,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			Composition = new ProviderComposition(
 				owner: this,
 				client: _client,
-				workspaceRootDirectoryPaths: normalizedWorkspaceRootDirectoryPaths,
+				workspaceRootFolderPaths: normalizedWorkspaceRootFolderPaths,
 				profile,
 				options: providerOptions,
 				TestHooks,
@@ -211,7 +211,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <summary>Creates a provider that drives a client the host built itself instead of launching a server.</summary>
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
-	/// <param name="workspaceRootDirectoryPaths">
+	/// <param name="workspaceRootFolderPaths">
 	/// The workspace roots, in caller order; see the public constructor for the accepted entries.
 	/// </param>
 	/// <param name="client">The client the provider drives; ownership transfers to the provider.</param>
@@ -221,7 +221,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <returns>The provider.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="profile"/>, <paramref name="workspaceRootDirectoryPaths"/> or <paramref name="client"/>
+	/// <paramref name="profile"/>, <paramref name="workspaceRootFolderPaths"/> or <paramref name="client"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
@@ -232,14 +232,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </remarks>
 	public static LanguageServerFeatureProvider Create(
 		LanguageServerProfile profile,
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		ILanguageServerClient client,
 		LanguageServerFeatureProviderOptions? options = null,
 		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(client);
-		return new(profile, workspaceRootDirectoryPaths, client, options, logger);
+		return new(profile, workspaceRootFolderPaths, client, options, logger);
 	}
 
 	/// <inheritdoc/>
@@ -669,7 +669,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// is configured.
 	/// </summary>
 	/// <param name="profile">The profile whose launch settings, capabilities and builders configure the client.</param>
-	/// <param name="workspaceRootDirectoryPaths">
+	/// <param name="workspaceRootFolderPaths">
 	/// The workspace roots, normalized before any client exists, so an invalid list fails first.
 	/// </param>
 	/// <param name="serverExecutablePath">The language server executable path. A blank path yields no client.</param>
@@ -695,7 +695,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </remarks>
 	private static CreatedClient CreateClient(
 		LanguageServerProfile profile,
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		string? serverExecutablePath,
 		LanguageServerFeatureProviderHooks? hooks,
 		LanguageServerFeatureProviderOptions? providerOptions,
@@ -703,13 +703,13 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	)
 	{
 		ArgumentNullException.ThrowIfNull(profile);
-		ArgumentNullException.ThrowIfNull(workspaceRootDirectoryPaths);
+		ArgumentNullException.ThrowIfNull(workspaceRootFolderPaths);
 
 		// The provider constructor validates the roots only after the client factory has run, so normalize them here
 		// first: an invalid root list must fail before a client exists. An empty list is valid and models a
 		// folderless provider, matching a folderless client session.
 		IReadOnlyList<string> normalizedRoots = LocalPath.NormalizeRoots(
-			workspaceRootDirectoryPaths,
+			workspaceRootFolderPaths,
 			LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions)
 		);
 
@@ -740,7 +740,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		);
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: normalizedRoots,
+			workspaceRootFolderPaths: normalizedRoots,
 			transport: new StdioLanguageServerTransport(serverExecutablePath, specification.Launch),
 			hooks: clientHooks,
 			options: specification.Options,

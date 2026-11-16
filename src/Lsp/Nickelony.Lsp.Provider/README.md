@@ -47,29 +47,30 @@ overrides a tunable with a `with` expression on the default options:
 ```csharp
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.Lsp.Provider;
+using Nickelony.Toolkit.LocalPaths;
 
-string scriptRootDirectoryPath = "/home/user/scripts";
+string scriptRootFolderPath = "/home/user/scripts";
 string serverExecutablePath = "/opt/my-language-server/my-language-server";
-string filePath = Path.Combine(scriptRootDirectoryPath, "main.mylang");
+DocumentUri documentUri = DocumentUri.FromLocalPath(Path.Combine(scriptRootFolderPath, "main.mylang"));
 string content = "print(";
 
 LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with { RequestTimeout = TimeSpan.FromSeconds(30) };
 
 using var provider = new LanguageServerFeatureProvider(
     MyLanguageServerProfileFactory.Create(),
-    [scriptRootDirectoryPath],                  // absolute local paths
+    [scriptRootFolderPath],                     // absolute local paths
     serverExecutablePath,                       // null or blank leaves the language server unavailable
     hooks: null,                                // the delegates for server messages; see below
     options: options,                           // null selects LanguageServerFeatureProviderOptions.Default
     logger: null);                              // null selects a no-op logger
 
-provider.OpenDocument(filePath, content);
-provider.UpdateDocument(filePath, content);
+provider.OpenDocument(documentUri, content);
+provider.UpdateDocument(documentUri, content);
 
 IReadOnlyList<CompletionItem> completions = await provider.GetCompletionItemsAsync(
-    new CompletionRequest(filePath, content, caretOffset: content.Length));
+    new CompletionRequest(documentUri, content, caretOffset: content.Length));
 
-provider.CloseDocument(filePath);
+provider.CloseDocument(documentUri);
 ```
 
 The reference implementation is [`Nickelony.Lsp.Lua`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Lua/README.md); the [provider authoring guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md) walks the profile and traps end to end.

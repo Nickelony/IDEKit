@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 /// </summary>
 internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 {
-	/// <param name="workspaceRootDirectoryPaths">The workspace root directories.</param>
+	/// <param name="workspaceRootFolderPaths">The workspace root folders.</param>
 	/// <param name="client">The language-server client, or <see langword="null"/> when unavailable.</param>
 	/// <param name="options">The provider tunables, or <see langword="null"/> for the defaults.</param>
 	/// <param name="workspaceFileWatcherFactory">A workspace file watcher factory that replaces the default.</param>
@@ -24,7 +24,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	/// The clock of the refresh debounce timers; see <see cref="TestProviders.Create"/>.
 	/// </param>
 	public LanguageServerFeatureProviderTestHost(
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		ILanguageServerClient? client,
 		LanguageServerFeatureProviderOptions? options = null,
 		FileWatcherFactory? workspaceFileWatcherFactory = null,
@@ -35,7 +35,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	)
 	{
 		Provider = TestProviders.Create(
-			workspaceRootDirectoryPaths,
+			workspaceRootFolderPaths,
 			client,
 			options,
 			workspaceFileWatcherFactory,

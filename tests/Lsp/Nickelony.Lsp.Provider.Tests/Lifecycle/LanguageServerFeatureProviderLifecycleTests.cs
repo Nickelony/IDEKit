@@ -692,7 +692,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		};
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [s_workspaceRoot],
+			workspaceRootFolderPaths: [s_workspaceRoot],
 			client,
 			workspaceFileWatcherFactory: new RecordingFileWatcherFactory().Factory,
 			workspaceSnapshotTrackerFactory: (_, _) => tracker,
@@ -831,7 +831,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		var watcherFactory = new RecordingFileWatcherFactory();
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [s_workspaceRoot],
+			workspaceRootFolderPaths: [s_workspaceRoot],
 			client,
 			workspaceFileWatcherFactory: watcherFactory.Factory,
 			workspaceSnapshotTrackerFactory: (_, _) => tracker,

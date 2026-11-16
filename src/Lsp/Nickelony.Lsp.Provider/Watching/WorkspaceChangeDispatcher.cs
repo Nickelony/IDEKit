@@ -63,7 +63,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		// An empty specification list disables workspace watching: no watch supervisor is created, no snapshot is
 		// tracked, and no replay is produced. A language package that needs no watching passes an empty list
 		// to the provider constructor.
-		_roots = context.WatchSpecifications.Count == 0 ? [] : [.. context.WorkspaceRootDirectoryPaths.Select(CreateRootWatch)];
+		_roots = context.WatchSpecifications.Count == 0 ? [] : [.. context.WorkspaceRootFolderPaths.Select(CreateRootWatch)];
 
 		_workspaceChangeForwarder = new WorkspaceChangeForwarder(
 			new WorkspaceChangeForwarderContext(

@@ -315,7 +315,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -329,7 +329,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -381,7 +381,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -395,7 +395,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -450,7 +450,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -464,7 +464,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -608,7 +608,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -665,7 +665,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 
@@ -678,7 +678,7 @@ public sealed class SampleLanguageSessionTests
 	{
 		using var server = new LanguageServerFeatureProvider(
 			LuaLanguageServerProfileFactory.Create(),
-			workspaceRootDirectoryPaths: [],
+			workspaceRootFolderPaths: [],
 			serverExecutablePath: null
 		);
 

@@ -49,7 +49,7 @@ internal static class FileWatchFailureConversion
 		return new WorkspaceFileWatchFailure(
 			code,
 			message: $"{firstSentence}\n\n{consequence}",
-			workspaceRootDirectoryPath: root,
+			workspaceRootFolderPath: root,
 			exception: failure.Exception
 		);
 	}

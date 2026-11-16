@@ -13,17 +13,17 @@ internal sealed class WorkspaceWatchingFactory(
 )
 {
 	/// <summary>Creates the workspace file watcher for one workspace root.</summary>
-	/// <param name="workspaceRootDirectoryPath">The normalized workspace root directory to watch.</param>
+	/// <param name="workspaceRootFolderPath">The normalized workspace root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced file changes to the owning coordinator.</param>
 	/// <param name="onWatcherFailed">The callback that reports a watcher failure to the owning coordinator.</param>
 	/// <returns>The watcher from the replacement factory when one was given; otherwise, the default.</returns>
 	internal IFileWatcher CreateFileWatcher(
-		string workspaceRootDirectoryPath,
+		string workspaceRootFolderPath,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		Action<IFileWatcher, Exception?> onWatcherFailed
 	)
 	{
-		return CreateFileWatcher(folderPath: workspaceRootDirectoryPath, specifications: watchSpecifications, dispatchAsync, onWatcherFailed);
+		return CreateFileWatcher(folderPath: workspaceRootFolderPath, specifications: watchSpecifications, dispatchAsync, onWatcherFailed);
 	}
 
 	/// <summary>
@@ -57,19 +57,17 @@ internal sealed class WorkspaceWatchingFactory(
 	}
 
 	/// <summary>Creates the workspace snapshot tracker for one workspace root.</summary>
-	/// <param name="workspaceRootDirectoryPath">
-	/// The normalized workspace root directory whose files are captured.
-	/// </param>
+	/// <param name="workspaceRootFolderPath">The normalized workspace root folder whose files are captured.</param>
 	/// <param name="trackedSpecifications">The file patterns that participate in the tracked snapshot.</param>
 	/// <returns>The tracker from the replacement factory when one was given; otherwise, the default.</returns>
 	internal IFileSnapshotTracker CreateSnapshotTracker(
-		string workspaceRootDirectoryPath,
+		string workspaceRootFolderPath,
 		IReadOnlyList<FileWatchSpecification> trackedSpecifications
 	)
 	{
-		return workspaceSnapshotTrackerFactory?.Invoke(workspaceRootDirectoryPath, trackedSpecifications)
+		return workspaceSnapshotTrackerFactory?.Invoke(workspaceRootFolderPath, trackedSpecifications)
 			?? new FileSnapshotTracker(
-				rootFolderPath: workspaceRootDirectoryPath,
+				rootFolderPath: workspaceRootFolderPath,
 				watchSpecifications: trackedSpecifications,
 				pathComparison: options.DocumentIdentity.FileDefault,
 				logger

@@ -21,7 +21,7 @@ internal sealed class LinkedEditingProvider(IDocumentRequestPipeline pipeline) :
 			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
-			request: new DocumentRequestDescriptor<LinkedEditingRangesPayload?, LinkedEditingRanges?>(
+			request: new DocumentRequestDescriptor<LinkedEditingRangesResponse?, LinkedEditingRanges?>(
 				buildRequest: static (textDocument, position, _) =>
 					ServerRequest.Create(
 						LspMethodNames.LinkedEditingRange,
@@ -39,7 +39,7 @@ internal sealed class LinkedEditingProvider(IDocumentRequestPipeline pipeline) :
 		);
 	}
 
-	private static LinkedEditingRanges? Parse(LinkedEditingRangesPayload? response, RequestedDocument document)
+	private static LinkedEditingRanges? Parse(LinkedEditingRangesResponse? response, RequestedDocument document)
 	{
 		if (response?.Ranges is not { Count: >= 2 } payloads)
 			return null;

@@ -9,12 +9,12 @@ namespace Nickelony.Lsp.Client.Tests;
 [TestClass]
 public sealed class InitializeParamsBuilderTests
 {
-	private static InitializeParams Build(string[] workspaceRootDirectoryPaths, LanguageServerClientOptions? options = null, ILogger? logger = null)
+	private static InitializeParams Build(string[] workspaceRootFolderPaths, LanguageServerClientOptions? options = null, ILogger? logger = null)
 	{
 		LanguageServerClientOptions effectiveOptions = options ?? LanguageServerClientOptions.Default;
 
 		var builder = new InitializeParamsBuilder(
-			roots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, TestPaths.Identity),
+			roots: WorkspaceRoots.Create(workspaceRootFolderPaths, TestPaths.Identity),
 			initializationOptionsFactory: effectiveOptions.InitializationOptionsFactory,
 			clientCapabilitiesFactory: effectiveOptions.ClientCapabilitiesFactory,
 			locale: effectiveOptions.Locale,

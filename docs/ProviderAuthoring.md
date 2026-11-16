@@ -46,12 +46,13 @@ framework and owns these parts:
 
 - The profile factory is one public static class that returns a `LanguageServerProfile`. It sets the language
   identifier, the display names, the watch specifications, the diagnostic mapping policy (when the language
-  exposes diagnostics), the client capabilities, the launch settings (`Launch`) and the hooks. It leaves
-  `DocumentSchemes` at `file` unless its server handles a document that is no file.
+  exposes diagnostics), the client capabilities, the launch settings (`Launch`), the responsiveness probe
+  (`ResponsivenessProbe`) and the hooks. It leaves `DocumentSchemes` at `file` unless its server handles a document
+  that is no file.
 - The hooks cover the configuration-file rule, the settings document, the initialization options and,
-  optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`), the
-  responsiveness probe (`ResponsivenessProbe`), the actions a server leaves to the client to interpret
-  (`ClientCodeActionsFactory`) and the completion edits it leaves to the client (`ClientCompletionEditFactory`).
+  optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`), the actions a
+  server leaves to the client to interpret (`ClientCodeActionsFactory`) and the completion edits it leaves to the
+  client (`ClientCompletionEditFactory`).
   Each hook has a default, so the profile sets only the ones its language has, and
   `LanguageServerProfileHooks.Default` fits a language that has none of them.
 - The profile sets the startup-failure messages only when its wording differs from the defaults, which the
@@ -167,7 +168,7 @@ A host creates the provider from the profile, the workspace roots and the server
 ```csharp
 using var provider = new LanguageServerFeatureProvider(
     MyLanguageServerProfileFactory.Create(),
-    [workspaceRootDirectoryPath],
+    [workspaceRootFolderPath],
     serverExecutablePath,
     logger: logger);
 ```
@@ -223,14 +224,14 @@ apply only to a client that the provider creates.
   - `Launch` configures the `StdioLanguageServerTransport` that the provider creates over the executable path: the
     arguments, the working directory, the environment variables and the child-process guard.
   - `ClientCapabilities` feeds the client capabilities through `LanguageServerClientCapabilitiesBuilder`.
+  - `ResponsivenessProbe`, when set, is the `ResponsivenessProbe` of the client, so a server that answers the
+    probe still gets the graceful shutdown when the provider marks its connection unresponsive.
   - `Hooks.SettingsFactory` is the `SettingsFactory` of the client (a `Func<JsonNode>` that returns the settings
     document). The client caches it for `workspace/configuration` answers, pushes it through
     `workspace/didChangeConfiguration` at startup, and pushes it again when the provider calls `PushSettingsAsync`.
   - `Hooks.InitializationOptionsFactory` is the `InitializationOptionsFactory` of the client.
   - `Hooks.SessionStartNotificationsFactory`, when set, is the `SessionStartNotificationsFactory` of the client, which
     also receives a token that is canceled when the start is canceled, so a hook that walks the disk observes it.
-  - `Hooks.ResponsivenessProbe`, when set, is the `ResponsivenessProbe` of the client, so a server that answers the
-    probe still gets the graceful shutdown when the provider marks its connection unresponsive.
   - `Hooks.ClientCodeActionsFactory`, when set, receives each code action of a response whose command the server
     does not execute, as a `ClientCodeCommand`, and returns the `ClientCodeAction` entries to offer in its place: a
     submenu through `Children`, or an action that resolves through a request of its own (`ResolveMethod` and

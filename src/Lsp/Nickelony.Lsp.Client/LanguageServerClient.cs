@@ -298,8 +298,8 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		}
 	}
 
-	/// <param name="workspaceRootDirectoryPaths">
-	/// The workspace root directories to host, or an empty list for a folderless session.
+	/// <param name="workspaceRootFolderPaths">
+	/// The workspace root folders to host, or an empty list for a folderless session.
 	/// The first entry is the primary root published as the initialize <c>rootUri</c>; every entry is advertised
 	/// as a workspace folder in the caller's order. Entries may be nested; duplicates are rejected by comparing
 	/// normalized paths under <see cref="LanguageServerClientOptions.DocumentIdentity"/>, which applies the case rule
@@ -318,30 +318,30 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
+	/// <paramref name="workspaceRootFolderPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
 	/// or duplicate entry.
 	/// </exception>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="workspaceRootDirectoryPaths"/> or <paramref name="transport"/> is <see langword="null"/>.
+	/// <paramref name="workspaceRootFolderPaths"/> or <paramref name="transport"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// A workspace root directory path uses a path form the host cannot normalize.
+	/// A workspace root folder path uses a path form the host cannot normalize.
 	/// </exception>
 	/// <exception cref="PathTooLongException">
-	/// A workspace root directory path exceeds the host path-length limit.
+	/// A workspace root folder path exceeds the host path-length limit.
 	/// </exception>
 	public LanguageServerClient(
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		ILanguageServerTransport transport,
 		LanguageServerClientHooks? hooks = null,
 		LanguageServerClientOptions? options = null,
 		ILogger? logger = null
 	)
-		: this(workspaceRootDirectoryPaths, transport, hooks, options, logger, testHooks: null, serverMessageGate: null) { }
+		: this(workspaceRootFolderPaths, transport, hooks, options, logger, testHooks: null, serverMessageGate: null) { }
 
 	/// <inheritdoc cref="LanguageServerClient(IReadOnlyList{string}, ILanguageServerTransport, LanguageServerClientHooks?, LanguageServerClientOptions?, ILogger?)"/>
 	internal LanguageServerClient(
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		ILanguageServerTransport transport,
 		LanguageServerClientHooks? hooks,
 		LanguageServerClientOptions? options,
@@ -350,7 +350,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		Func<long, bool>? serverMessageGate = null
 	)
 	{
-		ArgumentNullException.ThrowIfNull(workspaceRootDirectoryPaths);
+		ArgumentNullException.ThrowIfNull(workspaceRootFolderPaths);
 		ArgumentNullException.ThrowIfNull(transport);
 
 		_logger = logger ?? NullLogger.Instance;
@@ -361,7 +361,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 			owner: this,
 			hooks: hooks ?? new LanguageServerClientHooks(),
 			options: clientOptions,
-			workspaceRoots: WorkspaceRoots.Create(workspaceRootDirectoryPaths, clientOptions.DocumentIdentity, clientOptions.WorkspaceFolderName),
+			workspaceRoots: WorkspaceRoots.Create(workspaceRootFolderPaths, clientOptions.DocumentIdentity, clientOptions.WorkspaceFolderName),
 			transport,
 			testHooks: testHooks ?? LanguageServerClientTestHooks.None,
 			serverMessageGate,

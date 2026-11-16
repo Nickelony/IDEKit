@@ -23,7 +23,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 		);
 	}
 
-	private static FakeLanguageServerClient CreateClient(NegotiatedFileOperations operations)
+	private static FakeLanguageServerClient CreateClient(NegotiatedFileOperationCapabilities operations)
 	{
 		var client = new FakeLanguageServerClient { ConnectionGeneration = 1, FileOperations = operations };
 
@@ -52,7 +52,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 		return client;
 	}
 
-	private static NegotiatedFileOperations Everything { get; } =
+	private static NegotiatedFileOperationCapabilities Everything { get; } =
 		new()
 		{
 			DidCreate = [s_luaFiles],
@@ -67,7 +67,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	public async Task RunFileOperationAsync_ForARename_AsksFirstAppliesTheEditRunsTheOperationAndThenTells()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		var steps = new List<string>();
 
@@ -104,7 +104,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	public async Task RunFileOperationAsync_ForAFileTheFiltersLeaveOut_SendsNothing()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		bool performed = false;
 
@@ -136,7 +136,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	public async Task RunFileOperationAsync_ForOnlyTheMatchingFilesOfABatch_SendsThoseFiles()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		await provider.DidRunFileOperationAsync(
 			FileOperationKind.Delete,
@@ -153,7 +153,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	public async Task RunFileOperationAsync_ForACreationAndADeletion_UsesTheirOwnMethods()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		await provider.RunFileOperationAsync(
 			kind: FileOperationKind.Create,
@@ -179,7 +179,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	public async Task RunFileOperationAsync_WhenTheOperationFails_TellsTheServerNothing()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		await Assert.ThrowsExactlyAsync<IOException>(() =>
 			provider.RunFileOperationAsync(
@@ -197,7 +197,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	public async Task WillRunFileOperationAsync_WhenTheServerAnswersNull_ReturnsNull()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		Assert.IsNull(await provider.WillRunFileOperationAsync(FileOperationKind.Create, [Lua("a.lua")]));
 		Assert.IsNotNull(await provider.WillRunFileOperationAsync(FileOperationKind.Rename, [Lua("old.lua", "new.lua")]));
@@ -208,7 +208,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
 		client.IsReady = false;
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		Assert.IsNull(await provider.WillRunFileOperationAsync(FileOperationKind.Create, [Lua("a.lua")]));
 		await provider.DidRunFileOperationAsync(FileOperationKind.Create, [Lua("a.lua")]);
@@ -219,8 +219,8 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	[TestMethod]
 	public async Task FileOperations_WhenTheServerAskedForNone_SendNothing()
 	{
-		using FakeLanguageServerClient client = CreateClient(NegotiatedFileOperations.None);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using FakeLanguageServerClient client = CreateClient(NegotiatedFileOperationCapabilities.None);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		Assert.IsNull(await provider.WillRunFileOperationAsync(FileOperationKind.Rename, [Lua("old.lua", "new.lua")]));
 		await provider.DidRunFileOperationAsync(FileOperationKind.Rename, [Lua("old.lua", "new.lua")]);
@@ -232,7 +232,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	public async Task FileOperations_ForAnInvalidArgument_Throw()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.WillRunFileOperationAsync(FileOperationKind.Create, null!));
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => provider.DidRunFileOperationAsync(FileOperationKind.Rename, [Lua("a.lua")]));
@@ -245,7 +245,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
 		client.SendNotificationHandler = static (_, _, _) => throw new IOException("The pipe is closed.");
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		await provider.DidRunFileOperationAsync(FileOperationKind.Create, [Lua("a.lua")]);
 	}

@@ -48,7 +48,7 @@ using Nickelony.Lsp.Provider;
 // The provider starts the server lazily, on the first document or request, so constructing it never blocks.
 using var provider = new LanguageServerFeatureProvider(
     LuaLanguageServerProfileFactory.Create(),
-    workspaceRootDirectoryPaths: [workspaceRoot],
+    workspaceRootFolderPaths: [workspaceRoot],
     serverExecutablePath: luaLanguageServerPath);
 
 provider.OpenDocument(documentUri, editor.Text);

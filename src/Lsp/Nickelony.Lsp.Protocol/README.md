@@ -1,6 +1,6 @@
 # Nickelony.Lsp.Protocol
 
-**The message types of the Language Server Protocol for .NET**: the request and response payloads, the method names and the tolerant JSON serialization that a client or a server reads and writes them with, targeting `net8.0` with nullable reference types.
+**The message types of the Language Server Protocol for .NET**: the request and response payloads, the method names and the tolerant JSON serialization that a client reads and writes them with, targeting `net8.0` with nullable reference types.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Lsp.Protocol.svg)](https://www.nuget.org/packages/Nickelony.Lsp.Protocol)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

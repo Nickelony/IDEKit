@@ -17,7 +17,7 @@ public sealed class FileWatchFailureConversionTests
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchStartFailed, failure.Code);
-		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootFolderPath);
 		Assert.AreSame(exception, failure.Exception);
 		Assert.Contains($"The Test workspace file watcher could not be started for the workspace root '{TestPaths.Root}'.", failure.Message);
 		Assert.Contains("Test language features will continue to work", failure.Message);
@@ -33,7 +33,7 @@ public sealed class FileWatchFailureConversionTests
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchRecoveryFailed, failure.Code);
-		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootFolderPath);
 		Assert.IsNull(failure.Exception);
 
 		Assert.Contains(
@@ -51,7 +51,7 @@ public sealed class FileWatchFailureConversionTests
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, failure.Code);
-		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootFolderPath);
 		Assert.IsNull(failure.Exception);
 		Assert.Contains($"cannot watch the workspace root '{TestPaths.Root}' because the folder does not exist.", failure.Message);
 		Assert.Contains("starts the watcher again by itself", failure.Message);
@@ -68,7 +68,7 @@ public sealed class FileWatchFailureConversionTests
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchReconciliationFailed, failure.Code);
-		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(TestPaths.Root, failure.WorkspaceRootFolderPath);
 		Assert.AreSame(exception, failure.Exception);
 		Assert.Contains($"recovered for the workspace root '{TestPaths.Root}'", failure.Message);
 		Assert.Contains("may not have reached the server", failure.Message);

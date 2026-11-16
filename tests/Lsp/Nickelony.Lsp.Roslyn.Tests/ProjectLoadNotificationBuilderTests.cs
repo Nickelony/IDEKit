@@ -20,7 +20,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -47,7 +47,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -71,7 +71,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -91,7 +91,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [RoslynLanguageDescriptor.For(RoslynLanguage.VisualBasic)],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -111,7 +111,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp, RoslynLanguageDescriptor.For(RoslynLanguage.VisualBasic)],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -136,7 +136,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options,
-				workspaceRootDirectoryPaths: [first.Path, second.Path],
+				workspaceRootFolderPaths: [first.Path, second.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -156,7 +156,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -174,7 +174,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path, missing],
+				workspaceRootFolderPaths: [root.Path, missing],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -183,7 +183,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [],
+				workspaceRootFolderPaths: [],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -206,7 +206,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -226,7 +226,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -244,7 +244,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -268,7 +268,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options,
-				workspaceRootDirectoryPaths: [first.Path, second.Path],
+				workspaceRootFolderPaths: [first.Path, second.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -289,7 +289,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: cancellation.Token
 			)
 		);
@@ -343,7 +343,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root.Path],
+				workspaceRootFolderPaths: [root.Path],
 				cancellationToken: CancellationToken.None
 			)
 		);

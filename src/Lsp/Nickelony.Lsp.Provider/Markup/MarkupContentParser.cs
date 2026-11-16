@@ -27,10 +27,10 @@ internal static class MarkupContentParser
 		// Markdown keeps its surrounding whitespace because it carries indented code blocks and hard
 		// line breaks; only its line endings are normalized. Plain text is trimmed. Either way a blank
 		// result means the payload carried no usable content.
-		string? text = kind == MarkupKind.Markdown ? NormalizeLineEndings(payload.Value) : OptionalTextNormalizer.Normalize(payload.Value);
+		string? text = kind == MarkupKind.Markdown ? NormalizeLineTerminators(payload.Value) : OptionalTextNormalizer.Normalize(payload.Value);
 
 		return string.IsNullOrWhiteSpace(text) ? null : new MarkupContent(text, kind);
 	}
 
-	private static string? NormalizeLineEndings(string? text) => text is null ? null : LineTerminatorNormalizer.NormalizeToLineFeeds(text);
+	private static string? NormalizeLineTerminators(string? text) => text is null ? null : LineTerminatorNormalizer.NormalizeToLineFeeds(text);
 }

@@ -57,7 +57,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 				DocumentSchemes = ["file", "untitled"],
 			},
 
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 
 			hooks: new LanguageServerFeatureProviderHooks
@@ -178,7 +178,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 
 			options: LanguageServerFeatureProviderOptions.Default with
@@ -197,7 +197,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 
 			options: LanguageServerFeatureProviderOptions.Default with
@@ -231,7 +231,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 
 			options: LanguageServerFeatureProviderOptions.Default with
@@ -255,7 +255,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	{
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")],
+			workspaceRootFolderPaths: [Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 
 			options: LanguageServerFeatureProviderOptions.Default with
@@ -285,7 +285,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	{
 		using var applying = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 			options: new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true }
 		);
@@ -304,7 +304,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	{
 		using var confirming = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 			options: new LanguageServerFeatureProviderOptions { ConfirmAnnotatedEdits = true }
 		);
@@ -325,7 +325,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 			options: new LanguageServerFeatureProviderOptions { WorkspaceFolderName = name }
 		);
@@ -394,7 +394,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	{
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 			options: new LanguageServerFeatureProviderOptions { Locale = "de-DE", HostApplication = new HostApplication("Tomb Editor", "2.0") }
 		);
@@ -416,17 +416,17 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithAResponsivenessProbeHook_HandsTheProbeToTheClient()
+	public void Constructor_WithAResponsivenessProbe_HandsTheProbeToTheClient()
 	{
 		var probe = new ResponsivenessProbe { Method = "probe/ping" };
 
-		using LanguageServerFeatureProvider provider = CreateProvider(CreateProfileWithHooks(responsivenessProbe: probe));
+		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile() with { ResponsivenessProbe = probe });
 
 		Assert.AreSame(probe, RequireSpecification(provider).Options.ResponsivenessProbe);
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutAResponsivenessProbeHook_LeavesTheClientProbeUnset()
+	public void Constructor_WithoutAResponsivenessProbe_LeavesTheClientProbeUnset()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
 		Assert.IsNull(RequireSpecification(provider).Options.ResponsivenessProbe);
@@ -443,8 +443,8 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			new LanguageServerFeatureProvider(TestProviders.Profile, null!, "server.exe")
 		);
 
-		Assert.AreEqual("workspaceRootDirectoryPaths", relative.ParamName);
-		Assert.AreEqual("workspaceRootDirectoryPaths", missing.ParamName);
+		Assert.AreEqual("workspaceRootFolderPaths", relative.ParamName);
+		Assert.AreEqual("workspaceRootFolderPaths", missing.ParamName);
 	}
 
 	[TestMethod]
@@ -478,7 +478,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerFeatureProvider(
 				profile: TestProviders.Profile,
-				workspaceRootDirectoryPaths: [Path.Combine(TestPaths.Root, "Case"), Path.Combine(TestPaths.Root, "CASE")],
+				workspaceRootFolderPaths: [Path.Combine(TestPaths.Root, "Case"), Path.Combine(TestPaths.Root, "CASE")],
 				serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 				options: TestOptions.CaseInsensitive
 			)
@@ -493,7 +493,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: executablePath,
 			logger: logger
 		);
@@ -526,8 +526,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	private static LanguageServerProfile CreateProfileWithHooks(
 		Func<JsonNode>? buildSettings = null,
 		Func<object?>? buildInitializationOptions = null,
-		Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? buildSessionStartNotifications = null,
-		ResponsivenessProbe? responsivenessProbe = null
+		Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? buildSessionStartNotifications = null
 	)
 	{
 		LanguageServerProfileHooks defaults = TestProviders.Profile.Hooks;
@@ -540,7 +539,6 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 				SettingsFactory = buildSettings ?? defaults.SettingsFactory,
 				InitializationOptionsFactory = buildInitializationOptions ?? defaults.InitializationOptionsFactory,
 				SessionStartNotificationsFactory = buildSessionStartNotifications,
-				ResponsivenessProbe = responsivenessProbe,
 			},
 		};
 	}

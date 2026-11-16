@@ -259,7 +259,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(new LanguageServerClientHooks { ShowMessage = _ => calls++ });
 		fixture.CloseGate();
 
-		fixture.Target.ShowMessage(new WindowMessageParams(MessageType.Information, "late"));
+		fixture.Target.ShowMessage(new WindowMessageParams(MessageType.Info, "late"));
 
 		Assert.AreEqual(0, calls);
 
@@ -305,7 +305,7 @@ public sealed class ClientRpcTargetHooksTests
 		);
 
 		var request = new ShowMessageRequestParams(
-			MessageType.Information,
+			MessageType.Info,
 			"Reload?",
 			[new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]
 		);
@@ -330,7 +330,7 @@ public sealed class ClientRpcTargetHooksTests
 
 		MessageActionItemPayload? answer = await fixture.Target.ShowMessageRequestAsync(
 			new ShowMessageRequestParams(
-				MessageType.Information,
+				MessageType.Info,
 				"Reload?",
 				[new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]
 			),
@@ -358,7 +358,7 @@ public sealed class ClientRpcTargetHooksTests
 
 		Assert.IsNull(
 			await fixture.Target.ShowMessageRequestAsync(
-				new ShowMessageRequestParams(MessageType.Information, "Reload?", null),
+				new ShowMessageRequestParams(MessageType.Info, "Reload?", null),
 				CancellationToken.None
 			)
 		);
@@ -420,7 +420,7 @@ public sealed class ClientRpcTargetHooksTests
 		);
 
 		Task<MessageActionItemPayload?> pending = fixture.Target.ShowMessageRequestAsync(
-			new ShowMessageRequestParams(MessageType.Information, "wait", null),
+			new ShowMessageRequestParams(MessageType.Info, "wait", null),
 			cancellation.Token
 		);
 

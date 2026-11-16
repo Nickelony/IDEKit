@@ -80,7 +80,7 @@ at once, so a hung server does not hold every caller queued behind the restart f
 `LanguageServerClientOptions.ResponsivenessProbe`, a request that its server answers at once: the restart sends the
 probe first, and a server that answers it within the probe's timeout still gets the graceful sequence. The
 provider marks a connection unresponsive after consecutive request timeouts, and a profile supplies the probe through
-`LanguageServerProfileHooks.ResponsivenessProbe`. The probe, the `initialize`, `shutdown` and `exit` waits and the
+`LanguageServerProfile.ResponsivenessProbe`. The probe, the `initialize`, `shutdown` and `exit` waits and the
 age of the requests in the hang report run on `LanguageServerClientOptions.TimeProvider`, so a test with a fake clock
 lets a timeout elapse without waiting; the disposal budget of the whole client runs on the system clock.
 
@@ -96,10 +96,10 @@ var stdio = new StdioLanguageServerTransport(
     serverExecutablePath,
     LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] });
 
-await using var client = new LanguageServerClient([workspaceRootDirectoryPath], stdio);
+await using var client = new LanguageServerClient([workspaceRootFolderPath], stdio);
 
 // A custom transport: ConnectAsync returns the ILanguageServerConnection of a server the host already runs.
-await using var attached = new LanguageServerClient([workspaceRootDirectoryPath], new MyExistingProcessTransport());
+await using var attached = new LanguageServerClient([workspaceRootFolderPath], new MyExistingProcessTransport());
 ```
 
 The client's startup-failure log names the transport through its `ToString`, which for the stdio transport
@@ -362,7 +362,7 @@ optional delegates for the server messages that the client does not surface by i
 
 ```csharp
 await using var client = new LanguageServerClient(
-    [workspaceRootDirectoryPath],
+    [workspaceRootFolderPath],
     stdio,
     new LanguageServerClientHooks { Progress = report => Console.WriteLine(report.Value.Title) });
 ```

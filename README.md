@@ -102,10 +102,11 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Provider.Abstractions;
+using Nickelony.Toolkit.LocalPaths;
 
 var provider = new LanguageServerFeatureProvider(
     LuaLanguageServerProfileFactory.Create(),
-    workspaceRootDirectoryPaths: ["/home/user/workspace"],   // for example @"C:\my\workspace" on Windows
+    workspaceRootFolderPaths: ["/home/user/workspace"],   // for example @"C:\my\workspace" on Windows
     serverExecutablePath: "/opt/lua-language-server/bin/lua-language-server");
 
 provider.DiagnosticsUpdated += (_, eventArgs) =>
@@ -115,10 +116,11 @@ provider.DiagnosticsUpdated += (_, eventArgs) =>
 };
 
 const string sourceText = "local text = 'hi'\ntext:";
-provider.OpenDocument("/home/user/workspace/main.lua", sourceText);
+DocumentUri documentUri = DocumentUri.FromLocalPath("/home/user/workspace/main.lua");
+provider.OpenDocument(documentUri, sourceText);
 
 var completions = await provider.GetCompletionItemsAsync(
-    new CompletionRequest("/home/user/workspace/main.lua", sourceText, caretOffset: sourceText.Length));
+    new CompletionRequest(documentUri, sourceText, caretOffset: sourceText.Length));
 ```
 
 ### Compose a provider
@@ -155,7 +157,7 @@ using Nickelony.Lsp.Provider;
 
 var provider = new LanguageServerFeatureProvider(
     MyLanguageServerProfileFactory.Create(),
-    workspaceRootDirectoryPaths: ["/home/user/workspace"],
+    workspaceRootFolderPaths: ["/home/user/workspace"],
     serverExecutablePath: "/opt/my-language-server/my-language-server");
 ```
 
@@ -238,7 +240,7 @@ names the package a common host references. Each package name links to its folde
 
 | Area | Packages | Purpose |
 |---|---|---|
-| **Protocol** (no references) | [`Nickelony.Lsp.Protocol`](src/Lsp/Nickelony.Lsp.Protocol/) | The message types of the Language Server Protocol and the serializer options that read and write them, for a client or a server. |
+| **Protocol** (no references) | [`Nickelony.Lsp.Protocol`](src/Lsp/Nickelony.Lsp.Protocol/) | The message types of the Language Server Protocol and the serializer options that read and write them, for a client. |
 | **Language-server packages** | [`Nickelony.Lsp.Provider.Abstractions`](src/Lsp/Nickelony.Lsp.Provider.Abstractions/), [`Nickelony.Lsp.Client`](src/Lsp/Nickelony.Lsp.Client/), [`Nickelony.Lsp.Provider`](src/Lsp/Nickelony.Lsp.Provider/), [`Nickelony.Lsp.Lua`](src/Lsp/Nickelony.Lsp.Lua/), [`Nickelony.Lsp.Roslyn`](src/Lsp/Nickelony.Lsp.Roslyn/) | The provider contract, an LSP client, a provider framework, a Lua provider, and a Roslyn provider for C# and Visual Basic. |
 
 ### Toolkit

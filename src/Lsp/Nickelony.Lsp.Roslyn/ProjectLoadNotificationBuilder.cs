@@ -50,7 +50,7 @@ internal static class ProjectLoadNotificationBuilder
 	internal static IReadOnlyList<SessionStartNotification> Build(
 		IReadOnlyList<RoslynLanguageDescriptor> descriptors,
 		RoslynLanguageServerOptions options,
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		CancellationToken cancellationToken
 	)
 	{
@@ -66,11 +66,11 @@ internal static class ProjectLoadNotificationBuilder
 
 		string[] projectFileExtensions = [.. descriptors.Select(descriptor => descriptor.ProjectFileExtension)];
 
-		for (int i = 0; i < workspaceRootDirectoryPaths.Count; i++)
+		for (int i = 0; i < workspaceRootFolderPaths.Count; i++)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			string root = workspaceRootDirectoryPaths[i];
+			string root = workspaceRootFolderPaths[i];
 
 			if (!Directory.Exists(root))
 				continue;

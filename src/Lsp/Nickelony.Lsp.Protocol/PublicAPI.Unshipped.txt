@@ -642,7 +642,7 @@ Nickelony.Lsp.Protocol.MessageActionItemPayload.Title.init -> void
 Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.MessageType.Debug = 5 -> Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.MessageType.Error = 1 -> Nickelony.Lsp.Protocol.MessageType
-Nickelony.Lsp.Protocol.MessageType.Information = 3 -> Nickelony.Lsp.Protocol.MessageType
+Nickelony.Lsp.Protocol.MessageType.Info = 3 -> Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.MessageType.Log = 4 -> Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.MessageType.Warning = 2 -> Nickelony.Lsp.Protocol.MessageType
 Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier
@@ -2202,20 +2202,20 @@ static Nickelony.Lsp.Protocol.DocumentColorParams.operator ==(Nickelony.Lsp.Prot
 ~override Nickelony.Lsp.Protocol.ColorPresentationParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DocumentColorParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentColorParams.ToString() -> string
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.<Clone>$() -> Nickelony.Lsp.Protocol.LinkedEditingRangesPayload!
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Equals(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? other) -> bool
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.LinkedEditingRangesPayload() -> void
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Ranges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>?
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Ranges.init -> void
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.WordPattern.get -> string?
-Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.WordPattern.init -> void
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.<Clone>$() -> Nickelony.Lsp.Protocol.LinkedEditingRangesResponse!
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.Equals(Nickelony.Lsp.Protocol.LinkedEditingRangesResponse? other) -> bool
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.LinkedEditingRangesResponse() -> void
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.Ranges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>?
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.Ranges.init -> void
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.WordPattern.get -> string?
+Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.WordPattern.init -> void
 const Nickelony.Lsp.Protocol.LspMethodNames.LinkedEditingRange = "textDocument/linkedEditingRange" -> string!
-override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Equals(object? obj) -> bool
-override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.GetHashCode() -> int
-override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.ToString() -> string!
-static Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.operator !=(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? left, Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? right) -> bool
-static Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.operator ==(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? left, Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? right) -> bool
+override Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.ToString() -> string!
+static Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.operator !=(Nickelony.Lsp.Protocol.LinkedEditingRangesResponse? left, Nickelony.Lsp.Protocol.LinkedEditingRangesResponse? right) -> bool
+static Nickelony.Lsp.Protocol.LinkedEditingRangesResponse.operator ==(Nickelony.Lsp.Protocol.LinkedEditingRangesResponse? left, Nickelony.Lsp.Protocol.LinkedEditingRangesResponse? right) -> bool
 Nickelony.Lsp.Protocol.InlineValueContextPayload
 Nickelony.Lsp.Protocol.InlineValueContextPayload.Deconstruct(out int FrameId, out Nickelony.Lsp.Protocol.RangePayload StoppedLocation) -> void
 Nickelony.Lsp.Protocol.InlineValueContextPayload.Equals(Nickelony.Lsp.Protocol.InlineValueContextPayload other) -> bool

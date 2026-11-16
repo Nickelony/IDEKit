@@ -201,7 +201,7 @@ public sealed class ClientHooksFactoryTests
 	[TestMethod]
 	[DataRow(MessageType.Error, WindowMessageKind.Error)]
 	[DataRow(MessageType.Warning, WindowMessageKind.Warning)]
-	[DataRow(MessageType.Information, WindowMessageKind.Information)]
+	[DataRow(MessageType.Info, WindowMessageKind.Information)]
 	[DataRow(MessageType.Log, WindowMessageKind.Log)]
 	[DataRow(MessageType.Debug, WindowMessageKind.Debug)]
 	[DataRow((MessageType)99, WindowMessageKind.Log)]
@@ -247,7 +247,7 @@ public sealed class ClientHooksFactoryTests
 
 		MessageActionItemPayload? answer = await hooks.ShowMessageRequest!(
 			new ShowMessageRequestParams(
-				MessageType.Information,
+				MessageType.Info,
 				"Reload?",
 				[new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]
 			),
@@ -268,7 +268,7 @@ public sealed class ClientHooksFactoryTests
 		);
 
 		MessageActionItemPayload? answer = await hooks.ShowMessageRequest!(
-			new ShowMessageRequestParams(MessageType.Information, "Reload?", [new MessageActionItemPayload("Yes")]),
+			new ShowMessageRequestParams(MessageType.Info, "Reload?", [new MessageActionItemPayload("Yes")]),
 			CancellationToken.None
 		);
 

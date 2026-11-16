@@ -21,7 +21,7 @@ public sealed class ProjectLoadNotificationBuilderSyncedFolderTests
 			ProjectLoadNotificationBuilder.Build(
 				descriptors: [s_csharp],
 				options: RoslynLanguageServerOptions.Default,
-				workspaceRootDirectoryPaths: [root],
+				workspaceRootFolderPaths: [root],
 				cancellationToken: CancellationToken.None
 			)
 		);

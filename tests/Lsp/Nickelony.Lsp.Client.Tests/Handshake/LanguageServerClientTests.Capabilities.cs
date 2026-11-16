@@ -11,7 +11,7 @@ public sealed partial class LanguageServerClientTests
 
 		using LanguageServerClient? fresh = parked is null
 			? new LanguageServerClient(
-				workspaceRootDirectoryPaths: [TestPaths.Root],
+				workspaceRootFolderPaths: [TestPaths.Root],
 				transport: s_exampleTransport,
 				hooks: null,
 				options: s_defaultClientOptions
@@ -44,7 +44,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_WhenPositionEncodingIsUtf16CaseInsensitive_IsAccepted()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -74,7 +74,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_WhenPositionEncodingIsNotUtf16_ThrowsNotSupportedException()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -102,7 +102,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_WithCompletionResolveProvider_EnablesCompletionResolve()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -135,7 +135,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_UsesFullTextSyncWhenServerAdvertisesFullSync()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -164,7 +164,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_RecognizesHoverDefinitionAndSignatureHelpProviders()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -198,7 +198,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_WithExplicitlyDisabledProviders_KeepsThemDisabled()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -232,7 +232,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_RecognizesReferenceRenameAndFormattingProviders()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -266,7 +266,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_RecognizesTheDocumentSymbolProvider()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -299,7 +299,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_DocumentSymbolBooleanForm_IsRecognized()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -329,7 +329,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_DocumentSymbolAbsent_StaysUnsupported()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -358,7 +358,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_RecognizesTheCodeActionProvider()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -392,7 +392,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_CodeActionResolveProvider_IsExposed()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -425,7 +425,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_CodeActionBooleanForm_IsRecognized()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -457,7 +457,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_CodeActionAbsent_StaysUnsupported()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -487,7 +487,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_RecognizesSemanticTokensLegendAndFullSupport()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -528,7 +528,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_TracksWhenFullSemanticTokensAreUnsupported()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -569,7 +569,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_RejectsResponsesWithoutUsableDocumentSync(string responseJson)
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -582,7 +582,7 @@ public sealed partial class LanguageServerClientTests
 	public void SemanticTokenCapabilityLists_AreReadOnly()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions

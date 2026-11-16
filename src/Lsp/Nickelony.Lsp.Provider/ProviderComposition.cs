@@ -19,7 +19,7 @@ internal sealed class ProviderComposition
 	internal ProviderComposition(
 		object owner,
 		ILanguageServerClient? client,
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		LanguageServerProfile profile,
 		LanguageServerFeatureProviderOptions options,
 		LanguageServerFeatureProviderTestHooks testHooks,
@@ -53,7 +53,7 @@ internal sealed class ProviderComposition
 		// path helper also supports; the workspace change dispatcher then creates no watch supervisor, so no external
 		// change is discovered unless the host bridges file events itself. Log text uses a folderless label so
 		// the workspace-root display string stays non-empty for the logger and the request runner.
-		string workspaceRootsDisplayText = workspaceRootDirectoryPaths.Count == 0 ? "<folderless>" : string.Join(", ", workspaceRootDirectoryPaths);
+		string workspaceRootsDisplayText = workspaceRootFolderPaths.Count == 0 ? "<folderless>" : string.Join(", ", workspaceRootFolderPaths);
 
 		var startupState = new StartupState(client, Disposal);
 
@@ -246,7 +246,7 @@ internal sealed class ProviderComposition
 
 		WorkspaceChanges = new WorkspaceChangeDispatcher(
 			new WorkspaceChangeDispatcherContext(
-				workspaceRootDirectoryPaths,
+				workspaceRootFolderPaths,
 				workspaceRootsDisplayText,
 				providerDisplayName,
 				watchSpecifications,

@@ -53,7 +53,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 			Dispatcher = new WorkspaceChangeDispatcher(
 				new WorkspaceChangeDispatcherContext(
-					WorkspaceRootDirectoryPaths: workspaceRoots,
+					WorkspaceRootFolderPaths: workspaceRoots,
 					WorkspaceRootsDisplayText: string.Join(", ", workspaceRoots),
 					ProviderDisplayName: "Test",
 					WatchSpecifications: hasWatchSpecifications ? [new FileWatchSpecification("*.test", IncludeSubdirectories: true)] : [],
@@ -190,7 +190,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		WorkspaceFileWatchFailure failure = Assert.ContainsSingle(fixture.Failures);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, failure.Code);
-		Assert.AreEqual(s_rootA, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(s_rootA, failure.WorkspaceRootFolderPath);
 		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_rootA));
 
 		fixture.Time.Advance(LanguageServerFeatureProviderOptions.Default.MissingRootRetryInterval);

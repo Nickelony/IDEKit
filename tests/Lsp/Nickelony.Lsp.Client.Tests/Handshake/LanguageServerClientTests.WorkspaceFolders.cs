@@ -17,7 +17,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task AddWorkspaceFolderAsync_WhenTheServerAskedForChanges_SendsTheFolderAndPublishesANewSnapshot()
 	{
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootDirectoryPaths: [TestPaths.Root])
+			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootFolderPaths: [TestPaths.Root])
 			.ConfigureAwait(false);
 
 		WorkspaceFoldersSnapshot before = scripted.Client.WorkspaceFolders;
@@ -53,7 +53,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task RemoveWorkspaceFolderAsync_WhenTheServerAskedForChanges_SendsTheRemovedFolder()
 	{
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootDirectoryPaths: [TestPaths.Root, FolderPath("second")])
+			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootFolderPaths: [TestPaths.Root, FolderPath("second")])
 			.ConfigureAwait(false);
 
 		Assert.IsTrue(await scripted.Client.RemoveWorkspaceFolderAsync(FolderPath("second"), CancellationToken.None).ConfigureAwait(false));
@@ -76,7 +76,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task AddWorkspaceFolderAsync_WhenTheServerDidNotAskForChanges_ChangesTheFoldersAndSendsNothing()
 	{
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root]).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootFolderPaths: [TestPaths.Root]).ConfigureAwait(false);
 
 		Assert.IsTrue(await scripted.Client.AddWorkspaceFolderAsync(FolderPath("second"), CancellationToken.None).ConfigureAwait(false));
 
@@ -88,7 +88,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task WorkspaceFolderChanges_ForAFolderAlreadyHeldOrNotHeld_ChangeNothing()
 	{
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootDirectoryPaths: [TestPaths.Root])
+			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootFolderPaths: [TestPaths.Root])
 			.ConfigureAwait(false);
 
 		int raised = 0;
@@ -106,7 +106,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task WorkspaceFolderChanges_ForAnInvalidPath_Throw()
 	{
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root]).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootFolderPaths: [TestPaths.Root]).ConfigureAwait(false);
 
 		await Assert
 			.ThrowsExactlyAsync<ArgumentException>(() => scripted.Client.AddWorkspaceFolderAsync(" ", CancellationToken.None))
@@ -124,7 +124,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task WorkspaceFolderChanges_AfterDisposal_ThrowObjectDisposedException()
 	{
-		ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root]).ConfigureAwait(false);
+		ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootFolderPaths: [TestPaths.Root]).ConfigureAwait(false);
 		await scripted.DisposeAsync().ConfigureAwait(false);
 
 		await Assert
@@ -135,14 +135,14 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task WorkspaceFolders_OfAFolderlessSession_AnswersNullAsInitializeStatesIt()
 	{
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: []).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootFolderPaths: []).ConfigureAwait(false);
 		Assert.IsNull(scripted.Session.RpcTarget!.WorkspaceFolders());
 	}
 
 	[TestMethod]
 	public async Task AddWorkspaceFolderAsync_AnswersTheServersWorkspaceFoldersRequestWithTheCurrentFolders()
 	{
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root]).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootFolderPaths: [TestPaths.Root]).ConfigureAwait(false);
 
 		await scripted.Client.AddWorkspaceFolderAsync(FolderPath("second"), CancellationToken.None).ConfigureAwait(false);
 
@@ -157,7 +157,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task AddWorkspaceFolderAsync_StartsTheNextSessionWithTheFoldersAsTheyStand()
 	{
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root]).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootFolderPaths: [TestPaths.Root]).ConfigureAwait(false);
 
 		await scripted.Client.AddWorkspaceFolderAsync(FolderPath("second"), CancellationToken.None).ConfigureAwait(false);
 		await scripted.Client.RemoveWorkspaceFolderAsync(TestPaths.Root, CancellationToken.None).ConfigureAwait(false);
@@ -177,7 +177,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task AddWorkspaceFolderAsync_WhileTheConnectionIsNotReady_KeepsTheFolderForTheNextSession()
 	{
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootDirectoryPaths: [TestPaths.Root])
+			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootFolderPaths: [TestPaths.Root])
 			.ConfigureAwait(false);
 
 		Assert.IsTrue(scripted.Client.TryMarkConnectionUnhealthy(scripted.Generation));
@@ -205,7 +205,7 @@ public sealed partial class LanguageServerClientTests
 			hooks: null,
 			testHooks: null,
 			serverMessageGate: null,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			answerShutdown: true,
 			connect: null
 		);

@@ -136,7 +136,7 @@ public sealed partial class LanguageServerClientTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task WorkspaceFolders_ReturnsDriveRootPathWhenWorkspaceRootIsDriveRoot()
 	{
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [@"C:\"]).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootFolderPaths: [@"C:\"]).ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -193,7 +193,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task WorkspaceFolders_MultipleRoots_ReturnsEveryAdvertisedFolder()
 	{
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root, TestPaths.SecondaryRoot])
+			.StartAsync(workspaceRootFolderPaths: [TestPaths.Root, TestPaths.SecondaryRoot])
 			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
@@ -211,7 +211,7 @@ public sealed partial class LanguageServerClientTests
 	public void Constructor_WithNullWorkspaceRoots_ThrowsArgumentNullException()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new LanguageServerClient(workspaceRootDirectoryPaths: null!, transport: s_exampleTransport, hooks: null, options: s_defaultClientOptions)
+			new LanguageServerClient(workspaceRootFolderPaths: null!, transport: s_exampleTransport, hooks: null, options: s_defaultClientOptions)
 		);
 	}
 
@@ -220,7 +220,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClient(
-				workspaceRootDirectoryPaths: ["   "],
+				workspaceRootFolderPaths: ["   "],
 				transport: s_exampleTransport,
 				hooks: null,
 				options: s_defaultClientOptions
@@ -233,14 +233,14 @@ public sealed partial class LanguageServerClientTests
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClient(
-				workspaceRootDirectoryPaths: ["relative/root"],
+				workspaceRootFolderPaths: ["relative/root"],
 				transport: s_exampleTransport,
 				hooks: null,
 				options: s_defaultClientOptions
 			)
 		);
 
-		Assert.AreEqual("workspaceRootDirectoryPaths", exception.ParamName);
+		Assert.AreEqual("workspaceRootFolderPaths", exception.ParamName);
 	}
 
 	[TestMethod]
@@ -248,7 +248,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClient(
-				workspaceRootDirectoryPaths: [TestPaths.Root, TestPaths.WithAlternateSeparators(TestPaths.Root)],
+				workspaceRootFolderPaths: [TestPaths.Root, TestPaths.WithAlternateSeparators(TestPaths.Root)],
 				transport: s_exampleTransport,
 				hooks: null,
 				options: s_defaultClientOptions

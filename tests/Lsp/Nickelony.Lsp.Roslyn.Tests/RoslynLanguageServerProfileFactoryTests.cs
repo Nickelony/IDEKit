@@ -57,7 +57,7 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		DynamicDataDisplayName = nameof(GetLanguageDisplayName)
 	)]
 	public void Create_ProbesAnUnresponsiveServerWithTheReservedRequest(RoslynLanguage language) =>
-		Assert.AreSame(ResponsivenessProbe.UnknownRequest, RoslynLanguageServerProfileFactory.Create(language).Hooks.ResponsivenessProbe);
+		Assert.AreSame(ResponsivenessProbe.UnknownRequest, RoslynLanguageServerProfileFactory.Create(language).ResponsivenessProbe);
 
 	[TestMethod]
 	[DynamicData(

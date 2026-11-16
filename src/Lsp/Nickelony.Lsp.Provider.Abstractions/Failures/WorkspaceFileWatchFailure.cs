@@ -8,8 +8,8 @@ public sealed record WorkspaceFileWatchFailure
 {
 	/// <param name="code">One of the <see cref="ProviderFailureCodes"/> values, which a host branches on.</param>
 	/// <param name="message">The human-readable description of the failure for display or logging.</param>
-	/// <param name="workspaceRootDirectoryPath">
-	/// The workspace root directory path the failure applies to, or <see langword="null"/> when the failure is not tied
+	/// <param name="workspaceRootFolderPath">
+	/// The workspace root folder path the failure applies to, or <see langword="null"/> when the failure is not tied
 	/// to a specific root.
 	/// </param>
 	/// <param name="exception">
@@ -19,13 +19,13 @@ public sealed record WorkspaceFileWatchFailure
 	/// <paramref name="code"/> or <paramref name="message"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="code"/> or <paramref name="message"/> is blank.</exception>
-	public WorkspaceFileWatchFailure(string code, string message, string? workspaceRootDirectoryPath = null, Exception? exception = null)
+	public WorkspaceFileWatchFailure(string code, string message, string? workspaceRootFolderPath = null, Exception? exception = null)
 	{
 		FailureValidation.ValidateCodeAndMessage(code, message);
 
 		Code = code;
 		Message = message;
-		WorkspaceRootDirectoryPath = workspaceRootDirectoryPath;
+		WorkspaceRootFolderPath = workspaceRootFolderPath;
 		Exception = exception;
 	}
 
@@ -36,10 +36,10 @@ public sealed record WorkspaceFileWatchFailure
 	public string Message { get; }
 
 	/// <summary>
-	/// The workspace root directory path the failure applies to, or <see langword="null"/> when the failure is not tied
+	/// The workspace root folder path the failure applies to, or <see langword="null"/> when the failure is not tied
 	/// to a specific root.
 	/// </summary>
-	public string? WorkspaceRootDirectoryPath { get; }
+	public string? WorkspaceRootFolderPath { get; }
 
 	/// <summary>
 	/// The exception the watcher raised, or <see langword="null"/> when the failure came without one.

@@ -77,12 +77,12 @@ internal static class NegotiatedServerCapabilitiesConversion
 	/// <returns>
 	/// The filters, with an empty list for an operation the server did not state or stated without a filter.
 	/// </returns>
-	private static NegotiatedFileOperations ReadFileOperations(FileOperationsCapability? fileOperations)
+	private static NegotiatedFileOperationCapabilities ReadFileOperations(FileOperationsCapability? fileOperations)
 	{
 		if (fileOperations is null)
-			return NegotiatedFileOperations.None;
+			return NegotiatedFileOperationCapabilities.None;
 
-		return new NegotiatedFileOperations
+		return new NegotiatedFileOperationCapabilities
 		{
 			DidCreate = FiltersOf(fileOperations.DidCreate),
 			WillCreate = FiltersOf(fileOperations.WillCreate),

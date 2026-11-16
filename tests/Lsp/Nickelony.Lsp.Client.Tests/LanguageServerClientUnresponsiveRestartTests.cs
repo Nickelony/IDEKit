@@ -264,7 +264,7 @@ public sealed class LanguageServerClientUnresponsiveRestartTests
 		];
 
 		return new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: new StdioLanguageServerTransport("dotnet", new LanguageServerLaunchOptions { ServerArguments = arguments }),
 
 			options: LanguageServerClientOptions.Default with

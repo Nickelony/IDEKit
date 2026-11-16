@@ -78,13 +78,13 @@ public static class LuaLanguageServerProfileFactory
 			ConfigurationFileNames = WorkspaceConventions.ConfigurationFileNames,
 			DiagnosticMappingPolicy = s_diagnosticMappingPolicy,
 			ClientCapabilities = ClientCapabilities,
+			// LuaLS has no request that only answers, so the probe is the reserved one that every server must answer with an error.
+			ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 
 			Hooks = new LanguageServerProfileHooks
 			{
 				SettingsFactory = () => SettingsBuilder.Build(luaOptions),
 				InitializationOptionsFactory = static () => s_initializationOptions,
-				// LuaLS has no request that only answers, so the probe is the reserved one that every server must answer with an error.
-				ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 			},
 		};
 	}

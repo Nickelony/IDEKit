@@ -10,7 +10,7 @@ public sealed partial class LanguageServerClientTests
 	public void CaptureServerCapabilities_WithDiagnosticProvider_EnablesPullDiagnostics()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions

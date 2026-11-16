@@ -8,10 +8,10 @@ namespace Nickelony.Lsp.Client;
 /// it states no filter, so no file matches. Equality compares the lists element by element in order, like the rest
 /// of <see cref="NegotiatedServerCapabilities"/>.
 /// </remarks>
-public sealed record NegotiatedFileOperations
+public sealed record NegotiatedFileOperationCapabilities
 {
 	/// <summary>The snapshot of a server that asked for no file operation.</summary>
-	public static NegotiatedFileOperations None { get; } = new();
+	public static NegotiatedFileOperationCapabilities None { get; } = new();
 
 	/// <summary>The filters for <c>workspace/didCreateFiles</c>.</summary>
 	public IReadOnlyList<FileOperationFilterPayload> DidCreate { get; init; } = [];
@@ -32,7 +32,7 @@ public sealed record NegotiatedFileOperations
 	public IReadOnlyList<FileOperationFilterPayload> WillDelete { get; init; } = [];
 
 	/// <inheritdoc/>
-	public bool Equals(NegotiatedFileOperations? other)
+	public bool Equals(NegotiatedFileOperationCapabilities? other)
 	{
 		return other is not null
 			&& (

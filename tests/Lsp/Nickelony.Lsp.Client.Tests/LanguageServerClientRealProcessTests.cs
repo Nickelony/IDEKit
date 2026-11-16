@@ -25,7 +25,7 @@ public sealed class LanguageServerClientRealProcessTests
 		};
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
@@ -78,7 +78,7 @@ public sealed class LanguageServerClientRealProcessTests
 		};
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
@@ -125,7 +125,7 @@ public sealed class LanguageServerClientRealProcessTests
 		};
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
@@ -166,7 +166,7 @@ public sealed class LanguageServerClientRealProcessTests
 	public async Task SendRequestAsync_ForARequestTheServerDoesNotKnow_ThrowsARejectionThatCarriesMethodNotFound()
 	{
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
@@ -219,7 +219,7 @@ public sealed class LanguageServerClientRealProcessTests
 		};
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
@@ -265,7 +265,7 @@ public sealed class LanguageServerClientRealProcessTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: new StdioLanguageServerTransport(missingExecutablePath),
 			options: LanguageServerClientOptions.Default,
 			logger: logger.CreateLogger<LanguageServerClient>()

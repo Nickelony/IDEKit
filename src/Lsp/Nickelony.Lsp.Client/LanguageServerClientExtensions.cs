@@ -558,14 +558,14 @@ public static class LanguageServerClientExtensions
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The linked ranges, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static Task<LinkedEditingRangesPayload?> RequestLinkedEditingRangeAsync(
+	public static Task<LinkedEditingRangesResponse?> RequestLinkedEditingRangeAsync(
 		this ILanguageServerClient client,
 		TextDocumentPositionParams parameters,
 		CancellationToken cancellationToken
 	)
 	{
 		ArgumentNullException.ThrowIfNull(client);
-		return client.SendRequestAsync<LinkedEditingRangesPayload?>(LspMethodNames.LinkedEditingRange, parameters, cancellationToken);
+		return client.SendRequestAsync<LinkedEditingRangesResponse?>(LspMethodNames.LinkedEditingRange, parameters, cancellationToken);
 	}
 
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>

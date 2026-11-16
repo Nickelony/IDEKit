@@ -65,7 +65,7 @@ internal static class TestProviders
 	/// the delay of <paramref name="options"/>, which is the default delay for <see langword="null"/>.
 	/// </remarks>
 	internal static LanguageServerFeatureProvider Create(
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		ILanguageServerClient? client,
 		LanguageServerFeatureProviderOptions? options = null,
 		FileWatcherFactory? workspaceFileWatcherFactory = null,
@@ -83,7 +83,7 @@ internal static class TestProviders
 
 		return new LanguageServerFeatureProvider(
 			profile: profile ?? Profile,
-			workspaceRootDirectoryPaths,
+			workspaceRootFolderPaths,
 			client,
 			options: providerOptions,
 			logger,
@@ -98,18 +98,18 @@ internal static class TestProviders
 	/// Creates a provider whose workspace file watchers come from <paramref name="watchers"/> and watch the sources
 	/// and the configuration file of the test language.
 	/// </summary>
-	/// <param name="workspaceRootDirectoryPaths">The workspace root directories.</param>
+	/// <param name="workspaceRootFolderPaths">The workspace root folders.</param>
 	/// <param name="client">The language-server client, which the provider owns.</param>
 	/// <param name="watchers">The factory that records the watchers the provider creates.</param>
 	/// <returns>The provider.</returns>
 	internal static LanguageServerFeatureProvider CreateWatched(
-		IReadOnlyList<string> workspaceRootDirectoryPaths,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		ILanguageServerClient client,
 		RecordingFileWatcherFactory watchers
 	)
 	{
 		return Create(
-			workspaceRootDirectoryPaths,
+			workspaceRootFolderPaths,
 			client,
 			workspaceFileWatcherFactory: watchers.Factory,
 

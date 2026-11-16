@@ -288,7 +288,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public IReadOnlyList<string?> DiagnosticIdentifiers { get; set; } = [];
 
 	/// <summary>The file operations <see cref="NegotiatedCapabilities"/> reports as wanted by the server.</summary>
-	public NegotiatedFileOperations FileOperations { get; set; } = NegotiatedFileOperations.None;
+	public NegotiatedFileOperationCapabilities FileOperations { get; set; } = NegotiatedFileOperationCapabilities.None;
 
 	/// <summary>The commands <see cref="NegotiatedCapabilities"/> reports as executed by the server.</summary>
 	public IReadOnlyList<string> ExecuteCommands { get; set; } = [];

@@ -12,7 +12,7 @@ public sealed class LinkedEditingProviderTests
 
 	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(TestPaths.Script("a.xml"));
 
-	private static LinkedEditingRangesPayload Payload(object shape) => TestPayloads.Deserialize<LinkedEditingRangesPayload>(shape);
+	private static LinkedEditingRangesResponse Response(object shape) => TestPayloads.Deserialize<LinkedEditingRangesResponse>(shape);
 
 	private static object RangeAt(int line, int start, int end) =>
 		new { start = new { line, character = start }, end = new { line, character = end } };
@@ -55,7 +55,7 @@ public sealed class LinkedEditingProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, LinkedEditingProvider provider) = Create();
 
-		pipeline.Response = Payload(new { ranges = new[] { RangeAt(1, 2, 5), RangeAt(0, 1, 4) }, wordPattern = "[a-z]+" });
+		pipeline.Response = Response(new { ranges = new[] { RangeAt(1, 2, 5), RangeAt(0, 1, 4) }, wordPattern = "[a-z]+" });
 
 		LinkedEditingRanges? answer = await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -69,7 +69,7 @@ public sealed class LinkedEditingProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, LinkedEditingProvider provider) = Create();
 
-		pipeline.Response = Payload(new { ranges = new[] { RangeAt(0, 1, 4), RangeAt(1, 2, 5) }, wordPattern = "  " });
+		pipeline.Response = Response(new { ranges = new[] { RangeAt(0, 1, 4), RangeAt(1, 2, 5) }, wordPattern = "  " });
 
 		LinkedEditingRanges? answer = await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -88,17 +88,17 @@ public sealed class LinkedEditingProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, LinkedEditingProvider provider) = Create();
 
-		pipeline.Response = Payload(new { ranges = new[] { RangeAt(0, 1, 4) } });
+		pipeline.Response = Response(new { ranges = new[] { RangeAt(0, 1, 4) } });
 
 		Assert.IsNull(
 			await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false),
 			"One range links nothing."
 		);
 
-		pipeline.Response = Payload(new { ranges = Array.Empty<object>() });
+		pipeline.Response = Response(new { ranges = Array.Empty<object>() });
 		Assert.IsNull(await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false));
 
-		pipeline.Response = Payload(new { wordPattern = "x" });
+		pipeline.Response = Response(new { wordPattern = "x" });
 		Assert.IsNull(await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false));
 	}
 
@@ -108,7 +108,7 @@ public sealed class LinkedEditingProviderTests
 		(RecordingDocumentRequestPipeline pipeline, LinkedEditingProvider provider) = Create();
 
 		// The second range ends before it starts, so the first would be edited without its partner.
-		pipeline.Response = Payload(new { ranges = new object[] { RangeAt(0, 1, 4), RangeAt(1, 5, 2) } });
+		pipeline.Response = Response(new { ranges = new object[] { RangeAt(0, 1, 4), RangeAt(1, 5, 2) } });
 
 		Assert.IsNull(await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false));
 	}

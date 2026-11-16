@@ -37,7 +37,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 			WorkspaceFileWatchFailure missingRoot = Assert.ContainsSingle(failures);
 
 			Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, missingRoot.Code);
-			Assert.AreEqual(workspaceRoot, missingRoot.WorkspaceRootDirectoryPath);
+			Assert.AreEqual(workspaceRoot, missingRoot.WorkspaceRootFolderPath);
 
 			Directory.CreateDirectory(workspaceRoot);
 
@@ -92,7 +92,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 			Assert.IsTrue(failures[0].Message.Contains("could not be started", StringComparison.OrdinalIgnoreCase));
 			Assert.AreEqual(ProviderFailureCodes.FileWatchStartFailed, failures[0].Code);
 			Assert.AreEqual("Simulated watcher creation failure.", failures[0].Exception?.Message);
-			Assert.AreEqual(workspaceRoot, failures[0].WorkspaceRootDirectoryPath);
+			Assert.AreEqual(workspaceRoot, failures[0].WorkspaceRootFolderPath);
 		}
 		finally
 		{

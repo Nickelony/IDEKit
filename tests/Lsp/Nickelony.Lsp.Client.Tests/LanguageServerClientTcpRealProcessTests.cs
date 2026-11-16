@@ -25,7 +25,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		int port = TcpLanguageServerTransportTests.FindFreePort();
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: StartedOn(port, "--capabilities", CapabilitiesArgument),
 			hooks: null,
 			options: Options(),
@@ -70,7 +70,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		int port = TcpLanguageServerTransportTests.FindFreePort();
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: StartedOn(port, "--capabilities", CapabilitiesArgument),
 			options: Options()
 		);
@@ -106,7 +106,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		int port = TcpLanguageServerTransportTests.FindFreePort();
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: StartedOn(port, "--capabilities", CapabilitiesArgument),
 			options: Options()
 		);
@@ -144,7 +144,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		int port = TcpLanguageServerTransportTests.FindFreePort();
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: StartedOn(port, "--exit-immediately"),
 
 			options: Options() with
@@ -179,7 +179,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		string missingExecutablePath = Path.Combine(Path.GetTempPath(), $"missing-language-server-{Guid.NewGuid():N}.exe");
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: TcpLanguageServerTransport.Launch(missingExecutablePath, TcpLanguageServerTransportTests.FindFreePort()),
 			options: LanguageServerClientOptions.Default
 		);
@@ -208,7 +208,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		int port = TcpLanguageServerTransportTests.FindFreePort();
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 			transport: StartedOn(port, "--capabilities", CapabilitiesArgument, "--listen-delay-ms", "1500"),
 			options: Options()
 		);
@@ -256,7 +256,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 			) { }
 
 			var client = new LanguageServerClient(
-				workspaceRootDirectoryPaths: [Path.GetTempPath()],
+				workspaceRootFolderPaths: [Path.GetTempPath()],
 				transport: TcpLanguageServerTransport.Attach(port),
 				options: Options()
 			);
@@ -307,7 +307,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		};
 
 		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+			workspaceRootFolderPaths: [Path.GetTempPath()],
 
 			transport: StartedOn(
 				port,

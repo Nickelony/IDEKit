@@ -14,7 +14,7 @@ public sealed class LanguageServerFeatureProviderTraceTests
 	{
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 			options: new LanguageServerFeatureProviderOptions { Trace = level }
 		);
@@ -29,7 +29,7 @@ public sealed class LanguageServerFeatureProviderTraceTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
 			hooks: new LanguageServerFeatureProviderHooks { LogTrace = received.Add }
 		);

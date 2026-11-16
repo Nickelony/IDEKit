@@ -75,7 +75,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 		};
 
 		LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			options,
 			profile: profile

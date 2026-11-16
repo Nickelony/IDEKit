@@ -47,7 +47,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 				? new ClientInfoPayload { Name = application.Name, Version = application.Version }
 				: null,
 
-			ResponsivenessProbe = profile.Hooks.ResponsivenessProbe,
+			ResponsivenessProbe = profile.ResponsivenessProbe,
 			HonorDynamicRegistration = tunables.HonorDynamicRegistration,
 			WorkspaceFolderName = tunables.WorkspaceFolderName,
 		};

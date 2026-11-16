@@ -1252,7 +1252,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("CodeKit.LanguageFeatures: RenamePreviewChange", "scenario: A host lists the changes of a RenamePreviewDocument (DocumentViewsGuide)."),
 		("CodeKit.LanguageFeatures: RenamePreviewDocument", "scenario: A host lists the documents of a RenamePreview (DocumentViewsGuide)."),
-		("Lsp.Protocol: FileOperationPatternPayload", "wire: A host reads the record in the filters of NegotiatedFileOperations."),
+		("Lsp.Protocol: FileOperationPatternPayload", "wire: A host reads the record in the filters of NegotiatedFileOperationCapabilities."),
 
 		(
 			"Lsp.Provider.Abstractions: FileOperationTargetExtensions",

@@ -332,6 +332,16 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
+	/// The request that tells a slow server from a hung one when the provider marks a connection unresponsive;
+	/// <see langword="null"/> ends such a session at once.
+	/// </summary>
+	/// <remarks>
+	/// It reaches a client that the provider creates as <see cref="LanguageServerClientOptions.ResponsivenessProbe"/>,
+	/// which describes the answer.
+	/// </remarks>
+	public ResponsivenessProbe? ResponsivenessProbe { get; init; }
+
+	/// <summary>
 	/// The message of the startup-failure report for a transient failure, which the provider retries.
 	/// </summary>
 	/// <remarks>

@@ -27,6 +27,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Provider.Abstractions;
+using Nickelony.Toolkit.LocalPaths;
 
 var workspaceRoot = "/home/user/workspace";   // any absolute local path
 var serverExecutablePath = "/opt/lua-language-server/bin/lua-language-server";
@@ -37,7 +38,7 @@ var profile = LuaLanguageServerProfileFactory.Create(LuaLanguageServerOptions.De
 // An ILogger is an optional constructor argument.
 var provider = new LanguageServerFeatureProvider(
     profile,
-    workspaceRootDirectoryPaths: [workspaceRoot],
+    workspaceRootFolderPaths: [workspaceRoot],
     serverExecutablePath: serverExecutablePath);
 
 provider.DiagnosticsUpdated += (_, eventArgs) => { /* eventArgs.DocumentUri, eventArgs.Diagnostics */ };

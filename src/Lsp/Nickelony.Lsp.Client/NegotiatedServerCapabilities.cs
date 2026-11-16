@@ -285,7 +285,7 @@ public sealed record NegotiatedServerCapabilities
 	public bool SupportsWorkspaceFolderChanges { get; init; }
 
 	/// <summary>The file operations the server wants to hear about, each under its filters.</summary>
-	public NegotiatedFileOperations FileOperations { get; init; } = NegotiatedFileOperations.None;
+	public NegotiatedFileOperationCapabilities FileOperations { get; init; } = NegotiatedFileOperationCapabilities.None;
 
 	/// <summary>
 	/// The diagnostic sources a pull request asks for, by identifier, in the order the server stated

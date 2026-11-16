@@ -11,7 +11,7 @@ public enum MessageType
 
 	Warning = 2,
 
-	Information = 3,
+	Info = 3,
 
 	Log = 4,
 

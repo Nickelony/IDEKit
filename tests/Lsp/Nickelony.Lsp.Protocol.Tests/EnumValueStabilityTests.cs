@@ -94,7 +94,7 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues(
 			(MessageType.Error, 1),
 			(MessageType.Warning, 2),
-			(MessageType.Information, 3),
+			(MessageType.Info, 3),
 			(MessageType.Log, 4),
 			(MessageType.Debug, 5)
 		);

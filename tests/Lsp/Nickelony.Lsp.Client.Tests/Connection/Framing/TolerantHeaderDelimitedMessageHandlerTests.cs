@@ -27,7 +27,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -71,7 +71,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -118,7 +118,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -149,7 +149,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -217,7 +217,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -248,7 +248,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -288,7 +288,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -318,7 +318,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			options: s_clientOptions,
 			logger: logger.CreateLogger<LanguageServerClient>()

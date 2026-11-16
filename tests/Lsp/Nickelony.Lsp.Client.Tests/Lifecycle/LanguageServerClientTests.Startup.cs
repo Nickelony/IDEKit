@@ -65,7 +65,7 @@ public sealed partial class LanguageServerClientTests
 		LanguageServerClientHooks? hooks = null,
 		LanguageServerClientTestHooks? testHooks = null,
 		Func<long, bool>? serverMessageGate = null,
-		IReadOnlyList<string>? workspaceRootDirectoryPaths = null,
+		IReadOnlyList<string>? workspaceRootFolderPaths = null,
 		bool answerShutdown = true,
 		Func<ScriptedStartupAttempt, ILanguageServerConnection>? connect = null
 	)
@@ -79,7 +79,7 @@ public sealed partial class LanguageServerClientTests
 		}
 
 		return new LanguageServerClient(
-			workspaceRootDirectoryPaths: workspaceRootDirectoryPaths ?? [TestPaths.Root],
+			workspaceRootFolderPaths: workspaceRootFolderPaths ?? [TestPaths.Root],
 			transport: new ScriptedLanguageServerTransport(attempts, answerShutdown, connect),
 			hooks,
 			options: options ?? s_defaultClientOptions,
@@ -250,7 +250,7 @@ public sealed partial class LanguageServerClientTests
 			LanguageServerClientHooks? hooks = null,
 			Func<long, bool>? serverMessageGate = null,
 			LanguageServerClientTestHooks? testHooks = null,
-			IReadOnlyList<string>? workspaceRootDirectoryPaths = null,
+			IReadOnlyList<string>? workspaceRootFolderPaths = null,
 			bool answerShutdown = true,
 			Func<ScriptedStartupAttempt, ILanguageServerConnection>? connect = null
 		)
@@ -265,7 +265,7 @@ public sealed partial class LanguageServerClientTests
 				hooks,
 				testHooks,
 				serverMessageGate,
-				workspaceRootDirectoryPaths,
+				workspaceRootFolderPaths,
 				answerShutdown,
 				connect
 			);
@@ -800,7 +800,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport,
 			hooks: null,
 			options: s_defaultClientOptions

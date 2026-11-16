@@ -90,7 +90,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task DiagnosticsCoalescer_CoalescesQueuedDiagnosticsByFile()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -127,7 +127,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task DiagnosticsCoalescer_UnderACaseSensitiveIdentityPolicy_KeepsFileUrisThatDifferOnlyByCaseApart()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 
@@ -172,7 +172,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task DiagnosticsCoalescer_UnderACaseInsensitiveIdentityPolicy_CoalescesFileUrisThatDifferOnlyByCase()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 
@@ -219,7 +219,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		// The payloads are queued while the coalescer is idle, so the gate that accepts only the current generation judges both at once.
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -264,7 +264,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		// The payloads are queued while the coalescer is idle, so the gate that accepts only the current generation judges both at once.
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -310,7 +310,7 @@ public sealed partial class LanguageServerClientTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -361,7 +361,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task DiagnosticsCoalescer_SlowSubscriberDoesNotBlockLaterSubscriber()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -411,7 +411,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task DiagnosticsCoalescer_SubscribersReceiveIndependentDiagnosticsSnapshots()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -464,7 +464,7 @@ public sealed partial class LanguageServerClientTests
 		string uri = TestUris.FileUri("test.ext");
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -529,7 +529,7 @@ public sealed partial class LanguageServerClientTests
 		string uri = TestUris.FileUri("test.ext");
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -612,7 +612,7 @@ public sealed partial class LanguageServerClientTests
 		string uri = TestUris.FileUri("test.ext");
 
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -664,7 +664,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task DiagnosticsCoalescer_DoesNotCoalesceNonFileUrisThatDifferOnlyByCase()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions,
@@ -706,7 +706,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task Dispose_DropsPayloadQueuedForSubscriberBeforeDisposal()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -756,7 +756,7 @@ public sealed partial class LanguageServerClientTests
 	public void QueueDiagnosticsPublished_AfterTeardown_IsDroppedAndTheRouterStaysDrained()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -775,7 +775,7 @@ public sealed partial class LanguageServerClientTests
 	public void QueueServerRefreshRequested_ForDiagnostics_AfterTeardown_IsDroppedAndTheRouterStaysDrained()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions

@@ -11,7 +11,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 	public async Task AddWorkspaceFolderAsync_PassesTheFolderToTheClient()
 	{
 		using var client = new FakeLanguageServerClient();
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		Assert.IsTrue(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 		Assert.AreSequenceEqual([TestPaths.SecondaryRoot], [.. client.WorkspaceFolders.Paths]);
@@ -23,7 +23,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 	public async Task RemoveWorkspaceFolderAsync_PassesTheFolderToTheClient()
 	{
 		using var client = new FakeLanguageServerClient();
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot);
 
@@ -36,7 +36,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 	public async Task WorkspaceFolderMembers_AfterDisposal_ChangeNothing()
 	{
 		using var client = new FakeLanguageServerClient();
-		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		provider.Dispose();
 
@@ -49,7 +49,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 	public async Task WorkspaceFolderMembers_ForAnEmptyPath_Throw()
 	{
 		using var client = new FakeLanguageServerClient();
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => provider.AddWorkspaceFolderAsync(" "));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.RemoveWorkspaceFolderAsync(null!));
@@ -64,7 +64,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 		watchers.UsePassiveWatcher(TestPaths.SecondaryRoot);
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 			workspaceFileWatcherFactory: watchers.Factory
 		);

@@ -50,7 +50,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -82,7 +82,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			options: new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true, ConfirmAnnotatedEdits = true },
 			logger: logger
@@ -114,7 +114,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -155,7 +155,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.CreateForLanguages([RoslynLanguage.CSharp, RoslynLanguage.VisualBasic]),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -187,7 +187,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -233,7 +233,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -299,7 +299,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -339,7 +339,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 				new RoslynLanguageServerOptions { OfferNestedAndFixAllCodeActions = true }
 			),
 
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -408,7 +408,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, options),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -447,7 +447,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -500,7 +500,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, options),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);
@@ -533,7 +533,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
-			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			workspaceRootFolderPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
 		);

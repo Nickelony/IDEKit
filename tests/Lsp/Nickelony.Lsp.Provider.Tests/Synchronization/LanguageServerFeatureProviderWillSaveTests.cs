@@ -45,7 +45,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		if (timeout is { } bound)
 			options = options with { WillSaveWaitUntilTimeout = bound };
 
-		return TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options, timeProvider: timeProvider);
+		return TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client, options, timeProvider: timeProvider);
 	}
 
 	[TestMethod]

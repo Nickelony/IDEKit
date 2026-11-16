@@ -89,7 +89,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task InvokeServerRefreshRequested_WhenSubscriberIsBusy_CoalescesPendingSignalsPerSubscriber()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -210,7 +210,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task InvokeServerRefreshRequested_AfterUnsubscribe_DoesNotDeliverQueuedCallbacks()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions
@@ -330,7 +330,7 @@ public sealed partial class LanguageServerClientTests
 	public void QueueServerRefreshRequested_AfterTeardown_IsDroppedAndTheRouterStaysDrained()
 	{
 		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
+			workspaceRootFolderPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
 			options: s_defaultClientOptions

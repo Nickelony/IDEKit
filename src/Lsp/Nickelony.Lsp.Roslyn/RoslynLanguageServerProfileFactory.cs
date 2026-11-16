@@ -136,19 +136,19 @@ public static class RoslynLanguageServerProfileFactory
 			ServerLineTerminators = LineTerminatorMode.Unicode,
 			ClientCapabilities = ClientCapabilities,
 			Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ServerArgumentsBuilder.Build(serverOptions) },
+			// The Roslyn server has no request that only answers, so the probe is the reserved one that every server must answer with an error.
+			ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 
 			Hooks = new LanguageServerProfileHooks
 			{
 				IsConfigurationPath = s_isConfigurationPath,
 				SettingsFactory = () => SettingsBuilder.Build(serverOptions),
 				InitializationOptionsFactory = () => InitializationOptionsBuilder.Build(serverOptions),
-				// The Roslyn server has no request that only answers, so the probe is the reserved one that every server must answer with an error.
-				ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 				ClientCodeActionsFactory = serverOptions.OfferNestedAndFixAllCodeActions ? ClientCodeActionBuilder.Build : null,
 				ClientCompletionEditFactory = ClientCompletionEditBuilder.Build,
 
 				SessionStartNotificationsFactory = (roots, cancellationToken) =>
-					ProjectLoadNotificationBuilder.Build(descriptors, options: serverOptions, workspaceRootDirectoryPaths: roots, cancellationToken),
+					ProjectLoadNotificationBuilder.Build(descriptors, options: serverOptions, workspaceRootFolderPaths: roots, cancellationToken),
 			},
 		};
 	}

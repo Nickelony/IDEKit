@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Client;
 /// The version of the set, which is <c>0</c> for the folders the client was created with and grows
 /// by one for every folder that joins or leaves.
 /// </param>
-/// <param name="Paths">The normalized root directory paths, in the order the folders joined.</param>
+/// <param name="Paths">The normalized root folder paths, in the order the folders joined.</param>
 /// <param name="Folders">The workspace folders advertised to the server, one per path in the same order.</param>
 /// <remarks>
 /// The snapshot is immutable, so a reader that holds one sees a consistent set while the client moves on to the next.

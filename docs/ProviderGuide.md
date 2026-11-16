@@ -125,12 +125,13 @@ A host that creates, renames or deletes a file wraps the operation in `RunFileOp
 the server for its edit, applies it through the host, runs the operation and tells the server, as the
 [provider authoring guide](ProviderAuthoring.md) describes.
 
-A host that writes a file calls `WillSaveDocumentAsync` of `IWillSaveTarget` before the write, applies the edit it returns,
-and calls `SaveDocument` after the write, so a server that asked for `textDocument/willSaveWaitUntil` and one that asked
-for `textDocument/didSave` learn of the save. An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members
-itself: it hands the provider to a `DocumentSynchronizer`, which opens each document once however many views show
-it and reports each commit as a save, as the
-[document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes.
+A host that writes a file calls `WillSaveDocumentAsync` of `IWillSaveTarget` before the write, applies the edit it
+returns, and calls `SaveDocument` after the write, so a server that asked for `textDocument/willSaveWaitUntil` and one
+that asked for `textDocument/didSave` learn of the save. An editor host that keeps its documents in a
+`DocumentViewCoordinator` hands the provider to a `DocumentSynchronizer`, which opens each document once however many
+views show it and reports each commit as a save, as the
+[document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes. The synchronizer
+sends no will-save, so that host calls `WillSaveDocumentAsync` itself before it writes the file.
 
 ## Several servers on one document
 

@@ -49,10 +49,10 @@ internal static class LanguageServerFeatureProviderTestExtensions
 		this LanguageServerFeatureProvider provider,
 		FakeStatefulLanguageServerClient client,
 		RecordingFileWatcherFactory watchers,
-		string workspaceRootDirectoryPath
+		string workspaceRootFolderPath
 	)
 	{
-		if (watchers.CreationsFor(workspaceRootDirectoryPath).Count > 0)
+		if (watchers.CreationsFor(workspaceRootFolderPath).Count > 0)
 			return;
 
 		bool originalIsReady = client.IsReady;
@@ -64,7 +64,7 @@ internal static class LanguageServerFeatureProviderTestExtensions
 			client.StartResult = true;
 
 			await provider
-				.GetHoverAsync(Path.Combine(workspaceRootDirectoryPath, ".watcher-bootstrap.test"), "local bootstrap = true", new TextPosition(0, 0))
+				.GetHoverAsync(Path.Combine(workspaceRootFolderPath, ".watcher-bootstrap.test"), "local bootstrap = true", new TextPosition(0, 0))
 				.ConfigureAwait(false);
 		}
 		finally
@@ -73,7 +73,7 @@ internal static class LanguageServerFeatureProviderTestExtensions
 			client.StartResult = originalStartResult;
 		}
 
-		if (watchers.CreationsFor(workspaceRootDirectoryPath).Count == 0)
+		if (watchers.CreationsFor(workspaceRootFolderPath).Count == 0)
 			throw new InvalidOperationException("The workspace file watcher factory did not run during the startup request.");
 
 		client.ClearSentMessages();

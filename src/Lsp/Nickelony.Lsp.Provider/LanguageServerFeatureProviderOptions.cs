@@ -106,8 +106,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </para>
 	/// <para>
 	/// The restart ends the session without the graceful shutdown unless the profile's
-	/// <see cref="LanguageServerProfileHooks.ResponsivenessProbe"/> shows that the server still answers.
-	/// It does not count toward <see cref="MaxServerRestarts"/>.
+	/// <see cref="LanguageServerProfile.ResponsivenessProbe"/> shows that the server still answers. It does not count
+	/// toward <see cref="MaxServerRestarts"/>.
 	/// </para>
 	/// </remarks>
 	public int RequestTimeoutRestartThreshold
@@ -489,7 +489,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// or is <see langword="null"/> to name it after the last segment of its path.
 	/// </summary>
 	/// <remarks>
-	/// The delegate receives the normalized root directory path and returns the display
+	/// The delegate receives the normalized root folder path and returns the display
 	/// name a server shows for the folder, such as the name of a project. It runs when the client builds its roots
 	/// and when a root is added, and a name that is blank counts as the path's last segment. A server may use the name
 	/// in its own messages, and the roots keep their paths whatever the names are.

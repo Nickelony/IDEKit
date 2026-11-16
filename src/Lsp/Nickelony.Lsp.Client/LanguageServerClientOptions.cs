@@ -179,7 +179,7 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The argument holds the normalized workspace root directory paths in caller order; the first entry
+	/// The argument holds the normalized workspace root folder paths in caller order; the first entry
 	/// is the primary root. This delegate may run on a background connection thread during startup.
 	/// </para>
 	/// <para>
@@ -200,7 +200,7 @@ public sealed record LanguageServerClientOptions
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The argument holds the normalized workspace root directory paths in caller order; the first entry
+	/// The argument holds the normalized workspace root folder paths in caller order; the first entry
 	/// is the primary root. This delegate may run on a background connection thread during startup.
 	/// </remarks>
 	public Func<IReadOnlyList<string>, object?> InitializationOptionsFactory
@@ -238,7 +238,7 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The first argument holds the normalized workspace root directory paths in caller order; the second holds
+	/// The first argument holds the normalized workspace root folder paths in caller order; the second holds
 	/// the parameters that the other options produced, so the hook adjusts them with a <c>with</c> expression.
 	/// The client normalizes the <see cref="InitializeParams.Capabilities"/> object that the hook returns,
 	/// whether the hook replaced it or edited it in place, so the hook cannot disable a capability rule
@@ -268,7 +268,7 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The argument holds the normalized workspace root directory paths in caller order.
+	/// The argument holds the normalized workspace root folder paths in caller order.
 	/// The client sends the notifications in list order, before the settings push and before the session reports ready,
 	/// so they reach the server ahead of every document notification. A server that loads its projects only when asked,
 	/// such as the Roslyn language server with <c>project/open</c>, needs them.
@@ -327,7 +327,7 @@ public sealed record LanguageServerClientOptions
 	/// or is <see langword="null"/> to name it after the last segment of its path.
 	/// </summary>
 	/// <remarks>
-	/// The delegate receives the normalized root directory path and returns the display name a server shows
+	/// The delegate receives the normalized root folder path and returns the display name a server shows
 	/// for the folder. It runs when the client is built and when a root is added, and a blank name counts as the last
 	/// segment of the path. The roots keep their paths whatever the names are, so the name never decides which folders
 	/// are duplicates.

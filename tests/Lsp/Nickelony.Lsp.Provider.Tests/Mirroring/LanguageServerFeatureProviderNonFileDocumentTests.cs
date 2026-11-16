@@ -345,7 +345,7 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 		using FakeStatefulLanguageServerClient client = CreateClient();
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootDirectoryPaths: [s_workspaceRoot],
+			workspaceRootFolderPaths: [s_workspaceRoot],
 			client,
 			workspaceFileWatcherFactory: watchers.Factory,
 			profile: s_servesUntitled
