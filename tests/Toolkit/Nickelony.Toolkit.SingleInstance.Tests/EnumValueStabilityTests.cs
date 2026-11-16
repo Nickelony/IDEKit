@@ -12,10 +12,11 @@ public sealed class EnumValueStabilityTests
 	[DataRow(SingleInstanceSendOutcome.Unavailable, 2)]
 	[DataRow(SingleInstanceSendOutcome.Failed, 3)]
 	[DataRow(SingleInstanceSendOutcome.Canceled, 4)]
+	[DataRow(SingleInstanceSendOutcome.HeldByAnotherOwner, 5)]
 	public void SingleInstanceSendOutcome_Member_KeepsItsValue(SingleInstanceSendOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void SingleInstanceSendOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<SingleInstanceSendOutcome>());
+	public void SingleInstanceSendOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(6, Enum.GetValues<SingleInstanceSendOutcome>());
 
 	[TestMethod]
 	[DataRow(SingleInstanceCloseOutcome.Unknown, 0)]

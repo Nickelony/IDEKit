@@ -19,4 +19,10 @@ public enum SingleInstanceSendOutcome
 
 	/// <summary>The token canceled the hand-over.</summary>
 	Canceled = 4,
+
+	/// <summary>
+	/// A pipe of the name exists and belongs to another user, or to an elevated process of this user, so no owner
+	/// that this instance may reach runs; the instance can start without the gate.
+	/// </summary>
+	HeldByAnotherOwner = 5,
 }

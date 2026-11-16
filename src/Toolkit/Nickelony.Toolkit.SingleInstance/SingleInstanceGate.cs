@@ -178,7 +178,8 @@ public sealed class SingleInstanceGate : IDisposable
 		}
 		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException)
 		{
-			// Another process of the current user already serves the pipe name, so this instance is not the owner whatever the lock said.
+			// A process that holds no lock of this user already serves the pipe name, such as a process of another user that took the name first,
+			// so this instance is not the owner, and a hand-over then reports the pipe as held by another owner.
 			firstServer?.Dispose();
 			firstCloseServer?.Dispose();
 			lockFile.Dispose();
@@ -201,7 +202,9 @@ public sealed class SingleInstanceGate : IDisposable
 	/// <remarks>
 	/// A connection that finds no owner within a few seconds
 	/// ends as <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance may then call
-	/// <see cref="TryAcquire"/> again to become the owner.
+	/// <see cref="TryAcquire"/> again to become the owner. A pipe of the name that belongs to another user
+	/// or to an elevated process ends as <see cref="SingleInstanceSendOutcome.HeldByAnotherOwner"/>, which no owner
+	/// of this user causes, so the instance can start without the gate.
 	/// </remarks>
 	public static async Task<SingleInstanceSendOutcome> SendAsync(
 		string appName,
@@ -237,7 +240,11 @@ public sealed class SingleInstanceGate : IDisposable
 		{
 			return SingleInstanceSendOutcome.Canceled;
 		}
-		catch (Exception exception) when (exception is TimeoutException or UnauthorizedAccessException)
+		catch (UnauthorizedAccessException)
+		{
+			return SingleInstanceSendOutcome.HeldByAnotherOwner;
+		}
+		catch (TimeoutException)
 		{
 			return SingleInstanceSendOutcome.Unavailable;
 		}

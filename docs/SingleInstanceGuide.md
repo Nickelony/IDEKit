@@ -71,6 +71,7 @@ and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that
 | `Unavailable` | No owner answered within a few seconds. The later instance can call `TryAcquire` again. |
 | `Failed` | The connection broke or the owner refused the message. |
 | `Canceled` | The token canceled the hand-over. |
+| `HeldByAnotherOwner` | A pipe of the name belongs to another user or to an elevated process, so no owner this instance may reach runs. The instance can start without the gate. |
 
 - **A message is bounded.** It holds at most `SingleInstanceGate.MaxArgumentCount` arguments of
   `SingleInstanceGate.MaxArgumentBytes` bytes each. `SendAsync` rejects a larger one, and the owner refuses it before

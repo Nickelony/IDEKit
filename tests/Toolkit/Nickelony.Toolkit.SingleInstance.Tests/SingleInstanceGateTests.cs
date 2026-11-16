@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
 using System.IO.Pipes;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.SingleInstance.Tests;
@@ -200,6 +203,43 @@ public sealed class SingleInstanceGateTests
 
 		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? next));
 		next.Dispose();
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task APipeThatNoAccountOfThisUserMayOpen_IsReportedAsHeldByAnotherOwner_AndIsNotAnOwnerOfTheName()
+	{
+		string name = UniqueName();
+
+		using NamedPipeServerStream squatter = CreatePipeClosedToTheCurrentUser(SingleInstanceGate.PipeNameOf(name));
+
+		Assert.IsFalse(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? gate));
+		Assert.IsNull(gate);
+
+		Assert.AreEqual(SingleInstanceSendOutcome.HeldByAnotherOwner, await SingleInstanceGate.SendAsync(name, ["x"], Token));
+	}
+
+	[SupportedOSPlatform("windows")]
+	private static NamedPipeServerStream CreatePipeClosedToTheCurrentUser(string pipeName)
+	{
+		var security = new PipeSecurity();
+
+		using (var identity = WindowsIdentity.GetCurrent())
+			security.AddAccessRule(new PipeAccessRule(identity.User!, PipeAccessRights.FullControl, AccessControlType.Deny));
+
+		security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));
+
+		return NamedPipeServerStreamAcl.Create(
+			pipeName,
+			direction: PipeDirection.InOut,
+			maxNumberOfServerInstances: 1,
+			transmissionMode: PipeTransmissionMode.Byte,
+			options: PipeOptions.Asynchronous,
+			inBufferSize: 0,
+			outBufferSize: 0,
+			pipeSecurity: security
+		);
 	}
 
 	[TestMethod]
