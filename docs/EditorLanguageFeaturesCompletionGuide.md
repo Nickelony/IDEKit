@@ -252,7 +252,7 @@ Completion and signature help open on typed characters by default:
   default policy requests at once on each of them, so a host can change only the characters, by wrapping its
   provider in one that answers its own `TriggerCharacters`.
 - `CompletionControllerHooks.ScopeAt` answers the `CompletionScopes` value at the caret. Telling a comment
-  from code depends on the language, so it stays a host hook. Without the hook, every offset counts as code.
+  from code depends on the language, so the host supplies the hook. Without it, every offset counts as code.
   An answer of `None` opens nothing, trigger characters included, so the hook also turns typing triggers off
   at run time.
 - Every `RequestAsync`, a trigger character's included, cancels the word request that an earlier keystroke
