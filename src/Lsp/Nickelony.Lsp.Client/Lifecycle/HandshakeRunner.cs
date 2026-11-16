@@ -126,10 +126,12 @@ internal sealed class HandshakeRunner
 
 		await MarkReadyAsync(session, advertisedRoots, cancellationToken).ConfigureAwait(false);
 
-		// A level that the host set after the request took its trace member was kept and sent nowhere, because the session was not ready. The
-		// session is ready now, so a later change sends itself, and the check comes after the readiness so that no change falls between the two.
-		// The send goes through the gate of the trace state and reads the level inside it, so a level that the host sets and sends meanwhile is
-		// not followed by the older level this check read.
+		// A level that the host set after the request took its trace member was kept and sent nowhere, because the session was not
+		// ready. The session is ready now, so a later change sends itself, and the check comes after the readiness, so that no change
+		// falls between the two.
+
+		// The send goes through the gate of the trace state and reads the level inside it, so a level that the host sets and sends
+		// meanwhile is not followed by the older level this check read.
 		await _traceLevel
 			.SendCurrentAsync(
 				send: level =>

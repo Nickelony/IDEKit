@@ -13,7 +13,7 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 {
-	/// <summary>Indicates whether the language server finished initialization and can accept requests.</summary>
+	/// <summary>Whether the language server finished initialization and can accept requests.</summary>
 	bool IsReady { get; }
 
 	/// <summary>The current connection generation for the active language-server session.</summary>
@@ -114,7 +114,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <param name="cancellationToken">A token that can cancel startup.</param>
 	/// <returns>
 	/// A ready result when the client is ready. Otherwise, a result that is not ready,
-	/// which carries the exception of the attempt this call ran and carries none when no exception
+	/// which carries the exception of the attempt this call ran, or none when no exception
 	/// ended the call, as when disposal ended it. A server that exits during startup ends the attempt
 	/// with a <see cref="LanguageServerConnectionUnavailableException"/> that names the exit code when the client
 	/// could read it.

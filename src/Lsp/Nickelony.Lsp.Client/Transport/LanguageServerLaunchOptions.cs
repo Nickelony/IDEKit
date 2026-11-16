@@ -98,9 +98,8 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>
-	/// Additional environment variables applied to the language-server process; the variables are added
-	/// on top of the environment the process would otherwise inherit, and the dictionary is copied on assignment
-	/// with <see langword="null"/> meaning none.
+	/// Additional environment variables for the language-server process, added to the environment
+	/// it would otherwise inherit; the dictionary is copied on assignment, and <see langword="null"/> means none.
 	/// </summary>
 	/// <exception cref="ArgumentException">
 	/// The assigned dictionary contains two entries that compare equal
@@ -117,15 +116,14 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>
-	/// The factory that supplies the child-process lifetime guard the transport
-	/// binds a spawned server process to; defaults to <see langword="null"/>, which selects the platform default
-	/// (a shared kill-on-close job object on Windows, a documented no-op elsewhere).
+	/// The factory of the child-process lifetime guard that binds a spawned server process;
+	/// defaults to <see langword="null"/>, which selects the platform default.
 	/// </summary>
 	/// <remarks>
-	/// Assign a factory to replace the platform default, for example to bind the child to a container
-	/// or job the host already owns, or to install a guard with host-specific teardown semantics. The transport invokes
-	/// the factory once per connect so it can return a fresh guard for each session, and it logs a guard's failure
-	/// to bind at the debug level.
+	/// The platform default is a shared kill-on-close job object on Windows and a documented no-op elsewhere.
+	/// Assign a factory to replace it, for example to bind the child to a container or job the host already owns,
+	/// or to install a guard with host-specific teardown semantics. The transport invokes the factory once per connect
+	/// so it can return a fresh guard for each session, and it logs a guard's failure to bind at the debug level.
 	/// </remarks>
 	public Func<IChildProcessLifetimeGuard>? ChildProcessLifetimeGuardFactory { get; init; }
 

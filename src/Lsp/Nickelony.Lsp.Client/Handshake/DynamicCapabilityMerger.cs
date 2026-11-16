@@ -141,9 +141,9 @@ internal sealed class DynamicCapabilityMerger
 		}
 	}
 
-	// A server that registers one method for several languages sends one registration for each, and every one of them stands until it is
-	// unregistered, so the capability holds what all of them state: the lists unite, the flags OR, and the later registration decides the
-	// rest. The legend of the semantic tokens does not unite, because the token data of a response indexes into one legend.
+	// A server that registers one method for several languages sends one registration for each, and each stands until it is
+	// unregistered, so the capability holds what all of them state: the lists unite, the flags OR, and the later registration
+	// decides the rest. The legend of the semantic tokens does not unite, because the token data of a response indexes into one legend.
 	private static DynamicCapabilityDescriptor Combine(List<DynamicCapabilityDescriptor> sameMethod)
 	{
 		DynamicCapabilityDescriptor last = sameMethod[^1];

@@ -3,9 +3,8 @@ using System.Buffers;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// An <see cref="IBufferWriter{T}"/> that passes every write to another writer and keeps
-/// the first bytes of what it passed, so the hang report sees the head of an outgoing message without a second copy
-/// of the whole message.
+/// An <see cref="IBufferWriter{T}"/> that passes writes to another writer and keeps the first bytes, so the hang report
+/// sees an outgoing message's head without a second copy.
 /// </summary>
 internal sealed class HeadRecordingBufferWriter(IBufferWriter<byte> target, int maxHeadBytes) : IBufferWriter<byte>
 {

@@ -1,9 +1,8 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Provides the subscriber list management shared by the sequential subscriber sets: one lock guards the subscriber
-/// list so addition and removal are atomic with respect to dispatch, and completion is terminal so a later addition
-/// cannot re-enable delivery during teardown.
+/// Manages the subscriber list of a sequential subscriber set: one lock makes addition and removal atomic
+/// with respect to dispatch, and completion is terminal, so a later addition cannot re-enable delivery during teardown.
 /// </summary>
 /// <typeparam name="THandler">The subscriber delegate type.</typeparam>
 /// <typeparam name="TSubscription">The per-subscriber subscription type this set stores.</typeparam>
@@ -62,9 +61,8 @@ internal abstract class SequentialSubscriberSet<THandler, TSubscription>
 	}
 
 	/// <summary>
-	/// Completes the set for disposal: the set is sealed against further additions,
-	/// every subscription is marked disposed, and its pending work is dropped so no further work is delivered
-	/// to any subscriber.
+	/// Completes the set for disposal: it rejects further additions, marks every subscription disposed,
+	/// and drops its pending work so that no subscriber receives more.
 	/// </summary>
 	internal void Complete()
 	{

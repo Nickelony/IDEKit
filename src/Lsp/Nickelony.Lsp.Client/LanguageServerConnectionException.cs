@@ -1,11 +1,11 @@
 namespace Nickelony.Lsp.Client;
 
-/// <summary>
-/// The base exception for every failure caused by the language-server connection being unusable:
-/// no ready connection is active, the connection became unavailable while an operation was in flight, or the operation
-/// outcome was discarded because the connection was superseded.
-/// </summary>
+/// <summary>The base exception for every failure caused by an unusable language-server connection.</summary>
 /// <remarks>
+/// <para>
+/// The family covers three cases: no ready connection is active, the connection became unavailable while an operation
+/// was in flight, and the operation's outcome was discarded because the connection was superseded.
+/// </para>
 /// <para>
 /// Every connection-usability failure that <see cref="ILanguageServerClient"/> reports derives from this type,
 /// and this type derives from <see cref="IOException"/>, so a host can catch one type for the whole family while code
@@ -21,6 +21,7 @@ public abstract class LanguageServerConnectionException : IOException
 {
 	private const string DefaultMessage = "The language server connection is unusable.";
 
+	/// <summary>Creates an exception with the default message.</summary>
 	protected LanguageServerConnectionException()
 		: base(DefaultMessage) { }
 

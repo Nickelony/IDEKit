@@ -464,9 +464,17 @@ internal sealed class ClientRpcTarget
 	/// A token that the server's cancellation of the request and the end of the session cancel.
 	/// </param>
 	/// <returns>
-	/// The action the hook chose, or <see langword="null"/> when the user chose none, the hook chose an action
-	/// the server did not offer, the hook is unset or failed, or the request was canceled. A failed hook is logged,
-	/// and the message is then logged as it is without a hook.
+	/// The action the hook chose, or <see langword="null"/> in these cases:
+	/// <list type="bullet">
+	/// <item><description>The user chose none.</description></item>
+	/// <item><description>The hook chose an action that the server did not offer.</description></item>
+	/// <item>
+	/// <description>
+	/// The hook is unset or failed. A failed hook is logged, and the message is then logged as it is.
+	/// </description>
+	/// </item>
+	/// <item><description>The request was canceled.</description></item>
+	/// </list>
 	/// </returns>
 	[JsonRpcMethod(LspMethodNames.ShowMessageRequest, UseSingleObjectParameterDeserialization = true)]
 	public async Task<MessageActionItemPayload?> ShowMessageRequestAsync(ShowMessageRequestParams parameters, CancellationToken cancellationToken)

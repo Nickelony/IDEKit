@@ -41,7 +41,7 @@ internal sealed class ConnectionState
 		_merger = merger ?? new DynamicCapabilityMerger(NullLogger.Instance);
 	}
 
-	/// <summary>Indicates whether the published connection snapshot completed initialization.</summary>
+	/// <summary>Whether the published connection snapshot completed initialization.</summary>
 	internal bool IsReady => Volatile.Read(ref _publishedSnapshot).IsReady;
 
 	/// <summary>The connection generation of the published connection snapshot.</summary>

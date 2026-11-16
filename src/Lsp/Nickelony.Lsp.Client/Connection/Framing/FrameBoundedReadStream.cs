@@ -3,26 +3,26 @@ using System.Globalization;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Passes the server's output through unchanged and throws a <see cref="ServerOutputLimitException"/>
-/// as soon as a frame announces more bytes than <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> allows,
-/// or announces its length in a form the stream cannot compare with the bound.
+/// Passes the server's output through unchanged and throws a <see cref="ServerOutputLimitException"/> as soon as a frame
+/// announces more bytes than <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> allows.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The stream reads the header block of each frame as the bytes pass and compares the announced content
-/// length with the bound before it lets the content through, so the message handler never buffers more than the header
-/// block and the read that carried it. The header lines are the <c>Content-Length: n</c> and <c>Content-Type</c>
-/// lines of the base protocol, each ended by a line feed, and a blank line ends the block. A header block that passes
-/// the bound without a blank line fails the same way.
+/// The stream reads the header block of each frame as the bytes pass and compares the announced content length with the
+/// bound before it lets the content through, so the message handler never buffers more than the header block and the read
+/// that carried it. The header lines are the <c>Content-Length: n</c> and <c>Content-Type</c> lines of the base protocol,
+/// each ended by a line feed, and a blank line ends the block. A header block that passes the bound without a blank line
+/// fails the same way.
 /// </para>
 /// <para>
-/// The stream reads
-/// a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits,
-/// with spaces or tabs around them. The message handler also reads a sign and other whitespace,
-/// matches the name in one letter case only, and keeps the last of several lines. The stream and the handler could read
-/// two different lengths for those forms and let a larger frame through. The session therefore fails on a sign,
-/// a value that is not digits, more than <see cref="MaxLengthDigits"/> digits after the leading zeros, a line longer
-/// than <see cref="TrackedLineBytes"/> bytes, and a second line in one header block.
+/// The stream also fails on a <c>Content-Length</c> that it cannot compare with the bound, because the message handler reads
+/// some forms differently and could let a larger frame through. The session fails on:
+/// <list type="bullet">
+/// <item><description>A sign, or a value that is not digits.</description></item>
+/// <item><description>More than <see cref="MaxLengthDigits"/> digits after the leading zeros.</description></item>
+/// <item><description>A line longer than <see cref="TrackedLineBytes"/> bytes.</description></item>
+/// <item><description>A second line in one header block.</description></item>
+/// </list>
 /// </para>
 /// <para>
 /// The stream leaves its inner stream open, because the connection owns it.

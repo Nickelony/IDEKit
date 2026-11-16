@@ -335,8 +335,8 @@ public sealed record LanguageServerClientOptions
 	public Func<string, string>? WorkspaceFolderName { get; init; }
 
 	/// <summary>
-	/// The policy that decides whether two spellings of a URI identify one workspace root or one document;
-	/// defaults to a policy with the case rule of the current platform and no declared volume.
+	/// The policy that decides whether two URI spellings identify one workspace root or one document;
+	/// defaults to the case rule of the current platform with no declared volume.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>

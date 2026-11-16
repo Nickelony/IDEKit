@@ -104,9 +104,8 @@ public sealed class LanguageServerClientHooks
 	public Action<JsonElement>? TelemetryEvent { get; init; }
 
 	/// <summary>
-	/// Answers the requests, and receives the notifications, that the server sends under a method
-	/// name the client does not handle itself, keyed by that name; the dictionary is copied on assignment,
-	/// and <see langword="null"/> means none.
+	/// Answers the requests and receives the notifications that the server sends under a method name the client
+	/// does not handle itself, keyed by that name; <see langword="null"/> means none.
 	/// </summary>
 	/// <exception cref="ArgumentException">
 	/// A key is empty or whitespace-only, starts with <c>rpc.</c> or names a method
@@ -114,7 +113,7 @@ public sealed class LanguageServerClientHooks
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A handler receives
+	/// The dictionary is copied on assignment. A handler receives
 	/// the raw <c>params</c> of the message, a JSON <c>null</c> when the message carries none, and returns the result
 	/// of the request: <see langword="null"/> answers JSON <c>null</c>. The server drops the result of a notification,
 	/// so the same handler serves both. The extension messages of servers such as Razor, ESLint or Godot

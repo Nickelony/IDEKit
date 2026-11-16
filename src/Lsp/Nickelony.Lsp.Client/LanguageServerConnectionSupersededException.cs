@@ -12,6 +12,7 @@ public sealed class LanguageServerConnectionSupersededException : LanguageServer
 {
 	private const string DefaultMessage = "The language server connection was superseded before the request completed.";
 
+	/// <summary>Creates an exception with the default message.</summary>
 	public LanguageServerConnectionSupersededException()
 		: base(DefaultMessage) { }
 

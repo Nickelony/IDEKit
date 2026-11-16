@@ -13,6 +13,7 @@ public sealed class LanguageServerConnectionUnavailableException : LanguageServe
 {
 	private const string DefaultMessage = "The language server connection became unavailable before the operation completed.";
 
+	/// <summary>Creates an exception with the default message.</summary>
 	public LanguageServerConnectionUnavailableException()
 		: base(DefaultMessage) { }
 

@@ -417,7 +417,7 @@ internal sealed class ProtocolSender
 		);
 	}
 
-	/// <summary>Indicates whether an exception means that the connection itself failed.</summary>
+	/// <summary>Returns whether an exception means that the connection itself failed.</summary>
 	/// <param name="exception">The exception a send or a request ended with.</param>
 	/// <returns>
 	/// <see langword="true"/> for an <see cref="IOException"/>,

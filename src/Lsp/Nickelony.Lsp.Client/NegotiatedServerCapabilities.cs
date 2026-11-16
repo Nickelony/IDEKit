@@ -53,7 +53,7 @@ public sealed record NegotiatedServerCapabilities
 	public bool? SupportsDidOpenClose { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option
+	/// Whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option
 	/// of <c>textDocumentSync</c>.
 	/// </summary>
 	/// <remarks>
@@ -63,19 +63,17 @@ public sealed record NegotiatedServerCapabilities
 	public bool SupportsDidSave { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server wants a <c>textDocument/willSave</c> notification before a document is written.
+	/// Whether the server wants a <c>textDocument/willSave</c> notification before a document is written.
 	/// </summary>
 	public bool SupportsWillSave { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server answers <c>textDocument/willSaveWaitUntil</c> with the edits to apply
-	/// before a document is written.
+	/// Whether the server answers <c>textDocument/willSaveWaitUntil</c> with the edits to apply before a document
+	/// is written.
 	/// </summary>
 	public bool SupportsWillSaveWaitUntil { get; init; }
 
-	/// <summary>
-	/// Indicates whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.
-	/// </summary>
+	/// <summary>Whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.</summary>
 	/// <remarks>
 	/// It is <see langword="false"/> whenever <see cref="SupportsDidSave"/> is.
 	/// </remarks>
@@ -87,32 +85,32 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>The semantic token modifiers of the server's legend.</summary>
 	public IReadOnlyList<string> SemanticTokenModifiers { get; init; } = [];
 
-	/// <summary>Indicates whether the server supports <c>textDocument/completion</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/completion</c>.</summary>
 	public bool SupportsCompletion { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>completionItem/resolve</c>.</summary>
+	/// <summary>Whether the server supports <c>completionItem/resolve</c>.</summary>
 	public bool SupportsCompletionResolve { get; init; }
 
 	/// <summary>The characters that the server opens completion on when they are typed.</summary>
 	public IReadOnlyList<string> CompletionTriggerCharacters { get; init; } = [];
 
-	/// <summary>Indicates whether the server supports <c>textDocument/documentSymbol</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/documentSymbol</c>.</summary>
 	public bool SupportsDocumentSymbols { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>workspace/symbol</c>.</summary>
+	/// <summary>Whether the server supports <c>workspace/symbol</c>.</summary>
 	public bool SupportsWorkspaceSymbols { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>workspaceSymbol/resolve</c>.</summary>
+	/// <summary>Whether the server supports <c>workspaceSymbol/resolve</c>.</summary>
 	/// <remarks>
 	/// A server that advertises the request may list a symbol without its range and answer the range when asked,
 	/// so a host resolves the symbol that the user chose.
 	/// </remarks>
 	public bool SupportsWorkspaceSymbolResolve { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/codeAction</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/codeAction</c>.</summary>
 	public bool SupportsCodeActions { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>codeAction/resolve</c>.</summary>
+	/// <summary>Whether the server supports <c>codeAction/resolve</c>.</summary>
 	/// <remarks>
 	/// The resolve flow is host-owned because it sends an action payload back over the connection.
 	/// </remarks>
@@ -134,42 +132,42 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public IReadOnlyList<string> ExecuteCommands { get; init; } = [];
 
-	/// <summary>Indicates whether the server supports <c>textDocument/references</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/references</c>.</summary>
 	public bool SupportsReferences { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/documentHighlight</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/documentHighlight</c>.</summary>
 	public bool SupportsDocumentHighlight { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/selectionRange</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/selectionRange</c>.</summary>
 	public bool SupportsSelectionRange { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/documentLink</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/documentLink</c>.</summary>
 	public bool SupportsDocumentLinks { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>documentLink/resolve</c>.</summary>
+	/// <summary>Whether the server supports <c>documentLink/resolve</c>.</summary>
 	/// <remarks>
 	/// A server that advertises the request may list a link without its target and answer the target when asked,
 	/// so a host resolves the link that the user chose.
 	/// </remarks>
 	public bool SupportsDocumentLinkResolve { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/inlayHint</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/inlayHint</c>.</summary>
 	public bool SupportsInlayHints { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>inlayHint/resolve</c>.</summary>
+	/// <summary>Whether the server supports <c>inlayHint/resolve</c>.</summary>
 	/// <remarks>
 	/// A server that advertises the request may list a hint without its tooltip and answer it when asked, so a host
 	/// resolves the hint that the user points at.
 	/// </remarks>
 	public bool SupportsInlayHintResolve { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/inlineCompletion</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/inlineCompletion</c>.</summary>
 	public bool SupportsInlineCompletion { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/codeLens</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/codeLens</c>.</summary>
 	public bool SupportsCodeLenses { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>codeLens/resolve</c>.</summary>
+	/// <summary>Whether the server supports <c>codeLens/resolve</c>.</summary>
 	/// <remarks>
 	/// A server that advertises the request may list a lens without its command and answer the command when asked,
 	/// so a host resolves the lenses it shows.
@@ -177,34 +175,33 @@ public sealed record NegotiatedServerCapabilities
 	public bool SupportsCodeLensResolve { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server supports <c>textDocument/documentColor</c>
-	/// and <c>textDocument/colorPresentation</c>.
+	/// Whether the server supports <c>textDocument/documentColor</c> and <c>textDocument/colorPresentation</c>.
 	/// </summary>
 	public bool SupportsDocumentColors { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/linkedEditingRange</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/linkedEditingRange</c>.</summary>
 	public bool SupportsLinkedEditing { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/inlineValue</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/inlineValue</c>.</summary>
 	public bool SupportsInlineValues { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/prepareRename</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/prepareRename</c>.</summary>
 	/// <remarks>
 	/// It is <see langword="false"/> whenever <see cref="SupportsRename"/> is, because only the object form
 	/// of the <c>renameProvider</c> capability can advertise it.
 	/// </remarks>
 	public bool SupportsPrepareRename { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/formatting</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/formatting</c>.</summary>
 	public bool SupportsFormatting { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/rangeFormatting</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/rangeFormatting</c>.</summary>
 	public bool SupportsRangeFormatting { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/onTypeFormatting</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/onTypeFormatting</c>.</summary>
 	public bool SupportsOnTypeFormatting { get; init; }
 
 	/// <summary>
@@ -213,34 +210,32 @@ public sealed record NegotiatedServerCapabilities
 	/// </summary>
 	public IReadOnlyList<string> OnTypeFormattingTriggerCharacters { get; init; } = [];
 
-	/// <summary>Indicates whether the server supports <c>textDocument/hover</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/hover</c>.</summary>
 	public bool SupportsHover { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/definition</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/definition</c>.</summary>
 	public bool SupportsDefinition { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand
-	/// its items.
+	/// Whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand its items.
 	/// </summary>
 	public bool SupportsCallHierarchy { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand
-	/// its items.
+	/// Whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand its items.
 	/// </summary>
 	public bool SupportsTypeHierarchy { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/typeDefinition</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/typeDefinition</c>.</summary>
 	public bool SupportsTypeDefinition { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/declaration</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/declaration</c>.</summary>
 	public bool SupportsDeclaration { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/implementation</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/implementation</c>.</summary>
 	public bool SupportsImplementation { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/signatureHelp</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/signatureHelp</c>.</summary>
 	public bool SupportsSignatureHelp { get; init; }
 
 	/// <summary>The characters that the server opens signature help on when they are typed.</summary>
@@ -249,15 +244,14 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>The characters that the server updates signature help on when it is already open.</summary>
 	public IReadOnlyList<string> SignatureHelpRetriggerCharacters { get; init; } = [];
 
-	/// <summary>Indicates whether the server supports <c>textDocument/foldingRange</c>.</summary>
+	/// <summary>Whether the server supports <c>textDocument/foldingRange</c>.</summary>
 	public bool SupportsFoldingRanges { get; init; }
 
-	/// <summary>Indicates whether the server supports full semantic token requests.</summary>
+	/// <summary>Whether the server supports full semantic token requests.</summary>
 	public bool SupportsSemanticTokensFull { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous
-	/// token set.
+	/// Whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous token set.
 	/// </summary>
 	/// <remarks>
 	/// It is <see langword="false"/> whenever <see cref="SupportsSemanticTokensFull"/> is.
@@ -265,22 +259,21 @@ public sealed record NegotiatedServerCapabilities
 	public bool SupportsSemanticTokensDelta { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server answers <c>textDocument/semanticTokens/range</c> with the tokens of one range.
+	/// Whether the server answers <c>textDocument/semanticTokens/range</c> with the tokens of one range.
 	/// </summary>
 	public bool SupportsSemanticTokensRange { get; init; }
 
-	/// <summary>Indicates whether the server supports pull diagnostics (<c>textDocument/diagnostic</c>).</summary>
+	/// <summary>Whether the server supports pull diagnostics (<c>textDocument/diagnostic</c>).</summary>
 	public bool SupportsPullDiagnostics { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server answers <c>workspace/diagnostic</c> with the diagnostics of the documents
+	/// Whether the server answers <c>workspace/diagnostic</c> with the diagnostics of the documents
 	/// of the whole workspace.
 	/// </summary>
 	public bool SupportsWorkspaceDiagnostics { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server wants <c>workspace/didChangeWorkspaceFolders</c> when a folder joins or leaves
-	/// the workspace.
+	/// Whether the server wants <c>workspace/didChangeWorkspaceFolders</c> when a folder joins or leaves the workspace.
 	/// </summary>
 	public bool SupportsWorkspaceFolderChanges { get; init; }
 

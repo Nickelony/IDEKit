@@ -1,11 +1,13 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Provides the per-subscriber background drain schedule and handler identity shared by the sequential subscriber sets:
-/// at most one drain runs per subscriber at a time, and work enqueued while a drain is running causes exactly
-/// one rescheduled drain.
+/// Provides the drain schedule and the handler identity of one subscriber: at most one drain runs at a time,
+/// and work enqueued during a drain causes exactly one rescheduled drain.
 /// </summary>
 /// <typeparam name="THandler">The subscriber delegate type this subscription delivers to.</typeparam>
+/// <remarks>
+/// The sequential subscriber sets share this schedule.
+/// </remarks>
 internal abstract class SequentialSubscription<THandler> : IDisposable
 	where THandler : Delegate
 {
@@ -20,10 +22,10 @@ internal abstract class SequentialSubscription<THandler> : IDisposable
 	/// </summary>
 	internal THandler Handler { get; }
 
-	/// <summary>Indicates whether this subscriber was disposed and should stop draining.</summary>
+	/// <summary>Whether this subscriber was disposed and should stop draining.</summary>
 	internal bool IsDisposed => Volatile.Read(ref _isDisposed) != 0;
 
-	/// <summary>Indicates whether work is still pending that requires another scheduled drain.</summary>
+	/// <summary>Whether work is still pending that requires another scheduled drain.</summary>
 	internal abstract bool HasPendingWork { get; }
 
 	/// <summary>
