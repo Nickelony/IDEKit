@@ -22,13 +22,13 @@ Nickelony.Toolkit.TreeList.Files.FileConflictPolicy.Overwrite = 2 -> Nickelony.T
 Nickelony.Toolkit.TreeList.Files.FileConflictPolicy.Skip = 1 -> Nickelony.Toolkit.TreeList.Files.FileConflictPolicy
 Nickelony.Toolkit.TreeList.Files.FileMoveRequest
 Nickelony.Toolkit.TreeList.Files.FileMoveRequest.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileMoveRequest!
-Nickelony.Toolkit.TreeList.Files.FileMoveRequest.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! SourcePaths, out string! TargetFolder) -> void
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! SourcePaths, out string! DestinationFolderPath) -> void
 Nickelony.Toolkit.TreeList.Files.FileMoveRequest.Equals(Nickelony.Toolkit.TreeList.Files.FileMoveRequest? other) -> bool
-Nickelony.Toolkit.TreeList.Files.FileMoveRequest.FileMoveRequest(System.Collections.Generic.IReadOnlyList<string!>! SourcePaths, string! TargetFolder) -> void
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.FileMoveRequest(System.Collections.Generic.IReadOnlyList<string!>! SourcePaths, string! DestinationFolderPath) -> void
 Nickelony.Toolkit.TreeList.Files.FileMoveRequest.SourcePaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FileMoveRequest.SourcePaths.init -> void
-Nickelony.Toolkit.TreeList.Files.FileMoveRequest.TargetFolder.get -> string!
-Nickelony.Toolkit.TreeList.Files.FileMoveRequest.TargetFolder.init -> void
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.DestinationFolderPath.get -> string!
+Nickelony.Toolkit.TreeList.Files.FileMoveRequest.DestinationFolderPath.init -> void
 Nickelony.Toolkit.TreeList.Files.FileNamePolicy
 Nickelony.Toolkit.TreeList.Files.FileNamePolicy.Comparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.TreeList.Files.FileNamePolicy.NamesAreEqual(string! left, string! right) -> bool

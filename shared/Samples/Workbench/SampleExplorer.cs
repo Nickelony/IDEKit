@@ -198,7 +198,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// </summary>
 	internal static string DescribeMove(FileMoveRequest request)
 	{
-		string folder = Path.GetFileName(request.TargetFolder) is { Length: > 0 } name ? name : request.TargetFolder;
+		string folder = Path.GetFileName(request.DestinationFolderPath) is { Length: > 0 } name ? name : request.DestinationFolderPath;
 		string first = Path.GetFileName(request.SourcePaths[0]);
 
 		return request.SourcePaths.Count == 1 ? $"Move {first} to {folder}?" : $"Move {first} and {request.SourcePaths.Count - 1} more to {folder}?";

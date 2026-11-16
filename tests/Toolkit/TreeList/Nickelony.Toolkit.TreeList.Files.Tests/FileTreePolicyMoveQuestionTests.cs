@@ -55,7 +55,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 			FileMoveRequest question = _questions.Single();
 
 			Assert.AreSequenceEqual([host.Tree.PathOf("a.txt")], [.. question.SourcePaths]);
-			Assert.AreEqual(host.Tree.PathOf("target"), question.TargetFolder);
+			Assert.AreEqual(host.Tree.PathOf("target"), question.DestinationFolderPath);
 		}
 	}
 
