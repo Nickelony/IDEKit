@@ -26,10 +26,9 @@ internal enum OperationPreGateOutcome
 	NotOnDisk,
 }
 
-// The result of a Begin attempt. A success holds the document, the operation lease and, when requested, the
-// captured snapshot. A rejection holds the outcome and a snapshot of the state that failed validation, captured under
-// the store lock so it matches the state that was validated. Only a missing document has neither a document nor a
-// snapshot.
+// The result of a Begin attempt. A success holds the document, the operation lease and, when requested, the captured
+// snapshot. A rejection holds the outcome and the failure snapshot, which the store lock captured, so the snapshot matches
+// the state that was validated. Only a missing document has neither a document nor a snapshot.
 internal readonly struct OperationBeginResult
 {
 	private OperationBeginResult(

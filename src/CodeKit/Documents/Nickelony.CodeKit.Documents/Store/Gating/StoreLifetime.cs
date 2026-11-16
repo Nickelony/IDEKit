@@ -39,19 +39,23 @@ internal sealed class StoreLifetime : IDisposable
 	/// <summary>Cancels every source linked to the lifetime and every source linked to it later.</summary>
 	/// <exception cref="ObjectDisposedException">The lifetime was disposed.</exception>
 	/// <remarks>
-	/// A callback registered on a linked token can run inline on the canceling thread, so a caller that holds
-	/// a lock a callback may need cancels after it releases the lock. A repeated call and a throwing callback leave
+	/// A callback registered on a linked token can run inline on the canceling thread, so a caller that holds a lock
+	/// that a callback may need cancels after it releases the lock. A repeated call and a throwing callback leave
 	/// the lifetime canceled and do not throw. The owner cancels before it disposes, because a disposed lifetime drops
 	/// its registrations without invoking them.
 	/// </remarks>
 	internal void Cancel()
 	{
-		// A cancellation callback registered on the lifetime token that throws leaves the token canceled, and a host callback failure must
-		// not fault the store's disposal. A disposed source is no failure to absorb, because the owner cancels before it disposes.
+		// A throwing cancellation callback leaves the token canceled, and a host callback failure must not fault the store's
+		// disposal, so the fault is absorbed. A disposed source is a caller error rather than a callback fault, so Cancel throws
+		// for it, because the owner always cancels before it disposes.
 		bool canceled = CallbackContainment.TryCancel(_source, static _ => { });
 		ObjectDisposedException.ThrowIf(!canceled, this);
 	}
 
-	/// <summary>Releases the source; a later link attempt fails.</summary>
+	/// <summary>
+	/// Releases the source, so a later <see cref="CreateLinkedCancellation"/>
+	/// throws <see cref="ObjectDisposedException"/>.
+	/// </summary>
 	public void Dispose() => _source.Dispose();
 }

@@ -14,14 +14,18 @@ internal sealed class AdmittedOperationDescriptor<TResult>
 	internal bool RequiresFile { get; init; }
 
 	/// <summary>
-	/// Stops the operation before the disk gate is taken, such as a rename to the document's own path.
+	/// Returns <see cref="OperationPreGateOutcome.Proceed"/> to continue, or the outcome that stops the operation
+	/// before the disk gate is taken, such as a rename to the document's own path.
 	/// </summary>
 	internal Func<LogicalDocument, OperationPreGateOutcome>? PreGateCheck { get; init; }
 
 	/// <summary>Runs under the store lock once the gate is held, to publish the operation's reservation.</summary>
 	internal Action<LogicalDocument>? PostGateSetup { get; init; }
 
-	/// <summary>Selects the token that <see cref="ExecuteAsync"/> receives.</summary>
+	/// <summary>
+	/// The cancellation mode that selects the token <see cref="ExecuteAsync"/> receives;
+	/// defaults to <see cref="AdmittedOperationCancellationMode.Linked"/>.
+	/// </summary>
 	internal AdmittedOperationCancellationMode Cancellation { get; init; } = AdmittedOperationCancellationMode.Linked;
 
 	/// <summary>Builds the result for a request the admission refused.</summary>

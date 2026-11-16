@@ -16,9 +16,10 @@ namespace Nickelony.CodeKit.Documents;
 /// a stamp capture included, must not interleave with another.
 /// </para>
 /// <para>
-/// <see cref="Admit"/> requires the caller to hold the lock, and the stop gate throws
-/// when it does not. The completion members take the lock themselves, release what the operation held and complete
-/// the waiter task last, so a waiter that resumes finds the state after the operation.
+/// <see cref="Admit"/> requires the caller to hold the lock, and the stop
+/// gate throws <see cref="InvalidOperationException"/> when the caller does not. The completion members take
+/// the lock themselves, release what the operation held and complete the waiter task last, so a waiter that resumes
+/// finds the state after the operation.
 /// </para>
 /// </remarks>
 internal sealed class OperationGate
@@ -56,7 +57,10 @@ internal sealed class OperationGate
 	/// Whether the operation needs the document's file, so a document
 	/// that has none, such as an untitled one, stops it before the pre-gate check.
 	/// </param>
-	/// <returns>The begun operation, or the outcome and the snapshot of the state that failed validation.</returns>
+	/// <returns>
+	/// The begun operation, or the outcome that refused it, with a snapshot of the state that failed validation
+	/// unless the document was not found.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">The identity names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	/// <remarks>
@@ -71,8 +75,8 @@ internal sealed class OperationGate
 		bool requiresFile = false
 	)
 	{
-		// A null URI must not reach the dictionary lookup, which would throw with the
-		// misleading parameter name "key"; request URIs come from a snapshot.
+		// A null URI would reach the dictionary lookup, which throws an exception that names the parameter "key", a misleading
+		// name for the caller. Request URIs come from a snapshot, so a null one is a caller error.
 		if (identity.DocumentUri is null)
 			throw new ArgumentNullException(nameof(identity), "The identity names no document URI.");
 
@@ -102,8 +106,8 @@ internal sealed class OperationGate
 
 			DocumentSnapshot? capturedSnapshot = captureSnapshot ? CreateSnapshot(document) : null;
 
-			// The gate admits one operation per document. A delete in flight holds it from its reservation to its completion, so the gate alone
-			// refuses every operation that arrives meanwhile.
+			// The gate admits one operation per document. A delete in flight holds the gate from its admission to its completion, so the
+			// gate alone refuses every operation that arrives meanwhile.
 			if (!document.DiskOperationGate.Wait(0, CancellationToken.None))
 				return OperationBeginResult.Rejected(OperationBeginOutcome.OperationInProgress, document, CreateSnapshot(document));
 
@@ -113,8 +117,8 @@ internal sealed class OperationGate
 			}
 			catch
 			{
-				// A throwing setup must not leave the acquired gate held, and the delete setup must not
-				// leave its reservation behind; the original failure still propagates.
+				// A throwing setup must not leave the acquired gate held. CompleteDelete removes a reservation only when a delete holds
+				// one, so it also serves a setup that is not a delete. The original failure still propagates.
 				_tracker.CompleteDelete(document);
 				document.DiskOperationGate.Release();
 
@@ -128,7 +132,7 @@ internal sealed class OperationGate
 		}
 	}
 
-	/// <summary>Reports whether the store began stopping; the caller holds the store's lock.</summary>
+	/// <summary>Whether the store began stopping; the caller holds the store's lock.</summary>
 	internal bool IsStopping => _stopGate.IsStopping;
 
 	/// <summary>Throws when the store began stopping; the caller holds the store's lock.</summary>

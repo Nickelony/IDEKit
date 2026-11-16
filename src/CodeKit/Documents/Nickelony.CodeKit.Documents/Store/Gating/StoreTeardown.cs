@@ -35,7 +35,7 @@ internal sealed class StoreTeardown
 	/// <summary>Begins the shutdown, or joins the one that is running.</summary>
 	/// <returns>A task that completes when the shutdown has finished.</returns>
 	/// <exception cref="InvalidOperationException">
-	/// The call runs inside an operation, such as a file-system callback of one.
+	/// The call runs inside an operation that the stop would wait for, such as a file-system callback of one.
 	/// </exception>
 	internal ValueTask StopAsync()
 	{
@@ -57,18 +57,18 @@ internal sealed class StoreTeardown
 			}
 		}
 
-		// The lifetime is canceled only after the state lock is released, because its cancellation callbacks are host-visible: a registration
-		// on a linked token can run inline on the canceling thread, so a host callback that blocks on a store operation must not deadlock
-		// against this lock. The stop has already marked the store and captured the in-flight work while the lock was held, so no registered
-		// operation can start in between and miss the cancellation. StopCoreAsync starts under the lock but waits for lifetimeCanceled before
-		// it does anything else, so it disposes the lifetime only after this cancellation, also when nothing was captured. The waiting
-		// continuation runs inline when the gate completes, so a stop with nothing in flight still completes before this call returns.
+		// The lifetime is canceled after the state lock is released. A registration on a linked token can run inline on the canceling
+		// thread, so a host callback that blocks on a store operation would deadlock against this lock. The stop already marked the
+		// store and captured the in-flight work under the lock, so no registered operation can start in between and miss the cancellation.
 		try
 		{
 			_lifetime.Cancel();
 		}
 		finally
 		{
+			// StopCoreAsync waits for lifetimeCanceled before it does anything else, so it disposes the lifetime only after this
+			// cancellation, also when nothing was captured. The continuation runs inline when the result is set, so a stop with nothing
+			// in flight completes before this call returns.
 			lifetimeCanceled.SetResult();
 		}
 
