@@ -24,17 +24,19 @@ public static class LuaLanguageServerProfileFactory
 		),
 	};
 
-	// The initialization options are fixed. useSemanticByRange is false because LuaLS then serves full semantic-token requests next to range
-	// requests, and true leaves it with range alone, so a host that asks for no range would get no tokens. viewDocument is false because true
-	// makes LuaLS write the links of its hover documentation as command: links that only the Visual Studio Code extension runs, and false
-	// links the Lua manual over http. changeConfiguration is false because the client has no handler for the $/command notification that
-	// LuaLS then sends to change the configuration. trustByClient is false so LuaLS keeps its own plugin-trust checks instead of taking an
-	// assertion from a library that cannot present or answer a trust prompt.
+	// The initialization options are fixed, and each comment says why its value is set.
 	private static readonly object s_initializationOptions = new
 	{
+		// False because the client has no handler for the $/command notification that LuaLS sends to change the configuration.
 		changeConfiguration = false,
+		// False because true makes LuaLS write the links of its hover documentation as command: links that only the Visual
+		// Studio Code extension runs; false links the Lua manual over http.
 		viewDocument = false,
+		// LuaLS keeps its own plugin-trust checks, instead of taking an assertion from a library that cannot present or answer
+		// a trust prompt.
 		trustByClient = false,
+		// False because LuaLS then serves full semantic-token requests next to range requests. True leaves it with range requests
+		// alone, so a host that asks for no range gets no tokens.
 		useSemanticByRange = false,
 	};
 
@@ -63,7 +65,7 @@ public static class LuaLanguageServerProfileFactory
 	/// <remarks>
 	/// The profile keeps the default <see cref="LanguageServerProfile.DocumentSchemes"/>, so the provider serves
 	/// <c>file</c> documents only and no <c>untitled</c> or other document reaches LuaLS; the server is not verified
-	/// against a document that is no file.
+	/// against a document that is not a file.
 	/// </remarks>
 	public static LanguageServerProfile Create(LuaLanguageServerOptions? options = null)
 	{
@@ -78,7 +80,8 @@ public static class LuaLanguageServerProfileFactory
 			ConfigurationFileNames = WorkspaceConventions.ConfigurationFileNames,
 			DiagnosticMappingPolicy = s_diagnosticMappingPolicy,
 			ClientCapabilities = ClientCapabilities,
-			// LuaLS has no request that only answers, so the probe is the reserved one that every server must answer with an error.
+			// LuaLS has no request that only answers, so the probe is the reserved unknown request, which every server must
+			// answer with an error.
 			ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 
 			Hooks = new LanguageServerProfileHooks
