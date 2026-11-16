@@ -108,6 +108,28 @@ public sealed class CodeLensControllerTests
 	}
 
 	[TestMethod]
+	public void AnEditWhileALensIsResolved_CancelsTheResolveCall()
+	{
+		using var host = new Host();
+
+		host.Provider.ResolveGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		host.Provider.Answer = [new CodeLens(new TextRange(15, 0))];
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Provider.ResolveTokens.Count == 1);
+
+		Assert.IsFalse(host.Provider.ResolveTokens[0].IsCancellationRequested);
+
+		controller.HandleTextChanged();
+
+		// The answer for the old text is dropped, so the resolve call that still runs for it has no use.
+		Assert.IsTrue(host.Provider.ResolveTokens[0].IsCancellationRequested);
+
+		host.Provider.ResolveGate.SetResult();
+	}
+
+	[TestMethod]
 	public void ALensThatFailsToResolve_KeepsTheRest_AndIsLogged()
 	{
 		using var host = new Host();
@@ -352,6 +374,10 @@ public sealed class CodeLensControllerTests
 
 		internal List<CodeLens> Resolved { get; } = [];
 
+		internal List<CancellationToken> ResolveTokens { get; } = [];
+
+		internal TaskCompletionSource? ResolveGate { get; set; }
+
 		internal IReadOnlyList<CodeLens>? Answer { get; set; } = [];
 
 		internal Exception? Failure { get; set; }
@@ -389,12 +415,17 @@ public sealed class CodeLensControllerTests
 		public Task<CodeLens> ResolveAsync(CodeLens lens, CancellationToken cancellationToken = default)
 		{
 			lock (Resolved)
+			{
 				Resolved.Add(lens);
+				ResolveTokens.Add(cancellationToken);
+			}
 
 			if (ResolveFailure is { } failure)
 				return Task.FromException<CodeLens>(failure);
 
-			return Task.FromResult(new CodeLens(lens.Range, $"resolved {lens.Range.Offset}", new CodeActionCommand("resolved", "show.references")));
+			CodeLens resolved = new(lens.Range, $"resolved {lens.Range.Offset}", new CodeActionCommand("resolved", "show.references"));
+
+			return ResolveGate is { } gate ? gate.Task.ContinueWith(_ => resolved, TaskScheduler.Default) : Task.FromResult(resolved);
 		}
 	}
 

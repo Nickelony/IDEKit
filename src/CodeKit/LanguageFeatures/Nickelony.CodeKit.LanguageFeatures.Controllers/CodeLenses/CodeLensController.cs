@@ -52,6 +52,9 @@ public sealed partial class CodeLensController : IDisposable
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
 
+	// The token of the resolve calls of the latest request, which an edit or a newer request cancels so a resolve call that nothing will show stops.
+	private CancellationTokenSource? _resolveCancellation;
+
 	// Set once the editor replaced its document: a request must never carry another document's text under the fixed id.
 	private bool _isDocumentReplaced;
 
@@ -133,6 +136,7 @@ public sealed partial class CodeLensController : IDisposable
 		_dispatcher.VerifyAccess();
 
 		// The request in flight asked about text that is gone, so it is canceled and its answer is dropped.
+		CancelResolveCalls();
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
 
@@ -155,6 +159,7 @@ public sealed partial class CodeLensController : IDisposable
 		_dispatcher.VerifyAccess();
 
 		_isDocumentReplaced = true;
+		CancelResolveCalls();
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
 		_debouncer.Cancel();
@@ -210,6 +215,8 @@ public sealed partial class CodeLensController : IDisposable
 		if (_provider is IFeatureRefreshSource refreshSource)
 			refreshSource.FeatureRefreshRequested -= HandleFeatureRefreshRequested;
 
+		CancelResolveCalls();
+
 		_lifetime.Dispose();
 		_debouncer.Dispose();
 
@@ -237,8 +244,12 @@ public sealed partial class CodeLensController : IDisposable
 
 		// The request supersedes the outstanding one before it reads the text, and its generation is taken before the read, so an edit that
 		// lands from here on makes this request stale.
+		CancelResolveCalls();
 		_lifetime.CancelAndInvalidate();
 		int generation = _lifetime.AdvanceGeneration();
+
+		_resolveCancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.LifetimeToken);
+		CancellationToken resolveToken = _resolveCancellation.Token;
 
 		if (!CallbackContainment.TryRun(_getText, ReportHostCallbackFault, out string? text) || text is null)
 			return;
@@ -274,7 +285,7 @@ public sealed partial class CodeLensController : IDisposable
 				.ConfigureAwait(true);
 
 			if (listed is { } toResolve && _provider is ICodeLensResolver resolver)
-				await ResolveAsync(resolver, generation, toResolve).ConfigureAwait(true);
+				await ResolveAsync(resolver, generation, lenses: toResolve, cancellationToken: resolveToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException)
 		{
@@ -290,7 +301,7 @@ public sealed partial class CodeLensController : IDisposable
 	}
 
 	// A few workers take the unresolved lenses in turn, and each resolved lens replaces its slot and shows the list again.
-	private async Task ResolveAsync(ICodeLensResolver resolver, int generation, List<CodeLens> lenses)
+	private async Task ResolveAsync(ICodeLensResolver resolver, int generation, List<CodeLens> lenses, CancellationToken cancellationToken)
 	{
 		var pending = new Queue<int>(Enumerable.Range(0, lenses.Count).Where(index => lenses[index].Title is null));
 
@@ -315,7 +326,7 @@ public sealed partial class CodeLensController : IDisposable
 
 				try
 				{
-					resolved = await resolver.ResolveAsync(lenses[index], _lifetime.LifetimeToken).ConfigureAwait(false);
+					resolved = await resolver.ResolveAsync(lenses[index], cancellationToken).ConfigureAwait(false);
 				}
 				catch (OperationCanceledException)
 				{
@@ -342,6 +353,18 @@ public sealed partial class CodeLensController : IDisposable
 		}
 
 		await Task.WhenAll(Enumerable.Range(0, Math.Min(_resolveParallelism, pending.Count)).Select(_ => Task.Run(WorkAsync))).ConfigureAwait(true);
+	}
+
+	// The source is canceled before it is disposed, so a resolve call that registers on its token afterwards sees it canceled.
+	private void CancelResolveCalls()
+	{
+		if (_resolveCancellation is not { } cancellation)
+			return;
+
+		_resolveCancellation = null;
+
+		cancellation.Cancel();
+		cancellation.Dispose();
 	}
 
 	private void Show(IReadOnlyList<CodeLens> lenses) => CallbackContainment.TryRun(() => _showLenses(lenses), ReportHostCallbackFault);
