@@ -22,7 +22,7 @@ internal readonly struct DocumentReadResult
 	// The failure to report when the read failed; otherwise, null.
 	internal DocumentOperationFailure? Failure { get; }
 
-	// Indicates whether the file was read, which makes File available.
+	// Whether the file was read, which makes File available.
 	[MemberNotNullWhen(true, nameof(File))]
 	internal bool HasFile => File is not null;
 

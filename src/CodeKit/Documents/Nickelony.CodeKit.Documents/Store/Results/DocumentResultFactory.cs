@@ -22,12 +22,9 @@ internal static class DocumentResultFactory
 		);
 	}
 
-	// Snapshot creation reads several LogicalDocument fields that are mutated under the store lock.
-
-	// Call sites that do not already hold the lock use this overload so a concurrent mutation cannot
-
-	// produce a torn snapshot; the lock is re-entrant, so in-lock callers can use the plain factory.
-
+	// Snapshot creation reads several LogicalDocument fields that are mutated under the store lock. Call sites that do not already
+	// hold the lock use this overload, so a concurrent mutation cannot produce a torn snapshot. The lock is re-entrant, so in-lock
+	// callers can use the plain factory.
 	internal static DocumentSnapshot CreateSnapshotUnderLock(object syncRoot, LogicalDocument document)
 	{
 		lock (syncRoot)
@@ -37,9 +34,8 @@ internal static class DocumentResultFactory
 
 	internal static IReadOnlyList<DocumentSnapshot> CreateSnapshots(IEnumerable<LogicalDocument> documents)
 	{
-		// Snapshots are created under the store state lock; the explicit loop keeps the
-		// state-sensitive paths free of the intermediate LINQ buffers a filter-order-project chain
-		// would allocate.
+		// Snapshots are created under the store state lock. The explicit loop keeps the state-sensitive paths free of the
+		// intermediate buffers that a LINQ chain would allocate.
 		List<DocumentSnapshot> snapshots = [];
 
 		foreach (LogicalDocument document in documents)
