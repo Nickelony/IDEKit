@@ -57,6 +57,9 @@ namespace Nickelony.Samples.Wpf;
 )]
 internal sealed class SampleWindow : Window
 {
+	// The tag that tells the Exit item of the File menu from the items of the catalog.
+	private const string ExitItemTag = "ExitMenuItem";
+
 	private ResourceDictionary? _messageBoxDark;
 	private ResourceDictionary? _quickPickDark;
 	private ResourceDictionary? _treeListDark;
@@ -1345,18 +1348,31 @@ internal sealed class SampleWindow : Window
 	{
 		Menu menu = CommandSurfaceEmitter.CreateMenu(Workbench.Commands.Surface);
 
-		// The File menu is the first one the catalog names. The window adds the command that only it can run.
-		var exit = new MenuItem { Header = "E_xit" };
-		exit.Click += (_, _) => Close();
-
-		var file = (MenuItem)menu.Items[0]!;
-
-		file.Items.Add(new Separator());
-		file.Items.Add(exit);
-
+		KeepExit(menu);
 		KeepLast(menu, CreateLayoutMenu());
 
 		return menu;
+	}
+
+	// The File menu is the first one the catalog names, and the window adds the command that only it can run. The surface writes the menu bar again
+	// when it is rebuilt and when the bar loads again, as a change of theme makes it, so the new File menu gets the command each time.
+	private void KeepExit(Menu menu)
+	{
+		void Add()
+		{
+			if (menu.Items.Count == 0 || menu.Items[0] is not MenuItem file || file.Items.OfType<MenuItem>().Any(item => Equals(item.Tag, ExitItemTag)))
+				return;
+
+			var exit = new MenuItem { Header = "E_xit", Tag = ExitItemTag };
+			exit.Click += (_, _) => Close();
+
+			file.Items.Add(new Separator());
+			file.Items.Add(exit);
+		}
+
+		((INotifyCollectionChanged)menu.Items).CollectionChanged += (_, _) => Add();
+
+		Add();
 	}
 
 	// The surface fills the menu bar again when the catalog changes, so the menu that only this window has is put after the menus of the surface each time.

@@ -50,6 +50,32 @@ public sealed class SampleWindowMenuTests
 		);
 	}
 
+	[TestMethod]
+	public async Task TheFileMenu_KeepsExitWhenTheSurfaceWritesTheMenuBarAgain()
+	{
+		using var directory = new TemporaryDirectory("sample-avalonia-");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			window =>
+			{
+				Menu menu = window.GetLogicalDescendants().OfType<Menu>().Single();
+
+				Assert.IsTrue(HasExit(menu), "The File menu starts with Exit.");
+
+				window.Workbench.Commands.Surface.Rebuild();
+
+				Assert.IsTrue(HasExit(menu), "The File menu written again has Exit.");
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	private static bool HasExit(Menu menu) =>
+		menu.Items[0] is MenuItem file && file.Items.OfType<MenuItem>().Any(item => item.Header is "E_xit");
+
 	private static IEnumerable<ItemsControl> MenusOf(SampleWindow window)
 	{
 		yield return window.GetLogicalDescendants().OfType<Menu>().Single();

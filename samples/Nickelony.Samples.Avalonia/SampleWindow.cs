@@ -58,6 +58,9 @@ namespace Nickelony.Samples.Avalonia;
 )]
 internal sealed class SampleWindow : Window
 {
+	// The tag that tells the Exit item of the File menu from the items of the catalog.
+	private const string ExitItemTag = "ExitMenuItem";
+
 	private readonly EditorDockPresenter _dock;
 	private readonly SampleDockState _dockState;
 	private readonly TabControl _lists = new();
@@ -1221,16 +1224,30 @@ internal sealed class SampleWindow : Window
 	{
 		Menu menu = CommandSurfaceEmitter.CreateMenu(Workbench.Commands.Surface);
 
-		// The File menu is the first one the catalog names. The window adds the command that only it can run.
-		var exit = new MenuItem { Header = "E_xit" };
-		exit.Click += (_, _) => Close();
-
-		var file = (MenuItem)menu.Items[0]!;
-
-		file.Items.Add(new Separator());
-		file.Items.Add(exit);
+		KeepExit(menu);
 
 		return menu;
+	}
+
+	// The File menu is the first one the catalog names, and the window adds the command that only it can run. The surface writes the menu bar again
+	// when it is rebuilt and when the bar is attached again, so the new File menu gets the command each time.
+	private void KeepExit(Menu menu)
+	{
+		void Add()
+		{
+			if (menu.Items.Count == 0 || menu.Items[0] is not MenuItem file || file.Items.OfType<MenuItem>().Any(item => Equals(item.Tag, ExitItemTag)))
+				return;
+
+			var exit = new MenuItem { Header = "E_xit", Tag = ExitItemTag };
+			exit.Click += (_, _) => Close();
+
+			file.Items.Add(new Separator());
+			file.Items.Add(exit);
+		}
+
+		menu.Items.CollectionChanged += (_, _) => Add();
+
+		Add();
 	}
 
 	private MenuItem CreateMenuItem(SampleCommand command)
