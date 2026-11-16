@@ -51,9 +51,7 @@ public sealed class WorkspaceSymbol
 		init => _containerName = OptionalTextNormalizer.Normalize(value);
 	}
 
-	/// <summary>
-	/// Indicates whether the server marks the symbol deprecated, which the quick pick draws struck through.
-	/// </summary>
+	/// <summary>Whether the server marks the symbol deprecated, which the quick pick draws struck through.</summary>
 	public bool IsDeprecated { get; init; }
 
 	/// <summary>The opaque provider payload, which the provider reads again when it resolves the symbol.</summary>
