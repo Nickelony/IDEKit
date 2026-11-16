@@ -30,24 +30,44 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 /// Colors the brackets of a text view by nesting depth, marks the unmatched ones, and highlights the pair at the caret.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// Both features start off, so a new colorizer changes nothing until <see cref="IsPairColoringEnabled"/>
-/// or <see cref="IsMatchHighlightEnabled"/> is set. A bracket colors with <see cref="PairBrushes"/>
-/// in turn by depth, an unmatched bracket with <see cref="UnmatchedBrush"/>, and the pair at the caret
-/// gets <see cref="MatchBackground"/>.
-/// </para>
-/// <para>
-/// The colors of the depths are the keys <see cref="EditorResourceKeys.BracketPairColorizerDepth1Brush"/>
-/// to <see cref="EditorResourceKeys.BracketPairColorizerDepth3Brush"/>, which the text view resolves, so a switch
-/// of the theme variant repaints the view. <see cref="PairBrushes"/> outranks them, and so does a brush that the host
-/// assigns to another property.
-/// </para>
-/// <para>
-/// The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added earlier
-/// and its foreground wins over theirs. Set <see cref="Comments"/> so that brackets in strings and comments stay plain.
+/// or <see cref="IsMatchHighlightEnabled"/> is set.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Brackets take <see cref="PairBrushes"/> in turn by depth, unmatched brackets take <see cref="UnmatchedBrush"/>,
+/// and the pair at the caret takes <see cref="MatchBackground"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The depth colors are the keys <see cref="EditorResourceKeys.BracketPairColorizerDepth1Brush"/>
+/// to <see cref="EditorResourceKeys.BracketPairColorizerDepth3Brush"/>, which the text view resolves,
+/// so a theme switch repaints it. <see cref="PairBrushes"/> outranks them, and so does a brush that the host assigns
+/// to another property.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The colorizer adds itself to the line transformers of the text view, so it runs after the earlier ones
+/// and its foreground wins over theirs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>Set <see cref="Comments"/> so that brackets in strings and comments stay plain.</description>
+/// </item>
+/// <item>
+/// <description>
 /// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextLength"/> shows
-/// no bracket colors. Use the colorizer on the thread of its text view.
-/// </para>
+/// no bracket colors.
+/// </description>
+/// </item>
+/// <item><description>Use the colorizer on the thread of its text view.</description></item>
+/// </list>
 /// </remarks>
 public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDisposable
 {
@@ -484,9 +504,9 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 			|| (first.Offset == second.PartnerOffset && first.PartnerOffset == second.Offset);
 	}
 
-	// The shape is the same when each bracket keeps its depth and its partnership and the offsets of the brackets moved only by the edit: the
-	// brackets before it stayed, and the ones after it shifted by the change of the text's length. An edit that makes one bracket code and
-	// another not leaves the depths as they were and the offsets out of step.
+	// The shape is the same when each bracket keeps its depth and partner, and the offsets moved only by the edit: the
+	// brackets before it stayed, and the ones after it shifted by the change in length. An edit that makes one bracket code
+	// and another not leaves the depths as they were and the offsets out of step.
 	private static bool HasSameShape(IReadOnlyList<BracketToken> first, int firstLength, IReadOnlyList<BracketToken> second, int secondLength)
 	{
 		if (first.Count != second.Count)
