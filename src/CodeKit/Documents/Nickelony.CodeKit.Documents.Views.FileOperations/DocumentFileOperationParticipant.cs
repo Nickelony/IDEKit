@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileOperations;
 
-namespace Nickelony.CodeKit.Documents.Views.TreeList;
+namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 
 /// <summary>
 /// Keeps the documents of a store from losing unsaved text to a delete of the file operations of a tree list,

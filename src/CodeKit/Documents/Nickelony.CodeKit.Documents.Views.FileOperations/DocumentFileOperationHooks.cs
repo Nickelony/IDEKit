@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.FileOperations;
 
-namespace Nickelony.CodeKit.Documents.Views.TreeList;
+namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 
 /// <summary>
 /// The follow-ups of a host to the file operations that a <see cref="DocumentFileOperationParticipant"/> sees,

@@ -892,7 +892,7 @@ AvaloniaEdit, the `EditorDocumentView` of `Nickelony.CodeKit.Documents.Views.Wpf
 its view from `DocumentTextViewBase`, which the
 [document views guide](DocumentViewsGuide.md#an-editor-view) covers. A host that runs its file operations with
 `Nickelony.Toolkit.FileOperations`, such as a file explorer built on `Nickelony.Toolkit.TreeList.Files`, adds
-`Nickelony.CodeKit.Documents.Views.TreeList`, so a rename or a delete re-keys or closes the open documents, as the
-[file operations guide](FileOperationsGuide.md#participants) describes. The
+`Nickelony.CodeKit.Documents.Views.FileOperations`, so a rename or a delete re-keys or closes the open documents, as
+the [file operations guide](FileOperationsGuide.md#participants) describes. The
 [root README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-notes-and-non-goals)
 states the package boundary.

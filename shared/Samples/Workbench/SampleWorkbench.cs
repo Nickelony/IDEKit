@@ -2,7 +2,7 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Documents.Views.History;
-using Nickelony.CodeKit.Documents.Views.TreeList;
+using Nickelony.CodeKit.Documents.Views.FileOperations;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.Operations;

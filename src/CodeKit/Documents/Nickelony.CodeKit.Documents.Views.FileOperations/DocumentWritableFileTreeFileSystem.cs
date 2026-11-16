@@ -3,7 +3,7 @@ using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileOperations;
 
-namespace Nickelony.CodeKit.Documents.Views.TreeList;
+namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 
 /// <summary>
 /// A file system for the file operations of a tree list that moves and deletes the files of open documents

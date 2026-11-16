@@ -1,0 +1,40 @@
+#nullable enable
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.<Clone>$() -> Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Created.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Created.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Deleted.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Deleted.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.DeleteFailed.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Exception!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.DeleteFailed.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Deleting.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Deleting.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.DocumentFileOperationHooks() -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Equals(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? other) -> bool
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Moved.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Moved.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.DocumentFileOperationParticipant(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? hooks = null) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.FailedAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Copy(string! sourcePath, string! destinationPath, bool overwrite) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.CreateDirectory(string! path) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.CreateFile(string! path) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DirectoryExists(string! path) -> bool
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DocumentWritableFileTreeFileSystem(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem? inner = null) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.FileExists(string! path) -> bool
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetFileLength(string! path) -> long
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
+override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.operator !=(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? left, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? right) -> bool
+static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.operator ==(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? left, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? right) -> bool

@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.TreeList.Tests;
+namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
 // Owns a temporary folder, a document store over the local disk and a view coordinator over it, with the file system and the participant under test.
 internal sealed class DocumentFileTestHost : IAsyncDisposable

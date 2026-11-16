@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Views;
 
-namespace Nickelony.CodeKit.Documents.Views.TreeList.Tests;
+namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
 // A view that holds typed text back until the coordinator asks it to publish, remembers the identity it was told, and records that it was closed.
 internal sealed class FakePublishingView(string viewId) : IDocumentPublishingView

@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.FileOperations;
 
-namespace Nickelony.CodeKit.Documents.Views.TreeList.Tests;
+namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
 [TestClass]
 public sealed class DocumentFileOperationParticipantTests

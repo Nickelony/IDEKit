@@ -854,7 +854,7 @@ Done when the toolbox stays over an embedded native surface in the WPF sample he
 resizes and minimizes, and its position survives a restart through the host's state.
 
 ### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
-**Value 35 · M · feature · Nickelony.CodeKit.Documents.Views.TreeList**
+**Value 35 · M · feature · Nickelony.CodeKit.Documents.Views.FileOperations**
 
 `DocumentWritableFileTreeFileSystem` re-keys and closes the documents of a move and a delete, but a move that replaces an item is plain
 disk work. The document of the moved file stays under its old path with no file, and the document of the replaced file waits for the

@@ -1,8 +1,8 @@
-# Nickelony.CodeKit.Documents.Views.TreeList
+# Nickelony.CodeKit.Documents.Views.FileOperations
 
 **The join between the file operations of a host and the open documents of a store**: a rename re-keys the document and moves its tab, a delete closes it, and a delete of unsaved text is refused.
 
-[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.TreeList.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views.TreeList)
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.FileOperations.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views.FileOperations)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
@@ -11,11 +11,11 @@ The package references `Nickelony.CodeKit.Documents.Views` and `Nickelony.Toolki
 ## Getting started
 
 ```sh
-dotnet add package Nickelony.CodeKit.Documents.Views.TreeList --prerelease
+dotnet add package Nickelony.CodeKit.Documents.Views.FileOperations --prerelease
 ```
 
 ```csharp
-using Nickelony.CodeKit.Documents.Views.TreeList;
+using Nickelony.CodeKit.Documents.Views.FileOperations;
 using Nickelony.Toolkit.FileOperations;
 
 var fileSystem = new DocumentWritableFileTreeFileSystem(coordinator);

@@ -12,7 +12,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.TreeList\Nickelony.CodeKit.Documents.Views.TreeList.csproj" />
+		<ProjectReference Include="..\..\..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.FileOperations\Nickelony.CodeKit.Documents.Views.FileOperations.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

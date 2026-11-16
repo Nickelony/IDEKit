@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </para>
 /// <para>
 /// A participant that wants the unsaved content of a copy reads it through the host's own document store,
-/// which the package does not know. The package <c>Nickelony.CodeKit.Documents.Views.TreeList</c> supplies
+/// which the package does not know. The package <c>Nickelony.CodeKit.Documents.Views.FileOperations</c> supplies
 /// a participant for a host with a <c>Nickelony.CodeKit.Documents</c> store.
 /// </para>
 /// <para>

@@ -193,9 +193,9 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   the undo apply, and a paste of cut files empties the clipboard once they moved. Files that a file manager put there
   paste as a copy, or as a move when it cut them. The cut flag travels in the format of the system, and a system with
   none, such as macOS, hands a cut back as a copy, so the service remembers its own cut.
-- **A document store joins through a participant.** `Nickelony.CodeKit.Documents.Views.TreeList` keeps the open
-  documents in step with a rename or a move in the explorer, closes them after a delete, and refuses a delete that would
-  lose unsaved text; the [file operations guide](FileOperationsGuide.md#participants) describes the participant.
+- **A document store joins through a participant.** `Nickelony.CodeKit.Documents.Views.FileOperations` keeps the open
+  documents in step with a rename or a move in the explorer, closes them after a delete, and refuses a delete that
+  would lose unsaved text; the [file operations guide](FileOperationsGuide.md#participants) describes the participant.
 - **A delete goes to the trash when the service has one, and undo reverts what ran.** The
   [file operations guide](FileOperationsGuide.md#the-trash) owns the trash, and its
   [undo section](FileOperationsGuide.md#undo) owns what an undo refuses. A folder for the trash should lie outside the

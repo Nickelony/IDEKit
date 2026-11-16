@@ -35,7 +35,7 @@ public sealed class ReferenceUsageGuardTests
 		),
 
 		(
-			"CodeKit.Documents.Views.TreeList names CodeKit.Documents",
+			"CodeKit.Documents.Views.FileOperations names CodeKit.Documents",
 			"Only Documents.Views references the store, so the package reaches the requests and results of the documents through the coordinator that Documents.Views exposes."
 		)
 	);

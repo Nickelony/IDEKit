@@ -13,6 +13,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<InternalsVisibleTo Include="Nickelony.CodeKit.Documents.Views.TreeList.Tests" />
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Documents.Views.FileOperations.Tests" />
 	</ItemGroup>
 </Project>
