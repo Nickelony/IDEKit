@@ -47,6 +47,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 	private DragSourceCoordinator? _source;
 	private DragHub? _sourceHub;
 	private IDragSourcePolicy? _sourcePolicy;
+	private DragOptions? _sourceOptions;
 
 	private DropTargetCoordinator? _target;
 	private IDropPolicy? _targetPolicy;
@@ -322,7 +323,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 		if (payload.IsFromOtherHub)
 		{
-			Refuse("The source belongs to another drag hub", input);
+			Refuse(GetOptions().OtherHubText, input);
 
 			if (!_hasReportedMismatch)
 			{
@@ -350,7 +351,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		// A sorted or grouped view shows the items in an order that the list does not keep, so a drop beside an item would land elsewhere.
 		if (_layout.IsItemsControl && _layout.HasOrderedView && payload.Session?.Origin is IList origin && ReferenceEquals(origin, place.List))
 		{
-			Refuse("A sorted or grouped list cannot be reordered by dragging", input);
+			Refuse(GetOptions().OrderedViewText, input);
 			return false;
 		}
 
@@ -633,6 +634,8 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 	private DragHub GetHub() => DragAndDropBehavior.GetHub(_element) ?? _ownHub;
 
+	private DragOptions GetOptions() => DragAndDropBehavior.GetOptions(_element) ?? DragOptions.Default;
+
 	private IDropPolicy GetDropPolicy() => DragAndDropBehavior.GetDropPolicy(_element) ?? _defaultDrop;
 
 	// A coordinator holds its hub or its policy, so a change of either builds a new one for the next drag.
@@ -640,12 +643,14 @@ internal sealed class DragAndDropAttacher : IDisposable
 	{
 		IDragSourcePolicy? policy = DragAndDropBehavior.GetSourcePolicy(_element) ?? (_layout.IsItemsControl ? _defaultSource : null);
 		DragHub hub = GetHub();
+		DragOptions options = GetOptions();
 
-		if (_source is null || !ReferenceEquals(_sourceHub, hub) || !ReferenceEquals(_sourcePolicy, policy))
+		if (_source is null || !ReferenceEquals(_sourceHub, hub) || !ReferenceEquals(_sourcePolicy, policy) || !ReferenceEquals(_sourceOptions, options))
 		{
-			_source = new DragSourceCoordinator(hub, policy, ReportFault);
+			_source = new DragSourceCoordinator(hub, policy, ReportFault, options);
 			_sourceHub = hub;
 			_sourcePolicy = policy;
+			_sourceOptions = options;
 		}
 
 		return _source;
@@ -657,7 +662,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 			return null;
 
 		IDropPolicy? policy = DragAndDropBehavior.GetDropPolicy(_element) ?? (_layout.IsItemsControl && _layout.List is not null ? _defaultDrop : null);
-		DragOptions options = DragAndDropBehavior.GetOptions(_element) ?? DragOptions.Default;
+		DragOptions options = GetOptions();
 
 		if (_target is null || !ReferenceEquals(_targetPolicy, policy) || !ReferenceEquals(_targetOptions, options))
 		{

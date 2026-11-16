@@ -13,13 +13,13 @@ public sealed class DropTargetCoordinatorTests
 
 	public DropTargetCoordinatorTests() => _layout.Keys.AddRange(["a", "b", "c"]);
 
-	private DropTargetCoordinator CreateCoordinator(bool withPolicy = true)
+	private DropTargetCoordinator CreateCoordinator(bool withPolicy = true, DragOptions? options = null)
 	{
 		return new(
 			layout: _layout,
 			policy: withPolicy ? _policy : null,
 			handleTransferred: _transferred.Add,
-			options: null,
+			options,
 			timeProvider: _clock,
 			reportFault: _faults.Add
 		);
@@ -161,8 +161,43 @@ public sealed class DropTargetCoordinatorTests
 		TransferEffects effect = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
 
 		Assert.AreEqual(TransferEffects.None, effect);
-		Assert.AreEqual("broken", coordinator.State.Hint);
+		Assert.AreEqual(DragOptions.Default.CheckFailedText, coordinator.State.Hint, "The message of an exception is for the fault report, not for the user.");
 		Assert.HasCount(1, _faults);
+		Assert.AreEqual("broken", _faults[0].Message);
+	}
+
+	[TestMethod]
+	public void TheRefusalTexts_AreTheOptionsOfTheHost()
+	{
+		DragOptions options = DragOptions.Default with
+		{
+			NoDropsText = "Kein Ziel",
+			CheckFailedText = "Nicht pruefbar",
+			EffectNotAllowedText = "Nicht erlaubt",
+		};
+
+		using (DropTargetCoordinator none = CreateCoordinator(withPolicy: false, options))
+		{
+			_ = none.HandleDragOver(Over(ExternalFiles(), "a"));
+			Assert.AreEqual("Kein Ziel", none.State.Hint);
+		}
+
+		using (DropTargetCoordinator throwing = CreateCoordinator(options: options))
+		{
+			_policy.DecideAnswer = _ => throw new InvalidOperationException("broken");
+
+			_ = throwing.HandleDragOver(Over(ExternalFiles(), "a"));
+			Assert.AreEqual("Nicht pruefbar", throwing.State.Hint);
+		}
+
+		(_, DragPayload payload, _, _) = StartDrag(allowed: TransferEffects.Move, "x");
+
+		using DropTargetCoordinator disallowed = CreateCoordinator(options: options);
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Copy);
+
+		_ = disallowed.HandleDragOver(Over(payload, "b"));
+
+		Assert.AreEqual("Nicht erlaubt", disallowed.State.Hint);
 	}
 
 	[TestMethod]

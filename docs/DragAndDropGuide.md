@@ -43,7 +43,7 @@ takes `ListDropPolicy<T>`, which accepts every item that is a `T`.
 | `IsDropTarget` | Takes drops. WPF sets `AllowDrop` with it. |
 | `Hub` | Holds the drags. Inherited, so a window sets it once. An element with no hub above it uses one of its own. |
 | `SourcePolicy`, `DropPolicy` | What the element drags out and what it accepts. An items control with none uses `ListDragSourcePolicy` and `ListDropPolicy`. |
-| `Options` | The copy and link keys and the pause before a hovered container expands. |
+| `Options` | The copy and link keys, the pause before a hovered container expands, and the texts of the refusals and of the preview label of several items. |
 | `AutoScroll` | Scrolls the control along its axis while the pointer is near its edge. On by default. |
 | `Orientation` | Overrides the axis that the handler reads from the items panel. |
 | `PreviewTemplate`, `ShowsPreview` | The content template of the preview, which receives a `DragPreviewModel`, and whether a preview shows at all. |
@@ -86,7 +86,10 @@ whose policy supplies the items, and a target whose request carries the pointer 
   property off and calls `ListDropPolicy.MoveAsync`. The keys leave a control inside an item that uses them, such as a
   combo box that opens its drop-down with Alt+Down.
 - **A source under another hub is named.** A drag from this process that the hub of the target does not hold shows
-  "The source belongs to another drag hub" beside the pointer and goes to `ReportFault` once for each drag.
+  `DragOptions.OtherHubText` beside the pointer and goes to `ReportFault` once for each drag.
+- **A refusal shows a fixed text, never the message of an exception.** A policy that throws refuses the drop with
+  `DragOptions.CheckFailedText`, and the exception goes to `ReportFault`. The other texts of a refusal and the label
+  of a drag of several items are options of `DragOptions` too, so a host translates them.
 
 ## Policies
 

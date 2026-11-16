@@ -23,6 +23,7 @@ public sealed class DropTargetCoordinator : IDisposable
 	private readonly IDropPolicy? _policy;
 	private readonly Action<TransferResult>? _handleTransferred;
 	private readonly Action<Exception>? _reportFault;
+	private readonly DragOptions _options;
 	private readonly CancellationTokenSource _lifetime = new();
 	private readonly DropDecisionGate _gate;
 	private readonly DropHoverTimer _hover;
@@ -63,8 +64,10 @@ public sealed class DropTargetCoordinator : IDisposable
 		_handleTransferred = handleTransferred;
 		_reportFault = reportFault;
 
-		_gate = new DropDecisionGate(reportFault, HandleAnswered, _lifetime.Token);
-		_hover = new DropHoverTimer(timeProvider ?? TimeProvider.System, (options ?? DragOptions.Default).AutoExpandDelay);
+		_options = options ?? DragOptions.Default;
+
+		_gate = new DropDecisionGate(options: _options, reportFault, answered: HandleAnswered, cancellationToken: _lifetime.Token);
+		_hover = new DropHoverTimer(timeProvider ?? TimeProvider.System, _options.AutoExpandDelay);
 	}
 
 	/// <summary>Raised after <see cref="State"/> changed.</summary>
@@ -164,12 +167,12 @@ public sealed class DropTargetCoordinator : IDisposable
 	private (DropDecision Decision, DropRequest? Built) Evaluate(in DropTargetRequest request)
 	{
 		if (_policy is null)
-			return (DropDecision.Reject("This list accepts no drops."), null);
+			return (DropDecision.Reject(_options.NoDropsText), null);
 
 		DragSession? session = request.Payload.Session;
 
 		if (request.IsSameTarget && request.Position.TargetKey is { } target && session is not null && _layout.IsInsideDragged(target, session.Keys))
-			return (DropDecision.Reject("An item cannot be dropped into itself."), null);
+			return (DropDecision.Reject(_options.DropIntoItselfText), null);
 
 		DropDecisionGate.DecisionKey key = new(
 			Position: request.Position,

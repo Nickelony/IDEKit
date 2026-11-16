@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
 /// <summary>
@@ -19,6 +21,7 @@ public sealed class DragSourceCoordinator
 {
 	private readonly IDragSourcePolicy? _policy;
 	private readonly Action<Exception>? _reportFault;
+	private readonly DragOptions _options;
 
 	private DragSession? _session;
 
@@ -31,8 +34,11 @@ public sealed class DragSourceCoordinator
 	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread
 	/// of the failure and must not throw. A <see langword="null"/> value drops the failures.
 	/// </param>
+	/// <param name="options">
+	/// The label of a drag of several items, or <see langword="null"/> to use the defaults.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="hub"/> is <see langword="null"/>.</exception>
-	public DragSourceCoordinator(DragHub hub, IDragSourcePolicy? policy = null, Action<Exception>? reportFault = null)
+	public DragSourceCoordinator(DragHub hub, IDragSourcePolicy? policy = null, Action<Exception>? reportFault = null, DragOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(hub);
 
@@ -40,6 +46,7 @@ public sealed class DragSourceCoordinator
 
 		_policy = policy;
 		_reportFault = reportFault;
+		_options = options ?? DragOptions.Default;
 	}
 
 	/// <summary>The hub that holds the drag in progress.</summary>
@@ -100,7 +107,7 @@ public sealed class DragSourceCoordinator
 		if (allowed == TransferEffects.None)
 			return null;
 
-		string label = _policy.GetDragLabel(dragged) ?? (dragged.Count == 1 ? firstItemLabel : $"{dragged.Count} items");
+		string label = _policy.GetDragLabel(dragged) ?? (dragged.Count == 1 ? firstItemLabel : string.Format(CultureInfo.CurrentCulture, _options.ItemCountFormat, dragged.Count));
 		IReadOnlyList<string> files = _policy.GetFilePaths(dragged);
 
 		DragSession session = new(

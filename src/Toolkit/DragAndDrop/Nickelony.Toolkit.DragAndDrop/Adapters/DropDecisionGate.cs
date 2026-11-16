@@ -6,6 +6,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// Asks a policy once for each place, shows the hint while a deferred answer runs and drops the answer
 /// when the place changes.
 /// </summary>
+/// <param name="options">The texts that the gate gives a refusal of its own.</param>
 /// <param name="reportFault">
 /// Receives each failure the gate contained, or <see langword="null"/> to drop the failures.
 /// </param>
@@ -20,7 +21,12 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// the decision of the current place, so the pointer resting on it does not ask the policy again or start
 /// slow work again. The members belong to the UI thread.
 /// </remarks>
-internal sealed class DropDecisionGate(Action<Exception>? reportFault, Action<DropDecision> answered, CancellationToken cancellationToken)
+internal sealed class DropDecisionGate(
+	DragOptions options,
+	Action<Exception>? reportFault,
+	Action<DropDecision> answered,
+	CancellationToken cancellationToken
+)
 {
 	private DecisionEntry? _current;
 
@@ -69,14 +75,14 @@ internal sealed class DropDecisionGate(Action<Exception>? reportFault, Action<Dr
 		catch (Exception exception)
 		{
 			FaultContainment.Report(reportFault, exception);
-			return Remember(key, DropDecision.Reject(exception.Message));
+			return Remember(key, DropDecision.Reject(options.CheckFailedText));
 		}
 
 		if (decision.Resolver is { } resolver)
 			return StartPending(key, decision, resolver, allowedEffects: request.AllowedEffects);
 
 		if (decision.IsAccepted && (decision.Effect & request.AllowedEffects) != decision.Effect)
-			return Remember(key, DropDecision.Reject("The source does not allow that effect."));
+			return Remember(key, DropDecision.Reject(options.EffectNotAllowedText));
 
 		return Remember(key, decision);
 	}
@@ -126,7 +132,7 @@ internal sealed class DropDecisionGate(Action<Exception>? reportFault, Action<Dr
 			cancellation.Dispose();
 			FaultContainment.Report(reportFault, exception);
 
-			return Remember(key, DropDecision.Reject(exception.Message));
+			return Remember(key, DropDecision.Reject(options.CheckFailedText));
 		}
 
 		DecisionEntry entry = new(key, cancellation) { Decision = decision };
@@ -160,7 +166,7 @@ internal sealed class DropDecisionGate(Action<Exception>? reportFault, Action<Dr
 		catch (Exception exception)
 		{
 			FaultContainment.Report(reportFault, exception);
-			answer = DropDecision.Reject(exception.Message);
+			answer = DropDecision.Reject(options.CheckFailedText);
 		}
 		finally
 		{
@@ -171,9 +177,9 @@ internal sealed class DropDecisionGate(Action<Exception>? reportFault, Action<Dr
 			return;
 
 		if (answer.IsPending)
-			answer = DropDecision.Reject("A deferred decision cannot defer again.");
+			answer = DropDecision.Reject(options.DeferredAgainText);
 		else if (answer.IsAccepted && (answer.Effect & allowedEffects) != answer.Effect)
-			answer = DropDecision.Reject("The source does not allow that effect.");
+			answer = DropDecision.Reject(options.EffectNotAllowedText);
 
 		entry.Decision = answer;
 		answered(answer);

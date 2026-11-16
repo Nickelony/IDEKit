@@ -189,6 +189,24 @@ public sealed class DragAndDropBehaviorTests
 	}
 
 	[TestMethod]
+	public void TheReasonOfAMismatchedHub_IsTheTextOfTheOptions()
+	{
+		using DragAndDropListTestHost host = new(listCount: 2);
+
+		DragAndDropBehavior.SetHub(host.Lists[0], new DragHub());
+		DragAndDropBehavior.SetHub(host.Lists[1], new DragHub());
+
+		DragAndDropBehavior.SetOptions(host.Lists[1], DragOptions.Default with { OtherHubText = "Anderer Hub" });
+
+		_ = host.Start(list: 0, index: 0);
+
+		Assert.AreEqual(TransferEffects.None, host.AttacherOf(1).HandleDragOver(host.OverItem(1, index: 1, UpperHalf)));
+		Assert.AreEqual("Anderer Hub", host.HintOf(1));
+
+		host.EndDrag(TransferEffects.None);
+	}
+
+	[TestMethod]
 	public void ALeaveThatAnEnterFollowsAtOnce_EndsNoHover_AndALeaveAlone_EndsIt()
 	{
 		using DragAndDropListTestHost host = new();

@@ -40,6 +40,13 @@ public sealed class DragSourceCoordinatorTests
 	}
 
 	[TestMethod]
+	public void Begin_OfSeveralItems_LabelsThePreviewWithTheFormatOfTheOptions()
+	{
+		DragSourceCoordinator coordinator = new(_hub, _policy, _faults.Add, options: DragOptions.Default with { ItemCountFormat = "{0} Dateien" });
+		Assert.AreEqual("2 Dateien", StartDrag(coordinator, "x", "y")?.Label);
+	}
+
+	[TestMethod]
 	public void Begin_WithoutKeys_UsesTheItemsAsTheirOwnKeys()
 	{
 		SystemDragRequest? request = StartDrag(CreateCoordinator(), "x", "y");

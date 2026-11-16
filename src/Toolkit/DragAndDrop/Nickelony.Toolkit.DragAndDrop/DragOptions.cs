@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>
-/// Stores how a target reads a drag: the keys that pick an effect and the pause before a hovered container expands.
+/// Stores how a target reads a drag: the keys that pick an effect, the pause before a hovered container expands,
+/// and the texts that it shows.
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
@@ -10,6 +11,15 @@ namespace Nickelony.Toolkit.DragAndDrop;
 public sealed record DragOptions
 {
 	private readonly TimeSpan _autoExpandDelay = TimeSpan.FromMilliseconds(500.0);
+
+	private readonly string _noDropsText = "This list accepts no drops.";
+	private readonly string _dropIntoItselfText = "An item cannot be dropped into itself.";
+	private readonly string _effectNotAllowedText = "The source does not allow that effect.";
+	private readonly string _deferredAgainText = "A deferred decision cannot defer again.";
+	private readonly string _checkFailedText = "This drop could not be checked.";
+	private readonly string _otherHubText = "The source belongs to another drag hub";
+	private readonly string _orderedViewText = "A sorted or grouped list cannot be reordered by dragging";
+	private readonly string _itemCountFormat = "{0} items";
 
 	/// <summary>
 	/// The default options: a 500-millisecond auto-expand delay, Control to copy and Control with Shift to link,
@@ -37,6 +47,94 @@ public sealed record DragOptions
 
 	/// <summary>The modifiers that turn a drop into a link.</summary>
 	public InputModifiers LinkModifier { get; init; } = InputModifiers.Control | InputModifiers.Shift;
+
+	/// <summary>
+	/// The reason shown beside the pointer over a target that has no drop policy; defaults to "This list accepts
+	/// no drops.".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string NoDropsText
+	{
+		get => _noDropsText;
+		init => _noDropsText = value ?? throw new ArgumentNullException(nameof(NoDropsText));
+	}
+
+	/// <summary>
+	/// The reason shown over a place inside the dragged items themselves; defaults to "An item cannot be dropped
+	/// into itself.".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string DropIntoItselfText
+	{
+		get => _dropIntoItselfText;
+		init => _dropIntoItselfText = value ?? throw new ArgumentNullException(nameof(DropIntoItselfText));
+	}
+
+	/// <summary>
+	/// The reason shown when a policy accepts an effect that the source or the system does not allow;
+	/// defaults to "The source does not allow that effect.".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string EffectNotAllowedText
+	{
+		get => _effectNotAllowedText;
+		init => _effectNotAllowedText = value ?? throw new ArgumentNullException(nameof(EffectNotAllowedText));
+	}
+
+	/// <summary>
+	/// The reason shown when the answer of a deferred decision defers once more; defaults to "A deferred decision
+	/// cannot defer again.".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string DeferredAgainText
+	{
+		get => _deferredAgainText;
+		init => _deferredAgainText = value ?? throw new ArgumentNullException(nameof(DeferredAgainText));
+	}
+
+	/// <summary>
+	/// The reason shown when a policy throws, in place of the message of the exception, which goes to the fault report;
+	/// defaults to "This drop could not be checked.".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string CheckFailedText
+	{
+		get => _checkFailedText;
+		init => _checkFailedText = value ?? throw new ArgumentNullException(nameof(CheckFailedText));
+	}
+
+	/// <summary>
+	/// The reason shown beside the pointer over a target whose hub does not hold the drag; defaults to "The source
+	/// belongs to another drag hub".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string OtherHubText
+	{
+		get => _otherHubText;
+		init => _otherHubText = value ?? throw new ArgumentNullException(nameof(OtherHubText));
+	}
+
+	/// <summary>
+	/// The reason shown over a sorted or grouped list that a drag would reorder; defaults to "A sorted or grouped list
+	/// cannot be reordered by dragging".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string OrderedViewText
+	{
+		get => _orderedViewText;
+		init => _orderedViewText = value ?? throw new ArgumentNullException(nameof(OrderedViewText));
+	}
+
+	/// <summary>
+	/// The label of the drag preview when a drag carries several items
+	/// and the policy names none; <c>{0}</c> is the count; defaults to "{0} items".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ItemCountFormat
+	{
+		get => _itemCountFormat;
+		init => _itemCountFormat = value ?? throw new ArgumentNullException(nameof(ItemCountFormat));
+	}
 
 	internal static DragOptions ForPlatform(bool isMacOS) => isMacOS ? new DragOptions { CopyModifier = InputModifiers.Alt } : new DragOptions();
 }
