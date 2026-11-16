@@ -56,8 +56,9 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 - **Key bindings** - a UI-framework-neutral key-binding catalog with persisted overrides, key dispatch and
   typed-text handling.
 - **Agent bridge** - an MCP server over a local pipe that the current user can open, and on Windows the
-  Administrators group too when the application runs elevated ([threat model](docs/CommandsGuide.md#threat-model)),
-  so a local AI agent lists, describes and runs the commands of a running desktop application, and a host that
+  Administrators group too when the application runs elevated ([threat
+  model](docs/CommandsGuide.md#threat-model)).
+- A local AI agent lists, describes and runs the commands of a running desktop application, and a host that
   does not start it exposes nothing.
 - **Rebinding and display text** - validated user overrides with a defined precedence order, plus Windows,
   macOS, and Linux display-text formatters that need no UI framework, and WPF and Avalonia input adapters.
@@ -76,7 +77,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
   leaves the old file or the complete new one.
 - **Text-file encoding** - decode and encode a file strictly. A UTF-8 or UTF-16 byte-order mark decides the
   encoding, an ordered list of candidates, such as UTF-8 and then an ANSI code page, decides the rest, and a
-  write reproduces the bytes that were read for UTF-8, UTF-16 and the Windows code pages.
+  write reproduces the bytes read for UTF-8, UTF-16 and the Windows code pages.
 - **Workspace state** - choose where the state of a project folder lives, key the documents below the folder
   by workspace-relative paths, and read and write named state files whole and atomically.
 - **Async coordination** - latest-wins request gates, a debouncer, a stop gate, callback containment and a
@@ -281,19 +282,19 @@ names the package a common host references. Each package name links to its folde
   `Toolkit` packages and reference no `CodeKit` package, so a host that wants a command palette in a view with no
   editor takes `Nickelony.Toolkit.Commands`, `Nickelony.Toolkit.QuickPick*` and, for the shortcuts,
   `Nickelony.Toolkit.KeyBindings*`, and nothing from `CodeKit`.
-- **The modes of the quick pick live with what they list.** The files mode lives in `Nickelony.Toolkit.QuickPick.Files`,
-  the command mode in `Nickelony.Toolkit.QuickPick.Commands`, and the open editors mode in
-  `Nickelony.Toolkit.QuickPick`, because the host describes its tabs. The go to line and symbol modes live in the
-  `CodeKit` packages that own what they list.
+- **The modes of the quick pick live with what they list.** The files mode lives in
+  `Nickelony.Toolkit.QuickPick.Files`, the command mode in `Nickelony.Toolkit.QuickPick.Commands`, and the
+  open editors mode in `Nickelony.Toolkit.QuickPick`, because the host describes its tabs. The go to line and
+  symbol modes live in the `CodeKit` packages that own them.
 - **Document views are optional.** The document packages split the document store
   (`Nickelony.CodeKit.Documents`, usable headless) from view coordination
   (`Nickelony.CodeKit.Documents.Views`). A host that only needs the document store never takes
   the view contracts.
-- **Base `Nickelony.CodeKit.Editor.Wpf` does not depend on the document packages**
-  (see the diagram below). The document packages ship the document-view coordination and the engine-free
-  editor view base `DocumentTextViewBase`, and the packages `Nickelony.CodeKit.Documents.Views.Wpf` and
-  `Nickelony.CodeKit.Documents.Views.Avalonia` ship the `EditorDocumentView` over `TextEditor`, so an application takes
-  the view of its engine or derives one from the base for another editor control.
+- **Base `Nickelony.CodeKit.Editor.Wpf` does not depend on the document packages** (see the diagram below).
+- The document packages ship the document-view coordination and the engine-free editor view base
+  `DocumentTextViewBase`, and the packages `Nickelony.CodeKit.Documents.Views.Wpf` and
+  `Nickelony.CodeKit.Documents.Views.Avalonia` ship the `EditorDocumentView` over `TextEditor`, so an
+  application takes the view of its engine or derives one from the base for another editor control.
 - **`Nickelony.CodeKit.Editor.Avalonia` mirrors the AvalonEdit binding cross-platform.** Each binding ships the
   same feature slices over its own engine (AvalonEdit over WPF, `Avalonia.AvaloniaEdit` over Avalonia), and
   the [editor sharing guide](docs/EditorSharingGuide.md) records how the bindings share source and
