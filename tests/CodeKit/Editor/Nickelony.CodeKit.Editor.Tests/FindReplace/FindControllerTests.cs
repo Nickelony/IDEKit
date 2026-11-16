@@ -366,6 +366,7 @@ public sealed class FindControllerTests
 	public void Query_ASearchPastTheBudget_ContinuesInTheBackgroundAndEndsOnTheDispatcher()
 	{
 		var dispatcher = new QueuedDispatcher();
+
 		var controller = new FindController(dispatcher)
 		{
 			MatchBudget = TimeSpan.FromMilliseconds(5),
@@ -407,6 +408,7 @@ public sealed class FindControllerTests
 	public void Query_AChangeOfTheTextWhileSearching_StartsTheSearchAgainOverTheNewText()
 	{
 		var dispatcher = new QueuedDispatcher();
+
 		var controller = new FindController(dispatcher)
 		{
 			MatchBudget = TimeSpan.FromMilliseconds(5),
@@ -516,6 +518,7 @@ public sealed class FindControllerTests
 	public void GetReplaceAllEdits_WhileASearchRuns_ReturnsNothing()
 	{
 		var dispatcher = new QueuedDispatcher();
+
 		var controller = new FindController(dispatcher)
 		{
 			MatchBudget = TimeSpan.FromMilliseconds(5),
