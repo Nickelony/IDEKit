@@ -58,18 +58,34 @@ public static class StickyScrollControllerFactory
 	/// <paramref name="textArea"/>, <paramref name="symbols"/> or <paramref name="strip"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// A click on a header scrolls the view so that the header sits right below the headers
-	/// of the scopes around it. The factory gives the strip the line height of the text view and the font
-	/// of the editor that owns the text area, and it gives the strip the new values when the line height or the font
-	/// of the editor change. The colors of the strip are the keys of its theme, so a host whose editor draws
-	/// with colors of its own sets the same colors on the strip.
-	/// </para>
-	/// <para>
-	/// A caret that moves onto a line under the headers scrolls the view up until the caret
-	/// line is the first line below them, so the text the user types is never hidden. A caret above the view stays
-	/// where it is, because the user scrolled away from it.
-	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A click on a header scrolls the view so that the header sits right below the headers of the scopes around it.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The factory gives the strip the line height of the text view and the font of the editor that owns the text area,
+	/// and it gives the strip the new values when the line height or the font of the editor change.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The colors of the strip are the keys of its theme, so a host whose editor draws with colors of its own sets
+	/// the same colors on the strip.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A caret that moves onto a line under the headers scrolls the view up until the caret line is the first
+	/// line below them, so the text the user types is never hidden.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>A caret above the view stays where it is, because the user scrolled away from it.</description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public static StickyScrollController Create(
 		TextArea textArea,
@@ -101,7 +117,7 @@ public static class StickyScrollControllerFactory
 		// Each step scrolls up past the rows the offset showed, and the rows at the new offset can be more, so the steps are bounded by the most rows.
 		int maxRevealSteps = (options ?? StickyScrollControllerOptions.Default).MaxLines + 1;
 
-		// The strip draws with copies of the line height of the text view and of the font of the editor, so each is read again when it can have
+		// The strip draws with copies of the line height of the text view and of the font of the editor. Each is read again when it can have
 		// changed: after a scroll or a new set of visual lines, which a zoom causes, and when the editor changes its font.
 		void SyncStyle()
 		{
@@ -169,9 +185,9 @@ public static class StickyScrollControllerFactory
 			dispatcher.Post(() => HandleScrolled(textView, EventArgs.Empty), UiDispatcherPriority.Background);
 		}
 
-		// The strip covers the first rows of the view, so a caret that moved onto one of them is typed into where the user cannot see it. The view
-		// scrolls up until the caret line is the first line below the rows, which can take several steps because the rows change with the offset.
-		// A caret above the view is left alone, because that is the user scrolling away from it.
+		// The strip covers the first rows, so a caret on one of them is typed out of sight. The view scrolls up until the caret line is the first
+		// line below the rows, in several steps as the rows change with the offset. A caret above the view is left alone, because the user scrolled
+		// away from it.
 		void RevealCaret()
 		{
 			if (isDetached || strip.Headers.Count == 0 || textArea.Document is null)

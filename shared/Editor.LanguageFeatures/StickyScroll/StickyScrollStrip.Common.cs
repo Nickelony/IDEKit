@@ -21,23 +21,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 /// The rows of the pinned header lines, which a text view shows over its first lines, a lookless control.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows cover
-/// the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque,
-/// because the text it covers must not show through: its <c>Background</c> and <c>Foreground</c> are the keys
-/// of <see cref="LanguageFeaturesResourceKeys"/> that start with <c>StickyScrollStrip</c>, so a switch of the theme
-/// variant restyles the rows on show with no rebuild, and a value that a host assigns to either property stays.
-/// A host whose editor draws with colors of its own sets the same colors on the strip.
-/// </para>
-/// <para>
-/// The default template names the part <c>PART_RowsHost</c>, a content presenter
-/// that shows the panel of the rows over the background, and a template that lacks it shows no rows. The strip creates
-/// its rows itself, so a test or a host reads them without a template. The rows are plain elements and need no template
-/// of their own, because they are built again when the view scrolls.
-/// </para>
-/// <para>
+/// the first lines of the view exactly, also when a line is not a whole number of pixels high.
+/// </description>
+/// </item>
+/// <item><description>The strip is opaque, because the text it covers must not show through.</description></item>
+/// <item>
+/// <description>
+/// Its <c>Background</c> and <c>Foreground</c> are the keys of <see cref="LanguageFeaturesResourceKeys"/>
+/// that start with <c>StickyScrollStrip</c>, so a switch of the theme variant restyles the rows on show
+/// with no rebuild, and a value that a host assigns to either property stays.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A host whose editor draws with colors of its own sets the same colors on the strip.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template names the part <c>PART_RowsHost</c>, a content presenter that shows the panel of the rows
+/// over the background, and a template that lacks it shows no rows.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The strip creates its rows itself, so a test or a host reads them without a template. The rows are plain elements
+/// and need no template of their own, because they are built again when the view scrolls.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The strip must be created and used on the thread that owns the text view. Its rows do not take keyboard focus.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class StickyScrollStrip
 {
