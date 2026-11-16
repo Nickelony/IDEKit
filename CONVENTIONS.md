@@ -251,7 +251,7 @@ code shares, and any other verb keeps its plain English meaning.
 
 ## Namespaces
 
-The Namespaces section of the [architecture guide](docs/ArchitectureNamespacesGuide.md#namespaces) gives the reason for the
+The Namespaces section of the [namespaces page](docs/ArchitectureNamespacesGuide.md#namespaces) gives the reason for the
 folder-derived and the flat outcome below.
 
 | Rule | Kept by |

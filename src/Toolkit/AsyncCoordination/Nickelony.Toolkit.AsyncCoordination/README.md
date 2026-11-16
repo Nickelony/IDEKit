@@ -71,8 +71,8 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
   dispatcher does with each call, and those of `UiDispatcherPriority` give the order of queued work.
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request
-rules and for stopping, containment and observation, and the [architecture
-guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureNamespacesGuide.md#one-home-for-a-rule) for why
+rules and for stopping, containment and observation, and the [namespaces
+page](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureNamespacesGuide.md#one-home-for-a-rule) for why
 the package stands alone.
 
 ## License

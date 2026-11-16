@@ -157,7 +157,7 @@ package does not join, because every member names an engine type.
   drag-and-drop package takes `ThemeResourceSource`: they read a key once, on the source element, when a drag starts
   (section 9).
 - **A rule that two families need lives in a Toolkit leaf.** The
-  [architecture guide](ArchitectureNamespacesGuide.md#one-home-for-a-rule) gives the reason. A public type is also not
+  [namespaces page](ArchitectureNamespacesGuide.md#one-home-for-a-rule) gives the reason. A public type is also not
   linked into two assemblies, because each would declare its own type of that name.
 - **The leaf holds only what several packages share.** It ships no key and no theme file, because a key has
   one home, the package of its owner type (section 6.1).
