@@ -131,7 +131,7 @@ public sealed record CommandMcpServerOptions
 	/// <item>
 	/// <description>
 	/// The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-person-first">guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-user-first">guide</see>
 	/// describes the policy and what an approval does not cover.
 	/// </description>
 	/// </item>

@@ -104,7 +104,7 @@ then the host runs the command with them.
 A command that opens a window waits for a click that a script, an agent and a replay never make, so the run hangs
 there. The recorded request does not describe the run either, because the answers lived in the window.
 
-A command that still needs a person is `Interactive`, either because it waits for a click or because it must not run
+A command that still needs the user is `Interactive`, either because it waits for a click or because it must not run
 unattended. The kind says that someone must be present, and a bridge for agents refuses it. Moving the window out of
 the command turns it into a dialog that runs an `Action` command.
 
@@ -142,7 +142,7 @@ changed. The answer is written with the rules of the arguments: camelCase names,
 type of the handler. A `null` answer gives a `Value` of JSON kind null, while a command that returns nothing gives no
 `Value` at all.
 
-A command with nothing to say, such as one that opens a window for a person, uses `CreateWithoutResult`, which refuses
+A command with nothing to say, such as one that opens a window for the user, uses `CreateWithoutResult`, which refuses
 the kind `Query` because a query answers with data. A command that produces binary output attaches it through the
 `CommandContext` that its handler receives, so a viewport capture can return an image:
 
@@ -428,7 +428,7 @@ Console.WriteLine($"{old.Outcome} {renamed.Id}"); // Completed rooms.rotate
 - **Stored data follows the rename.** [Key binding overrides](KeyBindingsGuide.md#former-command-ids) and the recent entries of
   the [command palette](QuickPickGuide.md#the-command-palette) keep working under the old id, so the host never rewrites a
   user's files.
-- **Search aliases are other names a person may type.** `WithSearchAliases` adds words that the palette and the `filter` of the
+- **Search aliases are other names the user may type.** `WithSearchAliases` adds words that the palette and the `filter` of the
   agent bridge's `list_commands` match after the title and the category. An alias is shown nowhere.
 
 ## Commands that come and go
@@ -469,7 +469,7 @@ plugin.Dispose(); // "acme.format" is gone; disposing again does nothing
 The catalog holds one flat set of ids, compared ordinally, so several contributors share it by convention:
 
 - **A contributor prefixes the ids of its commands with its own id.** The plugin `acme` registers `acme.format`, not
-  `format`, so no two contributors collide and a person reading a request or a key binding file sees whose command it
+  `format`, so no two contributors collide and the user reading a request or a key binding file sees whose command it
   is.
 - **A localization file name is a contributor id without dots.** `Localizer` ends the file name at the first dot of a
   key, as the [localization guide](LocalizationGuide.md#files-and-keys) explains, so the strings of `acme.tools`
@@ -750,7 +750,7 @@ the id, a space and the arguments as compact JSON.
   readable. The id of a descriptor is also at most `CommandDescriptor.MaxIdLength` characters long, which parsing
   does not check. `CommandDescriptor.IsValidId` checks a string against both rules, and `Create` and the MCP bridge
   apply it.
-- `TryParse` never throws for text. It fails with a sentence that a person can read for an empty text, a second line,
+- `TryParse` never throws for text. It fails with a sentence that the user can read for an empty text, a second line,
   arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
 - It accepts any JSON value as the arguments, because the runner reports the arguments that are no object.
 - Two requests are equal when they print the same text. Whitespace in the source JSON does not matter, and member order does.
@@ -812,7 +812,7 @@ await using CommandMcpServer bridge = CommandMcpServer.Start(
 ```
 
 An agent reaches the catalog of the runner, narrowed by the rule. The kind cannot make that decision, because a kind says
-whether a command needs a person and not whether an agent may run it. The rule has these properties:
+whether a command needs the user and not whether an agent may run it. The rule has these properties:
 
 - It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state and
   stays cheap.
@@ -879,8 +879,8 @@ stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed`
 
 The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits them, and
 `describe_command`, `run_command` and `query_command` answer `Refused` with the reason, without starting the command, and so does a
-run that the host's approval refuses ([Ask the person first](#ask-the-person-first)). An interactive
-command needs a person who is not there, and a preset hides arguments that the agent can pass to the command itself, so
+run that the host's approval refuses ([Ask the user first](#ask-the-user-first)). An interactive
+command needs the user who is not there, and a preset hides arguments that the agent can pass to the command itself, so
 the refusal of a preset names that command (`CommandDescriptor.PresetTargetId`) when the agent can run it. A
 `Query` stays available, because an agent reads one to see what it changed.
 
@@ -907,7 +907,7 @@ before the answer, so it knows that the command works and a client that gives up
 - **The reports of the handler.** Each `CommandContext.Report` goes out as a notification with the message. A fraction is a
   percentage of 100 (the `Total` of the notification), and a report without one leaves the `Total` out until a report gives
   one. The protocol wants each value to rise, so a report that does not rise goes out as the next value above the last.
-- **The wait for the person.** While a call waits for `ApproveAsync`, a notice that names the command and the bound of
+- **The wait for the user.** While a call waits for `ApproveAsync`, a notice that names the command and the bound of
   `ApprovalTimeout` goes out at once and again every 10 seconds. A command that is already allowed sends none.
 - **The wait for the turn.** While an `Action` waits for the action before it, a notice goes out at once and again every
   10 seconds. A command that runs at once sends none.
@@ -945,9 +945,9 @@ A disposal that finishes within the grace therefore leaves no session running, s
 afterwards, and a handler of `AgentDisconnected` must not wait for the disposal of its server, because the
 disposal waits for the handler.
 
-### Ask the person first
+### Ask the user first
 
-Without an approval, any client that connects runs every command the rule exposes. A host that wants a person to decide
+Without an approval, any client that connects runs every command the rule exposes. A host that wants the user to decide
 sets `CommandMcpServerOptions.ApproveAsync`, a callback that receives a `CommandMcpApprovalRequest` (the command, the
 arguments of the call and the name the client gave itself) and returns a `CommandMcpApprovalDecision`: `Refuse`,
 `AllowOnce` or `AllowForSession`:
@@ -957,7 +957,7 @@ var options = new CommandMcpServerOptions
 {
     ApproveAsync = async (request, cancellationToken) =>
     {
-        // The dialog is the host's own. It shows the title of the command and the client's claimed name, and the person decides.
+        // The dialog is the host's own. It shows the title of the command and the client's claimed name, and the user decides.
         return await ShowApprovalDialogAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken)
             ? CommandMcpApprovalDecision.AllowForSession
             : CommandMcpApprovalDecision.Refuse;
@@ -970,15 +970,15 @@ The policy is fixed, so an agent can expect it:
 
 - **Only `run_command` and `query_command` ask.** `list_commands` and `describe_command` change nothing and never ask. A
   command that the rule rejects, an interactive command, a preset and an `Action` sent to `query_command` are refused before
-  any question, so the person never sees them. An allowance covers a command whichever of the two tools runs it.
+  any question, so the user never sees them. An allowance covers a command whichever of the two tools runs it.
 - **A command is asked once for each session.** An `AllowForSession` holds until the agent disconnects and covers every
   later call for that command, with any arguments. Each session keeps its own allowances. An `AllowOnce` lets the calls
-  that waited for that question run when their arguments equal those the person saw, and is not remembered, so the
+  that waited for that question run when their arguments equal those the user saw, and is not remembered, so the
   next call asks again. A script of `run_script` is asked once for each command call, because its question grants the
   run that follows it.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that answer, and the
   callback runs once. The arguments the callback sees are those of the call that raised the question. A call with
-  other arguments that waited for an `AllowOnce` answer asks for itself, because the person did not see its arguments.
+  other arguments that waited for an `AllowOnce` answer asks for itself, because the user did not see its arguments.
 - **A refusal holds the question back for a short time.** A `Refuse` ends the call as `Refused`, and the same command
   in the same session answers `Refused` without a question until `RefusalCooldown` has passed, so an agent that
   retries at once raises one dialog and not one for each call. The answer names the seconds that remain. Another
@@ -989,22 +989,22 @@ The policy is fixed, so an agent can expect it:
 - **The wait is bounded even for a callback that ignores its token.** The token is canceled at the bound, when every call
   that waits for the answer is canceled and when the session ends, so a dialog can close itself.
 - **The question comes before the turn of the actions.** A question nobody answers holds no other agent's action back.
-- **The server instructions name the policy**, the bound and the cooldown, so an agent waits for the person and does
+- **The server instructions name the policy**, the bound and the cooldown, so an agent waits for the user and does
   not retry at once.
 
 The callback starts on the thread that runs the handlers of the runner (`CommandRunner.InvokeOnHandlerThreadAsync`),
 where a host shows its dialog; a runner without a dispatcher has it called on a bridge thread. It never runs twice
 at once, because the sessions share one turn. A question that arrives while a dialog is open waits for it for at
 most `ApprovalTimeout`, and then has the whole bound for its own answer. A dialog that ignores its token and closes
-late keeps the turn until it returns, so the person never sees two questions over each other. The callback shows
+late keeps the turn until it returns, so the user never sees two questions over each other. The callback shows
 `ClientName` as the claim of the client and never as proof of who asks: the client chooses it, and the bridge only
 cuts it to one short line.
 
 ### The editor commands
 
 `Nickelony.CodeKit.Editor.Commands` creates the commands of a code editor for the catalog of a runner, so an
-agent reads what the person sees, moves around the open documents, reads the problems and the symbols of the
-workspace, and proposes a change for the person to review:
+agent reads what the user sees, moves around the open documents, reads the problems and the symbols of the
+workspace, and proposes a change for the user to review:
 
 ```csharp
 var hooks = new EditorCommandHooks
@@ -1032,7 +1032,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 | `editor.getWorkspaceDiagnostics` | `Query` | Reads the diagnostics of every document that has some, grouped by document; it needs `ReadWorkspaceDiagnosticsAsync`. |
 | `editor.getDocumentSymbols` | `Query` | Lists the symbols of a document as a tree with the range of each and the identifier of its kind, such as `Function`; it needs `GetDocumentSymbolProvider` and `ReadTextAsync`. |
 | `editor.searchWorkspaceSymbols` | `Query` | Searches the symbols of the workspace by name across the providers of `GetWorkspaceSymbolProviders`, and resolves the range of each answer. |
-| `editor.proposeChange` | `Action` | Proposes edits for the person to review and waits until the review closes; it needs `ReviewChangeAsync` and `ReadTextAsync`. |
+| `editor.proposeChange` | `Action` | Proposes edits for the user to review and waits until the review closes; it needs `ReviewChangeAsync` and `ReadTextAsync`. |
 
 - **Positions are zero-based**, characters count UTF-16 code units and the end of a range is exclusive. A
   position outside the document is an `InvalidArguments` error that names the bounds, because a miscounted
@@ -1048,10 +1048,10 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   symbolic link or a junction inside the folder points to, even outside it. A host whose folders hold such links keeps
   their targets out of its hooks.
 - **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
-- **`editor.runCommand` runs outside the approval.** The bridge asks the person about `editor.runCommand` and not about
+- **`editor.runCommand` runs outside the approval.** The bridge asks the user about `editor.runCommand` and not about
   the id it names, and the nested run is not a call of the bridge, so it neither asks nor waits for the turn of the
   actions. `RunEditorCommandAsync` answers `false` for every id that the approval of that one command should not
-  cover: the sample lists the editing commands that the person can undo and refuses the ones that close, revert,
+  cover: the sample lists the editing commands that the user can undo and refuses the ones that close, revert,
   save or delete.
 - **A command exists only when the host gives its hook**, so a host offers what its editor can answer. A hook that
   needs the text of a document throws from `CreateCommands` when `ReadTextAsync` is missing: the symbol provider and
@@ -1068,7 +1068,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   the document as the edits before it left it, because an offset that is wrong but in range damages the file with no
   error. A text that occurs no time or more than once ends the call as `Unavailable` before any review opens, and the
   text of a document with CRLF terminators is edited as LF text and goes back to CRLF.
-- **The call returns when the person has decided.** The answer counts the hunks accepted, rejected and left
+- **The call returns when the user has decided.** The answer counts the hunks accepted, rejected and left
   undecided for each document, and a host that cannot show a review leaves the command out. The command reports
   that it waits when the review opens and every 10 seconds after, so a client that gave up on silence keeps waiting.
 - **A review holds the turn of the actions.** The bridge runs one action at a time, so every other action from every
@@ -1081,10 +1081,10 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 that an agent reads, and a handler. The bridge lists them after its own tools, and a bridge without one lists the tools
 it always listed. The handler receives a `CommandMcpToolRequest` with the arguments of the call, the commands the agent
 can reach (`GetCommands`), and `RunCommandAsync`, which runs a command through the policy of `run_command`: the rule that
-exposes it, the refusal of interactive commands and presets, the approval of the person, and the turn of the actions. The
+exposes it, the refusal of interactive commands and presets, the approval of the user, and the turn of the actions. The
 answer is a `CommandMcpToolResult`, which carries text and an error flag. The attachments of a run do not reach the handler.
 A client that sent a progress token receives the waiting notices of those commands, as it does for `run_command`.
-`EnsureApprovedAsync` asks the person about a command without running it, so a tool that bounds its own time asks first,
+`EnsureApprovedAsync` asks the user about a command without running it, so a tool that bounds its own time asks first,
 with its clock stopped, and then runs the command.
 
 ### Batch commands with a script
@@ -1101,8 +1101,8 @@ The script sees the table `commands`, which holds a function for each command th
 its outcome and that `pcall` catches. The script returns its result with `return`, and the tool sends it as JSON. A table
 with only the keys 1 to n is a JSON array, any other table is an object, and an empty table is an empty object.
 
-- **Each call is a run.** It raises `CommandRunner.Ran`, asks the approval of the person, and waits for its turn among
-  the actions, so a script cannot do what `run_command` could not. The time that a script waits for the person is not
+- **Each call is a run.** It raises `CommandRunner.Ran`, asks the approval of the user, and waits for its turn among
+  the actions, so a script cannot do what `run_command` could not. The time that a script waits for the user is not
   part of its `Timeout`.
 - **The interpreter is sandboxed.** It opens the basic, string, table, math and bit libraries and removes `print`,
   `dofile`, `loadfile`, `require` and `collectgarbage`.
@@ -1179,7 +1179,7 @@ args = ["--mcp-relay"]
   command lines. It defaults to PowerShell on Windows and a POSIX shell elsewhere, and a word is quoted only when the
   shell would split it.
 
-An agent may change its configuration format, so a client that rejects an entry sends the person to the documentation
+An agent may change its configuration format, so a client that rejects an entry sends the user to the documentation
 of the agent. Gemini CLI asks for a server name without an underscore, so a bridge name with `_` is a poor fit for it.
 The set of agents grows with the package, so a host shows what `Create` returns and never a fixed set.
 
@@ -1211,10 +1211,10 @@ of the samples does, and take an optional version so an edit fails when the docu
   string and other private data out of the message of an exception it throws.
 - **What steers an agent.** An agent obeys what it reads, and a document, a command answer or a description can tell it
   to run something. A narrow reach is the defense, because a hostile text can ask only for what the rule exposes.
-- **What asks first.** With `ApproveAsync` set, a person answers for each command before the agent runs it for the first
+- **What asks first.** With `ApproveAsync` set, the user answers for each command before the agent runs it for the first
   time in a session, and a missing answer is never remembered while a refusal is remembered only for a short
-  cooldown ([Ask the person first](#ask-the-person-first)). The approval names a command and not a call, so it does not limit the
-  arguments, and a client name is a claim: an approval is as good as the dialog's text and the person reading it. A
+  cooldown ([Ask the user first](#ask-the-user-first)). The approval names a command and not a call, so it does not limit the
+  arguments, and a client name is a claim: an approval is as good as the dialog's text and the user reading it. A
   command whose handler runs other commands through the runner, such as `editor.runCommand`, carries the approval to
   each of them, so its handler limits the commands it runs ([the editor commands](#the-editor-commands)).
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
@@ -1222,7 +1222,7 @@ of the samples does, and take an optional version so an edit fails when the docu
   unelevated client of the same user do not reach each other. The bridge refuses interactive commands and presets.
 - **What it does not stop.** A process of the same user, such as malware, can connect and run what an agent can, and
   a token would not change that, because the same user can read the file that holds it. An approval changes who decides
-  but not who can connect: a person who approves a command for a malicious client allows it.
+  but not who can connect: the user who approves a command for a malicious client allows it.
 - **What to do about it.** Keep a command that must not run unattended out of the rule, or declare it `Interactive`.
 
 ## What stays out
