@@ -28,9 +28,11 @@ public sealed class HierarchyNode
 	public HierarchyItem Item { get; }
 
 	/// <summary>
-	/// The ranges where the call between this node and its parent is made, which lie in the document of the caller
-	/// of the two, and an empty list for a root and for a type hierarchy.
+	/// The ranges of the call between this node and its parent, in the document of the caller of the two.
 	/// </summary>
+	/// <remarks>
+	/// The list is empty for a root and for a type hierarchy.
+	/// </remarks>
 	public IReadOnlyList<TextPositionRange> CallRanges { get; }
 
 	/// <summary>The number of parents above the node; a root has depth zero.</summary>
