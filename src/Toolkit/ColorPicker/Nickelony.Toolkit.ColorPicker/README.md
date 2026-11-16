@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.ColorPicker
 
-**The engine-free parts of a color picker** in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: the palettes of color slots that a picker shows as swatches, the texts of its default template, and the kinds of gesture a person makes on a swatch.
+**The engine-free parts of a color picker** in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: the palettes of color slots that a picker shows as swatches, the texts of its default template, and the kinds of gesture the user makes on a swatch.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.ColorPicker.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.ColorPicker)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -18,11 +18,11 @@ dotnet add package Nickelony.Toolkit.ColorPicker --prerelease
 using Nickelony.Toolkit.ColorPicker;
 using Nickelony.Toolkit.ColorSpaces;
 
-// A palette of fixed colors, and a palette of eight slots that a person fills from the picker.
+// A palette of fixed colors, and a palette of eight slots that the user fills from the picker.
 var basic = new ColorPalette("Basic", [ArgbColor.Black, ArgbColor.White, ArgbColor.FromRgb(0xFF, 0x88, 0x00)]);
 var custom = new ColorPalette("Custom", new ArgbColor?[8], isEditable: true);
 
-// A host saves the custom colors each time a person changes a slot.
+// A host saves the custom colors each time the user changes a slot.
 custom.Changed += (_, _) => Save(custom.Slots);
 
 // A host translates the texts of the default template.

@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.ColorPicker;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="IsEditable"/> says whether a person may assign a slot from the picker; the owner of the palette changes
+/// <see cref="IsEditable"/> says whether the user may assign a slot from the picker; the owner of the palette changes
 /// it at any time with <see cref="SetSlot"/> and <see cref="Replace"/>. <see cref="Changed"/> follows each change,
 /// so a host that keeps the custom colors of a user saves them there.
 /// </para>
@@ -19,10 +19,13 @@ public sealed class ColorPalette
 {
 	private ArgbColor?[] _slots;
 
+	/// <summary>
+	/// Creates a palette that copies the slots, so a later change to the source does not reach the palette.
+	/// </summary>
 	/// <param name="name">The name that a picker shows above the swatches.</param>
 	/// <param name="slots">The slots in order; <see langword="null"/> is an empty slot.</param>
 	/// <param name="isEditable">
-	/// <see langword="true"/> when a person may assign and clear a slot from the picker.
+	/// <see langword="true"/> when the user may assign and clear a slot from the picker.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="name"/> or <paramref name="slots"/> is <see langword="null"/>.
@@ -44,7 +47,7 @@ public sealed class ColorPalette
 	/// <summary>The name that a picker shows above the swatches.</summary>
 	public string Name { get; }
 
-	/// <summary>Whether a person may assign and clear a slot from the picker.</summary>
+	/// <summary>Whether the user may assign and clear a slot from the picker.</summary>
 	public bool IsEditable { get; }
 
 	/// <summary>

@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.ColorPicker;
 /// <summary>The texts of the default template of a color picker, which a host replaces to translate them.</summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression;
-/// each text validates itself when assigned. A template of the host that names no label shows none of them.
+/// each text validates itself when assigned. A host template that names no label shows none of them.
 /// </remarks>
 public sealed record ColorPickerLabels
 {
