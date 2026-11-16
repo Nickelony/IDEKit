@@ -29,7 +29,7 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <description>
 /// For the Windows single-byte code pages (874 and 1250 to 1258), both directions refuse the bytes
 /// in 0x80 to 0x9F that decode to themselves and the bytes that decode to U+E000 to U+F8FF, because the runtime
-/// would otherwise round-trip them as control or private-use characters.
+/// would otherwise round-trip them as control or private-use characters, so a file that decoded always encodes again.
 /// </description>
 /// </item>
 /// <item>
