@@ -59,7 +59,7 @@ await palette.AcceptAsync(new QuickPickAcceptRequest(items[0], string.Empty)); /
 
 ## Remarks
 
-- **The palette lists only what a person can run.** A command whose arguments have a required member stays out, because a palette cannot ask for one. A preset of such a command is listed.
+- **The palette lists only what the user can run.** A command whose arguments have a required member stays out, because a palette cannot ask for one. A preset of such a command is listed.
 - **Queries stay out by default.** A query answers with data that the palette does not show. Set `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`.
 - **The palette lists the catalog of the runner.** It lists exactly what the runner runs, and a host that wants a narrower palette than its keys gives the provider a second runner over a narrower catalog.
 - **Titles, categories, shortcuts and availability are read on every listing.** A language switch or a rebound key shows the next time the palette lists, and the hooks run on the thread of the controller.
