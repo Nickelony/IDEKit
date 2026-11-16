@@ -16,12 +16,12 @@ Three things narrow what a tree shows, and each is fixed when the source is made
 | `GitIgnoreFilter` | Leaves out what the `.gitignore` files name. | Show the entry dimmed, as Visual Studio Code shows an ignored file. |
 | `FileTreeSourceOptions` | Holds both, and the options are an immutable record. | Change while the tree is open. |
 
-Hosts need more than that. The script explorer of TombIDE shows only the files of its script language, `*.lua` or
-`*.txt`, and hides one folder by the end of its path. An IDE hides the files that no project owns, and only the
-host knows the projects. A "Show all files" switch must flip between hiding and dimming those files while the tree
-keeps its expanded folders, its selection and its focus. The filter on type matches a substring of the name,
-while the file list of the quick pick matches fuzzily through `Nickelony.Toolkit.FuzzyMatching`, so the two
-searches of one folder disagree about what a typed text finds.
+Hosts need more than that. The script explorer of TombIDE shows only the files of its script language, `*.lua`
+or `*.txt`, and hides one folder by the end of its path. An IDE hides the files that no project owns, and only
+the host knows the projects. A "Show all files" switch must flip between hiding and dimming those files, and
+the tree must keep its expanded folders, its selection and its focus. The filter on type matches a substring
+of the name, but the file list of the quick pick matches fuzzily through `Nickelony.Toolkit.FuzzyMatching`, so
+one folder gets two searches that disagree about what a typed text finds.
 
 ## 2. The entry filter
 
@@ -39,25 +39,29 @@ var filter = new FileTreeEntryFilter((entry, relativePath) =>
         : (scripts.Matches(relativePath) ? Shown : Hidden));
 ```
 
-- **The rule reads the entry and its path.** The delegate receives the `FileTreeEntry`, with its full path, its
-  name, whether it is a folder and its attributes, and the path below the root that holds it, written with slashes
-  as `PathGlobFilter` writes it. That covers an include-only filter, a folder hidden by the end of its path, a
-  hidden or system attribute and the members of a project, which the closure of the host knows.
-- **The listing carries the attributes.** `FileTreeEntry.Attributes` comes from the enumeration of the folder, so
-  reading it costs no second call per entry. The reparse-point attribute is cleared, because the listing leaves out
-  links and a cloud-sync placeholder is no link. On Unix the runtime reports a name that starts with a dot as hidden.
+- **The rule reads the entry and its path.** The delegate receives the `FileTreeEntry`, which carries the full
+  path, the name, the folder flag and the attributes, and the path below the root, written with slashes as
+  `PathGlobFilter` writes it.
+- **A rule decides what a glob cannot.** An include-only filter, a folder hidden by the end of its path, a
+  hidden or system attribute, and the members of a project, which the host's closure knows, are all decided
+  here.
+- **The listing carries the attributes.** `FileTreeEntry.Attributes` comes from the folder enumeration, so
+  reading it costs no second call per entry. The reparse-point attribute is cleared, because the listing
+  leaves out links and a cloud-sync placeholder is no link. On Unix the runtime reports a name that starts
+  with a dot as hidden.
 - **An entry is evaluated after the globs and the ignore rules.** Whatever either excludes is gone before the rule
   runs. The rule never sees the root item.
-- **Hidden prunes.** A hidden folder is not entered, so everything below it is hidden too and a large hidden
-  folder costs no read. A folder that is shown is entered whether or not it holds a shown file, so an include-only
-  filter returns `Shown` for the folders and decides the files, and a folder with no match shows empty, as the
+- **Hidden prunes.** A hidden folder is not entered, so everything below it is hidden too, and a large hidden
+  folder costs no read.
+- **A shown folder is always entered.** It is entered whether or not it holds a shown file, so an include-only
+  filter returns `Shown` for the folders and decides the files. A folder with no match shows empty, as the
   script explorer of TombIDE shows it.
 - **Dimmed inherits.** An entry below a dimmed folder is dimmed, and no rule can undim it, because a folder that a
   filter marks marks what it holds. A compact row is dimmed when its deepest folder is.
 - **Nesting and compact folders read the listing after the filter.** A hidden file nests nothing, and a folder
   that holds one shown folder folds with it.
-- **The rule runs on any thread and never throws.** The tree evaluates on a pool thread, and the file list on a
-  pool thread too, so a rule that reads state of the host reads it safely. A rule that throws fails the load of its
+- **The rule runs on any thread and must never throw.** The tree and the file list each evaluate on a pool
+  thread, so a rule that reads state of the host reads it safely. A rule that throws fails the load of its
   folder, which the tree shows as an error row and the file list reports through `reportFault`.
 - **Find in files reads no entry filter.** The filter belongs to what a host shows, and a search that must reach
   a hidden file uses the globs of its own options.
@@ -99,11 +103,11 @@ project's filter reloads that project's rows and no others (section 7).
 
 ## 4. The row decoration
 
-An entry that the filter marks `Dimmed` shows instead of hiding, and the dimmed row is the first kind of a
-decoration, which is the way any source marks a row without changing what the row is. The status of a version
-control system (a color, a letter such as `M`, `U` or `A`, a tooltip, and the folders that hold a change) and the
-problems of a file (an error in red) need the same four things as a dimmed row, so one seam serves them all, as the
-file decorations of Visual Studio Code serve its explorer.
+An entry that the filter marks `Dimmed` shows instead of hiding. The dimmed row is the first kind of
+decoration, which is how any source marks a row without changing what the row is. The status of a version
+control system (a color, a letter such as `M`, `U` or `A`, a tooltip, and the folders that hold a change) and
+the problems of a file (an error in red) need the same four things as a dimmed row. So one seam serves them
+all, as the file decorations of Visual Studio Code serve its explorer.
 
 ```csharp
 public sealed record TreeListDecoration
@@ -123,46 +127,54 @@ public interface ITreeListDecorationSource<TKey> where TKey : notnull
 }
 ```
 
-- **The key is the key of the tree.** A source answers for a key, so a package that knows only paths decorates a
-  file tree with no knowledge of its items. The controller takes one `ITreeListDecorationSource<TKey>` as an optional
-  argument and reads it for each row it shows, on the thread of the controller.
-- **A change repaints and reloads nothing.** `DecorationsChanged` may be raised on any thread, and the controller
-  hands it to its dispatcher as it does a change of the items. The window reads the rows of its viewport again, so a
-  status that changes for a thousand files costs one repaint and no read of a folder.
-- **An item can carry a decoration.** `TreeListItemDescriptor.Decoration` is the decoration that comes with the item
-  itself, which is what the entry filter uses: `FileTreeItem.IsDimmed` becomes `TreeListDecoration.Dimmed` in
-  `Describe`. The decoration of the source replaces the one of the item, because the source changes while the
-  item does not, and a row with neither uses the propagated kind of its descendants.
+- **The key is the key of the tree.** A source answers for a key, so a package that knows only paths can
+  decorate a file tree without knowing its items. The controller takes one `ITreeListDecorationSource<TKey>`
+  as an optional argument and reads it for each row it shows, on the thread of the controller.
+- **A change repaints and reloads nothing.** `DecorationsChanged` may be raised on any thread, and the
+  controller hands it to its dispatcher, as it does a change of the items. The window reads the rows of its
+  viewport again, so a status change for a thousand files costs one repaint and no folder read.
+- **An item can carry a decoration.** `TreeListItemDescriptor.Decoration` is the decoration that comes with
+  the item, and the entry filter uses it: `FileTreeItem.IsDimmed` becomes `TreeListDecoration.Dimmed` in
+  `Describe`.
+- **The source wins over the item.** The decoration of the source replaces the one of the item, because the
+  source changes while the item does not. A row with neither uses the propagated kind of its descendants.
 - **Propagation reaches the ancestors.** For each key of `GetPropagatingKeys`, the controller asks the
-  `ITreeListAncestorSource<TKey>` of the item source for its ancestors, and a row with no decoration of its own takes
-  the strongest kind among the propagating decorations below it, without the badge and the tooltip, as a folder of
-  Visual Studio Code takes the color of the changed file inside it. The kinds are ordered from the weakest to the
-  strongest. A source that propagates nothing keeps the default of `GetPropagatingKeys` and costs nothing.
-- **The row carries the result.** `TreeListRow.Decoration` is the decoration the row shows, and the window draws a
-  kind as a state of `TreeListRowElement`: the property `DecorationKind` in WPF, and in Avalonia the pseudo-class named
-  for the kind, `:dimmed` for `Dimmed`. The text color of a kind is a key of its own, `TreeListRowElementForeground`
-  followed by the kind, which a theme defines in every variant, so a later kind adds a key, a trigger or a selector
-  and a pseudo-class, and no member of the value, the interface or the controller.
-- **The badge is an optional part.** The default template names `PART_Badge`, a text block docked at the right edge,
-  which shows `Badge` and inherits the foreground of the row, so it uses the color of the kind. A template that
-  lacks the part shows no badge. The tooltip of the row adds the tooltip of the decoration on a line of its own.
-- **A dimmed item stays whole.** It selects, drags, renames and opens like any other item, and the filter on type
-  finds it. Dimmed is not read-only, which marks an item the user cannot change, and a selected dimmed row reads as
-  selected, because the selection colors win over the color of the kind.
+  `ITreeListAncestorSource<TKey>` of the item source for its ancestors.
+- **A propagated kind is the strongest below.** A row with no decoration of its own takes the strongest kind
+  among the propagating decorations below it, without the badge and the tooltip, as a folder of Visual Studio
+  Code takes the color of the changed file inside it. The kinds are ordered from the weakest to the strongest.
+- **A source that propagates nothing costs nothing.** It keeps the default of `GetPropagatingKeys`.
+- **The row carries the result.** `TreeListRow.Decoration` is the decoration the row shows. The window draws a
+  kind as a state of `TreeListRowElement`: the property `DecorationKind` in WPF, and in Avalonia the
+  pseudo-class named for the kind, `:dimmed` for `Dimmed`.
+- **A kind has its own text color.** The color is the key `TreeListRowElementForeground` followed by the kind,
+  which a theme defines in every variant. So a later kind adds a key, a trigger or a selector and a
+  pseudo-class, and no member of the value, the interface or the controller.
+- **The badge is an optional part.** The default template names `PART_Badge`, a text block docked at the right
+  edge, and a template that lacks the part shows no badge.
+- **The badge takes the color of the kind.** It shows `Badge` and inherits the foreground of the row. The
+  tooltip of the row adds the tooltip of the decoration on a line of its own.
+- **A dimmed item stays whole.** It selects, drags, renames and opens like any other item, and the filter on
+  type finds it. Dimmed is not read-only, which marks an item the user cannot change. A selected dimmed row
+  reads as selected, because the selection colors win over the kind's color.
 - **One source serves a controller.** A host with a version control source and a problems source combines them
   in one `ITreeListDecorationSource<TKey>`, because which of two decorations of one key wins is the decision of the
   host: a conflict against an error, a badge against another.
 
 ### 4.1 How a version control source plugs in
 
-A package that reads the status of a repository implements `ITreeListDecorationSource<string>` over the paths of the
-tree. `GetDecoration(path)` looks the path up in its status table and returns a decoration with the kind of the status,
-a badge of one letter, a tooltip such as "Modified" and `PropagatesToAncestors`; `GetPropagatingKeys` returns the paths
-of the changed files; it raises `DecorationsChanged` after each read of the status. The host passes the source to the
-controller. The tree then colors a changed file, writes its letter at the right edge, and colors each folder above it,
-whether or not the folder was opened. The ignored files of the repository come from the entry filter as `Dimmed`, or
-from the source as a later kind. Kinds such as `Added`, `Modified`, `Removed` and `Conflict` join the
-enum as additive members, each with its key in the theme, and nothing else of the tree list changes.
+A package that reads the status of a repository implements `ITreeListDecorationSource<string>` over the paths
+of the tree. `GetDecoration(path)` looks the path up in its status table and returns a decoration with the
+kind of the status, a badge of one letter, a tooltip such as "Modified" and `PropagatesToAncestors`.
+`GetPropagatingKeys` returns the paths of the changed files, and the source raises `DecorationsChanged` after
+each read of the status.
+
+The host passes the source to the controller. The tree then colors a changed file, writes its letter at the
+right edge, and colors each folder above it, whether or not the folder was opened. The ignored files of the
+repository come from the entry filter as `Dimmed`, or from the source as a later kind.
+
+Kinds such as `Added`, `Modified`, `Removed` and `Conflict` join the enum as additive members, each with its
+key in the theme. Nothing else of the tree list changes.
 
 ## 5. The fuzzy mode of the filter on type
 
@@ -176,20 +188,22 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
 ```
 
 - **One matcher serves every place that matches a name.** A `TreeListFilterMatcher` is built from a
-  `TreeListFilterQuery` of the text and the mode. In `Substring` it finds the text ignoring case, and it scores a
-  match at the start of the name above one inside it. In `Fuzzy` it asks a `FuzzyMatcher` in text mode, so the
-  characters of the text appear in the name in order. It answers a score and, for a row, a `FuzzyMatch` with the
-  matched ranges.
+  `TreeListFilterQuery`, which holds the text and the mode.
+- **Each mode matches by its own rule.** `Substring` finds the text ignoring case and scores a match at the
+  start of the name above one inside it. `Fuzzy` asks a `FuzzyMatcher` in text mode, so the characters of the
+  text appear in the name in order.
+- **The answer has two parts.** It answers a score and, for a row, a `FuzzyMatch` with the matched ranges.
 - **The rows keep the order of the tree.** A tree has a structure, so the filter hides the rows that do not match
   and keeps the rest where they are. The score decides which matches the controller loads when a source returns
   fewer than there are.
 - **A source gets the query.** `ITreeListFilterSource.FindMatchesAsync` takes a `TreeListFilterQuery` and returns at
   most `MaxFilterMatches` of the best matches: the names that start with the text first in `Substring`, the highest
   scores first in `Fuzzy`, ties in the order of the tree. The index of `FileTreeSource` ranks with the same matcher.
-- **A row carries the ranges of its own label.** `TreeListRow.MatchRanges` holds the ranges of the label that the
-  query matched, empty for a row that stays only because a descendant matched. The window draws a matched run in
-  bold, as the quick pick does, so both modes highlight through one path and no key is added. A compact row maps
-  the ranges of its joined label onto its segments.
+- **A row carries the ranges of its own label.** `TreeListRow.MatchRanges` holds the ranges of the label that
+  the query matched, and it is empty for a row that stays only because a descendant matched.
+- **Both modes highlight alike.** The window draws a matched run in bold, as the quick pick does, so both
+  modes share one path and no key is added. A compact row maps the ranges of its joined label onto its
+  segments.
 - **The text splits in one place.** `HighlightSplitter` cuts a text into plain and bold runs by ranges, handles a
   range that splits a surrogate pair, and serves the quick pick and the tree list, so it lives in
   `Nickelony.Toolkit.FuzzyMatching`, which defines the range.
@@ -199,16 +213,18 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
 `FileTreeSourceOptions.EntryFilter` and `FileQuickPickOptions.EntryFilter` take the same object, so one
 `Invalidate` reloads the tree in place and makes the file list walk again, and both show the same entries.
 
-- **The list holds the entries the tree shows at full strength.** A row of the quick pick is either enabled or
-  disabled, and a disabled row cannot be accepted, so a dimmed entry has no row that says "listed, and pickable
-  less". The list leaves it out, as the "go to file" of an IDE leaves out the files that no project owns, and
-  everything below a dimmed folder stays out with it.
+- **The list holds the entries the tree shows at full strength.** The list leaves a dimmed entry out, as the
+  "go to file" of an IDE leaves out the files that no project owns, and everything below a dimmed folder stays
+  out with it.
+- **A disabled row cannot be accepted.** A row of the quick pick is either enabled or disabled, and a dimmed
+  entry therefore has no row that says "listed, and pickable less".
 - **The walk applies the filter.** `FileTreeWalker.List` uses the filter and enters only shown folders. The tracker
   of the file list passes the filter to every walk, so a hidden folder costs no read.
-- **A change that a watcher reports is checked against the filter.** The tracker reads the attributes of the path
-  and of each folder above it, once for each folder in a batch, so a created file in a hidden folder never enters the
-  list. A change of the filter makes the tracker walk again, which raises `FilesChanged`, and the host refreshes
-  the open quick pick as it does for any change of the files.
+- **A change that a watcher reports is checked against the filter.** The tracker reads the attributes of the
+  path and of each folder above it, once for each folder in a batch, so a created file in a hidden folder
+  never enters the list.
+- **A change of the filter walks again.** It makes the tracker walk again, which raises `FilesChanged`, and
+  the host refreshes the open quick pick as it does for any change of the files.
 - **The recent files follow the list.** A recent path that the list does not hold is left out, so a
   hidden file leaves the recently opened group unless a document of it is open.
 
