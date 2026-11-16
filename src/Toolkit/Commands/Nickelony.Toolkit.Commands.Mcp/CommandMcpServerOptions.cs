@@ -88,7 +88,7 @@ public sealed record CommandMcpServerOptions
 	/// <item>
 	/// <description>
 	/// The bridge asks before <c>run_command</c> or <c>query_command</c> starts a command,
-	/// never for <c>list_commands</c> or <c>describe_command</c>.
+	/// and never for <c>list_commands</c> or <c>describe_command</c>.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -99,43 +99,25 @@ public sealed record CommandMcpServerOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The token is canceled when the wait ends, when every call that waits for the answer is canceled,
-	/// and when the session ends.
+	/// The bridge calls the callback on the thread that runs the handlers of the runner,
+	/// before its first <see langword="await"/>, so it can show a dialog. Without a dispatcher, a bridge thread
+	/// calls it.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The bridge calls the callback
-	/// on the thread that runs the handlers of the runner (<see cref="CommandRunner.InvokeOnHandlerThreadAsync"/>),
-	/// before its first <see langword="await"/>, so it can show a dialog. A runner without a dispatcher has it called
-	/// on a bridge thread.
+	/// The callback never runs twice at once, so a question waits for an open dialog, and a callback that ignores
+	/// its token keeps the turn until it returns.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The callback never runs twice at once: the sessions share one turn, so a second question waits for the dialog
-	/// of the first, for at most <see cref="ApprovalTimeout"/>, and then has the whole bound for its own answer.
-	/// A callback that ignores its token and returns after the bound keeps the turn until it returns.
-	/// </description>
-	/// </item>
-	/// <item>
-	/// <description>
-	/// A command that is allowed for the session stays allowed for the rest of it, so the user answers
-	/// once for each command. Concurrent calls for one command share one question and its answer. An allow-once answer
-	/// covers only the calls with the arguments of the request and is not remembered. A refusal is remembered
-	/// only for <see cref="RefusalCooldown"/>, and an unanswered question within <see cref="ApprovalTimeout"/>
-	/// and a callback that throws are not remembered at all. In each case, the agent gets <c>Refused</c> with a reason
-	/// that says when a later call asks again.
-	/// </description>
-	/// </item>
-	/// <item>
-	/// <description>
-	/// The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-user-first">guide</see>
-	/// describes the policy and what an approval does not cover.
+	/// The token is canceled when the wait ends, when every waiting call is canceled, and when the session ends.
 	/// </description>
 	/// </item>
 	/// </list>
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-user-first">guide</see>
+	/// states the rest.
 	/// </remarks>
 	public Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? ApproveAsync { get; init; }
 
@@ -236,7 +218,7 @@ public sealed record CommandMcpServerOptions
 	}
 
 	/// <summary>
-	/// The most bytes of text one answer of a run or of an extra tool may hold
+	/// The most bytes of text one answer of a run or an extra tool may hold
 	/// before the bridge withholds it; defaults to 1 MiB, and <see langword="null"/> sets no bound.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>

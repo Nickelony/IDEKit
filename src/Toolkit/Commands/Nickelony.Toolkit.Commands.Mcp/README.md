@@ -64,15 +64,18 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
 
 ## Remarks
 
-- **The bridge is opt-in.** A host that never calls `CommandMcpServer.Start` exposes nothing, and a host that offers the bridge makes it a setting that is off until the user turns it on.
-- **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`. A command the rule rejects is `NotFound`, and a rule that throws exposes nothing.
-- **An agent runs through the runner.** It runs only the commands of the catalog of the runner that the rule exposes, through that runner, so the dispatcher, the undo step and `Ran` apply to it.
-- **The user can approve each command.** `CommandMcpServerOptions.ApproveAsync` is asked before the first `run_command` or `query_command` of a command in a session and answers with a `CommandMcpApprovalDecision` (`Refuse`, `AllowOnce` or `AllowForSession`), concurrent calls share the question, and a refusal answers `Refused` and holds the question back for `RefusalCooldown`, and a missing answer within `ApprovalTimeout` answers `Refused` and asks again on the next call.
+- **The bridge is opt-in.** A host that never calls `CommandMcpServer.Start` exposes nothing, and a setting keeps the bridge off until
+  the user turns it on.
+- **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`, and a command that the rule rejects answers `NotFound`.
+- **The user approves each command.** `CommandMcpServerOptions.ApproveAsync` asks the user before the first run of a command in a
+  session, and the guide covers the answers.
+- **An agent runs through the runner.** The dispatcher, the undo step and `Ran` apply to its runs.
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
-- **A command carries a description.** `list_commands` shows `description` beside the title, so a command an agent can reach says what it does and when to prefer it.
-- **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`, a refused command answers `Refused` with the reason, and a run whose attachment holds more bytes than `CommandMcpServerOptions.MaxAttachmentBytes`, or whose text holds more than `MaxTextBytes`, answers `TooLarge`.
+- **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`. A run whose
+  attachment or text passes `MaxAttachmentBytes` or `MaxTextBytes` answers `TooLarge`.
 - **One name serves one running instance.** `Start` throws an `IOException` for a name that another process of the user serves.
-- **The MCP SDK needs a newer `Microsoft.Extensions.Logging.Abstractions` than an old central pin holds.** A host that pins an older release centrally raises the pin to the version that `ModelContextProtocol.Core` lists as its dependency.
+- **The MCP SDK needs a newer `Microsoft.Extensions.Logging.Abstractions`.** A host that pins an older release raises the pin to the
+  version that `ModelContextProtocol.Core` lists.
 
 The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge) owns the tools, the threat model and the configuration of an agent.
 

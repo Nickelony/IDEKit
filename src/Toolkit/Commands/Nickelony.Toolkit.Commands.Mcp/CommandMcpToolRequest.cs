@@ -71,7 +71,7 @@ public sealed class CommandMcpToolRequest
 	/// <param name="cancellationToken">A token that ends the wait.</param>
 	/// <returns>
 	/// <see langword="null"/> when the command
-	/// is allowed or the host asks nobody; otherwise, the error the run would answer: <c>NotFound</c> for a command
+	/// is allowed or the host asks nobody; otherwise, the error the run answers: <c>NotFound</c> for a command
 	/// the agent cannot reach, <c>Refused</c> for a refusal, a missing answer, an interactive command or a preset,
 	/// or <c>Canceled</c>.
 	/// </returns>

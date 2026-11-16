@@ -37,35 +37,11 @@ internal enum CommandMcpApprovalOutcome
 /// between concurrent calls.
 /// </summary>
 /// <remarks>
-/// <list type="bullet">
-/// <item>
-/// <description>
-/// Only an allowance for the session is remembered for good. A timeout, a fault and a cancellation leave no entry,
-/// so the next call for the command asks again, and a refusal holds the question back only for the cooldown
-/// of the options.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// A question runs on its own token, which the session and the loss of the last waiting call cancel, so one call
-/// that gives up does not cancel the question another call still waits for.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// The wait is bounded by <see cref="Task.WaitAsync(TimeSpan, CancellationToken)"/> and not by the token alone,
-/// because a callback that ignores its token must not hold a call for good.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// The callback runs on the dispatcher thread of the runner when the runner has one, because it shows a dialog.
-/// It never runs twice at once: the sessions of a server share one turn, so the user sees one question at a time.
-/// The turn stays with a callback that the wait gave up on until that callback returns, so a dialog that ignored
-/// its token is not joined by a second one.
-/// </description>
-/// </item>
-/// </list>
+/// A question has its own token, which the session or the loss of its last
+/// waiting call cancels, so a call that gives up does not cancel a question that another call still waits for.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-user-first">guide</see>
+/// states the rest of the policy: what an allowance and a refusal remember, the bounded wait and the one turn
+/// of the callback.
 /// </remarks>
 internal sealed class CommandMcpApprovalGate
 {

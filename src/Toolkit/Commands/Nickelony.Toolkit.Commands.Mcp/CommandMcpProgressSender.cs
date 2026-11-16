@@ -9,26 +9,18 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item><description>The client asks for progress by sending a progress token with the call.</description></item>
 /// <item>
 /// <description>
 /// The sender queues each report, so the notifications leave in the order
-/// the handler made them, and <see cref="DrainAsync"/> ends when the last one has left, so a tool call answers
+/// the handler made them, and <see cref="DrainAsync"/> returns after the last one leaves, so a call answers
 /// after its notifications.
 /// </description>
 /// </item>
-/// <item>
-/// <description>A notification that cannot be sent, because the client went away, is dropped.</description>
-/// </item>
+/// <item><description>A notification that the departed client cannot receive is dropped.</description></item>
 /// <item>
 /// <description>
-/// The protocol requires each notification to carry a higher progress value than the one before.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// A fraction goes out as a percentage of 100, clamped to the range from 0 to 100; a report whose value does not rise,
-/// such as a status line without a fraction, goes out as the next value above the last one.
+/// A fraction goes out as a percentage of 100, clamped to 0 to 100; a value that does not rise goes out as the next
+/// value above the last.
 /// </description>
 /// </item>
 /// <item>
