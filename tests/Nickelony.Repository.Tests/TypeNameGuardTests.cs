@@ -37,6 +37,21 @@ public sealed class TypeNameGuardTests
 		("TolerantHeaderDelimitedMessageHandler", "The type derives from a framework type and keeps the framework's word.")
 	);
 
+	// A resource-key holder whose name is not the feature segment of its package followed by ResourceKeys, keyed by the holder name.
+	private static readonly AllowList s_resourceKeyHolders = new(
+		"resource-key holders",
+
+		(
+			"DocumentViewsResourceKeys",
+			"The package segment Views alone does not say whose views, so the holder names the feature that the segments Documents and Views make together."
+		),
+
+		(
+			"EditorAvalonDockResourceKeys",
+			"The package segment AvalonDock names the library it adapts, so the holder names what the keys style, the docked editor layout, before the library."
+		)
+	);
+
 	// A [Flags] enum with a singular name, keyed by the enum name.
 	private static readonly AllowList s_flagsEnums = new("flags enums");
 
@@ -714,6 +729,72 @@ public sealed class TypeNameGuardTests
 	}
 
 	[TestMethod]
+	public void AResourceKeysHolderIsNamedForTheFeatureOfItsPackage()
+	{
+		HashSet<string> violations = new(StringComparer.Ordinal);
+		HashSet<string> holders = new(StringComparer.Ordinal);
+
+		foreach (LibraryType type in LibraryTypes())
+		{
+			if (!type.IsPublic || !type.IsTopLevel || !type.Name.EndsWith("ResourceKeys", StringComparison.Ordinal))
+				continue;
+
+			holders.Add(type.Name);
+
+			string expected = FeatureSegment(type.Project) + "ResourceKeys";
+
+			if (type.Name != expected && !s_resourceKeyHolders.Allows(type.Name))
+			{
+				violations.Add(
+					s_resourceKeyHolders.Rejection(
+						$"{type.Project} declares {type.Name}, which a control of the package reads its keys from, so the holder is named {expected} for the feature segment of the package.",
+						Guard
+					)
+				);
+			}
+		}
+
+		Assert.Contains("TreeListResourceKeys", holders, "No resource-key holder named TreeListResourceKeys was found, so the guard reads no holder.");
+
+		foreach (string message in s_resourceKeyHolders.UnmatchedMessages(Guard))
+			violations.Add(message);
+
+		Assert.IsEmpty(
+			violations,
+			"Resource-key holders:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
+		);
+	}
+
+	[TestMethod]
+	public void ATypeNamedOperationsIsAStaticClass()
+	{
+		HashSet<string> violations = new(StringComparer.Ordinal);
+		int holders = 0;
+
+		foreach (BaseTypeDeclarationSyntax type in LibraryNodes().OfType<BaseTypeDeclarationSyntax>())
+		{
+			if (!IsPublicDeclaration(type) || !type.Identifier.ValueText.EndsWith("Operations", StringComparison.Ordinal))
+				continue;
+
+			holders++;
+
+			if (type is not ClassDeclarationSyntax || !type.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.StaticKeyword)))
+			{
+				violations.Add(
+					$"{type.SyntaxTree.FilePath}: {type.Identifier.ValueText} ends in Operations, which names a public static function group. Name a type that holds state or a value after what it holds."
+				);
+			}
+		}
+
+		Assert.IsGreaterThan(0, holders, "No public type ends in Operations, so the guard checks nothing.");
+
+		Assert.IsEmpty(
+			violations,
+			"Operations types:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
+		);
+	}
+
+	[TestMethod]
 	public void NoTypeTakesTheNameOfItsNamespace()
 	{
 		List<string> violations =
@@ -801,6 +882,16 @@ public sealed class TypeNameGuardTests
 		];
 
 		Assert.IsEmpty(violations, "Key-binding types named Command:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	/// <summary>
+	/// The segment of a package id that names its feature, which is the last one before the engine of a binding, so
+	/// <c>Nickelony.Toolkit.DragAndDrop.Wpf</c> yields <c>DragAndDrop</c>.
+	/// </summary>
+	private static string FeatureSegment(string packageId)
+	{
+		string[] segments = packageId.Split('.');
+		return segments[^1] is "Wpf" or "Avalonia" ? segments[^2] : segments[^1];
 	}
 
 	// A type line of a baseline is the declared name with no signature: a member carries "->" or a parameter list, and a modifier precedes the name.

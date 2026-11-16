@@ -223,6 +223,31 @@ public sealed class DocumentationPatternTests
 	public void AQuotationAndAnInlineMarkerAreNotCallouts(string line) =>
 		Assert.IsEmpty(PackageReadmeGuardTests.CalloutViolations("Nickelony.Toolkit.Sample", [line]));
 
+	[TestMethod]
+	public void ATableRowWithAnExtraOrAMissingCellIsFound()
+	{
+		string[] lines = ["| A | B |", "|---|---|", "| 1 | 2 |", "| 1 | 2 | 3 |", "| 1 |"];
+		Assert.HasCount(2, PackageReadmeGuardTests.TableViolations("README.md", lines));
+	}
+
+	[TestMethod]
+	public void AnEscapedPipeAndAnAlignedDelimiterAreNotCellBreaks()
+	{
+		string[] lines = ["| A | B |", "| :--- | ---: |", "| a \\| b | 2 |", "", "text | with | pipes"];
+
+		Assert.IsEmpty(PackageReadmeGuardTests.TableViolations("README.md", lines));
+		Assert.AreEqual(1, PackageReadmeGuardTests.TableCount(lines));
+	}
+
+	[TestMethod]
+	public void ATableInsideAFenceIsNotRead()
+	{
+		string[] lines = ["```", "| A | B |", "|---|---|", "| 1 | 2 | 3 |", "```"];
+
+		Assert.IsEmpty(PackageReadmeGuardTests.TableViolations("README.md", lines));
+		Assert.AreEqual(0, PackageReadmeGuardTests.TableCount(lines));
+	}
+
 	private static void AssertBanned(string name, string text) =>
 		Assert.IsTrue(BannedPhrases.Named(name).IsMatch(text), $"The pattern '{name}' should ban \"{text}\".");
 
