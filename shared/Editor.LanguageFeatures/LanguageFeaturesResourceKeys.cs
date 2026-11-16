@@ -104,7 +104,7 @@ public static class LanguageFeaturesResourceKeys
 	public static ResourceKey CompletionPresenterTooltipForeground { get; } =
 		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipForeground));
 
-	/// <summary>The border brush of the completion tooltip.</summary>
+	/// <summary>The brush that paints the border of the completion tooltip.</summary>
 	public static ResourceKey CompletionPresenterTooltipBorderBrush { get; } =
 		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderBrush));
 
@@ -118,7 +118,7 @@ public static class LanguageFeaturesResourceKeys
 	public static ResourceKey CompletionPresenterTooltipPadding { get; } =
 		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipPadding));
 
-	/// <summary>The background of the code-action menu.</summary>
+	/// <summary>The brush that paints the background of the code-action menu.</summary>
 	public static ResourceKey CodeActionPresenterMenuBackground { get; } =
 		Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuBackground));
 
@@ -126,11 +126,11 @@ public static class LanguageFeaturesResourceKeys
 	public static ResourceKey CodeActionPresenterMenuForeground { get; } =
 		Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuForeground));
 
-	/// <summary>The border brush of the code-action menu.</summary>
+	/// <summary>The brush that paints the border of the code-action menu.</summary>
 	public static ResourceKey CodeActionPresenterMenuBorderBrush { get; } =
 		Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuBorderBrush));
 
-	/// <summary>The background of the breadcrumb bar.</summary>
+	/// <summary>The brush that paints the background of the breadcrumb bar.</summary>
 	public static ResourceKey BreadcrumbBarBackground { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarBackground));
 
 	/// <summary>The color of the segments and the separators of the breadcrumb bar.</summary>
