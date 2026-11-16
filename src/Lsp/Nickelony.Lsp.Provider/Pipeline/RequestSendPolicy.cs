@@ -7,7 +7,8 @@ internal enum RequestSendPolicy
 {
 	/// <summary>The request only reads or computes, so a second send is harmless.</summary>
 	/// <remarks>
-	/// Each send has a timeout that counts toward the restart threshold, and a connection boundary earns one retry.
+	/// Each send has the request timeout, which counts toward the restart threshold, and a connection boundary earns
+	/// one retry.
 	/// </remarks>
 	Repeatable,
 
