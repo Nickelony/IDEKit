@@ -1,6 +1,6 @@
 # Saving, showing and editing shortcuts
 
-This page owns how a host saves its overrides, shows the text of a shortcut and lets a person edit shortcuts;
+This page owns how a host saves its overrides, shows the text of a shortcut and lets the user edit shortcuts;
 the [key bindings guide](KeyBindingsGuide.md) owns the key model and the precedence of an override.
 
 ## Persistence
