@@ -29,6 +29,15 @@ public sealed class TransferEffectResolverTests
 	}
 
 	[TestMethod]
+	public void ANewOptionsRecord_CopiesWithTheKeyOfThePlatformWhateverItOverrides()
+	{
+		DragOptions overridden = new() { ItemCountFormat = "{0} things" };
+
+		Assert.AreEqual(DragOptions.GetCopyModifier(OperatingSystem.IsMacOS()), overridden.CopyModifier);
+		Assert.AreEqual(DragOptions.Default.CopyModifier, overridden.CopyModifier);
+	}
+
+	[TestMethod]
 	public void Resolve_WithTheCopyModifierOfMacOs_UsesAlt()
 	{
 		DragOptions options = DragOptions.ForPlatform(isMacOS: true);

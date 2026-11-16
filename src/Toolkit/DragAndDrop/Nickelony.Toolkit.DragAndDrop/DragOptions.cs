@@ -43,7 +43,7 @@ public sealed record DragOptions
 	/// The modifier that turns a move into a copy; defaults to <see cref="InputModifiers.Control"/>,
 	/// and to <see cref="InputModifiers.Alt"/> on macOS, where it is the Option key.
 	/// </summary>
-	public InputModifiers CopyModifier { get; init; } = InputModifiers.Control;
+	public InputModifiers CopyModifier { get; init; } = GetCopyModifier(OperatingSystem.IsMacOS());
 
 	/// <summary>The modifiers that turn a drop into a link.</summary>
 	public InputModifiers LinkModifier { get; init; } = InputModifiers.Control | InputModifiers.Shift;
@@ -136,5 +136,7 @@ public sealed record DragOptions
 		init => _itemCountFormat = value ?? throw new ArgumentNullException(nameof(ItemCountFormat));
 	}
 
-	internal static DragOptions ForPlatform(bool isMacOS) => isMacOS ? new DragOptions { CopyModifier = InputModifiers.Alt } : new DragOptions();
+	internal static InputModifiers GetCopyModifier(bool isMacOS) => isMacOS ? InputModifiers.Alt : InputModifiers.Control;
+
+	internal static DragOptions ForPlatform(bool isMacOS) => new() { CopyModifier = GetCopyModifier(isMacOS) };
 }
