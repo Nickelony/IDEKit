@@ -35,9 +35,11 @@ public sealed record DocumentFileOperationHooks
 	public Func<FileOperationStep, CancellationToken, ValueTask>? Deleted { get; init; }
 
 	/// <summary>
-	/// Runs when a delete that <see cref="Deleting"/> saw does not run, because the disk failed,
-	/// another participant refused it, or the operation was canceled, so the host drops what it kept for the delete.
-	/// It receives the failure and never a canceled token.
+	/// Runs when a delete that <see cref="Deleting"/> saw does not run, so the host drops what it kept for the delete.
 	/// </summary>
+	/// <remarks>
+	/// The delete does not run because the disk fails, another participant refuses it, or the operation is canceled.
+	/// The hook receives the failure and never a canceled token.
+	/// </remarks>
 	public Func<FileOperationStep, Exception, CancellationToken, ValueTask>? DeleteFailed { get; init; }
 }

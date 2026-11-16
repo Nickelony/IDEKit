@@ -7,16 +7,30 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 
 /// <summary>
 /// A file system for the file operations of a tree list that moves and deletes the files of open documents
-/// through the view coordinator, so a rename re-keys the documents and their views, and a delete closes them.
+/// through the view coordinator.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The store changes the file of a document itself, so a move or a delete of a file or of a folder
-/// with a document below it goes to the coordinator, which moves or deletes the file and keeps every view in step.
+/// The store changes the file of a document itself, so a move or a delete of a file or of a folder with a document
+/// below it goes to the coordinator, which moves or deletes the file and keeps every view in step.
+/// </para>
+/// <list type="bullet">
+/// <item><description>A rename re-keys the documents and their views, and a delete closes them.</description></item>
+/// <item>
+/// <description>
 /// A move that replaces an item carries the documents of the moved item along as a replacing rename.
-/// Whatever the moved item is, the move is refused, and nothing changes, when a tracked document shows
-/// the item it would replace or an item below it. Everything else, such as a file no document tracks and the creation
-/// and the copy of a file, is plain work of the inner file system.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Everything else, such as a file no document tracks and the creation and the copy of a file, is plain work
+/// of the inner file system.
+/// </description>
+/// </item>
+/// </list>
+/// <para>
+/// A move is refused, and nothing changes, whatever the moved item is, when a tracked document shows the item
+/// it would replace or an item below it.
 /// </para>
 /// <para>
 /// The members run on a pool thread, as the runner of the file operations calls them, so one waits for the coordinator

@@ -5,8 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 
 /// <summary>
-/// Keeps the documents of a store from losing unsaved text to a delete of the file operations of a tree list,
-/// and tells the host what each create, move and delete did.
+/// Refuses a delete from the file operations of a tree list when it would lose unsaved text, and tells the host
+/// what each create, move and delete did.
 /// </summary>
 /// <remarks>
 /// <para>
