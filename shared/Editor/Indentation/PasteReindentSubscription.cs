@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 #if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -170,8 +171,12 @@ public sealed class PasteReindentSubscription : IDisposable
 	}
 
 	// The engine writes the pasted line breaks as the terminator of the document, so the comparison ignores which terminator a text has.
-	private static bool IsSameText(string inserted, string pasted) =>
-		string.Equals(NormalizeLineBreaks(inserted), NormalizeLineBreaks(pasted), StringComparison.Ordinal);
-
-	private static string NormalizeLineBreaks(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
+	private static bool IsSameText(string inserted, string pasted)
+	{
+		return string.Equals(
+			LineTerminatorNormalizer.NormalizeToLineFeeds(inserted),
+			LineTerminatorNormalizer.NormalizeToLineFeeds(pasted),
+			StringComparison.Ordinal
+		);
+	}
 }
