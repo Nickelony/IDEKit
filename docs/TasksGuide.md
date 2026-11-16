@@ -1,16 +1,23 @@
 # Tasks guide
 
-`Nickelony.Toolkit.Tasks` runs a tool as a task and turns its output into problems, so the errors of a build, a check
-or a script compiler reach the user as a list that navigates to their place. A **task** names a command with its
-arguments, folder and environment, and a **problem matcher** describes how each line of the output becomes a problem
-with a file, a place, a severity and a code, as the `problemMatcher` of Visual Studio Code does. This guide owns the
-matcher model, the variables, the run and the cycles of a background task.
+`Nickelony.Toolkit.Tasks` runs a tool as a task and turns its output into problems, so the errors of a build,
+a check, or a script compiler reach the user as a list that navigates to their place. A **task** names a
+command with its arguments, folder, and environment. A **problem matcher** describes how each line of the
+output becomes a problem with a file, a place, a severity, and a code, as the `problemMatcher` of Visual
+Studio Code does. This guide covers the matcher model, the variables, the run, and the cycles of a background
+task.
 
-The package references `Nickelony.Toolkit.Subprocess`, `Nickelony.Toolkit.LocalPaths` and
-`Nickelony.Toolkit.AsyncCoordination`, and no UI framework and no editor package, so an application with no code editor
-takes it alone.
+The package references `Nickelony.Toolkit.Subprocess`, `Nickelony.Toolkit.LocalPaths`, and
+`Nickelony.Toolkit.AsyncCoordination`, and no UI framework and no editor package, so an application with no
+code editor can use it alone.
 
-## Example
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Tasks --prerelease
+```
+
+A task with one matcher runs a script compiler on the active file and shows the problems it prints:
 
 ```csharp
 using System.Text.RegularExpressions;
@@ -40,36 +47,45 @@ TaskRunResult result = await new TaskRunner().RunAsync(
     cancellationToken);
 ```
 
-A tool that prints `lib/util.lua(2,3): error LUA1: unexpected symbol` gives one `ProblemMatch` with the severity
-`Error`, the code `LUA1`, the line 2, the column 3 and the full path of `lib/util.lua` below the working directory.
+A tool that prints `lib/util.lua(2,3): error LUA1: unexpected symbol` gives one `ProblemMatch` with the
+severity `Error`, the code `LUA1`, the line 2, the column 3, and the full path of `lib/util.lua` below the
+working directory.
 
 ## Problem matchers
 
-A `ProblemMatcher` is a description, so one instance serves any number of runs. It holds the `Patterns` that read the
-lines of one problem, the `DefaultSeverity`, the `FileLocation` rule and the `FileRootPath` of its file names, and
-optionally a `Background` pair for a watch tool.
+A `ProblemMatcher` is a description, so one instance serves any number of runs. It holds the `Patterns` that
+read the lines of one problem, the `DefaultSeverity`, the `FileLocation` rule, and the `FileRootPath` of its
+file names, with an optional `Background` pair for a watch tool.
 
-- **A group holds a field.** A `ProblemPattern` carries a regular expression, and each field of the problem is the group
-  that the expression names. A `...Group` member such as `FileGroup` or `MessageGroup` gives the name or the number of the
-  group. A member left `null` reads the group named `file`, `line`, `column`, `endLine`, `endColumn`, `severity`, `code`
-  or `message`, so a regular expression with those names needs no other setting.
-- **A group that took no text sets nothing.** A group that did not take part in the match, or captured only white space,
-  leaves its field `null`, and a captured value is trimmed.
-- **The message is required.** A matcher rejects a pattern list in which no pattern holds the message, and a group
-  reference that names a group the expression lacks, when it is constructed, so a mistake shows before a line arrives.
-- **Numbers are positive.** A line or a column that is not a positive integer is absent, because a tool that prints `0`
-  means that it does not know. A line and a column are one-based as the tool printed them, and a column counts UTF-16
-  code units.
-- **The severity is a word.** The matcher maps `error`, `err`, `fatal`, `fatal error` and `e` to `ProblemSeverity.Error`,
-  `warning`, `warn` and `w` to `Warning`, and `info`, `information`, `note`, `hint`, `message` and `i` to `Information`,
-  ignoring case. A missing or unknown word takes `DefaultSeverity`, which is `Error` unless the matcher says otherwise.
-- **A slow line is no match.** A match that exceeds the timeout of the regular expression counts as a line that does not
-  match, so a pattern that backtracks badly never stops a run.
+- **A group holds a field.** A `ProblemPattern` carries a regular expression, and a `...Group` member such as
+  `FileGroup` or `MessageGroup` gives the name or the number of the group that holds a field of the problem.
+- **Named groups need no mapping.** A member left `null` reads the group named `file`, `line`, `column`,
+  `endLine`, `endColumn`, `severity`, `code`, or `message`, so a regular expression with those names needs no
+  other setting.
+- **A group that took no text sets nothing.** A group that did not take part in the match, or captured only
+  white space, leaves its field `null`, and a captured value is trimmed.
+- **The message is required.** A matcher rejects a pattern list in which no pattern holds the message, and a
+  group reference that names a group the expression lacks, when it is constructed, so a mistake shows before a
+  line arrives.
+- **Numbers are positive.** A line or a column that is not a positive integer is absent, because a tool that
+  prints `0` means that it does not know. A line and a column are one-based as the tool printed them, and a
+  column counts UTF-16 code units.
+- **A slow line is no match.** A match that exceeds the timeout of the regular expression counts as a line
+  that does not match, so a pattern that backtracks badly never stops a run.
+- **The severity is a word.** The matcher maps the words of the table below to a `ProblemSeverity`, ignoring
+  case, and a missing or unknown word uses `DefaultSeverity`, which is `Error` unless the matcher says
+  otherwise.
+
+| `ProblemSeverity` | Words, ignoring case |
+| --- | --- |
+| `Error` | `error`, `err`, `fatal`, `fatal error`, `e` |
+| `Warning` | `warning`, `warn`, `w` |
+| `Information` | `info`, `information`, `note`, `hint`, `message`, `i` |
 
 ### Multi-line patterns
 
-A tool that prints a file name once and then each problem of the file takes two patterns, with `IsLoop` on the second.
-A tool that prints the parts of one problem on consecutive lines takes one pattern for each line:
+A tool that prints a file name once and then each problem of the file needs two patterns, with `IsLoop` on the
+second. A tool that prints the parts of one problem on consecutive lines needs one pattern for each line:
 
 ```csharp
 // a.lua
@@ -86,9 +102,9 @@ Patterns =
   the fields, a later pattern replacing a field of an earlier one.
 - **A loop repeats the last pattern.** Each line that matches it completes one more problem with the fields of the earlier
   patterns, until a line does not match. Only the last of two or more patterns may loop.
-- **A line that breaks a sequence starts the next one.** The matcher drops what the sequence captured and tries the same
-  line against the first pattern, so a header that follows the problems of a file starts the next file, and a problem
-  line without a header before it is ignored.
+- **A line that breaks a sequence starts the next one.** The matcher drops what the sequence captured and
+  tries the same line against the first pattern, so a header after the problems of a file starts the next
+  file. A problem line with no header before it is ignored.
 
 ### File names
 
@@ -106,10 +122,10 @@ project root, still finds its file below the folder. A name that forms no path l
 
 ## Variables
 
-The command, each argument, the working directory, each value of the environment and the `FileRootPath` of a matcher may
-hold variables, written `${name}`. `TaskRunner` expands them with the `TaskContext` of the request, and
-`TaskVariableExpander.Expand` expands any string the same way and returns a `TaskVariableExpansion` that lists the
-names nothing defined.
+The command, each argument, the working directory, each value of the environment, and the `FileRootPath` of a
+matcher may hold variables, written `${name}`. `TaskRunner` expands them with the `TaskContext` of the
+request, and `TaskVariableExpander.Expand` expands any string the same way and returns a
+`TaskVariableExpansion` that lists the names nothing defined.
 
 | Variable | Value |
 | --- | --- |
@@ -120,11 +136,13 @@ names nothing defined.
 | `env:NAME` | the environment variable, from `TaskContext.EnvironmentVariables` or else the process; empty when it is not defined |
 | any name in `TaskContext.Values` | the value of the host, which wins over the variables above |
 
-- **An undefined variable stops the run.** A variable whose source the context lacks, such as `${file}` with no active
-  file, makes `RunAsync` return `TaskRunOutcome.UnresolvedVariables` with the names in `UnresolvedVariables`, and
-  nothing starts.
+> [!WARNING]
+> An undefined variable stops the run. A variable whose source the context lacks, such as `${file}` with no
+> active file, makes `RunAsync` return `TaskRunOutcome.UnresolvedVariables` with the names in
+> `UnresolvedVariables`, and nothing starts.
+
 - **A value is used as it stands.** The value of a variable is not expanded again, and a `${` with no closing brace is text.
-- **The host adds variables.** A name may hold a colon, so `Values["config:tabSize"]` serves `${config:tabSize}`.
+- **The host adds variables.** A name may hold a colon, so `Values["config:tabSize"]` supplies `${config:tabSize}`.
 
 ## Running a task
 
@@ -132,26 +150,31 @@ names nothing defined.
 redirected and the input closed, and reads every line through the matchers while the tool runs. The working directory
 is the one the task names, or else the workspace folder of the context, or else the folder of the host.
 
-- **The callbacks run on the pool, one at a time.** `OutputLineReceived` and `ProblemsPublished` run on the thread that
-  drains a stream, and a lock keeps the lines of standard output and standard error in one order, so a callback never
-  runs twice at once. A callback returns promptly and marshals to the UI thread when it touches the UI.
-- **A callback that throws does not stop the run.** Its exception goes to the `reportFault` that the runner was
-  constructed with.
-- **A run that ends publishes the problems.** A task that is not a background task publishes one `TaskProblemSet` when
-  the tool exits, whatever its exit code is, and an empty set when it found nothing. A host that lists problems replaces
-  the earlier problems of `TaskName` with the set as a whole, so a fixed problem disappears.
-- **A canceled run publishes nothing.** The output it read is incomplete, so the problems of the run before it stay.
-  A start that fails publishes nothing either.
-- **The result says how it ended.** `TaskRunResult.Outcome` is a `TaskRunOutcome`: `Exited` with an `ExitCode`,
-  `Canceled`, `StartFailed` with the `Exception`, or `UnresolvedVariables`. `Problems` holds the last set the run
-  published.
-- **A background task needs its cycle patterns.** `RunAsync` rejects a `TaskDefinition` whose `IsBackground` is set when
-  no matcher has a `Background` pair, before anything starts.
+- **The callbacks run on the thread pool, one at a time.** `OutputLineReceived` and `ProblemsPublished` run on
+  the thread that drains a stream, and a lock keeps the lines of standard output and standard error in one
+  order, so a callback never runs twice at once.
+- **A callback returns promptly.** The thread that calls it also drains the pipe, and a callback that touches
+  the UI marshals to the UI thread.
+- **A callback that throws does not stop the run.** Its exception goes to the `reportFault` that the runner
+  was constructed with.
+- **A run that ends publishes the problems.** A task that is not a background task publishes one
+  `TaskProblemSet` when the tool exits, whatever its exit code is, and an empty set when it found nothing.
+- **A set replaces the earlier one.** A host that lists problems replaces the earlier problems of `TaskName`
+  with the set as a whole, so a fixed problem disappears.
+- **The result says how it ended.** `TaskRunResult.Outcome` is a `TaskRunOutcome`: `Exited` with an
+  `ExitCode`, `Canceled`, `StartFailed` with the `Exception`, or `UnresolvedVariables`. `Problems` holds the
+  last set the run published.
+- **A background task needs its cycle patterns.** `RunAsync` rejects a `TaskDefinition` whose `IsBackground`
+  is set when no matcher has a `Background` pair, before anything starts.
+
+> [!WARNING]
+> A canceled run publishes nothing, because the output it read is incomplete, so the problems of the run
+> before it stay. A start that fails publishes nothing either.
 
 ### Background tasks
 
-A watch tool never exits, so its output brackets each pass with a begin line and an end line. A matcher names them in a
-`BackgroundPatternPair`, and a background task reads its output in cycles:
+A watch tool never exits, so its output brackets each pass with a begin line and an end line. A matcher names
+them in a `BackgroundPatternPair`, and a `TaskDefinition` with `IsBackground` set reads its output in cycles:
 
 ```csharp
 Background = new BackgroundPatternPair
