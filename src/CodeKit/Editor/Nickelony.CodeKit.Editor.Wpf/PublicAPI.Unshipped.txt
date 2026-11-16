@@ -474,11 +474,11 @@ static readonly Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.LineHeightRati
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorThemeColorApplier
 override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
-Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription
-Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.Dispose() -> void
-Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.WheelZoomSubscription(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
-Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.FontSizeChanged -> System.EventHandler?
-Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSubscription
+Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSubscription.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSubscription.WheelZoomSubscription(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSubscription.FontSizeChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSubscription.ZoomBy(double delta) -> bool
 Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.Dispose() -> void

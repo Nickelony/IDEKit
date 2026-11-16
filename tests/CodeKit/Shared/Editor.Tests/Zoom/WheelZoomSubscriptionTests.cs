@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Editor.Zoom;
 #if AVALONIA
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Zoom;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Zoom;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 

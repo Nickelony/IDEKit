@@ -17,12 +17,14 @@ using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
+using Nickelony.CodeKit.Editor.Avalonia.Zoom;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
+using Nickelony.CodeKit.Editor.Wpf.Zoom;
 #endif // AVALONIA
 
 namespace Nickelony.Samples;

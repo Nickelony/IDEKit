@@ -4,13 +4,13 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
 
-namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
+namespace Nickelony.CodeKit.Editor.Avalonia.Zoom;
 
 #else
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 
-namespace Nickelony.CodeKit.Editor.Wpf.Editing;
+namespace Nickelony.CodeKit.Editor.Wpf.Zoom;
 
 #endif // AVALONIA
 

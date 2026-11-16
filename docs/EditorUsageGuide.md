@@ -641,8 +641,8 @@ using var reindent = new PasteReindentSubscription(editor, policy);
 
 ## Wheel zoom
 
-`WheelZoomSubscription` changes the font size of an editor with the mouse wheel while Ctrl is held, and the editor does
-not scroll:
+`WheelZoomSubscription`, in the `Zoom` namespace of each editor binding, changes the font size of an editor with the
+mouse wheel while Ctrl is held, and the editor does not scroll:
 
 ```csharp
 using var zoom = new WheelZoomSubscription(editor, new WheelZoomOptions { MaxFontSize = 40.0 });
