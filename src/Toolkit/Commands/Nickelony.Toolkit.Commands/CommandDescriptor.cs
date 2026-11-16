@@ -506,10 +506,12 @@ public sealed class CommandDescriptor
 	/// <paramref name="getUnavailableReason"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The check answers one question: can a run with no arguments start.
-	/// A run with arguments skips it, and its handler decides, because only the handler can tell whether the arguments
-	/// name something that exists. The runner asks for it on the dispatcher thread, so the check reads host
-	/// state without marshaling, and it stays cheap because a key press, a menu and a palette listing ask for it. The
+	/// The check answers one question: can a run
+	/// with no arguments start. A run with arguments skips it, and its handler decides, because only the handler
+	/// can tell whether the arguments name something that exists. A run calls it on the dispatcher of the runner
+	/// when the runner has one, and <see cref="CommandRunner.CanRun"/> and <see cref="CommandRunner.GetUnavailableReason"/>
+	/// call it on the thread of their caller, which is the dispatcher thread, so the check reads
+	/// host state without marshaling. It stays cheap because a key press, a menu and a palette listing ask for it. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#availability">commands guide</see>
 	/// owns the rest.
 	/// </remarks>
