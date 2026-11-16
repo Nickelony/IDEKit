@@ -161,6 +161,11 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		Chrome.Content = content;
 		_anchor = anchorOffset is { } offset ? document.CreateAnchor(Math.Clamp(offset, 0, document.TextLength)) : null;
 
+		// An edit that removes the text around the anchor moves it to the edit instead of deleting it, so the placement read on a scroll
+		// never reads a deleted anchor, whose offset throws.
+		if (_anchor is not null)
+			_anchor.SurviveDeletion = true;
+
 		_placement = _anchor is { } anchor ? AnchorBelow(document, anchor.Offset) : AnchorBelow(pointerAnchor ?? default);
 
 		PopupSeam.SetAnchor(Popup, _placement.Value);

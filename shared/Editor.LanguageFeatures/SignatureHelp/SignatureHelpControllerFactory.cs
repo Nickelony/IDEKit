@@ -168,7 +168,9 @@ public static class SignatureHelpControllerFactory
 
 			caretMoved: () =>
 			{
-				if (openAnchor is { } start && textArea.Caret.Offset < start.Offset)
+				// An edit that removes text around the call's start deletes the anchor, and reading a deleted anchor's offset throws, so a deleted
+				// anchor ends the call the same way a caret before it does.
+				if (openAnchor is { } start && (start.IsDeleted || textArea.Caret.Offset < start.Offset))
 					controller.Dismiss();
 				else
 					controller.ScheduleRequest();

@@ -153,6 +153,23 @@ public sealed class SignatureHelpPresenterTests
 	}
 
 	[TestMethod]
+	public void ViewScrolling_AfterTheTextAroundTheAnchorWasRemoved_KeepsThePopupOpen()
+	{
+		string text = string.Join("\n", Enumerable.Range(0, 80).Select(static line => $"call{line}(line)"));
+		using var host = new PresenterHost(text: text);
+
+		int anchor = text.IndexOf("call5(", StringComparison.Ordinal) + 6;
+		host.Presenter.Show(s_answer, anchor);
+
+		// The removal contains the anchor's offset, and the scroll that follows reads the anchor to place the popup again.
+		host.Editor.Document.Remove(anchor - 3, 6);
+		host.Editor.ScrollToLine(60);
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100));
+
+		Assert.IsTrue(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
 	public void Show_ContentBuilderReturnsNull_HidesThePopup()
 	{
 		using var host = new PresenterHost();

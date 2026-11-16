@@ -257,6 +257,19 @@ public sealed class SignatureHelpPresenterScenarioTests
 	}
 
 	[TestMethod]
+	public void TextRemovedAroundTheOffsetThatOpenedThePopup_DismissesTheController()
+	{
+		using var scenario = new Scenario();
+		scenario.Open();
+
+		// The removal strictly contains the offset after the opening parenthesis, which deletes the anchor that marks it.
+		scenario.Editor.Document.Remove(0, 10);
+
+		Assert.IsFalse(scenario.Presenter.IsOpen);
+		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
+	}
+
+	[TestMethod]
 	public void TypedTriggerCharacter_OpensThePopup()
 	{
 		using var scenario = new Scenario();
