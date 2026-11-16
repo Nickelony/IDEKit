@@ -78,9 +78,7 @@ public interface IProcessHandle : IDisposable
 	/// </remarks>
 	string StandardError { get; }
 
-	/// <summary>
-	/// Indicates whether the captured standard output reached the capture bound and the excess was discarded.
-	/// </summary>
+	/// <summary>Whether the captured standard output reached the capture bound and the excess was discarded.</summary>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	/// <remarks>
 	/// The flag describes the capture bound only: it is <see langword="false"/>
@@ -90,9 +88,7 @@ public interface IProcessHandle : IDisposable
 	/// </remarks>
 	bool StandardOutputTruncated { get; }
 
-	/// <summary>
-	/// Indicates whether the captured standard error reached the capture bound and the excess was discarded.
-	/// </summary>
+	/// <summary>Whether the captured standard error reached the capture bound and the excess was discarded.</summary>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	/// <remarks>
 	/// See <see cref="StandardOutputTruncated"/>; the flag describes the error stream the same way.
