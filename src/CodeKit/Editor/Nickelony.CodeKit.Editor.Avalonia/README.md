@@ -9,8 +9,7 @@
 
 The binding provides programmatic edits, line operations, configurable auto-closing, navigation, line comments,
 bookmarks, change markers, offset clamping, diagnostic underlines, and the adapter that gives a control the `CodeEditor`
-contract of `Nickelony.CodeKit.Editor`. It targets `net8.0` and depends on `Avalonia.AvaloniaEdit`,
-`Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and `Nickelony.Toolkit.Theming.Avalonia`.
+contract of `Nickelony.CodeKit.Editor`. It targets `net8.0`.
 
 ## Getting started
 
@@ -49,6 +48,7 @@ var tracker = new UnsavedChangesTracker(() => editor.Document);
 tracker.SetBaseline(originalText);                       // after load or save
 editor.TextArea.LeftMargins.Add(new ChangeMarkerMargin(tracker));
 
+var documentUri = DocumentUri.FromLocalPath(filePath);
 var bookmarks = new BookmarkTracker(editor.TextArea);
 // ".myapp" is a sample name; the host supplies the real one. A host with no project folder takes
 // BookmarkSidecarStore, which writes a sidecar file beside each document, instead.
@@ -74,8 +74,7 @@ IDisposable gutter = EditorGutter.Apply(editor); // padded line numbers, a marke
 
 - The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
-- The binding depends only on `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text` (plus AvaloniaEdit), so it takes no logging dependency
-  and never pulls in the document store.
+- The binding takes no logging dependency and never pulls in the document store.
 - The look is a theme. `FindBar`, `DiffPanel` and `MergePanel` are lookless controls, `EditorResourceKeys` declares the keys of the find bar, the find matches, the diff and merge surfaces and the editor
   surface, and a control theme or a style restyles it. A control without the include draws no look and logs one warning
   that names the address to include. High contrast is the `HighContrast` variant of `Nickelony.Toolkit.Theming.Avalonia`, which a host selects
