@@ -68,5 +68,5 @@ that reports at a high rate throttles its reports.
 `CommandRunnerOptions.Operations` makes the command runner begin a cancelable operation for each run whose command is
 found and whose arguments bind. The title is the command title, or its id when it has none. A cancel request of the
 tracker cancels the token of the run, and the operation ends with the run: `Completed`, `Canceled`, or `Failed` with
-the message of the result. `CommandRunner.Started` is raised immediately before the handler starts and carries the id of the
-operation, so a surface can tie the run to its row.
+the message of the result. `CommandRunner.Started` is raised before the availability check, the undo step and
+the handler, and carries the id of the operation, so a surface can tie the run to its row.

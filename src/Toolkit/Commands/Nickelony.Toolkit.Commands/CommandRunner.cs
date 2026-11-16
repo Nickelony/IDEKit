@@ -65,14 +65,16 @@ public sealed class CommandRunner
 	}
 
 	/// <summary>
-	/// Raised once for every run whose command was found and whose arguments bound,
-	/// immediately before its handler starts.
+	/// Raised once for every run whose command was found and whose arguments bound, before the availability check,
+	/// the undo step and the handler.
 	/// </summary>
 	/// <remarks>
-	/// With a dispatcher the event is raised on its thread, in the same visit that starts the handler.
-	/// A run that ends before its handler starts, such as a canceled token or an unknown command,
-	/// raises only <see cref="Ran"/>. A subscriber that throws changes no run, and its exception goes
-	/// to <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// With a dispatcher the event is raised on its thread, in the same visit
+	/// that starts the handler. The availability check and the undo step follow the event, so a run without arguments
+	/// that the check refuses raises <see cref="Started"/> and then <see cref="Ran"/>. A run that ends
+	/// before the runner starts it, such as one with an unknown command, invalid arguments, a busy single-run
+	/// command or a token canceled at the call, raises only <see cref="Ran"/>. A subscriber that throws changes no run,
+	/// and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<StartedEventArgs>? Started;
 
