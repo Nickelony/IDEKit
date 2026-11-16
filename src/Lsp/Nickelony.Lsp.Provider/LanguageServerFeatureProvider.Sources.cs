@@ -19,6 +19,7 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -43,6 +44,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
 	{
 		add => Composition.DiagnosticsSource.WorkspaceDiagnosticsUpdated += value;

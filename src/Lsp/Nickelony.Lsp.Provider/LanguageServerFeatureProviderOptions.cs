@@ -157,6 +157,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -185,6 +186,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public int MaxServerRestarts
 	{
 		get => _maxServerRestarts;
@@ -277,6 +279,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// with the case rule of the current platform and no declared volume.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -313,6 +316,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public DocumentIdentityPolicy DocumentIdentity
 	{
 		get => _documentIdentity;
@@ -422,6 +426,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// does not track, through <see cref="IWorkspaceDiagnosticsSource"/>; defaults to <see langword="false"/>,
 	/// which drops them.
 	/// </summary>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -450,12 +455,14 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public bool ReportWorkspaceDiagnostics { get; init; }
 
 	/// <summary>
 	/// Whether the host carries out the file operations of a workspace edit; defaults to <see langword="false"/>,
 	/// which drops such an edit whole.
 	/// </summary>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -491,6 +498,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public bool ApplyResourceOperations { get; init; }
 
 	/// <summary>

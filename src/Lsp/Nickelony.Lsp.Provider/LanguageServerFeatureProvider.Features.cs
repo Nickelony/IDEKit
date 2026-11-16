@@ -481,6 +481,7 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -515,6 +516,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
 		WorkspaceSymbolRequest request,
 		CancellationToken cancellationToken = default
@@ -576,6 +578,7 @@ public sealed partial class LanguageServerFeatureProvider
 	Task IWorkspaceSymbolReadiness.WaitUntilLoadedAsync(CancellationToken cancellationToken) => WorkDone.WaitUntilIdleAsync(cancellationToken);
 
 	/// <inheritdoc/>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -611,6 +614,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);

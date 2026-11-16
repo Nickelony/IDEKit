@@ -3,6 +3,7 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>
 /// Serves a document from several language servers at once, as one <see cref="ILanguageServerFeatureProvider"/>.
 /// </summary>
+/// <remarks>
 /// <para>
 /// A request
 /// goes to each member that serves the document and offers the feature, and the answers merge by the rules of the
@@ -24,6 +25,7 @@ namespace Nickelony.Lsp.Provider;
 /// the diagnostics of every member. Each member runs on its own threads, so the events and the answers can arrive
 /// on any of them, as those of one provider do.
 /// </para>
+/// </remarks>
 public sealed partial class CompositeLanguageServerFeatureProvider : ILanguageServerFeatureProvider
 {
 	private readonly FeatureProviderSet _set;

@@ -10,6 +10,7 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="textOf">
 /// Returns the text the server holds for a document, or <see langword="null"/> when the provider has none.
 /// </param>
+/// <remarks>
 /// <list type="bullet">
 /// <item><description>The host counts lines by LF, CRLF and a lone CR.</description></item>
 /// <item>
@@ -32,6 +33,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class ServerPositionMapper(LineTerminatorMode serverLineTerminators, Func<DocumentUri, string?> textOf)
 {
 	/// <summary>The mapper of a server that counts lines like the host.</summary>

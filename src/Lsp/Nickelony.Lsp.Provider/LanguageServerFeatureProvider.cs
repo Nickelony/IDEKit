@@ -1,6 +1,7 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Composes one language-server session's collaborators behind the aggregate provider contract.</summary>
+/// <remarks>
 /// <para>
 /// A <see cref="LanguageServerProfile"/> carries what differs between languages, so one sealed class serves
 /// every language.
@@ -58,6 +59,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatureProvider
 {
 	private readonly ILanguageServerClient? _client;
@@ -400,6 +402,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before the call completes.
 	/// </exception>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -446,6 +449,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public Task<bool> RestartServerAsync(CancellationToken cancellationToken = default) =>
 		Composition.Lifecycle.RestartServerAsync(cancellationToken);
 
@@ -521,6 +525,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	private bool IsClientEnded => IsDisposed || Composition.Lifecycle.HasEndedClient;
 
 	/// <inheritdoc/>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -549,6 +554,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -566,6 +572,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -593,6 +600,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	public void UpdateDocument(DocumentUri documentUri, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);

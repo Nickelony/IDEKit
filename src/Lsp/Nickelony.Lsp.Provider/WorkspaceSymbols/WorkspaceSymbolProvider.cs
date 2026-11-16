@@ -7,6 +7,7 @@ namespace Nickelony.Lsp.Provider;
 /// Answers workspace-symbol requests with the language server's <c>workspace/symbol</c> response,
 /// and resolves the range of a listed symbol through <c>workspaceSymbol/resolve</c>.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -29,6 +30,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRunner requestRunner, ProviderLifecycleCoordinator lifecycle)
 	: IWorkspaceSymbolStreamingProvider,
 		IWorkspaceSymbolResolver

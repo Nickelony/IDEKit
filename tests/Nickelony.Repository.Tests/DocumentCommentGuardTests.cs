@@ -33,4 +33,25 @@ public sealed class DocumentCommentGuardTests
 				+ string.Join(Environment.NewLine, violations)
 		);
 	}
+
+	[TestMethod]
+	public void ADocCommentKeepsEachListAndParagraphInsideAnElement()
+	{
+		List<string> violations = [];
+
+		foreach (string file in DocumentationModel.LibrarySourceFiles())
+		{
+			foreach (string violation in DocumentComments.UnwrappedBlocks(File.ReadAllText(file)))
+				violations.Add($"{DocumentationModel.RepoPath(file)}:{violation}");
+		}
+
+		Assert.IsEmpty(
+			violations,
+
+			"A <list> or <para> of a /// comment sits inside <remarks>, <summary> or another element, because the editor and the site read only the known"
+				+ " elements and drop a run beside them:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+		);
+	}
 }

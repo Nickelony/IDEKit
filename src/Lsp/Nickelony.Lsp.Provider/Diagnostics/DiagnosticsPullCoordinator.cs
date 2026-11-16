@@ -8,6 +8,7 @@ namespace Nickelony.Lsp.Provider;
 /// Pulls the diagnostics of tracked documents from a server that advertises pull diagnostics, and applies the reports
 /// it answers with.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -37,6 +38,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class DiagnosticsPullCoordinator
 {
 	private readonly ProviderContext _context;

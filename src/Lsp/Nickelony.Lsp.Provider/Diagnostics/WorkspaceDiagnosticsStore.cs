@@ -8,6 +8,7 @@ namespace Nickelony.Lsp.Provider;
 /// Holds what the server last said about each document that nothing tracks: its diagnostics and the result id
 /// of the report that carried them.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -36,6 +37,7 @@ namespace Nickelony.Lsp.Provider;
 /// <description>One lock guards the table, and each call holds it only for the table operation.</description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> comparer)
 {
 	private static readonly ReadOnlyCollection<WorkspaceDiagnostic> s_noDiagnostics = new([]);

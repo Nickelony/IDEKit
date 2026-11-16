@@ -4,6 +4,7 @@ namespace Nickelony.Lsp.Provider;
 /// Counts the consecutive request timeouts of the newest connection generation and decides when a timeout-driven
 /// restart is due.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -33,6 +34,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class RequestTimeoutCounter
 {
 	private readonly object _syncRoot = new();

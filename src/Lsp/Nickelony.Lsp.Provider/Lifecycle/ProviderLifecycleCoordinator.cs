@@ -145,6 +145,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// after reconnects.
 	/// </summary>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -179,6 +180,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </description>
 	/// </item>
 	/// </list>
+	/// </remarks>
 	internal async Task<bool> EnsureConnectionStartedAsync(CancellationToken cancellationToken)
 	{
 		if (_disposal.IsDisposed || _client is not { } client)

@@ -163,6 +163,28 @@ internal static partial class DocumentComments
 	}
 
 	/// <summary>
+	/// Finds the <c>para</c> and <c>list</c> elements that sit directly in a <c>///</c> comment, outside the
+	/// <c>remarks</c> or another element that holds them, because the editor and the site read only the known elements.
+	/// </summary>
+	internal static List<string> UnwrappedBlocks(string text)
+	{
+		List<string> violations = [];
+
+		foreach (DocumentationCommentTriviaSyntax comment in Comments(Root(text)))
+		{
+			foreach (XmlElementSyntax element in comment.Content.OfType<XmlElementSyntax>())
+			{
+				string name = ElementName(element);
+
+				if (IsAny(name, "para", "list"))
+					violations.Add($"{Line(element)}: <{name}> sits outside <remarks> or another element that holds it");
+			}
+		}
+
+		return violations;
+	}
+
+	/// <summary>
 	/// Finds the summaries that open as the signature already does: an accessor property that gets, or a constructor
 	/// that initializes an instance.
 	/// </summary>

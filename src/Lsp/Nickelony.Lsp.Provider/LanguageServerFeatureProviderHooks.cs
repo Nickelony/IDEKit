@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Provider;
 /// The delegates through which a host receives the messages that a language server sends it besides the answers
 /// to its requests.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>Every hook is optional, and the hooks apply only to a client that the provider creates.</description>
@@ -51,6 +52,7 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item><description>A hook that throws is logged and answers as an unset hook does.</description></item>
 /// </list>
+/// </remarks>
 public sealed class LanguageServerFeatureProviderHooks
 {
 	/// <summary>

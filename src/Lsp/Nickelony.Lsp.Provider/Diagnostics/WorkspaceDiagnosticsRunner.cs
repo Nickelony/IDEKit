@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Provider;
 /// Pulls the diagnostics of the whole workspace from a server that advertises them, and hands each document's
 /// report on.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -53,6 +54,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class WorkspaceDiagnosticsRunner
 {
 	// The pace of vscode-languageclient: it asks again this long after each answer, and stops after this many failures in a row.

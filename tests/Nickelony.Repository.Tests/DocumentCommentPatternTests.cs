@@ -122,6 +122,21 @@ public sealed class DocumentCommentPatternTests
 		);
 	}
 
+	[TestMethod]
+	[DataRow("/// <summary>A fact.</summary>\n/// <list type=\"bullet\">\n/// <item><description>A fact.</description></item>\n/// </list>")]
+	[DataRow("/// <summary>A fact.</summary>\n/// <para>A second fact.</para>")]
+	[DataRow("/// <inheritdoc/>\n/// <para>A second fact.</para>")]
+	public void UnwrappedBlocksFindsAListOrParagraphBesideTheSummary(string comment) =>
+		Assert.IsNotEmpty(DocumentComments.UnwrappedBlocks(Declare(comment)), $"The guard should ban:{System.Environment.NewLine}{comment}");
+
+	[TestMethod]
+	[DataRow("/// <summary>A fact.</summary>\n/// <remarks>\n/// <para>A second fact.</para>\n/// </remarks>")]
+	[DataRow(
+		"/// <summary>A fact.</summary>\n/// <exception cref=\"System.ArgumentException\">\n/// A cause:\n/// <list type=\"bullet\">\n/// <item><description>A fact.</description></item>\n/// </list>\n/// </exception>"
+	)]
+	public void UnwrappedBlocksLetsAListInsideAnElementThrough(string comment) =>
+		Assert.IsEmpty(DocumentComments.UnwrappedBlocks(Declare(comment)), $"The guard should allow:{System.Environment.NewLine}{comment}");
+
 	// A comment of the test sits above a member of a class, so the parser attaches it the way it does in the library.
 	private static string Declare(string comment) => Wrap(comment + "\npublic string Name { get; }");
 

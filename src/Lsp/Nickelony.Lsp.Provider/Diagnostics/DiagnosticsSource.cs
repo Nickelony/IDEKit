@@ -8,6 +8,7 @@ namespace Nickelony.Lsp.Provider;
 /// Produces a language-server session's diagnostics from the payloads the server publishes and from the pull requests
 /// the provider sends.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -43,6 +44,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnosticsSource, IServerPayloadRefresher
 {
 	private readonly ProviderContext _context;

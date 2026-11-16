@@ -7,6 +7,7 @@ internal static class CodeActionResponseParser
 {
 	/// <summary>Parses code actions from an LSP code-action response into the shared action model.</summary>
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
+	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -38,6 +39,7 @@ internal static class CodeActionResponseParser
 	/// Edit versions map through <see cref="EditTargetPolicy.HostVersionOf"/>, and a target that is no file is a target
 	/// only through <see cref="EditTargetPolicy.IsTracked"/>, as <see cref="WorkspaceEditParser"/> describes.
 	/// </para>
+	/// </remarks>
 	internal static IReadOnlyList<CodeAction> Parse(
 		CodeActionResponse? response,
 		CodeActionRequest request,

@@ -5,6 +5,7 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Converts an LSP <c>WorkspaceEdit</c> payload into the shared <see cref="WorkspaceEdit"/> model.</summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -52,6 +53,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal static class WorkspaceEditParser
 {
 	/// <summary>Parses a workspace edit from a server response.</summary>

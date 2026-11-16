@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Provider;
 /// Claims a provider's one teardown, tells its collaborators that disposal has begun, and releases the callers
 /// that wait for the teardown.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -40,6 +41,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 [SuppressMessage(
 	"Design",
 	"CA1001:Types that own disposable fields should be disposable",

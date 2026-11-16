@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Provider;
 /// Coordinates the background requests of a push-model feature per document: a newer request for a document supersedes
 /// the previous one.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -39,6 +40,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class PerDocumentRequestCoordinator
 {
 	/// <summary>

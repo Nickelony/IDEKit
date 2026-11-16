@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Provider;
 /// Keeps the order of the host's calls on a document while they wait for the connection, until each call joins
 /// the document's lane.
 /// </summary>
+/// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -43,6 +44,7 @@ namespace Nickelony.Lsp.Provider;
 /// </description>
 /// </item>
 /// </list>
+/// </remarks>
 internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy identity)
 {
 	private readonly Dictionary<DocumentUri, DocumentCalls> _calls = new(identity.Comparer);
