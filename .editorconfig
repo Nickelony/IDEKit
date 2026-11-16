@@ -286,6 +286,14 @@ dotnet_diagnostic.SYSLIB1054.severity = none
 # the format run cannot apply.
 dotnet_diagnostic.SYSLIB1096.severity = none
 
+# Disabled because the fix turns a typed lambda in a local into a local function, which allocates a new delegate at each use, so an event
+# handler that is added and removed, or a delegate that a test compares with `Assert.AreSame`, is no longer the same instance.
+dotnet_diagnostic.IDE0039.severity = none
+
+# Disabled because the fix removes the explicit parameter types of a lambda, and a public type that only such a lambda names then has no
+# consumer or test that the public-surface guards can read.
+dotnet_diagnostic.IDE0350.severity = none
+
 # Keep this equal to `printWidth` in `.csharpierrc.json`. Documentation comments wrap at their own, narrower width.
 stanza_max_line_length = 150
 stanza_doc_max_line_length = 120
@@ -653,9 +661,13 @@ dotnet_diagnostic.CA2201.severity = none
 
 # The shared sources, shared test trees and shared test helpers compile into every engine view and the toolkit view, and these fixes would
 # break the other views: an explicit type can name a type of one toolkit, and a member can read state in one view only.
-[{shared/**,tests/CodeKit/Shared/**,tests/CodeKit/TestSupport/**,tests/Toolkit/AsyncCoordination/Shared/**,tests/Toolkit/QuickPick/Shared/**,tests/Toolkit/QuickPick/TestSupport/**,tests/Samples/Shared/**,tests/TestSupport/**}]
+[{shared/**,tests/CodeKit/Shared/**,tests/CodeKit/TestSupport/**,tests/Toolkit/AsyncCoordination/Shared/**,tests/Toolkit/Commands/Shared/**,tests/Toolkit/QuickPick/Shared/**,tests/Toolkit/QuickPick/TestSupport/**,tests/Samples/Shared/**,tests/TestSupport/**}]
 dotnet_diagnostic.IDE0008.severity = none
 dotnet_diagnostic.CA1822.severity = none
+
+# A record that declares its own equality keeps the field behind a member that its comparer reads, so the equality guard sees the state it compares.
+[src/Toolkit/Nickelony.Toolkit.LocalPaths/DocumentIdentityPolicy.cs]
+dotnet_diagnostic.IDE0032.severity = none
 
 # stanza-markup reads these keys for the XML member docs; the [*.cs] section does not match .xml files.
 [shared/docs/*.xml]
