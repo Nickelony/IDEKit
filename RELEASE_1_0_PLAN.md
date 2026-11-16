@@ -1089,7 +1089,8 @@ renamed or moved public member joins the break list of 10.4.
   review wave of 2026-11-16 (round 1: structure, names and public surface; round 2: Fable bug hunts and Opus
   regions), every finding fixed with a regression test, rejected with a reason or open for the owner in
   OPEN_FINDINGS.md (gate m134).
-- [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
+- [x] **9.2** Drive every sample by hand through the samples connection and file what feels wrong. Status: the
+  drive findings of every sample are fixed in lanes d92a to d92c (gate m134).
 - [ ] **9.3** Phase gate.
 - [x] **9.4 new** A public API skeleton sweep (owner decisions of 2026-11-13 and D23). An Opus reviewer per
   family (CodeKit, Lsp, Toolkit) reads the public surface of its family as a newcomer would: every package,
