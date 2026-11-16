@@ -27,23 +27,39 @@ namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 /// to a <see cref="NavigationHistory"/>.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A move of the caret is reported as a place the user went to only while the text area
-/// holds the keyboard focus: the caret of a background editor moves when an edit shifts it, and that is no navigation.
-/// The editor taking the focus is reported, and so is <see cref="HandleActivated"/>. A change of the document
-/// is reported to <see cref="NavigationHistory.HandleTextChanged"/> and recorded as an edit place when the text area
-/// holds the focus. A new document in the editor ends the observation of the old one.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A move of the caret is reported as a place the user went to only while the text area holds the keyboard focus.
+/// The caret of a background editor moves when an edit shifts it, and that is no navigation.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The editor taking the focus is reported, and so is <see cref="HandleActivated"/>.</description>
+/// </item>
+/// <item>
+/// <description>
+/// A change of the document is reported to <see cref="NavigationHistory.HandleTextChanged"/> and recorded as an edit
+/// place when the text area holds the focus.
+/// </description>
+/// </item>
+/// <item><description>A new document in the editor ends the observation of the old one.</description></item>
+/// <item>
+/// <description>
 /// A document that several editors show is reported by one of them. The others set
 /// <see cref="ReportsTextChanges"/> to <see langword="false"/>, because a change that every editor reported would move
-/// the places once for each. The observer belongs to the thread of the editor.
-/// </para>
-/// <para>
+/// the places once for each.
+/// </description>
+/// </item>
+/// <item><description>The observer belongs to the thread of the editor.</description></item>
+/// <item>
+/// <description>
 /// The observer also attaches the history to the editor, so each go-to
-/// of the language-feature controllers and each pointer navigation records its jump without a call from the host;
-/// disposing the observer detaches it. See <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/>.
-/// </para>
+/// of the language-feature controllers and each pointer navigation records its jump without a call from the host.
+/// Disposing the observer detaches it. See <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/>.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class NavigationHistoryObserver : IDisposable
 {
