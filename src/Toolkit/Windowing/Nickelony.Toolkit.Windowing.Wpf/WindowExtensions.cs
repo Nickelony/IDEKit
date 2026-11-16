@@ -24,7 +24,7 @@ namespace Nickelony.Toolkit.Windowing.Wpf;
 public static class WindowExtensions
 {
 	/// <summary>
-	/// Gets the native handle of a window, creating it without showing the window when it does not exist yet.
+	/// Returns the native handle of a window, creating it without showing the window when it does not exist yet.
 	/// </summary>
 	/// <param name="window">The window.</param>
 	/// <returns>The <c>HWND</c> of the window.</returns>
