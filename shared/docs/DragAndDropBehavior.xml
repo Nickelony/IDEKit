@@ -42,7 +42,7 @@
 				<list type="bullet">
 					<item><description>An element with no hub above it uses one hub of its own, so a list reorders its own items with no setup.</description></item>
 					<item><description>Set one hub on the window so that its controls exchange items.</description></item>
-					<item><description>A target whose hub does not hold the drag refuses it, shows the reason "The source belongs to another drag hub" beside the pointer, and reports the mismatch once for each drag through <c>ReportFault</c>.</description></item>
+					<item><description>A target whose hub does not hold the drag refuses it, shows the reason "The source belongs to another drag hub" beside the pointer, and reports the mismatch through <c>ReportFault</c> once each time the drag enters the element.</description></item>
 				</list>
 			</remarks>
 		</member>

@@ -315,7 +315,8 @@ local:App.DragHub}"` on the root element. A tree list takes its hub in its const
 inherits the property or creates its own. A source under one hub and a target under another therefore see no
 session, and the target would refuse everything with no visible cause. A descriptor from this process that the
 target's hub does not hold names a session that is alive (a drag is in progress), so the target shows the reason
-"The source belongs to another drag hub" in its `DropHint` and reports the mismatch once for each drag to `ReportFault`.
+"The source belongs to another drag hub" in its `DropHint` and reports the mismatch to `ReportFault` once each time
+the drag enters the target.
 `DragPayload.IsFromOtherHub` tells the two cases apart.
 
 ### 6.1 Sources that are not items controls

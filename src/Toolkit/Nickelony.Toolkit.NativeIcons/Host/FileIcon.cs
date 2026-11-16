@@ -81,8 +81,8 @@ public sealed record FileIconRequest
 	/// The value is outside the range from 1 to <see cref="RasterImage.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
-	/// Windows takes the nearest of its four sizes, macOS renders the size asked for, and Linux takes the nearest size
-	/// of the icon theme.
+	/// Windows takes the smallest of its four sizes that holds the edge, and the jumbo size above 48 pixels,
+	/// macOS renders the size asked for, and Linux takes the nearest size of the icon theme.
 	/// </remarks>
 	public int? PixelSize
 	{

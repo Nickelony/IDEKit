@@ -92,7 +92,8 @@ public sealed class ErrorTracker
 	/// A host passes <see cref="Report"/>, an <see cref="Action{T}"/> of an exception,
 	/// to each place where an exception ends, such as the <c>reportFault</c>
 	/// parameter of <see cref="CallbackContainment"/> and <see cref="TaskFaultObserver"/>,
-	/// or a handler of <c>TaskScheduler.UnobservedTaskException</c> or <c>AppDomain.UnhandledException</c>.
+	/// or a handler of <c>TaskScheduler.UnobservedTaskException</c>,
+	/// <c>AppDomain.UnhandledException</c> or the unhandled-exception event of a UI framework.
 	/// The same exception reported twice, such as one that a dispatcher caught and that then faults its task,
 	/// counts once.
 	/// </para>

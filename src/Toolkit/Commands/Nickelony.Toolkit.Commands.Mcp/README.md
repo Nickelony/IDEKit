@@ -64,8 +64,8 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
 
 ## Remarks
 
-- **The bridge is opt-in.** A host that never calls `CommandMcpServer.Start` exposes nothing, and a setting keeps the bridge off until
-  the user turns it on.
+- **The bridge is opt-in.** A host that never calls `CommandMcpServer.Start` exposes nothing, and a host that offers
+  the bridge makes it a setting that is off until the user turns it on.
 - **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`, and a command that the rule rejects answers `NotFound`.
 - **The user approves each command.** `CommandMcpServerOptions.ApproveAsync` asks the user before the first run of a command in a
   session, and the guide covers the answers.

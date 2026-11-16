@@ -37,7 +37,7 @@ store.Save(settings);                                      // refused while the 
 
 - **A file that cannot be read is rejected and kept byte for byte.** The store holds the defaults, reports the reason, and refuses every save until a load reads the file or finds it missing.
 - **A save is atomic.** It goes through `AtomicFileWriter`, so a crash leaves the old file or the complete new one.
-- **A save never overwrites a hand edit made after the last load.** It ends as `Conflict`, reloads the file and raises `Changed`, unless `ConflictPolicy = Merge` merges the edit into the save.
+- **A save never overwrites a hand edit made after the last load.** It ends as `Conflict`, reloads the file and raises `Changed`, unless `ConflictPolicy = Merge` merges the edit into the save, which still ends as `Conflict` for a file it cannot read.
 - **A save writes the form of the document and drops comments.** A file may hold comments when the serializer options skip them, but the next save rewrites the file without them.
 - **A reload raises `Changed`.** Pass an `IUiDispatcher` in the options and the handler runs on the UI thread.
 - **A file from an older build is upgraded.** `Upgrades` lists one step per past shape, and a save writes the version.

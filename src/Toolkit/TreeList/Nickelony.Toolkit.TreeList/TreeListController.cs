@@ -18,8 +18,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// </item>
 /// <item>
 /// <description>
-/// The controller belongs to the thread that created it. A change from another thread is posted back to that thread,
-/// and a host without a UI thread passes a <see cref="DedicatedThreadDispatcher"/>.
+/// The controller belongs to the thread of its dispatcher, which is the creating thread when no dispatcher is passed.
+/// A change from another thread is posted to that thread, and a host without a UI thread passes
+/// a <see cref="DedicatedThreadDispatcher"/>.
 /// </description>
 /// </item>
 /// <item>

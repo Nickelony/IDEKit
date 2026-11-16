@@ -501,8 +501,8 @@ public sealed partial class MessageBoxContent : Control
 	private static void HandleButtonChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) =>
 		((MessageBoxContent)sender).UpdateButtons();
 
-	// The style key of a button, then the theme's button style key, looks up as a resource, and a button that finds neither keeps
-	// the style of its button type. A local style value, even one from a key that finds nothing, would hide the host's implicit style,
+	// The style key of a button, then MessageBoxResourceKeys.MessageBoxContentButtonStyle, looks up as a resource, and a button that
+	// finds neither keeps the style of its button type. A local style value, even one from a key that finds nothing, would hide the host's implicit style,
 	// so the style is set only once a key resolves.
 	private void ApplyButtonStyle(Button button, string? styleKey)
 	{

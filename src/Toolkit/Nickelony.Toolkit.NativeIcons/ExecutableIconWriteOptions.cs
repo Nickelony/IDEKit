@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <item>
 /// <description>
 /// The shell shows the first group icon of the file: a named one, such as <c>MAINICON</c>,
-/// if the file has any, otherwise the one with the lowest number. A group with a lower id than the others becomes
-/// the application icon.
+/// if the file has any, otherwise the one with the lowest number. In a file with no named group, a group with a lower
+/// id than the others becomes the application icon.
 /// </description>
 /// </item>
 /// <item>

@@ -36,7 +36,7 @@ public enum QuickPickFilterMode
 
 	/// <summary>
 	/// The controller splits the query into words and keeps items whose label or description matches each word,
-	/// as a prefix, at a word start, or as a substring.
+	/// as a prefix, as a run of word starts, or as a substring.
 	/// </summary>
 	/// <remarks>
 	/// The items stay in the order of the provider, as in the command palette of VS Code, and the recent items come

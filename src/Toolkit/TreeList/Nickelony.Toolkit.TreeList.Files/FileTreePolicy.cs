@@ -14,9 +14,9 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </item>
 /// <item>
 /// <description>
-/// A drag inside the tree moves, and system files copy. The copy key of the coordinator options turns a move
-/// into a copy; a move into the folder that holds the items is refused. A host sets <see cref="ConfirmMove"/> to ask
-/// before a move.
+/// A drag inside the tree moves, and files dragged from outside the hub, such as from a file manager, copy.
+/// The copy key of the coordinator options turns a move into a copy; a move into the folder that holds
+/// the items is refused. A host sets <see cref="ConfirmMove"/> to ask before a move.
 /// </description>
 /// </item>
 /// <item>
@@ -25,7 +25,9 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// and the conflict resolver apply to a drop as to a menu command.
 /// </description>
 /// </item>
-/// <item><description>System files and items of another file tree can be dropped as well.</description></item>
+/// <item>
+/// <description>Files dragged from outside the hub and items of another file tree can be dropped as well.</description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, IDropPolicy, IDragSourcePolicy

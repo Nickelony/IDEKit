@@ -31,10 +31,11 @@ namespace Nickelony.Toolkit.Settings;
 /// <description>
 /// A save refuses
 /// to overwrite a hand edit made after the store last read or wrote the file. It compares the content of the file
-/// with what the store last saw, ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file,
-/// unless <see cref="JsonDocumentStoreOptions.ConflictPolicy"/> is <see cref="JsonDocumentConflictPolicy.Merge"/>.
-/// An edit made between that check and the replace goes undetected, because nothing locks the file
-/// against other programs.
+/// with what the store last saw, ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file.
+/// With <see cref="JsonDocumentStoreOptions.ConflictPolicy"/> set to <see cref="JsonDocumentConflictPolicy.Merge"/>,
+/// it merges instead, and still ends as <see cref="JsonDocumentSaveOutcome.Conflict"/> when the file cannot be read,
+/// holds a value the document cannot take, or is replaced by another writer on every attempt of the merge. An edit made
+/// between that check and the replace goes undetected, because nothing locks the file against other programs.
 /// </description>
 /// </item>
 /// <item>
@@ -257,7 +258,9 @@ public sealed class JsonDocumentStore<T>
 	/// goes through <see cref="AtomicFileWriter"/>, and the store creates the folder of the file when it is missing.
 	/// A file that another program changed, created or deleted since the last load or save ends the save
 	/// as <see cref="JsonDocumentSaveOutcome.Conflict"/> under <see cref="JsonDocumentConflictPolicy.Refuse"/>,
-	/// and is merged under <see cref="JsonDocumentConflictPolicy.Merge"/>. On a conflict,
+	/// and is merged under <see cref="JsonDocumentConflictPolicy.Merge"/>,
+	/// unless the merge cannot read the file, finds a value the document cannot take, or keeps losing
+	/// to another writer, which also ends the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>. On a conflict,
 	/// the store reloads the file, raises <see cref="Changed"/>, and rejects the file when it cannot be read
 	/// as the document. A save writes the form of the document, not an edit of the file, so a comment that the file
 	/// held is lost when the serializer skips comments, and so is the layout of a hand edit.

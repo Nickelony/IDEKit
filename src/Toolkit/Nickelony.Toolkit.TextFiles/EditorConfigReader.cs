@@ -23,6 +23,13 @@ namespace Nickelony.Toolkit.TextFiles;
 /// </item>
 /// <item>
 /// <description>
+/// A section glob follows the specification: <c>*</c>, <c>**</c>, <c>?</c>, <c>[set]</c>, <c>[!set]</c>, <c>{a,b}</c>,
+/// <c>{1..9}</c> and a backslash escape. A glob without a <c>/</c> matches the name of a file at any depth, and a glob
+/// with one is relative to the folder of its <c>.editorconfig</c> file.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The reader opens a file when it is called and caches nothing, so a host that reads many files of one tree keeps
 /// the result per folder itself.
 /// </description>

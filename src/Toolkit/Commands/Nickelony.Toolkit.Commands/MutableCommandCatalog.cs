@@ -22,8 +22,8 @@ namespace Nickelony.Toolkit.Commands;
 /// </item>
 /// <item>
 /// <description>
-/// Any thread can register, dispose a handle, or read <see cref="Descriptors"/>. The snapshot never changes
-/// after a caller got it, and each change swaps in a new one.
+/// Any thread can register, dispose a handle, read <see cref="Descriptors"/>,
+/// or look a command up. The snapshot never changes after a caller got it, and each change swaps in a new one.
 /// </description>
 /// </item>
 /// <item>

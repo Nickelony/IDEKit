@@ -25,7 +25,7 @@ public enum SingleInstanceSendOutcome
 	/// may reach runs.
 	/// </summary>
 	/// <remarks>
-	/// No owner of this user causes this outcome, so the instance can start without the gate.
+	/// No owner that this instance may reach causes this outcome, so the instance can start without the gate.
 	/// </remarks>
 	HeldByAnotherOwner = 5,
 }

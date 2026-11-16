@@ -64,7 +64,7 @@ EditorConfigSettings settings = EditorConfigReader.Read(path);
 
 The reader walks up from the folder of the file to the first file with `root = true`, and it applies the files from the
 farthest to the nearest, so a nearer file wins. The rules of the glob syntax and of the lookup are in the remarks of
-`EditorConfigReader` and `EditorConfigGlob`.
+`EditorConfigReader`.
 
 ## Remarks
 

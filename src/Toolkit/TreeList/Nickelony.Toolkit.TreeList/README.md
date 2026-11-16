@@ -49,7 +49,7 @@ A window asks for the rows of its viewport when `StateChanged` is raised and rep
 - **A `DragHub` is an instance a host shares among the trees that exchange items.** No static state decides who can drop on whom.
 - **A drop returns exactly one effect** to the operating system, because the system applies its own modifier rules to a set of several.
 - **The filter matches by substring or fuzzily, and a source can decorate rows.** `SetFilterMode` makes the filter match the characters of the text in order, as a quick open does, and the rows carry the matched ranges. `ITreeListDecorationSource` supplies a kind, a badge and a tooltip by key, and repaints without a reload. The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns both.
-- **The controller belongs to the thread that created it.** A source may raise a change on another thread, and the controller applies it on the thread that owns it: the creating thread, or the thread of the dispatcher it was given.
+- **The controller belongs to one thread.** A source may raise a change on another thread, and the controller applies it on the thread that owns it: the creating thread, or the thread of the dispatcher it was given.
 
 The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the source contract and the drag-and-drop model.
 

@@ -76,8 +76,9 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
   picks `Unavailable` or `InvalidArguments` by throwing `CommandUnavailableException` or `CommandInvalidArgumentsException`, and
   any other exception is `Failed`.
 - **A command answers with data**, such as the id of a room it created, so a caller sees what it changed.
-- **One run is one undo step.** A WPF or Avalonia host passes `UiDispatcher.FromCurrent()` from
-  `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, so handlers start on the UI thread
+- **One run is one undo step.** `CommandRunnerOptions.UndoGroupFactory` opens the step, and a WPF or Avalonia host
+  passes `UiDispatcher.FromCurrent()` from `Nickelony.Toolkit.AsyncCoordination.Wpf` or
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia` as `CommandRunnerOptions.Dispatcher`, so handlers start on the UI thread
   whichever thread calls.
 - **A command declares what a surface asks about it.** A key, a menu and the palette read its availability, and an agent reads its
   description.

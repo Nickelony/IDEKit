@@ -15,9 +15,14 @@ public enum JsonDocumentConflictPolicy
 	Refuse = 0,
 
 	/// <summary>
-	/// The save merges the document with the file, property by property,
-	/// and ends as <see cref="JsonDocumentSaveOutcome.Merged"/>; a property the document does not know stays
-	/// in the file.
+	/// The save merges the document with the file, property by property, and keeps a property the document
+	/// does not know in the file.
 	/// </summary>
+	/// <remarks>
+	/// The save ends as <see cref="JsonDocumentSaveOutcome.Merged"/> when it took
+	/// something from a changed file, and as <see cref="JsonDocumentSaveOutcome.Saved"/> over an unchanged file.
+	/// It still ends as <see cref="JsonDocumentSaveOutcome.Conflict"/> when the file cannot be read, holds a value
+	/// the document cannot take, or is replaced by another writer on every attempt of the merge.
+	/// </remarks>
 	Merge = 1,
 }

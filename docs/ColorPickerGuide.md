@@ -45,7 +45,9 @@ Each part is a lookless control, so a host places it in a layout of its own and 
 
 A part changes its `Color` while the user drags it or presses a key on it, and raises `ColorChanged`. The square and
 the slider take the focus with a press. A press or a drag on the square sets the saturation from the horizontal
-position and the value from the vertical one, and keeps the hue.
+position and the value from the vertical one, and keeps the hue. With the focus on the square, Left and Right
+change the saturation and Up and Down change the value by 1 percent, 10 percent with Shift, Home and End set the
+saturation to its ends, and the page keys change the value by a tenth.
 
 On the slider, a press or a drag sets the channel from the horizontal position. With the focus, the arrow keys move a
 value by 1 percent, 10 percent with Shift, Home and End move to an end, and the page keys move by a tenth.

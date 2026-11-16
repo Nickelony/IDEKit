@@ -983,9 +983,9 @@ The policy is fixed, so an agent can expect it:
   in the same session answers `Refused` without a question until `RefusalCooldown` has passed, so an agent that
   retries at once raises one dialog and not one for each call. The answer names the seconds that remain. Another
   command and another session are asked as before, and `TimeSpan.Zero` turns the cooldown off.
-- **A missing answer and a fault are never remembered.** An answer that does not arrive within `ApprovalTimeout` and a
-  callback that throws end the call as `Refused`, and the next call for the command asks again. The text says so, and
-  a thrown exception never reaches the agent.
+- **A missing answer, a fault and a canceled question are never remembered.** An answer that does not arrive within
+  `ApprovalTimeout` and a callback that throws end the call as `Refused`, and the next call for the command asks again.
+  The text says so, and a thrown exception never reaches the agent.
 - **The wait is bounded even for a callback that ignores its token.** The token is canceled at the bound, when every call
   that waits for the answer is canceled and when the session ends, so a dialog can close itself.
 - **The question comes before the turn of the actions.** A question nobody answers holds no other agent's action back.

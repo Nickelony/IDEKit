@@ -87,7 +87,8 @@ returns the matched characters as ranges. A match is the first of three forms th
 
 1. The query is a prefix of the text.
 2. The first character of the query matches the start of a word, and each later character matches the next character
-   of the text or the start of a later word. A word start is a space or a tab, or the character after one.
+   of the text or the start of a later word. A word start is the first character of the text, a space or a tab, or the
+   character after a space or a tab.
 3. The query is a contiguous substring of the text.
 
 The search for word starts backtracks, so a step budget bounds it. A text that exhausts the budget has no
