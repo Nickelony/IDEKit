@@ -238,6 +238,50 @@ public sealed class CodeLensProviderTests
 	}
 
 	[TestMethod]
+	public async Task ResolveAsync_WhenTheAnswerHasTextAndABlankCommandName_TakesTheTextAndLeavesTheCommandOut()
+	{
+		using var logger = new RecordingLogger();
+
+		// The shape a server answers for a lens that only shows its text.
+		CodeLensPayload answer = Payload(new { range = RangeOf(0, 15, 15), command = new { title = "1 reference", command = "" } });
+
+		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, CodeLensProvider provider) = Create(
+			client => client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(answer),
+			logger
+		);
+
+		using (host)
+		{
+			CodeLens listed = await ListedWithoutACommandAsync(pipeline, provider, TestContext.CancellationToken).ConfigureAwait(false);
+			CodeLens resolved = await provider.ResolveAsync(listed, TestContext.CancellationToken).ConfigureAwait(false);
+
+			Assert.AreEqual("1 reference", resolved.Title);
+			Assert.IsNull(resolved.Command);
+			Assert.DoesNotContain(entry => entry.Level == LogLevel.Warning, logger.Entries);
+		}
+	}
+
+	[TestMethod]
+	public async Task GetCodeLensesAsync_ForALensWithTextAndABlankCommandName_KeepsTheTextWithoutACommand()
+	{
+		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, CodeLensProvider provider) = Create();
+
+		using (host)
+		{
+			pipeline.Response = (IReadOnlyList<CodeLensPayload>)[Payload(new { range = RangeOf(0, 15, 15), command = new { title = "1 reference", command = " " } })];
+
+			IReadOnlyList<CodeLens>? lenses = await provider
+				.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken)
+				.ConfigureAwait(false);
+
+			CodeLens lens = Assert.ContainsSingle(lenses!);
+
+			Assert.AreEqual("1 reference", lens.Title);
+			Assert.IsNull(lens.Command);
+		}
+	}
+
+	[TestMethod]
 	public async Task ResolveAsync_WhenTheAnswerHasNoTextOrTheRequestFails_KeepsTheLens()
 	{
 		using var logger = new RecordingLogger();

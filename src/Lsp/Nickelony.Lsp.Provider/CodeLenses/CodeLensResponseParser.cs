@@ -10,7 +10,8 @@ internal static class CodeLensResponseParser
 	/// <remarks>
 	/// A lens without a usable range is dropped individually. A lens without a command is kept, because the server
 	/// resolves it when the host asks, and a command that the server does not execute is kept too, because the client
-	/// is to interpret it and the host's run hook receives it.
+	/// is to interpret it and the host's run hook receives it. A command with a blank name, which a server sends
+	/// to show text only, leaves the lens with its title and no command.
 	/// </remarks>
 	internal static IReadOnlyList<CodeLens> Parse(
 		IReadOnlyList<CodeLensPayload>? response,
@@ -54,7 +55,7 @@ internal static class CodeLensResponseParser
 		string? title = payload.Command?.Title;
 		CodeActionCommand? command = null;
 
-		if (payload.Command is { Command: { } name } commandPayload && !string.IsNullOrWhiteSpace(title))
+		if (payload.Command is { Command: { } name } commandPayload && !string.IsNullOrWhiteSpace(title) && !string.IsNullOrWhiteSpace(name))
 		{
 			command = new CodeActionCommand(
 				title,
