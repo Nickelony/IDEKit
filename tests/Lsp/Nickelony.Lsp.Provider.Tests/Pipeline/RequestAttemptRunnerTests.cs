@@ -160,7 +160,7 @@ public sealed class RequestAttemptRunnerTests
 			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.AreEqual(RequestAttemptOutcome.TimedOut, result.Outcome);
 		Assert.IsNull(result.Response);
 		Assert.AreEqual(1, timeouts.ConsecutiveTimeouts);
 		Assert.AreEqual(Generation, timeouts.TrackedGeneration);
@@ -275,7 +275,7 @@ public sealed class RequestAttemptRunnerTests
 			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.AreEqual(RequestAttemptOutcome.TimedOut, result.Outcome);
 		Assert.AreSequenceEqual([Generation], [.. client.MarkedUnhealthyGenerations]);
 		Assert.AreEqual(LogLevel.Debug, logger.Entries.Single().Level);
 	}

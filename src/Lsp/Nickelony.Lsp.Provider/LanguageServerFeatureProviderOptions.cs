@@ -106,8 +106,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </para>
 	/// <para>
 	/// The restart ends the session without the graceful shutdown unless the profile's
-	/// <see cref="LanguageServerProfile.ResponsivenessProbe"/> shows that the server still answers. It does not count
-	/// toward <see cref="MaxServerRestarts"/>.
+	/// <see cref="LanguageServerProfile.ResponsivenessProbe"/> shows that the server still answers.
+	/// These restarts have a budget of their own, with the limit <see cref="MaxServerRestarts"/>
+	/// and the window <see cref="ServerRestartWindow"/>, so a server that stays slow ends in the failed state
+	/// with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>.
 	/// </para>
 	/// </remarks>
 	public int RequestTimeoutRestartThreshold
@@ -156,11 +158,11 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
-	/// <see cref="HardStartupFailureThreshold"/> counts
-	/// consecutive start failures, so a server that starts and then crashes never reaches it. This limit counts
-	/// the starts that succeeded after the previous session exited or lost its connection, and not the first start,
-	/// a replay that resumes on a ready client, or the starts that follow a session the provider ended
-	/// itself because its requests timed out. The start after the last allowed restart is refused, and the provider
+	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server
+	/// that starts and then crashes never reaches it. This limit counts the starts that succeeded after the previous
+	/// session exited or lost its connection, and not the first start or a replay that resumes on a ready client.
+	/// The starts that follow a session the provider ended itself because its requests timed out are counted apart,
+	/// against the same limit. The start after the last allowed restart is refused, and the provider
 	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also stops
 	/// the provider's client, which ends the process of the last session.
 	/// </remarks>

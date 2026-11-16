@@ -103,20 +103,26 @@ internal sealed class StartupFailureReporter
 	/// Logs the refusal to start a server that was restarted too often and reports it to the host once.
 	/// </summary>
 	/// <param name="restartsInWindow">The restarts inside the restart window.</param>
+	/// <param name="becauseOfTimeouts">
+	/// Whether the restarts were the provider's own, because the requests of the server kept timing out.
+	/// </param>
 	/// <remarks>
-	/// The refusal is a persistent failure, so it shares
-	/// the one persistent report with the failures of the start attempts. It reaches the host under its own failure
-	/// code with a message of its own, which names the restarts, and the persistent message of the profile
-	/// does not decide it, because that message words a start that failed.
+	/// The refusal is a persistent failure, so it shares the one persistent
+	/// report with the failures of the start attempts. It reaches the host under its own failure code with a message
+	/// of its own, which names the restarts and the timeouts that caused them, and the persistent message
+	/// of the profile does not decide it, because that message words a start that failed.
 	/// </remarks>
-	internal void ReportRestartLimitReached(int restartsInWindow)
+	internal void ReportRestartLimitReached(int restartsInWindow, bool becauseOfTimeouts = false)
 	{
+		string cause = becauseOfTimeouts ? " because its requests timed out" : string.Empty;
+
 		_logger.LogError(
-			"{DisplayName} language server for workspace '{Workspace}' restarted {Count} times within {Window}; the limit of {Limit} restarts is reached, so language features are disabled until the server is restarted.",
+			"{DisplayName} language server for workspace '{Workspace}' restarted {Count} times within {Window}{Cause}; the limit of {Limit} restarts is reached, so language features are disabled until the server is restarted with RestartServerAsync.",
 			_providerDisplayName,
 			_workspaceRootsDisplayText,
 			restartsInWindow,
 			_options.ServerRestartWindow,
+			cause,
 			_options.MaxServerRestarts
 		);
 
@@ -124,7 +130,7 @@ internal sealed class StartupFailureReporter
 			return;
 
 		string message =
-			$"The {_providerDisplayName} language server was restarted more often than the limit of {_options.MaxServerRestarts} restarts within {_options.ServerRestartWindow} allows, so language features are disabled until the server is restarted.";
+			$"The {_providerDisplayName} language server was restarted{cause} more often than the limit of {_options.MaxServerRestarts} restarts within {_options.ServerRestartWindow} allows, so language features are disabled until the server is restarted.";
 
 		_events.RaiseStartupFailed(
 			new StartupFailure(ProviderFailureCodes.RestartLimitReached, message, isPersistent: true)

@@ -613,8 +613,9 @@ one, and never let an event for generation N affect generation N+1.
   exceeds the timeout while it indexes a workspace.
 - Timeout-driven restarts are a deliberate fail-safe for an unresponsive server, and they deviate from
   mainstream language-server clients. They end the session without the graceful shutdown unless the profile's
-  responsiveness probe is answered, and they do not count toward `MaxServerRestarts`, which counts only the starts
-  that follow a server that exited or lost its connection.
+  responsiveness probe is answered. `MaxServerRestarts` counts the starts that follow a server that exited or lost
+  its connection, and a second count of the same limit holds the timeout-driven restarts, so a server that stays slow
+  ends in the failed state with a `RestartLimitReached` report.
 
 ### Document lease semantics
 

@@ -150,13 +150,16 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <remarks>
 	/// A failed round trip keeps the cached diagnostics: the last known report is a better fallback than clearing
 	/// the document until the next successful pull. An unchanged report also keeps the cache, because the server
-	/// reports that nothing changed since the request's <c>previousResultId</c>. The pull is complete
-	/// only when every source answered; one that did not is pulled again.
+	/// reports that nothing changed since the request's <c>previousResultId</c>. A source that the server rejected
+	/// is pulled again, and the sources that answered are not.
 	/// </remarks>
 	private async Task PullAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
 		if (_context.Client is not { NegotiatedCapabilities.SupportsPullDiagnostics: true })
 			return;
+
+		// A retry pulls only the sources that failed, so a source that answered is not asked again.
+		IReadOnlyList<string?> pending = _context.Client?.NegotiatedCapabilities.DiagnosticIdentifiers is { Count: > 0 } stated ? stated : [null];
 
 		await _requests
 			.RunAsync(
@@ -164,23 +167,27 @@ internal sealed class DiagnosticsPullCoordinator
 
 				async effectiveToken =>
 				{
-					IReadOnlyList<string?> identifiers = _context.Client?.NegotiatedCapabilities.DiagnosticIdentifiers is { Count: > 0 } stated
-						? stated
-						: [null];
+					var pulls = new List<(string? Identifier, Task<bool> Pull)>(
+						pending.Select(identifier => (identifier, PullSourceAsync(document, identifier, effectiveToken)))
+					);
 
-					List<Task<bool>> pulls = [.. identifiers.Select(identifier => PullSourceAsync(document, identifier, effectiveToken))];
-
-					bool complete = true;
+					var failed = new List<string?>();
 
 					// Each source applies its own report, so the first answer shows without waiting for the slowest source.
 					while (pulls.Count > 0)
 					{
-						Task<bool> finished = await Task.WhenAny(pulls).ConfigureAwait(false);
-						pulls.Remove(finished);
-						complete &= await finished.ConfigureAwait(false);
+						Task<bool> finished = await Task.WhenAny(pulls.Select(static entry => entry.Pull)).ConfigureAwait(false);
+						int index = pulls.FindIndex(entry => entry.Pull == finished);
+
+						if (!await finished.ConfigureAwait(false))
+							failed.Add(pulls[index].Identifier);
+
+						pulls.RemoveAt(index);
 					}
 
-					return complete;
+					pending = failed;
+
+					return failed.Count == 0;
 				},
 
 				cancellationToken
@@ -195,31 +202,37 @@ internal sealed class DiagnosticsPullCoordinator
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the pull.</param>
 	/// <returns>
-	/// <see langword="false"/> when the request was rejected or timed out and the coordinator
-	/// should pull again; otherwise, <see langword="true"/>.
+	/// <see langword="false"/> when the server rejected the request and the coordinator should pull
+	/// this source again; otherwise, <see langword="true"/>.
 	/// </returns>
+	/// <remarks>
+	/// A pull that timed out is not pulled again, because the next change or refresh asks anyway and a server
+	/// that is slow answers a second request no sooner. A <see langword="null"/> answer is final.
+	/// </remarks>
 	private async Task<bool> PullSourceAsync(MirroredDocumentSnapshot document, string? identifier, CancellationToken cancellationToken)
 	{
-		DocumentDiagnosticReportPayload? report = await SendRequestAsync(document, identifier, cancellationToken).ConfigureAwait(false);
+		RequestAttemptResult<DocumentDiagnosticReportPayload?> result = await SendRequestAsync(document, identifier, cancellationToken)
+			.ConfigureAwait(false);
 
 		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested)
 			return true;
 
-		// A rejected or timed-out pull answers the fallback null, so the coordinator pulls again while the document keeps its version.
-		if (report is null)
-			return false;
+		if (result.Outcome != RequestAttemptOutcome.Succeeded)
+			return result.Outcome == RequestAttemptOutcome.TimedOut;
 
-		ApplyReport(document, identifier, report);
+		if (result.Response is { } report)
+			ApplyReport(document, identifier, report);
+
 		return true;
 	}
 
-	private Task<DocumentDiagnosticReportPayload?> SendRequestAsync(
+	private Task<RequestAttemptResult<DocumentDiagnosticReportPayload?>> SendRequestAsync(
 		MirroredDocumentSnapshot document,
 		string? identifier,
 		CancellationToken cancellationToken
 	)
 	{
-		return _requestRunner.SendAsync(
+		return _requestRunner.SendClassifiedAsync(
 			ServerRequest.Create(
 				LspMethodNames.DocumentDiagnostic,
 
@@ -234,7 +247,6 @@ internal sealed class DiagnosticsPullCoordinator
 				LanguageServerClientExtensions.RequestDocumentDiagnosticAsync
 			),
 
-			fallbackValue: null,
 			cancellationToken
 		);
 	}

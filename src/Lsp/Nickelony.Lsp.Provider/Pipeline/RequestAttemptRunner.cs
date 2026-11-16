@@ -54,9 +54,10 @@ internal sealed class RequestAttemptRunner
 	/// </summary>
 	/// <returns>The attempt outcome and, when it succeeded, the response.</returns>
 	/// <remarks>
-	/// Caller cancellation always propagates. Provider disposal,
-	/// the provider timeout, unowned cancellation, server rejections, unprocessable response payloads,
-	/// and a connection boundary on the retry attempt produce the fallback value. A connection boundary on the primary
+	/// Caller cancellation always propagates. The provider timeout
+	/// produces the fallback value with the <see cref="RequestAttemptOutcome.TimedOut"/> outcome; provider disposal,
+	/// unowned cancellation, server rejections, unprocessable response payloads, and a connection boundary on the retry
+	/// attempt produce it with <see cref="RequestAttemptOutcome.Fallback"/>. A connection boundary on the primary
 	/// attempt asks the caller to ensure the connection and retry once. A <see cref="RequestSendPolicy.Once"/> request
 	/// has no timeout, so it never records one, and a connection boundary on its only attempt produces
 	/// the fallback value.
@@ -103,7 +104,7 @@ internal sealed class RequestAttemptRunner
 		catch (OperationCanceledException) when (attemptTimeoutCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
 		{
 			RecordTimeout(client, method, connectionGeneration);
-			return new(RequestAttemptOutcome.Fallback, default);
+			return new(RequestAttemptOutcome.TimedOut, default);
 		}
 		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{

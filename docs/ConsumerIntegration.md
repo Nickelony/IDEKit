@@ -176,7 +176,8 @@ persistent when the failure threshold is reached. `StartupFailure.Message` is pr
 `IsPersistent` is `true` when the host must intervene, for example by recreating the provider with a valid path.
 Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and not on the message: a failed start is
 `StartFailed`, a provider with no client is `ClientUnavailable`, and a server that started and died more often
-than `MaxServerRestarts` allows within `ServerRestartWindow` is `RestartLimitReached`, which is persistent.
+than `MaxServerRestarts` allows within `ServerRestartWindow`, or that the provider restarted that often because its
+requests kept timing out, is `RestartLimitReached`, which is persistent.
 A host that offers a restart after a persistent failure calls `RestartServerAsync` on the provider: it ends the running session,
 clears the restart budget and the count of failed starts, and starts the server again with the tracked documents opened on the new
 session, so the provider is not recreated. The call returns whether the server is ready afterwards, and a failure of the new

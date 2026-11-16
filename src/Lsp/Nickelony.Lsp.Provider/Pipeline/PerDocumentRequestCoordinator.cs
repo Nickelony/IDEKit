@@ -19,11 +19,16 @@ namespace Nickelony.Lsp.Provider;
 /// every request without waiting for it and rejects later ones.
 /// </para>
 /// <para>
-/// A request that ends without settling its document runs again after a short wait while the document
-/// keeps the version it was requested for, once for each wait in <see cref="RetryDelays"/>. The request ends
-/// this way when the server rejected it (a server cancels a pending request with <c>ContentModified</c>
-/// when any workspace file changes), answered nothing, or timed out. Without the retry, nothing would ask
-/// again until the document changes, and the cached payload would keep describing older text.
+/// A request that ends without settling its document runs again after a short wait while the document keeps the version
+/// it was requested for, once for each wait in <see cref="RetryDelays"/>. The request ends this way when the server
+/// rejected it (a server cancels a pending request with <c>ContentModified</c> when any workspace file changes).
+/// Without the retry, nothing would ask again until the document changes, and the cached payload would keep describing
+/// older text.
+/// </para>
+/// <para>
+/// A request that timed out, or that the server answered with nothing, is final and is not retried.
+/// A retry of a timed-out request waits as long for a server that is slow, and each timeout counts
+/// toward the restart threshold, so one refresh would restart the server.
 /// </para>
 /// </remarks>
 internal sealed class PerDocumentRequestCoordinator
@@ -116,11 +121,11 @@ internal sealed class PerDocumentRequestCoordinator
 	/// <summary>Runs one document's request, superseding the previous request for the same document.</summary>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
-	/// The <paramref name="requestAsync"/> delegate sends the request and applies its result,
-	/// observing the token that supersession and disposal cancel. It returns <see langword="false"/> when the request
-	/// ended without a result to apply, so the request runs again. A newer request, a closed document and disposal
-	/// cancel a request without the caller's token, and the request then returns quietly. Any other failure is logged
-	/// and leaves the cached payload in place.
+	/// The <paramref name="requestAsync"/> delegate sends the request and applies its result, observing the token
+	/// that supersession and disposal cancel. It returns <see langword="false"/> when the server rejected the request,
+	/// so the request runs again. A newer request, a closed document and disposal cancel a request
+	/// without the caller's token, and the request then returns quietly. Any other failure is logged and leaves
+	/// the cached payload in place.
 	/// </remarks>
 	internal async Task RunAsync(
 		MirroredDocumentSnapshot document,

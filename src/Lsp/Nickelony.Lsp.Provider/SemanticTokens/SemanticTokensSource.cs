@@ -183,8 +183,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			.ConfigureAwait(false);
 	}
 
-	// Reports whether the document is settled: false when the server answered no token stream (a rejected or timed-out request answers the
-	// fallback null), so the coordinator asks again while the document keeps its version.
+	// Reports whether the document is settled: false when the server rejected the request, so the coordinator asks again while the document
+	// keeps its version. A request that timed out, or that the server answered with nothing, is final.
 	private async Task<bool> RequestAndStoreAsync(
 		MirroredDocumentSnapshot document,
 		ILanguageServerClient client,
@@ -194,7 +194,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	{
 		long connectionGeneration = client.ConnectionGeneration;
 
-		(int[]? data, string? resultId) = await RequestStreamAsync(document, capabilities, connectionGeneration, cancellationToken)
+		(int[]? data, string? resultId, bool isFinal) = await RequestStreamAsync(document, capabilities, connectionGeneration, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested)
@@ -215,7 +215,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 				document.DocumentUri
 			);
 
-			return false;
+			return isFinal;
 		}
 
 		IReadOnlyList<SemanticToken> semanticTokens = SemanticTokensDecoder.Decode(
@@ -264,9 +264,11 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// The complete token stream and its result id, or a <see langword="null"/> stream when the server
-	/// answered nothing usable. A delta that fails drops the stored stream, so the retry asks for the full set.
+	/// answered nothing usable, and whether that answer is final: a request that timed out, or that the server
+	/// answered with nothing, is not asked again. A delta that fails drops the stored stream, so the retry asks
+	/// for the full set.
 	/// </returns>
-	private async Task<(int[]? Data, string? ResultId)> RequestStreamAsync(
+	private async Task<(int[]? Data, string? ResultId, bool IsFinal)> RequestStreamAsync(
 		MirroredDocumentSnapshot document,
 		NegotiatedServerCapabilities capabilities,
 		long connectionGeneration,
@@ -279,38 +281,37 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			&& previous.ConnectionGeneration == connectionGeneration
 		)
 		{
-			SemanticTokensDeltaResponse? delta = await _requestRunner
-				.SendAsync(
+			RequestAttemptResult<SemanticTokensDeltaResponse?> delta = await _requestRunner
+				.SendClassifiedAsync(
 					ServerRequest.Create(
 						LspMethodNames.SemanticTokensFullDelta,
 						new SemanticTokensDeltaParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), previous.ResultId),
 						LanguageServerClientExtensions.RequestSemanticTokensFullDeltaAsync
 					),
 
-					fallbackValue: null,
 					cancellationToken
 				)
 				.ConfigureAwait(false);
 
-			if (delta is { } answer)
+			if (delta.Response is { } answer)
 			{
 				if (answer.Data is { } replacement)
-					return ([.. replacement], answer.ResultId);
+					return ([.. replacement], answer.ResultId, true);
 
 				if (answer.Edits is { } edits && TryApplyEdits(previous.Data, edits, out int[] merged))
-					return (merged, answer.ResultId);
+					return (merged, answer.ResultId, true);
 			}
 
 			// A delta that the server rejected, answered nothing for, or sent edits for that do not fit the stored stream has no use, and the
 			// stream it was computed against may be gone: the retry asks for the full set.
 			_streams.TryRemove(new KeyValuePair<DocumentUri, TokenStream>(document.DocumentUri, previous));
 
-			return (null, null);
+			return (null, null, delta.Outcome == RequestAttemptOutcome.TimedOut);
 		}
 
-		SemanticTokensResponse? response = await SendRequestAsync(document, cancellationToken).ConfigureAwait(false);
+		RequestAttemptResult<SemanticTokensResponse?> full = await SendRequestAsync(document, cancellationToken).ConfigureAwait(false);
 
-		return (response?.Data, response?.ResultId);
+		return (full.Response?.Data, full.Response?.ResultId, IsFinalWithoutData(full));
 	}
 
 	private void RememberStream(DocumentUri documentUri, long connectionGeneration, string? resultId, int[] data)
@@ -420,15 +421,14 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			ProtocolPositionConversion.ToProtocolPosition(requested.LineMap.GetPosition(end))
 		);
 
-		SemanticTokensResponse? response = await _requestRunner
-			.SendAsync(
+		RequestAttemptResult<SemanticTokensResponse?> result = await _requestRunner
+			.SendClassifiedAsync(
 				ServerRequest.Create(
 					LspMethodNames.SemanticTokensRange,
 					new SemanticTokensRangeParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), range),
 					LanguageServerClientExtensions.RequestSemanticTokensRangeAsync
 				),
 
-				fallbackValue: null,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -436,8 +436,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested || capabilities != client.NegotiatedCapabilities)
 			return true;
 
-		if (response?.Data is not { } data)
-			return false;
+		if (result.Response?.Data is not { } data)
+			return IsFinalWithoutData(result);
 
 		// The tokens of a range cover less than the tokens of the document, so they never replace a result of the same or a newer version.
 		if (HoldsFullResult(document))
@@ -463,21 +463,28 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		return true;
 	}
 
+	// A request that timed out is not asked again, and neither is one that the server answered with JSON null, which is a complete answer.
+	// An answer that is an object without a token stream, or a rejection, is asked again.
+	private static bool IsFinalWithoutData(RequestAttemptResult<SemanticTokensResponse?> result) =>
+		result.Outcome == RequestAttemptOutcome.TimedOut || (result.Outcome == RequestAttemptOutcome.Succeeded && result.Response is null);
+
 	private bool HoldsFullResult(MirroredDocumentSnapshot document) =>
 		_fullVersions.TryGetValue(document.DocumentUri, out int fullVersion) && fullVersion >= document.Version;
 
 	private sealed record TokenStream(long ConnectionGeneration, string ResultId, int[] Data);
 
-	private Task<SemanticTokensResponse?> SendRequestAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
+	private Task<RequestAttemptResult<SemanticTokensResponse?>> SendRequestAsync(
+		MirroredDocumentSnapshot document,
+		CancellationToken cancellationToken
+	)
 	{
-		return _requestRunner.SendAsync(
+		return _requestRunner.SendClassifiedAsync(
 			ServerRequest.Create(
 				LspMethodNames.SemanticTokensFull,
 				new SemanticTokensParams(new TextDocumentIdentifier(document.DocumentUri.ToString())),
 				LanguageServerClientExtensions.RequestSemanticTokensFullAsync
 			),
 
-			fallbackValue: null,
 			cancellationToken
 		);
 	}

@@ -113,6 +113,16 @@ internal sealed class RequestTimeoutCounter
 			_hasPendingRestartRequest = false;
 	}
 
+	/// <summary>Whether the provider ended the session that the start in progress replaces.</summary>
+	internal bool IsRestartRequested
+	{
+		get
+		{
+			lock (_syncRoot)
+				return _hasPendingRestartRequest;
+		}
+	}
+
 	/// <summary>Takes the record that the provider ended the session that the start in progress replaces.</summary>
 	/// <returns>
 	/// <see langword="true"/> when the provider ended that session itself, so the start is no sign of a server

@@ -287,32 +287,88 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		Assert.AreEqual(0, client.StartCallCount);
 	}
 
-	[TestMethod]
-	public async Task AServerThatTimesOutAfterEveryStart_IsStartedAgainWithoutSpendingTheRestartLimit()
+	private static LanguageServerFeatureProvider CreateTimeoutProvider(FakeStatefulLanguageServerClient client, int maxRestarts)
 	{
-		using var client = new FakeStatefulLanguageServerClient();
-
-		using LanguageServerFeatureProvider provider = TestProviders.Create(
+		return TestProviders.Create(
 			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
 
 			options: new LanguageServerFeatureProviderOptions
 			{
-				MaxServerRestarts = 1,
+				MaxServerRestarts = maxRestarts,
 				RequestTimeout = TimeSpan.FromMilliseconds(100),
 				RequestTimeoutRestartThreshold = 1,
 			}
 		);
+	}
 
-		// Each request times out on its connection, and the provider ends that session on its own account, so the start that replaces it
-		// is no sign of a server that keeps dying.
+	[TestMethod]
+	public async Task AServerThatTimesOutAfterEveryStart_IsStartedAgainUntilTheTimeoutRestartLimitIsSpent()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateTimeoutProvider(client, maxRestarts: 1);
+
+		var failures = new List<StartupFailedEventArgs>();
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs);
+
+		// Each request times out on its connection, and the provider ends that session on its own account. Those restarts have a limit of their
+		// own, so a server that stays slow ends in the failed state instead of being restarted without end.
 		for (int attempt = 0; attempt < 4; attempt++)
 		{
 			client.TimedOutHoverRequestsRemaining = 1;
 			await RequestAsync(provider).ConfigureAwait(false);
 		}
 
-		Assert.AreEqual(4, client.StartCallCount);
+		Assert.AreEqual(2, client.StartCallCount, "The first start and the one timeout restart that the limit allows run.");
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.AreEqual(1, client.StopCallCount, "The refusal ends the session that the timeouts left.");
+
+		StartupFailure failure = Assert.ContainsSingle(failures).Failure;
+
+		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
+		Assert.IsTrue(failure.IsPersistent);
+		Assert.Contains("timed out", failure.Message);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_AfterTheTimeoutRestartLimitIsSpent_StartsTheServerAndServesRequestsAgain()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateTimeoutProvider(client, maxRestarts: 1);
+
+		for (int attempt = 0; attempt < 3; attempt++)
+		{
+			client.TimedOutHoverRequestsRemaining = 1;
+			await RequestAsync(provider).ConfigureAwait(false);
+		}
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+
+		Assert.IsTrue(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+
+		await AssertServesARequestAsync(client, provider).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task TheRestartsOfAServerThatDiedAndOfAServerThatTimedOut_AreCountedApart()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateTimeoutProvider(client, maxRestarts: 1);
+
+		// The first start, then a timeout restart that spends the limit of the timeout restarts.
+		client.TimedOutHoverRequestsRemaining = 1;
+
+		await RequestAsync(provider).ConfigureAwait(false);
+		await RequestAsync(provider).ConfigureAwait(false);
+
+		Assert.AreEqual(2, client.StartCallCount);
+
+		// A crash is a restart of the other kind, whose limit is still free.
+		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		await RequestAsync(provider).ConfigureAwait(false);
+
+		Assert.AreEqual(3, client.StartCallCount);
 		Assert.AreNotEqual(LanguageServerFeatureProviderState.Failed, provider.State);
 	}
 

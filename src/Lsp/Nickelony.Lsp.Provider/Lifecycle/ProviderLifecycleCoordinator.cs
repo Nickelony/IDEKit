@@ -33,6 +33,10 @@ internal sealed class ProviderLifecycleCoordinator
 	private readonly RequestTimeoutCounter _timeouts;
 	private readonly RestartBudget _restartBudget;
 
+	// Counts the restarts that the provider started itself because requests kept timing out, apart from the restarts of a server that dies, so a
+	// slow server ends in the failed state with a report instead of restarting without end.
+	private readonly RestartBudget _timeoutRestartBudget;
+
 	private readonly ILogger _logger;
 
 	private readonly SemaphoreSlim _startLock = new(1, 1);
@@ -63,6 +67,7 @@ internal sealed class ProviderLifecycleCoordinator
 		_logger = context.Provider.Logger;
 
 		_restartBudget = new RestartBudget(_options.MaxServerRestarts, _options.ServerRestartWindow, context.TimeProvider ?? TimeProvider.System);
+		_timeoutRestartBudget = new RestartBudget(_options.MaxServerRestarts, _options.ServerRestartWindow, context.TimeProvider ?? TimeProvider.System);
 	}
 
 	/// <summary>The provider's lifecycle state.</summary>
@@ -105,14 +110,15 @@ internal sealed class ProviderLifecycleCoordinator
 	internal bool IsConnectionReady => !_disposal.IsDisposed && _client is { } client && IsStartReady(client);
 
 	/// <summary>
-	/// Whether the provider ended its session because the server was restarted more often than the options allow.
+	/// Whether the provider ended its session because the server was restarted more often than the options allow,
+	/// or because its requests timed out more often than they allow.
 	/// </summary>
 	/// <remarks>
 	/// The refusal fails the provider until <see cref="RestartServerAsync"/> clears it, so no member may call
 	/// the client meanwhile. The budget is exhausted when the refusal is decided, shortly before the session is ended,
 	/// so a member that reads this flag as set never reaches a client that is still ending its session.
 	/// </remarks>
-	internal bool HasEndedClient => _restartBudget.IsExhausted;
+	internal bool HasEndedClient => _restartBudget.IsExhausted || _timeoutRestartBudget.IsExhausted;
 
 	/// <summary>
 	/// The snapshots a restart replay still owes, or <see langword="null"/> when no replay is pending.
@@ -190,9 +196,12 @@ internal sealed class ProviderLifecycleCoordinator
 			// ready client starts no process, so the budget neither refuses it nor disposes the live client.
 			bool isRestart = !client.IsReady && _startupState.HasCompletedStartupOnce;
 
-			if (isRestart && !_restartBudget.TryAdmitRestart(out int restartsInWindow))
+			// A start that replaces a session the provider ended because its requests timed out is counted against the budget of those restarts.
+			bool endedByTimeouts = isRestart && _timeouts.IsRestartRequested;
+
+			if (isRestart && !(endedByTimeouts ? _timeoutRestartBudget : _restartBudget).TryAdmitRestart(out int restartsInWindow))
 			{
-				await RegisterRestartLimitReachedAsync(client, restartsInWindow).ConfigureAwait(false);
+				await RegisterRestartLimitReachedAsync(client, restartsInWindow, endedByTimeouts).ConfigureAwait(false);
 				return false;
 			}
 
@@ -294,6 +303,8 @@ internal sealed class ProviderLifecycleCoordinator
 		try
 		{
 			_restartBudget.Reset();
+			_timeoutRestartBudget.Reset();
+
 			_startupState.ResetStartupFailures();
 
 			// The client ends a session that was marked unhealthy, which a start would end as well, and a ready one, which a restart on request ends.
@@ -503,7 +514,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </remarks>
 	private bool TryLatchHardFailure()
 	{
-		if (_startupState.ConsecutiveStartupFailures < _options.HardStartupFailureThreshold && !_restartBudget.IsExhausted)
+		if (_startupState.ConsecutiveStartupFailures < _options.HardStartupFailureThreshold && !HasEndedClient)
 			return false;
 
 		SetProviderState(LanguageServerFeatureProviderState.Failed);
@@ -745,13 +756,13 @@ internal sealed class ProviderLifecycleCoordinator
 
 		if (startupSucceeded)
 		{
-			// Only a server that dies on its own spends the restart limit: a start that replaces a session the provider ended because its
-			// requests kept timing out is the provider's decision about a slow server, and the request timeout already paces it. The request
-			// is taken at every completed start, so one that no restart consumed does not exempt a later crash.
+			// A server that dies on its own spends the restart limit, and a start that replaces a session the provider ended because its requests
+			// kept timing out spends the limit of the timeout restarts, so neither kind of restart can repeat without end. The request is taken at
+			// every completed start, so one that no restart consumed does not make a later crash count as a timeout restart.
 			bool endedByTimeouts = _timeouts.TryTakeRestartRequest();
 
-			if (isRestart && !endedByTimeouts)
-				_restartBudget.RecordRestart();
+			if (isRestart)
+				(endedByTimeouts ? _timeoutRestartBudget : _restartBudget).RecordRestart();
 
 			_timeouts.Reset(startedConnectionGeneration);
 			await WatchRestorer.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
@@ -781,15 +792,22 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </summary>
 	/// <param name="client">The client whose last session is ended.</param>
 	/// <param name="restartsInWindow">The restarts inside the restart window.</param>
+	/// <param name="endedByTimeouts">
+	/// Whether the refused start would have replaced a session that the provider ended because its requests timed out.
+	/// </param>
 	/// <remarks>
 	/// The refused start was the one that would have replaced the last session, which the client
 	/// keeps until a start replaces it, so a server that hung would run on. The provider stops the client
 	/// to end that session, and leaves the client usable for <see cref="RestartServerAsync"/>.
 	/// </remarks>
-	private async Task RegisterRestartLimitReachedAsync(ILanguageServerClient client, int restartsInWindow)
+	private async Task RegisterRestartLimitReachedAsync(ILanguageServerClient client, int restartsInWindow, bool endedByTimeouts)
 	{
 		SetProviderState(LanguageServerFeatureProviderState.Failed, notifyCapabilitiesChanged: true);
-		_failureReporter.ReportRestartLimitReached(restartsInWindow);
+
+		// The refusal answers the request to end the session, so the restart on request that follows starts from a clean record.
+		_timeouts.TryTakeRestartRequest();
+
+		_failureReporter.ReportRestartLimitReached(restartsInWindow, endedByTimeouts);
 
 		try
 		{

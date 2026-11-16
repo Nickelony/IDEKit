@@ -610,7 +610,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			return DeserializeResponseAsync<TResult>(FormattingResponse);
 
 		if (method == "textDocument/semanticTokens/full")
-			return AnswerSemanticTokensFullAsync<TResult>();
+			return AnswerSemanticTokensFullAsync<TResult>(cancellationToken);
 
 		if (method == "textDocument/signatureHelp" && SignatureHelpResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(SignatureHelpResponse);
@@ -624,7 +624,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	}
 
 	// Answers a full semantic-tokens request with the held gate, the next queued response, or a default token set, in that order.
-	private Task<TResult> AnswerSemanticTokensFullAsync<TResult>()
+	private Task<TResult> AnswerSemanticTokensFullAsync<TResult>(CancellationToken cancellationToken)
 	{
 		bool hasSemanticTokensFullRequestGate;
 
@@ -632,7 +632,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			hasSemanticTokensFullRequestGate = _availableSemanticTokensFullRequestGates.Count > 0;
 
 		if (hasSemanticTokensFullRequestGate)
-			return WaitForSemanticTokensFullRequestGateAsync<TResult>();
+			return WaitForSemanticTokensFullRequestGateAsync<TResult>(cancellationToken);
 
 		JsonElement? queuedResponse = null;
 
@@ -960,7 +960,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		throw new InvalidOperationException("The simulated stalled request completed without an observed cancellation.");
 	}
 
-	private async Task<TResult> WaitForSemanticTokensFullRequestGateAsync<TResult>()
+	private async Task<TResult> WaitForSemanticTokensFullRequestGateAsync<TResult>(CancellationToken cancellationToken)
 	{
 		(TaskCompletionSource<bool> Gate, JsonElement? Response) blockedRequest;
 
@@ -970,7 +970,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			_pendingSemanticTokensFullRequestGates.Enqueue(blockedRequest.Gate);
 		}
 
-		await blockedRequest.Gate.Task.ConfigureAwait(false);
+		await blockedRequest.Gate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
 
 		if (blockedRequest.Response is { } gatedResponse)
 			return DeserializeResponse<TResult>(gatedResponse);

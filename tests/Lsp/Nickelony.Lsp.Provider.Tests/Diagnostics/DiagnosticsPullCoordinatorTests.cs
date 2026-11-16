@@ -16,6 +16,8 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 	private static readonly TimeSpan s_waitTimeout = TimeSpan.FromSeconds(2);
 
+	public required TestContext TestContext { get; set; }
+
 	private sealed class TestHost : IDisposable
 	{
 		internal TestHost(
@@ -247,6 +249,50 @@ public sealed class DiagnosticsPullCoordinatorTests
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.IsTrue(received.All(static request => request.PreviousResultId == $"r-{request.Identifier}"));
+	}
+
+	[TestMethod]
+	public async Task Trigger_WhenOneSourceIsRejected_PullsOnlyThatSourceAgain()
+	{
+		using var fixture = new TestHost();
+		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+
+		var received = new ConcurrentQueue<string?>();
+		int projectAttempts = 0;
+
+		fixture.Client.SendRequestHandler = (_, parameters, _) =>
+		{
+			string? identifier = ((DocumentDiagnosticParams)parameters).Identifier;
+			received.Enqueue(identifier);
+
+			// The server drops the first request of the project source, as it does when a workspace file changes.
+			if (identifier == "project" && Interlocked.Increment(ref projectAttempts) == 1)
+				throw new LanguageServerRequestRejectedException(-32801, "Content modified.", innerException: null);
+
+			return Task.FromResult<object?>(FullReport($"r-{identifier}"));
+		};
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 3, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreSequenceEqual(["document", "project", "project"], [.. received.Order()]);
+	}
+
+	[TestMethod]
+	public async Task Trigger_WhenTheServerAnswersNull_DoesNotPullAgain()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		// The first retry would follow after the shortest wait of the coordinator, so a little longer shows that none is coming.
+		await Task.Delay(PerDocumentRequestCoordinator.RetryDelays[0] * 3, TestContext.CancellationToken);
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(1, fixture.Client.GetSentMethodCount(DocumentDiagnosticMethod));
 	}
 
 	[TestMethod]

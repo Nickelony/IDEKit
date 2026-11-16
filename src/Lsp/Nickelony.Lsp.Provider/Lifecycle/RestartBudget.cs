@@ -4,10 +4,11 @@ namespace Nickelony.Lsp.Provider;
 /// Counts the restarts of the server in a sliding time window, and says when the provider has restarted it too often.
 /// </summary>
 /// <remarks>
-/// A restart is a start that follows a session which exited or lost its connection, and the caller
-/// records only those: the first start and the start that replaces a session the provider ended itself are no restarts.
-/// Once a restart is refused, the budget stays exhausted, which makes the failed state last until <see cref="Reset"/>
-/// clears it or the provider is recreated.
+/// A restart is a start that follows a session which exited or lost its connection, or one that the provider
+/// ended because its requests kept timing out; the first start and a resumed replay are no restarts. The provider keeps
+/// one budget for the restarts of a server that died and another for the restarts that timeouts caused, so each kind
+/// ends in the failed state on its own. Once a restart is refused, the budget stays exhausted, which makes the failed
+/// state last until <see cref="Reset"/> clears it or the provider is recreated.
 /// </remarks>
 internal sealed class RestartBudget
 {

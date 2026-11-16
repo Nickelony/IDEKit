@@ -77,13 +77,39 @@ internal sealed class RequestRunner
 	/// each outcome into the supplied fallback value, and this outcome path lets the provider framework itself tell
 	/// a real response apart from that fallback. The failure classification is identical.
 	/// </remarks>
-	internal Task<(bool Succeeded, TResponse? Response)> SendOutcomeAsync<TResponse>(
+	internal async Task<(bool Succeeded, TResponse? Response)> SendOutcomeAsync<TResponse>(
 		ServerRequest<TResponse> request,
 		CancellationToken cancellationToken,
 		Func<ServerRequest<TResponse>>? buildRetry = null
 	)
 	{
-		return SendCoreAsync(request, policy: RequestSendPolicy.Repeatable, cancellationToken, buildRetry);
+		RequestAttemptResult<TResponse> result = await SendCoreAsync(
+				request,
+				policy: RequestSendPolicy.Repeatable,
+				cancellationToken,
+				buildRetry
+			)
+			.ConfigureAwait(false);
+
+		return (result.Outcome == RequestAttemptOutcome.Succeeded, result.Response);
+	}
+
+	/// <summary>
+	/// Sends a language-server request and reports how it settled, so a background refresh can tell a request that ran
+	/// out of time from one that the server rejected.
+	/// </summary>
+	/// <returns>
+	/// The response with <see cref="RequestAttemptOutcome.Succeeded"/>
+	/// when the server answered, <see cref="RequestAttemptOutcome.TimedOut"/> when the request ran out of its time,
+	/// and <see cref="RequestAttemptOutcome.Fallback"/> for every other failure.
+	/// </returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+	internal Task<RequestAttemptResult<TResponse>> SendClassifiedAsync<TResponse>(
+		ServerRequest<TResponse> request,
+		CancellationToken cancellationToken
+	)
+	{
+		return SendCoreAsync(request, policy: RequestSendPolicy.Repeatable, cancellationToken);
 	}
 
 	/// <summary>
@@ -98,15 +124,16 @@ internal sealed class RequestRunner
 	/// boundary ended the request.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-	internal Task<(bool Succeeded, TResponse? Response)> SendOnceAsync<TResponse>(
+	internal async Task<(bool Succeeded, TResponse? Response)> SendOnceAsync<TResponse>(
 		ServerRequest<TResponse> request,
 		CancellationToken cancellationToken
 	)
 	{
-		return SendCoreAsync(request, policy: RequestSendPolicy.Once, cancellationToken);
+		RequestAttemptResult<TResponse> result = await SendCoreAsync(request, policy: RequestSendPolicy.Once, cancellationToken).ConfigureAwait(false);
+		return (result.Outcome == RequestAttemptOutcome.Succeeded, result.Response);
 	}
 
-	private async Task<(bool Succeeded, TResponse? Response)> SendCoreAsync<TResponse>(
+	private async Task<RequestAttemptResult<TResponse>> SendCoreAsync<TResponse>(
 		ServerRequest<TResponse> request,
 		RequestSendPolicy policy,
 		CancellationToken cancellationToken,
@@ -116,7 +143,7 @@ internal sealed class RequestRunner
 		ILanguageServerClient? client = _client;
 
 		if (client is null)
-			return (false, default);
+			return new(RequestAttemptOutcome.Fallback, default);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -126,11 +153,8 @@ internal sealed class RequestRunner
 			.SendAsync(client, request, connectionGeneration, isRetry: false, policy, cancellationToken)
 			.ConfigureAwait(false);
 
-		if (attempt.Outcome == RequestAttemptOutcome.Succeeded)
-			return (true, attempt.Response);
-
-		if (attempt.Outcome == RequestAttemptOutcome.Fallback)
-			return (false, default);
+		if (attempt.Outcome != RequestAttemptOutcome.RetryConnection)
+			return attempt;
 
 		// The connection was superseded underneath the request or reported unavailability; ensure the client is healthy
 		// before the single retry attempt on the refreshed connection generation. The startup helper can surface the
@@ -149,7 +173,7 @@ internal sealed class RequestRunner
 		}
 		catch (OperationCanceledException) when (_disposal.IsDisposed)
 		{
-			return (false, default);
+			return new(RequestAttemptOutcome.Fallback, default);
 		}
 		catch (OperationCanceledException)
 		{
@@ -159,7 +183,7 @@ internal sealed class RequestRunner
 				_workspaceRootsDisplayText
 			);
 
-			return (false, default);
+			return new(RequestAttemptOutcome.Fallback, default);
 		}
 		catch (IOException exception)
 		{
@@ -170,17 +194,17 @@ internal sealed class RequestRunner
 				_workspaceRootsDisplayText
 			);
 
-			return (false, default);
+			return new(RequestAttemptOutcome.Fallback, default);
 		}
 		catch (ObjectDisposedException)
 		{
 			// The client was disposed while the provider is still alive; surface the documented fallback value
 			// instead of leaking a disposal exception from the retry path.
-			return (false, default);
+			return new(RequestAttemptOutcome.Fallback, default);
 		}
 
 		if (!connectionStarted)
-			return (false, default);
+			return new(RequestAttemptOutcome.Fallback, default);
 
 		connectionGeneration = client.ConnectionGeneration;
 
@@ -188,6 +212,7 @@ internal sealed class RequestRunner
 			.SendAsync(client, request: buildRetry?.Invoke() ?? request, connectionGeneration, isRetry: true, policy, cancellationToken)
 			.ConfigureAwait(false);
 
-		return attempt.Outcome == RequestAttemptOutcome.Succeeded ? (true, attempt.Response) : (false, default);
+		// A retry attempt that meets a second boundary settles as a fallback, so the runner never hands a retry request back.
+		return attempt.Outcome == RequestAttemptOutcome.RetryConnection ? new(RequestAttemptOutcome.Fallback, default) : attempt;
 	}
 }

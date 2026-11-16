@@ -396,6 +396,37 @@ public sealed class RequestRunnerTests
 	}
 
 	[TestMethod]
+	public async Task SendClassifiedAsync_TellsATimeoutFromARejectionAndAnAnswer()
+	{
+		var client = new FakeLanguageServerClient { ConnectionGeneration = 5, SendRequestHandler = DelayUntilCanceled };
+		RequestRunner runner = CreateRunner(client, restartThreshold: 0);
+
+		RequestAttemptResult<string> timedOut = await runner
+			.SendClassifiedAsync(TestRequests.Untyped<string>("m", new object()), CancellationToken.None)
+			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.TimedOut, timedOut.Outcome);
+
+		client.SendRequestHandler = static (_, _, _) => throw new LanguageServerRequestRejectedException(-32801, "Content modified.", innerException: null);
+
+		RequestAttemptResult<string> rejected = await runner
+			.SendClassifiedAsync(TestRequests.Untyped<string>("m", new object()), CancellationToken.None)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, rejected.Outcome);
+
+		client.SendRequestHandler = static (_, _, _) => Task.FromResult<object?>("answer");
+
+		RequestAttemptResult<string> answered = await runner
+			.SendClassifiedAsync(TestRequests.Untyped<string>("m", new object()), CancellationToken.None)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Succeeded, answered.Outcome);
+		Assert.AreEqual("answer", answered.Response);
+	}
+
+	[TestMethod]
 	public async Task TimeoutReset_ClearsTheConsecutiveTimeoutCount()
 	{
 		var client = new FakeLanguageServerClient { ConnectionGeneration = 5, SendRequestHandler = DelayUntilCanceled };

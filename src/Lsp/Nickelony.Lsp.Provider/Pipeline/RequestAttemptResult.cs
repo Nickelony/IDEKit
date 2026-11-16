@@ -9,8 +9,16 @@ internal enum RequestAttemptOutcome
 	/// <summary>A connection boundary was observed on the primary attempt; the runner may retry once.</summary>
 	RetryConnection,
 
-	/// <summary>The attempt settled with the documented fallback value.</summary>
+	/// <summary>
+	/// The attempt settled with the documented fallback value, because the server rejected the request,
+	/// answered a payload that could not be processed, or the connection could not carry it.
+	/// </summary>
 	Fallback,
+
+	/// <summary>
+	/// The attempt ran out of its time, which the timeout tracking counted, and settled with the fallback value.
+	/// </summary>
+	TimedOut,
 }
 
 /// <summary>Carries the outcome of one request attempt and, when it succeeded, the response.</summary>

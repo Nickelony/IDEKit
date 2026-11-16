@@ -204,12 +204,14 @@ request keeps the cached payload. `RequestRunner` turns a connection failure, a 
 and an unprocessable response into its fallback value, so the coordinator logs only what the runner lets
 through, at the level that `BackgroundFailurePolicy` gives it.
 
-A request that ends without a result, because the server rejected it, answered nothing or timed out, runs
-again after each wait of `PerDocumentRequestCoordinator.RetryDelays` while the document keeps the version it
-was requested for. LuaLS, for one, rejects every pending semantic-token request with `ContentModified` when
-any workspace file changes, so without the retry a change to another document would leave the cached tokens
-describing older text until the next edit. The waits run on the provider's `TimeProvider`, the one the
-refresh debouncer uses, so a test advances a fake clock instead of sleeping.
+A request that the server rejected runs again after each wait of `PerDocumentRequestCoordinator.RetryDelays`
+while the document keeps the version it was requested for. LuaLS, for one, rejects every pending semantic-token
+request with `ContentModified` when any workspace file changes, so without the retry a change to another
+document would leave the cached tokens describing older text until the next edit. A request that timed out, or
+that the server answered with `null`, is final and is not retried: the retry of a timeout waits as long for a
+slow server, and every timeout counts toward the restart threshold, so one refresh would end the session. A pull of
+several sources asks again only for the sources that the server rejected. The waits run on the provider's
+`TimeProvider`, the one the refresh debouncer uses, so a test advances a fake clock instead of sleeping.
 
 ## `DocumentRefreshDebouncer`
 
@@ -302,7 +304,7 @@ write it. `ProviderLifecycleCoordinator` owns every listed method except
 | `Unavailable` | The provider is constructed. A start attempt fails below the failure threshold, or its owner is canceled before the start completed. The connection is lost or marked unhealthy, including by a failed workspace-change send. A document or request call fails with an `IOException` or `ObjectDisposedException` outside disposal. | `RegisterFailedStartupAttempt`, `EnsureConnectionStartedAsync`, `HandleClientConnectionUnavailable`, `MarkConnectionUnavailable` |
 | `Starting` | A call holds the startup lock and finds no start that succeeded on the current generation, as on a cold start or a restart. | `EnsureConnectionStartedAsync` |
 | `Ready` | A start completes on the current connection generation. | `StartupState.TryCompleteSuccessfulStart` |
-| `Failed` | The consecutive start failures reach `HardStartupFailureThreshold`, the restarts in `ServerRestartWindow` reach `MaxServerRestarts` (a `RestartBudget` counts the starts after a server that exited or lost its connection, and not the first start, a resumed replay, or a start after a timeout-driven restart), or a call finds no configured client. The provider stops starting until `RestartServerAsync` clears the counts or it is recreated, and a refused restart stops the client, which ends the last session's process and leaves the client able to start another. | `RegisterFailedStartupAttempt`, `RegisterRestartLimitReachedAsync`, `ReportMissingClientFailure`, `TryLatchHardFailure` |
+| `Failed` | The consecutive start failures reach `HardStartupFailureThreshold`, the restarts in `ServerRestartWindow` reach `MaxServerRestarts` (a `RestartBudget` counts the starts after a server that exited or lost its connection, and not the first start or a resumed replay; a second `RestartBudget`, with the same limit and window, counts the starts after a timeout-driven restart, so a server that stays slow ends in the failed state with a `RestartLimitReached` report), or a call finds no configured client. The provider stops starting until `RestartServerAsync` clears the counts or it is recreated, and a refused restart stops the client, which ends the last session's process and leaves the client able to start another. | `RegisterFailedStartupAttempt`, `RegisterRestartLimitReachedAsync`, `ReportMissingClientFailure`, `TryLatchHardFailure` |
 | `Disposed` | The first `Dispose` or `DisposeAsync` call begins teardown. Later transitions are ignored. | `DisposeCore` |
 
 ## Document identity
@@ -490,7 +492,8 @@ reaches the runner as a `ServerRequest`: the call through a typed request method
 - A request that exceeds the timeout returns its fallback, and consecutive timeouts on one generation mark
   that connection unresponsive once the restart threshold is reached, so the restart ends the session without the
   graceful shutdown wait. The timeout runs on the provider's `TimeProvider`, so a test advances a fake clock
-  instead of sleeping.
+  instead of sleeping. `SendClassifiedAsync` reports a timeout as `RequestAttemptOutcome.TimedOut`, apart from a
+  rejection, so a background refresh does not retry it.
 - A request whose connection is replaced or unavailable is retried once after the connection restarts, and a
   failure of the retry returns the fallback value. A document request builds the retry again under the URI its
   tracked document has then, so a rename that landed while the request was in flight does not send the old URI to
