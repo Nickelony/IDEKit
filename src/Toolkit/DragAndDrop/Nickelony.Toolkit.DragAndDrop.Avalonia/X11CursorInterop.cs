@@ -24,7 +24,7 @@ internal static class X11CursorInterop
 
 	private static readonly Lazy<IntPtr> s_display = new(OpenDisplay);
 
-	/// <summary>Gets the position of the pointer.</summary>
+	/// <summary>Returns the position of the pointer.</summary>
 	/// <param name="x">The horizontal position when the call returns <see langword="true"/>.</param>
 	/// <param name="y">The vertical position when the call returns <see langword="true"/>.</param>
 	/// <returns>

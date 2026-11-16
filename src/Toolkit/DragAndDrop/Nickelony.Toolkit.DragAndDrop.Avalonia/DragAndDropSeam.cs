@@ -92,9 +92,9 @@ internal static class DragAndDropSeam
 		});
 	}
 
-	// A separate window sits outside the tree of the source, so an override on an ancestor of the source would not reach it, and neither would a theme
-	// variant that a scope above the source sets. The preview takes the value of each of its keys from the source once, in the variant of the source, and
-	// the template still refers to the keys.
+	// A separate window sits outside the tree of the source, so an override on an ancestor of the source would not reach it,
+	// and neither would a theme variant that a scope above the source sets. The preview takes each key's value from the
+	// source once, in the variant of the source, and the template still refers to the keys.
 	internal static object CreatePreview(Element owner, DragPreviewModel model, IDataTemplate? contentTemplate)
 	{
 		ThemeVariant variant = owner.ActualThemeVariant;
