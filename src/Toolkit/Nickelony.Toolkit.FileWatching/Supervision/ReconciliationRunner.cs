@@ -32,8 +32,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <item>
 /// <description>
 /// The snapshot that the owner saw stays in <see cref="WatcherState.UnreconciledSnapshot"/>
-/// until a dispatch of the delta succeeds. The next run compares against the owner's view, and not against the capture whose
-/// dispatch faulted, because that capture already replaced the tracked snapshot.
+/// until a dispatch of the delta succeeds. The next run compares against the owner's view, and not against the capture
+/// whose dispatch faulted, because that capture already replaced the tracked snapshot.
 /// </description>
 /// </item>
 /// </list>
