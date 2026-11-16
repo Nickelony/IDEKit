@@ -69,6 +69,7 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 		set => SetValue(FadeDurationProperty, value);
 	}
 
+	/// <inheritdoc/>
 	// A margin is a plain element, which has no peer unless it makes one, so its name would never reach automation.
 	protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 

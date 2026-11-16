@@ -24,6 +24,7 @@ public abstract partial class LineStatusMarginBase
 
 	private readonly LineStatusInvalidationGate _invalidationGate;
 
+	/// <summary>Creates a margin that queues its invalidations through the dispatcher of its editor engine.</summary>
 	protected LineStatusMarginBase() => _invalidationGate = CreateInvalidationGate();
 
 	/// <summary>
