@@ -25,19 +25,19 @@ The table gives the page of each section of the note.
 
 ## 1. Why
 
-A presenter or a panel composes its chrome in code and paints it, brush by brush, from an options record. That
-shape costs:
+A control that composes its chrome in code and paints it, brush by brush, from an options record has these
+costs:
 
 - **A look has one door.** A host restyles a control by building a whole record and handing it over. An engine
   style, a resource or a template reaches nothing.
 - **The defaults disagree.** A WPF default reads `SystemColors` and an Avalonia default is a fixed color, so
-  one call looks different per engine, and only the tree list has a Dark variant.
+  one call looks different per engine.
 - **A change of theme is a walk.** The host applies a record again to every live presenter, margin and
   renderer.
 - **Content keeps the colors of its render.** Markdown that a host renders into a themed popup holds fixed
   brushes, so after a variant switch the frame is Dark and the text stays Light until the host renders again.
-- **Composed chrome cannot be retemplated.** `FlatButton` parses a template from a string, and the message box
-  builds its panels in a constructor from a long list of options.
+- **Composed chrome cannot be retemplated.** A template that is parsed from a string or built in code gives a
+  host no part to replace.
 
 ## 2. What the engines do
 
@@ -58,11 +58,11 @@ These facts hold for the engine versions the repository pins. Each rule below re
 | WPF | AvalonEdit declares its completion list, insight window and search panel as XAML resources of its own assembly: `codecompletion/completionlist.baml`, `codecompletion/insightwindow.baml`, `search/searchpanel.baml` and `themes/generic.baml`. Its editor, completion list and insight window take their default colors from `SystemColors`. | An engine control keeps its template, and ours adds a style by key (section 3). The editor needs that style too, or a Dark variant paints dark chrome around a white editor. |
 | WPF | `SystemParameters.HighContrast` makes WPF select the `classic` theme. With `ThemeInfo(SourceAssembly, SourceAssembly)`, a `Themes/Classic.xaml` of the assembly then overrides the generic keys. Without an `Aero2.NormalColor.xaml`, WPF falls back to `Classic.xaml` on a normal desktop too, and an empty `Aero2.NormalColor.xaml`, `Aero.NormalColor.xaml` and `AeroLite.NormalColor.xaml` stop that. A change of the system theme drops the themed dictionaries and keeps the generic one. | High contrast is a third variant that needs no host code in WPF, and its system colors are read again at each change (section 6.2). |
 | Avalonia | A theme is a `ControlTheme` that the type of the control selects, and the assembly of the control loads nothing by itself. `Themes/Fluent/AvaloniaEdit.xaml` declares one `ControlTheme` for each of `TextEditor`, `TextArea`, `CompletionList`, `CompletionListBox`, `CompletionTipContentControl`, `OverloadViewer` and `SearchPanel`, plus keyed icon geometries, and an editor without it never realizes its template. | Each package ships one style file, and the host includes it (section 6). |
-| Avalonia | A control of ours whose theme is not included lays out at full size with no template, and nothing reports it. | Each lookless control reports a missing template (section 6.3). |
+| Avalonia | A control of ours whose theme is not included lays out at full size with no template. | Each lookless control reports a missing template (section 6.3). |
 | Avalonia | A control gets its template when it is attached to a visual root. An unattached control gets none. | The test helper shows the control in the headless window (section 11). |
 | Avalonia | The child of a popup, and a control that is only a visual child of another control, gets no theme until the popup or the host is its logical parent (`ISetLogicalParent`). A control that `TextView.InsertLayer` inserts has neither parent nor template until `SetParent` gives it the text view, and then it follows a variant switch. A margin in `TextArea.LeftMargins` has an `ItemsControl` as its logical parent, and it resolves and follows a key. | A popup or a layer host sets the logical parent of what it shows (section 3). |
 | Avalonia | A `Light` and a `Dark` entry of `ThemeDictionaries` follow `RequestedThemeVariant` of the application at once for shown controls, and `ThemeVariantScope` does the same for a subtree. A plain key in `Application.Resources` overrides both entries, and the resources of an element outrank the application's. | A variant is a dictionary entry, and an override is a plain key (section 6). |
-| Avalonia | A `ThemeVariant` created as `new ThemeVariant("HighContrast", ThemeVariant.Dark)` falls back to the `Dark` entry for a key it lacks. The platform reports `ContrastPreference` through `PlatformSettings.GetColorValues()`, and Fluent defines no high-contrast variant. The XAML converter of a variant reads the built-in variants only, so a custom entry is keyed `{x:Static}` of the variant object. | High contrast is a third variant that the host selects, and its entries are keyed by the variant of the theming package (section 6.2). |
+| Avalonia | A `ThemeVariant` created as `new ThemeVariant("HighContrast", ThemeVariant.Dark)` falls back to the `Dark` entry for a key it lacks. The platform reports `ContrastPreference` through `PlatformSettings.GetColorValues()`, and Fluent defines no high-contrast variant. The XAML converter of a variant reads the built-in variants only, so a custom entry is keyed `{x:Static}` of the variant object. | High contrast is a third variant that the host selects, and its entries are keyed by `ThemeVariantResolver.HighContrast` (section 6.2). |
 | Avalonia | The resources of a `Style` are found by every control of the application, whatever its selector says, and those of a `ControlTheme` do not reach the controls that its template holds. The `Resources` of an element, with a `ThemeDictionaries` entry for each variant, reach the controls inside it. | A key of the engine that one group of controls alone may override, such as the border brush of the message box buttons, is a `HighContrast` entry in the `Resources` of the element that holds the group (section 6.2). |
 | Avalonia | `GetResourceObservable` on an element in the tree reports the new value after a variant switch. Subscribed before the element is attached, it reports `UnsetValue`, then the value on attach, then the Dark value after a switch to Dark. | A drawn surface follows a variant through an element in the tree, and the source reads `UnsetValue` as unresolved (section 7). |
 | Avalonia | A pseudo-class of the control selects a part in a theme, as in `^:selected:selection-active /template/ TextBlock#PART_Expander`. | A state is a pseudo-class (section 5). |
@@ -133,7 +133,7 @@ The table lists the controls and what makes each look. Each new control name is 
 | `FindBar` | A `Border` with boxes and toggles. | Composite |
 | `BreadcrumbBar` | A stack of segments and separators. | Composite |
 | `StickyScrollStrip` | A strip of rows inserted as a text-view layer. | Composite: its rows are plain elements |
-| `FlatButton` | A button with an inline template. | Replaced by a style of the bar and the strip |
+| Buttons of `FindBar` (WPF) | Toggle and command buttons with a flat look. | A style key of the find bar, `FlatButton`, with no control of its own |
 | `DiffPanel`, `MergePanel` | A `Grid` that holds editors and a splitter. | Composite |
 | `ChangeReviewPanel` | A diff panel, a list, a status text and a button. | Composite |
 | `ChatTranscriptView`, `ChatMessageElement` | An items control, and a `Border` for each message. | Composite |
@@ -145,7 +145,7 @@ The table lists the controls and what makes each look. Each new control name is 
 | `BracketPairColorizer` | A colorizing transformer that cycles its colors by depth. | Drawn |
 | `CharacterMarkRenderer` | An element generator that replaces a character with a label, and a background renderer that draws the box around it. | Drawn |
 | `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `CodeActionMargin`, `DiffHunkMargin`, `MergeConflictMargin` | Margins of a text area, with the gray default of the line-status icon and of the code-action icon. | Drawn |
-| `ReviewBlockGenerator`, the code-lens generator | Line-element generators whose rows are built in code above or below a line and take vertical space. | Composite: the rows are plain elements styled by one shared style, as the sticky-strip rows are, and the keys belong to a public type that is not the generator (section 7; the [inline widget note](InlineWidgetDesign.md) says why) |
+| `ReviewBlockGenerator`, the code-lens generator | Line-element generators whose rows are built in code above or below a line and take vertical space. | Composite: the rows are plain elements that take their colors from keys or from the editor, and the keys belong to a public type that is not the generator (section 7; the [inline widget note](InlineWidgetDesign.md) says why) |
 | The highlights of `InlineReviewPresenter` | Renderers. | Drawn |
 | Inlay-hint, inline-value and inline-completion generators, the swatch border of the document-color generator, the link decoration | Generators and a decoration whose default colors are fixed in code. | Drawn: the defaults are keys, and the `Style` property stays as the local override (section 7) |
 | Semantic-token and TextMate colorizers | Colorizers that take a token theme from the host. | Unchanged: syntax data that the host passes in |
