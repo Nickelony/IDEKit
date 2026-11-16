@@ -23,9 +23,9 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// so late or out-of-order reports cannot leave a stale file behind.
 /// </para>
 /// <para>
-/// Three locks nest in one order:
+/// Three locks nest in this order, the outermost first:
 /// </para>
-/// <list type="bullet">
+/// <list type="number">
 /// <item><description>The walk lock admits one walk, or the drop of a root, at a time.</description></item>
 /// <item>
 /// <description>The reconcile lock serializes the application of changes with the installation of a walk.</description>
