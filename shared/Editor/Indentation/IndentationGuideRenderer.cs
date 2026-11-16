@@ -74,7 +74,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 	/// <summary>The number of document lines that the search for the extent of the active guide reads in all.</summary>
 	/// <remarks>
-	/// The bound keeps the work of one draw pass small, so a block that is longer than the bound from the caret
+	/// The bound keeps the work for one caret line small, so a block that is longer than the bound from the caret
 	/// to the edge of the view shows no mark.
 	/// </remarks>
 	private const int MaxActiveScanLines = 20000;
@@ -94,6 +94,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	private Pen? _pen;
 	private Pen? _activePen;
 
+	private ActiveScope? _scope;
 	private int _markedCaretLine;
 	private bool _isDisposed;
 
@@ -235,7 +236,10 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		}
 	}
 
-	/// <summary>Invalidates the guide layer of the text view and stops following the caret.</summary>
+	/// <summary>
+	/// Stops following the caret and redraws the guides of a renderer made with a text area; a renderer made
+	/// with a text view alone does nothing.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_isDisposed || _textArea is null)
@@ -264,28 +268,62 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 			return null;
 
 		int caretLine = Math.Clamp(_textArea.Caret.Line, 1, document.LineCount);
+
+		// The scope depends on the text, the caret line and the indentation size alone, so a scroll draws from the lines that the scope read
+		// before and reads only the lines that the view has newly reached.
+		if (_scope is not { } scope || !scope.IsFor(document, caretLine, indentationSize))
+			_scope = scope = StartScope(document, caretLine, indentationSize);
+
+		if (scope.Level < 0)
+			return null;
+
+		int firstVisible = visualLines[0].FirstDocumentLine.LineNumber;
+		int lastVisible = visualLines[^1].LastDocumentLine.LineNumber;
+
+		while (scope.IsOpenAbove && scope.First > firstVisible)
+		{
+			if (IsDeeperThanScope(scope, document, lineNumber: scope.First - 1, indentationSize))
+				scope.First--;
+			else
+				scope.IsOpenAbove = false;
+		}
+
+		while (scope.IsOpenBelow && scope.Last < lastVisible)
+		{
+			if (IsDeeperThanScope(scope, document, lineNumber: scope.Last + 1, indentationSize))
+				scope.Last++;
+			else
+				scope.IsOpenBelow = false;
+		}
+
+		return new ActiveGuideSpan(scope.Level, scope.First, scope.Last);
+	}
+
+	private static ActiveScope StartScope(TextDocument document, int caretLine, int indentationSize)
+	{
 		int lineGuides = GetGuideCount(document, document.GetLineByNumber(caretLine), indentationSize);
 		int nextLineGuides = caretLine < document.LineCount ? GetGuideCount(document, document.GetLineByNumber(caretLine + 1), indentationSize) : 0;
 
 		if (IndentationOperations.GetActiveGuideLevel(lineGuides, nextLineGuides) is not { } level)
-			return null;
+			return new ActiveScope(document, caretLine, indentationSize, level: -1, anchor: caretLine);
 
 		// A line that opens a block starts the scope at the next line, and any other line is inside it.
-		int anchor = lineGuides > level ? caretLine : caretLine + 1;
-		int firstVisible = visualLines[0].FirstDocumentLine.LineNumber;
-		int lastVisible = visualLines[^1].LastDocumentLine.LineNumber;
-		int budget = MaxActiveScanLines;
+		return new ActiveScope(document, caretLine, indentationSize, level, anchor: lineGuides > level ? caretLine : caretLine + 1);
+	}
 
-		int first = anchor;
-		int last = anchor;
+	private static bool IsDeeperThanScope(ActiveScope scope, TextDocument document, int lineNumber, int indentationSize)
+	{
+		if (scope.RemainingReads <= 0)
+		{
+			scope.IsOpenAbove = false;
+			scope.IsOpenBelow = false;
 
-		while (first > firstVisible && budget-- > 0 && GetGuideCount(document, document.GetLineByNumber(first - 1), indentationSize) > level)
-			first--;
+			return false;
+		}
 
-		while (last < lastVisible && budget-- > 0 && GetGuideCount(document, document.GetLineByNumber(last + 1), indentationSize) > level)
-			last++;
+		scope.RemainingReads--;
 
-		return new ActiveGuideSpan(level, first, last);
+		return GetGuideCount(document, document.GetLineByNumber(lineNumber), indentationSize) > scope.Level;
 	}
 
 	private static int GetGuideCount(TextDocument document, DocumentLine line, int indentationSize)
@@ -348,4 +386,27 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 	/// <summary>The guide that marks the caret's scope, and the document lines it spans within the view.</summary>
 	private readonly record struct ActiveGuideSpan(int Level, int FirstLine, int LastLine);
+
+	/// <summary>
+	/// The scope of one caret line in one version of the text, and how far the reads for it have reached on each side.
+	/// </summary>
+	private sealed class ActiveScope(TextDocument document, int caretLine, int indentationSize, int level, int anchor)
+	{
+		private readonly ITextSourceVersion _version = document.Version;
+
+		/// <summary>The level of the guide, or <c>-1</c> when the caret has no scope.</summary>
+		internal int Level { get; } = level;
+
+		internal int First { get; set; } = anchor;
+		internal int Last { get; set; } = anchor;
+
+		// A side is open until a line that is not deeper than the guide, or the end of the reads that remain, closes it.
+		internal bool IsOpenAbove { get; set; } = true;
+		internal bool IsOpenBelow { get; set; } = true;
+
+		internal int RemainingReads { get; set; } = MaxActiveScanLines;
+
+		internal bool IsFor(TextDocument other, int line, int size) =>
+			ReferenceEquals(document, other) && ReferenceEquals(_version, other.Version) && caretLine == line && indentationSize == size;
+	}
 }

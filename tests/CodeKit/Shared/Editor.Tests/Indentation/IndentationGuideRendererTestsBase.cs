@@ -1,10 +1,12 @@
 #if AVALONIA
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Pen = Avalonia.Media.IPen;
 
@@ -13,10 +15,12 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Pen = System.Windows.Media.Pen;
 
@@ -349,6 +353,62 @@ public abstract class IndentationGuideRendererTestsBase
 
 			Assert.HasCount(4, guides.Where(guide => guide.Pen == activePen));
 			Assert.IsTrue(guides.Where(guide => guide.Pen == activePen).All(guide => guide.X < 1.0));
+		}
+	}
+
+	[TestMethod]
+	public void Draw_AnEditThatEndsTheBlockEarlier_ShortensTheMarkWithoutAMoveOfTheCaret()
+	{
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen _, Pen activePen) = CreateScopedRenderer();
+
+		using (window)
+		using (renderer)
+		{
+			editor.CaretOffset = editor.Document.GetLineByNumber(3).Offset + 8;
+
+			Assert.HasCount(2, ReadLaidOutGuides(editor, renderer).Where(guide => guide.Pen == activePen));
+
+			// Line 4 loses a level, so the second-level guide of the caret's scope ends with line 3.
+			editor.Document.Remove(editor.Document.GetLineByNumber(4).Offset, 4);
+
+			Assert.HasCount(1, ReadLaidOutGuides(editor, renderer).Where(guide => guide.Pen == activePen));
+		}
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
+	public void Draw_TheCaretFarAboveTheView_DrawsFromTheScopeItAlreadyRead()
+	{
+		string text = "class C\r\n{\r\n" + string.Join("\r\n", Enumerable.Range(0, 30_000).Select(static index => $"    int field{index} = 1;")) + "\r\n}";
+
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(text, static editor => editor.Options.IndentationSize = 4);
+
+		using (window)
+		{
+			var renderer = new IndentationGuideRenderer(editor.TextArea);
+			TextView textView = editor.TextArea.TextView;
+
+			editor.TextArea.Caret.Line = 3;
+			editor.ScrollToLine(25_000);
+
+			TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+			TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+
+			textView.EnsureVisualLines();
+
+			Assert.IsGreaterThan(20_000, textView.VisualLines[0].FirstDocumentLine.LineNumber);
+
+			// The first draw reads the lines between the caret and the view, and the draws after it read none of them.
+			Render(renderer, textView);
+
+			var watch = System.Diagnostics.Stopwatch.StartNew();
+
+			for (int run = 0; run < 20; run++)
+				Render(renderer, textView);
+
+			double averageMilliseconds = watch.Elapsed.TotalMilliseconds / 20.0;
+
+			Assert.IsLessThan(5.0, averageMilliseconds, "a draw with the caret far from the view reads the lines between them again");
 		}
 	}
 
