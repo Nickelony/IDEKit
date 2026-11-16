@@ -6,7 +6,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-An editor, a language-server provider and a formatter all need to agree on what an offset, a line and a line terminator are. This package holds that agreement and nothing else: it references only the `Nickelony.Toolkit.TextDiff` and `Nickelony.Toolkit.TextFiles` leaves, so a host with no editor control takes it as it is. The namespaces are the inventory, and the editor engines, the language-feature contracts and the document store build on it.
+An editor, a language-server provider and a formatter all need to agree on what an offset, a line and a line
+terminator are. This package holds that agreement and the text model built on it, and it references only the
+`Nickelony.Toolkit.TextDiff` and `Nickelony.Toolkit.TextFiles` leaves, so a host with no editor control can
+use it as it is. The namespaces are the inventory, and the editor engines, the language-feature contracts and
+the document store build on it.
 
 ## Getting started
 
@@ -40,7 +44,10 @@ TextPosition position = TextLineMap.Build(text).GetPosition(19);       // Line 1
 
 - **Offsets are zero-based UTF-16 code-unit indexes.** Line lengths and end offsets exclude terminators, and LF, CRLF and lone CR each end a line.
 - **Out-of-range input splits by type.** `StringTextSnapshot` and `TextRange` throw, and `TextLineMap` clamps.
-- **The line rules are public.** `LineTerminatorProbe` (the terminator at a snapshot offset, by the rules of `LineTerminatorOperations` in `Nickelony.Toolkit.TextFiles`), `TextLineEnumerator`, `WhitespaceScan` and `EscapeRunProbe` give a host's own scanner the terminator, line, space-and-tab and escape-run rules that the snapshots follow. The two `ref struct` types cannot cross an `await` or sit in a field.
+- **The line rules are public.** `LineTerminatorProbe` (the terminator at an offset, from
+  `LineTerminatorOperations` of `Nickelony.Toolkit.TextFiles`), `TextLineEnumerator`, `WhitespaceScan` and
+  `EscapeRunProbe` give a host's scanner the snapshots' rules for terminators, lines, spaces and tabs, and
+  escape runs. The two `ref struct` types cannot cross an `await` or sit in a field.
 - **A `default` `TextIncrementalEdit` carries `null` text.** Build an edit through its constructor, because the kernel reports a `null` text as a preparation issue.
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md) for the conventions, the choice between the line-shaped inputs, the edit kernel and the deliberate trade-offs.
