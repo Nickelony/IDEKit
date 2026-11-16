@@ -1109,13 +1109,15 @@ renamed or moved public member joins the break list of 10.4.
 
 ### Phase 10 - Documentation and release
 
-- [ ] **10.1 (REPO-37, REPO-10)** The documentation pass under D24. The 120-column width and an owner format
+- [x] **10.1 (REPO-37, REPO-10)** The documentation pass under D24. The 120-column width and an owner format
   pass come first, so each block wraps once. Then a blind pilot: a Haiku agent and a Sonnet agent each rework
   one region, and an Opus reviewer grades both on readability and on the facts kept; the winner reworks every
   XML doc, inline comment and page by region from the report worklists, one package or page per commit,
   splitting the large guides by task and giving every public and protected member its summary. A fact leaves a
   member only for the guide that states it, wording and layout never share a commit, and `CS1591` is enforced
-  when the pass ends.
+  when the pass ends. Status: the blind pilot showed no clear difference, so Haiku lanes reworked every region
+  from `19417bf19`; 23 guides split into 48 pages and 17 lanes reworked them; `CS1591` fails the build from
+  `dba8bbd0f` (gate m134).
 - [ ] **10.2** Every doc that 10.1 changed is checked against the code by a Sonnet or Opus reviewer per family,
   then one reader per region samples the pages and comments for awkward text, and every guide and readme is read
   against the code once more.
