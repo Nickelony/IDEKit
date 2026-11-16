@@ -24,7 +24,7 @@ public sealed record LuaScriptToolOptions
 	/// The tool cancels the commands the script started. The interpreter checks the time
 	/// between instructions and the pattern functions check it while they match, so a script that only computes
 	/// ends within a few milliseconds of the bound. A command ends when its handler honors its token.
-	/// The time that the script waits for the person to approve a command is not counted.
+	/// The time that the script waits for the user to approve a command is not counted.
 	/// </remarks>
 	public TimeSpan Timeout
 	{

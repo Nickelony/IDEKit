@@ -3,11 +3,11 @@ using System.Diagnostics;
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
 /// <summary>
-/// Cancels a script when its time is used up, and stops counting while the script waits for the person.
+/// Cancels a script when its time is used up, and stops counting while the script waits for the user.
 /// </summary>
 /// <remarks>
-/// A script that calls a command the person has not approved waits for the answer, which can take longer than the time
-/// of the whole script. That wait is the person's time and not the script's, so the script pauses the timer
+/// A script that calls a command the user has not approved waits for the answer, which can take longer
+/// than the time of the whole script. That wait is the user's time and not the script's, so the script pauses the timer
 /// around it and the timer resumes with the time it had left.
 /// </remarks>
 internal sealed class LuaScriptTimer : IDisposable
