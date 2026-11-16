@@ -42,14 +42,14 @@ public sealed class TreeListFileClipboardTests
 
 		File.WriteAllText(file, "x");
 
-		await host.Clipboard.SetAsync(new FileClipboardSnapshot([file, folder], IsCut: true), CancellationToken.None);
-		FileClipboardSnapshot? cut = await host.Clipboard.GetAsync(CancellationToken.None);
+		await host.SetAsync(new FileClipboardSnapshot([file, folder], IsCut: true));
+		FileClipboardSnapshot? cut = await host.GetAsync();
 
-		await host.Clipboard.SetAsync(new FileClipboardSnapshot([file], IsCut: false), CancellationToken.None);
-		FileClipboardSnapshot? copy = await host.Clipboard.GetAsync(CancellationToken.None);
+		await host.SetAsync(new FileClipboardSnapshot([file], IsCut: false));
+		FileClipboardSnapshot? copy = await host.GetAsync();
 
-		await host.Clipboard.ClearAsync(CancellationToken.None);
-		FileClipboardSnapshot? cleared = await host.Clipboard.GetAsync(CancellationToken.None);
+		await host.ClearAsync();
+		FileClipboardSnapshot? cleared = await host.GetAsync();
 
 		Assert.IsNotNull(cut);
 		Assert.IsTrue(cut.IsCut);
@@ -88,5 +88,41 @@ public sealed class TreeListFileClipboardTests
 #endif // AVALONIA
 
 		public TreeListFileClipboard Clipboard { get; }
+
+		public Task SetAsync(FileClipboardSnapshot snapshot) => HeldAsync(() => Clipboard.SetAsync(snapshot, CancellationToken.None));
+
+		public Task<FileClipboardSnapshot?> GetAsync() => HeldAsync(() => Clipboard.GetAsync(CancellationToken.None));
+
+		public Task ClearAsync() => HeldAsync(() => Clipboard.ClearAsync(CancellationToken.None));
+
+		// The system clipboard has one holder at a time, and a test run in parallel with another application or test process can find it
+		// held, which the clipboard reports as an IOException. The call is asked again until the holder lets go.
+		private static async Task HeldAsync(Func<Task> operation)
+		{
+			await HeldAsync(async () =>
+			{
+				await operation();
+				return true;
+			});
+		}
+
+		private static async Task<TResult> HeldAsync<TResult>(Func<Task<TResult>> operation)
+		{
+			var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+			while (true)
+			{
+				try
+				{
+					return await operation();
+				}
+				catch (IOException) when (stopwatch.Elapsed < TestPolling.DefaultTimeout)
+				{
+					// The wait blocks the thread on purpose: the clipboard belongs to the thread of the toolkit, and a test thread that
+					// awaits a timer resumes only when a dispatcher pumps it.
+					Thread.Sleep(50);
+				}
+			}
+		}
 	}
 }
