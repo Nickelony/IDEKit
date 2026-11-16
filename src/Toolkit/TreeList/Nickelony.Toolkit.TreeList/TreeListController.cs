@@ -836,7 +836,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (Filter is { } filter)
 			return (filter.GetPositionInSet(index), filter.GetSizeOfSet(index));
 
-		List<RowNode<TItem, TKey>> siblings = node.Parent!.Children;
+		if (node.Parent is not { } parent)
+			return (1, 1);
+
+		List<RowNode<TItem, TKey>> siblings = parent.Children;
 		int placeholders = siblings.Count > 0 && siblings[0].Kind == TreeListRowKind.Placeholder ? 1 : 0;
 
 		return (node.IndexInParent + 1 - placeholders, siblings.Count - placeholders);

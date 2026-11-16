@@ -82,14 +82,19 @@ internal sealed class FilteredRowList<TItem, TKey>
 
 		foreach (RowNode<TItem, TKey> row in _rows)
 		{
-			int position = kept.GetValueOrDefault(row.Parent!) + 1;
+			int position = 1;
 
-			kept[row.Parent!] = position;
+			if (row.Parent is { } parent)
+			{
+				position = kept.GetValueOrDefault(parent) + 1;
+				kept[parent] = position;
+			}
+
 			_positions.Add(position);
 		}
 
 		foreach (RowNode<TItem, TKey> row in _rows)
-			_setSizes.Add(kept[row.Parent!]);
+			_setSizes.Add(row.Parent is { } parent ? kept[parent] : 1);
 	}
 
 	private bool Visit(
