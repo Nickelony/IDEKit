@@ -235,7 +235,7 @@ var palette = new CommandQuickPickProvider(
     new CommandQuickPickHooks { GetShortcutText = descriptor => service.GetDisplayText(descriptor.Id) });
 ```
 
-The [quick pick guide](QuickPickGuide.md#the-command-palette) says which commands the palette lists and how it runs one.
+The [quick pick guide](QuickPickPaletteGuide.md#the-command-palette) says which commands the palette lists and how it runs one.
 
 ## Overrides, precedence, and contexts
 

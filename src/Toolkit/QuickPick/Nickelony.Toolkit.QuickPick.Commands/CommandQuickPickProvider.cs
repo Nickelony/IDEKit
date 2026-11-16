@@ -19,8 +19,8 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 /// <para>
 /// The items are read again on every listing.
 /// Accepting an item starts the command through <see cref="CommandRunner.Start"/> after the palette closes,
-/// and a command that fails or is unavailable reports it through <see cref="CommandRunner.Ran"/>.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-command-palette">guide</see>
+/// and a command that fails or is unavailable reports it through <see cref="CommandRunner.Ran"/>. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#the-command-palette">guide</see>
 /// states the item order and fields.
 /// </para>
 /// </remarks>

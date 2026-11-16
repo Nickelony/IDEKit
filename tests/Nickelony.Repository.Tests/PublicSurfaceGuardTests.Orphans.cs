@@ -688,7 +688,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.QuickPick.Commands: CommandQuickPickOptions",
-			"scenario: A host translates the texts of the palette, or lists the query commands, through it (QuickPickGuide)."
+			"scenario: A host translates the texts of the palette, or lists the query commands, through it (QuickPickPaletteGuide)."
 		),
 
 		(
@@ -698,7 +698,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: GoToLineQuickPickOptions",
-			"scenario: A host that localizes the texts of the go to line mode passes it to GoToLineQuickPickProvider (QuickPickGuide)."
+			"scenario: A host that localizes the texts of the go to line mode passes it to GoToLineQuickPickProvider (QuickPickSymbolsGuide)."
 		),
 
 		(

@@ -330,7 +330,7 @@ and answers the request with an empty list.
 The server reports the loading of the projects as work-done progress. A host that sets
 `LanguageServerFeatureProviderHooks.Progress` receives the reports. The provider reads the reports itself as well, so the
 client advertises `window.workDoneProgress` without the hook, and a workspace search waits while the projects load, as the
-[quick pick guide](QuickPickGuide.md#symbols-of-the-workspace) says.
+[quick pick guide](QuickPickSymbolsGuide.md#symbols-of-the-workspace) says.
 
 ## Languages
 

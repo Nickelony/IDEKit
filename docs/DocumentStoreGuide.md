@@ -30,7 +30,7 @@ The namespaces depend on each other in one direction, from the root outward, as 
 
 The file list of a quick open is the separate `Nickelony.Toolkit.QuickPick.Files` package, which references
 nothing of this one, so a host that only stores documents takes no quick-pick or file-watching package. The
-[quick pick guide](QuickPickGuide.md#files) owns it.
+[quick pick guide](QuickPickPaletteGuide.md#files) owns it.
 
 ## Concepts
 

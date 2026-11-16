@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// <remarks>
 /// The mode filters and ranks the rows itself, as VS Code does: the first word of the query must match the name,
 /// the words after it must match the container, and a query that matches the name as a whole needs no container. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#symbols-of-the-file">quick pick guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickSymbolsGuide.md#symbols-of-the-file">quick pick guide</see>
 /// describes the rows, the grouped mode, the preview, and the outline request that a stay in the mode shares.
 /// </remarks>
 public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider

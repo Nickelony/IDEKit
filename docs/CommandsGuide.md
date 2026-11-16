@@ -552,7 +552,7 @@ media type of each attachment match, and the instance and the bytes do not.
   `CommandRunnerOptions` are the seams where the host supplies the thread and the history, and
   [`Nickelony.Toolkit.Commands.Mcp`](CommandsAgentBridgeGuide.md#the-agent-bridge) is the agent bridge.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
-  [quick pick guide](QuickPickGuide.md#the-command-palette) describes it.
+  [quick pick guide](QuickPickPaletteGuide.md#the-command-palette) describes it.
 - `CommandCatalog` is immutable. A host whose commands change while it runs uses
   [`MutableCommandCatalog`](CommandsSurfacesGuide.md#commands-that-come-and-go), or implements `ICommandCatalog` and synchronizes it itself,
   because the runner reads it on the thread of its caller and the bridge on pool threads. The runner looks the

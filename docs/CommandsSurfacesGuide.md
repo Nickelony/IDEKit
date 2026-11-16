@@ -50,7 +50,7 @@ Console.WriteLine($"{old.Outcome} {renamed.Id}"); // Completed rooms.rotate
 - **A catalog refuses an ambiguous id.** The constructor, and `MutableCommandCatalog.Register`, throw when a former id is
   the id of another command or a former id of one. A host that implements `ICommandCatalog` resolves former ids the same way.
 - **Stored data follows the rename.** [Key binding overrides](KeyBindingsGuide.md#former-command-ids) and the recent entries of
-  the [command palette](QuickPickGuide.md#the-command-palette) keep working under the old id, so the host never rewrites a
+  the [command palette](QuickPickPaletteGuide.md#the-command-palette) keep working under the old id, so the host never rewrites a
   user's files.
 - **Search aliases are other names the user may type.** `WithSearchAliases` adds words that the palette and the `filter` of the
   agent bridge's `list_commands` match after the title and the category. An alias is shown nowhere.

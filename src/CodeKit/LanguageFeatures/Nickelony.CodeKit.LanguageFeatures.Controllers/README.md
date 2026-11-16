@@ -68,7 +68,7 @@ else if (directive.AllItemsFilteredOut)
   `IWorkspaceSymbolProvider`.
 - **The quick pick providers share one contract.** All three implement the provider contract of `Nickelony.Toolkit.QuickPick`, and the open editors
   mode (`OpenEditorsQuickPickProvider`, `edt `) sits in that package itself. The
-  [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#quick-open-open-editors-and-go-to-line) owns their rules.
+  [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#quick-open-open-editors-and-go-to-line) owns their rules.
 - **The library never rewrites snippet text on the wire.** `SnippetExpander.Default.Expand` models the tabstop syntax, the editor bindings indent it
   with `CompletionInsertionPlanner` and insert it through the editor's snippet, and a host with its own completion data owns navigation and undo.
 

@@ -29,7 +29,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// closes the quick pick for good, which stops the watchers.
 /// </para>
 /// <para>
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#files">guide</see>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#files">guide</see>
 /// owns the rest: position suffixes, open documents, watcher recovery and globs.
 /// </para>
 /// </remarks>
