@@ -58,12 +58,12 @@ internal sealed class StartupFailureReporter
 	/// <param name="isPersistentFailure">Whether the failure is persistent for this provider instance.</param>
 	internal void ReportStartupFailure(Exception? exception, int consecutiveStartupFailures, bool isPersistentFailure)
 	{
-		// Log a persistent failure as an error: the provider stops starting the server until it is recreated.
+		// Log a persistent failure as an error: the provider stops starting the server until it is restarted on request or recreated.
 		if (isPersistentFailure)
 		{
 			_logger.LogError(
 				exception,
-				"{DisplayName} language server failed to start {Count} times consecutively for workspace '{Workspace}'; language features are now disabled until the provider is recreated.",
+				"{DisplayName} language server failed to start {Count} times consecutively for workspace '{Workspace}'; language features are now disabled until RestartServerAsync starts the server again or the provider is recreated.",
 				_providerDisplayName,
 				consecutiveStartupFailures,
 				_workspaceRootsDisplayText
