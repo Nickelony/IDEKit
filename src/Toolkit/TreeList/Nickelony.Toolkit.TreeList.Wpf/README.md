@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports the clicks, keys and drags of the user back to it. It draws only the rows of its viewport, so a list of a million rows costs the same as one of a hundred, and the WPF package shares its one source with the other toolkit.
+The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports the clicks, keys and drags of the user back to it. It draws only the rows of its viewport, so a list of a million rows costs the same as one of a hundred.
 
 ## Getting started
 
@@ -14,7 +14,7 @@ The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports
 dotnet add package Nickelony.Toolkit.TreeList.Wpf --prerelease
 ```
 
-The Light theme needs no include. For Dark, merge the dictionary of the list and the one of the drop indicator and the preview into the resources of the application:
+The Light theme needs no include. For Dark, merge the dictionaries of the list, the drop indicator and the preview into the application resources:
 
 ```csharp
 Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = TreeListResourceKeys.DarkThemeUri });
@@ -39,16 +39,25 @@ var view = new TreeListView(controller, coordinator)
 
 ## Remarks
 
-- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, `TreeListResourceKeys` declares their keys, and a style or a template of either type restyles the list. The drop line, the drop highlight, the text beside the pointer and the drag preview are the controls of `Nickelony.Toolkit.DragAndDrop.Wpf`, whose keys are `DragAndDropResourceKeys`, so one look serves a tree list and any other control that takes a drop.
-- **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
-- **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
-- **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
-- **Cut, copy and paste go through `TreeListFileClipboard`.** The view turns Control+X, C and V into clipboard keys of the controller, and the clipboard reads and fills the files of the system clipboard, with the cut flag of a Windows file manager.
-- **The list is a tree to assistive technology.** Its rows on screen are tree items with a name, a selection and an expand state, and the peer of a row nests under the peer of the nearest row above it with a smaller depth, because WPF has no automation property for the level and a screen reader derives it from the nesting.
-- **The preview follows the pointer over any window and application.** The preview, from `Nickelony.Toolkit.DragAndDrop.Wpf`, reads the cursor position on a timer, because the system owns the pointer during a drag.
+- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless, and a style or a template of either restyles the list
+  through the keys of `TreeListResourceKeys`. The drop line, the drop highlight, the pointer hint and the drag preview are controls of
+  `Nickelony.Toolkit.DragAndDrop.Wpf`, keyed by `DragAndDropResourceKeys`, so one look serves any control that takes a drop.
+- **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml`
+  outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
+- **Rows are drawn by the view, with text.** `IconGlyphs` returns the text for each icon key, such as an emoji or a glyph of an icon font;
+  a host that wants images draws its own rows.
+- **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types,
+  and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
+- **Cut, copy and paste go through `TreeListFileClipboard`.** Control+X, C and V map to clipboard keys of the controller, and the
+  clipboard reads and fills the system's files, with the cut flag of a Windows file manager.
+- **The list is a tree to assistive technology.** A row's peer nests under the peer of the nearest row above it with a smaller depth,
+  because WPF has no automation property for the level and a screen reader derives it from the nesting.
+- **The preview follows the pointer over any window and application.** The preview, from `Nickelony.Toolkit.DragAndDrop.Wpf`, reads the
+  cursor position on a timer, because the system owns the pointer during a drag.
 - **Create and use the view on the UI thread.** Disposing it detaches it from the controller and the coordinator and does not dispose them.
 
-The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the keys and the drag and drop.
+The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the keys and the drag and drop, and its
+[Windows section](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md#windows) covers the rest of the package.
 
 ## License
 
