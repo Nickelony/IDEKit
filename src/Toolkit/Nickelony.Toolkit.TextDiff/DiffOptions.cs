@@ -14,7 +14,7 @@ public sealed record DiffOptions
 	public static DiffOptions Default { get; } = new();
 
 	/// <summary>
-	/// Which differences between two lines count. The default is <see cref="LineComparisonMode.Exact"/>.
+	/// Which differences between two lines count; defaults to <see cref="LineComparisonMode.Exact"/>.
 	/// </summary>
 	public LineComparisonMode Comparison { get; init; } = LineComparisonMode.Exact;
 
@@ -42,16 +42,14 @@ public sealed record DiffOptions
 	}
 
 	/// <summary>
-	/// Whether a hunk that replaces lines with lines carries the changed words or characters.
-	/// The default is <see langword="true"/>.
+	/// Whether a hunk that replaces lines with lines carries the changed words or characters;
+	/// defaults to <see langword="true"/>.
 	/// </summary>
 	public bool ComputeInlineChanges { get; init; } = true;
 
-	/// <summary>The unit of the inline changes. The default is <see cref="InlineDiffMode.Word"/>.</summary>
+	/// <summary>The unit of the inline changes; defaults to <see cref="InlineDiffMode.Word"/>.</summary>
 	public InlineDiffMode InlineMode { get; init; } = InlineDiffMode.Word;
 
-	/// <summary>
-	/// Whether the result lists the blocks of lines that moved. The default is <see langword="false"/>.
-	/// </summary>
+	/// <summary>Whether the result lists the blocks of lines that moved; defaults to <see langword="false"/>.</summary>
 	public bool DetectMovedBlocks { get; init; }
 }

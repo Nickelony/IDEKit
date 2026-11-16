@@ -7,10 +7,11 @@ words inside the changed lines, hunks to stage or revert one by one, and a three
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A file compare, a review of a change that someone else made and the merge of two edits of one settings file all need
-the same four things: which lines changed, which words inside them changed, a way to undo one change without the rest,
-and an answer that comes back in bounded time for any input. The package references nothing, so an application with no
-editor takes it as it is, and the editor bindings of `Nickelony.CodeKit` build their diff views on it.
+A file compare, a review of a change that someone else made, and the merge of two edits of one settings file
+need the same four answers. They are which lines changed, which words inside them changed, how to undo one
+change without the rest, and an answer in bounded time for any input. The package references nothing, so an
+application with no editor can use it as it is, and the editor bindings of `Nickelony.CodeKit` build their
+diff views on it.
 
 ## Getting started
 

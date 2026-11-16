@@ -50,16 +50,16 @@ public sealed class DiffResult
 	/// </summary>
 	public IReadOnlyList<MovedBlock> MovedBlocks { get; }
 
-	/// <summary>
-	/// Whether a search stopped at the time budget. The hunks are still correct, but a hunk may cover lines or words
-	/// that did not change.
-	/// </summary>
+	/// <summary>Whether a search stopped at the time budget.</summary>
+	/// <remarks>
+	/// The hunks are still correct, but a hunk may cover lines or words that did not change.
+	/// </remarks>
 	public bool HitTimeout { get; }
 
-	/// <summary>
-	/// Whether the texts differ by at least one hunk. A comparison mode that ignores whitespace may report no hunk
-	/// for two different texts.
-	/// </summary>
+	/// <summary>Whether the texts differ by at least one hunk.</summary>
+	/// <remarks>
+	/// A comparison mode that ignores whitespace may report no hunk for two different texts.
+	/// </remarks>
 	public bool HasChanges => Hunks.Count > 0;
 
 	/// <summary>

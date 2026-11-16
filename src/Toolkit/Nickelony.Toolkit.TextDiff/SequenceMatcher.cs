@@ -187,11 +187,8 @@ internal static class SequenceMatcher
 		return completed;
 	}
 
-	// Finds the middle snake of the slice pair: the endpoints of a central diagonal run on an optimal edit path. It searches forward from the
-	// start and backward from the end until the furthest-reaching paths overlap. The vectors are indexed by diagonal k = x - y, from -offset
-	// to offset: the forward vector holds the furthest x of a path of the current cost, and the backward vector the furthest x from the end
-	// in reversed coordinates. Only the current cost's diagonals hold fresh values, so the other parity carries the previous cost, which the
-	// recurrence reads.
+	// Finds the middle snake of the slice pair, the endpoints of a central diagonal run on an optimal edit path. It searches forward from the
+	// start and backward from the end until the furthest-reaching paths overlap.
 	private static bool FindMiddleSnake(int[] first, int[] second, Slice slice, SearchState state, out int splitFirst, out int splitSecond)
 	{
 		int firstStart = slice.FirstStart;
@@ -205,6 +202,8 @@ internal static class SequenceMatcher
 		int maxD = ((n + m + 1) / 2) + 1;
 		int offset = state.Offset;
 
+		// The vectors are indexed by the diagonal k = x - y, from -offset to offset. The forward vector holds the furthest x of a path of
+		// the current cost, and the backward vector the furthest x from the end, in reversed coordinates.
 		int[] forward = state.Forward;
 		int[] backward = state.Backward;
 
@@ -212,6 +211,7 @@ internal static class SequenceMatcher
 		forward[offset + 1] = 0;
 		backward[offset + 1] = 0;
 
+		// Only the diagonals of the current cost hold fresh values, so the other parity carries the previous cost, which the recurrence reads.
 		for (int d = 0; d < maxD; d++)
 		{
 			if (Stopwatch.GetTimestamp() >= state.Deadline)

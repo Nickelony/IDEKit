@@ -36,7 +36,7 @@ internal sealed class LineKeyTable(LineComparisonMode mode)
 		return key;
 	}
 
-	// Whether a line ends in a terminator stays part of its key in every mode: a line that ends the text without one is not the same line
+	// Whether a line ends in a terminator stays part of its key in every mode. A line that ends the text without one is not the same line
 	// as one that has it, because a stage or a revert that swapped them would join the line to the one that follows.
 	private static string Normalize(string line, LineComparisonMode mode)
 	{
