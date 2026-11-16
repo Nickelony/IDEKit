@@ -15,9 +15,9 @@ using IconImage = System.Windows.Media.ImageSource;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Gives each row of the completion popup a dot in the color of its kind, so a snippet, a keyword and a function
-/// that share a label tell apart at a glance.
+/// Gives each row of the completion popup a dot in the color of its kind.
 /// </summary>
+/// <remarks>The dots let a snippet, a keyword and a function that share a label tell apart at a glance.</remarks>
 internal sealed class SampleCompletionIcons
 {
 	private static readonly ArgbColor s_callable = ArgbColor.FromRgb(0xB1, 0x80, 0xD7);
