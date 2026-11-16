@@ -188,6 +188,88 @@ public sealed class OutputLinkScannerTests
 		Assert.IsEmpty(tested);
 	}
 
+	private static OutputLinkScanner RecordingScanner(List<string> tested, params string[] allowedUncHosts)
+	{
+		return new(
+			new OutputLinkScannerOptions
+			{
+				Folders = [s_root],
+				AllowedUncHosts = allowedUncHosts,
+
+				FileExists = path =>
+				{
+					tested.Add(path);
+					return true;
+				},
+			}
+		);
+	}
+
+	[TestMethod]
+	[DataRow(@"\\10.255.255.1\share\x.cs(1,1): error", DisplayName = "a compiler message")]
+	[DataRow(@"\\evil.example\share\x.h(1,1)", DisplayName = "a compiler message that ends the line")]
+	[DataRow("//evil.example/share/x.cs:12", DisplayName = "a path with a line and forward slashes")]
+	[DataRow(@"see \\evil.example\share\x.cs here", DisplayName = "a path alone")]
+	[DataRow(@"   at Game.Run() in \\evil.example\share\x.cs:line 3", DisplayName = "a stack frame")]
+	[DataRow(@"\/evil.example/share\x.cs:3", DisplayName = "mixed separators")]
+	[DataRow(@"/_///evil.example/share/x.cs:3", DisplayName = "a source root prefix that hides the separators")]
+	[DataRow(@"   at Game.Run() in \\?\UNC\evil.example\share\x.cs:line 3", DisplayName = "an extended UNC path")]
+	[DataRow(@"\\.\pipe\x.cs(1,1)", DisplayName = "a device path")]
+	[DataRow(@"   at Game.Run() in \\?\C:\x.cs:line 3", DisplayName = "an extended drive path")]
+	public void Scan_ANetworkOrDevicePathOfAHostThatIsNotAllowed_IsNoLinkAndNeverTestedOnDisk(string line)
+	{
+		List<string> tested = [];
+
+		Assert.IsEmpty(RecordingScanner(tested, "other.example").Scan(line));
+		Assert.IsEmpty(tested);
+	}
+
+	[TestMethod]
+	public void Scan_AUncPathOfAnAllowedHost_IsTestedAndLinked()
+	{
+		List<string> tested = [];
+
+		OutputLink link = RecordingScanner(tested, "FILES.example").Scan("//files.example/share/x.cs:12").Single();
+
+		Assert.AreEqual(new TextPosition(11, 0), FileTarget(link).Position);
+		Assert.IsTrue(tested.Single().Contains("files.example", StringComparison.Ordinal));
+	}
+
+	[TestMethod]
+	public void Scan_AnExtendedUncPathOfAnAllowedHost_CountsAsAUncPathOfThatHost()
+	{
+		List<string> tested = [];
+
+		Assert.HasCount(1, RecordingScanner(tested, "files.example").Scan(@"   at Game.Run() in \\?\UNC\files.example\share\x.cs:line 3"));
+		Assert.HasCount(1, tested);
+	}
+
+	[TestMethod]
+	public void Scan_ADevicePath_IsNoLinkWhateverTheAllowedHostsHold()
+	{
+		List<string> tested = [];
+
+		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "pipe", "C:").Scan(@"\\.\pipe\x.cs(1,1)"));
+		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "pipe", "C:").Scan(@"   at Game.Run() in \\?\C:\x.cs:line 3"));
+		Assert.IsEmpty(tested);
+	}
+
+	[TestMethod]
+	public void Scan_ALocalPath_IsUnaffectedByTheUncGuard()
+	{
+		List<string> tested = [];
+
+		Assert.HasCount(1, RecordingScanner(tested).Scan($"{s_game}(12,5): error"));
+		Assert.HasCount(1, RecordingScanner(tested).Scan("see src/Game.cs:3 for it"));
+	}
+
+	[TestMethod]
+	public void AllowedUncHosts_IsEmptyByDefault_AndRejectsNull()
+	{
+		Assert.IsEmpty(OutputLinkScannerOptions.Default.AllowedUncHosts);
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new OutputLinkScannerOptions { AllowedUncHosts = null! });
+	}
+
 	[TestMethod]
 	public void Scan_APathOfAFileThatDoesNotExist_IsNoLink()
 	{

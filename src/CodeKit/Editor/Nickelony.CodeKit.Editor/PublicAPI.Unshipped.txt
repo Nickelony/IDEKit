@@ -1352,6 +1352,8 @@ Nickelony.CodeKit.Editor.Output.OutputLinkScanner.OutputLinkScanner(Nickelony.Co
 Nickelony.CodeKit.Editor.Output.OutputLinkScanner.Scan(string! line) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Output.OutputLink>!
 Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions
 Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions!
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.AllowedUncHosts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.AllowedUncHosts.init -> void
 Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.Equals(Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions? other) -> bool
 Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.FileExists.get -> System.Func<string!, bool>?
 Nickelony.CodeKit.Editor.Output.OutputLinkScannerOptions.FileExists.init -> void

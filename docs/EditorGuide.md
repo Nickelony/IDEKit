@@ -758,6 +758,12 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
   `OutputLinkScannerOptions.Folders` in turn, with the `/_/` prefix that a deterministic build gives the source root
   counted as relative. `FileExists` replaces the disk test, so a host that scans every line of a long output keeps
   the file system out of it.
+- **A network path is no link unless its host is allowed.** Output can echo any path, and testing `\\host\share\File.cs`
+  or `//host/share/File.cs` makes the machine contact that host, which blocks for many seconds when the host does not
+  answer and can send the user's credentials to a host that the output chose. The scanner never passes such a path to
+  `FileExists` unless `OutputLinkScannerOptions.AllowedUncHosts` names the host, compared without regard to case.
+  A device path (`\\.\` or `\\?\`) is never a link, except that `\\?\UNC\host\share` counts as a path of its host.
+  The rule reads the spelling of the output, so it holds on every platform.
 - **A link never overlaps another.** The web address wins over a path inside it, then the stack frame, the compiler
   message, the `path:line` form and the path alone. Punctuation that ends a sentence or closes a bracket after a
   web address or a path alone stays outside the link, and only a stack frame may name a path with a space in it.

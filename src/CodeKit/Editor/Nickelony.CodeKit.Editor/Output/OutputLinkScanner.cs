@@ -12,11 +12,12 @@ namespace Nickelony.CodeKit.Editor.Output;
 /// <para>
 /// A file
 /// is named by a compiler message <c>File.cs(12,5): error</c>, a .NET stack frame <c>at X in /path/File.cs:line 12</c>,
-/// the <c>path:line:column</c> of a compiler, a linter or an interpreter, or a path alone. A line and a column
-/// are one-based as the tool printed them, and the target holds them zero-based, counting UTF-16 code
-/// units as the tool did. A path is a link only to a file that exists, found as written or below the first
-/// of <see cref="OutputLinkScannerOptions.Folders"/> that holds it; the <c>/_/</c> prefix that a deterministic build
-/// gives the source root counts as relative.
+/// the <c>path:line:column</c> of a compiler, a linter or an interpreter,
+/// or a path alone. A line and a column are one-based as the tool printed them, and the target holds them zero-based,
+/// counting UTF-16 code units as the tool did. A path is a link only to a file that exists, found as written
+/// or below the first of <see cref="OutputLinkScannerOptions.Folders"/> that holds it; the <c>/_/</c> prefix
+/// that a deterministic build gives the source root counts as relative. A UNC path is tested only when its host
+/// is in <see cref="OutputLinkScannerOptions.AllowedUncHosts"/>, and a device path never is.
 /// </para>
 /// <para>
 /// A path alone is a rooted path, or a relative path with a directory separator and a file extension, so a bare
@@ -36,11 +37,13 @@ public sealed partial class OutputLinkScanner
 	private static readonly char[] s_trailingPunctuation = ['.', ',', ';', ':', '!', '?', ')', ']', '}', '\'', '"'];
 
 	private readonly IReadOnlyList<string> _folders;
+	private readonly IReadOnlyList<string> _allowedUncHosts;
+
 	private readonly Func<string, bool> _fileExists;
 	private readonly int _maxLineCharacters;
 
 	/// <param name="options">
-	/// The folders, the file test and the line limit,
+	/// The folders, the allowed UNC hosts, the file test and the line limit,
 	/// or <see langword="null"/> for <see cref="OutputLinkScannerOptions.Default"/>.
 	/// </param>
 	public OutputLinkScanner(OutputLinkScannerOptions? options = null)
@@ -48,6 +51,7 @@ public sealed partial class OutputLinkScanner
 		options ??= OutputLinkScannerOptions.Default;
 
 		_folders = options.Folders;
+		_allowedUncHosts = options.AllowedUncHosts;
 		_fileExists = options.FileExists ?? File.Exists;
 		_maxLineCharacters = options.MaxLineCharacters;
 	}
@@ -127,7 +131,7 @@ public sealed partial class OutputLinkScanner
 		if (isSourceRootRelative)
 			path = path[3..];
 
-		if (path.Length == 0)
+		if (path.Length == 0 || IsBlockedNetworkPath(path))
 			return null;
 
 		IEnumerable<string> candidates =
@@ -141,6 +145,51 @@ public sealed partial class OutputLinkScanner
 
 		return null;
 	}
+
+	// A path that starts with two separators of either kind names a network host, and one that continues with "." or "?" names a device. Both
+	// are tested on the spelling of the output, not on what the platform makes of it, so the answer is the same everywhere and the file test
+	// never sees a path that would contact a host nobody allowed.
+	private bool IsBlockedNetworkPath(string path)
+	{
+		if (path.Length < 2 || !IsSeparator(path[0]) || !IsSeparator(path[1]))
+			return false;
+
+		ReadOnlySpan<char> rest = path.AsSpan(2);
+		ReadOnlySpan<char> host = TakeSegment(ref rest);
+
+		if (host is "." or "?")
+		{
+			bool isUnc = host is "?" && TakeSegment(ref rest).Equals("UNC", StringComparison.OrdinalIgnoreCase);
+
+			if (!isUnc)
+				return true;
+
+			host = TakeSegment(ref rest);
+		}
+
+		foreach (string allowed in _allowedUncHosts)
+		{
+			if (host.Equals(allowed, StringComparison.OrdinalIgnoreCase))
+				return false;
+		}
+
+		return true;
+	}
+
+	private static ReadOnlySpan<char> TakeSegment(ref ReadOnlySpan<char> rest)
+	{
+		int end = rest.IndexOfAny('\\', '/');
+
+		if (end < 0)
+			end = rest.Length;
+
+		ReadOnlySpan<char> segment = rest[..end];
+		rest = rest[Math.Min(end + 1, rest.Length)..];
+
+		return segment;
+	}
+
+	private static bool IsSeparator(char character) => character is '\\' or '/';
 
 	[GeneratedRegex("""https?://[^\s<>"'`]+""", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 	private static partial Regex WebAddress();
