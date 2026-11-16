@@ -144,7 +144,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 	}
 
 	[TestMethod]
-	public async Task Rename_ToADocumentWhoseOpenWaitsForTheStartup_FindsTheDestinationTracked()
+	public async Task Rename_ToADocumentWhoseOpenWaitsForTheStartup_MergesIntoTheDestination()
 	{
 		string newFilePath = TestPaths.Script("b.lua");
 
@@ -168,9 +168,10 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 
 		await WaitForFinishedCallsAsync(fixture);
 
-		// The rename follows the open of its destination, so it finds the destination tracked and leaves both documents as they are.
-		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didOpen"], client.GetSentMethodNames());
-		Assert.IsTrue(fixture.Documents.IsTracked(s_filePath));
+		// The rename follows the open of its destination, so it finds the destination held open: the source closes on the server and
+		// its lease moves to the destination, whose text the rename keeps.
+		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didOpen", "textDocument/didClose"], client.GetSentMethodNames());
+		Assert.IsFalse(fixture.Documents.IsTracked(s_filePath));
 		Assert.IsTrue(fixture.Documents.IsTracked(newFilePath));
 	}
 

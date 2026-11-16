@@ -740,7 +740,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 	}
 
 	[TestMethod]
-	public async Task RenameDocument_WithAlreadyTrackedDestination_IsANoOp()
+	public async Task RenameDocument_WithAlreadyTrackedDestination_FoldsTheSourceIntoTheDestination()
 	{
 		string destinationFilePath = Path.Combine(s_workspaceRoot, "Scripts", "destination.test");
 
@@ -756,15 +756,16 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(destinationFilePath), Content);
 
-		// An update for the tracked destination queues behind the rename, so its delivery also proves the rename
-		// completed without a rename.
+		// An update for the destination queues behind the rename, so its delivery also proves the rename completed.
 		provider.UpdateDocument(TestDocumentUris.Of(destinationFilePath), "line three");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
-		Assert.AreEqual(2, client.GetSentMethodCount("textDocument/didOpen"));
-		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
-		Assert.IsEmpty(host.RenamedPaths);
-		Assert.IsNotNull(provider.GetTrackedSnapshot(s_filePath));
+
+		// The destination text changed, so the server closes the destination and the source, and opens the destination again.
+		Assert.AreEqual(3, client.GetSentMethodCount("textDocument/didOpen"));
+		Assert.AreEqual(2, client.GetSentMethodCount("textDocument/didClose"));
+		Assert.Contains(destinationFilePath, host.RenamedPaths);
+		Assert.IsNull(provider.GetTrackedSnapshot(s_filePath));
 		Assert.IsNotNull(provider.GetTrackedSnapshot(destinationFilePath));
 	}
 

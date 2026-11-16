@@ -365,6 +365,14 @@ Two URIs that are equal under the policy are one document, so a rename between t
 spellings that differ only in case are two documents on a volume that the policy declares case-sensitive, and
 a rename between them is a rename.
 
+A rename onto a URI the provider already tracks never leaves a ghost behind:
+
+- A destination that no host holds open (a request left it tracked) is closed on the server first, and the renamed
+  document takes its place.
+- A destination that a host holds open keeps its record and takes the open leases of the renamed document, so the
+  host closes it once per open it made. The server closes the old URI, and it closes and reopens the destination only
+  when the text of the rename differs from the destination's text.
+
 ### Watching, edits and diagnostics for a non-file document
 
 - **Watching reads files only.** A non-file document is never watched, and no file change names one.

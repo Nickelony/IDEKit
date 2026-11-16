@@ -10,13 +10,19 @@ internal enum MirroredDocumentRenameOutcome
 	SourceUntracked = 1,
 
 	/// <summary>
-	/// The destination document was already tracked, so no URI changed and no request mirrors the call.
+	/// The destination was tracked without an open lease, so its record is gone and the renamed record took its place.
 	/// </summary>
-	DestinationTracked = 2,
+	DestinationReplaced = 2,
 
 	/// <summary>
 	/// The rename landed; the carried request mirrors it to the server as a close/open pair when the server copy
 	/// was open.
 	/// </summary>
 	Renamed = 3,
+
+	/// <summary>
+	/// The destination was tracked with an open lease, so it keeps its record, takes the open leases of the source
+	/// and the content of the rename, and the source record is gone.
+	/// </summary>
+	DestinationMerged = 4,
 }

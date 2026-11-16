@@ -7,7 +7,9 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// A rename cancels the update queued for the vacated URI, announces both identities as invalidated,
 /// and renames a close deferred by a request lease with the document. A server copy that was open is closed
-/// under the old identity and opened under the new one when a server session is running.
+/// under the old identity and opened under the new one when a server session is running. A destination that no host
+/// holds open is closed on the server first and replaced, and a destination that a host holds open takes the leases
+/// of the source and is reopened only when its content changes.
 /// </remarks>
 internal sealed class DocumentRenameCoordinator
 {
@@ -138,10 +140,19 @@ internal sealed class DocumentRenameCoordinator
 		_signals.Invalidated(newDocumentUri);
 
 		// A close deferred while a request lease kept the old URI tracked follows the renamed document, so the
-		// eventual request release still completes it.
-		_pendingCloses.Rename(oldDocumentUri, newDocumentUri);
+		// eventual request release still completes it. A destination that a host holds open has no deferred close
+		// to keep, and one that was replaced loses the close it had deferred.
+		if (renameRequest.MergedIntoDestination)
+		{
+			_pendingCloses.Cancel(oldDocumentUri);
+		}
+		else
+		{
+			_pendingCloses.Cancel(newDocumentUri);
+			_pendingCloses.Rename(oldDocumentUri, newDocumentUri);
+		}
 
-		if (!renameRequest.ReopenServerDocument)
+		if (!renameRequest.SendsToServer)
 			return renameRequest;
 
 		// The startup-succeeded flag is not consulted here either (see CloseDocument): during a restart replay
@@ -155,6 +166,17 @@ internal sealed class DocumentRenameCoordinator
 
 		try
 		{
+			// The replaced destination closes first: it holds the URI the renamed document opens under.
+			if (renameRequest.ReplacedDocument is not null)
+			{
+				await _notificationSender
+					.SendAsync(
+						new DocumentSynchronizationDirective(DocumentSynchronizationKind.Close, renameRequest.ReplacedDocument),
+						cancellationToken
+					)
+					.ConfigureAwait(false);
+			}
+
 			if (renameRequest.PreviousDocument is not null)
 			{
 				await _notificationSender
@@ -165,9 +187,15 @@ internal sealed class DocumentRenameCoordinator
 					.ConfigureAwait(false);
 			}
 
-			await _notificationSender
-				.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, renameRequest.RenamedDocument), cancellationToken)
-				.ConfigureAwait(false);
+			if (renameRequest.ReopenServerDocument)
+			{
+				await _notificationSender
+					.SendAsync(
+						new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, renameRequest.RenamedDocument),
+						cancellationToken
+					)
+					.ConfigureAwait(false);
+			}
 		}
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
@@ -194,7 +222,12 @@ internal sealed class DocumentRenameCoordinator
 	/// </returns>
 	private static bool ContentChangedByRename(DocumentRenameDirective renameRequest)
 	{
-		return renameRequest.PreviousDocument is { } previousDocument
-			&& !string.Equals(previousDocument.Content, renameRequest.RenamedDocument.Content, StringComparison.Ordinal);
+		if (!renameRequest.ReopenServerDocument)
+			return false;
+
+		// A destination that took the rename reopens only when its content changed, and a renamed record reopens with the content it had.
+		return renameRequest.MergedIntoDestination
+			|| renameRequest.PreviousDocument is { } previousDocument
+				&& !string.Equals(previousDocument.Content, renameRequest.RenamedDocument.Content, StringComparison.Ordinal);
 	}
 }

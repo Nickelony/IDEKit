@@ -601,11 +601,16 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </para>
 	/// <para>
 	/// The rename is evaluated asynchronously against the tracked state its exclusive operation observes:
-	/// a rename whose source is not tracked, or whose destination is already tracked, is a no-op that leaves
-	/// every pending update in place. Only a completed rename cancels a stale update queued for the vacated old URI;
-	/// updates for the destination URI stay queued because they were requested after this call and carry newer content
-	/// for the document's new identity. A completed rename keeps the open leases and the supplied content, and it keeps
-	/// cached results valid for unchanged content; a content change invalidates them.
+	/// a rename whose source is not tracked is a no-op that leaves every pending update in place.
+	/// Only a completed rename cancels a stale update queued for the vacated old URI; updates for the destination URI
+	/// stay queued because they were requested after this call and carry newer content for the document's new identity.
+	/// A completed rename keeps the open leases and the supplied content, and it keeps cached results valid
+	/// for unchanged content; a content change invalidates them.
+	/// </para>
+	/// <para>
+	/// A destination the provider already tracks does not refuse the rename. A destination that no host holds
+	/// open is closed on the server and replaced. A destination that a host holds open keeps its record, takes the open
+	/// leases of the old document, and the host closes it once per open it made.
 	/// </para>
 	/// <para>
 	/// The rename applies

@@ -364,7 +364,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void Rename_WhenDestinationIsAlreadyTracked_ReportsDestinationTrackedAndPreservesTrackedDocuments()
+	public void Rename_WhenAHostHoldsTheDestinationOpen_MergesTheSourceIntoItAndMovesTheLeases()
 	{
 		string oldFilePath = TestPaths.Script("source.ext");
 		string newFilePath = TestPaths.Script("target.ext");
@@ -374,24 +374,82 @@ public sealed partial class MirroredDocumentTrackerTests
 		tracker.Synchronize(oldFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.Synchronize(newFilePath, "return 2", leases: DocumentLeaseKinds.Open);
 
-		MirroredDocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
+		MirroredDocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, content: "return 1", hostVersion: 7);
 
-		Assert.AreEqual(MirroredDocumentRenameOutcome.DestinationTracked, result.Outcome);
-		Assert.IsNull(result.Directive);
-		Assert.IsNotNull(tracker.GetDocumentSnapshot(oldFilePath));
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DestinationMerged, result.Outcome);
+		Assert.IsNotNull(result.Directive);
+
+		DocumentRenameDirective directive = result.Directive.Value;
+
+		Assert.IsTrue(directive.MergedIntoDestination);
+		Assert.IsTrue(directive.ReopenServerDocument);
+		Assert.AreEqual("return 1", directive.PreviousDocument?.Content);
+		Assert.AreEqual("return 2", directive.ReplacedDocument?.Content);
+		Assert.AreEqual("return 1", directive.RenamedDocument.Content);
+		Assert.IsNull(tracker.GetDocumentSnapshot(oldFilePath));
 
 		MirroredDocumentSnapshot? destinationDocument = tracker.GetDocumentSnapshot(newFilePath);
 
 		Assert.IsNotNull(destinationDocument);
-		Assert.AreEqual("return 2", destinationDocument.Content);
-		Assert.AreEqual(1, destinationDocument.Version);
-		Assert.AreEqual(DocumentCloseOutcome.Closed, tracker.Close(oldFilePath).Outcome);
+		Assert.AreEqual("return 1", destinationDocument.Content);
+		Assert.AreEqual(2, destinationDocument.Version);
+		Assert.AreEqual(7, tracker.GetHostVersion(newFilePath, destinationDocument.Version));
+
+		// The destination holds its own open lease and the one of the source, so the first close leaves it open.
+		Assert.AreEqual(DocumentCloseOutcome.StillOpen, tracker.Close(newFilePath).Outcome);
 
 		DocumentCloseResult closedDestinationResult = tracker.Close(newFilePath);
 
 		Assert.AreEqual(DocumentCloseOutcome.Closed, closedDestinationResult.Outcome);
-		Assert.IsNotNull(closedDestinationResult.ClosingDocument);
-		Assert.AreEqual("return 2", closedDestinationResult.ClosingDocument.Content);
+		Assert.AreEqual("return 1", closedDestinationResult.ClosingDocument?.Content);
+	}
+
+	[TestMethod]
+	public void Rename_WhenAHostHoldsTheDestinationOpenWithTheSameContent_DoesNotReopenIt()
+	{
+		string oldFilePath = TestPaths.Script("source.ext");
+		string newFilePath = TestPaths.Script("target.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(oldFilePath, "return 1", leases: DocumentLeaseKinds.Open);
+		tracker.Synchronize(newFilePath, "return 1", leases: DocumentLeaseKinds.Open);
+
+		DocumentRenameDirective directive = tracker.Rename(oldFilePath, newFilePath, "return 1").Directive!.Value;
+
+		Assert.IsFalse(directive.ReopenServerDocument);
+		Assert.IsNull(directive.ReplacedDocument);
+		Assert.IsNotNull(directive.PreviousDocument);
+		Assert.AreEqual(1, tracker.GetDocumentSnapshot(newFilePath)?.Version);
+	}
+
+	[TestMethod]
+	public void Rename_WhenNoHostHoldsTheDestinationOpen_ReplacesItsRecord()
+	{
+		string oldFilePath = TestPaths.Script("source.ext");
+		string newFilePath = TestPaths.Script("target.ext");
+
+		var tracker = new MirroredDocumentTracker();
+		var requestLease = new DocumentRequestLease();
+
+		tracker.Synchronize(oldFilePath, "return 1", leases: DocumentLeaseKinds.Open);
+		tracker.Synchronize(filePath: newFilePath, content: "return 2", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
+
+		tracker.ReleaseRequestByLease(requestLease);
+
+		MirroredDocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
+
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DestinationReplaced, result.Outcome);
+		Assert.IsNotNull(result.Directive);
+
+		DocumentRenameDirective directive = result.Directive.Value;
+
+		Assert.IsFalse(directive.MergedIntoDestination);
+		Assert.IsTrue(directive.ReopenServerDocument);
+		Assert.AreEqual("return 2", directive.ReplacedDocument?.Content);
+		Assert.IsNull(tracker.GetDocumentSnapshot(oldFilePath));
+		Assert.AreEqual("return 1", tracker.GetDocumentSnapshot(newFilePath)?.Content);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, tracker.Close(newFilePath).Outcome);
 	}
 
 	[TestMethod]
@@ -503,7 +561,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void Rename_OntoTheCaseVariantOfAnotherTrackedDocument_IsRefusedOnlyWhereTheVolumeCallsThemOne()
+	public void Rename_OntoTheCaseVariantOfAnotherTrackedDocument_MergesOnlyWhereTheVolumeCallsThemOne()
 	{
 		string volume = TestPaths.Script("ci");
 
@@ -525,7 +583,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		foreach (string path in new[] { insideSource, insideOccupant, outsideSource, outsideOccupant })
 			tracker.Synchronize(path, "return 1", leases: DocumentLeaseKinds.Open);
 
-		Assert.AreEqual(MirroredDocumentRenameOutcome.DestinationTracked, tracker.Rename(insideSource, insideTarget, "return 1").Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DestinationMerged, tracker.Rename(insideSource, insideTarget, "return 1").Outcome);
 		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(outsideSource, outsideTarget, "return 1").Outcome);
 	}
 

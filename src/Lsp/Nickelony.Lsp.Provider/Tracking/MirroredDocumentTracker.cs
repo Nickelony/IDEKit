@@ -252,10 +252,16 @@ internal sealed class MirroredDocumentTracker
 	/// <summary>Renames a tracked document to a new URI.</summary>
 	/// <returns>
 	/// The rename outcome and, when the rename landed, the request that should be mirrored to the server.
-	/// URIs that identify the same document under the document identity, an untracked source, and an already-tracked
-	/// destination each leave every record untouched and carry no request.
+	/// URIs that identify the same document under the document identity and an untracked source each leave every record
+	/// untouched and carry no request.
 	/// </returns>
 	/// <remarks>
+	/// <para>
+	/// A destination that is already tracked never refuses the rename. A destination that no host
+	/// holds open loses its record, which the request carries as the replaced document when the server holds it open.
+	/// A destination that a host holds open keeps its record, takes the open leases of the source and the content
+	/// of the rename, and the source record goes.
+	/// </para>
 	/// <para>
 	/// When the old and new URIs identify the same document (for example a case-only
 	/// rename on a case-insensitive host), the call leaves the tracked record in place and takes
@@ -296,8 +302,19 @@ internal sealed class MirroredDocumentTracker
 			if (!_documents.TryGet(oldDocumentUri, out TrackedDocumentState? state))
 				return new(MirroredDocumentRenameOutcome.SourceUntracked, null);
 
-			if (_documents.Contains(newDocumentUri))
-				return new(MirroredDocumentRenameOutcome.DestinationTracked, null);
+			MirroredDocumentSnapshot? replacedDocument = null;
+			bool destinationReplaced = false;
+
+			if (_documents.TryGet(newDocumentUri, out TrackedDocumentState? destination))
+			{				if (destination.Leases.HasOpenLeases)
+					return MergeIntoDestination(oldDocumentUri, source: state, destination, content, hostVersion);
+
+				// No host holds the destination open, so a request or an earlier open left it behind and the renamed document takes its place.
+				replacedDocument = destination.IsOpen ? destination.CreateSnapshot() : null;
+				destinationReplaced = true;
+
+				_documents.Remove(newDocumentUri);
+			}
 
 			string safeContent = content ?? state.Content;
 			bool contentChanged = !string.Equals(state.Content, safeContent, StringComparison.Ordinal);
@@ -320,8 +337,71 @@ internal sealed class MirroredDocumentTracker
 
 			_documents.Set(newDocumentUri, state);
 
-			return new(MirroredDocumentRenameOutcome.Renamed, new(previousDocument, state.CreateSnapshot(), previousDocument is not null));
+			return new(
+				destinationReplaced ? MirroredDocumentRenameOutcome.DestinationReplaced : MirroredDocumentRenameOutcome.Renamed,
+
+				new(
+					previousDocument,
+					RenamedDocument: state.CreateSnapshot(),
+					ReopenServerDocument: previousDocument is not null,
+					replacedDocument
+				)
+			);
 		}
+	}
+
+	/// <summary>
+	/// Folds a renamed document into a destination that a host holds open: the destination takes the open leases
+	/// of the source and the content of the rename, and the source record goes.
+	/// </summary>
+	/// <remarks>
+	/// The caller must hold the tracker lock. The server closes the source, and it closes and reopens the destination
+	/// only when the content differs, so a destination whose text the rename keeps is not reopened.
+	/// </remarks>
+	private MirroredDocumentRenameResult MergeIntoDestination(
+		DocumentUri oldDocumentUri,
+		TrackedDocumentState source,
+		TrackedDocumentState destination,
+		string? content,
+		long? hostVersion
+	)
+	{
+		string safeContent = content ?? source.Content;
+		bool contentChanged = !string.Equals(destination.Content, safeContent, StringComparison.Ordinal);
+
+		MirroredDocumentSnapshot? previousDocument = source.IsOpen ? source.CreateSnapshot() : null;
+		MirroredDocumentSnapshot? replacedDocument = contentChanged && destination.IsOpen ? destination.CreateSnapshot() : null;
+
+		_documents.Remove(oldDocumentUri);
+
+		for (int movedLease = 0; movedLease < source.Leases.OpenLeaseCount; movedLease++)
+			_documents.AcquireOpenLease(destination);
+
+		if (contentChanged)
+		{
+			destination.ReplaceContent(safeContent, hostVersion);
+
+			// The cached payloads were produced for the previous content, so they would describe text that is gone.
+			destination.ClearPayloadCaches();
+		}
+		else if (hostVersion is { } restatedVersion)
+		{
+			destination.SetHostVersion(restatedVersion);
+		}
+
+		destination.SetLastAccessStamp(_documents.NextAccessStamp());
+
+		return new(
+			MirroredDocumentRenameOutcome.DestinationMerged,
+
+			new(
+				previousDocument,
+				RenamedDocument: destination.CreateSnapshot(),
+				ReopenServerDocument: replacedDocument is not null,
+				replacedDocument,
+				MergedIntoDestination: true
+			)
+		);
 	}
 
 	/// <summary>Marks every tracked document as locally closed before a language-server restart.</summary>
