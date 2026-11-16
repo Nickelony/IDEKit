@@ -27,23 +27,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 /// the document holds.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The ghost text takes horizontal space at the caret offset and owns no offset of its own, so the caret,
-/// the selection and the text of the document never see it. The caret stays in front of it, and a key press that moves
-/// the caret forward from there crosses it. Only the first line of the suggestion is drawn; a suggestion of several
-/// lines ends in a marker that says more text follows.
-/// </para>
-/// <para>
-/// The host removes the generator from the text view before the view
-/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
+/// the selection and the text of the document never see it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The caret stays in front of the ghost text, and a key press that moves the caret forward from there crosses it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Only the first line of the suggestion is drawn. A suggestion of several lines ends in a marker that says
+/// more text follows.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The host removes the generator from the text view before the view is torn down.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The generator is single-threaded: call its members from the thread that owns the view.
 /// The controller of <see cref="InlineCompletionControllerFactory"/> sets the ghost.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The ghost
 /// text takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground"/>,
 /// which the text view resolves, so a switch of the theme variant redraws it. A <see cref="Style"/> that the host
 /// assigns outranks the key.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVisualLineTransformer
 {
