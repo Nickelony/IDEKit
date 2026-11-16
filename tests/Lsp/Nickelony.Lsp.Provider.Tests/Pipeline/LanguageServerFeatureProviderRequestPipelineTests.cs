@@ -1014,8 +1014,8 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 	}
 
 	/// <summary>
-	/// Opens the document, then holds the first change the client is asked to send until a cancellation aborts it or
-	/// <paramref name="release"/> completes.
+	/// Opens the document, then holds the first change the client is asked to send until a cancellation aborts
+	/// it or <paramref name="release"/> completes.
 	/// </summary>
 	private static async Task OpenAndStartARunningUpdateAsync(
 		LanguageServerFeatureProvider provider,

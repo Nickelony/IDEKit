@@ -140,6 +140,7 @@ internal sealed class ViewTestHost : IDisposable
 		View.Refresh();
 	}
 #endif // AVALONIA
+
 	/// <summary>
 	/// Runs the layout pass that follows a change of the rows, as the dispatcher does before the next frame.
 	/// </summary>

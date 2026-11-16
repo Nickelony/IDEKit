@@ -116,7 +116,8 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		if (registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is not { } command)
 			return false;
 
-		return ExecutableCommandLine.ExtractExecutable(command) is { } executable && string.Equals(executable, openWith, StringComparison.OrdinalIgnoreCase);
+		return ExecutableCommandLine.ExtractExecutable(command) is { } executable
+			&& string.Equals(executable, openWith, StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsRegistryFailure(Exception exception) =>

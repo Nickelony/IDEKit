@@ -12,16 +12,17 @@ namespace Nickelony.Samples.Avalonia;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes,
-/// and the panels as the records of the dock, because the serializers of Dock read back neither. The tabs themselves
-/// come from the state of the tabs, which opens each remembered file in one group, so a restore moves those tabs
-/// into the groups and windows of the saved state and arranges them. A file that a saved group names and that has no
-/// open tab leaves its place empty, and a document that stood in several groups keeps its tab in the first one.
+/// The editor layout is saved as the <see cref="EditorLayoutState"/>
+/// that <see cref="EditorLayout.Capture"/> writes, and the panels as the records of the dock, because the serializers
+/// of Dock read back neither. The tabs themselves come from the state of the tabs, which opens each remembered
+/// file in one group, so a restore moves those tabs into the groups and windows of the saved state
+/// and arranges them. A file that a saved group names and that has no open tab leaves its place empty, and a document
+/// that stood in several groups keeps its tab in the first one.
 /// </para>
 /// <para>
-/// A person saves the arrangement under a name, switches between the saved layouts
-/// and deletes one, and <see cref="Layouts"/> keeps them in the same file. A switch keeps what the person arranged
-/// in the saved layout that it leaves, and applies the other one the way a restore applies the saved state.
+/// A person saves the arrangement under a name, switches between the saved
+/// layouts and deletes one, and <see cref="Layouts"/> keeps them in the same file. A switch keeps what the person
+/// arranged in the saved layout that it leaves, and applies the other one the way a restore applies the saved state.
 /// The default layout is the arrangement the sample started with, which no switch changes, so choosing it brings
 /// back a panel that the person hid or moved.
 /// </para>

@@ -46,7 +46,8 @@ internal sealed class SampleDrafts : IDisposable
 
 		_restorer = new DocumentDraftRestorer(documents.Coordinator, SampleEncodings.OpenOptions);
 
-		_synchronizer.DraftFailed += (object? _, DraftFailedEventArgs e) => dispatcher.Post(() => statusBar.Report($"A draft could not be kept: {e.Failure.Message}"));
+		_synchronizer.DraftFailed += (object? _, DraftFailedEventArgs e) =>
+			dispatcher.Post(() => statusBar.Report($"A draft could not be kept: {e.Failure.Message}"));
 	}
 
 	/// <summary>Puts the drafts of the previous run back and reports what it did.</summary>

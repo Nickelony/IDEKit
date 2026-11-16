@@ -7,9 +7,9 @@ namespace Nickelony.Samples;
 /// </summary>
 /// <remarks>
 /// The night theme is one file with comments and a trailing comma. The day theme includes a base file and overrides
-/// three of its colors, so the import shows the include, and it names no <c>type</c>, as the light themes of Visual Studio
-/// Code do, so the import takes its kind from the editor background. Both leave out most keys, which then take the colors
-/// of their kind, and the night theme sets keys that no editor surface reads.
+/// three of its colors, so the import shows the include, and it names no <c>type</c>, as the light themes of Visual
+/// Studio Code do, so the import takes its kind from the editor background. Both leave out most keys, which then take
+/// the colors of their kind, and the night theme sets keys that no editor surface reads.
 /// </remarks>
 internal static class SampleThemeFiles
 {

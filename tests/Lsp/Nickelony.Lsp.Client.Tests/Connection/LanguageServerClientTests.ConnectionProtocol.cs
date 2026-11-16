@@ -427,7 +427,11 @@ public sealed partial class LanguageServerClientTests
 	{
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		Task<TestValuePayload> requestTask = scripted.Client.SendRequestAsync<TestValuePayload>("example/void", parameters: null, CancellationToken.None);
+		Task<TestValuePayload> requestTask = scripted.Client.SendRequestAsync<TestValuePayload>(
+			"example/void",
+			parameters: null,
+			CancellationToken.None
+		);
 
 		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "example/void").ConfigureAwait(false);
 

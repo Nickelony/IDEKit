@@ -4,8 +4,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers the restart that the callers of a down connection share and its interplay with a restart on request: which
-/// call stops the server, who sees a fault, and what a canceled or racing caller leaves behind.
+/// Covers the restart that the callers of a down connection share and its interplay with a restart on request:
+/// which call stops the server, who sees a fault, and what a canceled or racing caller leaves behind.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderSharedRestartTests
@@ -63,7 +63,11 @@ public sealed class LanguageServerFeatureProviderSharedRestartTests
 		provider.CapabilitiesChanged += (_, _) => source.Cancel();
 		client.BlockNextEnsureStartedAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => provider.RestartServerAsync(source.Token).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)).ConfigureAwait(false);
+		await Assert
+			.ThrowsAsync<OperationCanceledException>(() =>
+				provider.RestartServerAsync(source.Token).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			)
+			.ConfigureAwait(false);
 
 		client.ReleaseEnsureStartedAsync();
 
@@ -159,7 +163,7 @@ public sealed class LanguageServerFeatureProviderSharedRestartTests
 		}
 
 		lock (unobserved)
-			CollectionAssert.DoesNotContain(unobserved, Marker);
+			Assert.DoesNotContain(Marker, unobserved);
 
 		// The restart runs in a method of its own, so no local of this method keeps its task alive for the collection above.
 		async Task FaultTheRestartAsync()
@@ -186,7 +190,10 @@ public sealed class LanguageServerFeatureProviderSharedRestartTests
 			Assert.IsTrue(await TestPolling.ForConditionAsync(() => client.StartCallCount == 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 			source.Cancel();
-			await Assert.ThrowsAsync<OperationCanceledException>(() => hover.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)).ConfigureAwait(false);
+
+			await Assert
+				.ThrowsAsync<OperationCanceledException>(() => hover.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken))
+				.ConfigureAwait(false);
 
 			client.ReleaseEnsureStartedAsync();
 

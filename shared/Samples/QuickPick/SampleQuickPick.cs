@@ -37,9 +37,9 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// <para>
 /// The files mode has no prefix, so it opens with Ctrl+P; the other modes are picked by typing their prefix,
-/// and <c>?</c> lists them. The icon of a command is a dot in the color of its category, and an unsaved document
-/// shows an orange dot, which shows how the popup asks the host for the image of an icon key. A file name followed
-/// by a colon and a line, as in <c>sample.lua:12</c>, opens the file at that line.
+/// and <c>?</c> lists them. The icon of a command is a dot in the color of its category, and an unsaved document shows
+/// an orange dot, which shows how the popup asks the host for the image of an icon key. A file name followed by a colon
+/// and a line, as in <c>sample.lua:12</c>, opens the file at that line.
 /// </para>
 /// <para>
 /// Ctrl+Shift+O opens the symbols of the active document (<c>@</c>, and <c>@:</c> grouped by kind), and Ctrl+T searches

@@ -41,7 +41,7 @@ public sealed class LanguageServerFeatureProviderSlowBackgroundRequestTests
 	// The fake clock moves in small steps with a real pause between them, so the work that each step releases runs before the next one.
 	private async Task AdvanceAsync(FakeTimeProvider time, TimeSpan total)
 	{
-		for (var passed = TimeSpan.Zero; passed < total; passed += TimeSpan.FromSeconds(1))
+		for (TimeSpan passed = TimeSpan.Zero; passed < total; passed += TimeSpan.FromSeconds(1))
 		{
 			time.Advance(TimeSpan.FromSeconds(1));
 			await Task.Delay(5, TestContext.CancellationToken).ConfigureAwait(false);
@@ -129,7 +129,12 @@ public sealed class LanguageServerFeatureProviderSlowBackgroundRequestTests
 			provider.UpdateDocument(uri, text);
 
 			_ = await provider
-				.GetHoverAsync(filePath: s_path, documentText: text, position: new TextPosition(0, 0), cancellationToken: TestContext.CancellationToken)
+				.GetHoverAsync(
+					filePath: s_path,
+					documentText: text,
+					position: new TextPosition(0, 0),
+					cancellationToken: TestContext.CancellationToken
+				)
 				.ConfigureAwait(false);
 
 			await AdvanceAsync(time, TimeSpan.FromSeconds(15)).ConfigureAwait(false);
@@ -269,7 +274,12 @@ public sealed class LanguageServerFeatureProviderSlowBackgroundRequestTests
 		client.TimedOutHoverRequestsRemaining = 1;
 
 		HoverInformation? hover = await provider
-			.GetHoverAsync(filePath: s_path, documentText: "local value = 1", position: new TextPosition(0, 0), cancellationToken: TestContext.CancellationToken)
+			.GetHoverAsync(
+				filePath: s_path,
+				documentText: "local value = 1",
+				position: new TextPosition(0, 0),
+				cancellationToken: TestContext.CancellationToken
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsNull(hover);

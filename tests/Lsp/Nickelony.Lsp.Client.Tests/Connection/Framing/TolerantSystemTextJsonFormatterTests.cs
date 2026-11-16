@@ -97,8 +97,15 @@ public sealed class TolerantSystemTextJsonFormatterTests
 		JsonRpcRequest[] requests =
 		[
 			new() { RequestId = new RequestId(3), Method = "shutdown" },
-			new() { RequestId = new RequestId(4), Method = "shutdown", ArgumentsList = Array.Empty<object?>() },
-			new() { Method = "exit", ArgumentsList = Array.Empty<object?>() },
+
+			new()
+			{
+				RequestId = new RequestId(4),
+				Method = "shutdown",
+				ArgumentsList = [],
+			},
+
+			new() { Method = "exit", ArgumentsList = [] },
 		];
 
 		foreach (JsonRpcRequest request in requests)
@@ -134,7 +141,7 @@ public sealed class TolerantSystemTextJsonFormatterTests
 	[TestMethod]
 	public void Serialize_ARequestWithoutArguments_LeavesTheRequestAsItWas()
 	{
-		IReadOnlyList<object?> arguments = Array.Empty<object?>();
+		IReadOnlyList<object?> arguments = [];
 		var request = new JsonRpcRequest { Method = "exit", ArgumentsList = arguments };
 
 		_ = Write(request);
@@ -157,11 +164,16 @@ public sealed class TolerantSystemTextJsonFormatterTests
 			logger: NullLogger.Instance
 		);
 
-		var recording = new TolerantSystemTextJsonFormatter { JsonSerializerOptions = LspSerialization.ForMessages(NullLogger.Instance), WireTraffic = tracker };
+		var recording = new TolerantSystemTextJsonFormatter
+		{
+			JsonSerializerOptions = LspSerialization.ForMessages(NullLogger.Instance),
+			WireTraffic = tracker,
+		};
+
 		long recorded = AllocationsOfOneSerialize(recording, message);
 
 		// Recording the head of the message that the report renders costs a few kilobytes, never the 2 MB that the message takes.
-		Assert.IsLessThan(baseline + 256 * 1024, recorded, $"Without the report {baseline} bytes, with it {recorded} bytes.");
+		Assert.IsLessThan(baseline + (256 * 1024), recorded, $"Without the report {baseline} bytes, with it {recorded} bytes.");
 	}
 
 	private static long AllocationsOfOneSerialize(TolerantSystemTextJsonFormatter formatter, JsonRpcMessage message)

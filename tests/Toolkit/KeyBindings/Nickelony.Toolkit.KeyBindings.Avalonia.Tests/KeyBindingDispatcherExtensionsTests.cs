@@ -147,10 +147,17 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control), null));
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Pending,
+			dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control), null)
+		);
 
 		// The caller marks every outcome but NotHandled as consumed, so the wrong stroke is neither typed nor run by the focused control.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.X, AvaloniaKeyModifiers.Control), null));
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Abandoned,
+			dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.X, AvaloniaKeyModifiers.Control), null)
+		);
+
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
 	}

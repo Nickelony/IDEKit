@@ -4,14 +4,8 @@ namespace Nickelony.Toolkit.Tasks.Tests;
 internal static partial class TestMatchers
 {
 	/// <summary>A tool that prints <c>file(line,column): severity CODE: message</c> on one line.</summary>
-	public static ProblemMatcher Flat(string? rootPath = null)
-	{
-		return new()
-		{
-			FileRootPath = rootPath,
-			Patterns = [new ProblemPattern { Regex = CompilerDiagnostic() }],
-		};
-	}
+	public static ProblemMatcher Flat(string? rootPath = null) =>
+		new() { FileRootPath = rootPath, Patterns = [new ProblemPattern { Regex = CompilerDiagnostic() }] };
 
 	/// <summary>
 	/// A tool that prints a file name once, then an indented line for each problem of the file, and a blank line
@@ -22,17 +16,7 @@ internal static partial class TestMatchers
 		return new()
 		{
 			FileRootPath = rootPath,
-
-			Patterns =
-			[
-				new ProblemPattern { Regex = FileHeading() },
-
-				new ProblemPattern
-				{
-					IsLoop = true,
-					Regex = LintFinding(),
-				},
-			],
+			Patterns = [new ProblemPattern { Regex = FileHeading() }, new ProblemPattern { IsLoop = true, Regex = LintFinding() }],
 		};
 	}
 
@@ -44,7 +28,7 @@ internal static partial class TestMatchers
 			Background = new BackgroundPatternPair
 			{
 				Begin = WatchStart(),
-				End = new Regex(@"^\[watch\] end", RegexOptions.CultureInvariant),
+				End = MyRegex(),
 				ActiveOnStart = activeOnStart,
 			},
 		};
@@ -71,4 +55,7 @@ internal static partial class TestMatchers
 
 	[GeneratedRegex(@"^\[watch\] start", RegexOptions.CultureInvariant)]
 	private static partial Regex WatchStart();
+
+	[GeneratedRegex(@"^\[watch\] end", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
 }

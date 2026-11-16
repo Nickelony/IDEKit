@@ -374,8 +374,23 @@ internal static class ItemsControlSeam
 	{
 		for (var node = source as Visual; node is not null && !ReferenceEquals(node, boundary); node = node.GetVisualParent())
 		{
-			if (node is ScrollBar or Thumb or TextBox or Slider or ComboBox or DatePicker or CalendarDatePicker or Button or ToggleButton or MenuItem or NumericUpDown)
+			if (
+				node
+				is ScrollBar
+					or Thumb
+					or TextBox
+					or Slider
+					or ComboBox
+					or DatePicker
+					or CalendarDatePicker
+					or Button
+					or ToggleButton
+					or MenuItem
+					or NumericUpDown
+			)
+			{
 				return true;
+			}
 		}
 
 		return false;
@@ -420,7 +435,15 @@ internal static class ItemsControlSeam
 	private static SourceInput Read(PointerEventArgs e, Element element, bool isPrimaryDown)
 	{
 		Point position = e.GetPosition(element);
-		return new SourceInput(X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS()), isPrimaryDown, Source: e.Source, Event: e);
+
+		return new SourceInput(
+			X: position.X,
+			Y: position.Y,
+			Modifiers: ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS()),
+			isPrimaryDown,
+			Source: e.Source,
+			Event: e
+		);
 	}
 
 	// The modifier that toggles a selection is the command key of the platform: Control, and Command on macOS, where Avalonia reports it as Meta and

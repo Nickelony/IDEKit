@@ -5,9 +5,9 @@ using System.Security.Principal;
 namespace Nickelony.Toolkit.FileOperations.Tests;
 
 /// <summary>
-/// Moves and copies folders on the real disk where a link, a folder that cannot be listed or a file that another
-/// program holds changes what the operation does. The tests that need a link run wherever the session can create a
-/// junction or a symbolic link, and the others run on Windows, where the disk refuses what they set up.
+/// Moves and copies folders on the real disk where a link, a folder that cannot be listed or a file
+/// that another program holds changes what the operation does. The tests that need a link run wherever the session
+/// can create a junction or a symbolic link, and the others run on Windows, where the disk refuses what they set up.
 /// </summary>
 [TestClass]
 public sealed class LocalWritableFileTreeFileSystemFolderTests
@@ -85,7 +85,11 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 			_ = Assert.ThrowsExactly<IOException>(() => _crossVolume.Move(source, target, overwrite: true));
 
 			Assert.AreSequenceEqual(["old.txt"], Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
-			Assert.AreSequenceEqual(["outside", "src", "target"], Directory.GetDirectories(directory.Path).Select(Path.GetFileName).Order().ToArray());
+
+			Assert.AreSequenceEqual(
+				["outside", "src", "target"],
+				Directory.GetDirectories(directory.Path).Select(Path.GetFileName).Order().ToArray()
+			);
 		}
 		finally
 		{

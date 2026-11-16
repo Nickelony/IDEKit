@@ -89,16 +89,8 @@ public sealed class EnumValueStabilityTests
 	public void MarkupKindValues_AreStable() => AssertPinnedValues((MarkupKind.PlainText, 0), (MarkupKind.Markdown, 1));
 
 	[TestMethod]
-	public void MessageTypeValues_AreStable()
-	{
-		AssertPinnedValues(
-			(MessageType.Error, 1),
-			(MessageType.Warning, 2),
-			(MessageType.Info, 3),
-			(MessageType.Log, 4),
-			(MessageType.Debug, 5)
-		);
-	}
+	public void MessageTypeValues_AreStable() =>
+		AssertPinnedValues((MessageType.Error, 1), (MessageType.Warning, 2), (MessageType.Info, 3), (MessageType.Log, 4), (MessageType.Debug, 5));
 
 	[TestMethod]
 	public void SignatureHelpTriggerKindValues_AreStable()

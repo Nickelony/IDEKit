@@ -126,8 +126,7 @@ public static class SavePassPlanner
 		return null;
 	}
 
-	private static string? GetTerminator(LineTerminatorStyle? style) =>
-		style is { } value ? LineTerminatorOperations.GetText(value) : null;
+	private static string? GetTerminator(LineTerminatorStyle? style) => style is { } value ? LineTerminatorOperations.GetText(value) : null;
 
 	private static bool Matches(ITextSnapshot snapshot, int offset, int length, string terminator)
 	{

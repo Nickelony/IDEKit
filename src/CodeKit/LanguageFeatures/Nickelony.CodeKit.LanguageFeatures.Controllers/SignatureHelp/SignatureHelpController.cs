@@ -223,7 +223,10 @@ public sealed partial class SignatureHelpController : IDisposable
 		_dispatcher.VerifyAccess();
 
 		// The caret reader is host code, so a failure is contained and counts as no caret.
-		if (!CallbackContainment.TryRun(callback: GetCaretOffset, reportFault: ReportHostCallbackFault, result: out int caretOffset) || caretOffset < 0)
+		if (
+			!CallbackContainment.TryRun(callback: GetCaretOffset, reportFault: ReportHostCallbackFault, result: out int caretOffset)
+			|| caretOffset < 0
+		)
 		{
 			CancelScheduledRequestCore();
 			return;
@@ -256,8 +259,16 @@ public sealed partial class SignatureHelpController : IDisposable
 		string character = typed.ToString();
 
 		// The provider names its characters from host code, so a failure of either list is contained and counts as naming nothing.
-		if (!CallbackContainment.TryRun(() => characters.TriggerCharacters.Contains(character, StringComparer.Ordinal), ReportHostCallbackFault, out bool isTrigger))
+		if (
+			!CallbackContainment.TryRun(
+				() => characters.TriggerCharacters.Contains(character, StringComparer.Ordinal),
+				ReportHostCallbackFault,
+				out bool isTrigger
+			)
+		)
+		{
 			return;
+		}
 
 		if (isTrigger)
 		{
@@ -265,9 +276,15 @@ public sealed partial class SignatureHelpController : IDisposable
 			return;
 		}
 
-		if (_isVisible
-			&& CallbackContainment.TryRun(() => characters.RetriggerCharacters.Contains(character, StringComparer.Ordinal), ReportHostCallbackFault, out bool isRetrigger)
-			&& isRetrigger)
+		if (
+			_isVisible
+			&& CallbackContainment.TryRun(
+				() => characters.RetriggerCharacters.Contains(character, StringComparer.Ordinal),
+				ReportHostCallbackFault,
+				out bool isRetrigger
+			)
+			&& isRetrigger
+		)
 		{
 			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
 		}

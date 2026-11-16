@@ -23,13 +23,7 @@ internal sealed class ReplacedItem
 	private readonly string _originalPath;
 	private readonly FileStamp? _fileStamp;
 
-	private ReplacedItem(
-		IDocumentFileSystem fileSystem,
-		DocumentIdentityPolicy identity,
-		string originalPath,
-		string asidePath,
-		FileStamp? fileStamp
-	)
+	private ReplacedItem(IDocumentFileSystem fileSystem, DocumentIdentityPolicy identity, string originalPath, string asidePath, FileStamp? fileStamp)
 	{
 		_fileSystem = fileSystem;
 		_identity = identity;
@@ -110,10 +104,21 @@ internal sealed class ReplacedItem
 		{
 			restored = _fileStamp is { } stamp
 				? await _fileSystem
-					.MoveAsync(sourcePath: AsidePath, destinationPath: _originalPath, expectedSourceStamp: stamp, identity: _identity, cancellationToken: CancellationToken.None)
+					.MoveAsync(
+						sourcePath: AsidePath,
+						destinationPath: _originalPath,
+						expectedSourceStamp: stamp,
+						identity: _identity,
+						cancellationToken: CancellationToken.None
+					)
 					.ConfigureAwait(false)
 				: await _fileSystem
-					.MoveDirectoryAsync(sourcePath: AsidePath, destinationPath: _originalPath, identity: _identity, cancellationToken: CancellationToken.None)
+					.MoveDirectoryAsync(
+						sourcePath: AsidePath,
+						destinationPath: _originalPath,
+						identity: _identity,
+						cancellationToken: CancellationToken.None
+					)
 					.ConfigureAwait(false);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)

@@ -24,7 +24,10 @@ public sealed class SampleColorPickerWindowTests
 
 				TextBlock[] labels =
 				[
-					.. window.GetLogicalDescendants().OfType<TextBlock>().Where(block => block.Text?.StartsWith("A ", StringComparison.Ordinal) == true),
+					.. window
+						.GetLogicalDescendants()
+						.OfType<TextBlock>()
+						.Where(block => block.Text?.StartsWith("A ", StringComparison.Ordinal) == true),
 				];
 
 				Assert.HasCount(2, labels);

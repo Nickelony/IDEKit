@@ -1,9 +1,9 @@
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Regular-expression searches over text with LF and CRLF line breaks, each with the text that wrapping every match
-/// in brackets leaves. The pattern builder that the find bar of an editor and the search of a folder share, and each of
-/// the two, pass this table, so one query cannot find different text in the two.
+/// Regular-expression searches over text with LF and CRLF line breaks, each with the text that wrapping
+/// every match in brackets leaves. The pattern builder that the find bar of an editor and the search of a folder share,
+/// and each of the two, pass this table, so one query cannot find different text in the two.
 /// </summary>
 internal static class TestLineAnchors
 {

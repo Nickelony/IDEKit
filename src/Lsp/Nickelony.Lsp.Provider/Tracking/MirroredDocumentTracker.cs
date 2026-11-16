@@ -21,8 +21,6 @@ internal sealed class MirroredDocumentTracker
 {
 	// Tracker state is keyed by document URI and guarded by _syncRoot.
 	private readonly object _syncRoot = new();
-
-	private readonly DocumentUriComparer _comparer;
 	private readonly TrackedDocumentSet _documents;
 	private readonly DocumentSynchronizationCommitter _committer;
 
@@ -42,7 +40,7 @@ internal sealed class MirroredDocumentTracker
 	{
 		identity ??= new DocumentIdentityPolicy();
 
-		_comparer = identity.Comparer;
+		Comparer = identity.Comparer;
 		_documents = new TrackedDocumentSet(_syncRoot, identity);
 
 		_committer = new DocumentSynchronizationCommitter(
@@ -54,7 +52,7 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>The comparer that decides which spellings of a URI name one document.</summary>
-	internal DocumentUriComparer Comparer => _comparer;
+	internal DocumentUriComparer Comparer { get; }
 
 	/// <summary>Returns the current snapshot for a tracked document.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
@@ -288,7 +286,7 @@ internal sealed class MirroredDocumentTracker
 		// A same-document rename mirrors nothing to the server. Committing supplied content here would advance the
 		// tracked content without any request reaching the server, so a later incremental change would compute its
 		// range against text the server never received.
-		if (_comparer.Equals(oldDocumentUri, newDocumentUri))
+		if (Comparer.Equals(oldDocumentUri, newDocumentUri))
 		{
 			// The server keeps the spelling it was given, and the host spells the document differently from now on, so its events carry that spelling.
 			lock (_syncRoot)
@@ -309,7 +307,8 @@ internal sealed class MirroredDocumentTracker
 			bool destinationReplaced = false;
 
 			if (_documents.TryGet(newDocumentUri, out TrackedDocumentState? destination))
-			{				if (destination.Leases.HasOpenLeases)
+			{
+				if (destination.Leases.HasOpenLeases)
 					return MergeIntoDestination(oldDocumentUri, source: state, destination, content, hostVersion);
 
 				// No host holds the destination open, so a request or an earlier open left it behind and the renamed document takes its place.
@@ -342,13 +341,7 @@ internal sealed class MirroredDocumentTracker
 
 			return new(
 				destinationReplaced ? MirroredDocumentRenameOutcome.DestinationReplaced : MirroredDocumentRenameOutcome.Renamed,
-
-				new(
-					previousDocument,
-					RenamedDocument: state.CreateSnapshot(),
-					ReopenServerDocument: previousDocument is not null,
-					replacedDocument
-				)
+				new(previousDocument, RenamedDocument: state.CreateSnapshot(), ReopenServerDocument: previousDocument is not null, replacedDocument)
 			);
 		}
 	}

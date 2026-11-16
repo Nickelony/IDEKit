@@ -234,12 +234,13 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(request);
 
 		return await CollectOwnedAsync<WorkspaceSymbol>(
-				documentUri: null,
-				offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
-				ask: async member => await member.GetWorkspaceSymbolsAsync(request, cancellationToken).ConfigureAwait(false),
-				cancellationToken
-			)
-			.ConfigureAwait(false) ?? [];
+					documentUri: null,
+					offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
+					ask: async member => await member.GetWorkspaceSymbolsAsync(request, cancellationToken).ConfigureAwait(false),
+					cancellationToken
+				)
+				.ConfigureAwait(false)
+			?? [];
 	}
 
 	/// <inheritdoc/>
@@ -656,15 +657,18 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		// A batch reaches the host before the member answers, so the member owns its symbols from the batch on.
 		return await CollectOwnedAsync<WorkspaceSymbol>(
-				documentUri: null,
-				offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
+					documentUri: null,
+					offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
 
-				ask: async member =>
-					await member.StreamWorkspaceSymbolsAsync(request, new OwningProgress(forwarder, _owners, member), cancellationToken).ConfigureAwait(false),
+					ask: async member =>
+						await member
+							.StreamWorkspaceSymbolsAsync(request, new OwningProgress(forwarder, _owners, member), cancellationToken)
+							.ConfigureAwait(false),
 
-				cancellationToken
-			)
-			.ConfigureAwait(false) ?? [];
+					cancellationToken
+				)
+				.ConfigureAwait(false)
+			?? [];
 	}
 
 	/// <inheritdoc/>
@@ -759,7 +763,10 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// The composite remembers which member listed the color of each range, so the presentations of that range come
 	/// from the same member.
 	/// </remarks>
-	public async Task<IReadOnlyList<DocumentColor>?> GetDocumentColorsAsync(DocumentColorRequest request, CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<DocumentColor>?> GetDocumentColorsAsync(
+		DocumentColorRequest request,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 

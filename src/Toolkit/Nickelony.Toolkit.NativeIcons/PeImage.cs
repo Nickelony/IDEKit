@@ -70,8 +70,13 @@ internal sealed class PeImage
 		PEHeader peHeader = headers.PEHeader;
 
 		// The section table follows the optional header, whose size the file states, so a forged size can send the table past the end of the file.
-		if ((long)headers.PEHeaderStartOffset + headers.CoffHeader.SizeOfOptionalHeader + ((long)headers.SectionHeaders.Length * SectionHeaderLength) > bytes.Length)
+		if (
+			(long)headers.PEHeaderStartOffset + headers.CoffHeader.SizeOfOptionalHeader + ((long)headers.SectionHeaders.Length * SectionHeaderLength)
+			> bytes.Length
+		)
+		{
 			throw new InvalidDataException("The section table lies outside the file.");
+		}
 
 		DirectoryEntry resources = peHeader.ResourceTableDirectory;
 		int section = resources.Size == 0 ? -1 : headers.GetContainingSectionIndex(resources.RelativeVirtualAddress);

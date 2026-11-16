@@ -119,8 +119,7 @@ public sealed class EngineParityGuardTests
 	{
 		return RepositoryModel
 			.Projects.Where(project =>
-				project.RelativeFolder.StartsWith("src/CodeKit/", StringComparison.Ordinal)
-				&& project.Name.EndsWith(".Wpf", StringComparison.Ordinal)
+				project.RelativeFolder.StartsWith("src/CodeKit/", StringComparison.Ordinal) && project.Name.EndsWith(".Wpf", StringComparison.Ordinal)
 			)
 			.Select(project => (Wpf: project.RelativeFolder, Avalonia: project.RelativeFolder[..^".Wpf".Length] + ".Avalonia"))
 			.Where(pair => HoldsSeam(pair.Wpf) || HoldsSeam(pair.Avalonia))

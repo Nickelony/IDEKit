@@ -443,7 +443,7 @@ public sealed class ListDropPolicyTests
 
 		Assert.AreSame(first, list[0]);
 		Assert.AreSame(second, list[2]);
-		Assert.AreSequenceEqual(["a", "b", "a", "c"], list.Select(step => step.Name).ToArray());
+		Assert.AreSequenceEqual(["a", "b", "a", "c"], [.. list.Select(step => step.Name)]);
 	}
 
 	[TestMethod]
@@ -516,7 +516,7 @@ public sealed class ListDropPolicyTests
 
 		Assert.AreEqual(2, request.Position.TargetKey);
 		Assert.AreEqual(2, request.InsertIndex);
-		Assert.AreSequenceEqual([3], request.Payload.Session!.SourceIndexes!.ToArray());
+		Assert.AreSequenceEqual([3], [.. request.Payload.Session!.SourceIndexes!]);
 	}
 
 	[TestMethod]
@@ -534,7 +534,7 @@ public sealed class ListDropPolicyTests
 			originIndexes: [2, 5]
 		)!;
 
-		Assert.AreSequenceEqual([2, 5], asFound.Session.SourceIndexes!.ToArray());
+		Assert.AreSequenceEqual([2, 5], [.. asFound.Session.SourceIndexes!]);
 
 		DragHub other = new();
 

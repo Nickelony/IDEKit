@@ -138,10 +138,7 @@ internal sealed class FollowOperationRunner
 
 			return await _deleteLeases
 				.RunAsync(
-					new LeasedOperationDescriptor<
-						DocumentFolderRenameResult,
-						DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>
-					>
+					new LeasedOperationDescriptor<DocumentFolderRenameResult, DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>>
 					{
 						// A captured view that was detached or attached to another document since is not leased or acknowledged.
 						Views = _synchronizer.GetStillRegisteredViews(pairs),

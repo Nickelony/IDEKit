@@ -402,7 +402,14 @@ public sealed class MessageBoxPromptTests
 
 				scope.Register("PART_TextPresenter", presenter);
 
-				return new StackPanel { Children = { presenter, new Button { Content = "E894" } } };
+				return new StackPanel
+				{
+					Children =
+					{
+						presenter,
+						new Button { Content = "E894" },
+					},
+				};
 			}
 		);
 

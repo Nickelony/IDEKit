@@ -306,14 +306,22 @@ public sealed class RequestAttemptRunnerTests
 		time.Advance(TimeSpan.FromSeconds(1));
 		releaseFirst.SetResult();
 
-		Assert.AreEqual(RequestAttemptOutcome.TimedOut, (await first.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)).Outcome);
+		Assert.AreEqual(
+			RequestAttemptOutcome.TimedOut,
+			(await first.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)).Outcome
+		);
+
 		Assert.AreEqual(1, timeouts.ConsecutiveTimeouts);
 
 		time.Advance(TimeSpan.FromSeconds(10));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref canceled) == 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
 		releaseSecond.SetResult();
 
-		Assert.AreEqual(RequestAttemptOutcome.TimedOut, (await second.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)).Outcome);
+		Assert.AreEqual(
+			RequestAttemptOutcome.TimedOut,
+			(await second.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)).Outcome
+		);
+
 		Assert.AreEqual(2, timeouts.ConsecutiveTimeouts, "The second request did not wait during the first timeout, so it counts.");
 	}
 

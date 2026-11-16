@@ -754,7 +754,11 @@ public sealed class TypeNameGuardTests
 			}
 		}
 
-		Assert.Contains("TreeListResourceKeys", holders, "No resource-key holder named TreeListResourceKeys was found, so the guard reads no holder.");
+		Assert.Contains(
+			"TreeListResourceKeys",
+			holders,
+			"No resource-key holder named TreeListResourceKeys was found, so the guard reads no holder."
+		);
 
 		foreach (string message in s_resourceKeyHolders.UnmatchedMessages(Guard))
 			violations.Add(message);
@@ -885,8 +889,8 @@ public sealed class TypeNameGuardTests
 	}
 
 	/// <summary>
-	/// The segment of a package id that names its feature, which is the last one before the engine of a binding, so
-	/// <c>Nickelony.Toolkit.DragAndDrop.Wpf</c> yields <c>DragAndDrop</c>.
+	/// The segment of a package id that names its feature, which is the last one before the engine of a binding,
+	/// so <c>Nickelony.Toolkit.DragAndDrop.Wpf</c> yields <c>DragAndDrop</c>.
 	/// </summary>
 	private static string FeatureSegment(string packageId)
 	{

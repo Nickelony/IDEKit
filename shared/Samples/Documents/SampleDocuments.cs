@@ -477,11 +477,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		// A file that changed on disk before the watcher reloaded it is a conflict for the stamp of the request, although the save-as only reads the
 		// text of the document and leaves that file alone. The stamp the store observed is the file as it is now, so one retry writes the text.
 		if (saved is { Outcome: DocumentSaveAsOutcome.ExternalFileConflict, ObservedOnDiskStamp: { } observed })
-		{
-			saved = (
-				await _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, observed, newPath))
-			).StoreResult;
-		}
+			saved = (await _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, observed, newPath))).StoreResult;
 
 		// The new file is in the folder before the watcher reports it, so the explorer can show and select it at once.
 		if (saved.Outcome == DocumentSaveAsOutcome.SavedAs)

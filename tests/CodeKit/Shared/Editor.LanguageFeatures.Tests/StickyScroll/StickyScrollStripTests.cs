@@ -175,7 +175,6 @@ public sealed class StickyScrollStripTests
 
 		return release;
 	}
-
 #endif // AVALONIA
 	[TestMethod]
 	public void ShowHeaders_AgainAndAgain_NeverAppliesTheTemplateAgain()

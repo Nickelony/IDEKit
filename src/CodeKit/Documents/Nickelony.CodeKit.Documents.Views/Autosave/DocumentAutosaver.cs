@@ -123,8 +123,13 @@ public sealed class DocumentAutosaver : IDisposable
 	private void HandleAttachedDocumentChanged(object? sender, AttachedDocumentChangedEventArgs e)
 	{
 		// An edit that a view holds back leaves the store clean until the views publish, which the save does first.
-		if (e.Kind == AttachedDocumentChangeKind.Edited || (e.Kind is AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Opened && e.Snapshot.IsDirty))
+		if (
+			e.Kind == AttachedDocumentChangeKind.Edited
+			|| (e.Kind is AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Opened && e.Snapshot.IsDirty)
+		)
+		{
 			_idleDebouncer?.Arm(StartSave);
+		}
 	}
 
 	private void StartSave()

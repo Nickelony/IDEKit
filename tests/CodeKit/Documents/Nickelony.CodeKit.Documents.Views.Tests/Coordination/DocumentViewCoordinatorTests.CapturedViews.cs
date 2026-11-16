@@ -81,7 +81,12 @@ public sealed partial class DocumentViewCoordinatorTests
 				view!.CloseAsync().AsTask().GetAwaiter().GetResult();
 
 				DocumentViewCoordinatorOpenResult moved = host
-					.Coordinator.OpenWithViewAsync(filePath: otherPath, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken)
+					.Coordinator.OpenWithViewAsync(
+						filePath: otherPath,
+						options: s_openOptions,
+						view,
+						cancellationToken: TestContext.CancellationToken
+					)
 					.GetAwaiter()
 					.GetResult();
 

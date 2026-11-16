@@ -228,7 +228,9 @@ public sealed class SingleInstanceGateTests
 		using (var identity = WindowsIdentity.GetCurrent())
 			security.AddAccessRule(new PipeAccessRule(identity.User!, PipeAccessRights.FullControl, AccessControlType.Deny));
 
-		security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));
+		security.AddAccessRule(
+			new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow)
+		);
 
 		return NamedPipeServerStreamAcl.Create(
 			pipeName,

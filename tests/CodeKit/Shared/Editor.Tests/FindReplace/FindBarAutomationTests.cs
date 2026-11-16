@@ -19,8 +19,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers what the find bar reports to assistive technology: a group with a name, a name and a role for each field
-/// and button, and the match counter as live text.
+/// Covers what the find bar reports to assistive technology: a group with a name, a name and a role
+/// for each field and button, and the match counter as live text.
 /// </summary>
 [STATestClass]
 public sealed class FindBarAutomationTests

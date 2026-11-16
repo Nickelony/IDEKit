@@ -60,10 +60,7 @@ internal sealed class WorkspaceWatchingFactory(
 	/// <param name="workspaceRootFolderPath">The normalized workspace root folder whose files are captured.</param>
 	/// <param name="trackedSpecifications">The file patterns that participate in the tracked snapshot.</param>
 	/// <returns>The tracker from the replacement factory when one was given; otherwise, the default.</returns>
-	internal IFileSnapshotTracker CreateSnapshotTracker(
-		string workspaceRootFolderPath,
-		IReadOnlyList<FileWatchSpecification> trackedSpecifications
-	)
+	internal IFileSnapshotTracker CreateSnapshotTracker(string workspaceRootFolderPath, IReadOnlyList<FileWatchSpecification> trackedSpecifications)
 	{
 		return workspaceSnapshotTrackerFactory?.Invoke(workspaceRootFolderPath, trackedSpecifications)
 			?? new FileSnapshotTracker(

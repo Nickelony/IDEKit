@@ -192,9 +192,10 @@ public sealed record FileAssociationRequest
 		string name = $"{Path.GetFileNameWithoutExtension(openWith)}.{extension[1..]}";
 		char[] characters = [.. name.Select(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' ? character : '_')];
 
-		string composed = characters.Length > MaxIdentifierLength
-			? new string(characters, characters.Length - MaxIdentifierLength, MaxIdentifierLength)
-			: new string(characters);
+		string composed =
+			characters.Length > MaxIdentifierLength
+				? new string(characters, characters.Length - MaxIdentifierLength, MaxIdentifierLength)
+				: new string(characters);
 
 		return ValidateIdentifier(composed, nameof(openWith));
 	}

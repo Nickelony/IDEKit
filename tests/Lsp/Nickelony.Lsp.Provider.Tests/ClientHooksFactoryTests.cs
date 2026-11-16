@@ -247,12 +247,7 @@ public sealed class ClientHooksFactoryTests
 		);
 
 		MessageActionItemPayload? answer = await hooks.ShowMessageRequest!(
-			new ShowMessageRequestParams(
-				MessageType.Info,
-				"Reload?",
-				[new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]
-			),
-
+			new ShowMessageRequestParams(MessageType.Info, "Reload?", [new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]),
 			CancellationToken.None
 		);
 

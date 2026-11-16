@@ -318,7 +318,10 @@ public sealed class SessionTeardownTests
 
 		try
 		{
-			await TestPolling.UntilAsync(() => time.ArmedTimerCount > 0, TestPolling.DefaultTimeout, "The shutdown request should wait on the clock.").ConfigureAwait(false);
+			await TestPolling
+				.UntilAsync(() => time.ArmedTimerCount > 0, TestPolling.DefaultTimeout, "The shutdown request should wait on the clock.")
+				.ConfigureAwait(false);
+
 			time.Advance(shutdownRequestTimeout);
 
 			await TestPolling
@@ -437,7 +440,9 @@ public sealed class SessionTeardownTests
 		var fixture = new SessionTeardownTestHost(logger, shutdownRequestTimeout: s_shortTimeout);
 		ConnectionSession session = SessionTeardownTestHost.CreateSession(generation: 7, process: null, serverOutputStream, serverInputStream);
 
-		using CancellationTokenRegistration registration = session.EndedToken.Register(() => throw new InvalidOperationException("The hook cleanup failed."));
+		using CancellationTokenRegistration registration = session.EndedToken.Register(() =>
+			throw new InvalidOperationException("The hook cleanup failed.")
+		);
 
 		await fixture.Teardown.DisposeSessionAsync(session).ConfigureAwait(false);
 

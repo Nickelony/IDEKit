@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.FileEnumeration;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileOperations;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 
@@ -115,7 +115,14 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		// The runner calls on a pool thread, so waiting here never blocks the dispatcher that the coordinator reaches the views through.
 		DocumentRenameResult result = _coordinator
-			.RenameAsync(new DocumentRenameRequest(Identity: snapshot.Identity, ExpectedOnDiskStamp: snapshot.OnDiskStamp, destinationPath, ReplaceExisting: overwrite))
+			.RenameAsync(
+				new DocumentRenameRequest(
+					Identity: snapshot.Identity,
+					ExpectedOnDiskStamp: snapshot.OnDiskStamp,
+					destinationPath,
+					ReplaceExisting: overwrite
+				)
+			)
 			.GetAwaiter()
 			.GetResult()
 			.StoreResult;

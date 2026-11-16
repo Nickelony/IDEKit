@@ -448,7 +448,11 @@ public sealed partial class CompletionResponseParserTests
 	{
 		CompletionItem listed = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", kind = 3 }), 0, "text")!;
 
-		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", detail = "d" }), 0, "text")!;
+		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(
+			DeserializeCompletionItemPayload(new { label = "a", detail = "d" }),
+			0,
+			"text"
+		)!;
 
 		Assert.AreEqual(CompletionItemKind.Function, listed.WithResolvedContent(resolved).Kind);
 		Assert.AreEqual(CompletionItemKind.Generic, resolved.Kind);
@@ -476,13 +480,19 @@ public sealed partial class CompletionResponseParserTests
 
 		Assert.AreEqual(
 			CompletionInsertTextFormat.Snippet,
-			CompletionResponseParser.ParseItem(itemPayload: payload, priorityRank: 0, lineMap, omittedInsertTextFormat: CompletionInsertTextFormat.Snippet)!.InsertTextFormat
+
+			CompletionResponseParser
+				.ParseItem(itemPayload: payload, priorityRank: 0, lineMap, omittedInsertTextFormat: CompletionInsertTextFormat.Snippet)!
+				.InsertTextFormat
 		);
 
 		// A payload that names its format wins over the format an omitting payload would take.
 		Assert.AreEqual(
 			CompletionInsertTextFormat.Snippet,
-			CompletionResponseParser.ParseItem(itemPayload: snippet, priorityRank: 0, lineMap, omittedInsertTextFormat: CompletionInsertTextFormat.PlainText)!.InsertTextFormat
+
+			CompletionResponseParser
+				.ParseItem(itemPayload: snippet, priorityRank: 0, lineMap, omittedInsertTextFormat: CompletionInsertTextFormat.PlainText)!
+				.InsertTextFormat
 		);
 	}
 

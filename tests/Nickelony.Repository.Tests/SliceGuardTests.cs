@@ -235,7 +235,13 @@ public sealed class SliceGuardTests
 			LastSegment(TextPackage),
 		};
 
-		string[] packages = [TextPackage, "Nickelony.CodeKit.Editor", "Nickelony.CodeKit.LanguageFeatures", "Nickelony.CodeKit.LanguageFeatures.Controllers"];
+		string[] packages =
+		[
+			TextPackage,
+			"Nickelony.CodeKit.Editor",
+			"Nickelony.CodeKit.LanguageFeatures",
+			"Nickelony.CodeKit.LanguageFeatures.Controllers",
+		];
 
 		foreach (string package in packages)
 		{

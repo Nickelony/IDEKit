@@ -253,7 +253,10 @@ public sealed class DocumentDraftSynchronizerTests
 		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
 
 		// A save that no event announced leaves the draft, and the rename that follows removes it.
-		DocumentCommitResult saved = await host.Store.CommitAsync(new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp), TestContext.CancellationToken);
+		DocumentCommitResult saved = await host.Store.CommitAsync(
+			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentCommitOutcome.Committed, saved.Outcome);
 

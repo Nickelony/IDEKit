@@ -252,24 +252,14 @@ public static class LocalPath
 	/// <exception cref="ArgumentException">
 	/// <paramref name="normalizedPath"/> is neither <paramref name="normalizedSourceFolder"/> nor beneath it.
 	/// </exception>
-	public static string Rebase(
-		string normalizedPath,
-		string normalizedSourceFolder,
-		string destinationFolder,
-		LocalPathComparisonPolicy comparison
-	)
+	public static string Rebase(string normalizedPath, string normalizedSourceFolder, string destinationFolder, LocalPathComparisonPolicy comparison)
 	{
 		ArgumentNullException.ThrowIfNull(normalizedPath);
 		ArgumentNullException.ThrowIfNull(normalizedSourceFolder);
 		ArgumentNullException.ThrowIfNull(destinationFolder);
 
 		if (!TryGetRelativePath(normalizedPath, normalizedFolder: normalizedSourceFolder, comparison, out string relativePath))
-		{
-			throw new ArgumentException(
-				$"The path '{normalizedPath}' is neither '{normalizedSourceFolder}' nor beneath it.",
-				nameof(normalizedPath)
-			);
-		}
+			throw new ArgumentException($"The path '{normalizedPath}' is neither '{normalizedSourceFolder}' nor beneath it.", nameof(normalizedPath));
 
 		return Path.Combine(destinationFolder, relativePath);
 	}
@@ -298,12 +288,8 @@ public static class LocalPath
 		{
 			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
 
-			if (
-				TryGetRelativePathWithSlashes(normalizedPath: normalizedFolder, normalizedFolder: root, comparison, relativePath: out string below)
-			)
-			{
+			if (TryGetRelativePathWithSlashes(normalizedPath: normalizedFolder, normalizedFolder: root, comparison, relativePath: out string below))
 				return DescribeBelow(normalizedRoots, root, below);
-			}
 		}
 
 		return normalizedFolder;

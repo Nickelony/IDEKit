@@ -105,19 +105,13 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 		return inner.DeleteAsync(request, cancellationToken);
 	}
 
-	public Task<DocumentFolderRenameResult> RenameFolderAsync(
-		DocumentFolderRenameRequest request,
-		CancellationToken cancellationToken = default
-	)
+	public Task<DocumentFolderRenameResult> RenameFolderAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(RenameFolderAsync));
 		return inner.RenameFolderAsync(request, cancellationToken);
 	}
 
-	public Task<DocumentFolderDeleteResult> DeleteFolderAsync(
-		DocumentFolderDeleteRequest request,
-		CancellationToken cancellationToken = default
-	)
+	public Task<DocumentFolderDeleteResult> DeleteFolderAsync(DocumentFolderDeleteRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(DeleteFolderAsync));
 		return inner.DeleteFolderAsync(request, cancellationToken);

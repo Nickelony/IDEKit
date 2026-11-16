@@ -86,11 +86,7 @@ public sealed partial class ProblemMatcherMultiLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns =
-			[
-				new ProblemPattern { Regex = FileLineAndSeverity() },
-				new ProblemPattern { Regex = IndentedMessage() },
-			],
+			Patterns = [new ProblemPattern { Regex = FileLineAndSeverity() }, new ProblemPattern { Regex = IndentedMessage() }],
 		};
 
 		string[] output = ["a.c:3: error:", "    bad thing", "    not a header", "b.c:9: warning:", "    odd thing"];
@@ -109,11 +105,7 @@ public sealed partial class ProblemMatcherMultiLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns =
-			[
-				new ProblemPattern { Regex = FileAndLine() },
-				new ProblemPattern { Regex = IndentedMessage() },
-			],
+			Patterns = [new ProblemPattern { Regex = FileAndLine() }, new ProblemPattern { Regex = IndentedMessage() }],
 		};
 
 		// The second header breaks the sequence that the first one opened, and then starts its own.
@@ -133,8 +125,8 @@ public sealed partial class ProblemMatcherMultiLineTests
 			Patterns =
 			[
 				new ProblemPattern { Regex = FileLabel() },
-				new ProblemPattern { Regex = new Regex(@"^at: (?<line>\d+)$", RegexOptions.CultureInvariant) },
-				new ProblemPattern { Regex = new Regex(@"^why: (?<message>.+)$", RegexOptions.CultureInvariant) },
+				new ProblemPattern { Regex = MyRegex() },
+				new ProblemPattern { Regex = MyRegex1() },
 			],
 		};
 
@@ -153,8 +145,8 @@ public sealed partial class ProblemMatcherMultiLineTests
 		{
 			Patterns =
 			[
-				new ProblemPattern { Regex = new Regex(@"^(?<severity>\w+): (?<message>.+)$", RegexOptions.CultureInvariant) },
-				new ProblemPattern { Regex = new Regex(@"^detail: (?<message>.+)$", RegexOptions.CultureInvariant) },
+				new ProblemPattern { Regex = MyRegex2() },
+				new ProblemPattern { Regex = MyRegex3() },
 			],
 		};
 
@@ -189,4 +181,15 @@ public sealed partial class ProblemMatcherMultiLineTests
 
 	[GeneratedRegex(@"^file: (?<file>.+)$", RegexOptions.CultureInvariant)]
 	private static partial Regex FileLabel();
+
+	[GeneratedRegex(@"^at: (?<line>\d+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^why: (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"^(?<severity>\w+): (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex2();
+	[GeneratedRegex(@"^detail: (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex3();
 }

@@ -97,9 +97,11 @@ internal static class CompletionResponseParser
 
 		CompletionInsertTextFormat insertTextFormat =
 			command.Edit?.Format
-			?? (itemPayload.InsertTextFormat is null
-				? omittedInsertTextFormat ?? CompletionInsertTextFormat.PlainText
-				: CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat));
+			?? (
+				itemPayload.InsertTextFormat is null
+					? omittedInsertTextFormat ?? CompletionInsertTextFormat.PlainText
+					: CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat)
+			);
 
 		// An absent mode stays unset, so the merge of a resolved item tells a mode the server named from one it left out. The text of a client edit
 		// carries the indentation the server wrote, so it keeps its whitespace.

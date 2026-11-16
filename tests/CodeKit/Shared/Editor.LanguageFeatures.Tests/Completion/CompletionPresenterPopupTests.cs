@@ -6,8 +6,8 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -19,8 +19,8 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -272,9 +272,7 @@ public sealed partial class CompletionPresenterPopupTests
 	public void OpenOrRefresh_ConfigurePopupHook_CanConfigureThePopup()
 	{
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CompletionTestHelpers.CreateHostedController(
-				hooks: new CompletionPresenterHooks { ConfigurePopup = popup => SetFontSize(popup, 42.0) }
-			);
+			CompletionTestHelpers.CreateHostedController(hooks: new CompletionPresenterHooks { ConfigurePopup = popup => SetFontSize(popup, 42.0) });
 
 		using (hosted.HostWindow)
 		{

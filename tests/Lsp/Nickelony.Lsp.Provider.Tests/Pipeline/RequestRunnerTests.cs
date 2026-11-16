@@ -408,7 +408,8 @@ public sealed class RequestRunnerTests
 
 		Assert.AreEqual(RequestAttemptOutcome.TimedOut, timedOut.Outcome);
 
-		client.SendRequestHandler = static (_, _, _) => throw new LanguageServerRequestRejectedException(-32801, "Content modified.", innerException: null);
+		client.SendRequestHandler = static (_, _, _) =>
+			throw new LanguageServerRequestRejectedException(-32801, "Content modified.", innerException: null);
 
 		RequestAttemptResult<string> rejected = await runner
 			.SendClassifiedAsync(TestRequests.Untyped<string>("m", new object()), CancellationToken.None)

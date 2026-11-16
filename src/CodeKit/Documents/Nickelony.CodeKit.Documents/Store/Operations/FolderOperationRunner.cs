@@ -681,11 +681,17 @@ internal sealed class FolderOperationRunner
 
 			if (move.Outcome != FileMoveOutcome.Moved)
 			{
-				DocumentOperationFailure? asideFailure = replaced is null ? null : await replaced.SettleAfterFailedMoveAsync(move).ConfigureAwait(false);
+				DocumentOperationFailure? asideFailure = replaced is null
+					? null
+					: await replaced.SettleAfterFailedMoveAsync(move).ConfigureAwait(false);
 
 				return CreateFolderRenameResult(
 					request,
-					outcome: asideFailure is null ? DocumentOutcomeConversion.ToFolderRenameOutcome(move.Outcome) : DocumentFolderRenameOutcome.MoveStateUnknown,
+
+					outcome: asideFailure is null
+						? DocumentOutcomeConversion.ToFolderRenameOutcome(move.Outcome)
+						: DocumentFolderRenameOutcome.MoveStateUnknown,
+
 					snapshots: CreateSnapshotsUnderLock(documents),
 					failure: asideFailure ?? move.Failure
 				);
@@ -778,8 +784,7 @@ internal sealed class FolderOperationRunner
 			return (null, null);
 
 		if (
-			_comparer.IsFolderOrDescendant(sourceFolderId, destinationFolderId)
-			|| _comparer.IsFolderOrDescendant(destinationFolderId, sourceFolderId)
+			_comparer.IsFolderOrDescendant(sourceFolderId, destinationFolderId) || _comparer.IsFolderOrDescendant(destinationFolderId, sourceFolderId)
 		)
 		{
 			DocumentFolderRenameResult nested = CreateFolderRenameResult(

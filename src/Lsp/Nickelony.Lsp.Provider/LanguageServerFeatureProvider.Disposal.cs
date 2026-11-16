@@ -83,15 +83,9 @@ public sealed partial class LanguageServerFeatureProvider
 		if (_client is { } client)
 		{
 			RunDisposeStep("diagnostics subscription", () => client.DiagnosticsPublished -= Composition.DiagnosticsSource.HandlePublished);
-
 			RunDisposeStep("server refresh subscription", () => client.ServerRefreshRequested -= HandleServerRefreshRequested);
-
 			RunDisposeStep("connection subscription", () => client.ConnectionUnavailable -= HandleConnectionUnavailable);
-
-			RunDisposeStep(
-				"capability subscription",
-				() => client.NegotiatedCapabilitiesChanged -= HandleNegotiatedCapabilitiesChanged
-			);
+			RunDisposeStep("capability subscription", () => client.NegotiatedCapabilitiesChanged -= HandleNegotiatedCapabilitiesChanged);
 		}
 
 		// A search that waits on the load of the server ends with the provider.

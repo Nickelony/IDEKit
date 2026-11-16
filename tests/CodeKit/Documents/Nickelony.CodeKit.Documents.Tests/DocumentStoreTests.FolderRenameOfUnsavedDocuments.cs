@@ -20,7 +20,16 @@ public sealed partial class DocumentStoreTests
 		).Snapshot!;
 
 		DocumentSnapshot second = (
-			await store.OpenAsync(Path.Combine(source, "sub", "two.txt"), s_openOptions with { CreateIfMissing = true }, TestContext.CancellationToken)
+			await store.OpenAsync(
+				Path.Combine(source, "sub", "two.txt"),
+
+				s_openOptions with
+				{
+					CreateIfMissing = true,
+				},
+
+				TestContext.CancellationToken
+			)
 		).Snapshot!;
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(

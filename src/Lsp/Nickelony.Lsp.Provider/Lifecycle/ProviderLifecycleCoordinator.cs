@@ -73,7 +73,12 @@ internal sealed class ProviderLifecycleCoordinator
 		_logger = context.Provider.Logger;
 
 		_restartBudget = new RestartBudget(_options.MaxServerRestarts, _options.ServerRestartWindow, context.TimeProvider ?? TimeProvider.System);
-		_timeoutRestartBudget = new RestartBudget(_options.MaxServerRestarts, _options.ServerRestartWindow, context.TimeProvider ?? TimeProvider.System);
+
+		_timeoutRestartBudget = new RestartBudget(
+			_options.MaxServerRestarts,
+			_options.ServerRestartWindow,
+			context.TimeProvider ?? TimeProvider.System
+		);
 	}
 
 	/// <summary>The provider's lifecycle state.</summary>
@@ -235,7 +240,8 @@ internal sealed class ProviderLifecycleCoordinator
 	{
 		try
 		{
-			return await StartAsync(client, observesLockWait: false, isSharedRestart: true, cancellationToken: CancellationToken.None).ConfigureAwait(false);
+			return await StartAsync(client, observesLockWait: false, isSharedRestart: true, cancellationToken: CancellationToken.None)
+				.ConfigureAwait(false);
 		}
 		catch (Exception exception) when (LogUnobservedFailure(exception))
 		{

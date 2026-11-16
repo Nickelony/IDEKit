@@ -32,7 +32,10 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 		var resolvedBySecond = new CodeLens(s_range, "second", command: null);
 
 		StubFeatureProvider first = Member().Answer<IReadOnlyList<CodeLens>?>("GetCodeLensesAsync", []);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<CodeLens>?>("GetCodeLensesAsync", [lens]).Answer("ResolveAsyncCodeLens", resolvedBySecond);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<CodeLens>?>("GetCodeLensesAsync", [lens])
+			.Answer("ResolveAsyncCodeLens", resolvedBySecond);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
@@ -51,7 +54,10 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 		var resolvedBySecond = new InlayHint(1, "second:");
 
 		StubFeatureProvider first = Member().Answer<IReadOnlyList<InlayHint>?>("GetInlayHintsAsync", []);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<InlayHint>?>("GetInlayHintsAsync", [hint]).Answer("ResolveAsyncInlayHint", resolvedBySecond);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<InlayHint>?>("GetInlayHintsAsync", [hint])
+			.Answer("ResolveAsyncInlayHint", resolvedBySecond);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
@@ -70,7 +76,10 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 		var resolvedBySecond = new DocumentLink(s_range, s_target);
 
 		StubFeatureProvider first = Member().Answer<IReadOnlyList<DocumentLink>?>("GetDocumentLinksAsync", []);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<DocumentLink>?>("GetDocumentLinksAsync", [link]).Answer("ResolveAsyncDocumentLink", resolvedBySecond);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<DocumentLink>?>("GetDocumentLinksAsync", [link])
+			.Answer("ResolveAsyncDocumentLink", resolvedBySecond);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
@@ -89,7 +98,10 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 		WorkspaceSymbol resolvedBySecond = Symbol("second");
 
 		StubFeatureProvider first = Member().Answer<IReadOnlyList<WorkspaceSymbol>>("GetWorkspaceSymbolsAsync", []);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<WorkspaceSymbol>>("GetWorkspaceSymbolsAsync", [symbol]).Answer("ResolveAsyncWorkspaceSymbol", resolvedBySecond);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<WorkspaceSymbol>>("GetWorkspaceSymbolsAsync", [symbol])
+			.Answer("ResolveAsyncWorkspaceSymbol", resolvedBySecond);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
@@ -123,7 +135,11 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		await composite.StreamWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("s"), new Progress<IReadOnlyList<WorkspaceSymbol>>(), TestContext.CancellationToken);
+		await composite.StreamWorkspaceSymbolsAsync(
+			new WorkspaceSymbolRequest("s"),
+			new Progress<IReadOnlyList<WorkspaceSymbol>>(),
+			TestContext.CancellationToken
+		);
 
 		WorkspaceSymbol resolved = await ((IWorkspaceSymbolResolver)composite).ResolveAsync(symbol, TestContext.CancellationToken);
 
@@ -172,7 +188,10 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 		Assert.IsNotNull(await asking);
 
 		// The document closed before the colors arrived, so the composite remembered no owner and asks the members in order.
-		IReadOnlyList<ColorPresentation> presentations = await composite.GetColorPresentationsAsync(presentationRequest, TestContext.CancellationToken);
+		IReadOnlyList<ColorPresentation> presentations = await composite.GetColorPresentationsAsync(
+			presentationRequest,
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual("first", Assert.ContainsSingle(presentations).Label);
 	}
@@ -206,7 +225,10 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		IReadOnlyList<DocumentLink>? links = await composite.GetDocumentLinksAsync(new DocumentLinkRequest(s_document, "abc"), TestContext.CancellationToken);
+		IReadOnlyList<DocumentLink>? links = await composite.GetDocumentLinksAsync(
+			new DocumentLinkRequest(s_document, "abc"),
+			TestContext.CancellationToken
+		);
 
 		Assert.IsNotNull(links);
 		Assert.HasCount(1, links);
@@ -220,7 +242,10 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		IReadOnlyList<DocumentLink>? links = await composite.GetDocumentLinksAsync(new DocumentLinkRequest(s_document, "abc"), TestContext.CancellationToken);
+		IReadOnlyList<DocumentLink>? links = await composite.GetDocumentLinksAsync(
+			new DocumentLinkRequest(s_document, "abc"),
+			TestContext.CancellationToken
+		);
 
 		Assert.IsNotNull(links);
 		Assert.HasCount(2, links);
@@ -229,7 +254,8 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 	[TestMethod]
 	public async Task GetInlineCompletionsAsync_TwoMembersAnsweringTheSameSuggestion_ListsItOnce()
 	{
-		StubFeatureProvider first = Member().Answer<IReadOnlyList<InlineCompletionItem>?>("GetInlineCompletionsAsync", [new InlineCompletionItem("print()")]);
+		StubFeatureProvider first = Member()
+			.Answer<IReadOnlyList<InlineCompletionItem>?>("GetInlineCompletionsAsync", [new InlineCompletionItem("print()")]);
 
 		StubFeatureProvider second = Member()
 			.Answer<IReadOnlyList<InlineCompletionItem>?>(
@@ -253,7 +279,8 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 	[TestMethod]
 	public async Task GetHoverAsync_APlainTextHoverBesideAMarkdownOne_IsEscapedInTheMarkdown()
 	{
-		StubFeatureProvider markdown = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)));
+		StubFeatureProvider markdown = Member()
+			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)));
 
 		StubFeatureProvider plain = Member()
 			.Answer<HoverInformation?>(
@@ -273,10 +300,14 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 	[TestMethod]
 	public async Task GetHoverAsync_APlainTextHoverWithListMarkers_ShowsThemAsWritten()
 	{
-		StubFeatureProvider markdown = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)));
+		StubFeatureProvider markdown = Member()
+			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)));
 
 		StubFeatureProvider plain = Member()
-			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("- one\n2. two\n3.5 is not a marker\n-5 stays", MarkupKind.PlainText)));
+			.Answer<HoverInformation?>(
+				"GetHoverAsync",
+				new HoverInformation(new MarkupContent("- one\n2. two\n3.5 is not a marker\n-5 stays", MarkupKind.PlainText))
+			);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([markdown, plain]);
 
@@ -299,8 +330,11 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 	[DataRow("first\n      \nsecond", "first  \n        \nsecond", DisplayName = "a line of white space stays blank")]
 	public async Task GetHoverAsync_APlainTextHoverThatMarkdownWouldReadAsStructure_ShowsItAsWritten(string plainText, string expectedEnd)
 	{
-		StubFeatureProvider markdown = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)));
-		StubFeatureProvider plain = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent(plainText, MarkupKind.PlainText)));
+		StubFeatureProvider markdown = Member()
+			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)));
+
+		StubFeatureProvider plain = Member()
+			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent(plainText, MarkupKind.PlainText)));
 
 		using var composite = new CompositeLanguageServerFeatureProvider([markdown, plain]);
 
@@ -313,8 +347,11 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 	[TestMethod]
 	public async Task GetHoverAsync_PlainTextHoversOnly_StaysUnescapedPlainText()
 	{
-		StubFeatureProvider first = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("a_b", MarkupKind.PlainText)));
-		StubFeatureProvider second = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("c*d", MarkupKind.PlainText)));
+		StubFeatureProvider first = Member()
+			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("a_b", MarkupKind.PlainText)));
+
+		StubFeatureProvider second = Member()
+			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("c*d", MarkupKind.PlainText)));
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 

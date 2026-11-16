@@ -33,7 +33,13 @@ public sealed partial class DocumentStoreTests
 			DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 			DocumentRenameResult renamed = await store.RenameAsync(
-				request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+				request: new DocumentRenameRequest(
+					Identity: opened.Identity,
+					ExpectedOnDiskStamp: opened.OnDiskStamp,
+					DestinationPath: destination,
+					ReplaceExisting: true
+				),
+
 				cancellationToken: TestContext.CancellationToken
 			);
 
@@ -131,7 +137,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 

@@ -112,7 +112,11 @@ public sealed partial class PackageReadmeGuardTests
 				headerCells = line.Cells;
 
 				if (line.Cells != line.DelimiterCells)
-					violations.Add($"{name}: line {line.Number} has {line.Cells} cells and its delimiter row has {line.DelimiterCells}, so it is no table.");
+				{
+					violations.Add(
+						$"{name}: line {line.Number} has {line.Cells} cells and its delimiter row has {line.DelimiterCells}, so it is no table."
+					);
+				}
 			}
 			else if (line.Cells != headerCells)
 			{

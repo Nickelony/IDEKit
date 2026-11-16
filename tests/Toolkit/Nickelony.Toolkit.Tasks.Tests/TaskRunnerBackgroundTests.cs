@@ -151,11 +151,7 @@ public sealed partial class TaskRunnerBackgroundTests
 	{
 		ProblemMatcher matcher = TestMatchers.Report() with
 		{
-			Background = new BackgroundPatternPair
-			{
-				Begin = PassLine(),
-				End = DoneLine(),
-			},
+			Background = new BackgroundPatternPair { Begin = PassLine(), End = DoneLine() },
 		};
 
 		// The header of the first cycle never gets a problem line, so the problem line of the second cycle belongs to no file.

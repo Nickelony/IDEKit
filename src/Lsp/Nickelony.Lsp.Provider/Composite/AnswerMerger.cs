@@ -24,7 +24,14 @@ internal static class AnswerMerger
 		string separator = isMarkdown ? "\n\n---\n\n" : "\n\n";
 
 		var content = new MarkupContent(
-			string.Join(separator, hovers.Select(hover => isMarkdown && hover.Content.Kind == MarkupKind.PlainText ? EscapeMarkdown(hover.Content.Value) : hover.Content.Value)),
+			string.Join(
+				separator,
+
+				hovers.Select(hover =>
+					isMarkdown && hover.Content.Kind == MarkupKind.PlainText ? EscapeMarkdown(hover.Content.Value) : hover.Content.Value
+				)
+			),
+
 			isMarkdown ? MarkupKind.Markdown : MarkupKind.PlainText
 		);
 
@@ -63,7 +70,10 @@ internal static class AnswerMerger
 			{
 				if (index < codeIndentLength)
 				{
-					escaped.Append(line[index] == '\t' ? NonBreakingSpace + NonBreakingSpace + NonBreakingSpace + NonBreakingSpace : NonBreakingSpace);
+					escaped.Append(
+						line[index] == '\t' ? NonBreakingSpace + NonBreakingSpace + NonBreakingSpace + NonBreakingSpace : NonBreakingSpace
+					);
+
 					continue;
 				}
 

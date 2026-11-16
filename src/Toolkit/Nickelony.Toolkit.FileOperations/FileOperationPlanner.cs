@@ -245,8 +245,13 @@ public sealed class FileOperationPlanner
 			string name = Path.GetFileName(source);
 			bool isDirectory = _fileSystem.DirectoryExists(source);
 
-			if (isDirectory && LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.Comparison))
+			if (
+				isDirectory
+				&& LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.Comparison)
+			)
+			{
 				return Refuse(verb, $"The folder \"{name}\" cannot be {(copy ? "copied" : "moved")} into itself.");
+			}
 
 			bool sameFolder = SamePath(Path.GetDirectoryName(source), destinationFolderPath);
 
@@ -286,7 +291,10 @@ public sealed class FileOperationPlanner
 				{
 					destinationName = FileNamePolicy.GetUniqueName(
 						name,
-						candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
+
+						candidate =>
+							FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
+
 						isDirectory
 					);
 				}
@@ -295,7 +303,10 @@ public sealed class FileOperationPlanner
 			{
 				destinationName = FileNamePolicy.GetUniqueName(
 					name,
-					candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
+
+					candidate =>
+						FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
+
 					isDirectory
 				);
 			}

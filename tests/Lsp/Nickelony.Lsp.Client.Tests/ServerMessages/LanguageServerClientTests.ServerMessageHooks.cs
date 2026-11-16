@@ -485,7 +485,14 @@ public sealed partial class LanguageServerClientTests
 		await canceled.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Task<LanguageServerStartupResult> start = scripted.Client.EnsureStartedAsync(CancellationToken.None);
-		await CompleteScriptedStartupAsync(startTask: start, attempts: scripted.Attempts, attemptIndex: 1, initializeResultJson: ReadyCapabilitiesJson).ConfigureAwait(false);
+
+		await CompleteScriptedStartupAsync(
+				startTask: start,
+				attempts: scripted.Attempts,
+				attemptIndex: 1,
+				initializeResultJson: ReadyCapabilitiesJson
+			)
+			.ConfigureAwait(false);
 
 		scripted.Attempts[1].Responses.Push(JsonRpcFrameTestHelpers.BuildRequest(71, "workspace/applyEdit", """{ "edit": { "changes": {} } }"""));
 

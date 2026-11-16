@@ -23,6 +23,8 @@ public static class LineTerminatorProbe
 		if ((uint)offset >= (uint)snapshot.TextLength || !LineTerminatorOperations.IsTerminator(snapshot.GetCharAt(offset), mode))
 			return 0;
 
-		return offset + 1 < snapshot.TextLength && LineTerminatorOperations.IsCrLfPair(snapshot.GetCharAt(offset), snapshot.GetCharAt(offset + 1)) ? 2 : 1;
+		return offset + 1 < snapshot.TextLength && LineTerminatorOperations.IsCrLfPair(snapshot.GetCharAt(offset), snapshot.GetCharAt(offset + 1))
+			? 2
+			: 1;
 	}
 }

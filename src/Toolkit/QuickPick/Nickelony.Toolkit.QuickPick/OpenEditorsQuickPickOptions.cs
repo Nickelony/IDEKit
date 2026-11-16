@@ -1,4 +1,3 @@
-
 namespace Nickelony.Toolkit.QuickPick;
 
 /// <summary>

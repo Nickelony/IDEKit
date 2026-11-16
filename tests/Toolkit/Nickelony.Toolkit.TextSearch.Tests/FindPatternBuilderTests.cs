@@ -3,7 +3,9 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.TextSearch.Tests;
 
-/// <summary>Covers the pattern and the options that the find bar of an editor and the search of a folder both build.</summary>
+/// <summary>
+/// Covers the pattern and the options that the find bar of an editor and the search of a folder both build.
+/// </summary>
 [TestClass]
 public sealed class FindPatternBuilderTests
 {
@@ -13,8 +15,7 @@ public sealed class FindPatternBuilderTests
 	private static string Guarded(string body) => Guard + "(?:" + body + ")" + Guard;
 
 	[TestMethod]
-	public void Build_LiteralTextIsEscaped() =>
-		Assert.AreEqual(@"a\.b", FindPatternBuilder.Build("a.b", useRegex: false, matchWholeWord: false));
+	public void Build_LiteralTextIsEscaped() => Assert.AreEqual(@"a\.b", FindPatternBuilder.Build("a.b", useRegex: false, matchWholeWord: false));
 
 	[TestMethod]
 	public void Build_RegexIsGuardedAtBothEnds() =>

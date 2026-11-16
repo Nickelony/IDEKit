@@ -12,7 +12,10 @@ public sealed partial class DocumentStoreTests
 
 	private static string Listing(string root)
 	{
-		IEnumerable<string> entries = Directory.EnumerateFileSystemEntries(root, "*", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(root, path));
+		IEnumerable<string> entries = Directory
+			.EnumerateFileSystemEntries(root, "*", SearchOption.AllDirectories)
+			.Select(path => Path.GetRelativePath(root, path));
+
 		return string.Join(", ", entries.Order());
 	}
 
@@ -34,7 +37,13 @@ public sealed partial class DocumentStoreTests
 		using (Hold(source))
 		{
 			renamed = await store.RenameAsync(
-				request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+				request: new DocumentRenameRequest(
+					Identity: opened.Identity,
+					ExpectedOnDiskStamp: opened.OnDiskStamp,
+					DestinationPath: destination,
+					ReplaceExisting: true
+				),
+
 				cancellationToken: TestContext.CancellationToken
 			);
 		}
@@ -61,7 +70,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -86,7 +101,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -112,7 +133,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -137,7 +164,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -222,7 +255,13 @@ public sealed partial class DocumentStoreTests
 		}
 
 		Assert.AreNotEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
-		Assert.AreEqual("old0.txt, old1.txt, old2.txt, old3.txt, old4.txt, zz, zz\\held.bin", Listing(destination), "No file of the destination was deleted.");
+
+		Assert.AreEqual(
+			"old0.txt, old1.txt, old2.txt, old3.txt, old4.txt, zz, zz\\held.bin",
+			Listing(destination),
+			"No file of the destination was deleted."
+		);
+
 		Assert.AreEqual("util.txt", Listing(source));
 	}
 

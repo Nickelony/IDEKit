@@ -315,11 +315,7 @@ public sealed class VocabularyGuardTests
 				"Toolbar"
 			),
 
-			.. Nouns(
-				"A check and the report of a check, which the localization package names for what it finds.",
-				"Check",
-				"Report"
-			),
+			.. Nouns("A check and the report of a check, which the localization package names for what it finds.", "Check", "Report"),
 
 			.. Nouns(
 				"A part of the Markdown document model or of its presentation, named for the Markdown term.",

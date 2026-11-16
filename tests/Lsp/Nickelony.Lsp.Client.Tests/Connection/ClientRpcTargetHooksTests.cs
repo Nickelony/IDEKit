@@ -9,7 +9,7 @@ public sealed class ClientRpcTargetHooksTests
 {
 	private const long Generation = 3;
 
-	public TestContext TestContext { get; set; }
+	public TestContext? TestContext { get; set; }
 
 	private static readonly ApplyWorkspaceEditParams s_edit = new("Fix", new WorkspaceEditPayload(changes: null, documentChanges: null));
 
@@ -335,12 +335,7 @@ public sealed class ClientRpcTargetHooksTests
 		);
 
 		MessageActionItemPayload? answer = await fixture.Target.ShowMessageRequestAsync(
-			new ShowMessageRequestParams(
-				MessageType.Info,
-				"Reload?",
-				[new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]
-			),
-
+			new ShowMessageRequestParams(MessageType.Info, "Reload?", [new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]),
 			CancellationToken.None
 		);
 
@@ -363,10 +358,7 @@ public sealed class ClientRpcTargetHooksTests
 		);
 
 		Assert.IsNull(
-			await fixture.Target.ShowMessageRequestAsync(
-				new ShowMessageRequestParams(MessageType.Info, "Reload?", null),
-				CancellationToken.None
-			)
+			await fixture.Target.ShowMessageRequestAsync(new ShowMessageRequestParams(MessageType.Info, "Reload?", null), CancellationToken.None)
 		);
 	}
 
@@ -521,7 +513,13 @@ public sealed class ClientRpcTargetHooksTests
 		await reachedHook.Task.WaitAsync(TestPolling.DefaultTimeout);
 
 		// A request of the next session shares the gate that the hook of this session holds.
-		var next = new ClientRpcTarget(context: fixture.Host.Context, serverMessageRouter: fixture.Host.Router, settingsSnapshotCache: fixture.Host.SettingsCache, connectionGeneration: Generation);
+		var next = new ClientRpcTarget(
+			context: fixture.Host.Context,
+			serverMessageRouter: fixture.Host.Router,
+			settingsSnapshotCache: fixture.Host.SettingsCache,
+			connectionGeneration: Generation
+		);
+
 		Task<ApplyWorkspaceEditResponse> queued = next.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
 
 		await fixture.EndSessionAsync();

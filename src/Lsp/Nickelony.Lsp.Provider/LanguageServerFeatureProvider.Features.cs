@@ -662,12 +662,7 @@ public sealed partial class LanguageServerFeatureProvider
 	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
-
-		return ChangeWorkspaceFolderAsync(
-			static (client, path, token) => client.AddWorkspaceFolderAsync(path, token),
-			folderPath,
-			cancellationToken
-		);
+		return ChangeWorkspaceFolderAsync(static (client, path, token) => client.AddWorkspaceFolderAsync(path, token), folderPath, cancellationToken);
 	}
 
 	/// <inheritdoc/>

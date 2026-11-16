@@ -88,10 +88,10 @@ public static partial class DragAndDropBehavior
 		typeof(DragAndDropBehavior)
 	);
 
-	private static readonly AttachedProperty<DragAndDropAttacher?> s_attacherProperty = AvaloniaProperty.RegisterAttached<Control, DragAndDropAttacher?>(
-		"Attacher",
-		typeof(DragAndDropBehavior)
-	);
+	private static readonly AttachedProperty<DragAndDropAttacher?> s_attacherProperty = AvaloniaProperty.RegisterAttached<
+		Control,
+		DragAndDropAttacher?
+	>("Attacher", typeof(DragAndDropBehavior));
 
 	static DragAndDropBehavior()
 	{

@@ -332,7 +332,15 @@ internal static class TreeListSeam
 	private static TreeListPointerInput ReadPointer(PointerEventArgs e, Element surface, bool isPrimary, int clickCount)
 	{
 		Point position = e.GetPosition(surface);
-		return new TreeListPointerInput(X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS()), isPrimary, clickCount, Source: e);
+
+		return new TreeListPointerInput(
+			X: position.X,
+			Y: position.Y,
+			Modifiers: ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS()),
+			isPrimary,
+			clickCount,
+			Source: e
+		);
 	}
 
 	// The modifier that toggles a selection is the command key of the platform: Control, and Command on macOS, where Avalonia reports it as Meta and

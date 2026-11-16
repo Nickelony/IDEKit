@@ -102,7 +102,9 @@ public sealed class LanguageServerFeatureProviderRestartCancellationTests
 
 		source.Cancel();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => restart.WaitAsync(s_promptly, TestContext.CancellationToken)).ConfigureAwait(false);
+		await Assert
+			.ThrowsAsync<OperationCanceledException>(() => restart.WaitAsync(s_promptly, TestContext.CancellationToken))
+			.ConfigureAwait(false);
 
 		client.ReleaseEnsureStartedAsync();
 

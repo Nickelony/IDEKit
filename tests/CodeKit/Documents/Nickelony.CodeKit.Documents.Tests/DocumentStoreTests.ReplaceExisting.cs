@@ -23,7 +23,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot typed = RequireSnapshot(store.Replace(new DocumentReplaceRequest(opened.Identity, "from a, typed", opened.FileFormat)));
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: typed.Identity, ExpectedOnDiskStamp: typed.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: typed.Identity,
+				ExpectedOnDiskStamp: typed.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -77,7 +83,13 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(source, "changed by another program");
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -103,7 +115,13 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(destination, s_openOptions, TestContext.CancellationToken);
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -127,7 +145,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -150,7 +174,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		await store.RenameAsync(
-			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			request: new DocumentRenameRequest(
+				Identity: opened.Identity,
+				ExpectedOnDiskStamp: opened.OnDiskStamp,
+				DestinationPath: destination,
+				ReplaceExisting: true
+			),
+
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -172,9 +202,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
 		File.WriteAllText(Path.Combine(destination, "old.txt"), "old");
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(Path.Combine(source, "util.txt"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(Path.Combine(source, "util.txt"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
 			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),

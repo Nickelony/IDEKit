@@ -95,7 +95,11 @@ public sealed class ChatTranscriptViewTests
 		using HostWindow _ = window;
 
 		Assert.AreEqual(ChatTranscriptLabels.Default.User, NameOf(view.RealizedElements[user]));
-		Assert.AreEqual($"{ChatTranscriptLabels.Default.Assistant} ({ChatTranscriptLabels.Default.Streaming})", NameOf(view.RealizedElements[answer]));
+
+		Assert.AreEqual(
+			$"{ChatTranscriptLabels.Default.Assistant} ({ChatTranscriptLabels.Default.Streaming})",
+			NameOf(view.RealizedElements[answer])
+		);
 
 		transcript.Complete(answer);
 		Settle(window);

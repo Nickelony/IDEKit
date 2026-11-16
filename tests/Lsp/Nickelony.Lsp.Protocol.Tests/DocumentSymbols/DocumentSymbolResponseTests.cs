@@ -431,7 +431,15 @@ public sealed class DocumentSymbolResponseTests
 		var json = new System.Text.StringBuilder();
 
 		for (int level = 0; level < depth; level++)
-			json.Append("[{\"name\":\"n").Append(level).Append("\",\"kind\":5,\"range\":").Append(range).Append(",\"selectionRange\":").Append(range).Append(",\"children\":");
+		{
+			json.Append("[{\"name\":\"n")
+				.Append(level)
+				.Append("\",\"kind\":5,\"range\":")
+				.Append(range)
+				.Append(",\"selectionRange\":")
+				.Append(range)
+				.Append(",\"children\":");
+		}
 
 		json.Append("[]");
 

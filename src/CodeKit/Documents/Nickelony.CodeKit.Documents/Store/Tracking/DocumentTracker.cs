@@ -443,8 +443,7 @@ internal sealed class DocumentTracker
 		if (_comparer.IsFolderOrDescendant(normalizedPath, folderOperation.FolderId))
 			return true;
 
-		return folderOperation.DestinationFolderId is { } destinationFolderId
-			&& _comparer.IsFolderOrDescendant(normalizedPath, destinationFolderId);
+		return folderOperation.DestinationFolderId is { } destinationFolderId && _comparer.IsFolderOrDescendant(normalizedPath, destinationFolderId);
 	}
 
 	[Conditional("DEBUG")]

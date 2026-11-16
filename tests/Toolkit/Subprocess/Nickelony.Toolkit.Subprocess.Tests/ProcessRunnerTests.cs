@@ -528,11 +528,7 @@ public sealed class ProcessRunnerTests
 			$"The capture ended before the drain grace period: {stopwatch.Elapsed}."
 		);
 
-		Assert.IsLessThan(
-			drainGracePeriod * 1.5,
-			stopwatch.Elapsed,
-			$"The captures did not share one drain grace period: {stopwatch.Elapsed}."
-		);
+		Assert.IsLessThan(drainGracePeriod * 1.5, stopwatch.Elapsed, $"The captures did not share one drain grace period: {stopwatch.Elapsed}.");
 	}
 
 	[TestMethod]

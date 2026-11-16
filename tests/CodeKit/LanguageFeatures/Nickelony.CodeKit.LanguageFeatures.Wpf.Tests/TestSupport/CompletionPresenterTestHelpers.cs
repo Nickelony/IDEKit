@@ -42,8 +42,8 @@ internal static class CompletionPresenterTestHelpers
 	/// </summary>
 	/// <param name="popup">The completion popup.</param>
 	/// <remarks>
-	/// The popup closes when the text area loses the focus while its owner window is not active, and a hosted test window
-	/// never takes the real foreground, so a test that waits for a pending frame holds the focus first.
+	/// The popup closes when the text area loses the focus while its owner window is not active, and a hosted test
+	/// window never takes the real foreground, so a test that waits for a pending frame holds the focus first.
 	/// </remarks>
 	internal static void HoldFocus(CompletionPopup popup)
 	{

@@ -361,7 +361,10 @@ public sealed class DocumentColorControllerTests
 
 			provider.BeforeAnswer = request => request.Color == RgbColor.FromArgb(ArgbColor.FromRgb(0, 0, 255)) ? Task.CompletedTask : olderGate.Task;
 
-			Task<IReadOnlyList<ColorPresentation>> older = controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			Task<IReadOnlyList<ColorPresentation>> older = controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
 
 			IReadOnlyList<ColorPresentation> newer = await controller.GetPresentationsAsync(
 				Color(),

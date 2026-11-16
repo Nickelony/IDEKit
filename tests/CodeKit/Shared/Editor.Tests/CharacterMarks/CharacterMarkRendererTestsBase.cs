@@ -111,7 +111,9 @@ public abstract class CharacterMarkRendererTestsBase
 
 	private static bool HasMarkElement(TextView textView, int lineNumber)
 	{
-		VisualLine visualLine = textView.GetVisualLine(lineNumber) ?? throw new InvalidOperationException($"Visual line {lineNumber} is not available.");
+		VisualLine visualLine =
+			textView.GetVisualLine(lineNumber) ?? throw new InvalidOperationException($"Visual line {lineNumber} is not available.");
+
 		return visualLine.Elements.Any(static element => element is FormattedTextElement);
 	}
 
@@ -337,8 +339,12 @@ public abstract class CharacterMarkRendererTestsBase
 
 			Assert.HasCount(2, DrawBoxes(renderer, textView));
 
-			FoldingManager manager = FoldingManager.Install(editor.TextArea);
-			FoldingSection section = manager.CreateFolding(text.IndexOf('{', StringComparison.Ordinal) + 1, text.IndexOf('}', StringComparison.Ordinal));
+			var manager = FoldingManager.Install(editor.TextArea);
+
+			FoldingSection section = manager.CreateFolding(
+				text.IndexOf('{', StringComparison.Ordinal) + 1,
+				text.IndexOf('}', StringComparison.Ordinal)
+			);
 
 			section.IsFolded = true;
 
@@ -422,7 +428,10 @@ public abstract class CharacterMarkRendererTestsBase
 
 				editor.Document.Insert(editor.Document.GetLineByNumber(3).EndOffset, "w");
 
-				Assert.IsFalse(untouched.IsDisposed, "A document over the bound has no marks to rescan, so an edit redraws only the lines it touched.");
+				Assert.IsFalse(
+					untouched.IsDisposed,
+					"A document over the bound has no marks to rescan, so an edit redraws only the lines it touched."
+				);
 
 				textView.EnsureVisualLines();
 			}

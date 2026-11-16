@@ -179,7 +179,10 @@ public sealed partial class StructuralFoldingRangeProviderTests
 	public async Task AMarkerOptionWithNoEndPattern_FoldsNoRegion()
 	{
 		Assert.IsEmpty(
-			await FoldsAsync("#region\nx\n#endregion\n", new StructuralFoldingOptions { ByIndentation = false, MarkerStart = PreprocessorRegionStart() })
+			await FoldsAsync(
+				"#region\nx\n#endregion\n",
+				new StructuralFoldingOptions { ByIndentation = false, MarkerStart = PreprocessorRegionStart() }
+			)
 		);
 	}
 

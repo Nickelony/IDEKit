@@ -5,8 +5,8 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -17,8 +17,8 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -158,11 +158,9 @@ public sealed class CompletionPresenterDisposalTests
 				hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 			// The popup is the presenter's, so its data is what the presenter built: the commit waits for the resolve that the gate holds.
-			completionPopup.CompletionList.CompletionData[0].Complete(
-				completionPopup.TextArea,
-				new TextSegment { StartOffset = 0, Length = 2 },
-				EventArgs.Empty
-			);
+			completionPopup
+				.CompletionList.CompletionData[0]
+				.Complete(completionPopup.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 
 			hosted.Controller.Dispose();
 			hosted.Completion.Dispose();

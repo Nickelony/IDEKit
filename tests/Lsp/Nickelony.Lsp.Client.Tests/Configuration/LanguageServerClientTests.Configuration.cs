@@ -219,12 +219,7 @@ public sealed partial class LanguageServerClientTests
 	public void Constructor_WithWhitespaceWorkspaceRootEntry_ThrowsArgumentException()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new LanguageServerClient(
-				workspaceRootFolderPaths: ["   "],
-				transport: s_exampleTransport,
-				hooks: null,
-				options: s_defaultClientOptions
-			)
+			new LanguageServerClient(workspaceRootFolderPaths: ["   "], transport: s_exampleTransport, hooks: null, options: s_defaultClientOptions)
 		);
 	}
 
@@ -345,7 +340,9 @@ public sealed partial class LanguageServerClientTests
 
 		Task<LanguageServerStartupResult> start = scripted.Client.EnsureStartedAsync(CancellationToken.None);
 
-		await TestPolling.UntilAsync(() => scripted.Attempts.Count > 1, TestPolling.DefaultTimeout, "The restart should open a second connection.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(() => scripted.Attempts.Count > 1, TestPolling.DefaultTimeout, "The restart should open a second connection.")
+			.ConfigureAwait(false);
 
 		ScriptedStartupAttempt attempt = scripted.Attempts[1];
 		int initializeId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);

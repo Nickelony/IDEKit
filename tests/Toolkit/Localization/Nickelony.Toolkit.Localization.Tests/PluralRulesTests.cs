@@ -139,7 +139,34 @@ public sealed class PluralRulesTests
 		["ja", "zh", "ko", "vi", "th", "id", "ms", "my", "km", "lo", "yue", "jv", "ig", "yo", "bm"],
 	];
 
-	private static readonly long[] s_probeCounts = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 19, 20, 21, 22, 25, 71, 100, 101, 102, 111, 1000000];
+	private static readonly long[] s_probeCounts =
+	[
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7,
+		9,
+		10,
+		11,
+		12,
+		13,
+		14,
+		19,
+		20,
+		21,
+		22,
+		25,
+		71,
+		100,
+		101,
+		102,
+		111,
+		1000000,
+	];
 
 	private static IEnumerable<long> Expand(string examples)
 	{

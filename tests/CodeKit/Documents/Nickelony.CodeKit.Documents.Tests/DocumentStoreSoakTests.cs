@@ -14,8 +14,8 @@ namespace Nickelony.CodeKit.Documents.Tests;
 /// expects every operation to succeed, because no other task touches them, so the soak also proves that the load
 /// on the shared paths does not reach an unrelated document. The seed is logged and the environment variable
 /// <see cref="TestSoak.SeedVariable"/> replays it; the replay repeats each task's operations, not the interleaving.
-/// Every task runs a fixed number of steps instead of running until a time budget ends, so the outcome counts that a test
-/// asserts do not shrink on a slow or loaded machine.
+/// Every task runs a fixed number of steps instead of running until a time budget ends, so the outcome counts
+/// that a test asserts do not shrink on a slow or loaded machine.
 /// </remarks>
 [TestClass]
 public sealed class DocumentStoreSoakTests
@@ -156,21 +156,32 @@ public sealed class DocumentStoreSoakTests
 						case 0:
 						case 1:
 						case 2:
-							DocumentOpenResult opened = await store.OpenAsync(AnyPath(), s_openOptions with { CreateIfMissing = !favorFreeDestinations && random.Next(3) == 0 });
+							DocumentOpenResult opened = await store.OpenAsync(
+								AnyPath(),
+
+								s_openOptions with
+								{
+									CreateIfMissing = !favorFreeDestinations && random.Next(3) == 0,
+								}
+							);
 
 							log.Observe(opened.Snapshot);
 							Count("Open", opened.Outcome);
 							break;
 
 						case 3 when AnyTracked() is { } target:
-							DocumentMutationResult replaced = store.Replace(new DocumentReplaceRequest(target.Identity, $"{index}-{step}", target.FileFormat));
+							DocumentMutationResult replaced = store.Replace(
+								new DocumentReplaceRequest(target.Identity, $"{index}-{step}", target.FileFormat)
+							);
 
 							log.Observe(replaced.Snapshot);
 							Count("Replace", replaced.Outcome);
 							break;
 
 						case 4 when AnyTracked() is { } toCommit:
-							DocumentCommitResult committed = await store.CommitAsync(new DocumentCommitRequest(toCommit.Identity, toCommit.OnDiskStamp));
+							DocumentCommitResult committed = await store.CommitAsync(
+								new DocumentCommitRequest(toCommit.Identity, toCommit.OnDiskStamp)
+							);
 
 							log.Observe(committed.Snapshot);
 							Count("Commit", committed.Outcome);
@@ -191,14 +202,18 @@ public sealed class DocumentStoreSoakTests
 							break;
 
 						case 6 when AnyTracked() is { } toSave:
-							DocumentSaveAsResult savedAs = await store.SaveAsAsync(new DocumentSaveAsRequest(toSave.Identity, toSave.OnDiskStamp, AnyPath()));
+							DocumentSaveAsResult savedAs = await store.SaveAsAsync(
+								new DocumentSaveAsRequest(toSave.Identity, toSave.OnDiskStamp, AnyPath())
+							);
 
 							log.Observe(savedAs.Snapshot);
 							Count("SaveAs", savedAs.Outcome);
 							break;
 
 						case 7 when random.Next(8) == 0 && AnyTracked() is { } toDelete:
-							DocumentDeleteResult deleted = await store.DeleteAsync(new DocumentDeleteRequest(toDelete.Identity, toDelete.OnDiskStamp));
+							DocumentDeleteResult deleted = await store.DeleteAsync(
+								new DocumentDeleteRequest(toDelete.Identity, toDelete.OnDiskStamp)
+							);
 
 							log.Observe(deleted.Snapshot);
 							Count("Delete", deleted.Outcome);
@@ -242,7 +257,9 @@ public sealed class DocumentStoreSoakTests
 			hangBound: s_hangBound
 		);
 
-		TestContext.WriteLine($"Folder soak outcomes: {string.Join(", ", outcomes.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={pair.Value}"))}");
+		TestContext.WriteLine(
+			$"Folder soak outcomes: {string.Join(", ", outcomes.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={pair.Value}"))}"
+		);
 
 		// Only the store wrote, moved and deleted, so at rest every tracked document agrees with its file: the stamp the store recorded is the
 		// stamp of the file, and a clean document holds the text of its file.

@@ -136,7 +136,14 @@ public sealed class CompletionItemResolverTests
 			}
 		);
 
-		CompletionItemPayload named = DeserializeCompletionItemPayload(new { label = "spawn", kind = 6, insertTextFormat = 1 });
+		CompletionItemPayload named = DeserializeCompletionItemPayload(
+			new
+			{
+				label = "spawn",
+				kind = 6,
+				insertTextFormat = 1,
+			}
+		);
 
 		using SynchronizerTestHost host = CreateHost(client => client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(named));
 

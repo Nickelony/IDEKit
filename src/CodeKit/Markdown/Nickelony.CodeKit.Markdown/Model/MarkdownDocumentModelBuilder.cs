@@ -77,7 +77,9 @@ public static class MarkdownDocumentModelBuilder
 
 		MarkdownDocument document = MarkdigMarkdown.Parse(markdown, s_pipeline);
 
-		return new MarkdownDocumentModel(BuildChildren(container: document, markdown, context: new MarkdownBuildContext(supportedSchemes, imagePlaceholderText), depth: 0));
+		return new MarkdownDocumentModel(
+			BuildChildren(container: document, markdown, context: new MarkdownBuildContext(supportedSchemes, imagePlaceholderText), depth: 0)
+		);
 	}
 
 	// What a walk needs besides the syntax tree: the schemes that make a link openable and the text of an image that has no URL.
@@ -215,7 +217,12 @@ public static class MarkdownDocumentModelBuilder
 
 			foreach (MarkdigTableCell markdownCell in markdownRow.Cast<MarkdigTableCell>())
 			{
-				cells.Add(new MarkdownTableCell(BuildChildren(container: markdownCell, markdown, context, depth: depth + 1), GetColumnAlignment(tableBlock, columnIndex)));
+				cells.Add(
+					new MarkdownTableCell(
+						BuildChildren(container: markdownCell, markdown, context, depth: depth + 1),
+						GetColumnAlignment(tableBlock, columnIndex)
+					)
+				);
 
 				// GFM column alignment is carried by the table's column definitions, not by the cells, and a
 				// pipe table has no spanning cells, so each cell advances exactly one column.
@@ -342,9 +349,7 @@ public static class MarkdownDocumentModelBuilder
 
 		foreach (LeafBlock leaf in container.Descendants<LeafBlock>())
 		{
-			string text = leaf.Inline is { } inline
-				? GetInlineText(inline)
-				: MarkdownBlockTextNormalizer.Normalize(LineGroupText(leaf));
+			string text = leaf.Inline is { } inline ? GetInlineText(inline) : MarkdownBlockTextNormalizer.Normalize(LineGroupText(leaf));
 
 			if (text.Length > 0)
 				paragraphs.Add(new MarkdownParagraph([new MarkdownText(text)]));
@@ -357,7 +362,7 @@ public static class MarkdownDocumentModelBuilder
 	{
 		var builder = new StringBuilder();
 
-		foreach (MarkdigInline inline in container.Descendants())
+		foreach (MarkdigInline inline in container.Descendants().Cast<MarkdigInline>())
 		{
 			switch (inline)
 			{

@@ -294,7 +294,11 @@ public sealed class CodeActionControllerFactoryTests
 
 	// The debounce delay is one millisecond, so a scheduled request runs within the pump of a test, and a negative check that pumps for a short
 	// window still sees a request that should not have been suppressed.
-	private static CodeActionController CreateController(TextEditor editor, ICodeActionProvider provider, List<CodeActionEditorContext>? contexts = null)
+	private static CodeActionController CreateController(
+		TextEditor editor,
+		ICodeActionProvider provider,
+		List<CodeActionEditorContext>? contexts = null
+	)
 	{
 		return CodeActionControllerFactory.Create(
 			editor: editor.GetCodeEditor(),

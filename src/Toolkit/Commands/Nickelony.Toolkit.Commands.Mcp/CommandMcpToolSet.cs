@@ -561,7 +561,8 @@ internal sealed class CommandMcpToolSet(
 
 		// An allowance of allow-once covers one run, so it is spent here, before any refusal below ends the call without using it, and a later
 		// run of the same request that nobody asked about is asked about.
-		bool allowedOnce = grants?.TryConsume(runner.Catalog.TryGetDescriptor(id, out CommandDescriptor? known) ? known.Id : id, commandArguments) == true;
+		bool allowedOnce =
+			grants?.TryConsume(runner.Catalog.TryGetDescriptor(id, out CommandDescriptor? known) ? known.Id : id, commandArguments) == true;
 
 		if (!TryFind(id, out CommandDescriptor? descriptor))
 			return NotFound(id);

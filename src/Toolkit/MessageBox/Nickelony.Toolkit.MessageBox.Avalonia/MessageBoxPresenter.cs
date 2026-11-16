@@ -89,7 +89,7 @@ internal static partial class MessageBoxPresenter
 
 		// The overlay swallows the pointer and the keys, but automation reaches the content behind it, so the content is disabled while the box shows.
 		// A change of the current value leaves the binding or style of the host in place, and the host that had it disabled keeps it disabled.
-		InputElement? behind = (topLevel as ContentControl)?.Content as InputElement;
+		var behind = (topLevel as ContentControl)?.Content as InputElement;
 		bool disabledBehind = false;
 
 		if (behind is { IsEnabled: true })

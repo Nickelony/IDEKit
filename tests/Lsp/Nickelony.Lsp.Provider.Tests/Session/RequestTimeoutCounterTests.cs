@@ -155,7 +155,11 @@ public sealed class RequestTimeoutCounterTests
 		Assert.AreEqual(6, tracker.TrackedGeneration);
 		Assert.AreEqual(2, tracker.ConsecutiveTimeouts);
 
-		Assert.AreEqual((3, true, true), RecordTimeout(tracker, generation: 6, started: 30, timedOut: 60), "The streak of the tracked generation goes on.");
+		Assert.AreEqual(
+			(3, true, true),
+			RecordTimeout(tracker, generation: 6, started: 30, timedOut: 60),
+			"The streak of the tracked generation goes on."
+		);
 	}
 
 	private static (int ConsecutiveTimeouts, bool Counted, bool RestartDue) RecordTimeout(

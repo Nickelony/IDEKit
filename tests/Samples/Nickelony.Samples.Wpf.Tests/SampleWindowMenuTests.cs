@@ -32,8 +32,7 @@ public sealed class SampleWindowMenuTests
 		);
 	}
 
-	private static bool HasExit(Menu menu) =>
-		menu.Items[0] is MenuItem file && file.Items.OfType<MenuItem>().Any(item => item.Header is "E_xit");
+	private static bool HasExit(Menu menu) => menu.Items[0] is MenuItem file && file.Items.OfType<MenuItem>().Any(item => item.Header is "E_xit");
 
 	private static Menu FindMenu(DependencyObject root) => TryFindMenu(root) ?? throw new InvalidOperationException("The window has no menu bar.");
 

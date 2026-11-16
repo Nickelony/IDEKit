@@ -1,4 +1,3 @@
-using Nickelony.Toolkit.FileOperations;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -29,6 +28,7 @@ using Nickelony.Toolkit.ColorPicker.Wpf;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.DragAndDrop.Wpf;
+using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.QuickPick.Wpf;
@@ -1360,8 +1360,14 @@ internal sealed class SampleWindow : Window
 	{
 		void Add()
 		{
-			if (menu.Items.Count == 0 || menu.Items[0] is not MenuItem file || file.Items.OfType<MenuItem>().Any(item => Equals(item.Tag, ExitItemTag)))
+			if (
+				menu.Items.Count == 0
+				|| menu.Items[0] is not MenuItem file
+				|| file.Items.OfType<MenuItem>().Any(item => Equals(item.Tag, ExitItemTag))
+			)
+			{
 				return;
+			}
 
 			var exit = new MenuItem { Header = "E_xit", Tag = ExitItemTag };
 			exit.Click += (_, _) => Close();

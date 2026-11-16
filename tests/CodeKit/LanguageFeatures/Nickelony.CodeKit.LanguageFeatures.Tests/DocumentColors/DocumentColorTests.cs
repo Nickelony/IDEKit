@@ -22,8 +22,14 @@ public sealed class DocumentColorTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(channel, 0.0, 0.0)));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(0.0, channel, 0.0)));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(0.0, 0.0, channel)));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(Red: 0.0, Green: 0.0, Blue: 0.0, Alpha: channel)));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, default) with { Color = new RgbColor(channel, 0.0, 0.0) });
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new DocumentColor(range, new RgbColor(Red: 0.0, Green: 0.0, Blue: 0.0, Alpha: channel))
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new DocumentColor(range, default) with { Color = new RgbColor(channel, 0.0, 0.0) }
+		);
 	}
 
 	[TestMethod]
@@ -32,8 +38,8 @@ public sealed class DocumentColorTests
 		var color = new RgbColor(Red: 1.0, Green: 0.5, Blue: 0.0, Alpha: 0.0);
 
 		Assert.AreEqual(color, new DocumentColor(new TextRange(2, 3), color).Color);
-		Assert.AreEqual(default(RgbColor), new DocumentColor(new TextRange(2, 3), default).Color);
-		Assert.AreEqual(default(RgbColor), default(DocumentColor).Color);
+		Assert.AreEqual(default, new DocumentColor(new TextRange(2, 3), default).Color);
+		Assert.AreEqual(default, default(DocumentColor).Color);
 	}
 
 	[TestMethod]
@@ -100,7 +106,12 @@ public sealed class DocumentColorTests
 		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			_ = new ColorPresentationRequest(documentUri, documentText: "text", range: new TextRange(0, 1), color: new RgbColor(Red: 0.0, Green: 0.0, Blue: 0.0, Alpha: channel))
+			_ = new ColorPresentationRequest(
+				documentUri,
+				documentText: "text",
+				range: new TextRange(0, 1),
+				color: new RgbColor(Red: 0.0, Green: 0.0, Blue: 0.0, Alpha: channel)
+			)
 		);
 	}
 

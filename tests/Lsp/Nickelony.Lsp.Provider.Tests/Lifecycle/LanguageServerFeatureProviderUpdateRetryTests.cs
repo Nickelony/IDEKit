@@ -19,7 +19,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 	[TestMethod]
 	public async Task SaveDocument_AfterAnUpdateThatTheRecoveryStartSkipped_ReachesTheServerAfterTheRetriedChange()
 	{
-		await using var scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
+		await using RetryScenario scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
 
 		// The save is queued in the document's lane behind the update, which the parked change still holds back.
 		scenario.Provider.SaveDocument(scenario.TrackedUri);
@@ -38,7 +38,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 	[TestMethod]
 	public async Task CloseDocument_QueuedBehindALaneOperationWhenTheRetryResumes_IsNotUndoneByTheRetry()
 	{
-		await using var scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
+		await using RetryScenario scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
 
 		var laneParked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var laneRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -86,7 +86,8 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 	public required TestContext TestContext { get; set; }
 
 	/// <summary>
-	/// Brings a provider to the point where an update is skipped by a recovery start and its retry waits for the held start.
+	/// Brings a provider to the point where an update is skipped by a recovery start and its retry waits
+	/// for the held start.
 	/// </summary>
 	private sealed class RetryScenario : IAsyncDisposable
 	{
@@ -101,7 +102,12 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 
 		private Task<HoverInformation?>? _hover;
 
-		private RetryScenario(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider, DocumentUri trackedUri, CancellationToken cancellationToken)
+		private RetryScenario(
+			FakeStatefulLanguageServerClient client,
+			LanguageServerFeatureProvider provider,
+			DocumentUri trackedUri,
+			CancellationToken cancellationToken
+		)
 		{
 			Client = client;
 			Provider = provider;
@@ -117,7 +123,8 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 		internal DocumentUri TrackedUri { get; }
 
 		/// <summary>
-		/// Opens a document, parks its lane inside a change, and queues an update behind it while the connection is down.
+		/// Opens a document, parks its lane inside a change, and queues an update behind it while the connection
+		/// is down.
 		/// </summary>
 		internal static async Task<RetryScenario> StartAsync(CancellationToken cancellationToken)
 		{
@@ -152,8 +159,8 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 		}
 
 		/// <summary>
-		/// Holds the recovery start, releases the parked change so the update runs and is skipped, and waits until its retry
-		/// reaches the held start.
+		/// Holds the recovery start, releases the parked change so the update runs and is skipped,
+		/// and waits until its retry reaches the held start.
 		/// </summary>
 		internal async Task ReleaseParkedChangeAsync()
 		{
@@ -197,8 +204,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 			return last.GetProperty("contentChanges")[0].GetProperty("text").GetString()!;
 		}
 
-		private bool IsTracked(JsonElement parameters) =>
-			parameters.GetProperty("textDocument").GetProperty("uri").GetString() == _trackedUriText;
+		private bool IsTracked(JsonElement parameters) => parameters.GetProperty("textDocument").GetProperty("uri").GetString() == _trackedUriText;
 
 		public ValueTask DisposeAsync()
 		{

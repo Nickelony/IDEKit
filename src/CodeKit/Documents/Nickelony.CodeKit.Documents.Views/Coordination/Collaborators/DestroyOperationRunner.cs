@@ -313,10 +313,7 @@ internal sealed class DestroyOperationRunner
 
 			return await _deleteLeases
 				.RunAsync(
-					new LeasedOperationDescriptor<
-						DocumentFolderDeleteResult,
-						DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>
-					>
+					new LeasedOperationDescriptor<DocumentFolderDeleteResult, DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>>
 					{
 						// A captured view detached since is not leased or checked.
 						Views = _synchronizer.GetStillRegisteredViews(pairs),

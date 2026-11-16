@@ -74,12 +74,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 			CodeActionResponse = JsonSerializer.SerializeToElement(serverActions),
 		};
 
-		LanguageServerFeatureProvider provider = TestProviders.Create(
-			workspaceRootFolderPaths: [TestPaths.Root],
-			client,
-			options,
-			profile: profile
-		);
+		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client, options, profile: profile);
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));

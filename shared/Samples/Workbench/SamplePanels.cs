@@ -287,8 +287,9 @@ internal sealed class SamplePanels
 			file.FilePath,
 
 			[
-				.. file.Matches.Select((FileSearchMatch match) =>
-					(new TextRange(match.Offset, match.Length), new TextPosition(match.Line, match.Character), match.Preview)
+				.. file.Matches.Select(
+					(FileSearchMatch match) =>
+						(new TextRange(match.Offset, match.Length), new TextPosition(match.Line, match.Character), match.Preview)
 				),
 			],
 

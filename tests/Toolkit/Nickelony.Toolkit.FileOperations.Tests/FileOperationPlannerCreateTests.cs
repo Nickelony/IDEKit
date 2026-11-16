@@ -148,7 +148,12 @@ public sealed class FileOperationPlannerCreateTests
 		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps);
 
 		Assert.IsNotNull(inverse);
-		Assert.AreSequenceEqual([_tree.PathOf("a/b/c.txt"), _tree.PathOf("a/b"), _tree.PathOf("a")], [.. inverse.Steps.Select(step => step.FilePath)]);
+
+		Assert.AreSequenceEqual(
+			[_tree.PathOf("a/b/c.txt"), _tree.PathOf("a/b"), _tree.PathOf("a")],
+			[.. inverse.Steps.Select(step => step.FilePath)]
+		);
+
 		Assert.IsTrue(inverse.Steps.All(step => step is { Kind: FileOperationKind.Delete, OnlyIfEmpty: true }));
 	}
 }

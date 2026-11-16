@@ -124,7 +124,7 @@ public sealed class FileAssociationRequestTests
 	public void ResolveIdentifier_OfAnExecutableWhoseNameIsOnlyItsExtension_Throws()
 	{
 		FileAssociationRequest request = FileAssociationTestHelpers.Request(executable: Path.Combine(Path.GetTempPath(), "apps", ".exe"));
-		Assert.ThrowsExactly<ArgumentException>(() => request.ResolveIdentifier());
+		Assert.ThrowsExactly<ArgumentException>(request.ResolveIdentifier);
 	}
 
 	[TestMethod]

@@ -120,7 +120,8 @@ internal sealed class CompletionItemResolver(
 							lineMap,
 							command: command,
 							omittedInsertTextFormat: unresolvedItem.InsertTextFormat
-						) is not { } parsedItem
+						)
+						is not { } parsedItem
 					)
 					{
 						return null;

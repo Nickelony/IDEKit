@@ -1,8 +1,8 @@
-using Nickelony.Toolkit.FileOperations;
 using System.IO;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.FileEnumeration;
+using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;

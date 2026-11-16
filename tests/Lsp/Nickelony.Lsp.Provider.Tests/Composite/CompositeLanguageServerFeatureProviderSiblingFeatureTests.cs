@@ -32,7 +32,9 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	public async Task GetInlayHintsAsync_JoinsTheHintsOfTheMembersInMemberOrder_AndNoAnswerIsNull()
 	{
 		StubFeatureProvider first = Member().Answer<IReadOnlyList<InlayHint>?>("GetInlayHintsAsync", [new InlayHint(1, "a:")]);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<InlayHint>?>("GetInlayHintsAsync", [new InlayHint(2, "b:"), new InlayHint(3, "c:")]);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<InlayHint>?>("GetInlayHintsAsync", [new InlayHint(2, "b:"), new InlayHint(3, "c:")]);
 
 		var request = new InlayHintRequest(s_document, "abc", s_range);
 
@@ -65,8 +67,12 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	[TestMethod]
 	public async Task GetInlineCompletionsAsync_JoinsTheSuggestionsOfTheMembersInMemberOrder()
 	{
-		StubFeatureProvider first = Member().Answer<IReadOnlyList<InlineCompletionItem>?>("GetInlineCompletionsAsync", [new InlineCompletionItem("one")]);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<InlineCompletionItem>?>("GetInlineCompletionsAsync", [new InlineCompletionItem("two")]);
+		StubFeatureProvider first = Member()
+			.Answer<IReadOnlyList<InlineCompletionItem>?>("GetInlineCompletionsAsync", [new InlineCompletionItem("one")]);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<InlineCompletionItem>?>("GetInlineCompletionsAsync", [new InlineCompletionItem("two")]);
+
 		StubFeatureProvider mute = Member();
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, mute, second]);
@@ -101,8 +107,11 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		var firstRange = new TextRange(0, 3);
 		var secondRange = new TextRange(4, 3);
 
-		StubFeatureProvider first = Member().Answer<IReadOnlyList<DocumentColor>?>("GetDocumentColorsAsync", [new DocumentColor(firstRange, default)]);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<DocumentColor>?>("GetDocumentColorsAsync", [new DocumentColor(secondRange, default)]);
+		StubFeatureProvider first = Member()
+			.Answer<IReadOnlyList<DocumentColor>?>("GetDocumentColorsAsync", [new DocumentColor(firstRange, default)]);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<DocumentColor>?>("GetDocumentColorsAsync", [new DocumentColor(secondRange, default)]);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
@@ -188,7 +197,9 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 
 		StubFeatureProvider mute = Member();
 		StubFeatureProvider answering = Member().Answer<LinkedEditingRanges?>("GetLinkedEditingRangesAsync", ranges);
-		StubFeatureProvider later = Member().Answer<LinkedEditingRanges?>("GetLinkedEditingRangesAsync", new LinkedEditingRanges([new TextRange(5, 6), new TextRange(7, 8)]));
+
+		StubFeatureProvider later = Member()
+			.Answer<LinkedEditingRanges?>("GetLinkedEditingRangesAsync", new LinkedEditingRanges([new TextRange(5, 6), new TextRange(7, 8)]));
 
 		using var composite = new CompositeLanguageServerFeatureProvider([mute, answering, later]);
 
@@ -269,9 +280,10 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 			.Handle(
 				"GetIncomingCallsAsync",
 
-				arguments => Task.FromResult<IReadOnlyList<HierarchyCall>?>(
-					ReferenceEquals(arguments[0], root) ? [new HierarchyCall(caller, [])] : [new HierarchyCall(grandCaller, [])]
-				)
+				arguments =>
+					Task.FromResult<IReadOnlyList<HierarchyCall>?>(
+						ReferenceEquals(arguments[0], root) ? [new HierarchyCall(caller, [])] : [new HierarchyCall(grandCaller, [])]
+					)
 			);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([other, owner]);
@@ -291,7 +303,9 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		HierarchyItem foreign = Item("foreign", s_document);
 
 		StubFeatureProvider other = Member();
-		StubFeatureProvider answering = Member().Answer<IReadOnlyList<HierarchyCall>?>("GetIncomingCallsAsync", [new HierarchyCall(Item("caller"), [])]);
+
+		StubFeatureProvider answering = Member()
+			.Answer<IReadOnlyList<HierarchyCall>?>("GetIncomingCallsAsync", [new HierarchyCall(Item("caller"), [])]);
 
 		using var composite = new CompositeLanguageServerFeatureProvider(
 			[other, answering],
@@ -354,8 +368,39 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		WorkspaceSymbol beta = Symbol("beta");
 		WorkspaceSymbol gamma = Symbol("gamma");
 
-		StubFeatureProvider first = Member().Handle("StreamWorkspaceSymbolsAsync", arguments => Stream(arguments, batches: [[alpha]], result: [alpha, beta]));
-		StubFeatureProvider second = Member().Handle("StreamWorkspaceSymbolsAsync", arguments => Stream(arguments, batches: [[gamma]], result: [gamma]));
+		StubFeatureProvider first = Member()
+			.Handle(
+				"StreamWorkspaceSymbolsAsync",
+
+				arguments =>
+					Stream(
+						arguments,
+
+						batches:
+						[
+							[alpha],
+						],
+
+						result: [alpha, beta]
+					)
+			);
+
+		StubFeatureProvider second = Member()
+			.Handle(
+				"StreamWorkspaceSymbolsAsync",
+
+				arguments =>
+					Stream(
+						arguments,
+
+						batches:
+						[
+							[gamma],
+						],
+
+						result: [gamma]
+					)
+			);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
@@ -369,7 +414,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		);
 
 		Assert.AreSequenceEqual(["alpha", "beta", "gamma"], symbols.Select(symbol => symbol.Name));
-		CollectionAssert.AreEquivalent(new[] { "alpha", "gamma" }, reported);
+		Assert.AreSequenceEqual(["alpha", "gamma"], reported, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -490,7 +535,9 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	public void DiagnosticsUpdated_FromAMemberThatDoesNotServeTheDocument_LeavesItsSetOut()
 	{
 		StubFeatureProvider raising = Member();
-		StubFeatureProvider serving = Member().Return("GetDiagnostics", new DiagnosticsSnapshot([new Diagnostic(DiagnosticSeverity.Warning, "serving", s_range)], 3));
+
+		StubFeatureProvider serving = Member()
+			.Return("GetDiagnostics", new DiagnosticsSnapshot([new Diagnostic(DiagnosticSeverity.Warning, "serving", s_range)], 3));
 
 		using var composite = new CompositeLanguageServerFeatureProvider(
 			[raising, serving],
@@ -591,7 +638,8 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	[TestMethod]
 	public async Task WaitUntilLoadedAsync_ACanceledCaller_Throws()
 	{
-		StubFeatureProvider loading = Member().Handle("WaitUntilLoadedAsync", arguments => Task.Delay(Timeout.Infinite, (CancellationToken)arguments[0]!));
+		StubFeatureProvider loading = Member()
+			.Handle("WaitUntilLoadedAsync", arguments => Task.Delay(Timeout.Infinite, (CancellationToken)arguments[0]!));
 
 		using var composite = new CompositeLanguageServerFeatureProvider([loading]);
 		using var cancellation = new CancellationTokenSource();
@@ -612,9 +660,11 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 
 		WorkspaceSymbol symbol = Symbol("sample");
 
-		using var composite = new CompositeLanguageServerFeatureProvider(
-			[ReportingMember(symbol, Batches), ReportingMember(symbol, Batches), ReportingMember(symbol, Batches)]
-		);
+		using var composite = new CompositeLanguageServerFeatureProvider([
+			ReportingMember(symbol, Batches),
+			ReportingMember(symbol, Batches),
+			ReportingMember(symbol, Batches),
+		]);
 
 		int running = 0;
 		int overlapped = 0;
@@ -751,8 +801,14 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	private static StubFeatureProvider Member(bool isAvailable = false, LanguageServerFeatureProviderCapabilities? capabilities = null) =>
 		new() { IsAvailable = isAvailable, Capabilities = capabilities ?? LanguageServerFeatureProviderCapabilities.None };
 
-	private static StubFeatureProvider ReportingMember(WorkspaceSymbol symbol, int batches) =>
-		Member().Handle("StreamWorkspaceSymbolsAsync", arguments => ReportOnAnotherThread((IProgress<IReadOnlyList<WorkspaceSymbol>>)arguments[1]!, symbol, batches));
+	private static StubFeatureProvider ReportingMember(WorkspaceSymbol symbol, int batches)
+	{
+		return Member()
+			.Handle(
+				"StreamWorkspaceSymbolsAsync",
+				arguments => ReportOnAnotherThread((IProgress<IReadOnlyList<WorkspaceSymbol>>)arguments[1]!, symbol, batches)
+			);
+	}
 
 	private static Task<IReadOnlyList<WorkspaceSymbol>> ReportOnAnotherThread(
 		IProgress<IReadOnlyList<WorkspaceSymbol>> progress,
@@ -771,8 +827,16 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 
 	private static ColorPresentation Presentation(string label) => new(label, new TextIncrementalEdit(s_range, label));
 
-	private static HierarchyItem Item(string name, DocumentUri? documentUri = null) =>
-		new(name, kind: DocumentSymbolKind.Generic, documentUri: documentUri ?? s_document, range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 3)), selectionRange: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)));
+	private static HierarchyItem Item(string name, DocumentUri? documentUri = null)
+	{
+		return new(
+			name,
+			kind: DocumentSymbolKind.Generic,
+			documentUri: documentUri ?? s_document,
+			range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 3)),
+			selectionRange: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1))
+		);
+	}
 
 	private static WorkspaceSymbol Symbol(string name) => new(name, DocumentSymbolKind.Generic, new WorkspaceSymbolLocation(s_document));
 

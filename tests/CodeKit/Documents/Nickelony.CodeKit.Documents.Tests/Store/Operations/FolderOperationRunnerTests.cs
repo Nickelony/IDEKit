@@ -674,8 +674,7 @@ public sealed class FolderOperationRunnerTests
 		LogicalDocument outside = fixture.Add("plain", "Src", "c.txt");
 		LogicalDocument outsideVariant = fixture.Add("plain", "SRC", "d.txt");
 
-		DocumentFolderRenameResult result = await RenameAsync(fixture, Path.Combine("ci", "src"), Path.Combine("ci", "dest"))
-			.ConfigureAwait(false);
+		DocumentFolderRenameResult result = await RenameAsync(fixture, Path.Combine("ci", "src"), Path.Combine("ci", "dest")).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(PathOf("ci", "dest", "a.txt"), first.DocumentUri.LocalPath);

@@ -26,7 +26,9 @@ public static class LineTerminatorPlanner
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 
-		string terminator = LineTerminatorOperations.GetText(style) ?? throw new ArgumentException($"{style} names no single line terminator.", nameof(style));
+		string terminator =
+			LineTerminatorOperations.GetText(style) ?? throw new ArgumentException($"{style} names no single line terminator.", nameof(style));
+
 		List<TextIncrementalEdit> edits = [];
 
 		foreach (ITextLine line in snapshot.Lines)

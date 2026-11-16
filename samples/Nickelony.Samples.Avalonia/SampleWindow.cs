@@ -1,4 +1,3 @@
-using Nickelony.Toolkit.FileOperations;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -28,6 +27,7 @@ using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using Nickelony.Toolkit.Commands.Surface.Avalonia;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.DragAndDrop.Avalonia;
+using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Avalonia;
@@ -64,8 +64,6 @@ internal sealed class SampleWindow : Window
 	// The tag that tells the Layout menu from the menus of the catalog.
 	private const string LayoutMenuTag = "LayoutMenu";
 
-	private readonly EditorDockPresenter _dock;
-	private readonly SampleDockState _dockState;
 	private readonly TabControl _lists = new();
 	private readonly ChatTranscriptView _chat = new();
 
@@ -133,7 +131,7 @@ internal sealed class SampleWindow : Window
 	{
 		Workbench = workbench;
 
-		_dock = new EditorDockPresenter(
+		Dock = new EditorDockPresenter(
 			layout: Workbench.Tabs.Layout,
 			closer: Workbench.Tabs.Closer,
 			dispatcher: UiDispatcher.FromCurrent(),
@@ -149,7 +147,7 @@ internal sealed class SampleWindow : Window
 			logger: Workbench.Logger
 		);
 
-		_dockState = new SampleDockState(Workbench, _dock);
+		DockState = new SampleDockState(Workbench, Dock);
 
 		Title = "Nickelony sample (Avalonia)";
 		Width = 1280;
@@ -216,7 +214,7 @@ internal sealed class SampleWindow : Window
 		layout.Children.Add(statusBar);
 		layout.Children.Add(CreateBody());
 
-		_ = _dockState.RestoreAsync();
+		_ = DockState.RestoreAsync();
 
 		Content = layout;
 		Workbench.Commands.QuickPick.Attach(layout);
@@ -252,13 +250,13 @@ internal sealed class SampleWindow : Window
 	/// <summary>
 	/// Stops the dock following the layout, which a test does before it disposes the workbench under the window.
 	/// </summary>
-	internal void StopDock() => _dock.Dispose();
+	internal void StopDock() => Dock.Dispose();
 
 	protected override void OnClosed(EventArgs e)
 	{
 		_taskbarProgressSynchronizer?.Dispose();
 		_taskbarProgress?.Dispose();
-		_dock.Dispose();
+		Dock.Dispose();
 		_nativeMenuSubscription?.Dispose();
 		Workbench.Commands.KeyBindings.RepeatGate?.Dispose();
 		_chordCancellation?.Dispose();
@@ -292,9 +290,9 @@ internal sealed class SampleWindow : Window
 			{
 				// The state is saved while the layout holds every tab, and the dock stops following the layout before the window closes, so the floating
 				// windows that close with this window close no tab and the saved state is the layout the next start gets back.
-				await _dockState.SaveAsync();
+				await DockState.SaveAsync();
 
-				_dock.Dispose();
+				Dock.Dispose();
 
 				await Workbench.DisposeAsync();
 			}
@@ -683,7 +681,7 @@ internal sealed class SampleWindow : Window
 	// The dock follows the layout by itself, so a change only has to give each document the title and the marker that the panes answer now.
 	private void SyncTabs()
 	{
-		_dock.Refresh();
+		Dock.Refresh();
 		SelectActiveTab();
 	}
 
@@ -758,7 +756,7 @@ internal sealed class SampleWindow : Window
 
 			pane.Editor.TextArea.Caret.PositionChanged += (_, _) => ShowCaret();
 			pane.Editor.TextChanged += (_, _) => ShowFormatOfOtherView(pane);
-			pane.View.DirtyChanged += (_, _) => _dock.Refresh();
+			pane.View.DirtyChanged += (_, _) => Dock.Refresh();
 
 			// Every group shows a selected tab, so a click into the editor of another group makes its pane the active one.
 			pane.Editor.TextArea.GotFocus += (_, _) =>
@@ -1239,8 +1237,14 @@ internal sealed class SampleWindow : Window
 	{
 		void Add()
 		{
-			if (menu.Items.Count == 0 || menu.Items[0] is not MenuItem file || file.Items.OfType<MenuItem>().Any(item => Equals(item.Tag, ExitItemTag)))
+			if (
+				menu.Items.Count == 0
+				|| menu.Items[0] is not MenuItem file
+				|| file.Items.OfType<MenuItem>().Any(item => Equals(item.Tag, ExitItemTag))
+			)
+			{
 				return;
+			}
 
 			var exit = new MenuItem { Header = "E_xit", Tag = ExitItemTag };
 			exit.Click += (_, _) => Close();
@@ -1290,10 +1294,10 @@ internal sealed class SampleWindow : Window
 	/// The saved layouts and the commands that save, switch and delete them, which the window lists each time
 	/// the menu opens.
 	/// </summary>
-	internal SampleDockState DockState => _dockState;
+	internal SampleDockState DockState { get; }
 
 	/// <summary>The dock of the window, whose panels a test hides and shows.</summary>
-	internal EditorDockPresenter Dock => _dock;
+	internal EditorDockPresenter Dock { get; }
 
 	/// <summary>The Layout menu, which a test opens.</summary>
 	internal MenuItem LayoutMenu { get; private set; } = new();
@@ -1412,7 +1416,7 @@ internal sealed class SampleWindow : Window
 		outline.Children.Add(filter);
 		outline.Children.Add(_outline);
 
-		_dock.AddPanel(
+		Dock.AddPanel(
 			new DockedPanel
 			{
 				Id = "explorer",
@@ -1423,7 +1427,7 @@ internal sealed class SampleWindow : Window
 			}
 		);
 
-		_dock.AddPanel(
+		Dock.AddPanel(
 			new DockedPanel
 			{
 				Id = "outline",
@@ -1434,7 +1438,7 @@ internal sealed class SampleWindow : Window
 			}
 		);
 
-		_dock.AddPanel(
+		Dock.AddPanel(
 			new DockedPanel
 			{
 				Id = "lists",
@@ -1445,7 +1449,7 @@ internal sealed class SampleWindow : Window
 			}
 		);
 
-		return _dock.Root;
+		return Dock.Root;
 	}
 
 	private static TextBlock CreateCaption(string text)

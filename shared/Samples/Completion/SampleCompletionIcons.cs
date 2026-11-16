@@ -49,8 +49,15 @@ internal sealed class SampleCompletionIcons
 		if (kind == CompletionItemKind.Variable || kind == CompletionItemKind.Field || kind == CompletionItemKind.Property)
 			return s_value;
 
-		if (kind == CompletionItemKind.Class || kind == CompletionItemKind.Struct || kind == CompletionItemKind.Interface || kind == CompletionItemKind.Enum)
+		if (
+			kind == CompletionItemKind.Class
+			|| kind == CompletionItemKind.Struct
+			|| kind == CompletionItemKind.Interface
+			|| kind == CompletionItemKind.Enum
+		)
+		{
 			return s_type;
+		}
 
 		if (kind == CompletionItemKind.Keyword)
 			return s_keyword;

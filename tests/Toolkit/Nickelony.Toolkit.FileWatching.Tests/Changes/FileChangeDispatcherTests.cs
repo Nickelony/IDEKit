@@ -177,10 +177,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreSequenceEqual(
-			[new FileChange(folder, FileChangeKind.Deleted), new FileChange(folder, FileChangeKind.Created)],
-			[.. batch.Entries]
-		);
+		Assert.AreSequenceEqual([new FileChange(folder, FileChangeKind.Deleted), new FileChange(folder, FileChangeKind.Created)], [.. batch.Entries]);
 	}
 
 	[TestMethod]
@@ -217,10 +214,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreSequenceEqual(
-			[new FileChange(s_path, FileChangeKind.Deleted), new FileChange(upper, FileChangeKind.Created)],
-			[.. batch.Entries]
-		);
+		Assert.AreSequenceEqual([new FileChange(s_path, FileChangeKind.Deleted), new FileChange(upper, FileChangeKind.Created)], [.. batch.Entries]);
 	}
 
 	[TestMethod]

@@ -102,7 +102,10 @@ public sealed class SampleDockStateTests
 				);
 
 				await SampleTestHost.WaitUntilAsync(
-					() => ReadLayoutFile(directory) is { Version: SampleDockLayout.CurrentVersion } layout && layout.Editors.Groups.All(group => group is not null),
+					() =>
+						ReadLayoutFile(directory) is { Version: SampleDockLayout.CurrentVersion } layout
+						&& layout.Editors.Groups.All(group => group is not null),
+
 					"The file was not replaced."
 				);
 

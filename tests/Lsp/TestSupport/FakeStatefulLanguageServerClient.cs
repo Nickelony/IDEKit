@@ -241,7 +241,10 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public Action? BeforeReturningHoverResponse { get; set; }
 	public Action? BeforePublishingConnectionUnavailable { get; set; }
 
-	/// <summary>Runs when <see cref="StopAsync"/> is called, before it ends the session; it may throw as a stop that races disposal does.</summary>
+	/// <summary>
+	/// Runs when <see cref="StopAsync"/> is called, before it ends the session; it may throw as a stop that races
+	/// disposal does.
+	/// </summary>
 	public Action? BeforeStopping { get; set; }
 	public int StartCallCount { get; private set; }
 	public int MarkConnectionUnhealthyCallCount { get; private set; }

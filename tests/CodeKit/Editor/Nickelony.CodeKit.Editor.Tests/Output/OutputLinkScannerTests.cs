@@ -252,7 +252,11 @@ public sealed class OutputLinkScannerTests
 	{
 		List<string> tested = [];
 
-		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "??", "GLOBALROOT", "C:").Scan(@"   at Game.Run() in \??\GLOBALROOT\Device\Mup\files.example\x.cs:line 3"));
+		Assert.IsEmpty(
+			RecordingScanner(tested, ".", "?", "??", "GLOBALROOT", "C:")
+				.Scan(@"   at Game.Run() in \??\GLOBALROOT\Device\Mup\files.example\x.cs:line 3")
+		);
+
 		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "pipe", "C:").Scan(@"\\.\pipe\x.cs(1,1)"));
 		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "pipe", "C:").Scan(@"   at Game.Run() in \\?\C:\x.cs:line 3"));
 		Assert.IsEmpty(tested);

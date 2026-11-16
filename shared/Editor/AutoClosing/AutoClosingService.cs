@@ -476,7 +476,10 @@ public sealed class AutoClosingService
 
 		if (
 			texts.All(string.IsNullOrWhiteSpace)
-			|| (texts.All(text => string.Equals(text, inputText, StringComparison.Ordinal)) && string.Equals(closingText, inputText, StringComparison.Ordinal))
+			|| (
+				texts.All(text => string.Equals(text, inputText, StringComparison.Ordinal))
+				&& string.Equals(closingText, inputText, StringComparison.Ordinal)
+			)
 			|| parts.Any(part => !IsRangeEditable(editor, part.StartOffset, part.Length))
 		)
 		{

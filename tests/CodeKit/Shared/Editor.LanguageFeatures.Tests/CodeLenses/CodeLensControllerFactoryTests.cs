@@ -22,8 +22,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that a click on a lens never lets an exception of the host's command runner reach the dispatcher, and that
-/// the lenses of the lines on show are the ones that are resolved.
+/// Verifies that a click on a lens never lets an exception of the host's command runner reach the dispatcher,
+/// and that the lenses of the lines on show are the ones that are resolved.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -151,7 +151,11 @@ public sealed class CodeLensControllerFactoryTests
 			controller.Dispose();
 
 			Assert.IsTrue(received.IsCancellationRequested);
-			Assert.IsEmpty(editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>(), "A registration that throws on cancellation skipped the rest of the detach.");
+
+			Assert.IsEmpty(
+				editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>(),
+				"A registration that throws on cancellation skipped the rest of the detach."
+			);
 		}
 	}
 
@@ -163,9 +167,9 @@ public sealed class CodeLensControllerFactoryTests
 
 		using (window)
 		{
-			var provider = new ResolvingProvider(
-				[.. Enumerable.Range(0, 2_000).Select(index => new CodeLens(new TextRange(editor.Document.GetLineByNumber(index + 1).Offset, 0)))]
-			);
+			var provider = new ResolvingProvider([
+				.. Enumerable.Range(0, 2_000).Select(index => new CodeLens(new TextRange(editor.Document.GetLineByNumber(index + 1).Offset, 0))),
+			]);
 
 			using CodeLensController controller = CodeLensControllerFactory.Create(
 				textArea: editor.TextArea,
@@ -210,11 +214,11 @@ public sealed class CodeLensControllerFactoryTests
 
 		using (window)
 		{
-			var provider = new ResolvingProvider(
-				[.. Enumerable.Range(0, 200).Select(index => new CodeLens(new TextRange(editor.Document.GetLineByNumber(index + 1).Offset, 0)))]
-			);
+			var provider = new ResolvingProvider([
+				.. Enumerable.Range(0, 200).Select(index => new CodeLens(new TextRange(editor.Document.GetLineByNumber(index + 1).Offset, 0))),
+			]);
 
-			TimeSpan settleDelay = TimeSpan.FromSeconds(3.0);
+			var settleDelay = TimeSpan.FromSeconds(3.0);
 
 			using CodeLensController controller = CodeLensControllerFactory.Create(
 				textArea: editor.TextArea,
@@ -245,11 +249,7 @@ public sealed class CodeLensControllerFactoryTests
 		}
 	}
 
-	private static CodeLensController Create(
-		TextEditor editor,
-		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
-		ILogger logger
-	)
+	private static CodeLensController Create(TextEditor editor, Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync, ILogger logger)
 	{
 		return CodeLensControllerFactory.Create(
 			textArea: editor.TextArea,
@@ -275,7 +275,9 @@ public sealed class CodeLensControllerFactoryTests
 		CodeLensGenerator generator = editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>().Single();
 
 		var raise = (EventHandler<LensActivatedEventArgs>?)
-			typeof(CodeLensGenerator).GetField(nameof(CodeLensGenerator.LensActivated), BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(generator);
+			typeof(CodeLensGenerator)
+				.GetField(nameof(CodeLensGenerator.LensActivated), BindingFlags.Instance | BindingFlags.NonPublic)!
+				.GetValue(generator);
 
 		var context = new CapturingContext();
 		SynchronizationContext? previous = SynchronizationContext.Current;

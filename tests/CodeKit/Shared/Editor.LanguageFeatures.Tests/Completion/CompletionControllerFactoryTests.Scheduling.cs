@@ -93,7 +93,11 @@ public sealed partial class CompletionControllerFactoryTests
 
 			Assert.IsTrue(first.GetAwaiter().GetResult());
 			Assert.IsTrue(hosted.Presenter.IsPopupOpen);
-			Assert.IsTrue(hosted.Controller.CurrentPresentation.IsRequestScheduled, "Opening the popup canceled the request that the typing scheduled.");
+
+			Assert.IsTrue(
+				hosted.Controller.CurrentPresentation.IsRequestScheduled,
+				"Opening the popup canceled the request that the typing scheduled."
+			);
 
 			// The scheduled request asks again for the word typed since, which is how a list that the server truncated reaches the whole word.
 			DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count == 2);

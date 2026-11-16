@@ -123,10 +123,7 @@ public sealed partial class DocumentStoreTests
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
 
-		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
-			new DocumentFolderDeleteRequest(TestPath("folder")),
-			cancellation.Token
-		);
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(new DocumentFolderDeleteRequest(TestPath("folder")), cancellation.Token);
 
 		Assert.AreEqual(DocumentFolderDeleteOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(0, fileSystem.DirectoryDeletes.Count);

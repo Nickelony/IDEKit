@@ -98,11 +98,7 @@ public sealed partial class DocumentViewCoordinatorTests
 				async (host, _) =>
 					(
 						await host.Coordinator.RenameFolderAsync(
-							new DocumentFolderRenameRequest(
-								Path.Combine(host.FolderPath, missingDirectory),
-								Path.Combine(host.FolderPath, "moved")
-							),
-
+							new DocumentFolderRenameRequest(Path.Combine(host.FolderPath, missingDirectory), Path.Combine(host.FolderPath, "moved")),
 							canceled
 						)
 					)

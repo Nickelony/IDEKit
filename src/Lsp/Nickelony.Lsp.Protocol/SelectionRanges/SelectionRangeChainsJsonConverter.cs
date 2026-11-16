@@ -76,7 +76,7 @@ internal sealed class SelectionRangeChainsJsonConverter : JsonConverter<Selectio
 	{
 		List<RangePayload?> ranges = [];
 
-		for (JsonElement step = innermost; ;)
+		for (JsonElement step = innermost; ; )
 		{
 			if (step.ValueKind != JsonValueKind.Object)
 				throw new JsonException($"A selection range step is a JSON {step.ValueKind}, not an object.");

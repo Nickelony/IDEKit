@@ -380,12 +380,17 @@ public sealed class AvalonDockBehaviorTests
 	{
 		var handlers = new List<Delegate>();
 
-		object? store = typeof(System.Windows.UIElement).GetProperty("EventHandlersStore", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window);
+		object? store = typeof(System.Windows.UIElement)
+			.GetProperty("EventHandlersStore", BindingFlags.Instance | BindingFlags.NonPublic)!
+			.GetValue(window);
 
-		if (store?.GetType().GetMethod("GetRoutedEventHandlers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.Invoke(
-				store,
-				[System.Windows.FrameworkElement.SizeChangedEvent]
-			) is System.Windows.RoutedEventHandlerInfo[] routed)
+		if (
+			store
+				?.GetType()
+				.GetMethod("GetRoutedEventHandlers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+				?.Invoke(store, [System.Windows.FrameworkElement.SizeChangedEvent])
+			is System.Windows.RoutedEventHandlerInfo[] routed
+		)
 		{
 			handlers.AddRange(routed.Select(info => info.Handler));
 		}

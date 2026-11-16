@@ -466,12 +466,8 @@ public sealed partial class LooklessParityGuardTests
 		string text = File.ReadAllText(holder);
 		Dictionary<string, string> keys = new(StringComparer.Ordinal);
 
-		foreach (
-			Match match in ResourceKeyDeclaration().Matches(text)
-		)
-		{
+		foreach (Match match in ResourceKeyDeclaration().Matches(text))
 			keys[match.Groups["key"].Value] = match.Groups["owner"].Value;
-		}
 
 		Assert.IsNotEmpty(keys, $"The holder {holder} declares no key in the form 'Create(typeof(Owner), nameof(Key))'.");
 
@@ -717,8 +713,8 @@ public sealed partial class LooklessParityGuardTests
 			string? value = (string?)trigger.Attribute("Value");
 
 			if (value == "True" && property is not null)
-				yield return Kebab(Regex.Replace(property, "^Is(?=[A-Z])", string.Empty));
-			else if (value is not null && value != "False" && Regex.IsMatch(value, "^[A-Z][a-z]+$"))
+				yield return Kebab(MyRegex().Replace(property, string.Empty));
+			else if (value is not null && value != "False" && MyRegex1().IsMatch(value))
 				yield return Kebab(value);
 		}
 	}
@@ -727,7 +723,7 @@ public sealed partial class LooklessParityGuardTests
 	private static bool SelectsState(string avaloniaText, string state) =>
 		Regex.IsMatch(avaloniaText, $@"Selector=""\^[^""]*:{Regex.Escape(state)}(?![\w-])");
 
-	private static string Kebab(string value) => Regex.Replace(value, "(?<!^)([A-Z])", "-$1").ToLowerInvariant();
+	private static string Kebab(string value) => MyRegex2().Replace(value, "-$1").ToLowerInvariant();
 
 	private sealed record LooklessPackage(
 		string Name,
@@ -759,8 +755,7 @@ public sealed partial class LooklessParityGuardTests
 	[GeneratedRegex(@"shared\\(?<home>[\w.]+)\\")]
 	private static partial Regex SharedHome();
 
-	[GeneratedRegex(@"public static ResourceKey (?<key>\w+) \{ get; \} =\s*Create\(typeof\((?<owner>\w+)\), nameof\(\k<key>\)\)"
-	)]
+	[GeneratedRegex(@"public static ResourceKey (?<key>\w+) \{ get; \} =\s*Create\(typeof\((?<owner>\w+)\), nameof\(\k<key>\)\)")]
 	private static partial Regex ResourceKeyDeclaration();
 
 	[GeneratedRegex(@"\.(?<name>\w+)\}$")]
@@ -771,4 +766,13 @@ public sealed partial class LooklessParityGuardTests
 
 	[GeneratedRegex(@"internal const string (?<role>\w+)PartName = ""(?<value>[^""]+)"";")]
 	private static partial Regex PartNameConstant();
+
+	[GeneratedRegex("^Is(?=[A-Z])")]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex("^[A-Z][a-z]+$")]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex("(?<!^)([A-Z])")]
+	private static partial Regex MyRegex2();
 }

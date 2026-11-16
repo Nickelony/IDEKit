@@ -253,7 +253,11 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		{
 			return new DocumentViewIdentityResult(
 				DocumentViewIdentityOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, "The view shows another document than the identity change concerns.")
+
+				new DocumentOperationFailure(
+					DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed,
+					"The view shows another document than the identity change concerns."
+				)
 			);
 		}
 
@@ -648,7 +652,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		if (detected == LineTerminatorStyle.None)
 			detected = _savedLineTerminatorStyle ?? format.LineTerminatorStyle;
 
-		return format with { LineTerminatorStyle = detected };
+		return format with
+		{
+			LineTerminatorStyle = detected,
+		};
 	}
 
 	// Shows the snapshot text, then records the snapshot, so a replacement that throws leaves the view on the snapshot it had. The view still

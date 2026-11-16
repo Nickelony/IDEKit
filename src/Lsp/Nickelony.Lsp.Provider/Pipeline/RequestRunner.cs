@@ -135,7 +135,9 @@ internal sealed class RequestRunner
 		CancellationToken cancellationToken
 	)
 	{
-		RequestAttemptResult<TResponse> result = await SendCoreAsync(request, policy: RequestSendPolicy.Once, cancellationToken).ConfigureAwait(false);
+		RequestAttemptResult<TResponse> result = await SendCoreAsync(request, policy: RequestSendPolicy.Once, cancellationToken)
+			.ConfigureAwait(false);
+
 		return (result.Outcome == RequestAttemptOutcome.Succeeded, result.Response);
 	}
 

@@ -94,7 +94,8 @@ internal sealed class FileTreeIndex : IDisposable
 			HashSet<string> now = new(entries.Where(entry => entry.IsDirectory).Select(entry => entry.FilePath), _comparer);
 
 			foreach (
-				string gone in previous?.Entries.Where(entry => entry.IsDirectory && !now.Contains(entry.FilePath)).Select(entry => entry.FilePath) ?? []
+				string gone in previous?.Entries.Where(entry => entry.IsDirectory && !now.Contains(entry.FilePath)).Select(entry => entry.FilePath)
+					?? []
 			)
 			{
 				Remove(gone);

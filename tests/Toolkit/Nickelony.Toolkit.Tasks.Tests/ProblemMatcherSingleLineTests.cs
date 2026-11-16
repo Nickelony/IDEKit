@@ -79,16 +79,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	[TestMethod]
 	public void HandleLine_EndPositions_AreRead()
 	{
-		var matcher = new ProblemMatcher
-		{
-			Patterns =
-			[
-				new ProblemPattern
-				{
-					Regex = LineRange(),
-				},
-			],
-		};
+		var matcher = new ProblemMatcher { Patterns = [new ProblemPattern { Regex = LineRange() }] };
 
 		ProblemMatch? problem = matcher.CreateSession().HandleLine("3:4-5:6 spans lines");
 
@@ -134,11 +125,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	[TestMethod]
 	public void HandleLine_AnUnknownSeverityWord_TakesTheDefaultSeverity()
 	{
-		var matcher = new ProblemMatcher
-		{
-			DefaultSeverity = ProblemSeverity.Warning,
-			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<severity>\w+): (?<message>.+)$", RegexOptions.CultureInvariant) }],
-		};
+		var matcher = new ProblemMatcher { DefaultSeverity = ProblemSeverity.Warning, Patterns = [new ProblemPattern { Regex = MyRegex() }] };
 
 		ProblemMatch? problem = matcher.CreateSession().HandleLine("spooky: text");
 
@@ -152,7 +139,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 		var matcher = new ProblemMatcher
 		{
 			DefaultSeverity = ProblemSeverity.Information,
-			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<message>.+)$", RegexOptions.CultureInvariant) }],
+			Patterns = [new ProblemPattern { Regex = MyRegex1() }],
 		};
 
 		Assert.AreEqual(ProblemSeverity.Information, matcher.CreateSession().HandleLine("anything")?.Severity);
@@ -163,7 +150,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<message>.+)$", RegexOptions.CultureInvariant) }],
+			Patterns = [new ProblemPattern { Regex = MyRegex1() }],
 		};
 
 		Assert.AreEqual(ProblemSeverity.Error, matcher.CreateSession().HandleLine("anything")?.Severity);
@@ -177,7 +164,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<line>\S+) (?<message>.+)$", RegexOptions.CultureInvariant) }],
+			Patterns = [new ProblemPattern { Regex = MyRegex2() }],
 		};
 
 		ProblemMatch? problem = matcher.CreateSession().HandleLine($"{text} text");
@@ -191,7 +178,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?:\[(?<code>\w+)\] )?(?<message>.+)$", RegexOptions.CultureInvariant) }],
+			Patterns = [new ProblemPattern { Regex = MyRegex3() }],
 		};
 
 		ProblemMatchSession session = matcher.CreateSession();
@@ -269,4 +256,15 @@ public sealed partial class ProblemMatcherSingleLineTests
 
 	[GeneratedRegex(@"^(?<severity>[\w ]+): (?<message>.+)$", RegexOptions.CultureInvariant)]
 	private static partial Regex SeverityAndMessage();
+
+	[GeneratedRegex(@"^(?<severity>\w+): (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^(?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"^(?<line>\S+) (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex2();
+	[GeneratedRegex(@"^(?:\[(?<code>\w+)\] )?(?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex3();
 }

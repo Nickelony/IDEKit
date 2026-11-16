@@ -30,13 +30,7 @@ public sealed partial class LooklessParityGuardTests
 
 	private static readonly Regex s_keyArgument = KeyArgument();
 
-	private static readonly Regex[] s_colorForms =
-	[
-		ArgbColorConstruction(),
-		ArgbColorFromRgbCall(),
-		ColorFromArgbCall(),
-		ColorFromRgbCall(),
-	];
+	private static readonly Regex[] s_colorForms = [ArgbColorConstruction(), ArgbColorFromRgbCall(), ColorFromArgbCall(), ColorFromRgbCall()];
 
 	[TestMethod]
 	public void EveryColorFallbackInCodeIsTheLightValueOfItsKeyInBothEngines()
@@ -167,15 +161,11 @@ public sealed partial class LooklessParityGuardTests
 		string colorizer = File.ReadAllText(RepositoryPaths.Below("shared", "Editor", "Brackets", "BracketPairColorizer.cs"));
 		string holder = File.ReadAllText(RepositoryPaths.Below("shared", "Editor", "EditorResourceKeys.cs"));
 
-		HashSet<string> read =
-		[
-			.. Regex.Matches(colorizer, @"EditorResourceKeys\.(?<key>BracketPairColorizerDepth\d+Brush)").Select(match => match.Groups["key"].Value),
-		];
+		HashSet<string> read = [.. MyRegex().Matches(colorizer).Select(match => match.Groups["key"].Value)];
 
 		HashSet<string> declared =
 		[
-			.. Regex
-				.Matches(holder, @"public static ResourceKey (?<key>BracketPairColorizerDepth\d+Brush) ")
+			.. MyRegex1().Matches(holder)
 				.Select(match => match.Groups["key"].Value),
 		];
 
@@ -186,7 +176,7 @@ public sealed partial class LooklessParityGuardTests
 			$"The colorizer reads {string.Join(", ", read.Order())} and the holder declares {string.Join(", ", declared.Order())}."
 		);
 
-		int highest = declared.Select(key => int.Parse(Regex.Match(key, @"\d+").Value, CultureInfo.InvariantCulture)).Max();
+		int highest = declared.Select(key => int.Parse(MyRegex2().Match(key).Value, CultureInfo.InvariantCulture)).Max();
 
 		Assert.AreEqual(declared.Count, highest, "The depth keys count from 1 with no gap.");
 	}
@@ -274,7 +264,7 @@ public sealed partial class LooklessParityGuardTests
 	// A color written as #RRGGBB or #AARRGGBB, as the theme files write it.
 	private static uint? ParseThemeColor(string? text)
 	{
-		if (text is null || !Regex.IsMatch(text, "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"))
+		if (text is null || !MyRegex3().IsMatch(text))
 			return null;
 
 		uint value = uint.Parse(text[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
@@ -336,4 +326,15 @@ public sealed partial class LooklessParityGuardTests
 
 	[GeneratedRegex(@"^s_fallback\w+$")]
 	private static partial Regex FallbackFieldName();
+
+	[GeneratedRegex(@"EditorResourceKeys\.(?<key>BracketPairColorizerDepth\d+Brush)")]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"public static ResourceKey (?<key>BracketPairColorizerDepth\d+Brush) ")]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"\d+")]
+	private static partial Regex MyRegex2();
+	[GeneratedRegex("^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
+	private static partial Regex MyRegex3();
 }

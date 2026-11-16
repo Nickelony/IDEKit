@@ -584,7 +584,11 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 		try
 		{
-			_preview.Show(owner: _element, new DragPreviewModel(request.Session.Items, request.Label), DragAndDropBehavior.GetPreviewTemplate(_element));
+			_preview.Show(
+				owner: _element,
+				new DragPreviewModel(request.Session.Items, request.Label),
+				DragAndDropBehavior.GetPreviewTemplate(_element)
+			);
 		}
 		catch (Exception exception)
 		{
@@ -658,7 +662,12 @@ internal sealed class DragAndDropAttacher : IDisposable
 		DragHub hub = GetHub();
 		DragOptions options = GetOptions();
 
-		if (_source is null || !ReferenceEquals(_sourceHub, hub) || !ReferenceEquals(_sourcePolicy, policy) || !ReferenceEquals(_sourceOptions, options))
+		if (
+			_source is null
+			|| !ReferenceEquals(_sourceHub, hub)
+			|| !ReferenceEquals(_sourcePolicy, policy)
+			|| !ReferenceEquals(_sourceOptions, options)
+		)
 		{
 			_source = new DragSourceCoordinator(hub, policy, ReportFault, options);
 			_sourceHub = hub;
@@ -674,7 +683,9 @@ internal sealed class DragAndDropAttacher : IDisposable
 		if (!DragAndDropBehavior.GetIsDropTarget(_element))
 			return null;
 
-		IDropPolicy? policy = DragAndDropBehavior.GetDropPolicy(_element) ?? (_layout.IsItemsControl && _layout.List is not null ? _defaultDrop : null);
+		IDropPolicy? policy =
+			DragAndDropBehavior.GetDropPolicy(_element) ?? (_layout.IsItemsControl && _layout.List is not null ? _defaultDrop : null);
+
 		DragOptions options = GetOptions();
 
 		if (_target is null || !ReferenceEquals(_targetPolicy, policy) || !ReferenceEquals(_targetOptions, options))

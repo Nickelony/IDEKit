@@ -36,9 +36,7 @@ public sealed class ThemeResourceSource<T>
 	/// </exception>
 	public ThemeResourceSource(Control owner, string key, T fallback)
 		: this(
-			(owner ?? throw new ArgumentNullException(nameof(owner)))
-				.GetResourceObservable(key ?? throw new ArgumentNullException(nameof(key))),
-
+			(owner ?? throw new ArgumentNullException(nameof(owner))).GetResourceObservable(key ?? throw new ArgumentNullException(nameof(key))),
 			fallback
 		) { }
 

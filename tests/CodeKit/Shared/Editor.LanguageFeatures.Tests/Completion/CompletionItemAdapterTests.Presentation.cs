@@ -163,18 +163,23 @@ public sealed partial class CompletionItemAdapterTests
 	[TestMethod]
 	public void AccessibleName_CarriesTheKindInWordsUnlessItIsGeneric()
 	{
-		Assert.AreEqual("greet, function", new CompletionItemAdapter(new CompletionItem("greet") { Kind = CompletionItemKind.Function }).AccessibleName);
-		Assert.AreEqual("slot, enum member", new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }).AccessibleName);
+		Assert.AreEqual(
+			"greet, function",
+			new CompletionItemAdapter(new CompletionItem("greet") { Kind = CompletionItemKind.Function }).AccessibleName
+		);
+
+		Assert.AreEqual(
+			"slot, enum member",
+			new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }).AccessibleName
+		);
+
 		Assert.AreEqual("plain", new CompletionItemAdapter(new CompletionItem("plain")).AccessibleName);
 	}
 
 	[TestMethod]
 	public void AccessibleName_StartsWithTheFilterTextOfTheItem()
 	{
-		var data = new CompletionItemAdapter(
-			new CompletionItem("print(a, b)") { FilterText = "print", Kind = CompletionItemKind.Method }
-		);
-
+		var data = new CompletionItemAdapter(new CompletionItem("print(a, b)") { FilterText = "print", Kind = CompletionItemKind.Method });
 		Assert.AreEqual("print, method", data.AccessibleName);
 	}
 

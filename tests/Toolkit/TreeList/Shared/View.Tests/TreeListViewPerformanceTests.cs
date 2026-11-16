@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Measures the frames of a tree list view that rebind every row on screen, so a frame that grows with the number of
-/// rows of the tree shows up as a slower frame over a long tree than over a short one.
+/// Measures the frames of a tree list view that rebind every row on screen, so a frame that grows with the number
+/// of rows of the tree shows up as a slower frame over a long tree than over a short one.
 /// </summary>
 /// <remarks>
 /// A frame sets the properties of each realized row and lays the changed rows out, which costs the same for a tree

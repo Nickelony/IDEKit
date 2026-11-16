@@ -22,7 +22,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	Task<CodeAction> ICodeActionResolver.ResolveAsync(CodeAction action, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(action);
-		return ResolveAsync<CodeAction, ICodeActionResolver>(action, static (resolver, item, token) => resolver.ResolveAsync(item, token), cancellationToken);
+
+		return ResolveAsync<CodeAction, ICodeActionResolver>(
+			action,
+			static (resolver, item, token) => resolver.ResolveAsync(item, token),
+			cancellationToken
+		);
 	}
 
 	/// <inheritdoc/>
@@ -54,7 +59,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	Task<CodeLens> ICodeLensResolver.ResolveAsync(CodeLens lens, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(lens);
-		return ResolveAsync<CodeLens, ICodeLensResolver>(lens, static (resolver, item, token) => resolver.ResolveAsync(item, token), cancellationToken);
+
+		return ResolveAsync<CodeLens, ICodeLensResolver>(
+			lens,
+			static (resolver, item, token) => resolver.ResolveAsync(item, token),
+			cancellationToken
+		);
 	}
 
 	/// <inheritdoc/>
@@ -65,7 +75,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	Task<InlayHint> IInlayHintResolver.ResolveAsync(InlayHint hint, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(hint);
-		return ResolveAsync<InlayHint, IInlayHintResolver>(hint, static (resolver, item, token) => resolver.ResolveAsync(item, token), cancellationToken);
+
+		return ResolveAsync<InlayHint, IInlayHintResolver>(
+			hint,
+			static (resolver, item, token) => resolver.ResolveAsync(item, token),
+			cancellationToken
+		);
 	}
 
 	/// <inheritdoc/>
@@ -76,7 +91,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	Task<DocumentLink> IDocumentLinkResolver.ResolveAsync(DocumentLink link, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(link);
-		return ResolveAsync<DocumentLink, IDocumentLinkResolver>(link, static (resolver, item, token) => resolver.ResolveAsync(item, token), cancellationToken);
+
+		return ResolveAsync<DocumentLink, IDocumentLinkResolver>(
+			link,
+			static (resolver, item, token) => resolver.ResolveAsync(item, token),
+			cancellationToken
+		);
 	}
 
 	/// <inheritdoc/>
@@ -107,13 +127,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<(ILanguageServerFeatureProvider? Member, IReadOnlyList<TItem>? Items)> answers = await _set.CollectAsync<(
 			ILanguageServerFeatureProvider?,
 			IReadOnlyList<TItem>?
-		)>(
-				documentUri,
-				offers,
-				ask: async member => (member, await ask(member).ConfigureAwait(false)),
-				fallback: (null, null),
-				cancellationToken
-			)
+		)>(documentUri, offers, ask: async member => (member, await ask(member).ConfigureAwait(false)), fallback: (null, null), cancellationToken)
 			.ConfigureAwait(false);
 
 		foreach ((ILanguageServerFeatureProvider? member, IReadOnlyList<TItem>? items) in answers)

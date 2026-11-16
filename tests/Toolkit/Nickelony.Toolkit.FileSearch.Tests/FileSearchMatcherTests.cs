@@ -1,8 +1,11 @@
+using System.Text.RegularExpressions;
 using Nickelony.Toolkit.TextSearch;
 
 namespace Nickelony.Toolkit.FileSearch.Tests;
 
-/// <summary>Covers that the search of a folder builds its regular expression with the rule of the find bar of an editor.</summary>
+/// <summary>
+/// Covers that the search of a folder builds its regular expression with the rule of the find bar of an editor.
+/// </summary>
 [TestClass]
 public sealed class FileSearchMatcherTests
 {
@@ -15,8 +18,14 @@ public sealed class FileSearchMatcherTests
 			{
 				foreach (bool useRegex in new[] { false, true })
 				{
-					var query = new FileSearchQuery("a$b\nc") { MatchCase = matchCase, MatchWholeWord = matchWholeWord, UseRegex = useRegex };
-					var regex = FileSearchMatcher.CreateRegex(query);
+					var query = new FileSearchQuery("a$b\nc")
+					{
+						MatchCase = matchCase,
+						MatchWholeWord = matchWholeWord,
+						UseRegex = useRegex,
+					};
+
+					Regex regex = FileSearchMatcher.CreateRegex(query);
 
 					Assert.AreEqual(FindPatternBuilder.Build("a$b\nc", useRegex, matchWholeWord), regex.ToString());
 					Assert.AreEqual(FindPatternBuilder.BuildOptions(matchCase), regex.Options);

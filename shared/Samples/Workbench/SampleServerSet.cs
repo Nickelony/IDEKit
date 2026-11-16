@@ -90,7 +90,12 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			List<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> files = [];
 
 			foreach (
-				ILanguageServerFeatureProvider source in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<ILanguageServerFeatureProvider>()
+				ILanguageServerFeatureProvider source in new[]
+				{
+					_luaServer,
+					_cSharpServer,
+					_visualBasicServer,
+				}.OfType<ILanguageServerFeatureProvider>()
 			)
 			{
 				foreach ((DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in source.GetWorkspaceDiagnostics())

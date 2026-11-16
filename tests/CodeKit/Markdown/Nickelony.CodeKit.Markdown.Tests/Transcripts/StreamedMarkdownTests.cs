@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Markdown.Model;
 using Nickelony.CodeKit.Markdown.Transcripts;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
@@ -72,14 +73,18 @@ public sealed class StreamedMarkdownTests
 	[TestMethod]
 	public void ClosedBlocks_OfAFootnoteAnswer_CannotResolveTheReferenceAlone_ButTheWholeTextCan()
 	{
-		var markdown = Stream("A fact[^1].\n\n[^1]: The source.\n", 4);
+		StreamedMarkdown markdown = Stream("A fact[^1].\n\n[^1]: The source.\n", 4);
 
 		markdown.Complete();
 
 		IReadOnlySet<string> schemes = new HashSet<string> { "https" };
 
-		var firstBlock = Model.MarkdownDocumentModelBuilder.Build(markdown.ClosedBlocks[0].Text, schemes);
-		var whole = Model.MarkdownDocumentModelBuilder.Build(string.Join("\n\n", markdown.ClosedBlocks.Select(block => block.Text)), schemes);
+		MarkdownDocumentModel firstBlock = Model.MarkdownDocumentModelBuilder.Build(markdown.ClosedBlocks[0].Text, schemes);
+
+		MarkdownDocumentModel whole = Model.MarkdownDocumentModelBuilder.Build(
+			string.Join("\n\n", markdown.ClosedBlocks.Select(block => block.Text)),
+			schemes
+		);
 
 		Assert.IsFalse(((Model.MarkdownParagraph)firstBlock.Blocks.Single()).Inlines.OfType<Model.MarkdownFootnoteReference>().Any());
 		Assert.IsTrue(((Model.MarkdownParagraph)whole.Blocks[0]).Inlines.OfType<Model.MarkdownFootnoteReference>().Any());

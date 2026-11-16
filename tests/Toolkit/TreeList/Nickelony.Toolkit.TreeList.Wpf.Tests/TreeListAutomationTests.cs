@@ -143,7 +143,11 @@ public sealed class TreeListAutomationTests
 		Assert.IsLessThan(12, rows.Length, "The list has to hold more rows than the viewport shows.");
 		Assert.IsGreaterThan(2, rows.Length);
 
-		Assert.AreSequenceEqual(Enumerable.Range(0, rows.Length - 1).Select(index => index + 1), [.. rows.Skip(1).Select(row => row.GetPositionInSet())]);
+		Assert.AreSequenceEqual(
+			Enumerable.Range(0, rows.Length - 1).Select(index => index + 1),
+			[.. rows.Skip(1).Select(row => row.GetPositionInSet())]
+		);
+
 		Assert.IsTrue(rows.Skip(1).All(row => row.GetSizeOfSet() == 12));
 		Assert.AreEqual((1, 1), (rows[0].GetPositionInSet(), rows[0].GetSizeOfSet()));
 	}

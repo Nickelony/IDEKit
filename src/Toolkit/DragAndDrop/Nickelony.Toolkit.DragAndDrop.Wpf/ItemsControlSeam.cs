@@ -254,15 +254,7 @@ internal static class ItemsControlSeam
 			node.IsSelected = true;
 	}
 
-	private static void AddTreeRows(
-		ItemsControl parent,
-		Element tree,
-		IList? siblings,
-		int depth,
-		int parentRow,
-		Element element,
-		List<TreeRow> rows
-	)
+	private static void AddTreeRows(ItemsControl parent, Element tree, IList? siblings, int depth, int parentRow, Element element, List<TreeRow> rows)
 	{
 		for (int position = 0; position < parent.Items.Count; position++)
 		{

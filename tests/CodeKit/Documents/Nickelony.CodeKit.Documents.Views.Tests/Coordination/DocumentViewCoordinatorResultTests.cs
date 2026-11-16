@@ -157,13 +157,8 @@ public sealed class DocumentViewCoordinatorResultTests
 	[TestMethod]
 	public void Blocked_WithoutSourceSnapshots_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.Blocked(null!, s_blocked)
-		);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.Blocked(null!, s_blocked)
-		);
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.Blocked(null!, s_blocked));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.Blocked(null!, s_blocked));
 	}
 
 	[TestMethod]

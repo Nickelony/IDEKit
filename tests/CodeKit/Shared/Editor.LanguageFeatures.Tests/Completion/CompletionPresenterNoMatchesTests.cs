@@ -21,8 +21,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies how an answer that the typed word filtered out completely leaves the popup, which depends on whether
-/// the presenter filters its list.
+/// Verifies how an answer that the typed word filtered out completely leaves the popup,
+/// which depends on whether the presenter filters its list.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -82,7 +82,12 @@ public sealed class CompletionPresenterNoMatchesTests
 
 			text: MemberAccess,
 			configureEditor: editor => editor.TextArea.Caret.Offset = MemberAccess.Length,
-			presentation: CreatePresentation() with { FiltersList = filtersList },
+
+			presentation: CreatePresentation() with
+			{
+				FiltersList = filtersList,
+			},
+
 			provider: provider
 		);
 
@@ -95,10 +100,22 @@ public sealed class CompletionPresenterNoMatchesTests
 	}
 
 	private sealed class Session(
-		(TextEditor Editor, CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionPopupPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted
 	) : IDisposable
 	{
-		internal (TextEditor Editor, CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) Hosted { get; } = hosted;
+		internal (
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionPopupPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) Hosted { get; } = hosted;
 
 		public void Dispose()
 		{

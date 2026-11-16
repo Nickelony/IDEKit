@@ -9,8 +9,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The Linux job of <c>build.yml</c> builds and runs every test project that has no editor-engine or Windows
-/// dependency, so a suite that needs no desktop is never left to the Windows job alone.
+/// The Linux job of <c>build.yml</c> builds and runs every test project that has no editor-engine
+/// or Windows dependency, so a suite that needs no desktop is never left to the Windows job alone.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -82,12 +82,12 @@ public sealed partial class CiWorkflowGuardTests
 	{
 		HashSet<string> names = [.. EngineFreeTestProjects().Select(project => project.Name)];
 
-		string[] stale =
-		[
-			.. s_builtOnly.Keys.Concat(s_windowsOnly.Keys).Where(name => !names.Contains(name)).Order(StringComparer.Ordinal),
-		];
+		string[] stale = [.. s_builtOnly.Keys.Concat(s_windowsOnly.Keys).Where(name => !names.Contains(name)).Order(StringComparer.Ordinal)];
 
-		Assert.IsEmpty(stale, $"An exemption of {nameof(CiWorkflowGuardTests)} names no engine-free test project, so delete it: {string.Join(", ", stale)}.");
+		Assert.IsEmpty(
+			stale,
+			$"An exemption of {nameof(CiWorkflowGuardTests)} names no engine-free test project, so delete it: {string.Join(", ", stale)}."
+		);
 	}
 
 	// The test projects whose build needs no engine package and no Windows target, which the Linux job can build and run.
@@ -97,7 +97,9 @@ public sealed partial class CiWorkflowGuardTests
 			.Projects.Where(project => project.IsTestProject)
 			.Where(project => project.EditorEngine is null && project.AdapterEngine is null)
 			.Where(project => HasProperty(project.Document, "IsTestProject", "true"))
-			.Where(project => !project.Document.Descendants("TargetFramework").Any(framework => framework.Value.Contains("-windows", StringComparison.Ordinal)))
+			.Where(project =>
+				!project.Document.Descendants("TargetFramework").Any(framework => framework.Value.Contains("-windows", StringComparison.Ordinal))
+			)
 			.Where(project => !project.Document.Descendants("UseWPF").Any() && !project.Document.Descendants("UseWindowsForms").Any());
 	}
 
@@ -108,14 +110,23 @@ public sealed partial class CiWorkflowGuardTests
 	private static string LinuxJob()
 	{
 		string workflow = File.ReadAllText(RepositoryPaths.Below(".github", "workflows", "build.yml"));
-		Match start = Regex.Match(workflow, @"^  linux:\s*$", RegexOptions.Multiline);
+		Match start = MyRegex().Match(workflow);
 
-		Assert.IsTrue(start.Success, "build.yml holds no job named linux, so this guard reads nothing. If the job was renamed, update " + nameof(CiWorkflowGuardTests) + ".");
+		Assert.IsTrue(
+			start.Success,
+			"build.yml holds no job named linux, so this guard reads nothing. If the job was renamed, update " + nameof(CiWorkflowGuardTests) + "."
+		);
 
-		Match next = Regex.Match(workflow[(start.Index + start.Length)..], @"^  [a-z][a-z0-9-]*:\s*$", RegexOptions.Multiline);
+		Match next = MyRegex1().Match(workflow[(start.Index + start.Length)..]);
 
 		return next.Success ? workflow.Substring(start.Index, start.Length + next.Index) : workflow[start.Index..];
 	}
 
 	private static HashSet<string> Paths(Regex pattern, string text) => [.. pattern.Matches(text).Select(match => match.Groups["path"].Value)];
+
+	[GeneratedRegex(@"^  linux:\s*$", RegexOptions.Multiline)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^  [a-z][a-z0-9-]*:\s*$", RegexOptions.Multiline)]
+	private static partial Regex MyRegex1();
 }

@@ -462,7 +462,14 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 			// A null return violates the factory contract in a way no caller can act on as a parameter
 			// error, so it is reported as an invalid operation naming the offending item.
 			data[i] = itemFactory is null
-				? new CompletionItemAdapter(item: items[i], hooks, commitResolveTimeout, timeProvider: TimeProvider.System, isPresenterDisposed, showsKind)
+				? new CompletionItemAdapter(
+					item: items[i],
+					hooks,
+					commitResolveTimeout,
+					timeProvider: TimeProvider.System,
+					isPresenterDisposed,
+					showsKind
+				)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");
 		}

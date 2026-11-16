@@ -81,7 +81,10 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.MoveGate.SetResult();
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, (await rename.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(
+			DocumentFolderRenameOutcome.Renamed,
+			(await rename.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken)).Outcome
+		);
 
 		DocumentOpenResult opened = await open.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 

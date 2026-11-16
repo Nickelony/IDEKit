@@ -67,7 +67,9 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		client.ReleaseSemanticTokensFullRequest();
 
-		IReadOnlyList<SemanticToken> tokens = await updated.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		IReadOnlyList<SemanticToken> tokens = await updated
+			.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
 
 		Assert.HasCount(1, tokens);
 		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/semanticTokens/full"));

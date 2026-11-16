@@ -132,8 +132,8 @@
 			    The keys build the same request as a drop beside the neighbor and hand it to the drop
 			    policy of the control, so a policy that refuses a drop refuses the key too, and a policy that writes
 			    through an undo stack records the key like a drag. A host with a key map of its own turns the property
-			    off and calls <see cref="ListDropPolicy.MoveAsync" />. The keys leave a combo box, a text box, a date
-			    picker and the other controls inside an item that use them.
+			    off and calls <see cref="ListDropPolicy.MoveAsync" />. The keys leave a combo box, a text box,
+			    a date picker and the other controls inside an item that use them.
 			  </para>
 			</remarks>
 		</member>

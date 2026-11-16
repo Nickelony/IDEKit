@@ -15,8 +15,12 @@ internal sealed class QuickPickRowList : ListBox
 
 	private sealed class RowListAutomationPeer(QuickPickRowList owner) : ListBoxAutomationPeer(owner)
 	{
-		protected override ItemAutomationPeer CreateItemAutomationPeer(object item) =>
-			item is QuickPickRowModel { Kind: not QuickPickRowKind.Item } ? new TextRowAutomationPeer(item, this) : base.CreateItemAutomationPeer(item);
+		protected override ItemAutomationPeer CreateItemAutomationPeer(object item)
+		{
+			return item is QuickPickRowModel { Kind: not QuickPickRowKind.Item }
+				? new TextRowAutomationPeer(item, this)
+				: base.CreateItemAutomationPeer(item);
+		}
 	}
 
 	private sealed class TextRowAutomationPeer(object item, ListBoxAutomationPeer list) : ListBoxItemAutomationPeer(item, list)

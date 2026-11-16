@@ -37,7 +37,7 @@ internal static class PluralRules
 	internal static string Select(string languageTag, long count)
 	{
 		// The magnitude as an unsigned number, which also holds the magnitude of the smallest long.
-		ulong magnitude = count < 0 ? (ulong)(-(count + 1)) + 1 : (ulong)count;
+		ulong magnitude = count < 0 ? (ulong)-(count + 1) + 1 : (ulong)count;
 		return (Find(languageTag) ?? One)(magnitude);
 	}
 
@@ -216,7 +216,14 @@ internal static class PluralRules
 	private static string Arabic(ulong n)
 	{
 		if (n <= 2)
-			return n switch { 0 => "zero", 1 => "one", _ => "two" };
+		{
+			return n switch
+			{
+				0 => "zero",
+				1 => "one",
+				_ => "two",
+			};
+		}
 
 		ulong mod100 = n % 100;
 
@@ -262,7 +269,7 @@ internal static class PluralRules
 		if (mod10 == 2 && mod100 is not (12 or 72 or 92))
 			return "two";
 
-		if (mod10 is 3 or 4 or 9 && mod100 is not (>= 10 and <= 19 or >= 70 and <= 79 or >= 90 and <= 99))
+		if (mod10 is 3 or 4 or 9 && mod100 is not ((>= 10 and <= 19) or (>= 70 and <= 79) or (>= 90 and <= 99)))
 			return "few";
 
 		return IsWholeMillions(n) ? "many" : "other";
@@ -274,7 +281,7 @@ internal static class PluralRules
 		{
 			1 or 11 => "one",
 			2 or 12 => "two",
-			>= 3 and <= 10 or >= 13 and <= 19 => "few",
+			(>= 3 and <= 10) or (>= 13 and <= 19) => "few",
 			_ => "other",
 		};
 	}
@@ -321,7 +328,7 @@ internal static class PluralRules
 
 	private static string Filipino(ulong n) => n is >= 1 and <= 3 || n % 10 is not (4 or 6 or 9) ? "one" : "other";
 
-	private static string Tamazight(ulong n) => n <= 1 || n is >= 11 and <= 99 ? "one" : "other";
+	private static string Tamazight(ulong n) => n is <= 1 or (>= 11 and <= 99) ? "one" : "other";
 
 	private static string Tachelhit(ulong n)
 	{

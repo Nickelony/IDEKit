@@ -161,7 +161,13 @@ public sealed class DropTargetCoordinatorTests
 		TransferEffects effect = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
 
 		Assert.AreEqual(TransferEffects.None, effect);
-		Assert.AreEqual(DragOptions.Default.CheckFailedText, coordinator.State.Hint, "The message of an exception is for the fault report, not for the user.");
+
+		Assert.AreEqual(
+			DragOptions.Default.CheckFailedText,
+			coordinator.State.Hint,
+			"The message of an exception is for the fault report, not for the user."
+		);
+
 		Assert.HasCount(1, _faults);
 		Assert.AreEqual("broken", _faults[0].Message);
 	}

@@ -457,9 +457,18 @@ public sealed class ColorPickerTests
 		picker.HexFieldPart!.Text = "#00FF00";
 
 		Assert.IsTrue(picker.ApplyField(picker.HexFieldPart));
-		Assert.IsTrue(picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.SquarePart), "A live color that differs from the committed one is an edit.");
+
+		Assert.IsTrue(
+			picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.SquarePart),
+			"A live color that differs from the committed one is an edit."
+		);
+
 		Assert.AreEqual(s_blue, picker.LiveColor);
-		Assert.IsFalse(picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.SquarePart), "The cancel restored the color, so nothing is left to end.");
+
+		Assert.IsFalse(
+			picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.SquarePart),
+			"The cancel restored the color, so nothing is left to end."
+		);
 
 		picker.HexFieldPart.Text = "#0000";
 

@@ -25,8 +25,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies which closes of the completion popup end the session, so that the answer of a request in flight does not
-/// reopen a popup that the user closed.
+/// Verifies which closes of the completion popup end the session, so that the answer of a request in flight
+/// does not reopen a popup that the user closed.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -204,19 +204,34 @@ public sealed class CompletionPresenterSessionEndTests
 		new(label) { TextEdit = new CompletionTextEdit(new TextRange(MemberAccess.Length, 0), newText: label) };
 
 	private sealed class Session(
-		(TextEditor Editor, CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted,
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionPopupPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted,
+
 		CompletionPopup popup,
 		Task<bool> second,
 		TaskCompletionSource gate
 	) : IDisposable
 	{
-		internal (TextEditor Editor, CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) Hosted { get; } = hosted;
+		internal (
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionPopupPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) Hosted { get; } = hosted;
 
 		internal CompletionPopup Popup { get; } = popup;
 
 		internal Task<bool> Second { get; } = second;
 
-		/// <summary>Lets the provider answer the second request and waits until the controller applied or discarded the answer.</summary>
+		/// <summary>
+		/// Lets the provider answer the second request and waits until the controller applied or discarded the answer.
+		/// </summary>
 		internal void Answer()
 		{
 			gate.SetResult();

@@ -78,10 +78,7 @@ internal sealed class MirroredDocumentSynchronizer
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
 		HostText hostText = RecordHostText(documentUri, content, hostVersion);
 
-		_context.ObserveBackgroundTask(
-			OpenDocumentAsync(reservation, documentUri, hostVersion, content, hostText),
-			$"Document open '{documentUri}'"
-		);
+		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentUri, hostVersion, content, hostText), $"Document open '{documentUri}'");
 	}
 
 	/// <summary>
@@ -269,7 +266,8 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			DocumentMirrorOutcome? outcome = await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content, retryLease: lease).ConfigureAwait(false);
+			DocumentMirrorOutcome? outcome = await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content, retryLease: lease)
+				.ConfigureAwait(false);
 
 			if (outcome == DocumentMirrorOutcome.SkippedWhileUnavailable)
 				await RetrySkippedUpdateAsync(documentUri, hostText).ConfigureAwait(false);
@@ -304,7 +302,9 @@ internal sealed class MirroredDocumentSynchronizer
 					mode: DocumentSynchronizationMode.Update,
 					requestLease: null,
 					cancellationToken: CancellationToken.None,
-					appliesInLane: () => _newestHostTexts.TryGetValue(documentUri, out HostText? newest) && newest == hostText && _documents.IsTracked(documentUri)
+
+					appliesInLane: () =>
+						_newestHostTexts.TryGetValue(documentUri, out HostText? newest) && newest == hostText && _documents.IsTracked(documentUri)
 				)
 				.ConfigureAwait(false);
 
@@ -394,8 +394,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 				if (owedRetry is not null)
 					await owedRetry.ConfigureAwait(false);
-			}
-			while (owedRetry is not null);
+			} while (owedRetry is not null);
 		}
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{

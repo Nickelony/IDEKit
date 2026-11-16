@@ -65,7 +65,15 @@ public sealed class DragAndDropEventsTests
 
 		ListBox list = new() { ItemsSource = items, Height = 200.0 };
 
-		list.ItemTemplate = new FuncDataTemplate<string>((item, _) => new ComboBox { ItemsSource = new[] { "x", "y" }, Tag = item, Width = 80.0 });
+		list.ItemTemplate = new FuncDataTemplate<string>(
+			(item, _) =>
+				new ComboBox
+				{
+					ItemsSource = new[] { "x", "y" },
+					Tag = item,
+					Width = 80.0,
+				}
+		);
 
 		DragAndDropBehavior.SetIsDragSource(list, true);
 		DragAndDropBehavior.SetIsDropTarget(list, true);
@@ -84,7 +92,7 @@ public sealed class DragAndDropEventsTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.IsTrue(combo.IsDropDownOpen, "Alt+Down on the focused combo box opens it.");
-		Assert.AreSequenceEqual(["a", "b", "c"], items.ToArray());
+		Assert.AreSequenceEqual(["a", "b", "c"], [.. items]);
 	}
 
 	[TestMethod]
@@ -102,7 +110,7 @@ public sealed class DragAndDropEventsTests
 		window.KeyPress(key: Key.Down, modifiers: RawInputModifiers.Alt, physicalKey: PhysicalKey.ArrowDown, keySymbol: null);
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreSequenceEqual(["b", "a", "c", "d"], items.ToArray());
+		Assert.AreSequenceEqual(["b", "a", "c", "d"], [.. items]);
 	}
 
 	[TestMethod]

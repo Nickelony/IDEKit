@@ -34,7 +34,7 @@ public sealed class SampleWindowNestedListsTests
 
 				CollectText(heroes, texts);
 
-				CollectionAssert.Contains(texts, "Heroes");
+				Assert.Contains("Heroes", texts);
 				Assert.IsTrue(heroes.HasItems, "A group with models has children for the expander to open.");
 
 				return Task.CompletedTask;

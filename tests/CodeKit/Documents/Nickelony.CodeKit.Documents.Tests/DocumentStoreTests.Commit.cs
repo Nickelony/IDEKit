@@ -455,7 +455,9 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CurrentStamp = new FileStamp(Exists: true, Length: 8, LastWriteTimeUtc: DateTime.UnixEpoch.AddDays(1), ContentHash: "external");
 
 		DocumentSnapshot changedSnapshot = RequireSnapshot(
-			store.Replace(new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "changed", snapshot.FileFormat))
+			store.Replace(
+				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "changed", snapshot.FileFormat)
+			)
 		);
 
 		fileSystem.ReplacementResult = new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, fileSystem.CurrentStamp);

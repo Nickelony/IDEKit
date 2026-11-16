@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
-/// <summary>Covers the position of a row among the item rows under its parent, which assistive technology reads.</summary>
+/// <summary>
+/// Covers the position of a row among the item rows under its parent, which assistive technology reads.
+/// </summary>
 [TestClass]
 public sealed class TreeListControllerRowPositionTests
 {
@@ -35,17 +37,7 @@ public sealed class TreeListControllerRowPositionTests
 		host.Controller.ToggleRow(4);
 
 		Assert.AreSequenceEqual(
-			[
-				("src", 1, 3),
-				("core", 1, 2),
-				("a.cs", 1, 2),
-				("b.cs", 2, 2),
-				("tests", 2, 2),
-				("a.test.cs", 1, 1),
-				("docs", 2, 3),
-				("license", 3, 3),
-			],
-
+			[("src", 1, 3), ("core", 1, 2), ("a.cs", 1, 2), ("b.cs", 2, 2), ("tests", 2, 2), ("a.test.cs", 1, 1), ("docs", 2, 3), ("license", 3, 3)],
 			Positions(host)
 		);
 	}
@@ -57,17 +49,7 @@ public sealed class TreeListControllerRowPositionTests
 
 		host.Controller.SetFilterText("a.");
 
-		Assert.AreSequenceEqual(
-			[
-				("src", 1, 1),
-				("core", 1, 2),
-				("a.cs", 1, 1),
-				("tests", 2, 2),
-				("a.test.cs", 1, 1),
-			],
-
-			Positions(host)
-		);
+		Assert.AreSequenceEqual([("src", 1, 1), ("core", 1, 2), ("a.cs", 1, 1), ("tests", 2, 2), ("a.test.cs", 1, 1)], Positions(host));
 	}
 
 	[TestMethod]
@@ -80,15 +62,7 @@ public sealed class TreeListControllerRowPositionTests
 		Assert.IsTrue(await host.Controller.BeginCreateAsync("src", isContainer: false));
 
 		Assert.AreSequenceEqual(
-			[
-				("src", 1, 3),
-				(string.Empty, 0, 0),
-				("core", 1, 2),
-				("tests", 2, 2),
-				("docs", 2, 3),
-				("license", 3, 3),
-			],
-
+			[("src", 1, 3), (string.Empty, 0, 0), ("core", 1, 2), ("tests", 2, 2), ("docs", 2, 3), ("license", 3, 3)],
 			Positions(host)
 		);
 	}

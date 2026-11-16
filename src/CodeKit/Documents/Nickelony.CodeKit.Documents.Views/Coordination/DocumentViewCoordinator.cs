@@ -79,7 +79,14 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			lifetimeToken: lifetime.Token
 		);
 
-		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested, onViewEdited: HandleViewEdited);
+		_views = new ViewTracker(
+			owner: this,
+			syncRoot: stateLock,
+			stopGate,
+			options: _store.Options,
+			onApplyRequested: HandleApplyRequested,
+			onViewEdited: HandleViewEdited
+		);
 
 		var deleteLeases = new DeleteLeaseCoordinator(_views, dispatch);
 		var synchronizer = new ViewSynchronizer(_views, dispatch, _store);

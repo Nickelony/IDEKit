@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FileOperations.Tests;
 
-/// <summary>Runs the service on the real disk, where read-only files and locked files change what a step can do.</summary>
+/// <summary>
+/// Runs the service on the real disk, where read-only files and locked files change what a step can do.
+/// </summary>
 [TestClass]
 public sealed class FileOperationServiceDiskTests
 {
@@ -49,7 +51,12 @@ public sealed class FileOperationServiceDiskTests
 
 		try
 		{
-			FileOperationResult copy = await service.TransferAsync(sourcePaths: [folder], destinationFolderPath: directory.Path, mode: FileTransferMode.Copy, cancellationToken: CancellationToken.None);
+			FileOperationResult copy = await service.TransferAsync(
+				sourcePaths: [folder],
+				destinationFolderPath: directory.Path,
+				mode: FileTransferMode.Copy,
+				cancellationToken: CancellationToken.None
+			);
 
 			Assert.AreEqual(FileOperationOutcome.Completed, copy.Outcome);
 			Assert.IsTrue(Directory.Exists(Combine(directory.Path, "d copy")));
@@ -87,7 +94,13 @@ public sealed class FileOperationServiceDiskTests
 
 		using (new FileStream(path: Path.Combine(source, "z.txt"), mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
 		{
-			FileOperationResult result = await service.TransferAsync(sourcePaths: [source], destinationFolderPath: target, mode: FileTransferMode.Copy, cancellationToken: CancellationToken.None);
+			FileOperationResult result = await service.TransferAsync(
+				sourcePaths: [source],
+				destinationFolderPath: target,
+				mode: FileTransferMode.Copy,
+				cancellationToken: CancellationToken.None
+			);
+
 			Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
 		}
 
@@ -116,7 +129,12 @@ public sealed class FileOperationServiceDiskTests
 				conflictResolver: new ScriptedConflictResolver(FileConflictPolicy.Overwrite)
 			);
 
-			FileOperationResult result = await service.TransferAsync(sourcePaths: [source], destinationFolderPath: target, mode, cancellationToken: CancellationToken.None);
+			FileOperationResult result = await service.TransferAsync(
+				sourcePaths: [source],
+				destinationFolderPath: target,
+				mode,
+				cancellationToken: CancellationToken.None
+			);
 
 			Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome, $"{mode}: {result.Message}");
 

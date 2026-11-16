@@ -55,9 +55,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public long ConnectionGeneration { get; set; }
 
 	/// <summary>
-	/// The handler that produces one request result, or <see langword="null"/> to return the default response
-	/// so the framework's documented fallback values surface; a request sent without parameters reaches it with a new
-	/// <see cref="object"/>.
+	/// The handler that produces one request result, or <see langword="null"/> to return the default
+	/// response so the framework's documented fallback values surface; a request sent without parameters reaches
+	/// it with a new <see cref="object"/>.
 	/// </summary>
 	public Func<string, object, CancellationToken, Task<object?>>? SendRequestHandler { get; set; }
 

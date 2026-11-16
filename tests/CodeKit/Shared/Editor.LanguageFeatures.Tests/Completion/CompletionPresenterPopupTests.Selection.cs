@@ -6,8 +6,8 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -19,8 +19,8 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -82,11 +82,7 @@ public sealed partial class CompletionPresenterPopupTests
 
 					// The initial selection is posted at context-idle priority; pumping below that priority lets
 					// the posted close run before the pump exits.
-					DispatcherTestHelpers.PumpUntil(
-						() => !hosted.Presenter.IsPopupOpen,
-						timeout: null,
-						priority: DispatcherPriority.ApplicationIdle
-					);
+					DispatcherTestHelpers.PumpUntil(() => !hosted.Presenter.IsPopupOpen, timeout: null, priority: DispatcherPriority.ApplicationIdle);
 
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
 					Assert.IsFalse(IsShown(completionPopup));

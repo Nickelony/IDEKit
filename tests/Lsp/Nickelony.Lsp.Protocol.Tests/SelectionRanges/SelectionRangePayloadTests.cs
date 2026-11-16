@@ -93,9 +93,15 @@ public sealed class SelectionRangePayloadTests
 
 	[TestMethod]
 	[DataRow("""[ { "range": 5 } ]""", DisplayName = "A range that is not an object")]
-	[DataRow("""[ { "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "parent": 7 } ]""", DisplayName = "A parent that is not an object")]
+	[DataRow(
+		"""[ { "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "parent": 7 } ]""",
+		DisplayName = "A parent that is not an object"
+	)]
 	[DataRow("""[ 3 ]""", DisplayName = "A chain that is not an object")]
-	[DataRow("""[ { "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "parent": { "range": "x" } } ]""", DisplayName = "A malformed step in the middle")]
+	[DataRow(
+		"""[ { "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "parent": { "range": "x" } } ]""",
+		DisplayName = "A malformed step in the middle"
+	)]
 	public void Deserialize_AMalformedStep_AnswersAnEmptyChainForThatPositionOnly(string json)
 	{
 		SelectionRangePayload[] chains = WireJsonTestHelpers.Deserialize<SelectionRangePayload[]>(json);

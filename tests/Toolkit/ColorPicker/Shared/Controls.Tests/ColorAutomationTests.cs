@@ -270,8 +270,8 @@ public sealed class ColorAutomationTests
 	[TestMethod]
 	public void TheSwatchGrid_IsAListWhoseItemsAreItsSwatches_NamedByTheirHexColorOrAsEmpty()
 	{
-		ArgbColor red = ArgbColor.FromRgb(255, 0, 0);
-		ArgbColor blue = ArgbColor.FromRgb(0, 0, 255);
+		var red = ArgbColor.FromRgb(255, 0, 0);
+		var blue = ArgbColor.FromRgb(0, 0, 255);
 
 		var grid = new ColorSwatchGrid { Palette = new ColorPalette("Basic", [red, null, blue]), SelectedColor = blue };
 
@@ -320,7 +320,10 @@ public sealed class ColorAutomationTests
 			Assert.IsGreaterThan(0.0, screen.Value.Height);
 		}
 
-		Assert.IsGreaterThan(items[0].ToScreen(items[0].GetBoundingRectangle())!.Value.Left, items[1].ToScreen(items[1].GetBoundingRectangle())!.Value.Left);
+		Assert.IsGreaterThan(
+			items[0].ToScreen(items[0].GetBoundingRectangle())!.Value.Left,
+			items[1].ToScreen(items[1].GetBoundingRectangle())!.Value.Left
+		);
 	}
 #endif // AVALONIA
 
@@ -401,15 +404,15 @@ public sealed class ColorAutomationTests
 		SelectionItemOf(items[1]).Select();
 		InvokeOf(items[0]);
 
-		Assert.AreSequenceEqual([(1, ColorSwatchActionKind.Choose), (0, ColorSwatchActionKind.Commit)], gestures.ToArray());
+		Assert.AreSequenceEqual([(1, ColorSwatchActionKind.Choose), (0, ColorSwatchActionKind.Commit)], [.. gestures]);
 		Assert.AreEqual(0, grid.CursorIndex);
 	}
 
 	[TestMethod]
 	public void TheSwatchItems_FollowAChangeOfThePaletteAndOfTheSelectedColor()
 	{
-		ArgbColor red = ArgbColor.FromRgb(255, 0, 0);
-		ArgbColor green = ArgbColor.FromRgb(0, 255, 0);
+		var red = ArgbColor.FromRgb(255, 0, 0);
+		var green = ArgbColor.FromRgb(0, 255, 0);
 
 		var palette = new ColorPalette("Basic", [red, green], isEditable: true);
 		var grid = new ColorSwatchGrid { Palette = palette, SelectedColor = red };

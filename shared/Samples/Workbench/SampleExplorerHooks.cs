@@ -1,9 +1,9 @@
-using Nickelony.Toolkit.FileOperations;
 using System.Collections.Concurrent;
 using System.IO;
 using Nickelony.CodeKit.Documents.Views.FileOperations;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;

@@ -151,7 +151,10 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		// An edit that a view holds back leaves the store clean until the views publish, which the write does first.
 		bool waits =
 			e.Kind == AttachedDocumentChangeKind.Edited
-			|| (e.Kind is AttachedDocumentChangeKind.Opened or AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Renamed && snapshot.IsDirty);
+			|| (
+				e.Kind is AttachedDocumentChangeKind.Opened or AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Renamed
+				&& snapshot.IsDirty
+			);
 
 		// A close, a rename of a clean document, or an edit that left the text as it was takes no text away from the document, so it deletes only
 		// the draft this run wrote: any other draft is the only copy of the typing of an earlier run, which the host may still want to show
@@ -160,7 +163,11 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 			e.Kind is AttachedDocumentChangeKind.Closed or AttachedDocumentChangeKind.Edited
 			|| (e.Kind == AttachedDocumentChangeKind.Renamed && !snapshot.IsDirty);
 
-		Arm(snapshot.DocumentUri, waits ? _writeDelay : TimeSpan.Zero, takesNoTextAway ? DraftDeletionPolicy.OnlyWritten : DraftDeletionPolicy.Always);
+		Arm(
+			snapshot.DocumentUri,
+			waits ? _writeDelay : TimeSpan.Zero,
+			takesNoTextAway ? DraftDeletionPolicy.OnlyWritten : DraftDeletionPolicy.Always
+		);
 	}
 
 	private void Arm(DocumentUri documentUri, TimeSpan delay, DraftDeletionPolicy deletion)

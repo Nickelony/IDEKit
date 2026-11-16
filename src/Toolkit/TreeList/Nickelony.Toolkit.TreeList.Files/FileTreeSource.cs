@@ -403,7 +403,12 @@ public sealed class FileTreeSource
 			{
 				_watcher = null;
 			}
-			else if (result.Succeeded && _failureDuringStart is { } pending && ReferenceEquals(pending.Watcher, watcher) && ReferenceEquals(_watcher, watcher))
+			else if (
+				result.Succeeded
+				&& _failureDuringStart is { } pending
+				&& ReferenceEquals(pending.Watcher, watcher)
+				&& ReferenceEquals(_watcher, watcher)
+			)
 			{
 				// The watcher failed after it activated and before its start returned, so it is stopped though its start succeeded.
 				_watcher = null;

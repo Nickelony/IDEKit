@@ -55,7 +55,8 @@ public static class TextMateGrammarReader
 		{
 			grammar = new Registry(new FileGrammarOptions()).LoadGrammarFromPathSync(path, 0, null);
 		}
-		catch (Exception exception) when (exception is not (IOException or UnauthorizedAccessException or OutOfMemoryException or OperationCanceledException))
+		catch (Exception exception)
+			when (exception is not (IOException or UnauthorizedAccessException or OutOfMemoryException or OperationCanceledException))
 		{
 			// The loader reports a malformed grammar with whatever its parser meets, such as a null key or a bad cast.
 			throw new InvalidDataException($"The file '{path}' is not a TextMate grammar that can be loaded: {exception.Message}", exception);

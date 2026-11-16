@@ -268,7 +268,8 @@ public sealed class CodeLensProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<CodeLensPayload>)[Payload(new { range = RangeOf(0, 15, 15), command = new { title = "1 reference", command = " " } })];
+			pipeline.Response =
+				(IReadOnlyList<CodeLensPayload>)[Payload(new { range = RangeOf(0, 15, 15), command = new { title = "1 reference", command = " " } })];
 
 			IReadOnlyList<CodeLens>? lenses = await provider
 				.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken)

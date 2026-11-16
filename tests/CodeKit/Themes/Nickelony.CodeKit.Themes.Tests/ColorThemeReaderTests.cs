@@ -151,7 +151,9 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void Read_ALightBackgroundWithNoType_IsLightAndTakesTheLightColorsForTheKeysItLeavesOut()
 	{
-		ColorTheme theme = Read("""{ "name": "Light (Visual Studio)", "colors": { "editor.background": "#FFFFFF", "editor.foreground": "#000000" } }""");
+		ColorTheme theme = Read(
+			"""{ "name": "Light (Visual Studio)", "colors": { "editor.background": "#FFFFFF", "editor.foreground": "#000000" } }"""
+		);
 
 		Assert.AreEqual(ColorThemeKind.Light, theme.Kind);
 		Assert.IsTrue(ArgbColor.TryParse("#ADD6FF", out ArgbColor lightSelection));
@@ -186,7 +188,11 @@ public sealed class ColorThemeReaderTests
 	public void Read_AKindFromTheHost_WinsOverTheTypeAndTheBackground(ColorThemeKind kind, string? type, string background)
 	{
 		string typeMember = type is null ? string.Empty : "\"type\": \"" + type + "\", ";
-		ColorThemeReadResult result = new ColorThemeReader().Read($$"""{ {{typeMember}} "colors": { "editor.background": "{{background}}" } }""", kind: kind);
+
+		ColorThemeReadResult result = new ColorThemeReader().Read(
+			$$"""{ {{typeMember}} "colors": { "editor.background": "{{background}}" } }""",
+			kind: kind
+		);
 
 		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
 		Assert.AreEqual(kind, result.Theme.Kind);

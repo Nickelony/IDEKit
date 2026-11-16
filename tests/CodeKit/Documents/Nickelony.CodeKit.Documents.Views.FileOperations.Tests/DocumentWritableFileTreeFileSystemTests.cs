@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileOperations;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
@@ -94,7 +94,9 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 		await host.OpenAsync(file, new FakePublishingView("view") { RefusesLease = true });
 
-		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(lib, library, overwrite: false)));
+		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() =>
+			Task.Run(() => host.FileSystem.Move(lib, library, overwrite: false))
+		);
 
 		Assert.Contains("lease", failure.Message);
 		Assert.DoesNotContain("not published", failure.Message);
@@ -271,8 +273,8 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 		using (new FileStream(path: held, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.ReadWrite))
 		{
-			await Assert.ThrowsExactlyAsync<IOException>(
-				() => Task.Run(() => host.FileSystem.Move(Path.Combine(host.Folder, "lib"), Path.Combine(host.Folder, "library"), overwrite: true))
+			await Assert.ThrowsExactlyAsync<IOException>(() =>
+				Task.Run(() => host.FileSystem.Move(Path.Combine(host.Folder, "lib"), Path.Combine(host.Folder, "library"), overwrite: true))
 			);
 		}
 

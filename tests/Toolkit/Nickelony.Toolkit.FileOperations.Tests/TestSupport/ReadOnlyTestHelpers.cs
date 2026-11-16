@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FileOperations.Tests;
 
-/// <summary>Marks files read-only for a test and clears the mark again, so the temporary folder of the test can go.</summary>
+/// <summary>
+/// Marks files read-only for a test and clears the mark again, so the temporary folder of the test can go.
+/// </summary>
 internal static class ReadOnlyTestHelpers
 {
 	public static void Create(string path, string content)

@@ -126,8 +126,14 @@ public static partial class CommandMcpAgentSnippetFactory
 	private static string QuoteWord(string word, CommandMcpShellKind shell)
 	{
 		// The command prompt expands %NAME% in any word, so a word with a percent sign is quoted like the other words it would expand.
-		if (word.Length > 0 && SafeWord().IsMatch(word) && !(shell == CommandMcpShellKind.CommandPrompt && word.Contains('%', StringComparison.Ordinal)))
+		if (
+			word.Length > 0
+			&& SafeWord().IsMatch(word)
+			&& !(shell == CommandMcpShellKind.CommandPrompt && word.Contains('%', StringComparison.Ordinal))
+		)
+		{
 			return word;
+		}
 
 		return shell switch
 		{

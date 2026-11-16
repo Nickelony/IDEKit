@@ -200,7 +200,12 @@ public sealed class TreeListDragCoordinatorDeferredTests
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 		Assert.HasCount(1, _faults);
-		Assert.AreEqual("The file is gone.", _faults[0].Message, "The message of the exception goes to the fault report, and the refusal shows a fixed text.");
+
+		Assert.AreEqual(
+			"The file is gone.",
+			_faults[0].Message,
+			"The message of the exception goes to the fault report, and the refusal shows a fixed text."
+		);
 	}
 
 	[TestMethod]

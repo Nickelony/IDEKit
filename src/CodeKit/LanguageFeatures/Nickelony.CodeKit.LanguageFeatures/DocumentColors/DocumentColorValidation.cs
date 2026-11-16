@@ -18,5 +18,5 @@ internal static class DocumentColorValidation
 		return color;
 	}
 
-	private static bool IsChannel(double channel) => channel >= 0.0 && channel <= 1.0;
+	private static bool IsChannel(double channel) => channel is >= 0.0 and <= 1.0;
 }

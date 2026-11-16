@@ -338,7 +338,11 @@ internal sealed class DocumentRelocator
 				outcome: DocumentRenameOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: sourceStamp,
-				failure: new DocumentOperationFailure(DocumentOperationFailureCodes.ExternalFileConflict, "The source file changed before the rename.")
+
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
+					"The source file changed before the rename."
+				)
 			);
 
 			return (conflict, null);

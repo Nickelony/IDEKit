@@ -227,7 +227,9 @@ internal sealed class DocumentRenameCoordinator
 
 		// A destination that took the rename reopens only when its content changed, and a renamed record reopens with the content it had.
 		return renameRequest.MergedIntoDestination
-			|| renameRequest.PreviousDocument is { } previousDocument
-				&& !string.Equals(previousDocument.Content, renameRequest.RenamedDocument.Content, StringComparison.Ordinal);
+			|| (
+				renameRequest.PreviousDocument is { } previousDocument
+				&& !string.Equals(previousDocument.Content, renameRequest.RenamedDocument.Content, StringComparison.Ordinal)
+			);
 	}
 }

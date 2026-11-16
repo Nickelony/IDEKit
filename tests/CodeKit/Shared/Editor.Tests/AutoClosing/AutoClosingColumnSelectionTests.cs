@@ -37,7 +37,7 @@ public sealed class AutoClosingColumnSelectionTests
 		Assert.AreEqual("a(bc)d\ne(fg)h", Lf(editor.Text));
 		Assert.IsInstanceOfType<RectangleSelection>(editor.TextArea.Selection);
 
-		CollectionAssert.AreEqual(new[] { "bc", "fg" }, SelectedParts(editor));
+		Assert.AreSequenceEqual(["bc", "fg"], SelectedParts(editor));
 	}
 
 	[TestMethod]

@@ -338,7 +338,12 @@ public sealed class TreeListViewTests
 
 		using ViewTestHost named = new(
 			Tree(),
-			options: TreeListControllerOptions.Default with { AccessibleName = "Baum", FilterAccessibleName = "Suche" }
+
+			options: TreeListControllerOptions.Default with
+			{
+				AccessibleName = "Baum",
+				FilterAccessibleName = "Suche",
+			}
 		);
 
 		Assert.AreEqual("Baum", ReadName(named.View));

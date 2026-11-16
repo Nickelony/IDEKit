@@ -5,8 +5,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers a rename onto a document the provider already tracks: the server never keeps a copy of a document that no host
-/// holds, and the leases of the renamed document follow it.
+/// Covers a rename onto a document the provider already tracks: the server never keeps a copy of a document
+/// that no host holds, and the leases of the renamed document follow it.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRenameOntoTrackedTests
@@ -48,15 +48,7 @@ public sealed class LanguageServerFeatureProviderRenameOntoTrackedTests
 		provider.CloseDocument(TestDocumentUris.Of(s_destinationPath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidCloseMethod, 3, TestPolling.DefaultTimeout));
 
-		string[] expectedWire =
-		[
-			"didOpen b.test",
-			"didOpen a.test",
-			"didClose b.test",
-			"didClose a.test",
-			"didOpen b.test",
-			"didClose b.test",
-		];
+		string[] expectedWire = ["didOpen b.test", "didOpen a.test", "didClose b.test", "didClose a.test", "didOpen b.test", "didClose b.test"];
 
 		Assert.AreSequenceEqual(expectedWire, DescribeWire(client));
 	}
@@ -86,15 +78,7 @@ public sealed class LanguageServerFeatureProviderRenameOntoTrackedTests
 		provider.CloseDocument(TestDocumentUris.Of(s_destinationPath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidCloseMethod, 3, TestPolling.DefaultTimeout));
 
-		string[] expectedWire =
-		[
-			"didOpen a.test",
-			"didOpen b.test",
-			"didClose b.test",
-			"didClose a.test",
-			"didOpen b.test",
-			"didClose b.test",
-		];
+		string[] expectedWire = ["didOpen a.test", "didOpen b.test", "didClose b.test", "didClose a.test", "didOpen b.test", "didClose b.test"];
 
 		Assert.AreSequenceEqual(expectedWire, DescribeWire(client));
 

@@ -10,16 +10,16 @@ namespace Nickelony.Testing;
 /// </summary>
 /// <param name="prefix">The folder name prefix, which keeps related fixtures grouped.</param>
 /// <remarks>
-/// This is the single temporary-folder fixture shared by the package families; each test project that needs
-/// one links this file instead of declaring its own copy.
+/// This is the single temporary-folder fixture shared by the package families; each test project that needs one links
+/// this file instead of declaring its own copy.
 /// </remarks>
 internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 {
 	public string Path { get; } = CreateFolder(prefix);
 
 	/// <summary>
-	/// Creates a folder in which two names that differ only in case are two entries, or ends the test
-	/// as inconclusive when the file system cannot hold them apart.
+	/// Creates a folder in which two names that differ only in case are two entries, or ends the test as inconclusive
+	/// when the file system cannot hold them apart.
 	/// </summary>
 	/// <param name="prefix">The folder name prefix, which keeps related fixtures grouped.</param>
 	/// <remarks>

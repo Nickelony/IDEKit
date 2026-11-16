@@ -173,7 +173,10 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		// The restart replays the tracked documents for every caller, so it goes on without this one.
 		Assert.IsTrue(
 			await TestPolling
-				.ForConditionAsync(() => fixture.ReopenCalls.Count == 1 && fixture.Coordinator.PendingReopenDocuments is null, TestPolling.DefaultTimeout)
+				.ForConditionAsync(
+					() => fixture.ReopenCalls.Count == 1 && fixture.Coordinator.PendingReopenDocuments is null,
+					TestPolling.DefaultTimeout
+				)
 				.ConfigureAwait(false)
 		);
 

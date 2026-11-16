@@ -11,7 +11,10 @@ public sealed class FileTreeIndexTests
 	{
 		try
 		{
-			return [.. _tree.ReadDirectory(folder).OrderBy(entry => !entry.IsDirectory).ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)];
+			return
+			[
+				.. _tree.ReadDirectory(folder).OrderBy(entry => !entry.IsDirectory).ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase),
+			];
 		}
 		catch (DirectoryNotFoundException)
 		{

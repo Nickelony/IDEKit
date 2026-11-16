@@ -236,8 +236,8 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	private bool IsSameOrAncestor(string path, string folder)
 	{
 		return LocalPath.TryNormalize(path, out string normalizedPath)
-		&& LocalPath.TryNormalize(folder, out string normalizedFolder)
-		&& LocalPath.IsFolderOrDescendant(normalizedFolder, normalizedPath, _service.Planner.NamePolicy.Comparison);
+			&& LocalPath.TryNormalize(folder, out string normalizedFolder)
+			&& LocalPath.IsFolderOrDescendant(normalizedFolder, normalizedPath, _service.Planner.NamePolicy.Comparison);
 	}
 
 	private static TreeListEditIssue ToEditIssue(FileOperationIssue issue) =>

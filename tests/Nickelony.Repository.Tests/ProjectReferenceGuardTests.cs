@@ -118,7 +118,11 @@ public sealed class ProjectReferenceGuardTests
 			["CodeKit.Documents.Views", "CodeKit.Documents.Views.Docking", "Toolkit.AsyncCoordination", "Toolkit.Windowing", "Toolkit.Windowing.Wpf"]
 		),
 
-		("CodeKit.Documents.Views.FileOperations", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.FileOperations", "Toolkit.LocalPaths"]),
+		(
+			"CodeKit.Documents.Views.FileOperations",
+			["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.FileOperations", "Toolkit.LocalPaths"]
+		),
+
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
 		("Toolkit.Subprocess.Windows", []),
 		("Toolkit.FileAssociation", ["Toolkit.Subprocess"]),
@@ -217,7 +221,15 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"Toolkit.TreeList.Files",
-			["Toolkit.TreeList", "Toolkit.DragAndDrop", "Toolkit.FileEnumeration", "Toolkit.FileOperations", "Toolkit.FileWatching", "Toolkit.LocalPaths"]
+
+			[
+				"Toolkit.TreeList",
+				"Toolkit.DragAndDrop",
+				"Toolkit.FileEnumeration",
+				"Toolkit.FileOperations",
+				"Toolkit.FileWatching",
+				"Toolkit.LocalPaths",
+			]
 		),
 
 		("Toolkit.Theming", []),

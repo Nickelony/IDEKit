@@ -57,8 +57,7 @@
 
 		<member name="RestoreFocus">
 			<summary>
-			  Returns the keyboard focus to the element that held it before the popup opened,
-			  when it can still take it.
+			  Returns the keyboard focus to the element that held it before the popup opened, when it can still take it.
 			</summary>
 			<param name="element">The element <see cref="GetFocusedElement" /> returned.</param>
 			<param name="host">The host element.</param>

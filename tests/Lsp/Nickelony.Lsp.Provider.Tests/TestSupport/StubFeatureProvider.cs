@@ -350,8 +350,14 @@ internal sealed class StubFeatureProvider
 	public Task<IReadOnlyList<HierarchyItem>?> GetSubtypesAsync(HierarchyItem item, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetSubtypesAsync), [item, cancellationToken], Task.FromResult<IReadOnlyList<HierarchyItem>?>(null));
 
-	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics() =>
-		Run(nameof(GetWorkspaceDiagnostics), [], (IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>)new Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>());
+	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics()
+	{
+		return Run(
+			nameof(GetWorkspaceDiagnostics),
+			[],
+			(IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>)new Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>()
+		);
+	}
 
 	public Task<CodeAction> ResolveAsync(CodeAction action, CancellationToken cancellationToken = default) =>
 		Run(nameof(ResolveAsync), [action, cancellationToken], Task.FromResult(action));

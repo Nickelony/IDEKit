@@ -290,7 +290,10 @@ public sealed class FileOperationPlannerTransferTests
 
 		FileOperationPlan plan = CreatePlanner().PlanTransfer([first, second], target, FileTransferMode.Copy);
 
-		Assert.AreSequenceEqual([_tree.PathOf("target/same.txt"), _tree.PathOf("target/same copy.txt")], [.. plan.Steps.Select(step => step.FilePath)]);
+		Assert.AreSequenceEqual(
+			[_tree.PathOf("target/same.txt"), _tree.PathOf("target/same copy.txt")],
+			[.. plan.Steps.Select(step => step.FilePath)]
+		);
 	}
 
 	[TestMethod]
@@ -337,6 +340,5 @@ public sealed class FileOperationPlannerTransferTests
 	}
 
 	[TestMethod]
-	public void GetFolderOf_OfNull_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => CreatePlanner().GetFolderOf(null!));
+	public void GetFolderOf_OfNull_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => CreatePlanner().GetFolderOf(null!));
 }

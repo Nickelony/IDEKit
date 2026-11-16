@@ -107,7 +107,10 @@ public sealed class DragSourceCoordinator
 		if (allowed == TransferEffects.None)
 			return null;
 
-		string label = _policy.GetDragLabel(dragged) ?? (dragged.Count == 1 ? firstItemLabel : string.Format(CultureInfo.CurrentCulture, _options.ItemCountFormat, dragged.Count));
+		string label =
+			_policy.GetDragLabel(dragged)
+			?? (dragged.Count == 1 ? firstItemLabel : string.Format(CultureInfo.CurrentCulture, _options.ItemCountFormat, dragged.Count));
+
 		IReadOnlyList<string> files = _policy.GetFilePaths(dragged);
 
 		DragSession session = new(

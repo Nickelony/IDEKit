@@ -13,11 +13,7 @@ public sealed class LuaLanguageServerOptionsTests
 		var disabledDiagnostics = new List<string> { "unused-local" };
 		var additionalFolders = new List<string> { Path.Combine(TestPaths.Root, "Libraries", "Extra") };
 
-		var options = new LuaLanguageServerOptions
-		{
-			DisabledDiagnostics = disabledDiagnostics,
-			AdditionalLibraryFolders = additionalFolders,
-		};
+		var options = new LuaLanguageServerOptions { DisabledDiagnostics = disabledDiagnostics, AdditionalLibraryFolders = additionalFolders };
 
 		disabledDiagnostics.Add("another");
 		additionalFolders.Clear();

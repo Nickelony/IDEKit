@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.FileOperations;
 using System.IO;
+using Nickelony.Toolkit.FileOperations;
 
 namespace Nickelony.Samples;
 

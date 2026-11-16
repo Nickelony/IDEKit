@@ -167,7 +167,7 @@ public sealed class MergeSessionTests
 
 		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(first));
 		Assert.AreEqual("a\nmore mine\nc\n" + SecondMarkers + "e\n", document.Text);
-		Assert.AreSequenceEqual(["more mine\n"],[.. document.Session.Result.GetSegmentLines(first)]);
+		Assert.AreSequenceEqual(["more mine\n"], [.. document.Session.Result.GetSegmentLines(first)]);
 	}
 
 	[TestMethod]

@@ -385,8 +385,7 @@ public sealed partial class ColorPicker
 	/// <summary>
 	/// Whether a person changed something that Enter would commit: a live value, or the text of a field.
 	/// </summary>
-	private bool HasPendingEdit =>
-		LiveColor != Color || LiveIntensity != Intensity || _shownTexts.Any(shown => shown.Key.Text != shown.Value);
+	private bool HasPendingEdit => LiveColor != Color || LiveIntensity != Intensity || _shownTexts.Any(shown => shown.Key.Text != shown.Value);
 
 	/// <summary>Treats Enter and Escape in the picker as the end of the edit.</summary>
 	/// <param name="key">The key that was pressed.</param>

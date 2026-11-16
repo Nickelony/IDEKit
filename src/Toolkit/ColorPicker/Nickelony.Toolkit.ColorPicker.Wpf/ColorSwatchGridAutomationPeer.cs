@@ -43,10 +43,7 @@ internal sealed class ColorSwatchGridAutomationPeer : FrameworkElementAutomation
 	{
 		return
 		[
-			.. _grid
-				.Models.Where(model => model.IsSelected)
-				.Select(model => ProviderFromPeer(GetItem(model)))
-				.OfType<IRawElementProviderSimple>(),
+			.. _grid.Models.Where(model => model.IsSelected).Select(model => ProviderFromPeer(GetItem(model))).OfType<IRawElementProviderSimple>(),
 		];
 	}
 

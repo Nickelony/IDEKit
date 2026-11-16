@@ -18,9 +18,9 @@ namespace Nickelony.Samples.Wpf;
 /// and windows of the saved state and arranges them.
 /// </para>
 /// <para>
-/// A person saves the arrangement under a name, switches between the saved layouts
-/// and deletes one, and <see cref="Layouts"/> keeps them in the same file. A switch keeps what the person arranged
-/// in the saved layout that it leaves, and applies the other one the way a restore applies the saved state.
+/// A person saves the arrangement under a name, switches between the saved
+/// layouts and deletes one, and <see cref="Layouts"/> keeps them in the same file. A switch keeps what the person
+/// arranged in the saved layout that it leaves, and applies the other one the way a restore applies the saved state.
 /// The default layout is the arrangement the sample started with, which no switch changes, so choosing it brings
 /// back a panel that the person hid or moved.
 /// </para>
