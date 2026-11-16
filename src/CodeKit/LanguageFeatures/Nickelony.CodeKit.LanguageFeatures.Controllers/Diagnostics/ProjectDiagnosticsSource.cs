@@ -13,28 +13,51 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// change settles.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The host reports each change of any document with <see cref="HandleProjectChanged"/>. The source then calls
 /// the analysis hook once, on the dispatcher thread, after <see cref="ProjectDiagnosticsSourceOptions.SettleDelay"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A change reported while the analysis runs cancels its token and drops its result even if it completes, so the source
 /// raises a result only when no change was reported after its analysis started.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// At most one analysis runs and one waits: the source starts the next analysis only after the canceled one returned.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The source raises <see cref="DiagnosticsUpdated"/> on the dispatcher thread, once for each document
-/// whose diagnostics differ from the previous analysis; a document that had diagnostics and has none now gets
+/// whose diagnostics differ from the previous analysis. A document that had diagnostics and has none now gets
 /// an empty set. An analysis that fails keeps the previous diagnostics and is logged.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The identity policy of the host decides which URIs of the analysis result name one document: the source adds
 /// up their diagnostics under the first spelling, and <see cref="GetDiagnostics"/> finds a document by any spelling
 /// the policy treats as equal.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A change that a subscriber reports during a raise takes effect from the next analysis, and the rest of the current
-/// raise still happens. Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
+/// raise still happens.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
 /// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/> and the event subscription are safe from any thread.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisposable, IAsyncDisposable
 {

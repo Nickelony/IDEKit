@@ -23,8 +23,8 @@ public sealed class DiagnosticsControllerHooks
 	public required Action<IReadOnlyList<Diagnostic>> ShowDiagnostics { get; init; }
 
 	/// <summary>
-	/// The optional hook that finds the shown diagnostic at an offset of the document as it is now, as its position
-	/// in the list that <see cref="ShowDiagnostics"/> received, or <see langword="null"/> when none covers the offset.
+	/// The optional hook that returns the position, in the list that <see cref="ShowDiagnostics"/> received,
+	/// of the shown diagnostic at an offset of the current document, or <see langword="null"/> when none covers it.
 	/// </summary>
 	/// <remarks>
 	/// An editor that moves its decorations with the edits made since a set was shown answers from the moved positions,
@@ -34,9 +34,9 @@ public sealed class DiagnosticsControllerHooks
 	public Func<int, int?>? FindShownIndexAt { get; init; }
 
 	/// <summary>
-	/// The optional hook that returns where the shown
-	/// diagnostic at a position of the list that <see cref="ShowDiagnostics"/> received sits in the document
-	/// as it is now, or <see langword="null"/> when an edit removed its text.
+	/// The optional hook that returns where the shown diagnostic at a position of the list
+	/// that <see cref="ShowDiagnostics"/> received sits in the current document, or <see langword="null"/> when an edit
+	/// removed its text.
 	/// </summary>
 	/// <remarks>
 	/// <see cref="DiagnosticsController.FindAt"/> and <see cref="DiagnosticsController.TryGetShownRange"/>

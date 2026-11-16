@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <remarks>
 /// <para>
 /// The newest delivery wins. A pushed set replaces the shown one, and so does the answer of a pull, unless an edit
-/// or a push came after the pull started: the edit makes the pulled text stale, and the push is the producer's newer word, so either cancels the pull
+/// or a push came after the pull started: an edit makes the pulled text stale, and a push is the newer word, so either cancels the pull
 /// and drops its answer. A pull that fails keeps the shown set and logs the failure. A pushed set that the producer computed for older text is shown
 /// at its offsets in the current text until the next set, and <see cref="CurrentVersion"/> names that text.
 /// </para>
