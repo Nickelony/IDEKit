@@ -106,9 +106,7 @@ internal sealed class ProviderLifecycleCoordinator
 		_watchRestorer = watchRestorer;
 	}
 
-	/// <summary>
-	/// Indicates whether the connection is ready to carry a document operation, as a lock-free snapshot.
-	/// </summary>
+	/// <summary>Whether the connection is ready to carry a document operation, as a lock-free snapshot.</summary>
 	/// <remarks>
 	/// The connection is ready
 	/// when a client is present and ready, its most recent startup succeeded on the current connection generation,
@@ -654,7 +652,7 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Indicates whether the most recent start completed on the current connection generation and the client
+	/// Determines whether the most recent start completed on the current connection generation and the client
 	/// still holds that session.
 	/// </summary>
 	/// <remarks>

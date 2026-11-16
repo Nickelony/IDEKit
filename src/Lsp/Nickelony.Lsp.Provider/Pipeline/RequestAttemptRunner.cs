@@ -312,15 +312,17 @@ internal sealed class RequestAttemptRunner
 	}
 
 	/// <summary>
-	/// Records one request timeout for its connection generation: consecutive timeouts on the same generation
-	/// count toward the restart threshold, and reaching it marks that generation unhealthy
-	/// at most once. A timeout whose attempt started before the last counted timeout, or whose generation is older
-	/// than the tracked one, is logged and not counted.
+	/// Records one request timeout for its connection generation and marks it unhealthy at the restart threshold.
 	/// </summary>
 	/// <param name="client">The language-server client whose generation should be marked unhealthy.</param>
 	/// <param name="method">The LSP method name used in log text.</param>
 	/// <param name="connectionGeneration">The connection generation the timed-out attempt observed.</param>
 	/// <param name="startedTimestamp">The clock timestamp at which the timed-out attempt started.</param>
+	/// <remarks>
+	/// Consecutive timeouts on one generation count toward the restart threshold, and reaching it marks that generation
+	/// unhealthy at most once. A timeout whose attempt started before the last counted timeout, or whose generation
+	/// is older than the tracked one, is logged and not counted.
+	/// </remarks>
 	private void RecordTimeout(ILanguageServerClient client, string method, long connectionGeneration, long startedTimestamp)
 	{
 		// The due moment is the start plus the timeout, not the clock when this continuation runs, because the continuation can lag behind the

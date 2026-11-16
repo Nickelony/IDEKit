@@ -41,7 +41,7 @@ internal sealed class StartupState
 
 	internal LanguageServerFeatureProviderState State => (LanguageServerFeatureProviderState)Volatile.Read(ref _providerState);
 
-	/// <summary>Indicates whether the most recent startup completed on the current connection generation.</summary>
+	/// <summary>Whether the most recent startup completed on the current connection generation.</summary>
 	internal bool StartupSucceeded
 	{
 		get
@@ -52,7 +52,7 @@ internal sealed class StartupState
 	}
 
 	/// <summary>
-	/// Indicates whether a startup completed successfully at least once, so a current start attempt is a restart.
+	/// Whether a startup completed successfully at least once, so a current start attempt is a restart.
 	/// </summary>
 	internal bool HasCompletedStartupOnce
 	{

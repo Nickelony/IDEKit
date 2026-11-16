@@ -1,13 +1,14 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Executes language-server requests with timeout enforcement, connection-generation fencing, a single retry
-/// after a connection boundary, and a timeout-driven connection restart threshold; a request that can change state
-/// on the server is sent once, without a timeout or a retry.
+/// Executes language-server requests with a timeout, a connection-generation fence and one retry
+/// after a connection boundary.
 /// </summary>
 /// <remarks>
-/// A collaborator internal to the provider framework: the feature providers and sources
-/// send their requests through it by way of <see cref="ProviderContext"/>. The full policy and its rationale live in
+/// A collaborator internal to the provider framework:
+/// the feature providers and sources send their requests through it by way of <see cref="ProviderContext"/>.
+/// A request that can change state on the server is sent once, without a timeout or a retry,
+/// and a timeout counts toward the restart threshold of the connection. The full policy and its rationale live in
 /// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
 /// </remarks>
 internal sealed class RequestRunner
@@ -45,10 +46,9 @@ internal sealed class RequestRunner
 	/// or becomes unavailable.
 	/// </summary>
 	/// <returns>
-	/// The response returned by the language server, or <paramref name="fallbackValue"/> when no client is configured,
-	/// the request times out, the provider is disposed (including a disposal that races the send),
-	/// the connection is still unavailable after the single retry, the server rejects the request, or the response
-	/// payload cannot be processed.
+	/// The response, or <paramref name="fallbackValue"/> when no client is configured,
+	/// the request times out, the provider is disposed also during the send, the connection stays unavailable
+	/// after the retry, the server rejects the request, or its payload cannot be processed.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal async Task<TResponse> SendAsync<TResponse>(
@@ -118,18 +118,18 @@ internal sealed class RequestRunner
 		return SendCoreAsync(request, policy: RequestSendPolicy.Repeatable, cancellationToken);
 	}
 
-	/// <summary>
-	/// Sends a request that can change state on the server, once: the request has no timeout, so only the caller's
-	/// token and the disposal of the provider cancel it, and it never counts toward the restart threshold.
-	/// A connection boundary ends the request instead of sending it again, because the server may already have acted
-	/// on the first send.
-	/// </summary>
+	/// <summary>Sends a request that can change state on the server once, with no timeout.</summary>
 	/// <returns>
 	/// <see langword="true"/> with the response
 	/// when the server answered; otherwise, <see langword="false"/> with the default value, also when a connection
 	/// boundary ended the request.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+	/// <remarks>
+	/// Only the caller's token and the disposal of the provider
+	/// cancel the request, and it never counts toward the restart threshold. A connection boundary ends the request
+	/// instead of sending it again, because the server may already have acted on the first send.
+	/// </remarks>
 	internal async Task<(bool Succeeded, TResponse? Response)> SendOnceAsync<TResponse>(
 		ServerRequest<TResponse> request,
 		CancellationToken cancellationToken

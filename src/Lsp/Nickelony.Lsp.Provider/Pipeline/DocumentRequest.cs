@@ -23,6 +23,7 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 public sealed record DocumentRequest<TResult>
 {
+	/// <summary>Creates a request for one method of one document, which the pipeline sends and parses.</summary>
 	/// <param name="documentUri">The URI of the document the request is about.</param>
 	/// <param name="documentText">The current text of the document, which the server learns before it answers.</param>
 	/// <param name="method">The method of the request, such as an extension that the language server defines.</param>
