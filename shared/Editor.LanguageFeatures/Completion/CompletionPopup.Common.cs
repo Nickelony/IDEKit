@@ -161,7 +161,7 @@ public sealed partial class CompletionPopup
 	private partial void Anchor(Point lineTop, Point lineBottom);
 
 	/// <summary>
-	/// Gets the area of the document that the text view shows, in the visual coordinates of the document.
+	/// Returns the area of the document that the text view shows, in the visual coordinates of the document.
 	/// </summary>
 	private partial Rect GetVisibleArea();
 
