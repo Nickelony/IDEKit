@@ -8,7 +8,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// The WPF and Avalonia editor bindings, the WPF and Avalonia key-binding adapters,
-/// and the WPF and Avalonia quick-pick windows declare the same public type and member names, so a feature
+/// and the WPF and Avalonia quick-pick popups declare the same public type and member names, so a feature
 /// that exists in one exists in the other. The comparison reads names from the public API baselines, not signatures,
 /// which differ by the toolkit types and, for a key-binding adapter, by an options parameter that only one side takes.
 /// </summary>

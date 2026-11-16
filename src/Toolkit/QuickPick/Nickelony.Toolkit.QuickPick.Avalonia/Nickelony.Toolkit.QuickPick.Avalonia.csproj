@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
 		<TargetFramework>net8.0</TargetFramework>
-		<Description>Avalonia window for the UI-framework-neutral Nickelony.Toolkit.QuickPick controller: a lookless popup with an input over a virtualized list and a Light, Dark and HighContrast theme, placed against any control of an Avalonia host, for a command palette or a quick open.</Description>
+		<Description>Avalonia popup for the UI-framework-neutral Nickelony.Toolkit.QuickPick controller: a lookless popup with an input over a virtualized list and a Light, Dark and HighContrast theme, placed against any control of an Avalonia host, for a command palette or a quick open.</Description>
 		<PackageTags>avalonia;quick-pick;command-palette;quick-open;nickelony</PackageTags>
 		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
@@ -24,7 +24,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The presenter tests reach the parts of the window that no host needs: the popup, the input, the list and the busy bar. -->
+		<!-- The presenter tests reach the parts of the popup that no host needs: the popup, the input, the list and the busy bar. -->
 		<InternalsVisibleTo Include="Nickelony.Toolkit.QuickPick.Avalonia.Tests" />
 	</ItemGroup>
 </Project>

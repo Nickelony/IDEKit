@@ -18,7 +18,7 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </para>
 /// <para>
 /// A host that no WPF <see cref="Window"/> owns, such as an <c>ElementHost</c>, has no window
-/// to report its deactivation. The loss of the keyboard focus still dismisses the window there.
+/// to report its deactivation. The loss of the keyboard focus still dismisses the popup there.
 /// </para>
 /// </remarks>
 internal static class QuickPickSeam
@@ -171,8 +171,8 @@ internal static class QuickPickSeam
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeDismissal']/*"/>
 	/// <remarks>
-	/// The keyboard focus leaving the window dismisses it too, which covers a click on another control of the host.
-	/// The subscription starts before the focus enters the window, and a focus that never entered raises nothing.
+	/// The keyboard focus leaving the popup dismisses it too, which covers a click on another control of the host.
+	/// The subscription starts before the focus enters the popup, and a focus that never entered raises nothing.
 	/// </remarks>
 	internal static IDisposable SubscribeDismissal(UIElement host, Popup popup, Action dismiss)
 	{

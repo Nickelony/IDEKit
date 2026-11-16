@@ -9,7 +9,7 @@ using System.Windows.Media;
 namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 
 /// <summary>
-/// Raises the key and pointer events that drive a quick-pick window, and reads what its rows drew, the way WPF raises
+/// Raises the key and pointer events that drive a quick-pick popup, and reads what its rows drew, the way WPF raises
 /// and builds them.
 /// </summary>
 internal static class TestQuickPickInput
@@ -168,9 +168,9 @@ internal static class TestQuickPickInput
 	/// </summary>
 	public static bool IsShown(UIElement element) => element.Visibility == Visibility.Visible;
 
-	/// <summary>Measures where the frame of the open window sits against the host, as the screen shows it.</summary>
-	/// <param name="frame">The frame that draws the window.</param>
-	/// <param name="host">The element the window is placed against.</param>
+	/// <summary>Measures where the frame of the open popup sits against the host, as the screen shows it.</summary>
+	/// <param name="frame">The frame that draws the popup.</param>
+	/// <param name="host">The element the popup is placed against.</param>
 	/// <returns>The gap above the frame, and the gaps left and right of it, in device-independent units.</returns>
 	public static (double Top, double Left, double Right) MeasureGaps(FrameworkElement frame, FrameworkElement host)
 	{

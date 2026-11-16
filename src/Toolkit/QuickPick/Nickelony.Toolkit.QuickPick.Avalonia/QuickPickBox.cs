@@ -135,7 +135,7 @@ public sealed partial class QuickPickBox : TemplatedControl
 		set => SetValue(RowHeightProperty, value);
 	}
 
-	/// <summary>The distance between the top of the host and the window; defaults to <c>12</c>.</summary>
+	/// <summary>The distance between the top of the host and the popup; defaults to <c>12</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double TopOffset
 	{

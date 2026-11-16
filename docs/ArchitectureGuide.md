@@ -153,7 +153,7 @@ of `Editor`. It is a package of its own because `Editor` takes no dependency tha
 of `Toolkit.Tasks` name no editor type, so the reference runs from the editor package down to the leaf.
 
 The quick pick is not an editor feature: its controller needs the synchronization context of the thread that
-creates it and nothing else, and its window is drawn against any element of a host. It sits in `Toolkit`, so a
+creates it and nothing else, and its popup is drawn against any element of a host. It sits in `Toolkit`, so a
 host with no editor, such as a 3D view, takes a command palette without a `CodeKit` package.
 
 The modes that list what a `CodeKit` package owns implement the provider contract of `Toolkit.QuickPick` in that
@@ -392,7 +392,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   their images, sizes and brushes are toolkit types, so a window and an overlay answer by the same roles. The theme files
   stay per engine. The WPF package references `Nickelony.Toolkit.SpacedPanels.Wpf` for the gaps of its template, and each
   package references the theming leaf of its engine.
-- The window of a quick pick is the lookless `QuickPickBox` of `Nickelony.Toolkit.QuickPick.Wpf` and
+- The popup of a quick pick holds the lookless `QuickPickBox` of `Nickelony.Toolkit.QuickPick.Wpf` and
   `Nickelony.Toolkit.QuickPick.Avalonia`. The key holder `QuickPickResourceKeys`, the `QuickPickRowModel` that a template of
   a row reads and the shared half of the box are one source that both compile, because their images and brushes are toolkit
   types, and the theme files stay per engine. `QuickPickRowKind` names what a row shows in `Nickelony.Toolkit.QuickPick`,
@@ -668,7 +668,7 @@ for a major version.
 A **binding** connects the neutral editor logic to one editor engine: the `Wpf` packages for AvalonEdit, or the
 `Avalonia` packages for AvaloniaEdit. Each binding has a base package and feature layers, such as language features,
 Markdown and TextMate, and the same feature exists in every binding. The last segment of a package id names the UI
-framework (`Wpf`, `Avalonia`) for the editor bindings, the key-binding adapters and the quick-pick windows alike,
+framework (`Wpf`, `Avalonia`) for the editor bindings, the key-binding adapters and the quick-pick popups alike,
 because a host chooses by UI framework. An editor binding project states its engine once, as
 `<EditorEngine>Wpf</EditorEngine>` or `<EditorEngine>Avalonia</EditorEngine>`.
 

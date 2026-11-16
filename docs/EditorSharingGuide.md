@@ -404,7 +404,7 @@ rather than adding a region at each call:
 - `TestThreads.CaptureFailure` runs an action on a dedicated thread in every binding, because `Task.Run`
   can run inline on the headless Avalonia dispatcher thread, which leaves a thread-affinity check unexercised.
 
-The presenter tests of the quick-pick windows share their body the same way, under
+The presenter tests of the quick-pick popups share their body the same way, under
 `tests/Toolkit/QuickPick/Shared/Presenter.Tests/`, which `Nickelony.Toolkit.QuickPick.Wpf.Tests` and
 `Nickelony.Toolkit.QuickPick.Avalonia.Tests` compile with the `AVALONIA` header.
 

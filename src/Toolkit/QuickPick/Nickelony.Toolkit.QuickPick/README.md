@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references only `Nickelony.Toolkit.FuzzyMatching`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, and it draws nothing, so a host with no editor, such as a 3D view, takes a command palette with `Nickelony.Toolkit.QuickPick.Commands` and a window package: `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`.
+The package references only `Nickelony.Toolkit.FuzzyMatching`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, and it draws nothing, so a host with no editor, such as a 3D view, takes a command palette with `Nickelony.Toolkit.QuickPick.Commands` and a presenter package: `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`.
 
 ## Getting started
 
@@ -54,7 +54,7 @@ controller.Open();
 ## Remarks
 
 - **A host offers the modes it wants.** Each `QuickPickMode` pairs a provider with a prefix, or with the `Prefix` of the provider when it gives none, and the help mode decides whether `?` lists the modes.
-- **The controller presents nothing.** A window package shows its `State`, and a host with its own window reads `State` when `Changed` is raised.
+- **The controller presents nothing.** A presenter package shows its `State`, and a host with its own window reads `State` when `Changed` is raised.
 - **One thread owns the controller.** The thread that creates it is the one that calls it, and the `SynchronizationContext.Current` of that thread carries the timers and the answers of the providers back to it.
 - **A UI thread has a context**, and a console host installs a pump first, because the constructor refuses a thread with no context or with only the base `SynchronizationContext` type.
 - **Only `Dispose` may come from another thread**, and it posts its teardown to the owner.

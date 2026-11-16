@@ -61,16 +61,16 @@ public sealed class SampleWindowTests
 
 				palette.Controller.Open(">toggle theme");
 
-				Assert.IsTrue(palette.IsWindowOpen);
+				Assert.IsTrue(palette.IsPopupOpen);
 				Assert.IsTrue(await palette.Controller.AcceptAsync());
-				Assert.IsFalse(palette.IsWindowOpen);
+				Assert.IsFalse(palette.IsPopupOpen);
 				Assert.AreNotEqual(theme, window.Workbench.Tabs.Theme.Name);
 			}
 		);
 	}
 
 	[TestMethod]
-	public async Task CommandPalette_EscapeClosesTheWindowWithoutRunningACommand()
+	public async Task CommandPalette_EscapeClosesThePopupWithoutRunningACommand()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -85,7 +85,7 @@ public sealed class SampleWindowTests
 				palette.OpenCommands();
 				palette.Controller.Dismiss();
 
-				Assert.IsFalse(palette.IsWindowOpen);
+				Assert.IsFalse(palette.IsPopupOpen);
 				Assert.AreEqual(theme, window.Workbench.Tabs.Theme.Name);
 
 				return Task.CompletedTask;

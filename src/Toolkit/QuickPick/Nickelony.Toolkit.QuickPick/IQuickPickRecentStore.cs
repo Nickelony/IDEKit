@@ -25,7 +25,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// The first query of a mode with recent items waits until the load ends. An accept never waits for a save:
 /// a save that is still running when another accept arrives is followed by one save of the newest document, so a slow
 /// store skips the documents in between. Disposing the controller cancels a load in flight and lets a requested save
-/// run to its end, so the key of the last accept is kept when its command closes the window.
+/// run to its end, so the key of the last accept is kept when its command closes the quick pick.
 /// </para>
 /// </remarks>
 public interface IQuickPickRecentStore

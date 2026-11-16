@@ -156,8 +156,8 @@ internal static class QuickPickSeam
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeDismissal']/*"/>
 	/// <remarks>
-	/// The keyboard focus leaving the window dismisses it too, which covers a click on another control of the host.
-	/// The subscription starts before the focus enters the window, and a focus that never entered raises nothing.
+	/// The keyboard focus leaving the popup dismisses it too, which covers a click on another control of the host.
+	/// The subscription starts before the focus enters the popup, and a focus that never entered raises nothing.
 	/// </remarks>
 	internal static IDisposable SubscribeDismissal(Control host, Popup popup, Action dismiss)
 	{

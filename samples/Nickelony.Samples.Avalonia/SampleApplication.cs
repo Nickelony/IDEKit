@@ -57,7 +57,7 @@ internal sealed class SampleApplication : Application
 		Uri colorPickerThemeUri = ColorPickerResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(colorPickerThemeUri) { Source = colorPickerThemeUri });
 
-		// The quick pick window is a lookless control too.
+		// The quick pick popup is a lookless control too.
 		Uri quickPickThemeUri = QuickPickResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(quickPickThemeUri) { Source = quickPickThemeUri });
 

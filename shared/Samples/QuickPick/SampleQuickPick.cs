@@ -32,13 +32,13 @@ namespace Nickelony.Samples;
 
 /// <summary>
 /// Drives the quick pick of the sample: the files, the commands, the open editors, the go to line and the symbol modes,
-/// in a window near the top of the main window.
+/// in a popup near the top of the main window.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The files mode has no prefix, so it opens with Ctrl+P; the other modes are picked by typing their prefix,
 /// and <c>?</c> lists them. The icon of a command is a dot in the color of its category, and an unsaved document
-/// shows an orange dot, which shows how the window asks the host for the image of an icon key. A file name followed
+/// shows an orange dot, which shows how the popup asks the host for the image of an icon key. A file name followed
 /// by a colon and a line, as in <c>sample.lua:12</c>, opens the file at that line.
 /// </para>
 /// <para>
@@ -196,11 +196,11 @@ internal sealed partial class SampleQuickPick : IDisposable
 		_files.FilesChanged += (_, _) => Controller.RequestRefresh();
 	}
 
-	/// <summary>The controller of the palette, which a window shows through <see cref="Attach"/>.</summary>
+	/// <summary>The controller of the palette, which a popup shows through <see cref="Attach"/>.</summary>
 	internal QuickPickController Controller { get; }
 
-	/// <summary>Whether the palette window is open, which a test reads.</summary>
-	internal bool IsWindowOpen => _presenter?.IsOpen == true;
+	/// <summary>Whether the palette popup is open, which a test reads.</summary>
+	internal bool IsPopupOpen => _presenter?.IsOpen == true;
 
 	/// <summary>Opens the quick pick in the files mode, which has no prefix.</summary>
 	internal void OpenFiles() => Controller.Open();
@@ -226,10 +226,10 @@ internal sealed partial class SampleQuickPick : IDisposable
 	/// <summary>Opens the quick pick in the mode that searches the symbols of the workspace.</summary>
 	internal void OpenWorkspaceSymbols() => Controller.Open("#");
 
-	/// <summary>Shows the palette in a window placed against an element of the main window.</summary>
+	/// <summary>Shows the palette in a popup placed against an element of the main window.</summary>
 	/// <param name="host">The element the palette hangs from.</param>
 	/// <remarks>
-	/// The window is a lookless box, so the Light, Dark or high-contrast variant of the application restyles it.
+	/// The popup holds a lookless box, so the Light, Dark or high-contrast variant of the application restyles it.
 	/// </remarks>
 	internal void Attach(PlacementTarget host)
 	{

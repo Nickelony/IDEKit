@@ -18,7 +18,7 @@ public sealed record QuickPickPresentationState
 	/// <summary>The state of a quick pick that is not open.</summary>
 	public static QuickPickPresentationState Closed { get; } = new();
 
-	/// <summary>Whether a session is open, which a presenter shows as a visible window.</summary>
+	/// <summary>Whether a session is open, which a presenter shows as a visible popup.</summary>
 	public bool IsOpen { get; init; }
 
 	/// <summary>The text of the input, including the prefix that picks the mode.</summary>

@@ -19,13 +19,13 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </remarks>
 public static class QuickPickResourceKeys
 {
-	/// <summary>The background of the window and of its input.</summary>
+	/// <summary>The background of the box and of its input.</summary>
 	public static ResourceKey QuickPickBoxBackground { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxBackground));
 
 	/// <summary>The text color of the input, the placeholder and the rows.</summary>
 	public static ResourceKey QuickPickBoxForeground { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxForeground));
 
-	/// <summary>The border brush of the window and of its input.</summary>
+	/// <summary>The border brush of the box and of its input.</summary>
 	public static ResourceKey QuickPickBoxBorderBrush { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxBorderBrush));
 
 	/// <summary>The background of the selected row, which is the row the controller calls active.</summary>

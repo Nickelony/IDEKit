@@ -29,7 +29,7 @@ public sealed record QuickPickAcceptRequest
 
 	/// <summary>Whether the user asked to open the item beside the current view.</summary>
 	/// <remarks>
-	/// The window of a presenter asks with Ctrl+Enter or a Ctrl-click, and the Avalonia one reads Cmd
+	/// The popup of a presenter asks with Ctrl+Enter or a Ctrl-click, and the Avalonia one reads Cmd
 	/// in place of Ctrl on macOS. A provider that has no second view ignores it. The value is <see langword="false"/>
 	/// for an accept that makes no such request.
 	/// </remarks>

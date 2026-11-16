@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
-		<Description>WPF window for the UI-framework-neutral Nickelony.Toolkit.QuickPick controller: a lookless popup with an input over a virtualized list and a Light, Dark and high-contrast theme, placed against any element of a WPF host, for a command palette or a quick open.</Description>
+		<Description>WPF popup for the UI-framework-neutral Nickelony.Toolkit.QuickPick controller: a lookless popup with an input over a virtualized list and a Light, Dark and high-contrast theme, placed against any element of a WPF host, for a command palette or a quick open.</Description>
 		<PackageTags>wpf;quick-pick;command-palette;quick-open;nickelony</PackageTags>
 		<AdapterEngine>Wpf</AdapterEngine>
 	</PropertyGroup>
@@ -15,12 +15,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The window is one source with the Avalonia adapter; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- The popup is one source with the Avalonia adapter; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\QuickPick\**\*.cs" LinkBase="." />
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The presenter tests reach the parts of the window that no host needs: the popup, the input, the list and the busy bar. -->
+		<!-- The presenter tests reach the parts of the popup that no host needs: the popup, the input, the list and the busy bar. -->
 		<InternalsVisibleTo Include="Nickelony.Toolkit.QuickPick.Wpf.Tests" />
 	</ItemGroup>
 </Project>

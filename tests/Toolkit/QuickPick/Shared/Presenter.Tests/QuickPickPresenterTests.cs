@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the quick-pick presenter in its toolkit package: the window that opens and closes with the session, the keys,
+/// Covers the quick-pick presenter in its toolkit package: the popup that opens and closes with the session, the keys,
 /// the rows it draws with their highlights, groups and hooks, and the events that end a session.
 /// The ranking and the session rules are covered by the controller tests, which run without a toolkit.
 /// </summary>
@@ -42,7 +42,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Open_ShowsTheWindowWithTheFirstRowActive()
+	public void Open_ShowsThePopupWithTheFirstRowActive()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta", "gamma"));
 
@@ -169,7 +169,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Open_AfterADismiss_ShowsTheWindowAgain()
+	public void Open_AfterADismiss_ShowsThePopupAgain()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 
@@ -181,7 +181,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Dismiss_ClosesTheWindowAndReturnsTheFocusToTheControlThatHadIt()
+	public void Dismiss_ClosesThePopupAndReturnsTheFocusToTheControlThatHadIt()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 
@@ -584,7 +584,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Keys_Enter_AcceptsTheActiveItemOnceAndClosesTheWindow()
+	public void Keys_Enter_AcceptsTheActiveItemOnceAndClosesThePopup()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");
 		using var host = new QuickPickPresenterTestHost(provider);
@@ -835,7 +835,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void AKeyChangedWhileOpen_RestylesTheOpenWindowWithoutRebuildingIt()
+	public void AKeyChangedWhileOpen_RestylesTheOpenPopupWithoutRebuildingIt()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 
@@ -875,7 +875,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Placement_TheWindowHangsFromTheTopOfTheHostAtTheOffsetOfTheBox()
+	public void Placement_ThePopupHangsFromTheTopOfTheHostAtTheOffsetOfTheBox()
 	{
 		using var host = new QuickPickPresenterTestHost(
 			ProviderOf("alpha"),
@@ -920,7 +920,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Dispose_ClosesTheWindowAndStopsFollowingTheController()
+	public void Dispose_ClosesThePopupAndStopsFollowingTheController()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 
@@ -939,7 +939,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void Constructor_ForAControllerThatIsAlreadyOpen_ShowsTheWindow()
+	public void Constructor_ForAControllerThatIsAlreadyOpen_ShowsThePopup()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
 

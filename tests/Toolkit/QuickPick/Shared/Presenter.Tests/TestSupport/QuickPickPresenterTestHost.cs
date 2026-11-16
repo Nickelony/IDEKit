@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 /// over a stub provider, so the presenter tests share one setup.
 /// </summary>
 /// <remarks>
-/// The window is active, because the presenter closes its window when the host window is inactive. The controller waits
+/// The window is active, because the presenter closes its popup when the host window is inactive. The controller waits
 /// a millisecond before it queries typed text, so a test that types pumps the dispatcher until the rows arrive.
 /// </remarks>
 internal sealed class QuickPickPresenterTestHost : IDisposable
@@ -57,10 +57,10 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 
 	internal ScriptedQuickPickProvider Provider { get; }
 
-	/// <summary>The element the presenter places its window against.</summary>
+	/// <summary>The element the presenter places its popup against.</summary>
 	internal Border Host { get; }
 
-	/// <summary>A control that takes the keyboard focus away from the window.</summary>
+	/// <summary>A control that takes the keyboard focus away from the popup.</summary>
 	internal TextBox Other { get; }
 
 	internal HostWindow Window { get; }

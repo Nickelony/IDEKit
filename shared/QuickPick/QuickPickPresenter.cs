@@ -20,18 +20,18 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows the state of a <see cref="QuickPickController"/> as a window near the top of a host element:
+/// Shows the state of a <see cref="QuickPickController"/> as a popup near the top of a host element:
 /// an input over a list of rows.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The window opens when the controller's session opens and closes when it ends. Typing sets the text
-/// of the controller. The window is a <see cref="QuickPickBox"/>, whose theme and properties give it its look.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-window">guide</see>
+/// The popup opens when the controller's session opens and closes when it ends. Typing sets the text
+/// of the controller. The popup holds a <see cref="QuickPickBox"/>, whose theme and properties give it its look.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-popup">guide</see>
 /// describes the keys, the click on a row and the end of the session.
 /// </para>
 /// <para>
-/// Disposing the presenter closes its window and detaches it from the controller; it does not end
+/// Disposing the presenter closes its popup and detaches it from the controller; it does not end
 /// the controller's session. The presenter must be created and used on the thread of its host element.
 /// </para>
 /// </remarks>
@@ -53,8 +53,8 @@ public sealed class QuickPickPresenter : IDisposable
 	private bool _isSyncingText;
 	private bool _isDisposed;
 
-	/// <param name="host">The element the window is placed against, usually the content of the host window.</param>
-	/// <param name="controller">The controller whose state the window shows.</param>
+	/// <param name="host">The element the popup is placed against, usually the content of the host window.</param>
+	/// <param name="controller">The controller whose state the popup shows.</param>
 	/// <param name="hooks">
 	/// The hooks that change what a row draws, or <see langword="null"/> for the default rows.
 	/// </param>
@@ -80,15 +80,15 @@ public sealed class QuickPickPresenter : IDisposable
 			Synchronize();
 	}
 
-	/// <summary>Whether the window is open.</summary>
+	/// <summary>Whether the popup is open.</summary>
 	public bool IsOpen { get; private set; }
 
 	/// <summary>
-	/// The control that draws the window, whose properties and keys a host sets to give the window its look.
+	/// The control that draws the popup, whose properties and keys a host sets to give the popup its look.
 	/// </summary>
 	public QuickPickBox Box { get; }
 
-	/// <summary>The popup that holds the window, which a test reads for its placement and its logical parent.</summary>
+	/// <summary>The popup that holds the box, which a test reads for its placement and its logical parent.</summary>
 	internal Popup Popup { get; }
 
 	/// <summary>The input the user types into.</summary>
@@ -191,7 +191,7 @@ public sealed class QuickPickPresenter : IDisposable
 	{
 		_focusBeforeOpen = QuickPickSeam.GetFocusedElement(_host);
 
-		// A host that is narrower than the window gets a window that fits, and a host that has not been measured gets the width of the box.
+		// A host that is narrower than the box gets a narrower box, and a host that has not been measured gets the width of the box.
 		double room = QuickPickSeam.GetWidth(_host) - (2.0 * HostMargin);
 
 		Box.MaxWidth = room > 0.0 ? room : double.PositiveInfinity;

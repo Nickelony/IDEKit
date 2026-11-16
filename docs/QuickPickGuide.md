@@ -4,15 +4,15 @@ A quick pick is one input over one list. The text the user types picks a mode, t
 the controller filters them, previews the active one and accepts it. The command palette of VS Code is the `>`
 mode of a quick pick, and quick open is another mode of the same widget.
 
-The quick pick is a `Toolkit` package, `Nickelony.Toolkit.QuickPick` with a window per UI toolkit, and it references no editor, so a host with no editor, such as a
+The quick pick is a `Toolkit` package, `Nickelony.Toolkit.QuickPick` with a popup per UI toolkit, and it references no editor, so a host with no editor, such as a
 3D view, takes a command palette with `Nickelony.Toolkit.QuickPick.Commands` and nothing from `CodeKit`. This guide covers the mode
-contract, the controller, the window of each toolkit, the command palette, the modes for files, open
+contract, the controller, the popup of each toolkit, the command palette, the modes for files, open
 editors and lines, and the modes for symbols.
 
 ## Show a command palette
 
 `QuickPickController` in `Nickelony.Toolkit.QuickPick` holds the session. A presenter in `Nickelony.Toolkit.QuickPick.Wpf` or
-`Nickelony.Toolkit.QuickPick.Avalonia` shows the state of the controller in a window near the top of a host element. A host
+`Nickelony.Toolkit.QuickPick.Avalonia` shows the state of the controller in a popup near the top of a host element. A host
 builds both once, beside the window they belong to, and its shortcut handler only opens the session:
 
 ```csharp
@@ -35,7 +35,7 @@ presenter.Dispose();
 controller.Dispose();
 ```
 
-The window opens when the session opens and closes when it ends. `commandProvider` is the provider that
+The popup opens when the session opens and closes when it ends. `commandProvider` is the provider that
 [the command palette](#the-command-palette) builds, and `recentStore` is optional: without one, the controller
 keeps the recently used commands for its own life. The thread that creates the controller owns it, and a member that
 another thread calls throws, except `Dispose`, which hands its teardown to that thread, as
@@ -170,7 +170,7 @@ from a save is reported the same way and costs the recent items, nothing else.
 The first query of a mode with recent items waits until the load ends. An accept never waits for a save, and a save
 that is still running when another accept arrives is followed by one save of the newest document, so a slow store
 skips the documents in between. Disposing the controller cancels a load in flight and lets a requested save finish,
-so the last accept is kept when its command closes the window.
+so the last accept is kept when its command closes the quick pick.
 
 ## Filtering and ranking
 
@@ -404,7 +404,7 @@ the casing of a glob.
   with `LineColumnQuery.ResolveLine` and clamps the position to the document it opens.
 - **A trailing separator is ignored**, and a text after a separator that is no position stays part of the name.
 - **Open documents.** A document with unsaved changes shows `FileQuickPickOptions.UnsavedText` at the
-  right edge and carries `OpenTabDescriptor.UnsavedIconKey`, which `ResolveIcon` of the window maps to an image.
+  right edge and carries `OpenTabDescriptor.UnsavedIconKey`, which `ResolveIcon` of the presenter maps to an image.
   A `null` text hides the label and keeps the icon key.
 - **A document outside the roots** is listed by its own path.
   - A document matches a listed file by the `LocalPath` of its `DocumentUri`.
@@ -432,7 +432,7 @@ the casing of a glob.
 - **The refresh.** `FilesChanged` is raised on a pool thread, so a host calls `controller.RequestRefresh()` from
   its handler, and the controller refreshes on its dispatcher thread, keeping the active file when the new list
   holds it.
-- **Open to the side.** Ctrl+Enter, or a Ctrl-click on a row, in the window of a presenter accepts with
+- **Open to the side.** Ctrl+Enter, or a Ctrl-click on a row, in the popup of a presenter accepts with
   `QuickPickAcceptRequest.OpensToSide`, which the provider copies to `FileOpenRequest.OpensToSide`. The Avalonia presenter
   reads Cmd in place of Ctrl on macOS. The host maps the flag to its second group or window.
 - **The `.gitignore` files.** With `FileQuickPickOptions.HonorGitIgnore`, the walk and each report of the watcher
@@ -633,7 +633,7 @@ callback of the files mode, whose doc names the threads it runs on.
   older one.
 - **The rows.** A row shows the name of the symbol, and as the description the name of the symbol that contains it and
   the path of its document below its workspace root, joined by `ContainerSeparator`, and the kind as the icon key.
-- **A deprecated symbol** lists an item whose `IsDeprecated` flag is set, and both windows draw its label struck
+- **A deprecated symbol** lists an item whose `IsDeprecated` flag is set, and both popups draw its label struck
   through. The language-server provider advertises the deprecated tag, and reads it, or the `deprecated` flag of an older
   server, into `WorkspaceSymbol.IsDeprecated`.
 - **`WorkspaceSymbolQuickPickOptions.RootPaths` names the roots**, and a document outside them shows its own path.
@@ -658,11 +658,11 @@ The list of modes takes its hint and its empty row from `QuickPickControllerOpti
 `HelpModeEmptyText`. A text that holds numbers is a composite format string. A `null` separator text hides the
 separator.
 
-## The window
+## The popup
 
 `QuickPickPresenter` of `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia` shows a `QuickPickBox` in
 a popup, placed against a host element, which is a `UIElement` in WPF and a `Control` in Avalonia. The box is a text box over
-a virtualized list in a frame. The window needs no editor, so a host places it against any element of its window. The
+a virtualized list in a frame. The popup needs no editor, so a host places it against any element of its window. The
 presenter takes optional `QuickPickPresenterHooks`, and a host reaches the box through `QuickPickPresenter.Box`:
 
 - **The keys.** Up and Down move the active row and wrap, Page Up and Page Down move it by
@@ -679,13 +679,13 @@ presenter takes optional `QuickPickPresenterHooks`, and a host reaches the box t
   narrower than the box gets a box that fits.
 - **Screen readers.** The name of the input is the placeholder of the active mode, and the name of a row is its
   label, description and trailing text, separated by commas.
-- **The end of a session.** The session also ends when the window loses the keyboard focus, when the window of
+- **The end of a session.** The session also ends when the popup loses the keyboard focus, when the window of
   the host deactivates, and when the toolkit closes the popup. The focus then returns to the element that held
-  it before the window opened.
+  it before the popup opened.
 - **A WPF host that no `Window` owns**, such as an `ElementHost`, reports no deactivation, and the loss of the
   keyboard focus ends its session.
 
-Disposing the presenter closes its window; it does not end the session of the controller.
+Disposing the presenter closes its popup; it does not end the session of the controller.
 
 ### The look of the box
 

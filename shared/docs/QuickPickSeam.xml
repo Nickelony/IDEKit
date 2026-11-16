@@ -3,16 +3,16 @@
 	<members>
 		<member name="CreatePopup">
 			<summary>
-			  Creates the popup that holds the window, placed at the top center of <paramref name="host" />.
+			  Creates the popup that holds the box, placed at the top center of <paramref name="host" />.
 			</summary>
 			<param name="host">The element the popup is placed against.</param>
-			<param name="box">The box that draws the window; the popup's child.</param>
+			<param name="box">The box that the popup shows; the popup's child.</param>
 			<returns>The popup, closed.</returns>
 		</member>
 
 		<member name="SetTopOffset">
-			<summary>Sets the distance between the top of the host and the window.</summary>
-			<param name="popup">The popup that holds the window.</param>
+			<summary>Sets the distance between the top of the host and the popup.</summary>
+			<param name="popup">The popup that holds the box.</param>
 			<param name="offset">The distance in device-independent units.</param>
 		</member>
 
@@ -43,13 +43,13 @@
 		</member>
 
 		<member name="FocusInput">
-			<summary>Gives the keyboard focus to the input of the window that has opened.</summary>
+			<summary>Gives the keyboard focus to the input of the popup that has opened.</summary>
 			<param name="input">The input.</param>
 		</member>
 
 		<member name="GetFocusedElement">
 			<summary>
-			  Reads the element that holds the keyboard focus, so the focus can return to it when the window closes.
+			  Reads the element that holds the keyboard focus, so the focus can return to it when the popup closes.
 			</summary>
 			<param name="host">The host element, whose window or top level the focus belongs to.</param>
 			<returns>The focused element, or <see langword="null" /> when nothing is focused.</returns>
@@ -57,7 +57,7 @@
 
 		<member name="RestoreFocus">
 			<summary>
-			  Returns the keyboard focus to the element that held it before the window opened,
+			  Returns the keyboard focus to the element that held it before the popup opened,
 			  when it can still take it.
 			</summary>
 			<param name="element">The element <see cref="GetFocusedElement" /> returned.</param>
@@ -85,10 +85,10 @@
 		<member name="SubscribeDismissal">
 			<summary>
 			  Reports the events that end the session without an accept: the popup closing,
-			  the window of the host deactivating, and the keyboard focus leaving the window.
+			  the window of the host deactivating, and the keyboard focus leaving the popup.
 			</summary>
 			<param name="host">The host element.</param>
-			<param name="popup">The popup that holds the window.</param>
+			<param name="popup">The popup that holds the box.</param>
 			<param name="dismiss">Ends the session.</param>
 			<returns>A subscription that removes the handlers when it is disposed.</returns>
 		</member>
