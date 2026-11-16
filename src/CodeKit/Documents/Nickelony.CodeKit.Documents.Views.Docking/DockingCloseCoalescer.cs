@@ -4,7 +4,7 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>
-/// Collects the close requests of one dispatcher turn into one close, so the person is asked once for each unsaved
+/// Collects the close requests of one dispatcher turn into one close, so the user is asked once for each unsaved
 /// document and a kept document stops the rest.
 /// </summary>
 /// <remarks>
@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 /// for each document in it, or for the window itself, and the question about unsaved text is asynchronous.
 /// The adapter cancels each request, hands it to the coalescer, and the coalescer closes everything it collected
 /// through the <see cref="EditorTabCloser"/> when the turn ends: the tabs of a single window by area,
-/// and any other set by tab. The tabs close pinned or not, as a person who closes a window means.
+/// and any other set by tab. The tabs close pinned or not, as the user who closes a window means.
 /// </para>
 /// </remarks>
 public sealed class DockingCloseCoalescer

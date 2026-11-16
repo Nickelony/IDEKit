@@ -185,7 +185,7 @@ public sealed class DockingSynchronizer : IDisposable
 	}
 
 	/// <summary>
-	/// Holds every reconcile until the returned handle is disposed, such as while a person drags a window whose move
+	/// Holds every reconcile until the returned handle is disposed, such as while the user drags a window whose move
 	/// loop pumps the dispatcher.
 	/// </summary>
 	/// <returns>

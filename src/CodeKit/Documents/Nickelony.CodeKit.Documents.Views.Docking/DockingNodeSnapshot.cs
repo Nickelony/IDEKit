@@ -27,9 +27,11 @@ public sealed record DockingNodeSnapshot
 
 	/// <summary>
 	/// The share of each child of a split node, in any scale, or <see langword="null"/> for equal shares.
-	/// A share that is not positive and finite, such as the not-a-number proportion of a dock that no layout
-	/// pass has measured, makes every share equal.
 	/// </summary>
+	/// <remarks>
+	/// A share that is not positive and finite makes every share equal, such as the not-a-number proportion of a dock
+	/// that no layout pass has measured.
+	/// </remarks>
 	public IReadOnlyList<double>? Sizes { get; init; }
 
 	/// <summary>

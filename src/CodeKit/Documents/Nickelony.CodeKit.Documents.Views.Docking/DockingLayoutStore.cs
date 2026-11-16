@@ -3,20 +3,20 @@ using Nickelony.CodeKit.Documents.Views.Layout;
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>
-/// Keeps the layouts that a host saved under a name, so a person saves the current arrangement,
+/// Keeps the layouts that a host saved under a name, so the user saves the current arrangement,
 /// switches to another and deletes one by name.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A layout is the editor area as the <see cref="EditorLayout"/> captured it plus the state
-/// of the panels as the adapter of the docking library returned it, so a saved layout restores in any host
-/// of an adapter and never holds an object of the library. The store is bookkeeping: it finds a layout by name,
-/// remembers which one is in force and what the host last saved for the default layout, and the host applies the layout
-/// that <see cref="TrySwitch"/> returns. The menu that lists the names stays the host's.
+/// A layout is the editor area as the <see cref="EditorLayout"/> captured it plus the state of the panels
+/// as the adapter returned it, so a saved layout restores in any host of an adapter and never holds an object
+/// of the library. The store is bookkeeping: it finds a layout by name, remembers which is in force and what the host
+/// last saved for the default layout, and the host applies the layout <see cref="TrySwitch"/> returns. The host keeps
+/// the menu of names.
 /// </para>
 /// <para>
-/// A name is unique ignoring case, because a person who has two names that differ in case mistakes
-/// one for the other. A store belongs to the thread of its host and raises <see cref="Changed"/> on that thread.
+/// A name is unique ignoring case, because the user can mistake one name for the other when the two differ
+/// only in case. A store belongs to the thread of its host and raises <see cref="Changed"/> on that thread.
 /// </para>
 /// </remarks>
 public sealed class DockingLayoutStore
@@ -26,7 +26,7 @@ public sealed class DockingLayoutStore
 	/// <param name="state">What an earlier store captured, or <see langword="null"/> for an empty store.</param>
 	/// <remarks>
 	/// A saved layout with no name, a second layout of the same name and an active name that no layout has are dropped,
-	/// because a file that a person edited by hand must not stop the host from starting. A list, layout,
+	/// because a file that the user edited by hand must not stop the host from starting. A list, layout,
 	/// editor area or panel text that the file leaves out (<see langword="null"/>) is dropped too.
 	/// </remarks>
 	public DockingLayoutStore(DockingLayoutStoreState? state = null)
@@ -131,7 +131,7 @@ public sealed class DockingLayoutStore
 	/// <paramref name="editors"/> or <paramref name="panels"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A host calls it before it switches, so what a person arranged after the last switch is kept,
+	/// A host calls it before it switches, so what the user arranged after the last switch is kept,
 	/// and again when it closes.
 	/// </remarks>
 	public void SaveActive(EditorLayoutState editors, string panels)

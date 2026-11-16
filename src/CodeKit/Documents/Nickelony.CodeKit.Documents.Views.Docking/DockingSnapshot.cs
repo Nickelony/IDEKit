@@ -35,11 +35,11 @@ public sealed record DockingSnapshot
 	/// </summary>
 	public EditorGroup? ActiveGroup { get; init; }
 
-	/// <summary>
-	/// The pane that last had the focus, or <see langword="null"/> while none ever had it. While a panel
-	/// has the focus, this pane is the active one of the library, so a change of the active group
+	/// <summary>The pane that last had the focus, or <see langword="null"/> while none ever had it.</summary>
+	/// <remarks>
+	/// While a panel has the focus, this pane is the active one of the library, so a change of the active group
 	/// of the layout reaches it. A library that reports neither pane has no opinion about the active group.
-	/// </summary>
+	/// </remarks>
 	public object? LastActivePaneKey { get; init; }
 
 	// Compares a snapshot of the layout with a snapshot of the library: when they match, nothing needs realizing. A library that reports no focused
