@@ -481,6 +481,9 @@ public sealed class ChangeReviewSession : IDisposable
 	private static bool IsUntracked(DocumentViewCoordinatorPublicationResult published) =>
 		published.Snapshot is null && published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;
 
+	private static bool IsAnotherDocument(ReviewedState state, DocumentViewCoordinatorPublicationResult published) =>
+		published.Snapshot is { } snapshot && snapshot.DocumentKey != state.DocumentKey;
+
 	// The URI the store tracks the document under now, or null when no tracked document has its key.
 	private DocumentUri? FindRenamed(ReviewedState state)
 	{
@@ -580,8 +583,9 @@ public sealed class ChangeReviewSession : IDisposable
 			.PublishPendingEditsAsync(state.DocumentUri, cancellationToken)
 			.ConfigureAwait(false);
 
-		// The store tracks no document under the URI, because the document took another URI or closed. Its key tells the two apart.
-		for (int attempt = 0; attempt < MaxFollowAttempts && IsUntracked(published); attempt++)
+		// The store tracks no document of the review under the URI, because the document took another URI or closed, and another document may have
+		// taken the old URI since. Its key tells the cases apart.
+		for (int attempt = 0; attempt < MaxFollowAttempts && (IsUntracked(published) || IsAnotherDocument(state, published)); attempt++)
 		{
 			DocumentUri? renamed = FindRenamed(state);
 
@@ -604,6 +608,10 @@ public sealed class ChangeReviewSession : IDisposable
 			bool blocked = published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Blocked;
 			return new ChangeReviewResult(blocked ? ChangeReviewOutcome.Blocked : ChangeReviewOutcome.Failed, state.DocumentUri);
 		}
+
+		// The review never takes the text of a document it did not start on.
+		if (snapshot.DocumentKey != state.DocumentKey)
+			return new ChangeReviewResult(ChangeReviewOutcome.Failed, state.DocumentUri);
 
 		return state.Observe(snapshot) ? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri) : null;
 	}

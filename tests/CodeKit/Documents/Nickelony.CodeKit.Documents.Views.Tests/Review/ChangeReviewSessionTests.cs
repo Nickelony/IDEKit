@@ -865,6 +865,30 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
+	public async Task RefreshAsync_AfterARenameAndAnOpenOfAnotherDocumentAtTheOldUri_StaysOnTheRenamedDocument()
+	{
+		await using var host = new ReviewHost();
+
+		await host.AttachAsync(host.First, "first");
+		await host.AttachAsync(host.Second, "second");
+
+		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken);
+		DocumentKey reviewed = session.Documents[0].DocumentKey;
+
+		string renamedPath = await host.RenameAsync(host.First, "renamed.txt");
+
+		// A new file at the old path is another document, which the review never addressed.
+		File.WriteAllText(host.First, "another document at the old path\n");
+		await host.AttachAsync(host.First, "newcomer");
+
+		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.AreEqual(reviewed, session.Documents[0].DocumentKey);
+		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(TestDocumentUris.Of(renamedPath), session.Documents[0].DocumentUri));
+		Assert.AreEqual(FirstText, session.Documents[0].OriginalText);
+	}
+
+	[TestMethod]
 	public async Task Documents_AfterARename_KeepTheKeyOfTheDocumentUnderItsNewUri()
 	{
 		await using var host = new ReviewHost();
