@@ -116,7 +116,8 @@ level. The tracker holds the histories, so a spanning entry can find its members
 - **A key is unique.** Creating a history under a key in use throws, so a caller that may find one calls
   `GetOrCreateHistory`.
 - **A history can change its key.** `Rekey` moves it, as a document does when it is renamed. A rekey onto a
-  key in use throws, so a host that overwrote a file removes the history of the overwritten file first.
+  key in use throws, so a host that overwrote a file records a barrier on the history of the overwritten file and
+  removes that history first.
 - **A history has a creation sequence number** that the tracker assigns. The order of the numbers is the order
   in which a run takes the lanes of several histories (section 2.8).
 - **Removing a history disposes its entries**, and a spanning entry leaves every history it was on, because it
