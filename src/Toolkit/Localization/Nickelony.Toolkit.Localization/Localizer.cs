@@ -257,7 +257,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		return new ScopedLocalizer(this, LocalizationScope.PrefixOf(type, _options.TypeNameSuffix));
 	}
 
-	/// <summary>Gets the key of a string that a type owns, as a lookup resolves it.</summary>
+	/// <summary>Returns the key of a string that a type owns, as a lookup resolves it.</summary>
 	/// <param name="type">The type that owns the string, such as the root of a XAML file.</param>
 	/// <param name="key">The key inside the scope of the type, or an absolute key that starts with <c>~</c>.</param>
 	/// <returns>The absolute key.</returns>

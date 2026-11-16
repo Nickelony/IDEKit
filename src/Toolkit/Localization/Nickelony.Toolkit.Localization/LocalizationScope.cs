@@ -12,7 +12,7 @@ public static class LocalizationScope
 	/// <summary>The character that marks a key as absolute.</summary>
 	public static char AbsoluteKeyMarker { get; } = '~';
 
-	/// <summary>Gets the key prefix that a type scopes.</summary>
+	/// <summary>Returns the key prefix that a type scopes.</summary>
 	/// <param name="type">The type that owns the strings.</param>
 	/// <param name="typeNameSuffix">
 	/// The suffix that the type name drops, or <see langword="null"/> to keep the name.
@@ -29,7 +29,7 @@ public static class LocalizationScope
 		return PrefixOf(type.Namespace, arity < 0 ? name : name[..arity], typeNameSuffix);
 	}
 
-	/// <summary>Gets the key prefix that a type name scopes.</summary>
+	/// <summary>Returns the key prefix that a type name scopes.</summary>
 	/// <param name="fullTypeName">The type name with its namespace, such as the <c>x:Class</c> of a XAML file.</param>
 	/// <param name="typeNameSuffix">
 	/// The suffix that the type name drops, or <see langword="null"/> to keep the name.

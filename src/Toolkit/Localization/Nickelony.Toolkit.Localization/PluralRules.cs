@@ -47,7 +47,7 @@ internal static class PluralRules
 	/// <param name="languageTag">The language tag.</param>
 	internal static bool HasRule(string languageTag) => Find(languageTag) is not null;
 
-	/// <summary>Gets the language part of a tag, in lower case.</summary>
+	/// <summary>Returns the language part of a tag, in lower case.</summary>
 	/// <param name="languageTag">The language tag.</param>
 	internal static string PrimaryLanguage(string languageTag)
 	{
