@@ -7,15 +7,14 @@ namespace Nickelony.Toolkit.TreeList;
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 /// <remarks>
 /// <para>
-/// A controller whose source implements this contract searches it each time the filter text
-/// or the filter mode changes, then loads the children of every ancestor of a match without expanding it, and the rows
-/// of the matches appear as the loads finish. The expand state is untouched, so clearing the filter shows the tree
-/// as it was. The filter keeps the rows whose label matches, as it does for any source, so the search needs to find
-/// only the items that the controller has not loaded.
+/// The controller asks the source for matches each time the filter text or mode changes, and loads the children
+/// of every ancestor of a match without expanding it, so the rows of the matches appear as the loads finish.
+/// The expand state is untouched, so clearing the filter shows the tree as it was. Loaded items match
+/// without the source, so the search needs to find only the items that the controller has not loaded.
 /// </para>
 /// <para>
-/// The search starts on the thread of the controller, so a source does its work on another thread.
-/// A source matches a name with a <see cref="TreeListFilterMatcher"/> of the query, so the rows and the search agree
+/// The search starts on the thread of the controller, so a source should do its reads on another thread.
+/// A source matches a name with a <see cref="TreeListFilterMatcher"/>, so the rows and the search agree
 /// on what a text finds.
 /// </para>
 /// </remarks>

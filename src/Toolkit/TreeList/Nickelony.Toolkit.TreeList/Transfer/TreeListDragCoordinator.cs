@@ -1,23 +1,21 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Sequences the drag-and-drop of one tree: it turns the selected rows into the session
-/// of a drag out, and turns the pointer over the rows into the placement, the decision, the indicator and the work
-/// of a drop in.
+/// Sequences the drag-and-drop of one tree: a drag out of its selected rows and a drag in over its rows.
 /// </summary>
 /// <typeparam name="TItem">The type of the items of the tree.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 /// <remarks>
 /// <para>
 /// The coordinator keeps the controller, the press and the zones of the tree, and hands the meaning
-/// of a drag to a <see cref="DragSourceCoordinator"/> and a <see cref="DropTargetCoordinator"/>, which it builds.
-/// The drag in progress lives in the <see cref="DragHub"/> it was given, so trees that share a hub exchange items
-/// across windows and item types, and trees with their own hub stay apart. The tree refuses a drop on a dragged item
-/// or below one before it asks the policy, and refuses an effect that the source or the system does not allow.
+/// of a drag to a <see cref="DragSourceCoordinator"/> and a <see cref="DropTargetCoordinator"/>. The drag in progress
+/// lives in the <see cref="DragHub"/> it was given, so trees that share a hub exchange items and the others stay apart.
+/// The tree refuses a drop on a dragged item or below one before it asks the policy, and refuses an effect
+/// that the source or the system does not allow.
 /// </para>
 /// <para>
-/// The work of an accepted drop starts after the drop callback of the system returned, so a policy that raises a dialog
-/// does not do it inside the callback. The members belong to the UI thread.
+/// The work of an accepted drop runs after the drop callback of the system returns, so a dialog of the policy stays
+/// out of the callback. The members belong to the UI thread.
 /// </para>
 /// </remarks>
 public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordinator, IDropTargetLayout, IDisposable

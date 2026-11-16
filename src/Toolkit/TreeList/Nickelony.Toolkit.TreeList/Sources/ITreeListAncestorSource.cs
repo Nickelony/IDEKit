@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.TreeList;
 public interface ITreeListAncestorSource<TKey>
 	where TKey : notnull
 {
-	/// <summary>Gets the keys of the ancestors of an item from the top of the tree down to its parent.</summary>
+	/// <summary>Returns the keys of the ancestors of an item, from the top of the tree down to its parent.</summary>
 	/// <param name="key">The key of the item.</param>
 	/// <returns>
 	/// The keys of the ancestors; a key that names no row, such as the folders inside a compact row, is ignored.

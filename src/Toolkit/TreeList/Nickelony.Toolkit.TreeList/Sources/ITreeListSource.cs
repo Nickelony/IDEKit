@@ -10,24 +10,24 @@ namespace Nickelony.Toolkit.TreeList;
 /// the selection and the focus are kept by key.
 /// </para>
 /// <para>
-/// A source raises <see cref="ItemsChanged"/> after its data changed; the event may be raised on any thread
-/// when the controller was given a dispatcher.
+/// A source raises <see cref="ItemsChanged"/> after its data changed, on any thread, and the controller applies
+/// the change on its own thread.
 /// </para>
 /// </remarks>
 public interface ITreeListSource<TItem, TKey>
 	where TKey : notnull
 {
-	/// <summary>Compares two keys; a file source supplies the path comparison of its volume.</summary>
+	/// <summary>The comparer of the keys; a file source supplies the path comparison of its volume.</summary>
 	IEqualityComparer<TKey> KeyComparer { get; }
 
 	/// <summary>Raised after the items changed.</summary>
 	event EventHandler<ItemsChangedEventArgs<TKey>>? ItemsChanged;
 
-	/// <summary>Gets the key of an item.</summary>
+	/// <summary>Returns the key of an item.</summary>
 	/// <param name="item">The item.</param>
 	TKey GetKey(TItem item);
 
-	/// <summary>Gets the items at the top level.</summary>
+	/// <summary>Returns the items at the top level.</summary>
 	IReadOnlyList<TItem> GetRoots();
 
 	/// <summary>
@@ -36,7 +36,7 @@ public interface ITreeListSource<TItem, TKey>
 	/// <param name="item">The item.</param>
 	bool HasChildren(TItem item);
 
-	/// <summary>Gets the children of an item without waiting, for a source that holds them already.</summary>
+	/// <summary>Returns the children of an item without waiting, for a source that holds them already.</summary>
 	/// <param name="item">The item.</param>
 	/// <param name="children">The children when the call returns <see langword="true"/>.</param>
 	/// <returns>
@@ -45,7 +45,7 @@ public interface ITreeListSource<TItem, TKey>
 	/// </returns>
 	bool TryGetChildren(TItem item, out IReadOnlyList<TItem> children);
 
-	/// <summary>Gets the children of an item, which may take a while.</summary>
+	/// <summary>Returns the children of an item, which may take a while.</summary>
 	/// <param name="item">The item.</param>
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
 	ValueTask<IReadOnlyList<TItem>> GetChildrenAsync(TItem item, CancellationToken cancellationToken);

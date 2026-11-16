@@ -27,14 +27,17 @@ public sealed class ItemsChangedEventArgs<TKey> : EventArgs
 	/// <param name="oldKey">The key the item had.</param>
 	/// <param name="newKey">The key the item has now.</param>
 	/// <param name="mapKey">
-	/// Maps the key of an item at or below the old item
-	/// to the key that the same item has now, and any other key to itself, or <see langword="null"/> when only the key
-	/// of the item itself changed. The tree uses it to keep the state of the items below, whose keys follow the key
-	/// of the item when they are paths.
+	/// The function that maps the keys of the items below the old item to their new keys,
+	/// or <see langword="null"/> when only the key of the item itself changed.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="oldKey"/> or <paramref name="newKey"/> is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// The function maps the key of an item at or below the old
+	/// item to the key that the same item has now, and any other key to itself. The tree uses it to keep the state
+	/// of the items below, whose keys follow the key of the item when they are paths.
+	/// </remarks>
 	public ItemsChangedEventArgs(TKey oldKey, TKey newKey, Func<TKey, TKey>? mapKey = null)
 	{
 		if (oldKey is null)

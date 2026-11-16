@@ -27,12 +27,12 @@ public interface ITreeListDecorationSource<TKey>
 	/// </remarks>
 	event EventHandler? DecorationsChanged;
 
-	/// <summary>Gets the decoration of an item.</summary>
+	/// <summary>Returns the decoration of an item.</summary>
 	/// <param name="key">The key of the item.</param>
 	/// <returns>The decoration, or <see langword="null"/> for an item with none.</returns>
 	TreeListDecoration? GetDecoration(TKey key);
 
-	/// <summary>Gets the keys whose decorations propagate to the rows above them.</summary>
+	/// <summary>Returns the keys whose decorations propagate to the rows above them.</summary>
 	/// <returns>
 	/// The keys of the items that carry a decoration with <see cref="TreeListDecoration.PropagatesToAncestors"/>;
 	/// none by default.

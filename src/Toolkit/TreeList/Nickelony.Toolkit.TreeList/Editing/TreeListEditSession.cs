@@ -117,7 +117,10 @@ internal sealed class TreeListEditSession<TItem, TKey>
 
 	internal void CycleSelection() => _selectionMode = NameSelectionOperations.Next(_selectionMode);
 
-	/// <summary>Commits the typed name and ends the edit unless the host refuses it.</summary>
+	/// <summary>
+	/// Commits the typed name; the edit ends when the name is applied or dropped, and stays open with its issue
+	/// when the host refuses or fails it.
+	/// </summary>
 	/// <returns>How the commit ended, and the host's answer when it was asked.</returns>
 	internal async Task<(TreeListEditOutcome Outcome, TreeListEditResult? Result)> CommitAsync(string text, CancellationToken cancellationToken)
 	{

@@ -23,7 +23,7 @@ internal sealed class TreeListTypeAheadBuffer
 
 	internal string Buffer { get; private set; } = string.Empty;
 
-	/// <summary>Adds typed text to the buffer, which a pause longer than the timeout empties first.</summary>
+	/// <summary>Adds typed text to the buffer, which it empties first after a pause longer than the timeout.</summary>
 	internal string Append(string text)
 	{
 		long now = _timeProvider.GetTimestamp();

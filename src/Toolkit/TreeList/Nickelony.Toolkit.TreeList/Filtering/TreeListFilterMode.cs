@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>Specifies how the text of a filter matches the label of a row.</summary>
 public enum TreeListFilterMode
 {
-	/// <summary>The label holds the text, ignoring case. This is the default.</summary>
+	/// <summary>The label holds the text, ignoring case; the default.</summary>
 	Substring = 0,
 
 	/// <summary>

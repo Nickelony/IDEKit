@@ -3,10 +3,10 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>The part of a drag coordinator that an adapter drives, with no item or key type.</summary>
 /// <remarks>
 /// <para>
-/// The adapter owns the pointer,
-/// the threshold and the operating-system calls, and the coordinator owns the meaning: which rows may drag,
-/// where a drop lands, which effect it has and what the tree does afterwards. For a drag out, the adapter reports
-/// the press with <see cref="HandlePress"/>, asks <see cref="StartDrag"/> once the pointer moved past the threshold,
+/// The adapter
+/// owns the pointer, the threshold and the system calls. The coordinator owns the meaning: which rows may drag,
+/// where a drop lands, which effect it has and what the tree does next. For a drag out, the adapter reports
+/// the press with <see cref="HandlePress"/>, asks <see cref="StartDrag"/> once the pointer passes the threshold,
 /// starts the drag of the system with the request it got, and reports the end with <see cref="HandleDragFinished"/>.
 /// For a drag in, it reads the payload with the hub, hands every pointer position to <see cref="HandleDragOver"/>,
 /// and returns the single effect it got to the system.
@@ -46,7 +46,9 @@ public interface ITreeListDragCoordinator
 	/// <param name="effect">The effect the system reported.</param>
 	void HandleDragFinished(TransferEffects effect);
 
-	/// <summary>Reports the pointer over the tree during a drag in, and gets the effect a drop would have.</summary>
+	/// <summary>
+	/// Reports the pointer over the tree during a drag in, and returns the effect that a drop would have.
+	/// </summary>
 	/// <param name="payload">What the drag carries.</param>
 	/// <param name="hit">Where the pointer is over the list.</param>
 	/// <param name="modifiers">The modifier keys held down.</param>

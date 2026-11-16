@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Matches the labels of a tree against the text of a filter, the one rule that the rows of a controller and the index
+/// Matches the labels of a tree against a filter text, the one rule that the rows of a controller and the index
 /// of a source share.
 /// </summary>
 /// <remarks>
@@ -24,6 +24,7 @@ public sealed class TreeListFilterMatcher
 	private readonly string _text;
 	private readonly FuzzyMatcher? _fuzzy;
 
+	/// <summary>Creates a matcher that checks labels against the text of a query.</summary>
 	/// <param name="query">The text and the mode.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">

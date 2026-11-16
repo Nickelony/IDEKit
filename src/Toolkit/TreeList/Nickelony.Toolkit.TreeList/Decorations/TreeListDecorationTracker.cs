@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Settles the decoration that a row shows: the one of the source, else the one of the item, else the kind
-/// that a propagating decoration below the row gives it.
+/// Settles the decoration that a row shows: that of the source, else that of the item, else the kind that a propagating
+/// decoration below gives it.
 /// </summary>
 /// <remarks>
 /// The propagated kinds are worked out for all rows at once and kept until a change of the source
@@ -31,7 +31,7 @@ internal sealed class TreeListDecorationTracker<TKey>
 	/// <summary>Forgets the propagated kinds, because the decorations or the keys of the tree changed.</summary>
 	internal void Invalidate() => _propagated = null;
 
-	/// <summary>Gets the decoration that the row of a key shows.</summary>
+	/// <summary>Returns the decoration that the row of a key shows.</summary>
 	/// <param name="key">The key of the item.</param>
 	/// <param name="own">The decoration that the item carries, or <see langword="null"/> for none.</param>
 	internal TreeListDecoration? Resolve(TKey key, TreeListDecoration? own)

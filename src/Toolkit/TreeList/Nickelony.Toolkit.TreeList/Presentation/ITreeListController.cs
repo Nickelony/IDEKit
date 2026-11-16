@@ -32,11 +32,11 @@ public interface ITreeListController
 	/// <summary>The inline edit in progress, or <see langword="null"/>.</summary>
 	TreeListEditState? Edit { get; }
 
-	/// <summary>
-	/// The text of the filter box, or <see langword="null"/> while the box is closed. An empty text keeps every row;
-	/// any other text keeps the rows whose label matches it, by the <see cref="FilterMode"/>, and the ancestors
-	/// of those rows.
-	/// </summary>
+	/// <summary>The text of the filter box, or <see langword="null"/> while the box is closed.</summary>
+	/// <remarks>
+	/// An empty text keeps every row. Any other text keeps the rows
+	/// whose label matches it, by the <see cref="FilterMode"/>, and the ancestors of those rows.
+	/// </remarks>
 	string? FilterText { get; }
 
 	/// <summary>
@@ -51,7 +51,7 @@ public interface ITreeListController
 	/// <summary>The name of the filter box for a screen reader.</summary>
 	string FilterAccessibleName { get; }
 
-	/// <summary>Gets the rows of a window of the list.</summary>
+	/// <summary>Returns the rows of a window of the list.</summary>
 	/// <param name="start">The index of the first row.</param>
 	/// <param name="count">The number of rows; fewer are returned at the end of the list.</param>
 	IReadOnlyList<TreeListRow> GetRows(int start, int count);

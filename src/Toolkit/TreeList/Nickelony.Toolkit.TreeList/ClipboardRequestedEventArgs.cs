@@ -20,10 +20,20 @@ public sealed class ClipboardRequestedEventArgs<TKey> : EventArgs
 	/// <summary>What the key asks for.</summary>
 	public TreeListClipboardKind Kind { get; }
 
-	/// <summary>
+	/// <summary>The keys that the request is about, which depend on <see cref="Kind"/>.</summary>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// For a cut or a copy, the keys of the selected items in the order of their rows, without an item whose ancestor
-	/// is in the list, or the focused item when nothing is selected; for a paste, the key of the focused item,
-	/// or none when no row is focused.
-	/// </summary>
+	/// is selected too.
+	/// </description>
+	/// </item>
+	/// <item><description>For a cut or a copy with nothing selected, the key of the focused item.</description></item>
+	/// <item>
+	/// <description>For a paste, the key of the focused item, or an empty list when no row is focused.</description>
+	/// </item>
+	/// </list>
+	/// </remarks>
 	public IReadOnlyList<TKey> Keys { get; }
 }

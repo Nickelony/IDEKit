@@ -14,13 +14,13 @@ public sealed record TreeListControllerOptions
 	private readonly string _accessibleName = "Tree list";
 	private readonly string _filterAccessibleName = "Filter";
 
-	/// <summary>The default options: extended selection and an 800-millisecond type-ahead pause.</summary>
+	/// <summary>The options with every default value.</summary>
 	public static TreeListControllerOptions Default { get; } = new();
 
-	/// <summary>How many rows the user can select.</summary>
+	/// <summary>How many rows the user can select; defaults to <see cref="TreeListSelectionMode.Extended"/>.</summary>
 	public TreeListSelectionMode SelectionMode { get; init; } = TreeListSelectionMode.Extended;
 
-	/// <summary>How long a pause ends the text typed to jump to a row.</summary>
+	/// <summary>How long a pause ends the text typed to jump to a row; defaults to 800 milliseconds.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	public TimeSpan TypeAheadTimeout
 	{
@@ -32,7 +32,7 @@ public sealed record TreeListControllerOptions
 		}
 	}
 
-	/// <summary>The text of the row below a node whose children are loading.</summary>
+	/// <summary>The text of the row below a node whose children are loading; defaults to <c>Loading...</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string LoadingText
 	{
@@ -40,7 +40,9 @@ public sealed record TreeListControllerOptions
 		init => _loadingText = value ?? throw new ArgumentNullException(nameof(value));
 	}
 
-	/// <summary>The text of the row below a node whose children failed to load.</summary>
+	/// <summary>
+	/// The text of the row below a node whose children failed to load; defaults to <c>Failed to load</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ErrorText
 	{
@@ -50,7 +52,7 @@ public sealed record TreeListControllerOptions
 
 	/// <summary>
 	/// The name of the list for a screen reader, which a host overrides
-	/// on the view with <c>AutomationProperties.Name</c>; defaults to "Tree list".
+	/// on the view with <c>AutomationProperties.Name</c>; defaults to <c>Tree list</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string AccessibleName
@@ -59,7 +61,7 @@ public sealed record TreeListControllerOptions
 		init => _accessibleName = value ?? throw new ArgumentNullException(nameof(value));
 	}
 
-	/// <summary>The name of the filter box for a screen reader; defaults to "Filter".</summary>
+	/// <summary>The name of the filter box for a screen reader; defaults to <c>Filter</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string FilterAccessibleName
 	{

@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>Chooses the part of a name that the inline box selects, as the explorers of code editors do.</summary>
 internal static class NameSelectionOperations
 {
-	/// <summary>Gets the selection of a name.</summary>
+	/// <summary>Returns the span of a name that the inline box selects in a mode.</summary>
 	/// <param name="name">The name in the box.</param>
 	/// <param name="isContainer">Whether the item is a container, whose name has no extension.</param>
 	/// <param name="mode">Which part to select.</param>
@@ -27,7 +27,8 @@ internal static class NameSelectionOperations
 	}
 
 	/// <summary>
-	/// Gets the mode after <paramref name="mode"/> in the F2 cycle: the stem, the whole name, the extension, the stem.
+	/// Returns the mode after <paramref name="mode"/> in the F2 cycle: the stem, the whole name, the extension,
+	/// the stem.
 	/// </summary>
 	/// <param name="mode">The current mode.</param>
 	internal static NameSelectionMode Next(NameSelectionMode mode)

@@ -31,10 +31,11 @@ internal sealed class RowNode<TItem, TKey>
 
 	internal bool IsRoot => Parent is null;
 
-	/// <summary>
-	/// Whether the node left the tree. A detached node keeps its parent and index, so a change of its rows
-	/// is never counted in the ancestors, whose sizes do not include it.
-	/// </summary>
+	/// <summary>Whether the node left the tree.</summary>
+	/// <remarks>
+	/// A detached node keeps its parent and index, so a change of its rows is never counted in the ancestors,
+	/// whose sizes do not include it.
+	/// </remarks>
 	internal bool IsDetached { get; set; }
 
 	internal bool IsExpandable { get; set; }
@@ -55,7 +56,9 @@ internal sealed class RowNode<TItem, TKey>
 
 	internal int IndexInParent { get; set; }
 
-	/// <summary>The increasing number of the load that is current, so the answer of an older load is dropped.</summary>
+	/// <summary>
+	/// The number of the current load, which rises with each load, so the answer of an older load is dropped.
+	/// </summary>
 	internal int LoadVersion { get; set; }
 
 	internal Task LoadTask { get; set; } = Task.CompletedTask;

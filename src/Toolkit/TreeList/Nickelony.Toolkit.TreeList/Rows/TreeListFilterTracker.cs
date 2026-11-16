@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Owns the filter of a tree list: its text and mode, the rows it keeps, the search for matches in folders
-/// that were never loaded, and the focus it moved to its first match.
+/// Owns the filter of a tree list: its text and mode, the rows it keeps, the search in unloaded folders, and the focus
+/// of its first match.
 /// </summary>
 /// <remarks>
 /// <para>

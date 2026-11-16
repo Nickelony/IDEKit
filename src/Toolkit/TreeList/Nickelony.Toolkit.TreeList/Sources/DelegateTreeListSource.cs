@@ -18,11 +18,13 @@ public sealed class DelegateTreeListSource<TItem, TKey> : ITreeListSource<TItem,
 	private readonly Func<TItem, IReadOnlyList<TItem>>? _getChildren;
 
 	/// <summary>Creates a source whose items may have children.</summary>
-	/// <param name="getKey">Gets the key of an item.</param>
-	/// <param name="getRoots">Gets the items at the top level.</param>
-	/// <param name="getChildren">Gets the children of an item, or <see langword="null"/> for a flat list.</param>
+	/// <param name="getKey">The function that returns the key of an item.</param>
+	/// <param name="getRoots">The function that returns the items at the top level.</param>
+	/// <param name="getChildren">
+	/// The function that returns the children of an item, or <see langword="null"/> for a flat list.
+	/// </param>
 	/// <param name="keyComparer">
-	/// Compares the keys, or <see langword="null"/> for the default comparer of the key type.
+	/// The comparer of the keys, or <see langword="null"/> for the default comparer of the key type.
 	/// </param>
 	public DelegateTreeListSource(
 		Func<TItem, TKey> getKey,

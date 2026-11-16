@@ -12,7 +12,7 @@ public sealed class TreeListControllerHooks<TItem>
 	public required Func<TItem, TreeListItemDescriptor> DescribeItem { get; init; }
 
 	/// <summary>
-	/// Orders the children of a node, or <see langword="null"/> to keep the order of the source. The sort is stable.
+	/// Orders the children of a node with a stable sort, or <see langword="null"/> to keep the order of the source.
 	/// </summary>
 	public Comparison<TItem>? SortComparison { get; init; }
 }

@@ -15,15 +15,20 @@ public sealed record TreeListRow(int Index, object? Key, TreeListRowKind Kind, i
 	public bool IsExpandable { get; init; }
 
 	/// <summary>
-	/// The one-based position of the row among the item rows under its parent that the list shows,
-	/// whether or not they are on screen; 0 for a row that is no item.
+	/// The one-based position of the row among the item rows under its parent that the list shows; 0 for a row
+	/// that is no item.
 	/// </summary>
+	/// <remarks>
+	/// The list counts the item rows whether or not they are on screen.
+	/// </remarks>
 	public int PositionInSet { get; init; }
 
 	/// <summary>
-	/// The number of item rows under the parent of the row that the list shows, whether or not they are on screen;
-	/// 0 for a row that is no item.
+	/// The number of item rows under the parent of the row that the list shows; 0 for a row that is no item.
 	/// </summary>
+	/// <remarks>
+	/// The list counts the item rows whether or not they are on screen.
+	/// </remarks>
 	public int SizeOfSet { get; init; }
 
 	/// <summary>Whether the row is expanded.</summary>
@@ -35,16 +40,19 @@ public sealed record TreeListRow(int Index, object? Key, TreeListRowKind Kind, i
 	/// <summary>Whether the row holds the focus.</summary>
 	public bool IsFocused { get; init; }
 
-	/// <summary>
-	/// The decoration that the row shows, or <see langword="null"/> for none: the one of the decoration source,
-	/// else the one of the item, else the kind that a propagating decoration below the row gives it.
-	/// </summary>
+	/// <summary>The decoration that the row shows, or <see langword="null"/> for none.</summary>
+	/// <remarks>
+	/// The row takes the decoration of the decoration source, else that of the item, else the kind that a propagating
+	/// decoration below the row gives it.
+	/// </remarks>
 	public TreeListDecoration? Decoration { get; init; }
 
 	/// <summary>
-	/// The characters of <see cref="TreeListItemDescriptor.Label"/> that the filter matched, ascending,
-	/// which the window draws bold; empty while no text filters and for a row that stays only because a row
-	/// below it matches.
+	/// The characters of <see cref="TreeListItemDescriptor.Label"/> that the filter matched, in ascending order,
+	/// which a window draws bold.
 	/// </summary>
+	/// <remarks>
+	/// The list is empty while no text filters, and for a row that stays only because a row below it matches.
+	/// </remarks>
 	public IReadOnlyList<MatchRange> MatchRanges { get; init; } = [];
 }

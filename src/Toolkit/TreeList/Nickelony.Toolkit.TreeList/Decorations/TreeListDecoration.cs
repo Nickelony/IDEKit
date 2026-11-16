@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// it without a reload of the items.
 /// </para>
 /// <para>
-/// The record compares its text members by value, so two decorations are equal when their members are.
+/// The record compares every member by value, so two decorations are equal when all their members are equal.
 /// </para>
 /// </remarks>
 public sealed record TreeListDecoration

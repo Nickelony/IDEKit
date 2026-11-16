@@ -9,14 +9,15 @@ namespace Nickelony.Toolkit.TreeList;
 /// </remarks>
 public sealed record TreeListDragCoordinatorOptions
 {
-	/// <summary>The default options: sorted zones and the default <see cref="DragOptions"/>.</summary>
+	/// <summary>The options with every default value.</summary>
 	public static TreeListDragCoordinatorOptions Default { get; } = new();
 
-	/// <summary>How the rows of the tree accept a drop.</summary>
+	/// <summary>How the rows of the tree accept a drop; defaults to <see cref="DropZonePolicy.Sorted"/>.</summary>
 	public DropZonePolicy ZonePolicy { get; init; } = DropZonePolicy.Sorted;
 
 	/// <summary>
-	/// The keys that turn a move into a copy or a link, and the pause before a hovered container expands.
+	/// The keys that turn a move into a copy or a link, and the pause before a hovered container expands;
+	/// defaults to <see cref="DragOptions.Default"/>.
 	/// </summary>
 	public DragOptions Drag { get; init; } = DragOptions.Default;
 }

@@ -1,10 +1,10 @@
 namespace Nickelony.Toolkit.TreeList;
 
-/// <summary>
-/// The flattened rows of a tree: nodes that count the rows of their expanded subtrees, so the row at an index,
-/// the index of a node and a splice of thousands of children cost logarithmic time per level instead of a rebuild
-/// of the whole list.
-/// </summary>
+/// <summary>The flattened rows of a tree, in which each node counts the rows of its expanded subtree.</summary>
+/// <remarks>
+/// The row at an index, the index of a node and a splice of thousands of children cost logarithmic time per level,
+/// instead of a rebuild of the whole list.
+/// </remarks>
 internal sealed class RowTree<TItem, TKey>
 	where TKey : notnull
 {
@@ -15,7 +15,7 @@ internal sealed class RowTree<TItem, TKey>
 
 	internal int Count => Root.ChildRowCount;
 
-	/// <summary>Gets the node whose row is at <paramref name="index"/>.</summary>
+	/// <summary>Returns the node whose row is at <paramref name="index"/>.</summary>
 	internal RowNode<TItem, TKey> GetNode(int index)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -39,7 +39,9 @@ internal sealed class RowTree<TItem, TKey>
 		}
 	}
 
-	/// <summary>Gets the row index of a node, or -1 when an ancestor is collapsed or the node left the tree.</summary>
+	/// <summary>
+	/// Returns the row index of a node, or -1 when an ancestor is collapsed or the node left the tree.
+	/// </summary>
 	internal int IndexOf(RowNode<TItem, TKey> node)
 	{
 		int index = 0;
@@ -60,7 +62,7 @@ internal sealed class RowTree<TItem, TKey>
 	}
 
 	/// <summary>
-	/// Gets the node whose row follows the row of <paramref name="node"/>,
+	/// Returns the node whose row follows the row of <paramref name="node"/>,
 	/// or <see langword="null"/> after the last row.
 	/// </summary>
 	internal static RowNode<TItem, TKey>? Next(RowNode<TItem, TKey> node)

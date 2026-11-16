@@ -3,30 +3,35 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Drives a tree or a list of any items: it flattens the expanded items into rows, keeps the expand state,
-/// the selection and the focus by key, answers the keyboard and runs the inline edit.
+/// Drives a tree or list of any items: it flattens the expanded items into rows, keeps the expand state,
+/// selection and focus by key, and runs the keyboard and the inline edit.
 /// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 /// <remarks>
-/// <para>
-/// The controller draws nothing. An adapter reads
-/// <see cref="GetRows"/> for its viewport when <see cref="StateChanged"/>
-/// is raised and reports the input of the user through <see cref="ITreeListController"/>. It belongs to the thread
-/// that created it: an adapter's controller lives on the UI thread, and a change that the source raises
-/// on another thread is posted back to that thread.
-/// </para>
-/// <para>
-/// Without a dispatcher argument the constructor takes the single-threaded
-/// synchronization context of the creating thread, and throws when that thread has none. A host without a UI thread,
-/// such as a console application, passes a <see cref="DedicatedThreadDispatcher"/> instead. The children of a node
-/// load through the source on a thread of the source's choice, and the continuation of each load resumes on the context
-/// of the thread that called the async member.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The controller draws nothing. An adapter reads <see cref="GetRows"/> when <see cref="StateChanged"/> is raised,
+/// and reports the user's input through <see cref="ITreeListController"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The controller belongs to the thread that created it. A change from another thread is posted back to that thread,
+/// and a host without a UI thread passes a <see cref="DedicatedThreadDispatcher"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A change of the source keeps the expand state, the selection and the focus of every key that survives,
-/// and moves a focus whose item vanished to the nearest row. Collapsing a node drops the selection below it.
-/// </para>
+/// and moves a focus whose item vanished to the nearest row.
+/// </description>
+/// </item>
+/// </list>
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md#the-source">source section of the tree list guide</see>
+/// covers the threads of the loads and changes.
 /// </remarks>
 public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisposable
 	where TKey : notnull
@@ -155,7 +160,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// Raised when the user asks to cut or copy the selected items, or to paste into the focused one.
 	/// </summary>
 	/// <remarks>
-	/// A key that finds no subscriber is not used, so a window passes it on.
+	/// Without a subscriber, the controller leaves the key unused, so the window passes it on.
 	/// </remarks>
 	public event EventHandler<ClipboardRequestedEventArgs<TKey>>? ClipboardRequested;
 
@@ -204,7 +209,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>The keys of the selected items in the order of their rows.</summary>
 	public IReadOnlyList<TKey> SelectedKeys => [.. GetSelectedRows().Select(row => row.Key)];
 
-	/// <summary>Gets the rows of a window of the list.</summary>
+	/// <summary>Returns the rows of a window of the list.</summary>
 	/// <param name="start">The index of the first row.</param>
 	/// <param name="count">The number of rows; fewer are returned at the end of the list.</param>
 	public IReadOnlyList<TreeListRow> GetRows(int start, int count)
@@ -235,12 +240,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return rows;
 	}
 
-	/// <summary>Gets what the controller knows of an item row.</summary>
+	/// <summary>Returns what the controller knows of an item row.</summary>
 	/// <param name="index">The index of the row.</param>
-	/// <returns>The detail, or <see langword="null"/> when the index is out of range or the row is no item.</returns>
+	/// <returns>The snapshot, or <see langword="null"/> when the index is out of range or the row is no item.</returns>
 	public TreeListRowSnapshot<TItem, TKey>? GetRowSnapshot(int index) => ItemNodeAt(index) is { } node ? CreateDetail(index, node) : null;
 
-	/// <summary>Gets the row index of an item.</summary>
+	/// <summary>Returns the row index of an item.</summary>
 	/// <param name="key">The key of the item.</param>
 	/// <returns>
 	/// The index, or -1 when the item is unknown, hidden below a collapsed node or hidden by the filter.
@@ -251,7 +256,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return _nodes.FindNode(key) is { } node ? IndexOf(node) : -1;
 	}
 
-	/// <summary>Gets the number of rows of an item and the rows below it.</summary>
+	/// <summary>Returns the number of rows of an item and the rows below it.</summary>
 	/// <param name="index">The index of the row.</param>
 	internal int GetSubtreeRowCount(int index)
 	{
@@ -261,7 +266,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return Filter is { } filter ? filter.GetSubtreeRowCount(index) : _nodes.Tree.GetNode(index).RowCount;
 	}
 
-	/// <summary>Gets the ancestors of a row whose subtree ends with that row, the nearest first.</summary>
+	/// <summary>Returns the ancestors of a row whose subtree ends with that row, the nearest first.</summary>
 	/// <param name="index">The index of the row.</param>
 	/// <remarks>
 	/// An ancestor is closed when the next row sits at its depth or above it, or when the row is the last one.
@@ -280,7 +285,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return closed;
 	}
 
-	/// <summary>Gets the selected rows in the order of their rows.</summary>
+	/// <summary>Returns the selected rows in the order of their rows.</summary>
 	public IReadOnlyList<TreeListRowSnapshot<TItem, TKey>> GetSelectedRows()
 	{
 		List<TreeListRowSnapshot<TItem, TKey>> rows = [];
@@ -301,7 +306,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	}
 
 	/// <summary>
-	/// Gets the selected rows that a drag, a delete or a move carries: those without a selected ancestor.
+	/// Returns the selected rows that a drag, a delete or a move carries, which are those without a selected ancestor.
 	/// </summary>
 	public IReadOnlyList<TreeListRowSnapshot<TItem, TKey>> GetSelectedRoots() =>
 		[.. GetSelectedRows().Where(row => !HasSelectedAncestor(_nodes.FindNode(row.Key)))];
@@ -369,8 +374,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Selects the items with these keys, focuses the last and clears the rest of the selection.</summary>
 	/// <param name="keys">
-	/// The keys; a key that has no row yet stays selected and shows as soon as its row appears. A tree that selects
-	/// one item keeps the last key, and a tree that selects none keeps no key.
+	/// The keys. A key that has no row yet stays selected
+	/// and shows as soon as its row appears. In <see cref="TreeListSelectionMode.SingleItem"/> only the last key stays,
+	/// and in <see cref="TreeListSelectionMode.None"/> no key does.
 	/// </param>
 	public void SelectKeys(IEnumerable<TKey> keys)
 	{

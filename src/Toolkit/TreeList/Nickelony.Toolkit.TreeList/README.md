@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references only `Nickelony.Toolkit.AsyncCoordination` and draws nothing. A window package shows the rows: `Nickelony.Toolkit.TreeList.Wpf` or `Nickelony.Toolkit.TreeList.Avalonia`. A tree of files takes `Nickelony.Toolkit.TreeList.Files`. A flat list is a tree whose items have no children, so one model serves a file explorer, a list of objects and a settings tree.
+The package draws nothing. A window package shows the rows: `Nickelony.Toolkit.TreeList.Wpf` or `Nickelony.Toolkit.TreeList.Avalonia`. A tree of files takes `Nickelony.Toolkit.TreeList.Files`. A flat list is a tree whose items have no children, so one model serves a file explorer, a list of objects and a settings tree.
 
 ## Getting started
 
@@ -48,8 +48,8 @@ A window asks for the rows of its viewport when `StateChanged` is raised and rep
 - **A tree that accepts drops names its rules in a policy.** `IDropPolicy` of `Nickelony.Toolkit.DragAndDrop` decides and carries out a drop, so a tree of one item type can take the items of another, and the target reports the keys to select.
 - **A `DragHub` is an instance a host shares among the trees that exchange items.** No static state decides who can drop on whom.
 - **A drop returns exactly one effect** to the operating system, because the system applies its own modifier rules to a set of several.
-- **A filter on type matches by substring or fuzzily, and a source can decorate rows.** `SetFilterMode` makes the filter match the characters of the text in order, as a quick open does, and the rows carry the matched ranges; `ITreeListDecorationSource` supplies a kind, a badge and a tooltip by key, and repaints without a reload. The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns both.
-- **The controller belongs to the thread that created it.** A source may raise a change on another thread, and the controller applies it on the creating thread through its synchronization context, which the constructor requires unless it receives a dispatcher.
+- **The filter matches by substring or fuzzily, and a source can decorate rows.** `SetFilterMode` makes the filter match the characters of the text in order, as a quick open does, and the rows carry the matched ranges. `ITreeListDecorationSource` supplies a kind, a badge and a tooltip by key, and repaints without a reload. The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns both.
+- **The controller belongs to the thread that created it.** A source may raise a change on another thread, and the controller applies it on the thread that owns it: the creating thread, or the thread of the dispatcher it was given.
 
 The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the source contract and the drag-and-drop model.
 

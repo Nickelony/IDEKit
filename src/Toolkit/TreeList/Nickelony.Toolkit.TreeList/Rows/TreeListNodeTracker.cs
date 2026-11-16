@@ -1,9 +1,10 @@
 namespace Nickelony.Toolkit.TreeList;
 
-/// <summary>
-/// Holds the nodes of a tree list by key, loads their children from the source and keeps the expand
-/// state across reloads, so a change of the source moves no expanded node, selection or focus that survives it.
-/// </summary>
+/// <summary>Holds the nodes of a tree list by key, and loads their children from the source.</summary>
+/// <remarks>
+/// The tracker keeps the expand state across reloads, so a change of the source moves no expanded node,
+/// selection or focus that survives it.
+/// </remarks>
 internal sealed class TreeListNodeTracker<TItem, TKey>
 	where TKey : notnull
 {
@@ -68,10 +69,12 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	}
 
 	/// <summary>
-	/// Reads the children of a node that the source holds in memory
-	/// and that are not loaded yet, without expanding the node, so a search can look into them. A node whose children
-	/// load on demand is left as it is.
+	/// Reads the unloaded children of a node that the source holds in memory, without expanding the node, so a search
+	/// can look into them.
 	/// </summary>
+	/// <remarks>
+	/// A node whose children load on demand is left as it is.
+	/// </remarks>
 	internal void LoadChildrenQuietly(RowNode<TItem, TKey> node)
 	{
 		if (node.IsDetached || !node.IsExpandable || node.AreChildrenLoaded || node.IsLoading)
@@ -82,8 +85,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	}
 
 	/// <summary>
-	/// Reads the children of a node that are not loaded yet, without expanding the node, so a filter
-	/// can look into them; the task ends when the children are in the tree.
+	/// Reads the unloaded children of a node without expanding it, so a filter can look into them; the task ends
+	/// when they are in the tree.
 	/// </summary>
 	internal Task LoadChildrenAsync(RowNode<TItem, TKey> node)
 	{
