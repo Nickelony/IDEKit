@@ -16,7 +16,7 @@ public sealed class WireTrafficTrackerTests
 		var encoded = new ArrayBufferWriter<byte>();
 		formatter.Serialize(encoded, message);
 
-		tracker.RecordSent(message, new ReadOnlySequence<byte>(encoded.WrittenMemory), Encoding.UTF8);
+		tracker.RecordSent(message, head: new ReadOnlySequence<byte>(encoded.WrittenMemory), totalBytes: encoded.WrittenCount, encoding: Encoding.UTF8);
 	}
 
 	private static void Received(WireTrafficTracker tracker, JsonRpcMessage message, SystemTextJsonFormatter formatter)

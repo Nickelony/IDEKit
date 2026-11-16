@@ -77,12 +77,12 @@ internal sealed class TolerantSystemTextJsonFormatter : SystemTextJsonFormatter,
 			return;
 		}
 
-		// The tracker reads the encoded form, so the message is encoded once into a buffer that the writer and the tracker then share.
-		var encoded = new ArrayBufferWriter<byte>();
-		SerializeWithoutEmptyParameters(encoded, message);
+		// The tracker renders only the head of the message, so the message is encoded straight into the pipe and the head is kept on the way,
+		// which spares the second copy of a large message that a full buffer would cost on every send.
+		var recording = new HeadRecordingBufferWriter(bufferWriter, wireTraffic.MaxRecordedBytes);
 
-		bufferWriter.Write(encoded.WrittenSpan);
-		wireTraffic.RecordSent(message, new ReadOnlySequence<byte>(encoded.WrittenMemory), Encoding);
+		SerializeWithoutEmptyParameters(recording, message);
+		wireTraffic.RecordSent(message, head: recording.Head, totalBytes: recording.TotalBytes, Encoding);
 	}
 
 	// A request that carries no arguments is written without a params member, as the JSON-RPC specification allows. StreamJsonRpc writes the empty

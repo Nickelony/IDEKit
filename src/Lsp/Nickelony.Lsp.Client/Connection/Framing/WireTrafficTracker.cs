@@ -88,19 +88,26 @@ internal sealed class WireTrafficTracker : IDisposable
 		_logger = logger;
 	}
 
+	/// <summary>The number of leading bytes of a message that the tracker renders, so a caller keeps no more.</summary>
+	internal int MaxRecordedBytes => (int)Math.Min((long)_maxMessageCharacters * 4, int.MaxValue);
+
 	/// <summary>Records a message the client wrote.</summary>
 	/// <param name="message">The message.</param>
-	/// <param name="encoded">The encoded form of the message.</param>
-	/// <param name="encoding">The encoding of <paramref name="encoded"/>.</param>
-	internal void RecordSent(JsonRpcMessage message, ReadOnlySequence<byte> encoded, Encoding encoding) =>
-		Record(message, encoded, encoding, sent: true);
+	/// <param name="head">
+	/// The first bytes of the encoded form of the message, at least <see cref="MaxRecordedBytes"/>
+	/// of them when it has that many.
+	/// </param>
+	/// <param name="totalBytes">The size of the whole encoded form of the message.</param>
+	/// <param name="encoding">The encoding of <paramref name="head"/>.</param>
+	internal void RecordSent(JsonRpcMessage message, ReadOnlySequence<byte> head, long totalBytes, Encoding encoding) =>
+		Record(message, head, totalBytes, encoding, sent: true);
 
 	/// <summary>Records a message the client read.</summary>
 	/// <param name="message">The message.</param>
 	/// <param name="encoded">The encoded form of the message.</param>
 	/// <param name="encoding">The encoding of <paramref name="encoded"/>.</param>
 	internal void RecordReceived(JsonRpcMessage message, ReadOnlySequence<byte> encoded, Encoding encoding) =>
-		Record(message, encoded, encoding, sent: false);
+		Record(message, head: encoded, totalBytes: encoded.Length, encoding, sent: false);
 
 	/// <summary>Stops the timer; a tracker that is disposed logs nothing.</summary>
 	public void Dispose()
@@ -117,9 +124,9 @@ internal sealed class WireTrafficTracker : IDisposable
 		timer?.Dispose();
 	}
 
-	private void Record(JsonRpcMessage message, ReadOnlySequence<byte> encoded, Encoding encoding, bool sent)
+	private void Record(JsonRpcMessage message, ReadOnlySequence<byte> head, long totalBytes, Encoding encoding, bool sent)
 	{
-		string text = RenderCut(encoded, encoding);
+		string text = RenderCut(head, totalBytes, encoding);
 		long timestamp = _timeProvider.GetTimestamp();
 
 		string? method = (message as JsonRpcRequest)?.Method;
@@ -212,12 +219,11 @@ internal sealed class WireTrafficTracker : IDisposable
 	}
 
 	// Only the head of the message is decoded, so a large answer costs no more than a small one.
-	private string RenderCut(ReadOnlySequence<byte> encoded, Encoding encoding)
+	private string RenderCut(ReadOnlySequence<byte> head, long length, Encoding encoding)
 	{
-		long length = encoded.Length;
-		long headBytes = Math.Min(length, (long)_maxMessageCharacters * 4);
+		long headBytes = Math.Min(head.Length, (long)_maxMessageCharacters * 4);
 
-		string text = encoding.GetString(encoded.Slice(0, headBytes));
+		string text = encoding.GetString(head.Slice(0, headBytes));
 
 		if (length == headBytes && text.Length <= _maxMessageCharacters)
 			return text;

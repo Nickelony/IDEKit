@@ -142,6 +142,62 @@ public sealed class TolerantSystemTextJsonFormatterTests
 		Assert.AreSame(arguments, request.ArgumentsList);
 	}
 
+	[TestMethod]
+	public void Serialize_WithTheHangReport_AllocatesNoCopyOfALargeMessage()
+	{
+		var message = new JsonRpcRequest { Method = "textDocument/didChange", ArgumentsList = [new { text = new string('x', 2_000_000) }] };
+
+		long baseline = AllocationsOfOneSerialize(CreateFormatter(deliver: null), message);
+
+		using var tracker = new WireTrafficTracker(
+			options: HangReportOptions.Default,
+			maxLoggedTextCharacters: null,
+			connectionGeneration: 1,
+			timeProvider: TimeProvider.System,
+			logger: NullLogger.Instance
+		);
+
+		var recording = new TolerantSystemTextJsonFormatter { JsonSerializerOptions = LspSerialization.ForMessages(NullLogger.Instance), WireTraffic = tracker };
+		long recorded = AllocationsOfOneSerialize(recording, message);
+
+		// Recording the head of the message that the report renders costs a few kilobytes, never the 2 MB that the message takes.
+		Assert.IsLessThan(baseline + 256 * 1024, recorded, $"Without the report {baseline} bytes, with it {recorded} bytes.");
+	}
+
+	private static long AllocationsOfOneSerialize(TolerantSystemTextJsonFormatter formatter, JsonRpcMessage message)
+	{
+		var sink = new DiscardingBufferWriter();
+
+		// The first writes warm the serializer and its pools, so the measured one reports the steady state of a long session.
+		for (int warmUp = 0; warmUp < 3; warmUp++)
+			((IJsonRpcMessageFormatter)formatter).Serialize(sink, message);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+		((IJsonRpcMessageFormatter)formatter).Serialize(sink, message);
+
+		return GC.GetAllocatedBytesForCurrentThread() - before;
+	}
+
+	// A sink that reuses one buffer for every write, so the allocations of a measured write are the formatter's own.
+	private sealed class DiscardingBufferWriter : IBufferWriter<byte>
+	{
+		private byte[] _buffer = new byte[64 * 1024];
+
+		public void Advance(int count) { }
+
+		public Memory<byte> GetMemory(int sizeHint = 0) => Buffer(sizeHint);
+
+		public Span<byte> GetSpan(int sizeHint = 0) => Buffer(sizeHint).Span;
+
+		private Memory<byte> Buffer(int sizeHint)
+		{
+			if (sizeHint > _buffer.Length)
+				_buffer = new byte[sizeHint];
+
+			return _buffer;
+		}
+	}
+
 	private static JsonElement Write(JsonRpcRequest request)
 	{
 		var buffer = new ArrayBufferWriter<byte>();
