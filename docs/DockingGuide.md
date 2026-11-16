@@ -33,9 +33,9 @@ and repairs it afterward.
 A library that shows what the synchronizer last made it show has proposed nothing. A reconcile that finds the
 library in that state applies no proposal, so a change that the host made to the layout meanwhile reaches the
 library instead of being undone. A `Realize` that a hold refuses asks for the reconcile that runs when the
-last hold ends. A group or a floating area that the layout gained after the library last drew, and a group
-that the layout moved, keep their place in the layout through the reconcile, because the library shows no pane
-or window for them yet, or because they keep the place they had before.
+last hold ends. A group or a floating area that the layout gained after the library last drew keeps its place in the layout
+through the reconcile, because the library shows no pane or window for it yet. A group that the layout moved keeps
+its place too, because the library still shows the group where it was before.
 
 ## The surface of an engine package
 
@@ -135,7 +135,7 @@ window.Content = dock.Root;
   the attachments of the windows that are still open. The windows that close with the application then leave
   their tabs open, and the layout saves as it was.
 - **Panels belong to the host.** A panel is no tab of the layout. The host gives each panel its side, its
-  size, and whether it is shown, and the drop overlays let a panel reorder only inside its own tool dock.
+  share of the dock, and whether it is shown, and the drop overlays let a panel reorder only inside its own tool dock.
   `CapturePanels` returns `DockedPanelState` records in the order of the tabs of each dock, and
   `RestorePanels` puts them back, because the serializers of Dock fail to read back a layout of its Avalonia
   models. A host saves them beside the `EditorLayoutState` of `EditorLayout.Capture`.
