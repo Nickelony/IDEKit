@@ -335,6 +335,10 @@ internal sealed class DiagnosticsPullCoordinator
 
 		lock (sources.Gate)
 		{
+			// A pull that was already applying when the server stopped registering its source must not bring the source back.
+			if (!sources.IsActive(identifier))
+				return;
+
 			var parameters = new PublishDiagnosticsParams(document.DocumentUri.ToString(), document.Version, sources.Merge(identifier, report.Items));
 
 			diagnostics = _mapAndStore(parameters, document);
@@ -395,19 +399,15 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <param name="document">The tracked document snapshot the pull runs for.</param>
 	/// <param name="identifiers">The identifiers of the sources the server registers now.</param>
 	/// <remarks>
-	/// The remaining sources may answer that nothing changed, which would leave the diagnostics
-	/// of the dropped source in the shown report, so the merged report of the remaining sources is stored
-	/// and raised here. The state of an earlier session is skipped, because its reports are never shown again.
+	/// The remaining sources may answer that nothing changed, which would leave
+	/// the diagnostics of the dropped source in the shown report, so the merged report of the remaining
+	/// sources is stored and raised here. The state of an earlier session is replaced, because its reports
+	/// are never shown again. A report of a dropped source that is still being applied is refused afterward,
+	/// so it cannot bring the source back.
 	/// </remarks>
 	private void RetainSources(MirroredDocumentSnapshot document, IReadOnlyList<string?> identifiers)
 	{
-		if (
-			!_sources.TryGetValue(document.DocumentUri, out DocumentPullState? sources)
-			|| sources.ConnectionGeneration != (_context.Client?.ConnectionGeneration ?? 0)
-		)
-		{
-			return;
-		}
+		DocumentPullState sources = GetSources(document.DocumentUri);
 
 		IReadOnlyList<Diagnostic>? diagnostics;
 		long applied;
@@ -441,6 +441,9 @@ internal sealed class DiagnosticsPullCoordinator
 		private readonly List<SourceState> _states = [];
 		private long _applied;
 
+		// The sources the server registers as of the last pull; null before the first, when any source may report.
+		private HashSet<string>? _activeKeys;
+
 		/// <summary>The connection generation whose session issued the result ids this state holds.</summary>
 		internal long ConnectionGeneration { get; } = connectionGeneration;
 
@@ -450,10 +453,15 @@ internal sealed class DiagnosticsPullCoordinator
 		/// <see langword="true"/> when a dropped source had reported diagnostics,
 		/// so the shown report changes; otherwise, <see langword="false"/>.
 		/// </returns>
+		/// <remarks>
+		/// The sources that remain are the only ones that may report afterward, until the next call names others.
+		/// </remarks>
 		internal bool Retain(IReadOnlyList<string?> identifiers)
 		{
 			lock (Gate)
 			{
+				_activeKeys = [.. identifiers.Select(Key)];
+
 				bool droppedReport = _states.Any(state => state.Items is not null && !IsRetained(state, identifiers));
 
 				_states.RemoveAll(state => !IsRetained(state, identifiers));
@@ -464,6 +472,18 @@ internal sealed class DiagnosticsPullCoordinator
 
 		/// <summary>The lock that makes the merge, the store and the commit of one report a single step.</summary>
 		internal object Gate { get; } = new();
+
+		/// <summary>Determines whether a source may still report.</summary>
+		/// <param name="identifier">The identifier of the source.</param>
+		/// <returns>
+		/// <see langword="false"/> when the server stopped registering the source
+		/// after the last pull began; otherwise, <see langword="true"/>.
+		/// </returns>
+		internal bool IsActive(string? identifier)
+		{
+			lock (Gate)
+				return _activeKeys is null || _activeKeys.Contains(Key(identifier));
+		}
 
 		/// <summary>Reads the result id a source's last report carried.</summary>
 		/// <param name="identifier">The identifier of the source.</param>
@@ -487,7 +507,10 @@ internal sealed class DiagnosticsPullCoordinator
 				return;
 
 			lock (Gate)
-				GetOrAdd(identifier).ResultId = resultId;
+			{
+				if (IsActive(identifier))
+					GetOrAdd(identifier).ResultId = resultId;
+			}
 		}
 
 		/// <summary>

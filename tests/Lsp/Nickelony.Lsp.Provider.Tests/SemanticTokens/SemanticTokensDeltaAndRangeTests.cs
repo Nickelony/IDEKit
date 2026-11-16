@@ -197,6 +197,31 @@ public sealed class SemanticTokensDeltaAndRangeTests
 	}
 
 	[TestMethod]
+	public async Task Refresh_WhenTheLegendChangesUnderADelta_AsksForTheFullSetAgainInsteadOfMergingIntoTheOldStream()
+	{
+		using var scenario = new Scenario();
+		MirroredDocumentSnapshot document = await scenario.OpenAsync("a.lua");
+
+		await scenario.RefreshAsync(document);
+
+		// The first delta is answered after the server changed its legend on the same connection, so the stored stream no longer decodes.
+		int deltas = 0;
+
+		scenario.OnDelta = _ =>
+		{
+			if (Interlocked.Increment(ref deltas) == 1)
+				scenario.Client.SemanticTokenTypes = ["variable", "keyword"];
+
+			return new SemanticTokensDeltaResponse("r2", Data: null, [new SemanticTokensEditPayload(Start: 5, DeleteCount: 0, [0, 6, 1, 1, 0])]);
+		};
+
+		await scenario.RefreshAsync(document);
+
+		Assert.AreEqual(1, scenario.Count(LspMethodNames.SemanticTokensFullDelta), "The stream built under the old legend is not asked about again.");
+		Assert.AreEqual(2, scenario.Count(LspMethodNames.SemanticTokensFull), "The retry asks for the full set under the new legend.");
+	}
+
+	[TestMethod]
 	public async Task Refresh_OnAServerWithoutDeltas_AsksForTheFullSetEveryTime()
 	{
 		using var scenario = new Scenario(delta: false);

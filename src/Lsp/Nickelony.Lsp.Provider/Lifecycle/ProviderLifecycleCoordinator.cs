@@ -224,8 +224,9 @@ internal sealed class ProviderLifecycleCoordinator
 		{
 			return await restart.WaitAsync(cancellationToken).ConfigureAwait(false);
 		}
-		catch (OperationCanceledException) when (_disposal.IsDisposed)
+		catch (Exception exception) when (_disposal.IsDisposed && exception is OperationCanceledException or ObjectDisposedException)
 		{
+			// A client disposed after the restart began fails the start with its disposal exception; only a disposal makes that a refusal.
 			return false;
 		}
 	}
@@ -380,7 +381,10 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <summary>
 	/// Ends the session if one runs, forgets the failures that stopped the provider, and starts the server again.
 	/// </summary>
-	/// <param name="cancellationToken">A token that can cancel the wait and the start.</param>
+	/// <param name="cancellationToken">
+	/// A token that can end the wait for the startup lock and for the restart, though not the stop or the start
+	/// once the lock is held.
+	/// </param>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before the call completes.
@@ -394,7 +398,8 @@ internal sealed class ProviderLifecycleCoordinator
 	/// against the budget.
 	/// </para>
 	/// <para>
-	/// The provider is not restarted when it was disposed or has no client; it returns <see langword="false"/> then.
+	/// The provider is not restarted when it was disposed or has no client;
+	/// it returns <see langword="false"/> then, as it does for a call that races disposal.
 	/// </para>
 	/// </remarks>
 	internal async Task<bool> RestartServerAsync(CancellationToken cancellationToken)

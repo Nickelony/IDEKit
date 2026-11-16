@@ -278,8 +278,9 @@ for the full set. The stream is kept even when the tracker declines the decoded 
 that result id.
 
 A full or range request whose answer arrives after the legend changed on the same connection drops the answer
-and asks again with the new legend, because no restart replay follows a legend change. An answer from a replaced
-connection is dropped without a new request, because the restart replays the document.
+and asks again with the new legend, because no restart replay follows a legend change. A full request drops the stored
+stream first, so the retry asks for the full set instead of merging a delta into data that the old legend numbered. An
+answer from a replaced connection is dropped without a new request, because the restart replays the document.
 
 A range request runs on a coordinator of its own, so a newer range request cancels only an earlier range request and never the
 refresh of the whole document. The source remembers the highest document version whose full or delta result the tracker
@@ -528,7 +529,10 @@ reaches the runner as a `ServerRequest`: the call through a typed request method
 - Timeouts of requests that waited together count once: a timeout whose request started before the last counted
   timeout of its generation is not counted, so the pull and the token request that one document change sends add one
   to the streak when a slow server answers neither. A server that answers nothing still ends the session, because
-  each request that starts after a counted timeout adds one.
+  each request that starts after a counted timeout adds one. A counted timeout is dated to the moment it was due, the
+  start of its request plus the request timeout, and not to the moment it was recorded, which can come later.
+- A timeout of a generation older than the tracked one is not counted, so a late timeout of a replaced connection
+  leaves the streak of the active one alone.
 
 The `Provider/Pipeline` folder sends requests to the server under that policy, and
 `Nickelony.Toolkit.AsyncCoordination.Requests` decides which of an editor's own requests may publish. The
@@ -647,8 +651,9 @@ that a newer report of another source already covers does not raise the update e
 
 A pull drops the sources that the server stopped registering. When a dropped source had reported diagnostics, the
 merged report of the sources that remain is stored and raised at once, because the remaining sources may answer that
-nothing changed. A request that the runner repeats after a restart builds its parameters again, so it carries the
-result id of the new session and never the one of the ended session.
+nothing changed. A report of a dropped source that is still being applied when the newer pull begins is refused, so it
+cannot bring the source back. A request that the runner repeats after a restart builds its parameters again, so it carries
+the result id of the new session and never the one of the ended session.
 
 ## Diagnostics version fence
 

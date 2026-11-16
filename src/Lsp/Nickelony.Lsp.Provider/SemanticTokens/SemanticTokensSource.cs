@@ -167,8 +167,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		if (_context.Client is not { } client)
 			return;
 
-		// One read of the negotiated capabilities decides support and supplies the legend that decodes the response, so the
-		// decision and the legend come from the same connection generation.
+		// This read skips a server that answers no semantic tokens before the gate supersedes an in-flight request; each attempt reads the
+		// capabilities again, so its support check and its legend come from one read.
 		NegotiatedServerCapabilities capabilities = client.NegotiatedCapabilities;
 
 		if (!SupportsSemanticTokens(capabilities))
@@ -214,12 +214,16 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		// the one that negotiated this legend. A restart replays every tracked document, which refreshes its tokens, so a response
 		// is dropped and the document is settled, instead of decoded with another generation's legend, unless the connection and the legend are
 		// still the ones the request started from. A legend that changed on the same connection has no restart replay behind it, so the document
-		// is asked again. A registration that leaves the legend alone changes neither, so it keeps the response.
+		// is asked again, and the stored stream goes first because it was built under the old legend and a delta would merge edits into it.
+		// A registration that leaves the legend alone changes neither, so it keeps the response.
 		if (client.ConnectionGeneration != connectionGeneration)
 			return true;
 
 		if (!HasSameLegend(client, capabilities))
+		{
+			_ = _streams.TryRemove(document.DocumentUri, out _);
 			return false;
+		}
 
 		if (data is null)
 		{

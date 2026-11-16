@@ -15,7 +15,8 @@ public sealed class RequestAttemptRunnerTests
 		ProviderLifetime? disposal = null,
 		RequestTimeoutCounter? timeouts = null,
 		TimeSpan? requestTimeout = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		TimeProvider? timeProvider = null
 	)
 	{
 		return new(
@@ -24,7 +25,7 @@ public sealed class RequestAttemptRunnerTests
 			disposal: disposal ?? new ProviderLifetime(),
 			timeouts: timeouts ?? new RequestTimeoutCounter(restartThreshold: 2),
 			logger: logger ?? NullLogger.Instance,
-			timeProvider: TimeProvider.System
+			timeProvider: timeProvider ?? TimeProvider.System
 		);
 	}
 
@@ -253,6 +254,67 @@ public sealed class RequestAttemptRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(timeouts.TryTakeRestartRequest());
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheTimeoutIsRecordedLate_CountsARequestThatStartedAfterTheTimeoutFired()
+	{
+		var time = new FakeTimeProvider();
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 5);
+		var releaseFirst = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var releaseSecond = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int started = 0;
+		int canceled = 0;
+
+		// A canceled attempt holds its handler until the test releases it, so the timeout is recorded long after it fired.
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = async (_, _, token) =>
+			{
+				TaskCompletionSource release = Interlocked.Increment(ref started) == 1 ? releaseFirst : releaseSecond;
+
+				try
+				{
+					return await DelayUntilCanceledAsync(token).ConfigureAwait(false);
+				}
+				catch (OperationCanceledException)
+				{
+					Interlocked.Increment(ref canceled);
+					await release.Task.ConfigureAwait(false);
+
+					throw;
+				}
+			},
+		};
+
+		RequestAttemptRunner runner = CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromSeconds(10), timeProvider: time);
+
+		Task<RequestAttemptResult<string>> first = AttemptAsync(runner, client);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref started) == 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		time.Advance(TimeSpan.FromSeconds(10));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref canceled) == 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		// The second request starts a second after the first timeout fired, and the first timeout is recorded a second after that.
+		time.Advance(TimeSpan.FromSeconds(1));
+		Task<RequestAttemptResult<string>> second = AttemptAsync(runner, client);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref started) == 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		time.Advance(TimeSpan.FromSeconds(1));
+		releaseFirst.SetResult();
+
+		Assert.AreEqual(RequestAttemptOutcome.TimedOut, (await first.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)).Outcome);
+		Assert.AreEqual(1, timeouts.ConsecutiveTimeouts);
+
+		time.Advance(TimeSpan.FromSeconds(10));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref canceled) == 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
+		releaseSecond.SetResult();
+
+		Assert.AreEqual(RequestAttemptOutcome.TimedOut, (await second.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)).Outcome);
+		Assert.AreEqual(2, timeouts.ConsecutiveTimeouts, "The second request did not wait during the first timeout, so it counts.");
 	}
 
 	[TestMethod]

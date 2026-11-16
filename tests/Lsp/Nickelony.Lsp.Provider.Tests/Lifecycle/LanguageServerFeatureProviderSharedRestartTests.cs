@@ -10,8 +10,6 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class LanguageServerFeatureProviderSharedRestartTests
 {
-	private static readonly TimeSpan s_promptly = TimeSpan.FromSeconds(3);
-
 	private static Task<HoverInformation?> HoverAsync(LanguageServerFeatureProvider provider, CancellationToken cancellationToken)
 	{
 		return provider.GetHoverAsync(
@@ -42,12 +40,12 @@ public sealed class LanguageServerFeatureProviderSharedRestartTests
 
 		client.ReleaseEnsureStartedAsync();
 
-		Assert.IsTrue(await restart.WaitAsync(s_promptly, TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await restart.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 		Assert.AreEqual(1, client.StopCallCount, "The restart on request stopped the session that the shared restart had started.");
 		Assert.AreEqual(3, client.StartCallCount, "The restart on request started the server itself and did not join the finished restart.");
 		Assert.IsTrue(client.IsReady);
 
-		await hover.WaitAsync(s_promptly, TestContext.CancellationToken).ConfigureAwait(false);
+		await hover.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -65,7 +63,7 @@ public sealed class LanguageServerFeatureProviderSharedRestartTests
 		provider.CapabilitiesChanged += (_, _) => source.Cancel();
 		client.BlockNextEnsureStartedAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => provider.RestartServerAsync(source.Token).WaitAsync(s_promptly, TestContext.CancellationToken)).ConfigureAwait(false);
+		await Assert.ThrowsAsync<OperationCanceledException>(() => provider.RestartServerAsync(source.Token).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)).ConfigureAwait(false);
 
 		client.ReleaseEnsureStartedAsync();
 
@@ -96,6 +94,37 @@ public sealed class LanguageServerFeatureProviderSharedRestartTests
 
 		Assert.IsFalse(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
 		Assert.AreEqual(1, client.StartCallCount, "No server starts after disposal.");
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_WhoseStartFailsWithTheDisposalOfTheClient_ReturnsFalse()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		await HoverAsync(provider, TestContext.CancellationToken).ConfigureAwait(false);
+
+		// The provider is disposed while the restart starts the server, and the disposed client fails that start with its own exception.
+		client.BeforeReturningStartResult = () =>
+		{
+			provider.Dispose();
+			throw new ObjectDisposedException("client");
+		};
+
+		Assert.IsFalse(await provider.RestartServerAsync(TestContext.CancellationToken).ConfigureAwait(false));
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_WhoseStartFailsWithAnObjectDisposedExceptionOutsideDisposal_Throws()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		await HoverAsync(provider, TestContext.CancellationToken).ConfigureAwait(false);
+
+		client.BeforeReturningStartResult = static () => throw new ObjectDisposedException("client");
+
+		await Assert.ThrowsAsync<ObjectDisposedException>(() => provider.RestartServerAsync(TestContext.CancellationToken)).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -157,7 +186,7 @@ public sealed class LanguageServerFeatureProviderSharedRestartTests
 			Assert.IsTrue(await TestPolling.ForConditionAsync(() => client.StartCallCount == 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 			source.Cancel();
-			await Assert.ThrowsAsync<OperationCanceledException>(() => hover.WaitAsync(s_promptly, TestContext.CancellationToken)).ConfigureAwait(false);
+			await Assert.ThrowsAsync<OperationCanceledException>(() => hover.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)).ConfigureAwait(false);
 
 			client.ReleaseEnsureStartedAsync();
 

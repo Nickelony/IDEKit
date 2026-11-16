@@ -14,8 +14,6 @@ public sealed class DiagnosticsPullCoordinatorTests
 {
 	private const string DocumentDiagnosticMethod = "textDocument/diagnostic";
 
-	private static readonly TimeSpan s_waitTimeout = TimeSpan.FromSeconds(2);
-
 	public required TestContext TestContext { get; set; }
 
 	private sealed class TestHost : IDisposable
@@ -70,7 +68,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		{
 			Coordinator.Trigger(Document);
 
-			Assert.IsTrue(await Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, expectedRequestCount, s_waitTimeout));
+			Assert.IsTrue(await Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, expectedRequestCount, TestPolling.DefaultTimeout));
 
 			return Client.GetLastRequestParameters(DocumentDiagnosticMethod);
 		}
@@ -202,7 +200,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		Assert.IsFalse((await fixture.PullAsync(expectedRequestCount: 1)).TryGetProperty("previousResultId", out _));
 
 		fixture.Coordinator.Trigger(other);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, TestPolling.DefaultTimeout));
 
 		Assert.AreEqual("r-other", fixture.Client.GetLastRequestParameters(DocumentDiagnosticMethod).GetProperty("previousResultId").GetString());
 	}
@@ -237,7 +235,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		};
 
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreSequenceEqual(["document", "project"], [.. received.Select(static request => request.Identifier).Order()]);
@@ -245,7 +243,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		received.Clear();
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 4, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 4, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.IsTrue(received.All(static request => request.PreviousResultId == $"r-{request.Identifier}"));
@@ -273,7 +271,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		};
 
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 3, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 3, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreSequenceEqual(["document", "project", "project"], [.. received.Order()]);
@@ -285,7 +283,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		using var fixture = new TestHost();
 
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		// The first retry would follow after the shortest wait of the coordinator, so a little longer shows that none is coming.
@@ -335,7 +333,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		};
 
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreSequenceEqual(["r1", null], sent);
@@ -360,7 +358,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		int raisedBefore = fixture.Raised.Count;
 
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreSequenceEqual(["from document"], [.. stored[^1].Diagnostics!.Select(static item => item.Message)]);
@@ -383,7 +381,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 			Task.FromResult<object?>(new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "a", null));
 
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.IsEmpty(stored[^1].Diagnostics!);
@@ -423,10 +421,41 @@ public sealed class DiagnosticsPullCoordinatorTests
 		fixture.Client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(FullReport("a2", Diagnostic("document again")));
 
 		fixture.Coordinator.Trigger(fixture.Document);
-		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, TestPolling.DefaultTimeout));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreSequenceEqual(["document again"], [.. stored[^1].Diagnostics!.Select(static item => item.Message)]);
+	}
+
+	[TestMethod]
+	public async Task ApplyReportCore_OfASourceTheServerStoppedRegistering_IsDroppedWhileItsPullWasApplying()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
+
+		fixture.Client.DiagnosticIdentifiers = ["document"];
+
+		fixture.Client.SendRequestHandler = static (_, _, _) =>
+			Task.FromResult<object?>(new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "a", null));
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, TestPolling.DefaultTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		int storedBefore = stored.Count;
+		int raisedBefore = fixture.Raised.Count;
+
+		// A pull of the dropped source that was already applying when the newer pull began reaches the coordinator now.
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b2", Diagnostic("from project, late")), "project");
+
+		Assert.AreEqual(storedBefore, stored.Count, "The dropped source stores nothing.");
+		Assert.AreEqual(raisedBefore, fixture.Raised.Count, "The host is not told of diagnostics the server no longer owns.");
+		Assert.AreSequenceEqual(["from document"], [.. stored[^1].Diagnostics!.Select(static item => item.Message)]);
 	}
 
 	[TestMethod]

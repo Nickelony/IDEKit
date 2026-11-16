@@ -11,8 +11,9 @@ namespace Nickelony.Lsp.Provider;
 /// cannot mask consecutive timeouts on the active one.
 /// </para>
 /// <para>
-/// A timeout on a newer generation than the tracked one starts a streak for that generation. A restart is due
-/// once per generation, when the streak reaches the threshold; a zero threshold disables the restart.
+/// A timeout on a newer generation than the tracked one starts a streak for that generation, and a timeout on an older
+/// one is ignored. A restart is due once per generation, when the streak reaches the threshold; a zero threshold
+/// disables the restart.
 /// </para>
 /// <para>
 /// Timeouts of requests that waited together count as one. A timeout whose request started before the last
@@ -154,14 +155,15 @@ internal sealed class RequestTimeoutCounter
 	/// <param name="startedTimestamp">
 	/// The clock timestamp at which the timed-out attempt started, from the clock that drives the timeouts.
 	/// </param>
-	/// <param name="timedOutTimestamp">The clock timestamp at which the attempt timed out.</param>
+	/// <param name="timedOutTimestamp">The clock timestamp at which the attempt's timeout was due.</param>
 	/// <returns>
 	/// The consecutive timeouts on that generation, whether this timeout was counted, and whether a restart
 	/// is due now, which is at most once per generation.
 	/// </returns>
 	/// <remarks>
 	/// A timeout is not counted when its attempt started before the last counted timeout, because that attempt waited
-	/// during the timeout already counted.
+	/// during the timeout already counted, or when its generation is older than the tracked one, because a replaced
+	/// connection cannot add to the streak of the active one.
 	/// </remarks>
 	internal (int ConsecutiveTimeouts, bool Counted, bool RestartDue) RecordTimeout(
 		long connectionGeneration,
@@ -171,6 +173,9 @@ internal sealed class RequestTimeoutCounter
 	{
 		lock (_syncRoot)
 		{
+			if (connectionGeneration < _trackingGeneration)
+				return (_consecutiveTimeouts, false, false);
+
 			if (_trackingGeneration != connectionGeneration)
 			{
 				_trackingGeneration = connectionGeneration;

@@ -314,7 +314,8 @@ internal sealed class RequestAttemptRunner
 	/// <summary>
 	/// Records one request timeout for its connection generation: consecutive timeouts on the same generation
 	/// count toward the restart threshold, and reaching it marks that generation unhealthy
-	/// at most once. A timeout whose attempt started before the last counted timeout is logged and not counted.
+	/// at most once. A timeout whose attempt started before the last counted timeout, or whose generation is older
+	/// than the tracked one, is logged and not counted.
 	/// </summary>
 	/// <param name="client">The language-server client whose generation should be marked unhealthy.</param>
 	/// <param name="method">The LSP method name used in log text.</param>
@@ -322,10 +323,14 @@ internal sealed class RequestAttemptRunner
 	/// <param name="startedTimestamp">The clock timestamp at which the timed-out attempt started.</param>
 	private void RecordTimeout(ILanguageServerClient client, string method, long connectionGeneration, long startedTimestamp)
 	{
+		// The due moment is the start plus the timeout, not the clock when this continuation runs, because the continuation can lag behind the
+		// fire and a request that started in between must still count as one that did not wait during it.
+		long timeoutTicks = (long)(_requestTimeout.TotalSeconds * _timeProvider.TimestampFrequency);
+
 		(int timeoutCount, bool counted, bool restartDue) = _timeouts.RecordTimeout(
 			connectionGeneration,
 			startedTimestamp,
-			_timeProvider.GetTimestamp()
+			startedTimestamp + timeoutTicks
 		);
 
 		int restartThreshold = _timeouts.RestartThreshold;
@@ -333,7 +338,7 @@ internal sealed class RequestAttemptRunner
 		if (!counted)
 		{
 			_logger.LogDebug(
-				"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s while an earlier timeout of generation {Generation} was already counted; it adds nothing to the {Count} consecutive timeouts.",
+				"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s on generation {Generation} but adds nothing to the {Count} consecutive timeouts, because it waited during a timeout already counted or its generation is replaced.",
 				method,
 				_workspaceRootsDisplayText,
 				_requestTimeout.TotalSeconds,

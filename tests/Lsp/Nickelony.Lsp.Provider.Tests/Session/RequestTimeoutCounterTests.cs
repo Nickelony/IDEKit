@@ -141,6 +141,23 @@ public sealed class RequestTimeoutCounterTests
 		Assert.IsTrue(RecordTimeout(tracker, generation: 6, started: 4, timedOut: 14).Counted);
 	}
 
+	[TestMethod]
+	public void RecordTimeout_FromAGenerationOlderThanTheTrackedOne_IsNotCountedAndLeavesTheStreakAlone()
+	{
+		var tracker = new RequestTimeoutCounter(restartThreshold: 3);
+
+		_ = RecordTimeout(tracker, generation: 6);
+		_ = RecordTimeout(tracker, generation: 6, started: 20, timedOut: 30);
+
+		(int count, bool counted, bool restartDue) = RecordTimeout(tracker, generation: 5, started: 40, timedOut: 50);
+
+		Assert.AreEqual((2, false, false), (count, counted, restartDue), "A late timeout of a replaced connection adds nothing.");
+		Assert.AreEqual(6, tracker.TrackedGeneration);
+		Assert.AreEqual(2, tracker.ConsecutiveTimeouts);
+
+		Assert.AreEqual((3, true, true), RecordTimeout(tracker, generation: 6, started: 30, timedOut: 60), "The streak of the tracked generation goes on.");
+	}
+
 	private static (int ConsecutiveTimeouts, bool Counted, bool RestartDue) RecordTimeout(
 		RequestTimeoutCounter tracker,
 		long generation,
