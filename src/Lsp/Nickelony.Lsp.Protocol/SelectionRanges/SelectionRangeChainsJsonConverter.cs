@@ -93,11 +93,12 @@ internal sealed class SelectionRangeChainsJsonConverter : JsonConverter<Selectio
 			step = parent;
 		}
 
-		SelectionRangePayload? chain = null;
+		// The loop above adds one range at least, so the outermost step exists.
+		var chain = new SelectionRangePayload(ranges[^1]);
 
-		for (int index = ranges.Count - 1; index >= 0; index--)
+		for (int index = ranges.Count - 2; index >= 0; index--)
 			chain = new SelectionRangePayload(ranges[index], chain);
 
-		return chain!;
+		return chain;
 	}
 }
