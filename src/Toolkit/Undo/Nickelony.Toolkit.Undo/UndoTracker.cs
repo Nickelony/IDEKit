@@ -13,11 +13,8 @@ namespace Nickelony.Toolkit.Undo;
 /// for a reader.
 /// </para>
 /// <para>
-/// A group is ambient: <see cref="BeginGroup"/> opens it for the async flow of the caller,
-/// and the entries recorded in that flow join it. The ambient value reaches work that a dispatcher runs after a post,
-/// and it misses work that was queued before the group opened, code that suppressed the flow of the execution context,
-/// and input that a nested dispatcher frame handles. A recorder that can be in one of these cases takes the group
-/// from the code that started the work and passes it to <see cref="UndoHistory.Record"/>.
+/// Groups are ambient: a group covers the entries recorded in the async flow of the caller
+/// that opened it, as <see cref="BeginGroup"/> describes.
 /// </para>
 /// </remarks>
 public sealed class UndoTracker
@@ -250,8 +247,17 @@ public sealed class UndoTracker
 	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// A group that opens while an undo or a redo runs in the same flow adds no step, because what a playback records
 	/// belongs to the running entry.
+	/// </para>
+	/// <para>
+	/// The group is ambient: it joins the entries recorded in the async flow of the caller. That value reaches
+	/// work that a dispatcher runs after a post, and it misses work that was queued before the group opened,
+	/// code that suppressed the flow of the execution context, and input that a nested dispatcher frame handles.
+	/// A recorder that can be in one of these cases takes the group from the code that started the work and passes
+	/// it to <see cref="UndoHistory.Record"/>.
+	/// </para>
 	/// </remarks>
 	public UndoGroup BeginGroup(string description)
 	{

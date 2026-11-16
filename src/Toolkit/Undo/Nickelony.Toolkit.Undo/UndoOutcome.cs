@@ -9,14 +9,16 @@ public enum UndoOutcome
 	/// <summary>The entry ran in the asked direction and moved to the opposite list.</summary>
 	Applied = 1,
 
-	/// <summary>No entry was waiting. After a barrier, the message names it.</summary>
+	/// <summary>No entry was waiting, and after a barrier the message names the barrier.</summary>
 	NothingToApply = 2,
 
 	/// <summary>
-	/// The entry did not run: a check said it is blocked or obsolete,
-	/// it reported that it changed nothing, or a spanning entry has an entry above it. A blocked entry stays,
-	/// and an obsolete one is dropped.
+	/// The entry did not run: a check said it is blocked or obsolete, the entry reported
+	/// that it changed nothing, or a spanning entry has an entry above it.
 	/// </summary>
+	/// <remarks>
+	/// A blocked entry stays, and an obsolete one is dropped.
+	/// </remarks>
 	Refused = 3,
 
 	/// <summary>

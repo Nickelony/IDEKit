@@ -3,8 +3,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <summary>One finished change that a history can undo and do again.</summary>
 /// <remarks>
 /// <para>
-/// An entry is reusable: the same object undoes, redoes and undoes again. The history disposes an entry
-/// that implements <see cref="IDisposable"/> when the entry leaves it without a further run: when it is evicted,
+/// An entry is reusable: the same object undoes, redoes and undoes again. The history disposes an entry that implements
+/// <see cref="IDisposable"/> when the entry leaves it without a further run. An entry leaves when it is evicted,
 /// cleared by a barrier or by a later record, dropped after a failure or an obsolete answer, absorbed by a merge,
 /// or left behind by the removal of its history.
 /// </para>

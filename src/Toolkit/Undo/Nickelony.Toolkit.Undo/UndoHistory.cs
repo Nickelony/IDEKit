@@ -13,8 +13,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <para>
 /// The members are safe to call from any thread, because a file operation finishes on a pool
 /// thread and records there. A record that arrives while a run moves an entry of this history is held and applied
-/// when the run ends, so the lists show the order of the changes. <see cref="Changed"/> is raised on the thread
-/// that changed the lists, outside the lock.
+/// when the run ends, so the lists show the order of the changes.
 /// </para>
 /// </remarks>
 public sealed class UndoHistory
@@ -35,6 +34,9 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>Raised after the lists or the saved point changed.</summary>
+	/// <remarks>
+	/// It is raised on the thread that changed the lists, outside the lock.
+	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>The key that the tracker finds this history under.</summary>
@@ -279,14 +281,13 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// <para>
 	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry,
-	/// for an entry that cannot merge because its group closed. The caller extends the entry, so that its undo and redo
-	/// cover the change, only when the call returns <see langword="true"/>, because an entry that the history declined
-	/// must stay as it was.
+	/// or for one that cannot merge because its group closed. The caller extends the entry over the change
+	/// only when the call returns <see langword="true"/>, because a declined entry must stay as it was.
 	/// </para>
 	/// <para>
-	/// A call made while an undo or a redo runs in the calling flow returns <see langword="false"/>, because the change
-	/// belongs to the running entry. Otherwise, a group that is open and holds a child for this history
-	/// answers before every other check: <see langword="true"/> when the entry is the last child for this history
+	/// A call made while an undo or a redo runs in the calling flow returns <see langword="false"/>,
+	/// because the change belongs to the running entry. Otherwise, an open group that holds a child for this history
+	/// answers before every other check: <see langword="true"/> when the entry is the last child for this history,
 	/// and <see langword="false"/> otherwise, because the group has no revision yet and commits the entry
 	/// with the state after the change. Without such a group, the call declines in these cases:
 	/// </para>
