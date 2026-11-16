@@ -8,10 +8,12 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A stroke by position names the key that US QWERTY has at a place, and a layout
-/// says which key the user finds there: the place <c>Z</c> holds <c>W</c> on AZERTY and <c>Y</c> on QWERTZ.
-/// The key and the label differ, because the key is the one that the platform reports and the label
-/// is what the cap says: on a German layout under Windows the key at the <see cref="KeyCode.Backslash"/> place
+/// A stroke by position names the key that US QWERTY has at a place, and a layout says which key
+/// the user finds there: the place <c>Z</c> holds <c>W</c> on AZERTY and <c>Y</c> on QWERTZ.
+/// </para>
+/// <para>
+/// The key and the label differ, because the key is what the platform reports and the label
+/// is what the cap says. On a German layout under Windows, the key at the <see cref="KeyCode.Backslash"/> place
 /// is the one that the platform calls <see cref="KeyCode.Slash"/>, and its cap says <c>#</c>. Conflicts compare keys,
 /// and a display shows a label only for a punctuation key.
 /// </para>

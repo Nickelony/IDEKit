@@ -39,11 +39,27 @@ public readonly record struct KeyStroke
 	/// <param name="modifiers">The modifier flags pressed with the key; must not set undefined flags.</param>
 	/// <param name="kind">Whether the stroke names the key by character or by position.</param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="key"/> is not a defined <see cref="KeyCode"/> member,
-	/// <paramref name="modifiers"/> sets bits outside the defined <see cref="KeyModifiers"/> flags,
+	/// The stroke is invalid, because one of these holds:
+	/// <list type="bullet">
+	/// <item><description><paramref name="key"/> is not a defined <see cref="KeyCode"/> member.</description></item>
+	/// <item>
+	/// <description>
+	/// <paramref name="modifiers"/> sets bits outside the defined <see cref="KeyModifiers"/> flags.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// <paramref name="key"/> is the double tap of a modifier and <paramref name="modifiers"/>
-	/// is not <see cref="KeyModifiers.None"/>, <paramref name="kind"/> is not a defined member,
-	/// or <paramref name="kind"/> is <see cref="KeyStrokeKind.Position"/> and <paramref name="key"/> has no position.
+	/// is not <see cref="KeyModifiers.None"/>.
+	/// </description>
+	/// </item>
+	/// <item><description><paramref name="kind"/> is not a defined member.</description></item>
+	/// <item>
+	/// <description>
+	/// <paramref name="kind"/> is <see cref="KeyStrokeKind.Position"/> and <paramref name="key"/> has no position.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	/// <remarks>
 	/// A function key, an arrow, Enter, a keypad key, a media key and a gesture are the same key on every layout,

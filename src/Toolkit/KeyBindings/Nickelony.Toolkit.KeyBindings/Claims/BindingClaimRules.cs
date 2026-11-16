@@ -12,9 +12,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 internal static class BindingClaimRules
 {
 	/// <summary>
-	/// Finds the existing claim that can be active at the same time as a candidate claim:
-	/// the claim of the same context, the always-active claim, or - for an always-active candidate -
-	/// a context-scoped claim.
+	/// Finds the collected claim that is co-active with a candidate claim: the claim of the same context,
+	/// the always-active claim, or, for an always-active candidate, a context-scoped claim.
 	/// </summary>
 	/// <param name="claims">The claims collected so far.</param>
 	/// <param name="candidate">The claim under test, carrying its context token and chord.</param>

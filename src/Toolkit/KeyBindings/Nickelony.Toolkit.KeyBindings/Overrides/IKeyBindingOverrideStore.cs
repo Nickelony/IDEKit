@@ -15,14 +15,36 @@ public interface IKeyBindingOverrideStore
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
 	/// <returns>The overrides to apply; must not be <see langword="null"/> and must be a complete graph.</returns>
 	/// <exception cref="InvalidDataException">
-	/// The persisted document cannot be read at all, such as a file
-	/// that is not valid JSON. <c>KeyBindingService.CreateAsync</c> propagates it, so a host
-	/// starts from the catalog defaults with <c>KeyBindingService.Create</c> over an empty document,
-	/// and <c>IKeyBindingService.ReloadAsync</c> answers <c>KeyBindingOutcome.InvalidOverrides</c>,
-	/// which keeps the bindings the service holds; a store must throw it instead of returning an empty document,
-	/// because an empty document is a valid one that replaces them. A store that cannot read its document also refuses
-	/// the saves that would replace it, because the service saves the whole document.
+	/// The persisted document cannot be read at all, such as a file that is not valid JSON.
 	/// </exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// <c>KeyBindingService.CreateAsync</c> propagates the exception, so a host starts from the catalog defaults
+	/// with <c>KeyBindingService.Create</c> over an empty document.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <c>IKeyBindingService.ReloadAsync</c> answers <c>KeyBindingOutcome.InvalidOverrides</c>,
+	/// which keeps the bindings the service holds.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A store must throw the exception instead of returning an empty document, because an empty document is a valid
+	/// one that replaces the bindings.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A store that cannot read its document also refuses the saves that would replace it, because the service saves
+	/// the whole document.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// </remarks>
 	Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken);
 
 	/// <summary>Persists a committed override snapshot.</summary>

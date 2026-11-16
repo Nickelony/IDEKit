@@ -68,29 +68,62 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// <para>
 	/// The caller marks the input event consumed for <see cref="KeyStrokeDispatchOutcome.Dispatched"/>,
 	/// <see cref="KeyStrokeDispatchOutcome.Pending"/> and <see cref="KeyStrokeDispatchOutcome.Abandoned"/>,
-	/// because a buffered chord consumed the press. A press starts
-	/// or continues a chord only while a bound command that can run is still reachable from the buffered chord.
-	/// When none is, the press drops the buffer and reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/>
-	/// if no chord was buffered, so a chord that cannot run never consumes
-	/// its first press. If a chord was buffered, the press reports <see cref="KeyStrokeDispatchOutcome.Abandoned"/>
-	/// and leaves the dropped combination in <see cref="AbandonedChord"/>, so the wrong second stroke of a chord
-	/// is neither typed nor run as the control's own binding. That holds as well for a press that completes a bound
-	/// chord whose command cannot run, unless the chord is also a strict prefix of a longer bound chord that a command
-	/// that can run completes, in which case the continuation wins and the press is buffered. A buffered chord
-	/// is dropped when <paramref name="context"/> differs from the one it was started in, and then the press starts
-	/// a fresh chord. A chord that holds <see cref="KeyChord.MaxStrokeCount"/> strokes is dropped by the next press,
-	/// which reports <see cref="KeyStrokeDispatchOutcome.Abandoned"/>. A gesture (<see cref="KeyStroke.IsGesture"/>)
-	/// is a chord of one stroke, so it ends a chord in progress and resolves alone.
+	/// because a buffered chord consumed the press.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A press starts or continues a chord only while a bound command
+	/// that can run is still reachable from the buffered chord. When none is, the press drops the buffer and reports
+	/// <see cref="KeyStrokeDispatchOutcome.NotHandled"/> if no chord was buffered, so a chord that cannot run
+	/// never consumes its first press.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// If a chord was buffered, the press reports <see cref="KeyStrokeDispatchOutcome.Abandoned"/> and leaves
+	/// the dropped combination in <see cref="AbandonedChord"/>, so the wrong second stroke of a chord is neither typed
+	/// nor run as the control's own binding.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The same holds for a press that completes a bound chord whose command cannot run,
+	/// unless the chord is also a strict prefix of a longer bound chord that a command that can run completes.
+	/// Then the continuation wins, and the press is buffered.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A buffered chord is dropped when <paramref name="context"/> differs
+	/// from the one it was started in, and then the press starts a fresh chord.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A chord that holds <see cref="KeyChord.MaxStrokeCount"/> strokes is dropped by the next press,
+	/// which reports <see cref="KeyStrokeDispatchOutcome.Abandoned"/>.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A gesture (<see cref="KeyStroke.IsGesture"/>) is a chord of one stroke, so it ends a chord in progress
+	/// and resolves alone.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// A press reads as a stroke by character and, when the key has a place on the keyboard, as a stroke by position.
+	/// The dispatcher settles one reading per press. It probes the claims of the active context
+	/// first and then the always-active claims, and within a tier it probes the reading by character before the reading
+	/// by position.
 	/// </para>
 	/// <para>
-	/// A press reads as a stroke by character and, when the key has a place
-	/// on the keyboard, as a stroke by position, and the dispatcher settles one reading per press. It probes the claims
-	/// of the active context first and then the always-active claims, and within a tier the reading by character
-	/// before the reading by position. A probe settles the press when it completes a bound chord whose command can run,
+	/// A probe settles the press when it completes a bound chord whose command can run,
 	/// which is dispatched, or when it is a strict prefix of a bound chord that such a command completes,
 	/// which becomes the pending chord. Hence a binding of the active context beats an always-active binding
-	/// of the other kind of stroke, and when both readings of a press are bound to different commands in one tier
-	/// the binding by character runs, which keeps the binding by position reachable on a layout where the keys differ.
+	/// of the other kind of stroke, and when both readings of a press are bound to different commands in one tier,
+	/// the binding by character runs. That keeps the binding by position reachable on a layout where the keys differ.
 	/// <see cref="PendingChord"/> holds the readings that settled.
 	/// </para>
 	/// </remarks>

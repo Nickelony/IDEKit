@@ -6,17 +6,38 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Collection of key binding overrides with a schema version, serializable as XML or JSON.</summary>
 /// <remarks>
-/// An override entry replaces its command's catalog defaults: the command claims
-/// exactly the entry's bindings, an empty list unbinds it, and a <see cref="KeyBindingRemappingPolicy.HostReserved"/>
-/// command ignores its entry. An entry whose bindings are all invalid falls back to the catalog defaults
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// An override entry replaces its command's catalog defaults: the command claims exactly the entry's bindings,
+/// an empty list unbinds it, and a <see cref="KeyBindingRemappingPolicy.HostReserved"/> command ignores its entry.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An entry whose bindings are all invalid falls back to the catalog defaults
 /// and logs a warning when the overrides load. The warning carries an event id from the key bindings block of the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#log-event-ids">log event ids registry</see>.
-/// Only <see cref="CurrentVersion"/> is written,
-/// and the service reads it and the version before it, which holds no binding by position and so reads unchanged;
-/// any other version is rejected. A reader of an earlier build finds no key named <c>[W]</c> in a binding by position,
-/// skips the binding, and could then delete or rewrite its entry, so the version rises with the first
-/// document that can hold one. The collections stay mutable <see cref="List{T}"/> properties so the serializers
-/// can populate them.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Only <see cref="CurrentVersion"/> is written. The service reads it and the version before it, which holds no binding
+/// by position and so reads unchanged. Any other version is rejected.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A reader of an earlier build finds no key named <c>[W]</c> in a binding by position, skips the binding,
+/// and could then delete or rewrite its entry, so the version rises with the first document that can hold one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The collections stay mutable <see cref="List{T}"/> properties so the serializers can populate them.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class KeyBindingOverrides
 {

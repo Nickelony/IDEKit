@@ -7,16 +7,44 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// of a modifier.
 /// </summary>
 /// <remarks>
-/// Values are dense from <c>1</c>, package-owned, and a persisted contract; an adapter maps
-/// through an explicit table, not an integer cast. The members from <see cref="MouseLeft"/> on are gestures:
-/// a press of a mouse button and the double tap of a modifier key. A gesture binds through the same service,
-/// contexts and conflict rules as a key, and it is a chord of one stroke. Member names are the canonical
-/// serialized names - the unshifted US character or physical position, not the active layout's label.
-/// <c>0</c> (the <see langword="default"/>) is not a member. The set keeps every desktop key
-/// a host can bind as a shortcut, including the browser, media and application-launch keys, and leaves out only keys
-/// that can never be a shortcut, such as the modifier and lock keys. A toolkit adapter converts a toolkit
-/// key outside the set to <see langword="null"/>. The enum can grow as a platform adds a key or a gesture, so a host
-/// that switches over it keeps a default branch; a new member takes the next value and no member is renumbered.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The values are dense from <c>1</c>, package-owned, and a persisted contract, so an adapter maps
+/// them through an explicit table, not an integer cast.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Member names are the canonical serialized names: the unshifted US character or physical position, not the active
+/// layout's label.
+/// </description>
+/// </item>
+/// <item><description><c>0</c> (the <see langword="default"/>) is not a member.</description></item>
+/// <item>
+/// <description>
+/// The set keeps every desktop key a host can bind as a shortcut, including the browser,
+/// media and application-launch keys, and leaves out only keys that can never be a shortcut, such as the modifier
+/// and lock keys.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A toolkit adapter converts a toolkit key outside the set to <see langword="null"/>.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The members from <see cref="MouseLeft"/> on are gestures: a press of a mouse button and the double tap
+/// of a modifier key. A gesture binds through the same service, contexts and conflict rules as a key, and it is a chord
+/// of one stroke.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The enum can grow as a platform adds a key or a gesture, so a host that switches over it keeps a default branch.
+/// A new member takes the next value, and no member is renumbered.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public enum KeyCode
 {

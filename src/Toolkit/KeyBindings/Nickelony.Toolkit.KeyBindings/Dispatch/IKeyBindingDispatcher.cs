@@ -13,22 +13,23 @@ public interface IKeyBindingDispatcher
 {
 	/// <summary>Tries to dispatch a key press to the command bound to the chord it forms.</summary>
 	/// <param name="keyPress">
-	/// The key press to dispatch, which reads as a stroke by character and, when the key has a place on the keyboard,
-	/// as a stroke by position. An uninitialized press is never bound, and a <see cref="KeyStroke"/> converts
-	/// to the press that reads as it.
+	/// The press to dispatch. It reads as a stroke by character and, when the key has a place, as a stroke by position.
+	/// An uninitialized press is never bound, and a <see cref="KeyStroke"/> converts to the press that reads as it.
 	/// </param>
 	/// <param name="context">
 	/// The active context token, or <see langword="null"/> for the always-active context. A host with no contexts
 	/// passes <see langword="null"/>.
 	/// </param>
 	/// <returns>
-	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when the press
-	/// completed a bound chord and its command was handed
-	/// to the run callback, <see cref="KeyStrokeDispatchOutcome.Pending"/> when the press started or continued a chord,
-	/// <see cref="KeyStrokeDispatchOutcome.Abandoned"/> when it could not continue the chord in progress,
-	/// or <see cref="KeyStrokeDispatchOutcome.NotHandled"/> when it did none of these. The caller marks the input event
-	/// consumed for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/>.
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when the press completed a bound chord
+	/// and its command was handed to the run callback; <see cref="KeyStrokeDispatchOutcome.Pending"/> when it started
+	/// or continued a chord; <see cref="KeyStrokeDispatchOutcome.Abandoned"/> when it could not continue
+	/// the chord in progress; otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>.
 	/// </returns>
+	/// <remarks>
+	/// The caller marks the input event consumed for every outcome
+	/// but <see cref="KeyStrokeDispatchOutcome.NotHandled"/>.
+	/// </remarks>
 	KeyStrokeDispatchOutcome Dispatch(KeyPress keyPress, string? context);
 
 	/// <summary>Discards the chord in progress, if any, so the next stroke starts a fresh chord.</summary>

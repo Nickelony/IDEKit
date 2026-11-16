@@ -31,20 +31,30 @@ public enum KeyChordRecordOutcome
 /// <summary>Collects the strokes a user presses to define a shortcut, the way a "define keybinding" box does.</summary>
 /// <remarks>
 /// <para>
-/// A host feeds it one key-down event at a time. It ignores auto-repeat, a press of a modifier alone and a key
-/// that cannot be bound, it treats Escape pressed alone as a cancel, and it keeps the strokes in a draft chord
-/// until the host reads <see cref="Draft"/> and calls <see cref="Reset"/>. <see cref="StrokeKind"/> says which reading
-/// of each press it records. <see cref="HeldModifiers"/> follows the modifiers held after the latest event, so the host
-/// can show the live text of the draft followed by the modifiers held for the next stroke.
+/// A host feeds it one key-down event at a time, and the recorder keeps the strokes in a draft chord until the host
+/// reads <see cref="Draft"/> and calls <see cref="Reset"/>.
 /// </para>
-/// <para>
-/// Tab and Shift+Tab are not recorded unless <see cref="RecordsPlainTab"/> is set: the recorder returns
-/// <see cref="KeyChordRecordOutcome.PassedOn"/> so the focus can leave the box by keyboard. Tab with Control,
-/// Alt or Meta is recorded, so Ctrl+Tab stays bindable.
-/// </para>
-/// <para>
-/// The recorder is not thread-safe: the host feeds it from its input thread.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>It ignores auto-repeat, a press of a modifier alone and a key that cannot be bound.</description>
+/// </item>
+/// <item><description>It treats Escape pressed alone as a cancel.</description></item>
+/// <item><description><see cref="StrokeKind"/> says which reading of each press it records.</description></item>
+/// <item>
+/// <description>
+/// <see cref="HeldModifiers"/> follows the modifiers held after the latest event, so the host can show the live text
+/// of the draft followed by the modifiers held for the next stroke.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Tab and Shift+Tab are not recorded unless <see cref="RecordsPlainTab"/> is set. The recorder returns
+/// <see cref="KeyChordRecordOutcome.PassedOn"/> for them, so the focus can leave the box by keyboard.
+/// </description>
+/// </item>
+/// <item><description>Tab with Control, Alt or Meta is recorded, so Ctrl+Tab stays bindable.</description></item>
+/// <item><description>The recorder is not thread-safe: the host feeds it from its input thread.</description></item>
+/// </list>
 /// </remarks>
 public sealed class KeyChordRecorder
 {

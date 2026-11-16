@@ -15,8 +15,8 @@ internal static class KeyCodeRules
 	internal static bool IsDoubleTap(KeyCode key) => key is >= KeyCode.ShiftDoubleTap and <= KeyCode.MetaDoubleTap;
 
 	/// <summary>
-	/// Tells whether a stroke by position can name a code: a key of the US main block that carries a printed character,
-	/// or the extra key of a 102-key or 105-key keyboard.
+	/// Tells whether a stroke by position can name a code: a US main-block key with a printed character, or the extra
+	/// key of a 102-key or 105-key keyboard.
 	/// </summary>
 	/// <remarks>
 	/// A function key, an arrow, Enter, a keypad key, a media key and a gesture are the same key on every layout,

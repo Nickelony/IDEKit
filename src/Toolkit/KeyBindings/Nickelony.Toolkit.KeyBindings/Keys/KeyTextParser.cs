@@ -7,30 +7,56 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Canonical"/> reads the canonical names - the <see cref="KeyCode"/> member names, the main-row digits
-/// and the modifier aliases <c>ctrl</c>, <c>cmd</c>, <c>command</c>, <c>super</c>, <c>win</c> and <c>windows</c> -
-/// which is what <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> read.
-/// <c>KeyDisplayProfile.CreateParser</c> adds the text a display profile renders, such as <c>NumPad 0</c>
-/// or <c>Esc</c> and, over the macOS profile, the glyph modifiers written without a separator (<c>⇧⌘Z</c>),
-/// so a shortcut editor reads back the text it showed.
+/// <see cref="Canonical"/> reads the canonical names: the <see cref="KeyCode"/> member names, the main-row digits,
+/// and the modifier aliases <c>ctrl</c>, <c>cmd</c>, <c>command</c>, <c>super</c>, <c>win</c> and <c>windows</c>.
+/// <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> read those names.
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <c>KeyDisplayProfile.CreateParser</c> adds the text a display profile renders,
+/// such as <c>NumPad 0</c> or <c>Esc</c>, and over the macOS profile the glyph modifiers written
+/// without a separator (<c>⇧⌘Z</c>), so a shortcut editor reads back the text it showed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A parser is immutable. <see cref="WithModifierAlias"/>, <see cref="WithoutModifierAlias"/>,
-/// <see cref="WithKeyAlias"/> and <see cref="WithoutKeyAlias"/> return copies with another alias set, and the rendered
-/// labels of the profile are aliases too. A label of the profile wins over a canonical name when both spell
+/// <see cref="WithKeyAlias"/> and <see cref="WithoutKeyAlias"/> return copies with another alias set.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The rendered labels of the profile are aliases too, and a label wins over a canonical name when both spell
 /// the same text, such as the macOS <c>Delete</c> for the Backspace key. Matching ignores case.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A stroke is modifiers joined by <c>+</c> (whitespace around it is ignored), by the separator of the profile,
-/// or by nothing after a glyph, and then one key. A chord is strokes separated by a space, a tab, a comma or the stroke
-/// separator of the profile, and a run of separators is tolerated. A key label may hold a space, so the parser tries
-/// each label that fits and keeps the reading that consumes the whole text.
-/// </para>
-/// <para>
+/// or by nothing after a glyph, and then one key.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A chord is strokes separated by a space, a tab, a comma or the stroke separator of the profile, and a run
+/// of separators is tolerated.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A key label may hold a space, so the parser tries each label that fits and keeps the reading that consumes
+/// the whole text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A key in brackets, such as <c>Ctrl+[W]</c>, is a stroke by position. Only a whole canonical
 /// name of a key of the position set is read between the brackets, never a label of a display profile or an alias,
 /// so <c>[Comma]</c> is a stroke by position and <c>[,]</c> is not.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class KeyTextParser
 {

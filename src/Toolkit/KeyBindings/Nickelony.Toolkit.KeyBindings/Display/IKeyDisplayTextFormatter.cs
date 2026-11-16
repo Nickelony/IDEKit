@@ -12,9 +12,8 @@ public interface IKeyDisplayTextFormatter
 	/// <summary>Returns the display text for a single key stroke.</summary>
 	/// <param name="keyStroke">The key stroke to render.</param>
 	/// <param name="layout">
-	/// The active keyboard layout, or <see langword="null"/> when none is known. A stroke by position
-	/// shows what the key at its place shows under the layout, and a stroke by character of a punctuation key may show
-	/// the label of its cap.
+	/// The active keyboard layout, or <see langword="null"/> when none is known. A stroke by position shows
+	/// the layout's label for its place, and a stroke by character of a punctuation key may show the label of its cap.
 	/// </param>
 	/// <returns>The display text, for example <c>Control+Shift+S</c>.</returns>
 	/// <exception cref="ArgumentException"><paramref name="keyStroke"/> is uninitialized.</exception>

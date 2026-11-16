@@ -8,14 +8,31 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// Converts a persisted override entry to the chords it declares and a chord back to the stored stroke shape.
 /// </summary>
 /// <remarks>
-/// The codec is the single home
-/// of the strict persisted grammar: it accepts only exact canonical <see cref="KeyCode"/> member names, never a numeric
-/// or alias form, so tolerating typed input in <c>KeyChord.TryParse</c> does not loosen a stored document.
+/// <para>
+/// The codec is the single home of the strict persisted grammar. It accepts only exact
+/// canonical <see cref="KeyCode"/> member names, never a numeric or alias form, so tolerating typed input
+/// in <c>KeyChord.TryParse</c> does not loosen a stored document.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A stroke by position stores its member name in brackets, so <c>[W]</c> is the document form of <c>Control+[W]</c>
-/// with its modifiers, and a main-row digit stores <c>[D1]</c>; a bracketed name of a key outside the position
-/// set is no stroke. A stroke that cannot be parsed is skipped, and a diagnostic is logged when the caller
-/// asks for one. A binding with a skipped stroke is skipped whole, because a chord with a missing stroke
-/// is not the declared chord, and so is a binding of more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
+/// with its modifiers, and a main-row digit stores <c>[D1]</c>.
+/// </description>
+/// </item>
+/// <item><description>A bracketed name of a key outside the position set is no stroke.</description></item>
+/// <item>
+/// <description>
+/// A stroke that cannot be parsed is skipped, and a diagnostic is logged when the caller asks for one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A binding with a skipped stroke is skipped whole, because a chord with a missing stroke is not the declared chord,
+/// and so is a binding of more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed partial class KeyBindingOverrideCodec
 {
@@ -87,9 +104,7 @@ internal sealed partial class KeyBindingOverrideCodec
 	private static string GetKeyName(KeyStroke stroke) => stroke.Kind == KeyStrokeKind.Position ? $"[{stroke.Key}]" : stroke.Key.ToString();
 
 	/// <summary>
-	/// Parses an override entry into the chords that dispatch
-	/// to its command, skipping binding entries that are empty, repeat a chord, contain a stroke that cannot be parsed,
-	/// or hold more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
+	/// Parses an override entry into the chords that dispatch to its command, skipping the bindings that are invalid.
 	/// </summary>
 	/// <param name="entry">The entry to parse.</param>
 	/// <param name="commandId">The command the entry belongs to, for diagnostics.</param>
@@ -97,6 +112,10 @@ internal sealed partial class KeyBindingOverrideCodec
 	/// <see langword="true"/> to log an offending stroke or binding; <see langword="false"/> to parse silently.
 	/// </param>
 	/// <returns>The chords the entry declares, in stored order.</returns>
+	/// <remarks>
+	/// A binding is invalid when it is empty, repeats a chord, contains a stroke that cannot be parsed,
+	/// or holds more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
+	/// </remarks>
 	internal List<KeyChord> ParseEntryBindings(KeyBindingOverrideEntry entry, string commandId, bool logDiagnostics)
 	{
 		var parsed = new List<KeyChord>();

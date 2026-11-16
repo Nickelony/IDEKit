@@ -142,9 +142,8 @@ public sealed record KeyDisplayProfile
 		};
 
 	/// <summary>
-	/// The macOS preset: the glyph modifiers are Control <c>⌃</c>, Option <c>⌥</c> (the Alt key),
-	/// Shift <c>⇧</c> and Command <c>⌘</c> (the Meta key), rendered in the Control, Option, Shift,
-	/// Command order with no separator between them.
+	/// The macOS preset, which renders Control <c>⌃</c>, Option <c>⌥</c> (the Alt key), Shift <c>⇧</c> and Command
+	/// <c>⌘</c> (the Meta key) as glyphs in that order, with no separator between them.
 	/// </summary>
 	/// <remarks>
 	/// The macOS keyboard labels its Backspace key <c>Delete</c>, so <see cref="KeyCode.Backspace"/> renders

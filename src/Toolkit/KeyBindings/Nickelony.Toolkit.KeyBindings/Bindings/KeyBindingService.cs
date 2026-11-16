@@ -56,8 +56,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	private readonly FrozenSet<string> _contexts;
 
 	// The applied overrides are swapped as one immutable snapshot, like _published, so a reader sees a whole value of each, never a
-	// half-built one. The two fields are swapped one after the other, so a Validate that overlaps a commit can pair the maps of one
-	// state with the overrides of the other; mutations run one at a time, and a reader that overlaps one gets an advisory answer.
+	// half-built one.
+
+	// The two fields are swapped one after the other, so a Validate that overlaps a commit can pair the maps of one state with the
+	// overrides of the other; mutations run one at a time, and a reader that overlaps one gets an advisory answer.
 	private volatile KeyBindingOverrides _appliedOverrides;
 
 	private volatile PublishedSnapshot _published;
@@ -79,19 +81,35 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <paramref name="catalog"/> or <paramref name="overridesStore"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The store returned <see langword="null"/>, or its overrides contain
-	/// a <see langword="null"/> override list, a <see langword="null"/> entry, a <see langword="null"/> command id,
-	/// an entry with a <see langword="null"/> binding list, a <see langword="null"/> binding entry,
-	/// a binding with a <see langword="null"/> stroke list, or a <see langword="null"/> stroke element.
+	/// The store returned <see langword="null"/>, or the overrides contain a <see langword="null"/>
+	/// in one of these places:
+	/// <list type="bullet">
+	/// <item><description>The override list, or an entry of the list.</description></item>
+	/// <item><description>A command id, or the binding list of an entry.</description></item>
+	/// <item><description>A binding entry, or the stroke list of a binding.</description></item>
+	/// <item><description>A stroke element.</description></item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="NotSupportedException">
 	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/>
 	/// nor the version before it.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable
-	/// command owns or that would displace a context-scoped default. They also bind the same chord to two commands
-	/// in co-active contexts, or bind two chords where one is a strict prefix of the other in a co-active context.
+	/// The overrides are not valid, because one of these holds:
+	/// <list type="bullet">
+	/// <item><description>The overrides contain more than one entry for the same command id.</description></item>
+	/// <item>
+	/// <description>
+	/// The overrides bind a chord that an unremappable command owns, or that would displace a context-scoped default.
+	/// </description>
+	/// </item>
+	/// <item><description>The overrides bind the same chord to two commands in co-active contexts.</description></item>
+	/// <item>
+	/// <description>
+	/// The overrides bind two chords where one is a strict prefix of the other in a co-active context.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
@@ -143,10 +161,13 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The overrides contain a <see langword="null"/> override list, a <see langword="null"/> entry,
-	/// a <see langword="null"/> command id, an entry with a <see langword="null"/> binding list,
-	/// a <see langword="null"/> binding entry, a binding with a <see langword="null"/> stroke list,
-	/// or a <see langword="null"/> stroke element.
+	/// The overrides contain a <see langword="null"/> in one of these places:
+	/// <list type="bullet">
+	/// <item><description>The override list, or an entry of the list.</description></item>
+	/// <item><description>A command id, or the binding list of an entry.</description></item>
+	/// <item><description>A binding entry, or the stroke list of a binding.</description></item>
+	/// <item><description>A stroke element.</description></item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="NotSupportedException">
 	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/>

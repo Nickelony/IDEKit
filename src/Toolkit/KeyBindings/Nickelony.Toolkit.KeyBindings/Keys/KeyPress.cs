@@ -31,11 +31,26 @@ public readonly struct KeyPress : IEquatable<KeyPress>
 	/// </param>
 	/// <param name="modifiers">The modifier flags held with the press.</param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="key"/> and <paramref name="position"/> are both <see langword="null"/>,
-	/// <paramref name="key"/> is not a defined <see cref="KeyCode"/> member, <paramref name="position"/> is not a key
-	/// of the position set, <paramref name="key"/> is a gesture and <paramref name="position"/> is set,
-	/// <paramref name="modifiers"/> sets undefined flags, or <paramref name="key"/> is the double tap of a modifier
-	/// and <paramref name="modifiers"/> is not <see cref="KeyModifiers.None"/>.
+	/// The press is invalid, because one of these holds:
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// Both <paramref name="key"/> and <paramref name="position"/> are <see langword="null"/>.
+	/// </description>
+	/// </item>
+	/// <item><description><paramref name="key"/> is not a defined <see cref="KeyCode"/> member.</description></item>
+	/// <item><description><paramref name="position"/> is not a key of the position set.</description></item>
+	/// <item>
+	/// <description><paramref name="key"/> is a gesture and <paramref name="position"/> is set.</description>
+	/// </item>
+	/// <item><description><paramref name="modifiers"/> sets undefined flags.</description></item>
+	/// <item>
+	/// <description>
+	/// <paramref name="key"/> is the double tap of a modifier and <paramref name="modifiers"/>
+	/// is not <see cref="KeyModifiers.None"/>.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	public KeyPress(KeyCode? key, KeyCode? position, KeyModifiers modifiers)
 	{
