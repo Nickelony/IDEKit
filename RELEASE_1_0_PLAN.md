@@ -1076,7 +1076,7 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.30 (INTEL-57)** One shape of a diagnostics set. Status: 28cddef8e, 713ee3af1 (gate m86).
 - [x] **9.31 (EDITOR-235)** A code lens draws at a scale of the editor font, 0.9 by default, and sits centered
   in its row in every binding. Status: c07e7fcb0 (gate m86).
-- [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
+- [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
   Code, Rider and Visual Studio for the editor and the language features, and the established library of each
@@ -1085,7 +1085,10 @@ renamed or moved public member joins the break list of 10.4.
   the severity rule of D23. Each category and each region gets a score out of 10 beside its verdict, as
   REVIEWING.md says, and two cross-cutting reviewers serve 9.1 and 9.4: one for the structure across the
   families (layering, references, placement between projects and folders, namespaces, directories that mix
-  concerns) and one for the names. D25 names the regions that a Fable reviewer hunts bugs in.
+  concerns) and one for the names. D25 names the regions that a Fable reviewer hunts bugs in. Status: the
+  review wave of 2026-11-16 (round 1: structure, names and public surface; round 2: Fable bug hunts and Opus
+  regions), every finding fixed with a regression test, rejected with a reason or open for the owner in
+  OPEN_FINDINGS.md (gate m134).
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
 - [ ] **9.3** Phase gate.
 - [x] **9.4 new** A public API skeleton sweep (owner decisions of 2026-11-13 and D23). An Opus reviewer per
