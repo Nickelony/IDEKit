@@ -58,8 +58,10 @@ internal sealed class StoreTeardown
 		}
 
 		// The lifetime is canceled only after the state lock is released, because a registration on a linked token can run inline on the
-		// canceling thread, so a host callback that blocks on a store operation must not deadlock against this lock. The stop already marked the
-		// store and captured the in-flight work under the lock, so no registered operation can start in between and miss the cancellation.
+		// canceling thread, so a host callback that blocks on a store operation must not deadlock against this lock.
+		//
+		// The stop already marked the store and captured the in-flight work under the lock, so no registered operation can start in
+		// between and miss the cancellation.
 		try
 		{
 			_lifetime.Cancel();

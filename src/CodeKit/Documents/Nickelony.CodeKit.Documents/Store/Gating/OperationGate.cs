@@ -8,19 +8,36 @@ namespace Nickelony.CodeKit.Documents;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The store passes the lock that orders its other state. <see cref="Begin"/> takes that lock
-/// and keeps it from the stop check to the registration, so an operation is admitted
-/// only while the store is not stopping, and a stop that begins afterwards waits for every registered operation.
+/// The store passes the lock that orders its other state. <see cref="Begin"/> takes the lock and keeps it from the stop
+/// check to the registration, so an operation is admitted only while the store is not stopping. A stop that begins
+/// afterwards waits for every registered operation.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A request that fails validation holds nothing: the document's disk gate is taken, and the operation registered,
-/// only after every check passed. Every admitted operation holds the gate, because a file operation on the document,
-/// a stamp capture included, must not interleave with another.
-/// </para>
-/// <para>
-/// <see cref="Admit"/> requires the caller to hold the lock, and the stop
-/// gate throws <see cref="InvalidOperationException"/> when the caller does not. The completion members take
-/// the lock themselves, release what the operation held and complete the waiter task last, so a waiter that resumes
-/// finds the state after the operation.
-/// </para>
+/// only after every check passed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Every admitted operation holds the gate, because a file operation on the document, a stamp capture included,
+/// must not interleave with another.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="Admit"/> requires the caller to hold the lock, and the stop gate throws
+/// <see cref="InvalidOperationException"/> when the caller does not.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The completion members take the lock themselves, release what the operation held, and complete the waiter task last,
+/// so a waiter that resumes finds the state after the operation.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class OperationGate
 {
