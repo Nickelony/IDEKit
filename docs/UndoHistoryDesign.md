@@ -56,7 +56,7 @@ An entry carries what a menu item and a refusal need, and what a group needs to 
   "Undo Rename symbol".
 - **Undo and redo are asynchronous** and return a `ValueTask`, so an entry that runs a file operation awaits it
   and an entry that changes memory completes at once. A synchronous entry is made with `UndoEntryFactory`, which
-  takes two delegates, and its run never leaves the calling thread.
+  takes two delegates, and its run stays on the calling thread unless its history names a dispatcher.
 - **A check per direction is asynchronous** and returns an `UndoReadiness`, because the check of a workspace
   edit opens files and publishes the pending text of views before it compares anything. `Ready` lets the run
   start. `Blocked` says the entry cannot run now and may later, as a path that another program occupies does:
@@ -93,7 +93,7 @@ The tracker holds the histories, so a spanning entry can find its members:
 - **A key is unique.** Creating a history under a key in use throws, and `GetOrCreateHistory` is the call for a
   caller that may find it. A history can change its key (`Rekey`), as the document does when it is renamed. A
   rekey onto a key in use throws, and a host that overwrote a file removes the history of the overwritten file
-  first, with a barrier.
+  first.
 - **A history has a creation sequence number** that the tracker assigns. The order of the numbers is the order
   in which a run takes the lanes of several histories (section 2.8).
 - **Removing a history disposes its entries**, and a spanning entry leaves every history it was on, because it
@@ -131,8 +131,8 @@ A group collects the entries of one user action, so a rename that changes four f
   makes cannot be checked on its own. Such children are recorded as one entry that checks them together, as the
   file changes of a workspace edit are (section 6).
 - **A barrier inside an open group** ends the history it was recorded in. The entries already on that history
-  are cleared, the children of the open group that touch it are dropped with them, and the children that touch
-  other histories stay. A group left with no child adds nothing.
+  are cleared, the children of the open group that touch it are dropped with them, and the children that do not touch it
+  stay. A group left with no child adds nothing.
 
 These rules govern the ambient value, because the command runner starts a run in one synchronous call and disposes
 its group in another execution context:
@@ -258,9 +258,10 @@ The two `Rename symbol` rows are one entry. The rules follow from that:
   unprompted:
   - `UndoHereOnlyAsync` undoes the part of the newest entry that belongs to this history. A child that touches
     several histories ties them together, so the part of a history is the set of histories that its children tie to
-    it. A part of one history is available, and the rest stay as an entry of each set of tied histories, below the
-    entries that blocked them. A history that a child ties to another is refused, because that child cannot be cut. The history checks the part first and cuts only a part that is
-    not blocked, so a refusal leaves the entry whole.
+    it. The call is available when no child ties this history to another, and the rest stay as an entry of each set
+    of tied histories, below the entries that blocked them. A group that a child ties to another history is refused,
+    because that child cannot be cut. The history checks the part first and cuts only a part that is not blocked, so a
+    refusal leaves the entry whole.
   - `DiscardNewest(description)` drops the newest entry from every history it spans without running it, and
     records a described barrier in each of them. The entries older than it are cleared too, because they were
     made for the state it changed. The entries above it stay.
@@ -321,14 +322,14 @@ for it.
   children receive a token that is never canceled, because a group half applied is worse than one applied. The
   token of the caller reaches only the checks and the children before the first change.
 - **A failure sets a barrier.** The entry may have changed part of the state, and the older entries were made for
-  the state before, so each history it was on empties both lists, loses the saved point and keeps the message as
-  the description of the barrier. The result carries the message and the exception, and the command set makes the
+  the state before, so each history it was on empties both lists, loses the saved point and takes the description of the failed run, such
+  as `the failed undo of "Rename symbol"`, as the description of its barrier. The result carries the message and the exception, and the command set makes the
   command fail so that a host hears it through the channels it already watches.
 - **`RecordBarrier(description)` is for an operation that cannot be reverted**, such as a permanent delete, and
   empties both lists of the history it names. The description is what the host shows when the list ends there:
   `NothingToApply` carries "Nothing to undo after {description}". A barrier removes a spanning entry from every
   history it was on.
-- **`Clear()` forgets every entry** with no barrier, as a host does when it closes the folder or replaces the
+- **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the histories belong to. `UndoTracker.Clear()` does it for every history.
 - **Older entries check themselves.** A dropped entry does not drop the ones below it: each carries its own check,
   as the validity function of a Tomb Editor entry does.
