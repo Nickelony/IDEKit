@@ -6,31 +6,39 @@ namespace Nickelony.Lsp.Provider;
 /// Coordinates the background requests of a push-model feature per document: a newer request for a document supersedes
 /// the previous one.
 /// </summary>
-/// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A refresh of every open document runs the per-document requests concurrently up to a fixed bound, so a session
 /// with many open documents sends no unbounded burst and no round trip waits behind another one. Each fan-out call
 /// creates its own concurrency bound.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A request that fails keeps the feature's cached payload: the last known result is a better fallback
 /// than clearing the document until the next success. <see cref="BackgroundFailurePolicy"/> classifies the failure
 /// against the owner's disposal, which closes the coordinator through <see cref="CancelAll"/>; that call cancels
 /// every request without waiting for it and rejects later ones.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A request that ends without settling its document runs again after a short wait while the document keeps the version
 /// it was requested for, once for each wait in <see cref="RetryDelays"/>. The request ends this way when the server
 /// rejected it (a server cancels a pending request with <c>ContentModified</c> when any workspace file changes),
 /// or when the semantic-token legend changed under it. Without the retry, nothing would ask
 /// again until the document changes, and the cached payload would keep describing older text.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A request that timed out, or that the server answered with nothing, is final and is not retried.
 /// A retry of a timed-out request waits as long for a server that is slow, and it would add another timeout
 /// to the streak toward the restart threshold.
-/// </para>
-/// </remarks>
+/// </description>
+/// </item>
+/// </list>
 internal sealed class PerDocumentRequestCoordinator
 {
 	/// <summary>

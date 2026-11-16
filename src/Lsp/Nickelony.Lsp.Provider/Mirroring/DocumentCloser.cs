@@ -53,9 +53,8 @@ internal sealed class DocumentCloser
 	}
 
 	/// <summary>
-	/// Closes one document through its per-document lane: releases the last open lease, defers the close
-	/// while a request lease is still active, and forwards <c>textDocument/didClose</c> when a server session
-	/// is running.
+	/// Closes one document through its per-document lane: it releases the last open lease and forwards
+	/// <c>textDocument/didClose</c> when a server session is running.
 	/// </summary>
 	/// <param name="documentUri">The document to close.</param>
 	/// <param name="cancellationToken">A token that can cancel the close operation.</param>
@@ -63,6 +62,9 @@ internal sealed class DocumentCloser
 	/// <see langword="true"/> to release every open lease of the document, so a document that leaves the served schemes
 	/// closes however often the host opened it; otherwise, one lease.
 	/// </param>
+	/// <remarks>
+	/// The close is deferred while a request lease is still active.
+	/// </remarks>
 	internal async Task CloseDocumentAsync(DocumentUri documentUri, CancellationToken cancellationToken, bool releaseAllOpenLeases = false)
 	{
 		if (_client is null)

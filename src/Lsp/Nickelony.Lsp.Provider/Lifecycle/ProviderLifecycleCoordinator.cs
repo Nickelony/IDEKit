@@ -41,8 +41,10 @@ internal sealed class ProviderLifecycleCoordinator
 
 	private readonly SemaphoreSlim _startLock = new(1, 1);
 
-	// The restart that every caller of a down connection shares, so a caller that is canceled leaves the wait and the restart goes on for the
-	// callers that remain. The field is read and written under its own lock, and the restart clears it before it releases the startup lock, so a
+	// The restart that every caller of a down connection shares, so a caller that is canceled leaves the wait and the
+	// restart goes on for the callers that remain.
+
+	// The field is read and written under its own lock, and the restart clears it before it releases the startup lock, so a
 	// caller that takes the lock afterwards never joins a restart that already ended.
 	private readonly object _sharedRestartGate = new();
 	private Task<bool>? _sharedRestart;
@@ -143,20 +145,40 @@ internal sealed class ProviderLifecycleCoordinator
 	/// after reconnects.
 	/// </summary>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
-	/// <remarks>
-	/// Run this outside a document lane:
-	/// a restart replays tracked documents by queueing per-document scheduler operations,
-	/// and queueing scheduler work from inside an operation is rejected by the scheduler
-	/// and would deadlock the operation's own lane while it waits on the startup lock. Document operations observe
-	/// the connection readiness snapshot instead of starting the connection themselves. A caller writes provider
-	/// state only for an attempt it owns, which begins once the caller holds the startup lock and finds no completed
-	/// start to join. A caller canceled earlier writes nothing, so a start that completed while it waited stays ready.
-	/// A canceled owner marks the provider unavailable unless its own start had already completed. A restart,
-	/// which is a start after an earlier one completed while the client is down, is one task that every caller
-	/// of the down connection shares, because it replays the tracked documents for all of them. The token ends
-	/// only the caller's wait for it: a canceled caller throws, and the restart goes on until it completes,
-	/// fails or the provider is disposed.
-	/// </remarks>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// Run this outside a document lane: a restart replays tracked documents
+	/// by queueing per-document scheduler operations, and queueing scheduler work from inside an operation is rejected
+	/// by the scheduler and would deadlock the operation's own lane while it waits on the startup lock.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Document operations observe the connection readiness snapshot instead of starting the connection themselves.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A caller writes provider state only for an attempt it owns, which begins once the caller holds the startup
+	/// lock and finds no completed start to join. A caller canceled earlier writes nothing, so a start that completed
+	/// while it waited stays ready.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A canceled owner marks the provider unavailable unless its own start had already completed.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A restart, which is a start after an earlier one completed while the client is down, is one task
+	/// that every caller of the down connection shares, because it replays the tracked documents
+	/// for all of them. The token ends only the caller's wait for it: a canceled caller throws, and the restart goes
+	/// on until it completes, fails or the provider is disposed.
+	/// </description>
+	/// </item>
+	/// </list>
 	internal async Task<bool> EnsureConnectionStartedAsync(CancellationToken cancellationToken)
 	{
 		if (_disposal.IsDisposed || _client is not { } client)
@@ -301,9 +323,11 @@ internal sealed class ProviderLifecycleCoordinator
 			// The caller owns an attempt from here on, and only an owner writes provider state for it.
 			ownsAttempt = true;
 
-			// A server that starts and dies is started again by the next request, so the restarts in the window are counted before another one runs.
-			// Only an attempt that finds the client down starts a server, and only one after an earlier session is a restart: a resumed replay on a
-			// ready client starts no process, so the budget neither refuses it nor disposes the live client.
+			// A server that starts and dies is started again by the next request, so the restarts in the window are counted
+			// before another one runs.
+
+			// Only an attempt that finds the client down starts a server, and only one after an earlier session is a restart: a
+			// resumed replay on a ready client starts no process, so the budget neither refuses it nor disposes the live client.
 			bool isRestart = !client.IsReady && _startupState.HasCompletedStartupOnce;
 
 			// A start that replaces a session the provider ended because its requests timed out is counted against the budget of those restarts.
@@ -358,10 +382,12 @@ internal sealed class ProviderLifecycleCoordinator
 		}
 		catch (Exception exception)
 		{
-			// An unexpected startup exception counts like a start that the client reports as not ready, so repeated failures still reach
-			// the hard-failure latch instead of retrying forever; caller cancellation and disposal are handled
-			// above, and a fault observed while disposing is not a startup failure. A caller that owns no attempt, such as a joiner whose
-			// workspace watching restore faults, started nothing, so it counts nothing.
+			// An unexpected startup exception counts like a start that the client reports as not ready, so repeated failures
+			// still reach the hard-failure latch instead of retrying forever; caller cancellation and disposal are handled above,
+			// and a fault observed while disposing is not a startup failure.
+
+			// A caller that owns no attempt, such as a joiner whose workspace watching restore faults, started nothing, so it
+			// counts nothing.
 			if (ownsAttempt && !_disposal.IsDisposed)
 				RegisterFailedStartupAttempt(exception);
 
@@ -431,9 +457,11 @@ internal sealed class ProviderLifecycleCoordinator
 
 			_startupState.ResetStartupFailures();
 
-			// The client ends a session that was marked unhealthy, which a start would end as well, and a ready one, which a restart on request ends.
-			// The caller's token ended only the wait for the lock: from here the stop and the start belong to the restart, so a caller that is
-			// canceled midway leaves a started server and not a stopped one.
+			// The client ends a session that was marked unhealthy, which a start would end as well, and a ready one, which a
+			// restart on request ends.
+
+			// The caller's token ended only the wait for the lock: from here the stop and the start belong to the restart, so a
+			// caller that is canceled midway leaves a started server and not a stopped one.
 			await client.StopAsync(_disposal.Token).ConfigureAwait(false);
 
 			_startupState.InvalidateStartupSucceeded();
@@ -874,9 +902,12 @@ internal sealed class ProviderLifecycleCoordinator
 
 		if (startupSucceeded)
 		{
-			// A server that dies on its own spends the restart limit, and a start that replaces a session the provider ended because its requests
-			// kept timing out spends the limit of the timeout restarts, so neither kind of restart can repeat without end. The request is taken at
-			// every completed start, so one that no restart consumed does not make a later crash count as a timeout restart.
+			// A server that dies on its own spends the restart limit, and a start that replaces a session the provider ended
+			// because its requests kept timing out spends the limit of the timeout restarts, so neither kind of restart can
+			// repeat without end.
+
+			// The request is taken at every completed start, so one that no restart consumed does not make a later crash count as
+			// a timeout restart.
 			bool endedByTimeouts = _timeouts.TryTakeRestartRequest();
 
 			if (isRestart)

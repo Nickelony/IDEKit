@@ -5,10 +5,10 @@ namespace Nickelony.Lsp.Provider;
 /// </summary>
 internal enum RequestSendPolicy
 {
-	/// <summary>
-	/// The request only reads or computes, so a second send is harmless. Each send has a timeout that counts
-	/// toward the restart threshold, and a connection boundary earns one retry.
-	/// </summary>
+	/// <summary>The request only reads or computes, so a second send is harmless.</summary>
+	/// <remarks>
+	/// Each send has a timeout that counts toward the restart threshold, and a connection boundary earns one retry.
+	/// </remarks>
 	Repeatable,
 
 	/// <summary>The request can change state on the server, so a second send could repeat the change.</summary>

@@ -51,8 +51,8 @@ internal sealed class DocumentRequestReleaseRunner
 	}
 
 	/// <summary>
-	/// Releases one request lease inside the record's per-document lane, completes a close that was deferred
-	/// while the lease was active, and closes the server copies of the idle records the release evicts.
+	/// Releases one request lease in the record's per-document lane, completes a deferred close, and closes the server
+	/// copies of the idle records it evicts.
 	/// </summary>
 	/// <param name="requestLease">The lease bound to the tracked record.</param>
 	/// <param name="cancellationToken">

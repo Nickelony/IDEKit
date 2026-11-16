@@ -73,10 +73,11 @@ internal sealed class DocumentRequestPipeline(
 				return request.FallbackValue;
 			}
 
-			// Dispatch the request against the URI the server holds the document under, which is the spelling of the first open: the host may
-			// spell the document differently by now, for example after a rename that only changes its case. The outcome is classified instead of
-			// the response value: a non-nullable struct response never compares equal to null, so a null check would silently parse a default
-			// value instead of returning the fallback value.
+			// Dispatch the request against the URI the server holds the document under, which is the spelling of the first open:
+			// the host may spell the document differently by now, for example after a rename that only changes its case.
+
+			// The outcome is classified instead of the response value: a non-nullable struct response never compares equal to
+			// null, so a null check would silently parse a default value instead of returning the fallback value.
 			DocumentUri serverDocumentUri = requestLease.CurrentDocumentUri ?? documentUri;
 			var document = new RequestedDocument(serverDocumentUri, documentText, context.LineTerminatorOperations);
 
@@ -88,10 +89,11 @@ internal sealed class DocumentRequestPipeline(
 				request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default
 			);
 
-			// The document is synchronized once, and the runner's retry after a connection boundary does not synchronize it again: the request
-			// lease makes the restart that the retry waits for reopen the document on the new connection. A rename that lands meanwhile moves
-			// that record to its new URI, which the replay of the restart reopens even when the rename came after the replay took its
-			// snapshots, so the retry is built again under the current URI.
+			// The document is synchronized once, and the runner's retry after a connection boundary does not synchronize it
+			// again: the request lease makes the restart that the retry waits for reopen the document on the new connection.
+
+			// A rename that lands meanwhile moves that record to its new URI, which the replay of the restart reopens even when
+			// the rename came after the replay took its snapshots, so the retry is built again under the current URI.
 			(bool succeeded, TResponse? response) = await requestRunner
 				.SendOutcomeAsync(
 					request: request.BuildRequest(new TextDocumentIdentifier(serverDocumentUri.ToString()), position, document),

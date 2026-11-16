@@ -83,10 +83,13 @@ internal sealed class DocumentRenameCoordinator
 			_signals.Renamed(renameRequest.RenamedDocument.DocumentUri);
 
 			// A rename that keeps the content carried the cached semantic tokens and diagnostics to the new URI, so the announced
-			// state is already current and no server round-trip is needed. A rename that changed the content of a
-			// server-open document behaves like an ordinary open: refresh the semantic tokens and pull diagnostics for
-			// the renamed document, after the renamed or cleared state has been announced. A record the server did not
-			// hold open sent no open, so a request for its new URI would ask about a document the server lacks.
+			// state is already current and no server round-trip is needed.
+
+			// A rename that changed the content of a server-open document behaves like an ordinary open: refresh the semantic
+			// tokens and pull diagnostics for the renamed document, after the renamed or cleared state has been announced.
+
+			// A record the server did not hold open sent no open, so a request for its new URI would ask about a document the
+			// server lacks.
 			if (ContentChangedByRename(renameRequest))
 				_signals.Synchronized(renameRequest.RenamedDocument, DocumentSynchronizationKind.Open);
 
@@ -216,10 +219,12 @@ internal sealed class DocumentRenameCoordinator
 	/// </summary>
 	/// <returns>
 	/// <see langword="true"/> when the server held the document open and the rename
-	/// changed its content; otherwise, <see langword="false"/>. A rename that keeps the content carries its cached
-	/// payloads along unchanged. A record the server did not hold open sends no open, so it has nothing to refresh
-	/// until a later synchronization opens it.
+	/// changed its content; otherwise, <see langword="false"/>.
 	/// </returns>
+	/// <remarks>
+	/// A rename that keeps the content carries its cached payloads along unchanged. A record the server did not hold
+	/// open sends no open, so it has nothing to refresh until a later synchronization opens it.
+	/// </remarks>
 	private static bool ContentChangedByRename(DocumentRenameDirective renameRequest)
 	{
 		if (!renameRequest.ReopenServerDocument)

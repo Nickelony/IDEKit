@@ -5,24 +5,32 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Mirrors the host's documents to the language server through one lane per document.</summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// Every operation on one document runs in that document's lane, so the tracked record, the server copy
 /// and the temporary request leases never see two operations at once. An operation never starts the connection:
 /// each entry point ensures it before the operation runs and the operation only observes the readiness snapshot,
 /// because a restart replays the tracked documents through the same scheduler.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Each entry point reserves its place among the calls on the document when the host
 /// makes the call, and only then waits for the connection, so the calls reach the document's lane in the order
 /// the host made them, whichever order their waits end in. A call completes its reservation on every exit path:
 /// an update when it has joined the scheduler, so a later update can still supersede it, and the other calls
 /// when they have finished.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The synchronizer announces what happened to a document through <see cref="DocumentSignals"/>
 /// and knows nothing of the features that consume the signals: the order in which they react belongs to the provider
 /// that composes them.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class MirroredDocumentSynchronizer
 {
@@ -163,14 +171,18 @@ internal sealed class MirroredDocumentSynchronizer
 
 	/// <summary>Ensures the connection outside the document's lane and then opens the document.</summary>
 	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The connection must be ensured before an operation runs:
 	/// a restart replay queues per-document scheduler operations, and queueing them from inside an operation
 	/// is rejected by the scheduler and can deadlock the operation's own lane
 	/// while it waits on the startup lock. An operation therefore never starts the connection itself; it only observes
 	/// <see cref="ProviderLifecycleCoordinator.IsConnectionReady"/> after this flow returns.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// Unlike an update, an open cannot be re-established by a later operation that supplies content: the open lease
 	/// the host acquired must not be dropped. When the open's operation ran while a startup or a restart replay
 	/// owned the tracked records, or while the provider had cleared its startup flag but the client was still ready,
@@ -178,7 +190,9 @@ internal sealed class MirroredDocumentSynchronizer
 	/// A retry whose start fails records the open locally for the next replay
 	/// unless the client is ready or a replay is pending, and a connection that keeps failing leaves the open unapplied
 	/// like every other failed-startup operation.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	private async Task OpenDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
@@ -643,13 +657,15 @@ internal sealed class MirroredDocumentSynchronizer
 				_pendingCloses.Cancel(documentUri);
 		}
 
-		// A change the negotiated synchronization mode could not express does not advance the server's copy, so a
-		// refresh computed from it would describe stale content (stale semantic tokens, for example). A request-driven
-		// change refreshes too: the host's update with the same text finds nothing to send afterwards, so it would
-		// refresh nothing, and the tokens the server computed for the earlier text would stay. A request-driven open
-		// is the temporary open of a document the host does not show, so it refreshes nothing. The host's open that takes the first open
-		// lease of a document the server already holds with the same text, such as one a request mirrored, sends nothing and refreshes,
-		// because the host shows the document for the first time.
+		// A change the negotiated synchronization mode could not express does not advance the server's copy, so a refresh
+		// computed from it would describe stale content (stale semantic tokens, for example).
+
+		// A request-driven change refreshes too: the host's update with the same text finds nothing to send afterwards, so it
+		// would refresh nothing, and the tokens the server computed for the earlier text would stay. A request-driven open is
+		// the temporary open of a document the host does not show, so it refreshes nothing.
+
+		// The host's open that takes the first open lease of a document the server already holds with the same text, such as
+		// one a request mirrored, sends nothing and refreshes, because the host shows the document for the first time.
 		if (
 			result.Outcome == DocumentMirrorOutcome.SucceededAndAnnounced
 			&& result.Document is { } synchronizedDocument
@@ -694,11 +710,13 @@ internal sealed class MirroredDocumentSynchronizer
 		// EnsureConnectionStartedAsync and OpenDocumentAsync), and the operation only observes the readiness snapshot.
 		if (!_lifecycle.IsConnectionReady)
 		{
-			// A restart attempt or a pending replay owns the tracked records, and a commit that lands after the replay
-			// snapshot would claim a server copy that was never sent. A ready client has no replay at all, because only a
-			// start that finds the client down takes the snapshot. The lifecycle decides and commits under the startup lock
-			// and skips the commit in those cases; the skip is reported so an entry point that owes the host a guaranteed
-			// effect can retry. A terminally failed provider is skipped too, because it never retries.
+			// A restart attempt or a pending replay owns the tracked records, and a commit that lands after the replay snapshot
+			// would claim a server copy that was never sent. A ready client has no replay at all, because only a start that finds
+			// the client down takes the snapshot.
+
+			// The lifecycle decides and commits under the startup lock and skips the commit in those cases; the skip is reported
+			// so an entry point that owes the host a guaranteed effect can retry. A terminally failed provider is skipped too,
+			// because it never retries.
 			bool committedLocally =
 				shouldTrackLocallyWhileUnavailable
 				&& _lifecycle.TryCommitWhileUnavailable(() =>
@@ -757,13 +775,16 @@ internal sealed class MirroredDocumentSynchronizer
 		}
 		catch (OperationCanceledException)
 		{
-			// The content and version were committed before the send, so a cancellation that aborts the send (an open or
-			// rename cancels a running update, or the caller cancels a request) leaves the tracked record claiming a server
-			// state that may not have been delivered. The client had already handed the notification to the connection unless
-			// the token fired before its check, so the server's copy holds unknown content: mark the text unknown instead of
-			// closing the record. The next synchronization sends the whole text, which is right whether or not the canceled
-			// notification arrived, and a close of the document still sends didClose. An open is sent without the token, so
-			// this catch never leaves a document that the server was not told about.
+			// The content and version were committed before the send, so a cancellation that aborts the send (an open or rename
+			// cancels a running update, or the caller cancels a request) leaves the tracked record claiming a server state that
+			// may not have been delivered.
+
+			// The client had already handed the notification to the connection unless the token fired before its check, so the
+			// server's copy holds unknown content: mark the text unknown instead of closing the record.
+
+			// The next synchronization sends the whole text, which is right whether or not the canceled notification arrived, and
+			// a close of the document still sends didClose. An open is sent without the token, so this catch never leaves a
+			// document that the server was not told about.
 			if (!_context.Disposal.IsDisposed)
 				TrackedSynchronization.MarkContentUnknown(_documents, _signals, documentUri);
 
@@ -817,18 +838,20 @@ internal sealed class MirroredDocumentSynchronizer
 		/// </summary>
 		Failed,
 
-		/// <summary>
-		/// The connection was down, so the content was recorded in the tracker without a send. The next start
-		/// replays the record, so an entry point does not retry, and a request that needs the server's copy
-		/// of the document finds none.
-		/// </summary>
+		/// <summary>The connection was down, so the content was recorded in the tracker without a send.</summary>
+		/// <remarks>
+		/// The next start replays the record, so an entry point does not retry, and a request that needs the server's
+		/// copy of the document finds none.
+		/// </remarks>
 		CommittedLocally,
 
 		/// <summary>
 		/// The not-ready path declined to apply the operation at all: nothing was committed locally
-		/// and nothing was sent, so an entry point that owes the host a guaranteed effect can retry it once the startup
-		/// flow settles.
+		/// and nothing was sent.
 		/// </summary>
+		/// <remarks>
+		/// An entry point that owes the host a guaranteed effect can retry it once the startup flow settles.
+		/// </remarks>
 		SkippedWhileUnavailable,
 
 		/// <summary>
@@ -843,11 +866,11 @@ internal sealed class MirroredDocumentSynchronizer
 		/// </summary>
 		Succeeded,
 
-		/// <summary>
-		/// The tracked state is up to date and the server holds it: an <c>Open</c> or <c>Change</c>
-		/// notification was sent, or the open stood unsent because the server asked for no open and close,
-		/// or because the server already held the document the host opened.
-		/// </summary>
+		/// <summary>The tracked state is up to date and the server holds it.</summary>
+		/// <remarks>
+		/// An <c>Open</c> or <c>Change</c> notification was sent, or the open stood unsent because the server asked
+		/// for no open and close, or because the server already held the document the host opened.
+		/// </remarks>
 		SucceededAndAnnounced,
 	}
 
