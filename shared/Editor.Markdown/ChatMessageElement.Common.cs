@@ -30,16 +30,44 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// The element that shows one message of a transcript: its header, its text or its Markdown blocks, and its tool calls.
 /// </summary>
 /// <remarks>
-/// The list creates the element for a message when the message scrolls into view
-/// and drops it when it scrolls away, so the element builds its children from the message when it joins the view
-/// and clears them when it leaves. While it is in view, the transcript view tells it to refresh after a change:
-/// it renders each block that closed since the last refresh once, and the block that still grows again. A code block
-/// that grows is not rendered again: the element adds the text that arrived to the text it shows. A completed message
-/// whose text defines a footnote or a link reference renders once as one document instead, because a definition
-/// resolves only in the document that holds its references. The element is a lookless control whose template draws
-/// the frame around the children, and the background follows the role of the message, which a WPF template triggers
-/// on and an Avalonia theme selects as <c>:user</c> and <c>:system</c>. The children refer to keys and hold no brush,
-/// so a switch of the theme variant restyles them with no render.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The messages list creates the element for a message when the message scrolls into view and drops
+/// it when it scrolls away, so the element builds its children from the message when it joins the view and clears
+/// them when it leaves.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// While the element is in view, the transcript view tells it to refresh after a change. It renders each block
+/// that closed since the last refresh once, and the block that still grows is rendered again.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A code block that grows is not rendered again: the element adds the text that arrived to the text it shows.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A completed message whose text defines a footnote or a link reference renders
+/// once as one document instead, because a definition resolves only in the document that holds its references.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The element is a lookless control whose template draws the frame around the children. The background follows
+/// the role of the message, which a WPF template triggers on and an Avalonia theme selects as <c>:user</c>
+/// and <c>:system</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The children refer to keys and hold no brush, so a switch of the theme variant restyles them without a new render.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed partial class ChatMessageElement
 {
