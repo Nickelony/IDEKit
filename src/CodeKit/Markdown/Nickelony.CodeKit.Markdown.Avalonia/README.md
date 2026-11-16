@@ -56,15 +56,16 @@ activation into the host.
 
 - The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
-- The parser is a deliberately narrow Markdig pipeline - CommonMark plus pipe tables, strikethrough,
-  autolinks, task lists, and footnotes; raw HTML and unenabled extensions render as literal text, so authored
-  content is never dropped.
-- A theme that sets no color makes the content refer to the keys of `MarkdownResourceKeys`, so it follows the theme variant of whatever shows it
-  with no render. An Avalonia host adds `MarkdownResourceKeys.ThemeUri` to the styles of its application once, and a color that the theme sets is
-  an explicit override.
-- `ChatTranscriptView` is a lookless control whose messages refer to the same keys and to the keys that start with `ChatTranscriptView`, so a
-  switch of the variant restyles every message on show with no render. A transcript without the include draws no look and logs
-  one warning that names the address to include.
+- The parser is a deliberately narrow Markdig pipeline: CommonMark plus pipe tables, strikethrough, autolinks,
+  task lists, and footnotes. Raw HTML and unenabled extensions render as literal text, so authored content is
+  never dropped.
+- A theme that sets no color makes the content refer to the keys of `MarkdownResourceKeys`, so it follows the
+  theme variant of whatever shows it without a new render. An Avalonia host adds
+  `MarkdownResourceKeys.ThemeUri` to the styles of its application once, and a color that the theme sets is an
+  explicit override.
+- `ChatTranscriptView` is a lookless control whose messages refer to the same keys and to the keys that start
+  with `ChatTranscriptView`, so a switch of the variant restyles every message on show without a new render. A
+  transcript without the include draws no look and logs one warning that names the address to include.
 - Avalonia has no document model, so the neutral content model is emitted as native controls (the
   standalone `CreateContentTree` returns a block panel); rendering is passive by default, and
   `AllowContentInteraction` and `AllowCodeBlockSelection` opt in.
