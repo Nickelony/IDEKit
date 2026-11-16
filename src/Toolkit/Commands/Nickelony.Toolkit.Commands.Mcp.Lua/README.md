@@ -46,7 +46,7 @@ return total
 - **Library calls are bounded too.** The pattern functions check the time while they backtrack, and `string.rep`, `table.concat` and
   `string.gsub` refuse a result above a fraction of the memory bound before they allocate it.
 
-The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#batch-commands-with-a-script) owns the rest.
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentToolsGuide.md#batch-commands-with-a-script) owns the rest.
 
 ## License
 

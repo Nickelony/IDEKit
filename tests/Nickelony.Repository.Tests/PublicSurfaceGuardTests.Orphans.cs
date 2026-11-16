@@ -146,32 +146,32 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.Commands.Mcp.Lua: LuaScriptToolFactory",
-			"scenario: A host lets an agent batch many commands in one call by adding the script tool to the bridge (CommandsGuide)."
+			"scenario: A host lets an agent batch many commands in one call by adding the script tool to the bridge (CommandsAgentToolsGuide)."
 		),
 
 		(
 			"Toolkit.Commands.Mcp.Lua: LuaScriptToolOptions",
-			"scenario: A host bounds the run time and the command count of the scripts an agent sends (CommandsGuide)."
+			"scenario: A host bounds the run time and the command count of the scripts an agent sends (CommandsAgentToolsGuide)."
 		),
 
 		(
 			"Toolkit.Commands.Mcp: AgentConnectedEventArgs",
-			"scenario: A host shows that an agent is attached to the bridge and reads the number of its session (CommandsGuide)."
+			"scenario: A host shows that an agent is attached to the bridge and reads the number of its session (CommandsAgentBridgeGuide)."
 		),
 
 		(
 			"Toolkit.Commands.Mcp: AgentDisconnectedEventArgs",
-			"scenario: A host tells the user that an agent left the bridge and reads the number of its session (CommandsGuide)."
+			"scenario: A host tells the user that an agent left the bridge and reads the number of its session (CommandsAgentBridgeGuide)."
 		),
 
 		(
 			"Toolkit.Commands.Mcp: AcceptLoopStoppedEventArgs",
-			"scenario: A host that learns the accept loop stopped reads the failure and starts the bridge again (CommandsGuide)."
+			"scenario: A host that learns the accept loop stopped reads the failure and starts the bridge again (CommandsAgentBridgeGuide)."
 		),
 
 		(
 			"Toolkit.Commands.Mcp: CommandMcpShellKind",
-			"scenario: A host whose users paste the setup text into a shell other than the one of the platform, such as PowerShell on Linux, names that shell for the quoting of the command lines (CommandsGuide)."
+			"scenario: A host whose users paste the setup text into a shell other than the one of the platform, such as PowerShell on Linux, names that shell for the quoting of the command lines (CommandsAgentBridgeGuide)."
 		),
 
 		(
@@ -683,7 +683,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.Commands: MutableCommandCatalog",
-			"scenario: A host that loads scripts or plugins registers their commands while it runs and removes them again through the handle (CommandsGuide)."
+			"scenario: A host that loads scripts or plugins registers their commands while it runs and removes them again through the handle (CommandsSurfacesGuide)."
 		),
 
 		(

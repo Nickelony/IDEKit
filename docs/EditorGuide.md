@@ -657,7 +657,7 @@ EditorContextSnapshot snapshot = context.Capture();
   text, diagnostics or document-set change has been quiet for `EditorContextOptions.ChangeDelay`.
 
 The commands that serve a snapshot to an agent are in `Nickelony.CodeKit.Editor.Commands`, which the
-[commands guide](CommandsGuide.md#the-editor-commands) describes.
+[commands guide](CommandsAgentToolsGuide.md#the-editor-commands) describes.
 
 ## Problems
 

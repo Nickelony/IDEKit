@@ -48,7 +48,7 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 /// </item>
 /// </list>
 /// The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars">commands guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars">commands guide</see>
 /// states how a checked item and an open menu follow their command.
 /// </remarks>
 public static class CommandSurfaceEmitter

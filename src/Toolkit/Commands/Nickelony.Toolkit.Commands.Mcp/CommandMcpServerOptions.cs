@@ -116,7 +116,7 @@ public sealed record CommandMcpServerOptions
 	/// </description>
 	/// </item>
 	/// </list>
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-user-first">guide</see>
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#ask-the-user-first">guide</see>
 	/// states the rest.
 	/// </remarks>
 	public Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? ApproveAsync { get; init; }
@@ -197,7 +197,7 @@ public sealed record CommandMcpServerOptions
 	/// which is a third larger than the bytes, and a model service refuses an image above 5 MB of base64,
 	/// so the default stays under that with room for the rest of the answer. A run that attaches more has already run,
 	/// so a command that changes state has changed it. The guide describes the <c>TooLarge</c> answer:
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#what-an-agent-sees">what an agent sees</see>.
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentToolsGuide.md#what-an-agent-sees">what an agent sees</see>.
 	/// </remarks>
 	public int? MaxAttachmentBytes
 	{

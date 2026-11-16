@@ -35,7 +35,7 @@ namespace Nickelony.Toolkit.Commands;
 /// </item>
 /// </list>
 /// The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#commands-that-come-and-go">commands guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#commands-that-come-and-go">commands guide</see>
 /// covers a subscriber that throws.
 /// </remarks>
 public sealed class MutableCommandCatalog : INotifyingCommandCatalog

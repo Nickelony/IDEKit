@@ -67,8 +67,8 @@ were read for Windows assumptions, such as drive-letter paths and sharing violat
 them, so only a push can show that the job passes. The Avalonia binding suites and `Nickelony.Repository.Tests` stay on
 the Windows job, and a macOS leg does not exist yet.
 
-`docs/CommandsGuide.md` says that a relay exits when every connection is in use, which holds for a Windows pipe; a Unix
-socket queues the connection, so a ninth relay there may wait for a session instead, and
+`docs/CommandsAgentBridgeGuide.md` says that a relay exits when every connection is in use, which holds for a Windows pipe;
+a Unix socket queues the connection, so a ninth relay there may wait for a session instead, and
 `AnAgentBeyondTheLimit_WaitsUntilASessionEnds` runs on Windows only for that reason.
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.

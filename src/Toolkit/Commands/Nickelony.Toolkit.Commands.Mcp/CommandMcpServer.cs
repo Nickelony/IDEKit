@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// Each agent gets a session of its own, and a session that ends leaves the others running. The commands an agent
 /// reaches are those of the catalog of the runner that the host's rule exposes, and the server refuses interactive
 /// commands and presets even then. The server runs one command that changes state at a time across all sessions. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge">commands guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#the-agent-bridge">commands guide</see>
 /// owns the threat model and shows how <see cref="CommandMcpRelay"/> connects an agent's process to the pipe.
 /// </remarks>
 public sealed class CommandMcpServer : IAsyncDisposable

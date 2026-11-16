@@ -654,7 +654,7 @@ the type differs from the route below.
   emitters ship at one version, so a node type arrives with its case.
 - **Bridge tools and text.** An MCP client lists the tools of the agent bridge at run time, so a new tool is
   additive. An answer's text may change in a minor release, while the first word of an error is stable, as the
-  [commands guide](CommandsGuide.md#the-agent-bridge) says.
+  [commands guide](CommandsAgentBridgeGuide.md#the-agent-bridge) says.
 
 An aggregate interface that a host implements, such as `ILanguageServerFeatureProvider`, never gains a base
 interface, because that adds abstract members to every implementer. A feature added after publication arrives as a

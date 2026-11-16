@@ -440,7 +440,7 @@ var renamed = new KeyBindingCatalog(
 - **Calls take the current id.** `GetBindings`, `ApplyAsync` and the other members find a command by its current id only, so a
   call under a former id is `KeyBindingOutcome.UnknownCommand`.
 - **The catalog refuses an ambiguous id.** The constructor throws when a former id is the id of another command or a former id
-  of one. [`CommandDescriptor.FormerIds`](CommandsGuide.md#renaming-and-finding-commands) lists the same ids on the command
+  of one. [`CommandDescriptor.FormerIds`](CommandsSurfacesGuide.md#renaming-and-finding-commands) lists the same ids on the command
   side, and the host declares both because `Commands` and `KeyBindings` reference neither the other.
 
 ### Contexts
@@ -969,7 +969,7 @@ ended. The check answers whether a run with no arguments can start, and the hand
 know, so a command can still end as `Unavailable` or `Failed` in `Ran`.
 
 A binding names an id and nothing else, so a command that needs arguments is bound through a
-[preset](CommandsGuide.md#presets).
+[preset](CommandsSurfacesGuide.md#presets).
 
 ### The startup check
 

@@ -321,7 +321,7 @@ the shape differs.
 
 A language server is a process that reads the workspace and answers with paths and edits, so the host decides which
 workspace, which executable and which answers to trust. The agent bridge of `Nickelony.Toolkit.Commands.Mcp` has
-[its own threat model](CommandsGuide.md#threat-model).
+[its own threat model](CommandsAgentBridgeGuide.md#threat-model).
 
 - **A workspace can supply code that runs.** Roslyn loads the projects it finds, and their analyzers and source
   generators run in the server, so the host passes only roots its user trusts and sets `MaxAutoLoadProjects` to `0`

@@ -60,7 +60,7 @@ Console.WriteLine(item.IsEnabled); // True
 - **A context menu is built from ids.** `CommandSurface.CreateContextMenu` takes the commands, separators and submenus a host names for the moment the menu opens, and keeps the state of each command current until the menu is disposed.
 - **A command that needs arguments cannot be placed**, because a menu item sends none; a preset of it can.
 
-The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars) owns the rules.
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars) owns the rules.
 
 ## License
 

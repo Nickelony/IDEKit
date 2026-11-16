@@ -57,7 +57,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
   typed-text handling.
 - **Agent bridge** - an MCP server over a local pipe that the current user can open, and on Windows the
   Administrators group too when the application runs elevated ([threat
-  model](docs/CommandsGuide.md#threat-model)).
+  model](docs/CommandsAgentBridgeGuide.md#threat-model)).
 - A local AI agent lists, describes and runs the commands of a running desktop application, and a host that
   does not start it exposes nothing.
 - **Rebinding and display text** - validated user overrides with a defined precedence order, plus Windows,

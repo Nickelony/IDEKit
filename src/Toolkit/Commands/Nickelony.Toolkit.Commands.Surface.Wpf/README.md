@@ -34,7 +34,7 @@ editor.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["ed
 - **A context menu fills as it opens**, from the entries the function returns at that moment, and opens on a right click and on the menu key. An empty list does not open it.
 - **The shortcut shows as the `InputGestureText`** of the item, which is the display text of the host's key bindings.
 
-The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars) owns the rest.
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars) owns the rest.
 
 ## License
 

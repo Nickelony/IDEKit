@@ -301,7 +301,7 @@ second `CommandRunner` over a narrower catalog.
 
 - **Which commands are listed.** A command appears when a request without arguments binds, which
   `CommandDescriptor.RunsWithoutArguments` answers, because a palette cannot ask for an argument. A
-  [preset](CommandsGuide.md#presets) of a command that needs arguments appears and its target does not.
+  [preset](CommandsSurfacesGuide.md#presets) of a command that needs arguments appears and its target does not.
 - **Queries stay out by default.** A command of kind `Query` answers with data that the palette does not show. Set
   `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`. A command of kind `Interactive`
   appears, because the user is present.

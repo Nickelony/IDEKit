@@ -42,7 +42,7 @@ command and a runnable example.
   [commands guide](CommandsGuide.md) and the
   [Commands package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md).
 - To let a local AI agent list and run the commands of a running application, read the
-  [agent bridge](CommandsGuide.md#the-agent-bridge) section of the commands guide and the
+  [agent bridge guide](CommandsAgentBridgeGuide.md) and the
   [Commands.Mcp package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/README.md).
 - To add commands and keyboard shortcuts, read the [key bindings guide](KeyBindingsGuide.md) and the
   [KeyBindings package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md).
