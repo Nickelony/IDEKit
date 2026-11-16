@@ -46,7 +46,7 @@ controller.Open();
 - **The list is bounded.** It holds at most `FileQuickPickOptions.MaxFileCount` files.
 - **The options bring a host in.** `HonorGitIgnore` keeps what the `.gitignore` files name out of the list, `EntryFilter` shows only the entries that a filter of the host shows at full strength, `GetHistoryPaths` adds the files the host opened by other means to the recently opened group, and `FileSystem` with `CreateWatcher` lists a virtual or remote file system.
 
-The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#files) owns the rows, the query grammar, the globs and the watcher recovery.
+The [quick pick palette guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#files) owns the rows, the query grammar, the globs and the watcher recovery.
 
 ## License
 
