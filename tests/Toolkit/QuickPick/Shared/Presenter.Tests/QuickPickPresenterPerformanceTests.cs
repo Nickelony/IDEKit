@@ -24,6 +24,8 @@ public sealed class QuickPickPresenterPerformanceTests
 	private const int MaxRealizedRows = 30;
 
 	// A generous bound for a development machine under load: the measure is a smoke check that the cost stays near the visible rows.
+	// The test judges the median keystroke, because one scheduler or collector pause of a loaded machine lands on a single
+	// keystroke, while a cost that follows the number of rows slows every keystroke.
 	private static readonly TimeSpan s_keystrokeBudget = TimeSpan.FromMilliseconds(250.0);
 
 	[TestMethod]
@@ -60,10 +62,10 @@ public sealed class QuickPickPresenterPerformanceTests
 			mostRealized = Math.Max(mostRealized, TestQuickPickInput.RealizedRowCount(host.Presenter.List));
 		}
 
-		TimeSpan slowest = elapsed.Max();
+		TimeSpan median = elapsed.Order().ElementAt(elapsed.Count / 2);
 
 		Assert.IsLessThan(MaxRealizedRows, mostRealized, "A keystroke realizes the visible rows, whatever the number of rows.");
-		Assert.IsLessThan(s_keystrokeBudget, slowest, "A keystroke over a long list stays near the cost of the visible rows.");
+		Assert.IsLessThan(s_keystrokeBudget, median, "A keystroke over a long list stays near the cost of the visible rows.");
 	}
 
 	// Types the text, waits for the controller to publish the rows that answer it, and lays the list out, which templates the visible containers.
