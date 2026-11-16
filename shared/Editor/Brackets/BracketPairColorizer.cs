@@ -76,6 +76,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	private CommentSyntax _comments;
 	private TextDocument? _document;
 	private IReadOnlyList<BracketToken> _shownTokens = [];
+	private int _shownLength;
 	private BracketToken? _highlighted;
 
 	private bool _isPairColoringEnabled;
@@ -311,6 +312,10 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 		IReadOnlyList<BracketToken> tokens = GetTokens();
 		int end = line.EndOffset;
 
+		// The brackets that this line is colored from are the ones that the next edit is compared with.
+		_shownTokens = tokens;
+		_shownLength = CurrentContext.Document.TextLength;
+
 		for (int index = BracketOperations.FindFirstAtOrAfter(tokens, line.Offset); index < tokens.Count && tokens[index].Offset < end; index++)
 		{
 			BracketToken token = tokens[index];
@@ -418,12 +423,16 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 		IReadOnlyList<BracketToken> tokens = GetTokens();
 
-		// An edit that leaves the depth and the partnership of every bracket as they were changes the colors of the edited line only, which the
-		// text view redraws by itself.
-		if (_isPairColoringEnabled && !HasSameShape(_shownTokens, tokens))
+		int length = _textArea.Document?.TextLength ?? 0;
+
+		// An edit that leaves the depth, the partnership and the place of every bracket as they were changes the colors of the edited line only,
+		// which the text view redraws by itself.
+		if (_isPairColoringEnabled && !HasSameShape(first: _shownTokens, firstLength: _shownLength, second: tokens, secondLength: length))
 			Redraw();
 
 		_shownTokens = tokens;
+		_shownLength = length;
+
 		UpdateHighlight();
 	}
 
@@ -475,14 +484,27 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 			|| (first.Offset == second.PartnerOffset && first.PartnerOffset == second.Offset);
 	}
 
-	private static bool HasSameShape(IReadOnlyList<BracketToken> first, IReadOnlyList<BracketToken> second)
+	// The shape is the same when each bracket keeps its depth and its partnership and the offsets of the brackets moved only by the edit: the
+	// brackets before it stayed, and the ones after it shifted by the change of the text's length. An edit that makes one bracket code and
+	// another not leaves the depths as they were and the offsets out of step.
+	private static bool HasSameShape(IReadOnlyList<BracketToken> first, int firstLength, IReadOnlyList<BracketToken> second, int secondLength)
 	{
 		if (first.Count != second.Count)
 			return false;
 
+		int shift = secondLength - firstLength;
+		bool isAfterEdit = false;
+
 		for (int index = 0; index < first.Count; index++)
 		{
 			if (first[index].Depth != second[index].Depth || first[index].IsMatched != second[index].IsMatched)
+				return false;
+
+			int moved = second[index].Offset - first[index].Offset;
+
+			if (moved == shift)
+				isAfterEdit = true;
+			else if (isAfterEdit || moved != 0)
 				return false;
 		}
 

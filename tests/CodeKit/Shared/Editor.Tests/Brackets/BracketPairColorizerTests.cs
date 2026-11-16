@@ -161,6 +161,30 @@ public sealed class BracketPairColorizerTests
 	}
 
 	[TestMethod]
+	public void PairColoring_RecolorsLinesWhenAnEditSwapsWhichBracketsAreCode_AndLeavesTheDepthsAsTheyWere()
+	{
+		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("x\n(a)\n\"\"\"\n(b)\n\"\"\"");
+
+		using (window)
+		using (colorizer)
+		{
+			colorizer.Comments = new CommentSyntax(lineCommentDelimiter: null, blockComments: null, StringLiteralStyles.TripleDoubleQuoted);
+			colorizer.IsPairColoringEnabled = true;
+
+			Brush? plain = GetPropertiesAt(editor, 0).ForegroundBrush;
+
+			Assert.AreEqual(Brushes.Gold, GetPropertiesAt(editor, 2).ForegroundBrush);
+			Assert.AreEqual(plain, GetPropertiesAt(editor, 10).ForegroundBrush);
+
+			// A triple quote on the first line puts the first pair inside a string and the second pair outside it, with the same depths.
+			editor.Document.Insert(1, "\"\"\"");
+
+			Assert.AreEqual(plain, GetPropertiesAt(editor, 5).ForegroundBrush);
+			Assert.AreEqual(Brushes.Gold, GetPropertiesAt(editor, 13).ForegroundBrush);
+		}
+	}
+
+	[TestMethod]
 	public void MatchHighlight_MarksTheBracketAtTheCaretAndItsPartner()
 	{
 		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("(a)b");
