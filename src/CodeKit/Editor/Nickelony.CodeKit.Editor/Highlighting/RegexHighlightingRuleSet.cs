@@ -22,7 +22,7 @@ public sealed class RegexHighlightingRuleSet
 		Spans = spans;
 	}
 
-	/// <summary>The name of the set.</summary>
+	/// <summary>The name of the definition that created the set.</summary>
 	public string Name { get; }
 
 	/// <summary>The rules of the set, in the order they were supplied.</summary>

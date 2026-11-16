@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// <para>
 /// The ruler spreads the whole document height over its own height, so a position is a fraction of the document.
 /// The functions take the document and viewport heights that the engine's text view reports, and a function from a line
-/// to its visual top, so folded lines and wrapped lines need no rule here: a folded line has the top of the line
+/// to its visual top. Folded lines and wrapped lines need no rule here: a folded line has the top of the line
 /// that shows it, and a wrapped line has the height its rows take.
 /// </para>
 /// </remarks>

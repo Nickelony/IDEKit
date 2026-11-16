@@ -217,7 +217,7 @@ public static class CodeEditorEditingExtensions
 		int matchedLineOffset = 0;
 
 		// Find the match before editing, because the document must not change while its lines are enumerated, and the captured line data must
-		// describe the document as it was scanned. The scan captures the offset and the line number, so the edit and the scroll use the scanned
+		// describe the document as scanned. The scan captures the offset and the line number, so the edit and the scroll use the scanned
 		// range and line, even if the snapshot would resolve differently after a mutation-performing selector.
 		ITextSnapshot snapshot = editor.CreateSnapshot();
 

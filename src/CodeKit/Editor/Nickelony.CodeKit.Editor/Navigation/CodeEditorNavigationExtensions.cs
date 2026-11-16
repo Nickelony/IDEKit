@@ -155,8 +155,8 @@ public static class CodeEditorNavigationExtensions
 	/// <item>
 	/// <description>
 	/// Without a preferred line, the line of the applied selection start is scrolled into view, which is the caret
-	/// line for a location that carries no selection. The reveal needs a laid-out view, so revealing a line
-	/// before the editor's template has been applied scrolls nothing.
+	/// line for a location that carries no selection. The reveal leaves the horizontal offset alone and needs
+	/// a laid-out view, so revealing a line before the editor's template has been applied scrolls nothing.
 	/// </description>
 	/// </item>
 	/// <item>
