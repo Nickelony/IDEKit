@@ -46,7 +46,9 @@ public sealed class SingleInstanceCloseDecision
 
 	/// <summary>Refuses to close.</summary>
 	/// <param name="reason">
-	/// Why the application stays open, such as the document with unsaved work, or <see langword="null"/> for none.
+	/// Why the application stays open,
+	/// such as the document with unsaved work, or <see langword="null"/> for none. The text is cut to the length limit
+	/// of <see cref="SingleInstanceCloseRequest.Reason"/>.
 	/// </param>
 	/// <returns>The decision.</returns>
 	public static SingleInstanceCloseDecision Refuse(string? reason = null) => new(agreed: false, reason, exit: null);

@@ -9,16 +9,16 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// <remarks>
 /// <para>
 /// An update that replaces the files of an install must not end the processes that run
-/// from them without a word: an editor with unsaved work would lose it. The closer asks each application by the name
-/// it gave to <see cref="SingleInstanceGate.TryAcquire"/>, all at once, so the users of several applications answer
-/// side by side. An application answers through the handler it passed there, after it saved its work or asked its user,
-/// and it exits itself once its answer has left.
+/// from them without a word, because an editor with unsaved work would lose it. The closer asks each application,
+/// by the name it gave to <see cref="SingleInstanceGate.TryAcquire"/>, all at once, so their users answer side by side.
+/// An application answers through its handler after it saved its work or asked its user, and an agreement runs its exit
+/// action once the answer has left.
 /// </para>
 /// <para>
 /// A host replaces
 /// the files only when <see cref="SingleInstanceCloseResult.CanProceed"/> holds. Otherwise, it names the applications
 /// in <see cref="SingleInstanceCloseResult.Refusals"/> and <see cref="SingleInstanceCloseResult.StillOpen"/>
-/// to its user and leaves the install as it is. An application that owns its name and listens for no request
+/// to its user and leaves the install unchanged. An application that owns its name and listens for no request
 /// ends as <see cref="SingleInstanceCloseOutcome.Unreachable"/>, and the host decides whether to end it by force.
 /// </para>
 /// </remarks>

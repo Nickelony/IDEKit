@@ -25,7 +25,7 @@ public sealed record SingleInstanceCloseRequest
 
 	/// <summary>
 	/// The longest an application may take to answer, which includes the time its user takes to save or decide;
-	/// the default is two minutes.
+	/// defaults to two minutes.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The value is not positive or is longer than <see cref="int.MaxValue"/> milliseconds.
@@ -37,7 +37,7 @@ public sealed record SingleInstanceCloseRequest
 	}
 
 	/// <summary>
-	/// The longest an application that agreed may take to end its process; the default is thirty seconds.
+	/// The longest an application that agreed may take to end its process; defaults to thirty seconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The value is not positive or is longer than <see cref="int.MaxValue"/> milliseconds.
@@ -73,8 +73,8 @@ public enum SingleInstanceCloseOutcome
 	Closed = 2,
 
 	/// <summary>
-	/// The application refused, such as for work that it did not save;
-	/// <see cref="SingleInstanceCloseAnswer.Reason"/> says why when it did.
+	/// The application refused, such as to keep work that it did not save;
+	/// <see cref="SingleInstanceCloseAnswer.Reason"/> holds its reason when it gave one.
 	/// </summary>
 	Refused = 3,
 
@@ -127,7 +127,7 @@ public sealed record SingleInstanceCloseResult(IReadOnlyList<SingleInstanceClose
 	/// <summary>The applications that refused, with their reasons.</summary>
 	public IReadOnlyList<SingleInstanceCloseAnswer> Refusals => [.. Answers.Where(answer => answer.Outcome is SingleInstanceCloseOutcome.Refused)];
 
-	/// <summary>The applications that are still open for any reason, which a refusal is one of.</summary>
+	/// <summary>The applications that are still open for any reason, which includes every refusal.</summary>
 	public IReadOnlyList<SingleInstanceCloseAnswer> StillOpen =>
 		[.. Answers.Where(answer => answer.Outcome is not (SingleInstanceCloseOutcome.NotRunning or SingleInstanceCloseOutcome.Closed))];
 }

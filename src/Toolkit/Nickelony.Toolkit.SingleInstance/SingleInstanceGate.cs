@@ -12,15 +12,14 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner holds a per-user lock file and a per-user pipe, so the gate works the same on Windows, Linux and macOS,
+/// The owner holds a per-user lock file and a per-user pipe, so the gate works on Windows, Linux and macOS alike,
 /// where a window message would not. The operating system releases the lock when the owner exits or crashes, so a stale
 /// lock never keeps the next start out. A later instance calls <see cref="SendAsync"/> and then exits.
 /// </para>
 /// <para>
 /// The lock file lives in a folder of the user that nobody else enters: below the runtime folder
 /// of the user (<c>XDG_RUNTIME_DIR</c>) when there is one, and otherwise below the local application data folder.
-/// On Unix the folder and the file are created readable by their owner alone, and one that another user owns
-/// is refused.
+/// On Unix the folder and the file are readable by their owner alone, and one that another user owns is refused.
 /// </para>
 /// <para>
 /// The pipe admits the current user alone, as <see cref="UserPipe"/> says, and the owner reads one bounded
@@ -93,27 +92,22 @@ public sealed class SingleInstanceGate : IDisposable
 	/// The gate of the owner, which the caller disposes when the application exits; otherwise, <see langword="null"/>.
 	/// </param>
 	/// <param name="handleArguments">
-	/// Receives the command
-	/// line of each later instance, or <see langword="null"/> to ignore them. It runs on the dispatcher thread
-	/// when there is a dispatcher and on a thread-pool thread otherwise, once per message, in the order of the messages
-	/// and never twice at once. The acknowledgment of a hand-over does not wait for it. An exception it throws goes
-	/// to <paramref name="reportFault"/>.
+	/// Receives the command line of each later instance,
+	/// or <see langword="null"/> to ignore them. An exception it throws goes to <paramref name="reportFault"/>.
 	/// </param>
 	/// <param name="dispatcher">
-	/// The dispatcher that runs <paramref name="handleArguments"/>, or <see langword="null"/> for a thread-pool thread.
+	/// The dispatcher that runs <paramref name="handleArguments"/> and <paramref name="handleCloseRequest"/>,
+	/// or <see langword="null"/> for a thread-pool thread.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives the exception of <paramref name="handleArguments"/> and <paramref name="handleCloseRequest"/>
 	/// and the I/O fault of a connection, or <see langword="null"/> to drop them.
 	/// </param>
 	/// <param name="handleCloseRequest">
-	/// Answers a request of <see cref="SingleInstanceCloser"/> to close, with the reason that the requester gave,
-	/// or <see langword="null"/> for an application that does not listen for such requests. The handler saves
-	/// the work or asks the user, and answers <see cref="SingleInstanceCloseDecision.Agree"/> with the action
-	/// that ends the application, or <see cref="SingleInstanceCloseDecision.Refuse"/>. It runs on the dispatcher
-	/// thread when there is a dispatcher and on a thread-pool thread otherwise, may take as long
-	/// as the user does, and runs for one request at a time. A hand-over of a command line
-	/// does not wait for it. Its token is canceled when the gate is disposed.
+	/// Answers a request of <see cref="SingleInstanceCloser"/> to close, or <see langword="null"/> for an application
+	/// that does not listen for such requests. The handler saves the work or asks the user,
+	/// and answers <see cref="SingleInstanceCloseDecision.Agree"/> with the action that ends the application,
+	/// or <see cref="SingleInstanceCloseDecision.Refuse"/>.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when this instance is the owner; otherwise, <see langword="false"/>, and the instance
@@ -124,10 +118,45 @@ public sealed class SingleInstanceGate : IDisposable
 	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>.
 	/// </exception>
 	/// <exception cref="UnauthorizedAccessException">
-	/// The user has no folder for the lock file, the lock folder or file cannot be created, or another user owns it.
+	/// The instance lock cannot be taken, for one of these reasons:
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The user has neither a local application data folder nor, outside Windows, a runtime folder.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The lock folder cannot be created, or the lock file cannot be opened by the current user.
+	/// </description>
+	/// </item>
+	/// <item><description>Another user owns the lock folder or the lock file.</description></item>
+	/// </list>
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// The owner listens before this call returns, so a later instance that starts at once finds it.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// Both handlers run on the dispatcher thread when there is a dispatcher, and on a thread-pool thread otherwise.
+	/// </description>
+	/// </item>
+	/// <item><description>A hand-over of a command line does not wait for either handler.</description></item>
+	/// <item>
+	/// <description>The argument handler runs one message at a time, in the order of the messages.</description>
+	/// </item>
+	/// <item>
+	/// <description>The close handler runs one request at a time, and may take as long as the user does.</description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The close handler receives an empty reason when the requester gave none, and its token is canceled when the gate
+	/// is disposed.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public static bool TryAcquire(
 		string appName,
@@ -200,7 +229,7 @@ public sealed class SingleInstanceGate : IDisposable
 	/// more than <see cref="MaxArgumentBytes"/> bytes.
 	/// </exception>
 	/// <remarks>
-	/// A connection that finds no owner within a few seconds
+	/// A hand-over that finds no owner, or gets no acknowledgment, within five seconds
 	/// ends as <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance may then call
 	/// <see cref="TryAcquire"/> again to become the owner. A pipe of the name that belongs to another user
 	/// or to an elevated process ends as <see cref="SingleInstanceSendOutcome.HeldByAnotherOwner"/>, which no owner

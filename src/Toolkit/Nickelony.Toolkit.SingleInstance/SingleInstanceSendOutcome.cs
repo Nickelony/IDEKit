@@ -21,8 +21,11 @@ public enum SingleInstanceSendOutcome
 	Canceled = 4,
 
 	/// <summary>
-	/// A pipe of the name exists and belongs to another user, or to an elevated process of this user, so no owner
-	/// that this instance may reach runs; the instance can start without the gate.
+	/// A pipe of the name belongs to another user or to an elevated process of this user, so no owner this instance
+	/// may reach runs.
 	/// </summary>
+	/// <remarks>
+	/// No owner of this user causes this outcome, so the instance can start without the gate.
+	/// </remarks>
 	HeldByAnotherOwner = 5,
 }
