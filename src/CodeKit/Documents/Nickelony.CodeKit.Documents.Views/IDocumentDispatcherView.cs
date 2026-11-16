@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <see cref="IDocumentView.ViewId"/>, <see cref="Dispatcher"/> and the accessors
 /// of <see cref="IDocumentView.ApplyRequested"/>
 /// are read and called on any thread, so they must not depend on the thread. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-on-their-own-dispatcher">document views guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-on-their-own-dispatcher">document views lifecycle guide</see>
 /// states what stays closed across dispatchers.
 /// </para>
 /// </remarks>

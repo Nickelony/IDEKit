@@ -139,7 +139,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <para>
 	/// A document that the store tracked before the call,
 	/// or that a caller without a view opened meanwhile, stays tracked. A missing view throws synchronously. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure">document views lifecycle guide</see>
 	/// lists the outcomes.
 	/// </para>
 	/// </remarks>
@@ -169,11 +169,12 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// The view is checked before the document exists, so a view that is registered, in use,
 	/// or unavailable creates nothing, with the outcomes of <see cref="OpenWithViewAsync"/>.
-	/// A call that ends without the view attached releases
-	/// the document it created, whether the view refused it, failed to open it, or was attached by a concurrent call,
-	/// so no outcome other than <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> leaves a document
-	/// tracked that no view shows. The commit, reload and delete of the document report their <c>NotOnDisk</c> outcome,
-	/// and a <see cref="SaveAsAsync"/> gives it a file and raises <see cref="AttachedDocumentChangeKind.Renamed"/>.
+	/// A call that ends without the view
+	/// attached releases the document it created, whether the view refused it, failed to open it, or was attached
+	/// by a concurrent call, so no outcome other than <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> leaves
+	/// a document tracked that no view shows. The commit, reload, rename and delete of the document, and the resolution
+	/// of an external conflict, report their <c>NotOnDisk</c> outcome, and a <see cref="SaveAsAsync"/> gives it a file
+	/// and raises <see cref="AttachedDocumentChangeKind.Renamed"/>.
 	/// </remarks>
 	Task<DocumentViewCoordinatorOpenResult> CreateUntitledWithViewAsync(
 		string initialText,
@@ -372,7 +373,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// Any attached view blocks the release,
 	/// whatever its state, because the view shows the document, so the host detaches or closes the views first. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#releasing-documents">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#releasing-documents">document views lifecycle guide</see>
 	/// describes the release.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
@@ -435,7 +436,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// A host calls it before an operation that must see the text the user sees. Only a view that implements
 	/// <see cref="IDocumentPublishingView"/> can publish; another view with pending edits is reported. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#publishing-held-back-edits">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#publishing-held-back-edits">document views lifecycle guide</see>
 	/// describes the publication, its cancellation and the snapshot.
 	/// </remarks>
 	Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(DocumentUri documentUri, CancellationToken cancellationToken = default);
@@ -462,7 +463,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// Repeated calls return the same completion task, and <c>DisposeAsync</c> delegates to this member.
 	/// The completion waits for active operations to finish before the dispatcher closes the registered views. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure">document views lifecycle guide</see>
 	/// describes a stop requested from inside an operation and a dispatcher that faults.
 	/// </remarks>
 	Task StopAsync();

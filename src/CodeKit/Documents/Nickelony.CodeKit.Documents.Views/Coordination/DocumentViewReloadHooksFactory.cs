@@ -52,7 +52,7 @@ public static class DocumentViewReloadHooksFactory
 	/// so the store compares the file with the text
 	/// the user sees and reports a changed file under unsaved text as a conflict. The reload and the resolution
 	/// touch a view only through the coordinator's own dispatch, so they need no marshaling here. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#reload-coordination">document store guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#reload-coordination">document store concurrency guide</see>
 	/// describes a reload that views blocked and a resolution that left a view unsynchronized.
 	/// </remarks>
 	public static FileReloadHooks<DocumentConflictResolutionMode?> Create(
