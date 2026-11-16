@@ -39,8 +39,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 /// <item>
 /// <description>
 /// Each brush is a translucent fill from a key of <see cref="LanguageFeaturesResourceKeys"/>
-/// that starts with <c>DocumentHighlightRenderer</c>, which the text view resolves, so a switch of the theme variant
-/// redraws the occurrences.
+/// that starts with <c>DocumentHighlightRenderer</c>, which the text view resolves, so a theme-variant switch redraws
+/// the occurrences.
 /// </description>
 /// </item>
 /// <item>
