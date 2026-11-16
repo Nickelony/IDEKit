@@ -1142,7 +1142,7 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
     documentUri,
     languageServerProvider,
     tryRunAsync: (command, cancellationToken) => RunThroughTheWindowAsync(command, cancellationToken),
-    display: new CodeLensPresentationOptions { Style = lensStyle }   // optional: the look of the lens row
+    presentation: new CodeLensPresentationOptions { Style = lensStyle }   // optional: the look of the lens row
 );
 ```
 

@@ -369,7 +369,7 @@ public sealed class CodeLensGeneratorTests
 		Assert.Throws<ArgumentOutOfRangeException>(() => _ = new CodeLensPresentationOptions { FontScale = scale });
 
 	[TestMethod]
-	public void Create_PassesTheFontScaleAndFamilyOfTheDisplayOptionsToTheGenerator()
+	public void Create_PassesTheFontScaleAndFamilyOfThePresentationOptionsToTheGenerator()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
 
@@ -380,7 +380,7 @@ public sealed class CodeLensGeneratorTests
 				DocumentUri,
 				provider: new ScriptedProvider(),
 				tryRunAsync: (_, _) => Task.FromResult(true),
-				display: new CodeLensPresentationOptions { FontScale = 0.75, FontFamily = "Consolas" },
+				presentation: new CodeLensPresentationOptions { FontScale = 0.75, FontFamily = "Consolas" },
 
 				options: CodeLensControllerOptions.Default with
 				{
@@ -567,7 +567,7 @@ public sealed class CodeLensGeneratorTests
 				DocumentUri,
 				provider,
 				tryRunAsync: (_, _) => Task.FromResult(true),
-				display: new CodeLensPresentationOptions { Style = style, LensesShown = lenses => shown = lenses },
+				presentation: new CodeLensPresentationOptions { Style = style, LensesShown = lenses => shown = lenses },
 
 				options: CodeLensControllerOptions.Default with
 				{

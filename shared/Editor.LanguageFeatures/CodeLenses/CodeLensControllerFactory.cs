@@ -51,7 +51,7 @@ public static partial class CodeLensControllerFactory
 	/// <see cref="ICodeActionCommandRunner"/> runs a command that the language server executes, and a host maps
 	/// its own commands to its command pipeline.
 	/// </param>
-	/// <param name="display">
+	/// <param name="presentation">
 	/// The look of the lenses and the callback that reports the lenses on show, or <see langword="null"/> to keep
 	/// the defaults.
 	/// </param>
@@ -75,7 +75,7 @@ public static partial class CodeLensControllerFactory
 		DocumentUri documentUri,
 		ICodeLensProvider provider,
 		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
-		CodeLensPresentationOptions? display = null,
+		CodeLensPresentationOptions? presentation = null,
 		CodeLensControllerOptions? options = null,
 		ILogger? logger = null
 	)
@@ -92,13 +92,13 @@ public static partial class CodeLensControllerFactory
 
 		var generator = new CodeLensGenerator(textArea.TextView);
 
-		if (display?.Style is { } style)
+		if (presentation?.Style is { } style)
 			generator.Style = style;
 
-		if (display is not null)
+		if (presentation is not null)
 		{
-			generator.FontScale = display.FontScale;
-			generator.FontFamilySource = display.FontFamily;
+			generator.FontScale = presentation.FontScale;
+			generator.FontFamilySource = presentation.FontFamily;
 		}
 
 		CodeLensController? controller = null;
@@ -156,7 +156,7 @@ public static partial class CodeLensControllerFactory
 			ShowLenses = lenses =>
 			{
 				generator.SetLenses(lenses);
-				display?.LensesShown?.Invoke(lenses);
+				presentation?.LensesShown?.Invoke(lenses);
 			},
 
 			TryRunAsync = tryRunAsync,
