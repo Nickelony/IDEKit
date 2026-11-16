@@ -8,18 +8,32 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item>A range that starts past the last line is dropped, and one that ends past it is clamped to it.</item>
-/// <item>A range left with no line to hide is dropped, and so is a <see langword="null"/> entry.</item>
 /// <item>
+/// <description>
+/// A range that starts past the last line is dropped, and one that ends past it is clamped to it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A range left with no line to hide is dropped, and so is a <see langword="null"/> entry.</description>
+/// </item>
+/// <item>
+/// <description>
 /// The fold of a range starts at the end of its first line, so that line stays visible, and ends at the end
 /// of its last line.
+/// </description>
 /// </item>
-/// <item>The folds come in start order, with nested ranges after the range that holds them.</item>
 /// <item>
+/// <description>The folds come in start order, with nested ranges after the range that holds them.</description>
+/// </item>
+/// <item>
+/// <description>
 /// A range that starts on the line of an earlier one, or that starts inside another range
 /// and ends after it, is dropped, because an editor shows one fold marker per line and nests folds only fully.
+/// </description>
 /// </item>
-/// <item>Among ranges that start on one line, the first in the provider's order stays.</item>
+/// <item>
+/// <description>Among ranges that start on one line, the first in the provider's order stays.</description>
+/// </item>
 /// </list>
 /// <para>
 /// The planner holds no state and reads only its arguments.
