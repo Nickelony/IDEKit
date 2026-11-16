@@ -384,7 +384,8 @@ The profile supplies:
   - Each pattern follows the `FileWatchSpecification` contract, a file-name filter without
     directory separators, and the platform's file-name casing behavior.
   - An empty list disables watching, so a language package whose server watches files itself can opt out
-    without faking a pattern.
+    without faking a pattern. The client then leaves `workspace.didChangeWatchedFiles` out of its capabilities, so a
+    server does not register watchers that no change would reach.
 - `ConfigurationFileNames` names the files that configure the server. A change to one triggers a settings push
   before the watched-files notification is forwarded: the provider calls `ILanguageServerClient.PushSettingsAsync`,
   and the client sends the document its `SettingsFactory` returns, the same one that answers

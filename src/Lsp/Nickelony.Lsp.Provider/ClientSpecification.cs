@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -28,14 +29,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 		{
 			SettingsFactory = profile.Hooks.SettingsFactory,
 			ResourceSettingsFactory = profile.Hooks.ResourceSettingsFactory,
-
-			ClientCapabilitiesFactory = _ =>
-				LanguageServerClientCapabilitiesBuilder.Build(
-					profile.ClientCapabilities,
-					applyResourceOperations: tunables.ApplyResourceOperations,
-					supportsChangeAnnotations: tunables.ConfirmAnnotatedEdits
-				),
-
+			ClientCapabilitiesFactory = _ => BuildCapabilities(profile, tunables),
 			InitializationOptionsFactory = _ => profile.Hooks.InitializationOptionsFactory(),
 			DocumentIdentity = tunables.DocumentIdentity,
 			ServerOutput = tunables.ServerOutput,
@@ -56,5 +50,24 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			options = options with { SessionStartNotificationsFactory = buildSessionStartNotifications };
 
 		return new ClientSpecification(options, profile.Launch);
+	}
+
+	/// <summary>Builds the client capabilities of a profile.</summary>
+	/// <remarks>
+	/// A profile without watch specifications watches no file and sends no file change, so the payload leaves
+	/// out <c>workspace.didChangeWatchedFiles</c> and a server never registers watchers that nothing would serve.
+	/// </remarks>
+	private static JsonObject BuildCapabilities(LanguageServerProfile profile, LanguageServerFeatureProviderOptions tunables)
+	{
+		JsonObject capabilities = LanguageServerClientCapabilitiesBuilder.Build(
+			profile.ClientCapabilities,
+			applyResourceOperations: tunables.ApplyResourceOperations,
+			supportsChangeAnnotations: tunables.ConfirmAnnotatedEdits
+		);
+
+		if (profile.WatchSpecifications.Count == 0 && capabilities["workspace"] is JsonObject workspace)
+			_ = workspace.Remove("didChangeWatchedFiles");
+
+		return capabilities;
 	}
 }

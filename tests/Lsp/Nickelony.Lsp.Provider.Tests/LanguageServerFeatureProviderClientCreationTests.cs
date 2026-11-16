@@ -281,6 +281,21 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_WithAProfileThatWatchesNoFiles_LeavesOutTheWatchedFilesCapability()
+	{
+		using LanguageServerFeatureProvider watching = CreateProvider(TestProviders.Profile);
+		using LanguageServerFeatureProvider silent = CreateProvider(TestProviders.CreateProfile() with { WatchSpecifications = [] });
+
+		var advertised = RequireSpecification(watching).Options.ClientCapabilitiesFactory([TestPaths.Root]) as JsonNode;
+		var unadvertised = RequireSpecification(silent).Options.ClientCapabilitiesFactory([TestPaths.Root]) as JsonNode;
+
+		// A profile that watches nothing sends no file change, so a server that registers watchers would wait for events that never come.
+		Assert.IsNotNull(advertised?["workspace"]?["didChangeWatchedFiles"]);
+		Assert.IsNull(unadvertised?["workspace"]?["didChangeWatchedFiles"]);
+		Assert.IsNotNull(unadvertised?["workspace"]?["fileOperations"]);
+	}
+
+	[TestMethod]
 	public void Constructor_WithAHostThatAppliesResourceOperations_AdvertisesTheWorkspaceEditToTheServer()
 	{
 		using var applying = new LanguageServerFeatureProvider(
