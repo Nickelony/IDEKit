@@ -53,7 +53,10 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 	{
 		TResult result = default!;
 
-		Invoke(() => result = callback());
+		Invoke(() =>
+		{
+			result = callback();
+		});
 
 		return result;
 	}
