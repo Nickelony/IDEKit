@@ -14,18 +14,19 @@ Each package that holds a lookless control ships its theme in its own `Themes` f
 
 ```text
 Nickelony.Toolkit.QuickPick.Wpf/Themes/
-    Generic.xaml          merges the files below by pack URI; ThemeInfo points WPF at it
-    Light.xaml            every key of the package with its Light value, as ComponentResourceKey entries
+    Generic.xaml          merges Light.xaml and the control styles by pack URI; ThemeInfo points WPF at it
+    Light.xaml            the keys that differ by variant, with Light values, as ComponentResourceKey entries
     Dark.xaml             the same keys with their Dark values
-    Classic.xaml          the same keys, each read from SystemColors through x:Static
+    Classic.xaml          the color keys, each read from SystemColors through x:Static
     Aero2.NormalColor.xaml, Aero.NormalColor.xaml, AeroLite.NormalColor.xaml
                           empty, so that WPF does not fall back to Classic.xaml on a normal desktop
-    QuickPickBox.xaml     the default Style and ControlTemplate of one control
+    QuickPickBox.xaml     the default Style and ControlTemplate of one control, and the keys that are the
+                          same in every variant
 
 Nickelony.Toolkit.QuickPick.Avalonia/Themes/
     Generic.axaml         a Styles file that merges the control files as resource includes
-    QuickPickBox.axaml    the Light, Dark and HighContrast entries of one control's keys, and its ControlTheme
-                          keyed by its type
+    QuickPickBox.axaml    the Light, Dark and HighContrast entries of one control's keys, its ControlTheme
+                          keyed by its type, and the keys that are the same in every variant
 ```
 
 - **`ThemeInfo` is declared once per WPF package**, as `ThemeInfo(SourceAssembly, SourceAssembly)`: the first
@@ -41,25 +42,29 @@ Nickelony.Toolkit.QuickPick.Avalonia/Themes/
 
 ### 6.2 Variants
 
-- **Light and Dark are fixed palettes, the same in every engine.** Dark carries the dark values of the
-  tree-list record and values chosen to match for the other controls, so one pair of variants means one look.
-- **HighContrast follows the system in every engine.** A fixed palette alone would take the system's colors
-  away from the users who need them.
+- **Light and Dark are fixed palettes, the same in every engine.** Dark carries the dark values of the tree
+  list and values chosen to match for the other controls, so one pair of variants means one look.
+- **The system selects HighContrast in every engine.** WPF reads the system colors in its high-contrast
+  dictionary, because a fixed palette alone would take those colors away from the users who need them.
+  Avalonia gives it a fixed palette, as the next bullet shows.
 - **WPF selects Light and Dark by dictionary.** `Generic.xaml` merges `Light.xaml` as the default. A host
   merges `Dark.xaml` into `Application.Resources` for Dark and replaces it with `Light.xaml`, or removes it, to
   go back.
 - **WPF selects HighContrast by theme.** Under high contrast WPF loads `Classic.xaml`, so the host merges
-  nothing and writes no code. A host's merged `Dark.xaml` outranks the themed dictionary, so the readme tells a
-  host to merge no variant while `SystemParameters.HighContrast` is set. No test switches the system's
-  contrast, so the user checks a live switch in the sample.
+  nothing and writes no code. A host's merged `Dark.xaml` outranks the themed dictionary, so the readme tells
+  a host to merge no variant while `SystemParameters.HighContrast` is set. No test switches the system's
+  contrast, so a live switch is checked by hand in the sample.
 - **Avalonia selects Light and Dark natively.** The `Light` and `Dark` entries of `ThemeDictionaries` follow
   `RequestedThemeVariant`. A host's own variant inherits from one of them.
-- **Avalonia selects HighContrast by variant.** Each theme dictionary gains a `HighContrast` entry with a fixed
-  high-contrast palette, under a `ThemeVariant` that inherits `Dark`, so a key an entry lacks falls back to
-  Dark. The host sets `RequestedThemeVariant` to it when `PlatformSettings.GetColorValues().ContrastPreference`
-  is `High`, because Fluent has no such variant to inherit. The buttons of a message box get their outline from
-  `HighContrast` entries for the `ButtonBorderBrush` keys of Fluent, in the resources of the panel that holds them.
-- **The parity guard treats HighContrast as a third variant.** The focus border is a key in every variant.
+- **Avalonia selects HighContrast by variant.** Each theme dictionary gains a `HighContrast` entry with a
+  fixed high-contrast palette, under `ThemeVariantResolver.HighContrast`, a `ThemeVariant` that inherits
+  `Dark`, so a key an entry lacks falls back to Dark. Because Fluent has no such variant to inherit, the host sets
+  `RequestedThemeVariant` to it when `PlatformSettings.GetColorValues().ContrastPreference` is `High`, and
+  `ThemeVariantResolver.Resolve` and `Follow` do that for the host.
+- **The buttons of a message box keep their outline in the panel.** They get it from `HighContrast` entries
+  for the `ButtonBorderBrush` keys of Fluent, in the resources of the panel that holds them.
+- **The parity guard treats HighContrast as a third variant.** `QuickPickBoxBorderBrush` is a key in every
+  variant.
 
 ### 6.3 How a host includes a theme
 
@@ -101,9 +106,10 @@ A host retemplates only when it needs another structure: WPF sets `Template`, an
 
 ## 7. Drawn surfaces
 
-A drawn surface paints with fields, and it learns the theme once instead of at every pass.
+A drawn surface paints from cached fields, so it learns the theme once instead of at every pass.
 `ThemeResourceSource` is the one mechanism for an element that draws (the overview ruler, a margin) and for a
-drawn object that is not an element (a renderer, a colorizer, a generator).
+drawn object that is not an element (a renderer, a colorizer, a generator). `ThemedTextRunStyle` and
+`ThemePenSource` are built on it.
 
 - **A source is bound to an element in the tree.** A control or a margin uses itself, and a renderer or a
   generator uses the text view it draws on. WPF calls `SetResourceReference` on the
@@ -123,23 +129,26 @@ drawn object that is not an element (a renderer, a colorizer, a generator).
   include still sees squiggles and guides. A fallback repeats the Light value of its key, so the parity guard
   compares each fallback in code with the Light entry and a value has one home.
 - **The look defaults of a generator are keys.** The default foreground of the inlay-hint, inline-value and
-  inline-completion generators, the swatch border of the color generator and the link decoration are keys owned
-  by each type, read through a source bound to the text view. The `Style` property stays as the local override,
-  like a drawn surface's public brush. A gray fixed in code is look, and the owner wants one mechanism for every
-  part of the look.
-- **A generator that builds rows takes its look from one shared style.** The review block and the code lens
-  create plain elements and style them with one shared style, as the sticky strip does. The keys are owned by
-  the public type that creates the generator, as the key rule says for an internal control, because both
-  generators are internal and a WPF key needs a public owner type. A host's override of the lens style is a
-  member of the options record of the controller factory.
+  inline-completion generators, the swatch border of the document-color generator and the link decoration are
+  keys owned by each type, read through a source bound to the text view. The `Style` property stays as the
+  local override, like a drawn surface's public brush. A gray fixed in code is look too, so every part of the
+  look takes the same mechanism.
+- **A generator that builds rows reads its colors from keys or from the editor.** The review block and the
+  code lens create plain elements in code. The code lens reads its foreground through a `ThemedTextRunStyle`,
+  and the review block binds its text and background to the editor and reads its tints through a
+  `ThemeResourceSource`.
+- **The keys belong to the public type that creates the generator.** Both generators are internal, and a WPF
+  key needs a public owner type, as section 5.3 gives for an internal control. A host's override of the lens
+  style is `CodeLensPresentationOptions.Style`, a member of the options record that the controller factory
+  takes.
 - **Syntax styles stay host input.** Semantic-token and TextMate styles are syntax data from a token theme, as
   `TextMateTokenTheme` is, and no control look.
 
 ### 7.1 Where the source lives
 
 `ThemeResourceSource` is public API of a Toolkit leaf per engine, `Nickelony.Toolkit.Theming.Wpf` and
-`Nickelony.Toolkit.Theming.Avalonia`. They are a group of two packages with no neutral package, because every
-member names an engine type.
+`Nickelony.Toolkit.Theming.Avalonia`. The two form a group that the neutral `Nickelony.Toolkit.Theming`
+package does not join, because every member names an engine type.
 
 - **Consumers in more than one family need it.** The editor bindings read the source for their drawn surfaces. The
   Toolkit controls need the check for a missing Avalonia template and the one `HighContrast` variant. A `Toolkit`
@@ -193,8 +202,9 @@ their keys.
 - **A preview window resolves the keys of its source at drag start.** A separate window gets the application's
   overrides and the theme keys, and loses an override that sits on an ancestor of the source only. The drag
   start therefore reads the value of each preview key once, with a resource lookup on the source element
-  (`TryFindResource`, which takes the theme variant in Avalonia), and sets it in the `Resources` of the preview
-  control, so an ancestor override still applies and the template still refers to keys. A drag is too short for a
-  variant to change, so the read needs no live subscription from the theming leaf, and the preview needs no
-  `Application`, which a WPF control in a WinForms host does not have. Avalonia copies the theme variant of the
-  source to the preview root, because a variant scope above the source does not reach a separate window.
+  (`TryFindResource`, which takes the theme variant in Avalonia), and sets it in the `Resources` of the
+  preview control, so an ancestor override still applies and the template still refers to keys.
+- **A drag needs no live subscription.** A drag is too short for a variant to change, so the read needs no
+  live subscription from the theming leaf, and the preview needs no `Application`, which a WPF control in a
+  WinForms host does not have. Avalonia copies the theme variant of the source to the preview root, because a
+  variant scope above the source does not reach a separate window.
