@@ -413,6 +413,40 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
+	public async Task Dropping_AFolderOnItselfOrOnADescendant_IsRefusedWhileHovering()
+	{
+		using FileTreeTestHost host = new();
+		_ = host.Tree.AddFolder("src/inner");
+		_ = host.Tree.AddFile("src/inner/a.txt");
+		host.Source.Refresh();
+
+		await host.WaitForRowsAsync("src");
+		await host.Controller.ExpandAsync(host.Tree.PathOf("src"));
+		await host.WaitForRowsAsync("src", "inner");
+
+		host.Controller.SelectRow(0, InputModifiers.None);
+		host.Coordinator.HandlePress(0, InputModifiers.None);
+
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+
+		foreach (int row in new[] { 0, 1 })
+		{
+			TransferEffects effect = host.Coordinator.HandleDragOver(
+				payload,
+				hit: Over(row),
+				modifiers: InputModifiers.None,
+				allowedEffects: TransferEffects.Move | TransferEffects.Copy,
+				pointerY: 100.0,
+				viewportHeight: 400.0
+			);
+
+			Assert.AreEqual(TransferEffects.None, effect);
+			Assert.Contains("itself", host.Coordinator.State.Hint!);
+		}
+	}
+
+	[TestMethod]
 	public async Task TheDraggedFilesCarryTheirPathsForTheSystem()
 	{
 		using FileTreeTestHost host = new();

@@ -178,6 +178,10 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		if (effect == TransferEffects.None)
 			return DropDecision.Reject();
 
+		// The planner refuses a folder dropped into itself too, but only after the drop, so the hover says it first.
+		if (paths.Any(path => IsSameOrAncestor(path, target)))
+			return DropDecision.Reject("A folder cannot be dropped into itself.");
+
 		if (effect == TransferEffects.Move && paths.All(path => _source.KeyComparer.Equals(Path.GetDirectoryName(path) ?? string.Empty, target)))
 			return DropDecision.Reject("The items are in this folder already.");
 
@@ -227,6 +231,13 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 			FileOperationOutcome.Canceled => TransferResult.Canceled(),
 			_ => TransferResult.Failed(result.Message ?? "The operation did not complete."),
 		};
+	}
+
+	private bool IsSameOrAncestor(string path, string folder)
+	{
+		return LocalPath.TryNormalize(path, out string normalizedPath)
+		&& LocalPath.TryNormalize(folder, out string normalizedFolder)
+		&& LocalPath.IsDirectoryOrDescendant(normalizedFolder, normalizedPath, _service.Planner.NamePolicy.Comparison);
 	}
 
 	private static TreeListEditIssue ToEditIssue(FileOperationIssue issue) =>
