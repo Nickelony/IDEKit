@@ -157,43 +157,82 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 
 	[TestMethod]
 	[TestCategory("Performance")]
-	public void ComputeHunkEdits_ATwentyThousandLineConversion_IsFast()
+	public void ComputeHunkEdits_AConversionOfEveryLine_GrowsLinearlyWithTheLineCount()
 	{
-		string oldText = string.Join("\r\n", Enumerable.Range(0, 20_000).Select(index => "    line " + index));
-		string newText = oldText.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("    line", "\tline", StringComparison.Ordinal);
+		(string oldText, string newText) = ConversionOfEveryLine(lineCount: 50_000);
 
-		var watch = System.Diagnostics.Stopwatch.StartNew();
 		IReadOnlyList<TextIncrementalEdit> edits = TextIncrementalEditCalculator.ComputeHunkEdits(oldText, newText);
-		watch.Stop();
 
 		Assert.AreEqual(newText, Apply(oldText, edits));
-		Assert.IsLessThan(2_000L, watch.ElapsedMilliseconds, "The diff took " + watch.ElapsedMilliseconds + " ms.");
 
-		TestContext.WriteLine("ComputeHunkEdits over 20,000 lines: " + watch.ElapsedMilliseconds + " ms, " + edits.Count + " edits.");
+		// Ten times the lines cost about ten times the time; a diff that grows with the square of the lines costs a hundred times.
+		AssertGrowsNoFasterThan(
+			createTexts: ConversionOfEveryLine,
+			smallerLineCount: 5_000,
+			largerLineCount: 50_000,
+			maximumFactor: 30,
+			floorMilliseconds: 1.0
+		);
 	}
 
 	[TestMethod]
 	[TestCategory("Performance")]
-	public void ComputeHunkEdits_ATwentyThousandLineChangeThatAlsoAddsALine_StaysWithinTheBoundOfTheLineDiff()
+	public void ComputeHunkEdits_AChangeThatAlsoAddsALine_GrowsNoFasterThanTheLineDiff()
 	{
-		string oldText = string.Join("\n", Enumerable.Range(0, 20_000).Select(index => "    line " + index));
-		string newText = string.Join("\n", Enumerable.Range(0, 20_000).Select(index => "\tline " + index).Prepend("added"));
+		(string oldText, string newText) = ChangeOfEveryLineWithAnAddedLine(lineCount: 10_000);
 
-		var watch = System.Diagnostics.Stopwatch.StartNew();
 		IReadOnlyList<TextIncrementalEdit> edits = TextIncrementalEditCalculator.ComputeHunkEdits(oldText, newText);
-		watch.Stop();
 
 		Assert.AreEqual(newText, Apply(oldText, edits));
 
-		// The bound catches a runaway search, about five times the time on an idle machine, so a loaded test run stays within it.
-		Assert.IsLessThan(10_000L, watch.ElapsedMilliseconds, "The diff took " + watch.ElapsedMilliseconds + " ms.");
+		// The line diff of a text whose every line changed grows with the square of the lines, so ten times the lines cost about a
+		// hundred times the time; the bound catches a search that grows with the cube.
+		AssertGrowsNoFasterThan(
+			createTexts: ChangeOfEveryLineWithAnAddedLine,
+			smallerLineCount: 1_000,
+			largerLineCount: 10_000,
+			maximumFactor: 300,
+			floorMilliseconds: 5.0
+		);
+	}
 
-		TestContext.WriteLine(
-			"ComputeHunkEdits over 20,000 lines with a line added and every line changed: "
-				+ watch.ElapsedMilliseconds
-				+ " ms, "
-				+ edits.Count
-				+ " edits."
+	private static (string OldText, string NewText) ConversionOfEveryLine(int lineCount)
+	{
+		string oldText = string.Join("\r\n", Enumerable.Range(0, lineCount).Select(index => "    line " + index));
+		string newText = oldText.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("    line", "\tline", StringComparison.Ordinal);
+
+		return (oldText, newText);
+	}
+
+	private static (string OldText, string NewText) ChangeOfEveryLineWithAnAddedLine(int lineCount)
+	{
+		string oldText = string.Join("\n", Enumerable.Range(0, lineCount).Select(index => "    line " + index));
+		string newText = string.Join("\n", Enumerable.Range(0, lineCount).Select(index => "\tline " + index).Prepend("added"));
+
+		return (oldText, newText);
+	}
+
+	private static void AssertGrowsNoFasterThan(
+		Func<int, (string OldText, string NewText)> createTexts,
+		int smallerLineCount,
+		int largerLineCount,
+		int maximumFactor,
+		double floorMilliseconds
+	)
+	{
+		(string smallerOld, string smallerNew) = createTexts(smallerLineCount);
+		(string largerOld, string largerNew) = createTexts(largerLineCount);
+
+		// The first run compiles the code, which would count against the smaller input alone.
+		_ = TextIncrementalEditCalculator.ComputeHunkEdits(smallerOld, smallerNew);
+
+		TestMeasurements.AssertScalingBound(
+			smallerWorkload: () => TextIncrementalEditCalculator.ComputeHunkEdits(smallerOld, smallerNew),
+			largerWorkload: () => TextIncrementalEditCalculator.ComputeHunkEdits(largerOld, largerNew),
+			failureMessageFormat: "The diff of " + largerLineCount + " lines took {0}, against {1} for " + smallerLineCount + " lines.",
+			maximumFactor,
+			sampleCount: 3,
+			floorMilliseconds
 		);
 	}
 
