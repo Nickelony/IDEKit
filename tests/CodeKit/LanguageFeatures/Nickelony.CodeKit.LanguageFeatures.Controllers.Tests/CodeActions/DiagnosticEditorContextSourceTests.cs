@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 /// it addresses changes.
 /// </summary>
 [TestClass]
-public sealed class DiagnosticSelectionSourceTests
+public sealed class DiagnosticEditorContextSourceTests
 {
 	private const string Text = "one\ntwo\nthree";
 
@@ -22,7 +22,7 @@ public sealed class DiagnosticSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new DiagnosticSelectionSource(editor);
+		using var source = new DiagnosticEditorContextSource(editor);
 
 		Assert.IsNull(source.Capture());
 		Assert.IsNull(source.CaretLineNumber);
@@ -33,7 +33,7 @@ public sealed class DiagnosticSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text) { CaretOffset = 0 };
 
-		using var source = new DiagnosticSelectionSource(editor);
+		using var source = new DiagnosticEditorContextSource(editor);
 
 		source.Pin(s_second);
 
@@ -51,7 +51,7 @@ public sealed class DiagnosticSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new DiagnosticSelectionSource(editor);
+		using var source = new DiagnosticEditorContextSource(editor);
 
 		source.Pin(new Diagnostic(DiagnosticSeverity.Error, "Past the end", new TextRange(10, 8)));
 
@@ -63,7 +63,7 @@ public sealed class DiagnosticSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(null);
 
-		using var source = new DiagnosticSelectionSource(editor);
+		using var source = new DiagnosticEditorContextSource(editor);
 
 		source.Pin(s_second);
 
@@ -76,7 +76,7 @@ public sealed class DiagnosticSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new DiagnosticSelectionSource(editor);
+		using var source = new DiagnosticEditorContextSource(editor);
 
 		int changed = 0;
 		source.Changed += (_, _) => changed++;
@@ -96,7 +96,7 @@ public sealed class DiagnosticSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new DiagnosticSelectionSource(editor);
+		using var source = new DiagnosticEditorContextSource(editor);
 
 		source.Pin(s_second);
 
@@ -115,7 +115,7 @@ public sealed class DiagnosticSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new DiagnosticSelectionSource(editor);
+		using var source = new DiagnosticEditorContextSource(editor);
 
 		source.Pin(s_second);
 
@@ -132,7 +132,7 @@ public sealed class DiagnosticSelectionSourceTests
 	public void Dispose_StopsListeningToTheEditor()
 	{
 		var editor = new FakeBufferCodeEditor(Text);
-		var source = new DiagnosticSelectionSource(editor);
+		var source = new DiagnosticEditorContextSource(editor);
 
 		source.Pin(s_second);
 

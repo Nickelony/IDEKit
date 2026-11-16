@@ -5,21 +5,21 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>
-/// Reports one pinned diagnostic of an editor as the selection that a <see cref="CodeActionController"/> builds
+/// Reports one pinned diagnostic of an editor as the editor context that a <see cref="CodeActionController"/> builds
 /// its requests from.
 /// </summary>
 /// <remarks>
-/// The selection is the range of the diagnostic, wherever the caret is, and the source
+/// The selected range is the range of the diagnostic, wherever the caret is, and the source
 /// reports none while no diagnostic is pinned. An edit of the document unpins the diagnostic, because its range
 /// addresses the text that was edited, and a document replacement unpins it and raises <see cref="DocumentReplaced"/>
 /// after the editor shows the new document. The events are raised on the editor's thread.
 /// </remarks>
-internal sealed class DiagnosticSelectionSource : ICodeActionEditorContextSource
+internal sealed class DiagnosticEditorContextSource : ICodeActionEditorContextSource
 {
 	private readonly CodeEditor _editor;
 
 	/// <param name="editor">The editor whose document the diagnostic belongs to.</param>
-	internal DiagnosticSelectionSource(CodeEditor editor)
+	internal DiagnosticEditorContextSource(CodeEditor editor)
 	{
 		_editor = editor;
 

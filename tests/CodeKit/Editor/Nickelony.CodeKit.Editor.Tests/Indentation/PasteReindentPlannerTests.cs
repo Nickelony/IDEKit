@@ -86,10 +86,11 @@ public sealed class PasteReindentPlannerTests
 	public void Plan_AnEmptyRange_ChangesNothing() => Assert.AreEqual(Unchanged, Run("    a<<>>"));
 
 	[TestMethod]
-	public void Plan_ABlockThatEndsWithALineBreak_AddsNothingAfterIt() => Assert.AreEqual("    a\n    b\n", Run("    <<a\nb\n>>"));
+	public void Plan_ABlockThatEndsWithALineTerminator_AddsNothingAfterIt() => Assert.AreEqual("    a\n    b\n", Run("    <<a\nb\n>>"));
 
 	[TestMethod]
-	public void Plan_ABlockThatEndsWithALineBreakBeforeCode_IndentsTheCode() => Assert.AreEqual("    a\n    b\n    tail", Run("    <<a\nb\n>>tail"));
+	public void Plan_ABlockThatEndsWithALineTerminatorBeforeCode_IndentsTheCode() =>
+		Assert.AreEqual("    a\n    b\n    tail", Run("    <<a\nb\n>>tail"));
 
 	[TestMethod]
 	public void Plan_WholeLinesPastedAboveAnIndentedLine_TakeTheIndentationOfThatLine() =>

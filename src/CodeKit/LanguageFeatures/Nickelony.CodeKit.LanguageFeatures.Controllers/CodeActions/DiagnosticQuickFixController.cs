@@ -28,7 +28,7 @@ public sealed class DiagnosticQuickFixController : IDisposable
 {
 	private const string QuickFixKind = "quickfix";
 
-	private readonly DiagnosticSelectionSource _source;
+	private readonly DiagnosticEditorContextSource _source;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly DocumentUri _documentUri;
 
@@ -53,7 +53,7 @@ public sealed class DiagnosticQuickFixController : IDisposable
 	{
 		_dispatcher = dispatcher;
 		_documentUri = documentUri;
-		_source = new DiagnosticSelectionSource(editor);
+		_source = new DiagnosticEditorContextSource(editor);
 
 		try
 		{

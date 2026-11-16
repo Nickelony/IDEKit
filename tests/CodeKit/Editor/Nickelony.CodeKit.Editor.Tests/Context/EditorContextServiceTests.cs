@@ -346,7 +346,7 @@ public sealed class EditorContextServiceTests
 	}
 
 	[TestMethod]
-	public void NotifyChanged_AfterDispose_AnnouncesNothing()
+	public void RaiseChanged_AfterDispose_AnnouncesNothing()
 	{
 		var dispatcher = new FakeUiDispatcher();
 		var service = new EditorContextService(dispatcher);

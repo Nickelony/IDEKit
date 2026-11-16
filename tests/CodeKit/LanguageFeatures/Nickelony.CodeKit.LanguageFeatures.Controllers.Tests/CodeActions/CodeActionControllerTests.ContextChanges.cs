@@ -306,7 +306,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void Dispose_DetachesFromAndDisposesTheSelectionSource()
+	public void Dispose_DetachesFromAndDisposesTheContextSource()
 	{
 		using var host = new CodeActionTestHost();
 
