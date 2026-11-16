@@ -26,8 +26,7 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// </item>
 /// <item>
 /// <description>
-/// The comparison of the filter decides whether an entry lies below the root, so the walk agrees with the caller
-/// that built the filter.
+/// The filter's comparison decides whether an entry lies below the root, so the walk agrees with its caller.
 /// </description>
 /// </item>
 /// <item>

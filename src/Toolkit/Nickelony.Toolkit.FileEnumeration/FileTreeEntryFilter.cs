@@ -14,8 +14,7 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// <para>
 /// The rule runs on any thread, and several calls can overlap, so a rule that reads state of the host reads it safely.
 /// The rule must never throw, because an exception from it propagates to the consumer of the walk. Hidden and dimmed
-/// entries prune a walk, so a folder that is hidden or dimmed is never entered, and an entry below a dimmed folder
-/// is dimmed whatever the rule says.
+/// entries prune a walk, so a hidden or dimmed folder is never entered.
 /// </para>
 /// </remarks>
 public sealed class FileTreeEntryFilter
