@@ -14,7 +14,8 @@ The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports
 dotnet add package Nickelony.Toolkit.TreeList.Wpf --prerelease
 ```
 
-The Light theme needs no include. For Dark, merge the dictionaries of the list, the drop indicator and the preview into the application resources:
+The Light theme needs no include. For Dark, merge the dictionary of the list and the one that holds the drop
+indicator and the preview into the application resources:
 
 ```csharp
 Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = TreeListResourceKeys.DarkThemeUri });
