@@ -271,7 +271,7 @@ public static class FileSearchOperations
 	/// <paramref name="text"/>, <paramref name="query"/> or <paramref name="replacement"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="query"/> has an empty pattern or a regular expression that does not parse.
+	/// <paramref name="query"/> has an empty text or a regular expression that does not parse.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeded the time limit of the pattern.</exception>
 	/// <remarks>

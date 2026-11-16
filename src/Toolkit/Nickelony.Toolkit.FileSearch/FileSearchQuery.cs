@@ -3,7 +3,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.FileSearch;
 
 /// <summary>What a search over a folder looks for, and which files it reads.</summary>
-/// <param name="Pattern">The text to find, or a regular expression when <see cref="UseRegex"/> is set.</param>
+/// <param name="Text">The text to find, or a regular expression when <see cref="UseRegex"/> is set.</param>
 /// <remarks>
 /// In a regular expression, <c>^</c> and <c>$</c> anchor at each line of LF and CRLF text, and <c>$</c> never holds
 /// between the carriage return and the line feed of one line break. A match can span lines, and <c>.</c> and a class
@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.FileSearch;
 /// <c>\b</c> at both ends of the pattern, so a pattern that starts or ends with a character other than a letter,
 /// a digit or an underscore matches no word boundary there.
 /// </remarks>
-public sealed record FileSearchQuery(string Pattern)
+public sealed record FileSearchQuery(string Text)
 {
 	private readonly IReadOnlyList<string> _includeGlobs = [];
 	private readonly IReadOnlyList<string> _excludeGlobs = [".git"];
@@ -22,7 +22,7 @@ public sealed record FileSearchQuery(string Pattern)
 	/// <summary>Whether a match must start and end on a word boundary.</summary>
 	public bool MatchWholeWord { get; init; }
 
-	/// <summary>Whether <see cref="Pattern"/> is a regular expression and not literal text.</summary>
+	/// <summary>Whether <see cref="Text"/> is a regular expression and not literal text.</summary>
 	public bool UseRegex { get; init; }
 
 	/// <summary>
@@ -90,13 +90,13 @@ public sealed record FileSearchQuery(string Pattern)
 	/// <summary>Describes what makes the query unusable.</summary>
 	/// <returns>The reason, or <see langword="null"/> when the query can run.</returns>
 	/// <remarks>
-	/// A host shows the reason while the user types a regular expression. The reasons are an empty pattern,
+	/// A host shows the reason while the user types a regular expression. The reasons are an empty text,
 	/// a regular expression that does not parse, and a limit below one.
 	/// </remarks>
 	public string? Validate()
 	{
-		if (string.IsNullOrEmpty(Pattern))
-			return "The pattern is empty.";
+		if (string.IsNullOrEmpty(Text))
+			return "The search text is empty.";
 
 		if (MaxFileBytes < 1 || MaxMatches < 1 || MaxMatchedFiles < 1)
 			return "The limits must be at least one.";

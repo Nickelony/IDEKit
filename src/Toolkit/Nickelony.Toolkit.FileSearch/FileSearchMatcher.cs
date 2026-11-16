@@ -13,13 +13,13 @@ internal static class FileSearchMatcher
 	// A pattern that backtracks without end must not hold a search, so a match attempt that takes this long skips its file.
 	internal static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(2);
 
-	/// <exception cref="ArgumentException">The pattern is empty or is not a valid regular expression.</exception>
+	/// <exception cref="ArgumentException">The text is empty or is not a valid regular expression.</exception>
 	internal static Regex CreateRegex(FileSearchQuery query)
 	{
-		if (string.IsNullOrEmpty(query.Pattern))
-			throw new ArgumentException("The pattern is empty.", nameof(query));
+		if (string.IsNullOrEmpty(query.Text))
+			throw new ArgumentException("The search text is empty.", nameof(query));
 
-		string pattern = FindPatternBuilder.Build(query.Pattern, query.UseRegex, query.MatchWholeWord);
+		string pattern = FindPatternBuilder.Build(query.Text, query.UseRegex, query.MatchWholeWord);
 
 		return new Regex(pattern, FindPatternBuilder.BuildOptions(query.MatchCase), MatchTimeout);
 	}

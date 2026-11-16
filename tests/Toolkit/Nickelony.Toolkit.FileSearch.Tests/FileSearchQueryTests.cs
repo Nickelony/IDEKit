@@ -5,10 +5,10 @@ namespace Nickelony.Toolkit.FileSearch.Tests;
 public sealed class FileSearchQueryTests
 {
 	[TestMethod]
-	public void Validate_ALiteralPattern_IsUsable() => Assert.IsNull(new FileSearchQuery("(").Validate());
+	public void Validate_ALiteralText_IsUsable() => Assert.IsNull(new FileSearchQuery("(").Validate());
 
 	[TestMethod]
-	public void Validate_AnEmptyPattern_NamesTheEmptyPattern() => Assert.Contains("empty", new FileSearchQuery(string.Empty).Validate()!);
+	public void Validate_AnEmptyText_NamesTheEmptyText() => Assert.Contains("empty", new FileSearchQuery(string.Empty).Validate()!);
 
 	[TestMethod]
 	public void Validate_ARegularExpressionThatDoesNotParse_ReturnsTheParserMessage()

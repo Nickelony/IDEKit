@@ -500,7 +500,7 @@ public sealed partial class FileSearchOperationsTests
 		host.Write("fast.txt", "ab");
 
 		var query = new FileSearchQuery("(a+)+b") { UseRegex = true };
-		var regex = new Regex(query.Pattern, RegexOptions.None, TimeSpan.FromMilliseconds(50));
+		var regex = new Regex(query.Text, RegexOptions.None, TimeSpan.FromMilliseconds(50));
 
 		FileSearchHandle search = FileSearchOperations.StartSearch(
 			root: LocalPath.Normalize(host.Root),

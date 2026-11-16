@@ -78,11 +78,11 @@ Nickelony.Toolkit.FileSearch.FileSearchProgress.Matches.get -> int
 Nickelony.Toolkit.FileSearch.FileSearchProgress.Matches.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery
 Nickelony.Toolkit.FileSearch.FileSearchQuery.<Clone>$() -> Nickelony.Toolkit.FileSearch.FileSearchQuery!
-Nickelony.Toolkit.FileSearch.FileSearchQuery.Deconstruct(out string! Pattern) -> void
+Nickelony.Toolkit.FileSearch.FileSearchQuery.Deconstruct(out string! Text) -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.Equals(Nickelony.Toolkit.FileSearch.FileSearchQuery? other) -> bool
 Nickelony.Toolkit.FileSearch.FileSearchQuery.ExcludeGlobs.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.FileSearch.FileSearchQuery.ExcludeGlobs.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchQuery.FileSearchQuery(string! Pattern) -> void
+Nickelony.Toolkit.FileSearch.FileSearchQuery.FileSearchQuery(string! Text) -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.IncludeGlobs.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.FileSearch.FileSearchQuery.IncludeGlobs.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.MatchCase.get -> bool
@@ -97,8 +97,8 @@ Nickelony.Toolkit.FileSearch.FileSearchQuery.MaxMatches.get -> int
 Nickelony.Toolkit.FileSearch.FileSearchQuery.MaxMatches.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.FileSearch.FileSearchQuery.PathComparison.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchQuery.Pattern.get -> string!
-Nickelony.Toolkit.FileSearch.FileSearchQuery.Pattern.init -> void
+Nickelony.Toolkit.FileSearch.FileSearchQuery.Text.get -> string!
+Nickelony.Toolkit.FileSearch.FileSearchQuery.Text.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.UseRegex.get -> bool
 Nickelony.Toolkit.FileSearch.FileSearchQuery.UseRegex.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.HonorGitIgnore.get -> bool
