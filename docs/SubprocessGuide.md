@@ -180,9 +180,10 @@ if (binding.Outcome == ChildProcessBindOutcome.Failed)
 On Windows the guard assigns the process to one kill-on-close job object that every caller of the process shares and
 nothing disposes, so the operating system ends every bound child when the host exits. The job object is the
 `KillOnCloseJobObject` of `Nickelony.Toolkit.Subprocess.Windows`, which `Nickelony.Toolkit.Subprocess` brings; a
-host that manages a job of its own takes that package alone. A descendant that the child
-started before `Bind` ran is not in the job and outlives the host, which a launcher child such as `cmd.exe` can cause.
-Every other platform has no kernel-level guard in this package, so there
+host that manages a job of its own takes that package alone.
+
+A descendant that the child started before `Bind` ran is not in the job and outlives the host, which a launcher child such
+as `cmd.exe` can cause. Every other platform has no kernel-level guard in this package, so there
 `PlatformChildProcessGuard.Instance` is a no-op, and only a graceful shutdown and `Process.Kill` end a child.
 
 `PlatformChildProcessGuard.WithWatchdog` is the opt-in guard of Linux and macOS. On Windows it is the job object, the same
