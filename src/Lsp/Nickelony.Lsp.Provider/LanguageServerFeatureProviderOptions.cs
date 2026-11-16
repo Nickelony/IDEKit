@@ -157,17 +157,34 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
-	/// <remarks>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The provider restarts such a server this many times within the window before it enters the failed state,
 	/// and it stops starting the server until <c>RestartServerAsync</c> clears the count or the provider is recreated.
-	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server
-	/// that starts and then crashes never reaches it. This limit counts the starts that succeeded after the previous
-	/// session exited or lost its connection, and not the first start or a replay that resumes on a ready client.
-	/// The starts that follow a session the provider ended itself because its requests timed out are counted apart,
-	/// against the same limit. The start after the last allowed restart is refused, and the provider
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server that starts
+	/// and then crashes never reaches it.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// This limit counts the starts that succeeded after the previous session exited or lost its connection,
+	/// and not the first start or a replay that resumes on a ready client. The starts that follow a session
+	/// the provider ended itself because its requests timed out are counted apart, against the same limit.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The start after the last allowed restart is refused, and the provider
 	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also stops
 	/// the provider's client, which ends the process of the last session.
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public int MaxServerRestarts
 	{
 		get => _maxServerRestarts;
@@ -260,21 +277,42 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// with the case rule of the current platform and no declared volume.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// Every collection the provider keys by document compares URIs through this one value:
-	/// the tracked documents, their lanes and their request keys, the pending closes and the held refreshes,
-	/// and a case-only rename is a rename exactly where the volume of the file is case-sensitive.
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// Every collection the provider keys by document compares URIs through this one value: the tracked documents,
+	/// their lanes and their request keys, the pending closes and the held refreshes.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A case-only rename is a rename exactly where the volume of the file is case-sensitive.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/>,
 	/// or sets
 	/// <see cref="DocumentIdentityPolicy.FileDefault"/> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>,
-	/// and two paths that differ only by case stay two documents there. The workspace watchers,
-	/// change buffers and snapshots compare paths under <c>FileDefault</c> alone, and so does the file
-	/// name of <see cref="LanguageServerProfile.ConfigurationFileNames"/>. The language-package conventions
-	/// that compare file extensions in code follow the platform instead. The provider hands
-	/// this instance to the client it creates from a server executable path, which compares its workspace
-	/// roots and coalesces its diagnostics under it. A client that the host built itself takes
-	/// its own <c>LanguageServerClientOptions.DocumentIdentity</c>, which the host sets to the same instance.
-	/// </remarks>
+	/// and two paths that differ only by case stay two documents there.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The workspace watchers, change buffers and snapshots compare paths under <c>FileDefault</c> alone,
+	/// and so does the file name of <see cref="LanguageServerProfile.ConfigurationFileNames"/>.
+	/// The language-package conventions that compare file extensions in code follow the platform instead.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The provider hands this instance to the client it creates from a server executable path,
+	/// which compares its workspace roots and coalesces its diagnostics under it. A client that the host
+	/// built itself takes its own <c>LanguageServerClientOptions.DocumentIdentity</c>, which the host sets
+	/// to the same instance.
+	/// </description>
+	/// </item>
+	/// </list>
 	public DocumentIdentityPolicy DocumentIdentity
 	{
 		get => _documentIdentity;
@@ -384,45 +422,75 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// does not track, through <see cref="IWorkspaceDiagnosticsSource"/>; defaults to <see langword="false"/>,
 	/// which drops them.
 	/// </summary>
-	/// <remarks>
-	/// <para>
-	/// A server that analyzes a whole workspace publishes diagnostics
-	/// for files the host never opened, or answers <c>workspace/diagnostic</c> with them, which the provider
-	/// sends to a server that advertises it and sends again after each answer, so a server that holds the request
-	/// open until something changes keeps the list current. Each report carries the line and character the server gave,
-	/// because the provider reads no file, and it names the document by the URI the server sent, so a file
-	/// URI that names another machine is dropped unless <see cref="FileUriAuthority"/> allows it. A profile without a
-	/// <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/> reports nothing.
-	/// </para>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A server that analyzes a whole workspace publishes diagnostics for files the host never opened,
+	/// or answers <c>workspace/diagnostic</c> with them, which the provider sends to a server that advertises
+	/// it and sends again after each answer, so a server that holds the request open until something changes keeps
+	/// the list current.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Each report carries the line and character the server gave, because the provider reads no file,
+	/// and it names the document by the URI the server sent, so a file URI that names another machine is dropped
+	/// unless <see cref="FileUriAuthority"/> allows it.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A profile without a <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/> reports nothing.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The provider keeps the last report of each document until the server replaces it or restarts,
 	/// and drops a document's report when the host opens that document, so a list never shows a file twice.
-	/// </para>
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public bool ReportWorkspaceDiagnostics { get; init; }
 
 	/// <summary>
 	/// Whether the host carries out the file operations of a workspace edit; defaults to <see langword="false"/>,
 	/// which drops such an edit whole.
 	/// </summary>
-	/// <remarks>
-	/// <para>
-	/// A server may create, rename and delete files in the edits it returns
-	/// and in the edits it asks the host to apply. The setting is what the provider tells a server it supports:
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A server may create, rename and delete files in the edits it returns and in the edits it asks the host to apply.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The setting is what the provider tells a server it supports:
 	/// it advertises <c>workspace.workspaceEdit.documentChanges</c>, <c>resourceOperations</c> for create,
 	/// rename and delete, and the <c>abort</c> failure handling, under which the host stops at the first step
-	/// that fails and keeps the steps before it. Without it the provider advertises none of them, and drops an edit
-	/// with a file operation that a server sends anyway, so a host that applies only text never applies half
-	/// of an edit.
-	/// </para>
-	/// <para>
+	/// that fails and keeps the steps before it.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Without it the provider advertises none of them, and drops an edit with a file operation
+	/// that a server sends anyway, so a host that applies only text never applies half of an edit.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A host that sets it applies the edits with <c>WorkspaceEditApplier</c>, which carries out the steps in order,
-	/// or with an applier of its own that does the same. A rename edit and a code action then carry
+	/// or with an applier of its own that does the same.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A rename edit and a code action then carry
 	/// the operations as <see cref="ResourceOperation"/> steps in <see cref="WorkspaceEdit.Changes"/>, and an edit
 	/// the server asks for through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit"/> reaches
 	/// the hook with them. A file URI of another machine is dropped as <see cref="FileUriAuthority"/> decides.
-	/// </para>
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public bool ApplyResourceOperations { get; init; }
 
 	/// <summary>

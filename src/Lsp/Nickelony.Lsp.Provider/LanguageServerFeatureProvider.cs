@@ -1,35 +1,63 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Composes one language-server session's collaborators behind the aggregate provider contract.</summary>
-/// <remarks>
 /// <para>
-/// A <see cref="LanguageServerProfile"/> carries what differs between languages, so one sealed
-/// class serves every language. The provider creates and owns the <see cref="ILanguageServerClient"/> and disposes
-/// it with itself; <see cref="Create"/> adopts a client that the host built. A <see langword="null"/> or blank
-/// executable path means the language server is unavailable, and every request returns
-/// its documented fallback value after the provider reports a persistent startup failure. When the profile reports
-/// a changed file as a configuration file, the provider asks the client to push the settings. A profile that supplies
-/// a diagnostic-mapping policy exposes diagnostics, and a profile without one exposes none.
+/// A <see cref="LanguageServerProfile"/> carries what differs between languages, so one sealed class serves
+/// every language.
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The provider creates and owns the <see cref="ILanguageServerClient"/> and disposes
+/// it with itself; <see cref="Create"/> adopts a client that the host built.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A <see langword="null"/> or blank executable path means the language server is unavailable, and every request
+/// returns its documented fallback value after the provider reports a persistent startup failure.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// When the profile reports a changed file as a configuration file, the provider asks the client to push the settings.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A profile that supplies a diagnostic-mapping policy exposes diagnostics, and a profile without one exposes none.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A <see cref="DiagnosticsUpdated"/>
 /// or <see cref="SemanticTokensUpdated"/> event names its document by the URI the host
-/// last opened or renamed it with, matched under <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>;
-/// a document tracked only for a request or an update keeps the URI that call carried. A host that compares URIs
-/// therefore finds its own document however the server spells the URI.
-/// </para>
-/// <para>
+/// last opened or renamed it with, matched under <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>.
+/// A document tracked only for a request or an update keeps the URI that call carried, so a host that compares URIs
+/// finds its own document however the server spells the URI.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// No profile delegate runs during construction; each runs lazily on the thread that triggers it, including connection,
-/// watcher and scheduler threads. Events are raised synchronously on the thread that reports the change, which can hold
-/// the framework's internal startup lock, so subscribers return promptly and never wait synchronously on provider
-/// operations from a handler.
-/// </para>
-/// <para>
+/// watcher and scheduler threads.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Events are raised synchronously on the thread that reports the change, which can hold the framework's
+/// internal startup lock, so subscribers return promptly and never wait synchronously on provider operations
+/// from a handler.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Disposal is idempotent and closes callback admission before releasing provider-owned resources. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see>
 /// describes the lifecycle, threading and disposal contract.
-/// </para>
-/// </remarks>
+/// </description>
+/// </item>
+/// </list>
 public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatureProvider
 {
 	private readonly ILanguageServerClient? _client;
@@ -373,24 +401,52 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before the call completes.
 	/// </exception>
-	/// <remarks>
-	/// <para>
-	/// The call ends the running session, clears the restart budget and the count
-	/// of failed starts that had put the provider in its <see cref="LanguageServerFeatureProviderState.Failed"/> state,
-	/// and starts the server again. The documents the provider tracks are opened on the new session, and a failure
-	/// of the new start is reported to <see cref="StartupFailed"/> again. A host offers this as a restart command
-	/// after it learned of a persistent <see cref="StartupFailure"/> from the server, without recreating the provider.
-	/// </para>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The call ends the running session, clears the restart budget and the count of failed starts that had put
+	/// the provider in its <see cref="LanguageServerFeatureProviderState.Failed"/> state, and starts the server again.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The documents the provider tracks are opened on the new session, and a failure of the new start is reported
+	/// to <see cref="StartupFailed"/> again.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A host offers this as a restart command after it learned of a persistent <see cref="StartupFailure"/>
+	/// from the server, without recreating the provider.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The call takes its turn with the other starts. A canceled token ends the wait for that turn
-	/// before the session ends. After that, neither the stop nor the start takes the token: the restart is shared work
-	/// that replays the tracked documents for every caller, so a canceled token makes the call throw while the restart
-	/// goes on and leaves a started server. A call that races disposal returns <see langword="false"/>.
-	/// Requests in flight on the ended session fail like those of a server that exited. A provider that has no server,
-	/// because its executable path was blank, or that was disposed returns <see langword="false"/>, and only a new
-	/// provider with a valid path recovers the first one.
-	/// </para>
-	/// </remarks>
+	/// before the session ends.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// After that, neither the stop nor the start takes the token: the restart is shared work that replays the tracked
+	/// documents for every caller, so a canceled token makes the call throw while the restart goes on and leaves
+	/// a started server.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A call that races disposal returns <see langword="false"/>. Requests in flight on the ended session fail
+	/// like those of a server that exited.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A provider that has no server, because its executable path was blank,
+	/// or that was disposed returns <see langword="false"/>, and only a new provider with a valid path recovers
+	/// the first one.
+	/// </description>
+	/// </item>
+	/// </list>
 	public Task<bool> RestartServerAsync(CancellationToken cancellationToken = default) =>
 		Composition.Lifecycle.RestartServerAsync(cancellationToken);
 
@@ -466,25 +522,34 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	private bool IsClientEnded => IsDisposed || Composition.Lifecycle.HasEndedClient;
 
 	/// <inheritdoc/>
-	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// Each call acquires one open lease, so repeated opens need as many <see cref="CloseDocument"/>
-	/// calls and the document stays tracked until its last open lease is closed; the
+	/// calls and the document stays tracked until its last open lease is closed. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#document-lease-semantics">document lease semantics</see>
-	/// own the ordering rules. An open whose synchronization would land while the connection is starting
+	/// own the ordering rules.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An open whose synchronization would land while the connection is starting
 	/// or a restart replay owns the tracked records is deferred: the provider waits for that flow to settle and applies
 	/// the open again, for a bounded number of attempts. When startup ultimately fails, the open stays unapplied
 	/// like every other failed-startup operation.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The provider remembers the version a host states for each recent text
 	/// of a document. A rename or code action edit for a version the server computed it for carries the host's version
 	/// of that text as <see cref="TextDocumentEdit.Version"/>, and the semantic tokens the server computed for it state
 	/// that version in <see cref="SemanticTokensSnapshot.Version"/>. A text that a request synchronized, such as typing
 	/// the host has not published yet, has no host version until an update states one for the same text, so an edit
 	/// for it states a version that no document text holds and an applier that checks versions refuses it.
-	/// </para>
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -502,27 +567,33 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	}
 
 	/// <inheritdoc/>
-	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The change is coalesced with other pending updates for the document and synchronized
 	/// as the next document change. An update for a document that is not tracked yet creates an idle tracked record
 	/// that is closed again once it is trimmed or explicitly closed with <see cref="CloseDocument"/>, because an update
-	/// acquires no open lease. An update after a close or a move is serialized against the affected document
-	/// and can reopen or update the resulting tracked document.
-	/// </para>
-	/// <para>
-	/// The
+	/// acquires no open lease.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An update after a close or a move
+	/// is serialized against the affected document and can reopen or update the resulting tracked document. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#document-lease-semantics">document lease semantics</see>
-	/// own the ordering rules. The update applies after every earlier call on the document,
+	/// own the ordering rules: the update applies after every earlier call on the document,
 	/// also while one of them waits for the connection to start, and a later close or open of the document ends
 	/// an update that still waits.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// While the connection is starting or a restart replay owns the tracked records, an update is skipped:
 	/// the tracked content is not committed and nothing is sent, so the next operation that supplies document content
 	/// (every request does) re-establishes the change.
-	/// </para>
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public void UpdateDocument(DocumentUri documentUri, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);

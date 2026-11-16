@@ -6,6 +6,9 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 public sealed record HostApplication
 {
+	/// <summary>
+	/// Creates a host application with its name and an optional version, which <see langword="null"/> leaves unsent.
+	/// </summary>
 	/// <param name="name">The name of the host application.</param>
 	/// <param name="version">The version of the host application, or <see langword="null"/> to send none.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>

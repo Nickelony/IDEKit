@@ -481,22 +481,40 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The provider sends <c>workspace/symbol</c> to its own server when the server advertises the request.
 	/// A search starts a stopped server, as a request for a document does, and answers once the server has initialized:
 	/// the wait is bounded by <see cref="LanguageServerFeatureProviderOptions.RequestTimeout"/> and an empty
-	/// list ends it, while the start goes on. The start does not take <paramref name="cancellationToken"/>, so a newer
-	/// search that cancels the older one does not cancel the start. The provider sends no partial-result token,
-	/// so the server answers the whole list, and it drops a symbol whose URI no document can have. The server filters
-	/// by the query. A host that lists the symbols while the server is still answering asks
+	/// list ends it, while the start goes on.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The start does not take <paramref name="cancellationToken"/>, so a newer search that cancels the older
+	/// one does not cancel the start.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The provider sends no partial-result token, so the server answers the whole list, and it drops a symbol
+	/// whose URI no document can have. The server filters by the query.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A host that lists the symbols while the server is still answering asks
 	/// through <see cref="IWorkspaceSymbolStreamingProvider"/> instead.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A host that searches several servers asks each provider and merges the answers, because one provider serves
 	/// one server.
-	/// </para>
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
 		WorkspaceSymbolRequest request,
 		CancellationToken cancellationToken = default
@@ -558,24 +576,41 @@ public sealed partial class LanguageServerFeatureProvider
 	Task IWorkspaceSymbolReadiness.WaitUntilLoadedAsync(CancellationToken cancellationToken) => WorkDone.WaitUntilIdleAsync(cancellationToken);
 
 	/// <inheritdoc/>
-	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The protocol context carries the diagnostics of <see cref="CodeActionRequest.Diagnostics"/> when the
 	/// request names them, and the kinds of <see cref="CodeActionRequest.Only"/>. Otherwise, the provider reconstructs
-	/// the diagnostics from the ones it has cached for the requested range, and only when the cached snapshot
-	/// matches the request's <c>DocumentText</c> exactly. A diagnostic whose range touches the requested range counts,
-	/// so a caret at either end of a diagnostic includes it. Because a server derives its quick-fix
-	/// family from that context, quick fixes become available once diagnostics for the request's exact content
-	/// have been published, and an empty context is sent when they have not.
-	/// </para>
-	/// <para>
+	/// the diagnostics from the ones it has cached for the requested range, and only when the cached snapshot matches
+	/// the request's <c>DocumentText</c> exactly.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A diagnostic whose range touches the requested range counts, so a caret at either end of a diagnostic
+	/// includes it.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Because a server derives its quick-fix family from that context, quick fixes become available once diagnostics
+	/// for the request's exact content have been published, and an empty context is sent when they have not.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// An action is kept when it carries an edit, a command that the server lists in its <c>executeCommandProvider</c>,
 	/// or resolve data for a server that resolves actions. The host resolves the last kind
 	/// through <see cref="ICodeActionResolver"/> and runs a command through <see cref="ICodeActionCommandRunner"/>.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// An action with a command the server does not execute is omitted, because the server expects the client
 	/// to interpret that command.
-	/// </para>
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);

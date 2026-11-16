@@ -94,14 +94,14 @@ public sealed class LanguageServerProfileHooks
 	public Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? SessionStartNotificationsFactory { get; init; }
 
 	/// <summary>
-	/// Builds the actions that the provider offers in place of a code action whose command the server does not execute,
-	/// because the client is to interpret it; <see langword="null"/> offers none, and the provider omits
-	/// such an action.
+	/// Builds the actions that the provider offers in place of a code action whose command the server does not execute;
+	/// <see langword="null"/> offers none.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It runs on a connection thread for each such action of a response. It returns <see langword="null"/> or an empty
-	/// list to omit the action, and a throw is logged and omits it too.
+	/// The server does not execute such a command, because the client is to interpret it. It runs on a connection
+	/// thread for each such action of a response. It returns <see langword="null"/> or an empty list
+	/// to omit the action, and a throw is logged and omits it too.
 	/// </para>
 	/// <para>
 	/// It runs, and the actions it builds resolve, only against a server that advertises <c>codeAction/resolve</c>,
@@ -116,15 +116,16 @@ public sealed class LanguageServerProfileHooks
 	public Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? ClientCodeActionsFactory { get; init; }
 
 	/// <summary>
-	/// Builds the edit that the provider commits in place
-	/// of a completion item's own edit, from the item's command that the server does not execute, because the client
-	/// is to interpret it; <see langword="null"/> commits such an item by its own edit and runs no command for it.
+	/// Builds the edit that the provider commits in place of a completion item's own edit, from the item's command;
+	/// <see langword="null"/> commits the item by its own edit.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It runs on a connection thread for each such command of an item, in the list answer and in the resolved item.
-	/// It returns <see langword="null"/> for a command it does not know, and a throw is logged and counts
-	/// as <see langword="null"/>.
+	/// The server does not execute such a command,
+	/// because the client is to interpret it. A <see langword="null"/> result commits the item by its own edit,
+	/// and no command runs for it. It runs on a connection thread for each such command of an item, in the list
+	/// answer and in the resolved item. It returns <see langword="null"/> for a command it does not know, and a throw
+	/// is logged and counts as <see langword="null"/>.
 	/// </para>
 	/// <para>
 	/// A server can attach the command to the resolved item only, so an item takes the edit

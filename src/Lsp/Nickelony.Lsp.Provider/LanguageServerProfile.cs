@@ -140,10 +140,13 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
-	/// The file patterns mirrored to the language server and tracked for recovery snapshots, or an empty list
-	/// to disable workspace watching. The accepted pattern grammar is defined by <see cref="FileWatchSpecification"/>.
+	/// The file patterns mirrored to the language server and tracked for recovery snapshots; an empty list disables
+	/// workspace watching.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The accepted pattern grammar is defined by <see cref="FileWatchSpecification"/>.
+	/// </remarks>
 	public required IReadOnlyList<FileWatchSpecification> WatchSpecifications
 	{
 		get => _watchSpecifications;
@@ -156,7 +159,6 @@ public sealed record LanguageServerProfile
 
 	/// <summary>
 	/// The file names that configure the language server, such as <c>.luarc.json</c>; none by default.
-	/// A change to one of them makes the provider ask the client to push the settings before it forwards the change.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value, or one of its entries, is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -164,7 +166,8 @@ public sealed record LanguageServerProfile
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A name matches a changed file anywhere in the workspace, and the file
+	/// A change to one of them makes the provider ask the client to push the settings
+	/// before it forwards the change. A name matches a changed file anywhere in the workspace, and the file
 	/// name is compared under the case rule of <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>
 	/// (its <see cref="DocumentIdentityPolicy.FileDefault"/>), the rule the workspace watchers apply.
 	/// The names add to <see cref="LanguageServerProfileHooks.IsConfigurationPath"/>, which stays the home of a rule

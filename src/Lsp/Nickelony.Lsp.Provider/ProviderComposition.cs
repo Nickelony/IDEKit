@@ -49,10 +49,12 @@ internal sealed class ProviderComposition
 			lineTerminators: profile.ServerLineTerminators
 		);
 
-		// An empty root list models a folderless provider, matching the folderless client session the shared
-		// path helper also supports; the workspace change dispatcher then creates no watch supervisor, so no external
-		// change is discovered unless the host bridges file events itself. Log text uses a folderless label so
-		// the workspace-root display string stays non-empty for the logger and the request runner.
+		// An empty root list models a folderless provider, matching the folderless client session the shared path helper also
+		// supports; the workspace change dispatcher then creates no watch supervisor, so no external change is discovered
+		// unless the host bridges file events itself.
+
+		// Log text uses a folderless label so the workspace-root display string stays non-empty for the logger and the request
+		// runner.
 		string workspaceRootsDisplayText = workspaceRootFolderPaths.Count == 0 ? "<folderless>" : string.Join(", ", workspaceRootFolderPaths);
 
 		var startupState = new StartupState(client, Disposal);

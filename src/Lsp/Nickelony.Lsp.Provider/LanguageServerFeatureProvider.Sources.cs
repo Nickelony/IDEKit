@@ -19,22 +19,30 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	/// <remarks>
-	/// <para>
-	/// The event
-	/// is raised only when <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> is set.
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The event is raised only when <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/>
+	/// is set.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// It names the document by the URI the server sent, which is the key <see cref="GetWorkspaceDiagnostics"/>
 	/// lists it under, also for the empty set that an empty report raises and that the host opening
 	/// the document raises. A report that equals the stored set raises nothing.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The event is raised synchronously on the thread that applies the change: the thread that reads
 	/// the server's messages for a publication and for a streamed batch of a pull, with the back-pressure
 	/// that <see cref="DiagnosticsUpdated"/> describes; a thread-pool thread for the final answer
 	/// of a pull; and, for the empty set after the host opens the document, the thread that refreshes the document
 	/// or reads a payload for it.
-	/// </para>
-	/// </remarks>
+	/// </description>
+	/// </item>
+	/// </list>
 	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
 	{
 		add => Composition.DiagnosticsSource.WorkspaceDiagnosticsUpdated += value;

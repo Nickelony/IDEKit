@@ -30,8 +30,8 @@ internal static class ClientHooksFactory
 	/// </param>
 	/// <param name="observeProgress">
 	/// Sees each work-done report before the host hook does, or <see langword="null"/> for none. A set observer
-	/// installs the progress hook of the client even when the host set none, so the client advertises work-done
-	/// progress and a server reports the work it runs.
+	/// installs the client's progress hook even when the host set none, so the client advertises work-done progress
+	/// and a server reports its work.
 	/// </param>
 	/// <param name="allowsResourceOperations">
 	/// Whether an edit that creates, renames or deletes a file reaches the host instead of being refused.

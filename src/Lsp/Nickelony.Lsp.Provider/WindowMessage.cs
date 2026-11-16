@@ -9,6 +9,9 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 public sealed record WindowMessage
 {
+	/// <summary>
+	/// Creates a message of the given kind and text, with the titles of the actions the user can answer it with.
+	/// </summary>
 	/// <param name="kind">How severe the message is.</param>
 	/// <param name="text">The message text.</param>
 	/// <param name="actions">

@@ -6,30 +6,51 @@ namespace Nickelony.Lsp.Provider;
 /// The delegates through which a host receives the messages that a language server sends it besides the answers
 /// to its requests.
 /// </summary>
-/// <remarks>
-/// <para>
-/// Every hook is optional, and the hooks apply only to a client
-/// that the provider creates. Without <see cref="ShowMessage"/> and <see cref="ShowMessageRequest"/> the provider logs
+/// <list type="bullet">
+/// <item>
+/// <description>Every hook is optional, and the hooks apply only to a client that the provider creates.</description>
+/// </item>
+/// <item>
+/// <description>
+/// Without <see cref="ShowMessage"/> and <see cref="ShowMessageRequest"/> the provider logs
 /// a server message at the level of its kind, without <see cref="LogTrace"/> it logs a trace message at debug level,
 /// without <see cref="Progress"/> it drops the progress reports, and without <see cref="ApplyWorkspaceEdit"/>
-/// it answers that it did not apply an edit. A hook that is set also enables the client capability it needs,
-/// so a server sends progress and edits only to a host that handles them.
-/// </para>
-/// <para>
+/// it answers that it did not apply an edit.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A hook that is set also enables the client capability it needs, so a server sends progress and edits only to a host
+/// that handles them.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="ShowMessage"/>, <see cref="LogTrace"/> and <see cref="Progress"/> run one at a time
-/// on a thread-pool thread, in the order the server sent the messages, so they return promptly: a later server
-/// message waits for them, while the answers to the host's own requests do not. A host that touches its UI
-/// posts to it. <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server
-/// message waits for them and they may take as long as the answer needs; a host that touches its UI awaits the UI
-/// thread inside them.
-/// </para>
-/// <para>
-/// <see cref="ShowMessageRequest"/> is reentrant: a call can start before an earlier one returns, because a host
-/// shows each message on its own. <see cref="ApplyWorkspaceEdit"/> calls run one at a time in the order the server
-/// sent the requests, because two edits applied at once can interleave on one document. A hook that throws is logged
-/// and answers as an unset hook does.
-/// </para>
-/// </remarks>
+/// on a thread-pool thread, in the order the server sent the messages, so they return promptly: a later server message
+/// waits for them, while the answers to the host's own requests do not. A host that touches its UI posts to it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server message waits
+/// for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside them.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ShowMessageRequest"/> is reentrant: a call can start before an earlier one returns, because a host shows
+/// each message on its own.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ApplyWorkspaceEdit"/> calls run one at a time in the order the server sent the requests,
+/// because two edits applied at once can interleave on one document.
+/// </description>
+/// </item>
+/// <item><description>A hook that throws is logged and answers as an unset hook does.</description></item>
+/// </list>
 public sealed class LanguageServerFeatureProviderHooks
 {
 	/// <summary>
