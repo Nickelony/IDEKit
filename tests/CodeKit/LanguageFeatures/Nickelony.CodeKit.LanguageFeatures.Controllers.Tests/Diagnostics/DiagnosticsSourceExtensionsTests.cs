@@ -44,6 +44,33 @@ public sealed class DiagnosticsSourceExtensionsTests
 	}
 
 	[TestMethod]
+	public void Subscribe_UpdateRaisedWhileTheCurrentSetIsRead_IsNotReplacedByTheOlderCurrentSet()
+	{
+		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+		DocumentUri documentUri = TestDocumentUris.Of("a.lua");
+		var source = new RecordingDiagnosticsSource();
+
+		source.Current[documentUri] = [s_error];
+
+		// A source that works on a pool thread raises the newer set after the subscription read the older one and before it started.
+		source.AfterRead = () => source.Raise(documentUri, [s_warning]);
+
+		List<IReadOnlyList<Diagnostic>> delivered = [];
+
+		using IDisposable subscription = source.Subscribe(
+			documentUri,
+			identity: new DocumentIdentityPolicy(),
+			dispatcher,
+			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
+		);
+
+		dispatcher.PumpUntilIdle();
+
+		Assert.HasCount(1, delivered);
+		Assert.AreSequenceEqual([s_warning], [.. delivered[0]]);
+	}
+
+	[TestMethod]
 	public void Subscribe_DeliversTheVersionOfTheCurrentSetFirstAndThenThatOfEachUpdate()
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
@@ -182,15 +209,21 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
 
+		internal Action? AfterRead { get; set; }
+
 		public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 		{
 			if (ReadFailure is { } failure)
 				throw failure;
 
-			return new DiagnosticsSnapshot(
+			var snapshot = new DiagnosticsSnapshot(
 				Current.TryGetValue(documentUri, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [],
 				Versions.TryGetValue(documentUri, out long version) ? version : null
 			);
+
+			AfterRead?.Invoke();
+
+			return snapshot;
 		}
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null) =>
