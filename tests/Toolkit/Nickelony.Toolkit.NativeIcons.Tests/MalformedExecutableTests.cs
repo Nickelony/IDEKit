@@ -25,6 +25,28 @@ public sealed class MalformedExecutableTests
 	}
 
 	[TestMethod]
+	public void ReadAndReplace_AnyStatedSizeOfTheOptionalHeader_ThrowsOnlyTheDocumentedExceptions()
+	{
+		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])));
+		IconImageSet replacement = new([PeImageTestHelpers.Square(48, 3)]);
+
+		int coffHeader = BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(0x3C)) + 4;
+		List<string> failures = [];
+
+		// The section table starts after the optional header by the size that the file states, so a forged size points it anywhere.
+		for (int size = 0; size <= ushort.MaxValue; size++)
+		{
+			byte[] mutated = (byte[])image.Clone();
+			BinaryPrimitives.WriteUInt16LittleEndian(mutated.AsSpan(coffHeader + 16), (ushort)size);
+
+			Probe(failures, $"Read with a size of 0x{size:X}", () => ExecutableIconReader.Read(mutated));
+			Probe(failures, $"Replace with a size of 0x{size:X}", () => ExecutableIconWriter.Replace(mutated, replacement));
+		}
+
+		Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures.Take(20)));
+	}
+
+	[TestMethod]
 	public void ReadAndReplace_AResourceSectionThatMustMoveBehindTheLastSection_ThrowsOnlyTheDocumentedExceptions()
 	{
 		var layout = new StubPeLayout

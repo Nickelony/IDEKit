@@ -91,18 +91,6 @@ public static class ExecutableIconWriter
 		byte[] original = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
 		byte[] changed = Replace(original, icon, options);
 
-		AtomicWriteResult result = await new AtomicFileWriter()
-			.WriteAsync(
-				destinationPath: path,
-				content: changed,
-				options: new AtomicWriteOptions { Mode = AtomicWriteMode.ReplaceExisting },
-				cancellationToken
-			)
-			.ConfigureAwait(false);
-
-		cancellationToken.ThrowIfCancellationRequested();
-
-		if (result.Outcome != AtomicWriteOutcome.Written)
-			throw new IOException($"The executable '{path}' was not replaced ({result.Outcome}).", result.Exception);
+		await TargetFileWriter.WriteAsync(path, content: changed, cancellationToken, mode: AtomicWriteMode.ReplaceExisting).ConfigureAwait(false);
 	}
 }

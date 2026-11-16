@@ -92,10 +92,6 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 	/// The place: before or after the item under the pointer, after the nearest item along the axis when the pointer
 	/// is over no item, and the whole control for a list with no realized item.
 	/// </returns>
-	/// <remarks>
-	/// The place is before or after the item under the pointer, after the nearest item along the axis when the pointer
-	/// is over no item, and the whole control for a list with no realized item.
-	/// </remarks>
 	public ItemPlacement Locate(double x, double y)
 	{
 		IList? list = List;

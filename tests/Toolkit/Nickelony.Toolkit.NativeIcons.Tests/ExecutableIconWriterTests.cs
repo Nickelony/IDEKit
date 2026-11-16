@@ -232,6 +232,32 @@ public sealed class ExecutableIconWriterTests
 	}
 
 	[TestMethod]
+	public async Task ReplaceAsync_ACanceledToken_ThrowsCancellationAndLeavesTheFileAsItWas()
+	{
+		string path = Path.Combine(Path.GetTempPath(), $"icons-{Guid.NewGuid():N}.exe");
+		byte[] original = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(SmallIcon()));
+
+		await File.WriteAllBytesAsync(path, original, TestContext.CancellationToken);
+
+		try
+		{
+			using CancellationTokenSource canceled = new();
+
+			await canceled.CancelAsync();
+
+			await Assert.ThrowsAsync<OperationCanceledException>(() =>
+				ExecutableIconWriter.ReplaceAsync(path, Icon(PeImageTestHelpers.Square(64, 5)), cancellationToken: canceled.Token)
+			);
+
+			Assert.AreSequenceEqual(original, await File.ReadAllBytesAsync(path, TestContext.CancellationToken));
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	}
+
+	[TestMethod]
 	public async Task ReplaceAsync_AMissingFile_ThrowsIOException()
 	{
 		string path = Path.Combine(Path.GetTempPath(), $"icons-{Guid.NewGuid():N}.exe");
