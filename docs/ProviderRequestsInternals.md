@@ -289,4 +289,4 @@ A pair of same-meaning enums maps through one explicit `switch` in a `...Convers
 cast, so a value that only one side defines cannot leak across, and a test lists every member of both enums.
 Each range that goes to the server passes through `ProtocolRangeConversion` and each position through
 `ProtocolPositionConversion`, and both clamp a negative coordinate to zero. A mapping from a request into a
-wire structure follows the home rule of the [provider authoring guide](ProviderAuthoring.md#6-feature-slices).
+wire structure follows the home rule of the [provider authoring guide](ProviderAuthoringRecipeGuide.md#6-feature-slices).

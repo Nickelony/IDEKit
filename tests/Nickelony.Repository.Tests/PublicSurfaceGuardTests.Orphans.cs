@@ -693,7 +693,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Lsp.Provider: LanguageServerClientCapabilitiesBuilder",
-			"scenario: A host that adopts a client it built itself with LanguageServerFeatureProvider.Create builds the capability payload with it (ProviderAuthoring)."
+			"scenario: A host that adopts a client it built itself with LanguageServerFeatureProvider.Create builds the capability payload with it (ProviderAuthoringRecipeGuide)."
 		),
 
 		(
@@ -1226,7 +1226,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Lsp.Provider.Abstractions: FileOperationTargetExtensions",
-			"extension: A host that creates, renames or deletes a file calls RunFileOperationAsync around its own work (ProviderAuthoring)."
+			"extension: A host that creates, renames or deletes a file calls RunFileOperationAsync around its own work (ProviderAuthoringRecipeGuide)."
 		),
 
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),

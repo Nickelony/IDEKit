@@ -314,7 +314,7 @@ int? count = await provider.SendDocumentRequestAsync(request, cancellationToken)
 - **An extension runs in the server process** with the rights of the server, and loading a project can run code that the folder supplies, so a host
   names only an assembly it trusts.
 
-[ProviderAuthoring](ProviderAuthoring.md#6-feature-slices) owns the `DocumentRequest` contract.
+[ProviderAuthoring](ProviderAuthoringRecipeGuide.md#6-feature-slices) owns the `DocumentRequest` contract.
 
 ## Workspace symbols
 

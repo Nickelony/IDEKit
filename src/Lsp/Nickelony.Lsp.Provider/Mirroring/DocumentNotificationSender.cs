@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// Which notifications a server receives follows the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#4-document-synchronization">document synchronization rules</see>:
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoringRecipeGuide.md#4-document-synchronization">document synchronization rules</see>:
 /// the open and the close follow the <c>openClose</c> option alone, the change follows the synchronization mode alone,
 /// and a save reaches only a server that asked for it.
 /// </para>
