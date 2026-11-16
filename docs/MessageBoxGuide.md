@@ -88,7 +88,9 @@ gives each preset button the keys it answers, and the box answers by those roles
 - **The overlay dims the owner and keeps the focus in the box.** It swallows the pointer over the owner, cycles Tab within
   the box, answers Escape by the cancel role and Enter by the focused button or the default one, and gives the focus back
   to the element that had it when the box closes.
-- **The overlay reports a dialog to automation.** Its name is the caption of the box.
+- **The overlay reports a dialog to automation.** Its name is the caption of the box. It also disables the content of the
+  owner while it shows, so an automation client cannot invoke a command behind the box. A content that the host had
+  disabled stays disabled afterwards.
 - **The overlay is a lookless control of its own.** `MessageBoxOverlay` holds the caption and the frame around the content.
   Its keys are `MessageBoxOverlayBackground` for the dimming layer, which is translucent so the owner stays readable, and
   `MessageBoxOverlayFrameBackground`, `MessageBoxOverlayFrameBorderBrush` and `MessageBoxOverlayCaptionForeground`

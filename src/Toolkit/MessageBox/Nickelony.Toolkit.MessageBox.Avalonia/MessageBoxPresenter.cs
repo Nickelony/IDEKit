@@ -87,10 +87,21 @@ internal static partial class MessageBoxPresenter
 		Cover(layer.Bounds);
 		object? previouslyFocused = topLevel.FocusManager?.GetFocusedElement();
 
+		// The overlay swallows the pointer and the keys, but automation reaches the content behind it, so the content is disabled while the box shows.
+		// A change of the current value leaves the binding or style of the host in place, and the host that had it disabled keeps it disabled.
+		InputElement? behind = (topLevel as ContentControl)?.Content as InputElement;
+		bool disabledBehind = behind is { IsEnabled: true };
+
+		if (disabledBehind)
+			behind!.SetCurrentValue(InputElement.IsEnabledProperty, false);
+
 		content.CloseHost = () =>
 		{
 			layer.SizeChanged -= follow;
 			layer.Children.Remove(overlay);
+
+			if (disabledBehind)
+				behind!.SetCurrentValue(InputElement.IsEnabledProperty, true);
 
 			(previouslyFocused as IInputElement)?.Focus();
 		};

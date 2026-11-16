@@ -94,10 +94,20 @@ internal static partial class MessageBoxPresenter
 
 		IInputElement? previouslyFocused = Keyboard.FocusedElement;
 
+		// The overlay swallows the pointer and the keys, but automation reaches the content behind it, so the content is disabled while the box shows.
+		// A change of the current value leaves the binding or style of the host in place, and the host that had it disabled keeps it disabled.
+		bool disabledBehind = adorned.IsEnabled;
+
+		if (disabledBehind)
+			adorned.SetCurrentValue(UIElement.IsEnabledProperty, false);
+
 		content.CloseHost = () =>
 		{
 			layer.Remove(adorner);
 			adorner.Detach();
+
+			if (disabledBehind)
+				adorned.SetCurrentValue(UIElement.IsEnabledProperty, true);
 
 			// The element that had the focus before the box gets it back, unless it left the window meanwhile.
 			if (previouslyFocused is UIElement { IsVisible: true } element)

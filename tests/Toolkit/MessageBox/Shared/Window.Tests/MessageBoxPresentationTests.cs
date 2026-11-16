@@ -122,6 +122,35 @@ public sealed class MessageBoxPresentationTests
 	}
 
 	[TestMethod]
+	public void TheOverlay_DisablesTheContentOfTheOwner_SoAutomationCannotReachItUntilTheBoxAnswers()
+	{
+		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+
+		try
+		{
+			var behind = new Button();
+
+			owner.Content = behind;
+
+			Assert.IsTrue(IsEnabled(behind));
+
+			Task<MessageBoxOutcome> outcome = Present(owner, MessageBoxPresentationMode.Overlay, out MessageBoxContent content);
+
+			Assert.IsFalse(IsEnabled(behind));
+			Assert.IsTrue(IsEnabled(content.Buttons[0]));
+
+			MessageBoxWindowTestHelpers.Click(content.Buttons[0]);
+
+			Assert.AreEqual(MessageBoxOutcome.Yes, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.IsTrue(IsEnabled(behind));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void TheOverlay_DimsTheOwnerWithTheKeyOfTheTheme()
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
@@ -325,6 +354,16 @@ public sealed class MessageBoxPresentationTests
 			buttons: s_yesNoCancel,
 			out content
 		);
+	}
+
+	// Whether the element takes input, which an ancestor that is disabled takes away.
+	private static bool IsEnabled(Control element)
+	{
+#if AVALONIA
+		return element.IsEffectivelyEnabled;
+#else
+		return element.IsEnabled;
+#endif // AVALONIA
 	}
 
 	private static byte AlphaOf(object? brush)
