@@ -7,9 +7,10 @@ link here.
 - [Package import map](ConsumerIntegrationImportMap.md) owns the packages a host references and the namespaces
   it imports for each feature.
 
-The contract is the same for every language provider, so the `Nickelony.Lsp.Lua` sample
-below stands in for `Nickelony.Lsp.Roslyn` (or any future provider): construct the provider, subscribe to callbacks before opening documents, drive the
-document lifecycle, and dispose it. Install the Lua package with `dotnet add package Nickelony.Lsp.Lua --prerelease`.
+The contract is the same for every language provider, so the `Nickelony.Lsp.Lua` sample below stands in for
+`Nickelony.Lsp.Roslyn` or any future provider. The sample constructs the provider, subscribes to callbacks
+before it opens documents, drives the document lifecycle, and disposes the provider. Install the Lua package
+with `dotnet add package Nickelony.Lsp.Lua --prerelease`.
 
 Implementing a language provider rather than consuming one starts with the
 [provider authoring guide](ProviderAuthoring.md). [`SampleLanguageServers`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs)
@@ -227,10 +228,11 @@ A host that keeps its documents in a document store with attached views makes no
 `IDocumentSynchronizationTarget`. The [document views guide](DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server)
 shows the wiring.
 
-Each request record carries the `DocumentUri` of the document (a provider of `Nickelony.Lsp` serves the schemes of its
-profile, `file` by default, and answers the fallback for any other) and the current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked
-document to that content before issuing the request, so a request works even when no editor has the
-document open.
+Each request record carries the `DocumentUri` of the document and the current document text, and each request
+method accepts a `CancellationToken`. A provider of `Nickelony.Lsp` serves the schemes of its profile, `file`
+by default, and answers the fallback for any other scheme. The supplied text is authoritative for the call:
+the provider synchronizes its tracked document to that content before it issues the request, so a request
+works even when no editor has the document open.
 
 A server names the document of every location and edit by its URI, and the path read back from the URI can
 spell the requested document differently, for example with a lowercase drive letter. The provider therefore
