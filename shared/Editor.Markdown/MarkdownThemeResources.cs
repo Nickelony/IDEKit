@@ -24,25 +24,47 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// The engine resources (brushes and fonts) a Markdown theme resolves to, created once per theme instance.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A <see cref="MarkdownRenderTheme"/> carries neutral descriptors (colors and font family sources). This type turns
 /// them into the toolkit's own brush and font types once per theme, so the emitters do not rebuild the same brushes
-/// and families for every element. The derived brushes (code background and border) depend only on the theme's surface
+/// and families for every element.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The derived brushes (code background and border) depend only on the theme's surface
 /// color and blend ratios. They are computed once per theme with the neutral blend helpers, instead of being blended
 /// again for each quote, table cell, thematic break, and inline-code container.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A color the theme leaves unset is not a brush: <see cref="Apply"/> refers to the key
 /// of its kind in <see cref="MarkdownResourceKeys"/>, so the element follows the theme variant of whatever shows
-/// it and needs no render. The brush properties of an unset kind hold the default color of the kind, which the code
-/// that sets no resource reference keeps using.
-/// </para>
-/// <para>
+/// it without a new render.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The brush properties of an unset kind hold the default color of the kind, which the code that sets no resource
+/// reference keeps using.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="Resolve"/> looks the instance of a theme up in a weak table, so a render resolves
-/// its theme once, at its entry point, and hands the instance down to every emitter. The resolved fonts are created
-/// on the first thread that resolves a theme and are cached with it, so resolve themes from the thread that renders
-/// with the resources.
-/// </para>
+/// its theme once, at its entry point, and hands the instance down to every emitter.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The resolved fonts are created on the first thread that resolves a theme and are cached with it, so resolve themes
+/// from the thread that renders with the resources.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class MarkdownThemeResources
 {
