@@ -175,13 +175,19 @@ public static partial class CodeLensControllerFactory
 			generator.LensActivated -= HandleLensActivated;
 			textView.VisualLinesChanged -= HandleVisualLinesChanged;
 
-			// Canceled and not disposed: a click that still runs holds the token, and the source owns no timer or wait handle.
-			lifetime.Cancel();
+			try
+			{
+				Attach(null);
 
-			Attach(null);
-
-			textView.ElementGenerators.Remove(generator);
-			textView.Redraw();
+				textView.ElementGenerators.Remove(generator);
+				textView.Redraw();
+			}
+			finally
+			{
+				// Canceled last and not disposed: a registration of the host that throws on cancellation must not skip the removal above, a click that
+				// still runs holds the token, and the source owns no timer or wait handle.
+				lifetime.Cancel();
+			}
 		}
 
 		var hooks = new CodeLensControllerHooks

@@ -121,6 +121,41 @@ public sealed class CodeLensControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void DisposingTheController_WhileARunningCommandThrowsOnItsCancellation_StillRemovesTheGenerator()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source, null);
+
+		using (window)
+		using (var logger = new RecordingLogger())
+		{
+			CancellationToken received = default;
+
+			CodeLensController controller = Create(
+				editor,
+
+				tryRunAsync: (_, token) =>
+				{
+					received = token;
+					token.Register(static () => throw new InvalidOperationException("The registration of the host failed."));
+
+					return new TaskCompletionSource<bool>().Task;
+				},
+
+				logger
+			);
+
+			Click(editor, s_clicked);
+
+			Assert.HasCount(1, editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>());
+
+			controller.Dispose();
+
+			Assert.IsTrue(received.IsCancellationRequested);
+			Assert.IsEmpty(editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>(), "A registration that throws on cancellation skipped the rest of the detach.");
+		}
+	}
+
+	[TestMethod]
 	public void OnlyTheLensesOfTheShownLines_AreResolved_AndAScrollResolvesTheOnesThatCameIntoView()
 	{
 		string source = string.Join("\n", Enumerable.Range(0, 2_000).Select(index => $"local function f{index}() end"));
