@@ -11,7 +11,10 @@ public enum FileConflictPolicy
 	/// <summary>The item stays where it was.</summary>
 	Skip = 1,
 
-	/// <summary>The existing item is replaced; the operation cannot be undone.</summary>
+	/// <summary>
+	/// The existing item is replaced, and a replaced folder keeps nothing of its old content, for a copy as for a move;
+	/// the operation cannot be undone.
+	/// </summary>
 	Overwrite = 2,
 
 	/// <summary>The whole operation is canceled before anything changes.</summary>

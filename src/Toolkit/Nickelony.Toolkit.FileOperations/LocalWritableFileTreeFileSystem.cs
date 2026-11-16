@@ -2,8 +2,14 @@ namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>Reads and changes the local disk through <see cref="System.IO"/>.</summary>
 /// <remarks>
+/// <para>
 /// A move of a folder to another volume copies it and then deletes the original. The volumes are told apart by the root
 /// of their paths, such as the drive letter, so a mount point inside one tree on Unix counts as the same volume.
+/// </para>
+/// <para>
+/// A delete clears the read-only attribute of a file that refuses it and tries again, as a file manager does, and never
+/// follows a link to do so.
+/// </para>
 /// </remarks>
 public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSystem
 {
@@ -62,7 +68,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		}
 
 		if (overwrite && Directory.Exists(destinationPath))
-			MoveFolderOverFolder(sourcePath, destinationPath);
+			ReplaceFolder(destinationPath, () => MoveFolder(sourcePath, destinationPath));
 		else
 			MoveFolder(sourcePath, destinationPath);
 	}
@@ -76,13 +82,10 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			return;
 		}
 
-		_ = Directory.CreateDirectory(destinationPath);
-
-		foreach (string file in Directory.GetFiles(sourcePath))
-			File.Copy(file, Path.Combine(destinationPath, Path.GetFileName(file)), overwrite);
-
-		foreach (string folder in Directory.GetDirectories(sourcePath))
-			Copy(folder, Path.Combine(destinationPath, Path.GetFileName(folder)), overwrite);
+		if (!overwrite || !Directory.Exists(destinationPath))
+			CopyFolder(sourcePath, destinationPath);
+		else
+			ReplaceFolder(destinationPath, () => CopyFolder(sourcePath, destinationPath));
 	}
 
 	/// <inheritdoc/>
@@ -93,14 +96,18 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			if (onlyIfEmpty && Directory.EnumerateFileSystemEntries(path).Any())
 				throw new IOException($"The folder \"{path}\" is not empty.");
 
-			Directory.Delete(path, recursive: !onlyIfEmpty);
+			if (onlyIfEmpty)
+				Directory.Delete(path, recursive: false);
+			else
+				LocalDeletion.DeleteFolder(path);
+
 			return;
 		}
 
 		if (onlyIfEmpty && new FileInfo(path).Length > 0)
 			throw new IOException($"The file \"{path}\" is not empty.");
 
-		File.Delete(path);
+		LocalDeletion.DeleteFile(path);
 	}
 
 	// Whether two paths start at different roots, such as two drives; a folder cannot be renamed from one to the other.
@@ -110,8 +117,9 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		return !string.Equals(Path.GetPathRoot(Path.GetFullPath(firstPath)), Path.GetPathRoot(Path.GetFullPath(secondPath)), comparison);
 	}
 
-	// A folder that is replaced is set aside under a temporary name first and deleted only after the move succeeded, so a failed move loses nothing.
-	private void MoveFolderOverFolder(string sourcePath, string destinationPath)
+	// A folder that is replaced is set aside under a temporary name first and deleted only after the new one is in place, so a failure loses nothing.
+	// The placement removes what it started when it fails, because the destination is free while the old folder is aside.
+	private static void ReplaceFolder(string destinationPath, Action place)
 	{
 		string aside = Path.Combine(
 			Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(destinationPath)) ?? destinationPath,
@@ -122,7 +130,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 		try
 		{
-			MoveFolder(sourcePath, destinationPath);
+			place();
 		}
 		catch (Exception failure)
 		{
@@ -132,11 +140,11 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 		try
 		{
-			Directory.Delete(aside, recursive: true);
+			LocalDeletion.DeleteFolder(aside);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			// The move succeeded, so a leftover that is locked is only garbage under a hidden name, and reporting a failure would be wrong.
+			// The new folder is in place, so a leftover that is locked is only garbage under a hidden name, and reporting a failure would be wrong.
 		}
 	}
 
@@ -169,21 +177,53 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			return;
 		}
 
+		CopyFolder(sourcePath, destinationPath);
+
+		try
+		{
+			LocalDeletion.DeleteFolder(sourcePath);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The original can be partly deleted by now, so the copy stays: it is the only whole one.
+			throw new IOException(
+				$"The folder \"{sourcePath}\" was copied to \"{destinationPath}\", but the original could not be removed: {exception.Message}",
+				exception
+			);
+		}
+	}
+
+	// Copies a folder that does not exist yet, and removes what this call started when it fails, so no partial copy stays.
+	private void CopyFolder(string sourcePath, string destinationPath)
+	{
 		if (Directory.Exists(destinationPath) || File.Exists(destinationPath))
 			throw new IOException($"\"{destinationPath}\" already exists.");
 
 		try
 		{
-			Copy(sourcePath, destinationPath, overwrite: false);
+			CopyFolderContent(sourcePath, destinationPath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			// Only the copy that this call started is removed, because the destination did not exist before it.
 			RemovePartialCopy(destinationPath);
 			throw;
 		}
+	}
 
-		Directory.Delete(sourcePath, recursive: true);
+	// A link is skipped as the listing skips it, so the copy holds what the file tree shows.
+	private void CopyFolderContent(string sourcePath, string destinationPath)
+	{
+		_ = Directory.CreateDirectory(destinationPath);
+
+		foreach (FileTreeEntry entry in _reader.ReadFolder(sourcePath))
+		{
+			string target = Path.Combine(destinationPath, entry.Name);
+
+			if (entry.IsDirectory)
+				CopyFolderContent(entry.FilePath, target);
+			else
+				File.Copy(entry.FilePath, target, overwrite: false);
+		}
 	}
 
 	private static void RemovePartialCopy(string folderPath)
@@ -191,11 +231,11 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		try
 		{
 			if (Directory.Exists(folderPath))
-				Directory.Delete(folderPath, recursive: true);
+				LocalDeletion.DeleteFolder(folderPath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			// The failure of the move is the one to report.
+			// The failure of the copy is the one to report.
 		}
 	}
 }

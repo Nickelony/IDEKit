@@ -208,6 +208,216 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public void Delete_OfAFolderWithAReadOnlyFile_RemovesTheWholeFolder()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+		string folder = Path.Combine(directory.Path, "d");
+		_ = Directory.CreateDirectory(Path.Combine(folder, "sub"));
+
+		File.WriteAllText(Path.Combine(folder, "a.txt"), "a");
+		ReadOnlyFiles.Create(Path.Combine(folder, "sub", "ro.txt"), "ro");
+		File.WriteAllText(Path.Combine(folder, "z.txt"), "z");
+
+		try
+		{
+			_fileSystem.Delete(folder, onlyIfEmpty: false);
+			Assert.IsFalse(Directory.Exists(folder));
+		}
+		finally
+		{
+			ReadOnlyFiles.ClearBelow(directory.Path);
+		}
+	}
+
+	[TestMethod]
+	public void Delete_OfAReadOnlyFile_RemovesIt()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+		string file = Path.Combine(directory.Path, "ro.txt");
+
+		ReadOnlyFiles.Create(file, "ro");
+
+		try
+		{
+			_fileSystem.Delete(file, onlyIfEmpty: false);
+			Assert.IsFalse(File.Exists(file));
+		}
+		finally
+		{
+			ReadOnlyFiles.ClearBelow(directory.Path);
+		}
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderWithAReadOnlyFileToAnotherVolume_RemovesTheOriginalAndKeepsTheCopy()
+	{
+		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
+
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+
+		File.WriteAllText(Path.Combine(source, "a.txt"), "a");
+		ReadOnlyFiles.Create(Path.Combine(source, "ro.txt"), "ro");
+
+		try
+		{
+			crossVolume.Move(source, target, overwrite: false);
+
+			Assert.IsFalse(Directory.Exists(source));
+			Assert.AreEqual("ro", File.ReadAllText(Path.Combine(target, "ro.txt")));
+		}
+		finally
+		{
+			ReadOnlyFiles.ClearBelow(directory.Path);
+		}
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderToAnotherVolumeWhoseOriginalCannotBeRemoved_KeepsTheCopyAndSaysWhereItIs()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows refuses to delete a file that another handle holds open.");
+
+		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
+
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+
+		File.WriteAllText(Path.Combine(source, "a.txt"), "a");
+		File.WriteAllText(Path.Combine(source, "held.txt"), "held");
+
+		// The share mode lets the copy read the file and refuses the delete of it.
+		using (new FileStream(path: Path.Combine(source, "held.txt"), mode: FileMode.Open, access: FileAccess.Read, share: FileShare.Read))
+		{
+			IOException failure = Assert.ThrowsExactly<IOException>(() => crossVolume.Move(source, target, overwrite: false));
+			Assert.Contains(target, failure.Message);
+		}
+
+		Assert.AreEqual("held", File.ReadAllText(Path.Combine(target, "held.txt")));
+		Assert.AreEqual("a", File.ReadAllText(Path.Combine(target, "a.txt")));
+	}
+
+	[TestMethod]
+	public void Copy_OfAFolderThatFailsHalfway_RemovesTheCopyItStarted()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows refuses to read a file that another handle holds exclusively.");
+
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "copy");
+
+		_ = Directory.CreateDirectory(Path.Combine(source, "sub"));
+
+		File.WriteAllText(Path.Combine(source, "a.txt"), "a");
+		File.WriteAllText(Path.Combine(source, "z.txt"), "z");
+		File.WriteAllText(Path.Combine(source, "sub", "c.txt"), "c");
+
+		using (new FileStream(path: Path.Combine(source, "z.txt"), mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
+			_ = Assert.ThrowsExactly<IOException>(() => _fileSystem.Copy(source, target, overwrite: false));
+
+		Assert.IsFalse(Directory.Exists(target));
+		Assert.IsTrue(File.Exists(Path.Combine(source, "z.txt")));
+	}
+
+	[TestMethod]
+	public void Copy_OfAFolderOverAFolderThatFails_KeepsTheFolderThatWasToBeReplaced()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows refuses to read a file that another handle holds exclusively.");
+
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+		_ = Directory.CreateDirectory(target);
+
+		File.WriteAllText(Path.Combine(source, "a.txt"), "a");
+		File.WriteAllText(Path.Combine(source, "z.txt"), "z");
+		File.WriteAllText(Path.Combine(target, "old.txt"), "old");
+
+		using (new FileStream(path: Path.Combine(source, "z.txt"), mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
+			_ = Assert.ThrowsExactly<IOException>(() => _fileSystem.Copy(source, target, overwrite: true));
+
+		Assert.AreSequenceEqual(["old.txt"], Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
+		Assert.AreSequenceEqual(["src", "target"], Directory.GetDirectories(directory.Path).Select(Path.GetFileName).Order().ToArray());
+	}
+
+	[TestMethod]
+	public void Copy_OfAFolderWithOverwrite_ReplacesTheFolderLikeAMoveDoes()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+		_ = Directory.CreateDirectory(target);
+
+		File.WriteAllText(Path.Combine(source, "new.txt"), "new");
+		File.WriteAllText(Path.Combine(target, "old.txt"), "old");
+
+		_fileSystem.Copy(source, target, overwrite: true);
+
+		Assert.AreSequenceEqual(["new.txt"], Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
+		Assert.AreSequenceEqual(["src", "target"], Directory.GetDirectories(directory.Path).Select(Path.GetFileName).Order().ToArray());
+		Assert.IsTrue(File.Exists(Path.Combine(source, "new.txt")));
+	}
+
+	[TestMethod]
+	public void Copy_OfAFolderOverAFolderWithoutOverwrite_ThrowsAndKeepsTheFolder()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+		_ = Directory.CreateDirectory(target);
+
+		File.WriteAllText(Path.Combine(source, "new.txt"), "new");
+		File.WriteAllText(Path.Combine(target, "old.txt"), "old");
+
+		_ = Assert.ThrowsExactly<IOException>(() => _fileSystem.Copy(source, target, overwrite: false));
+
+		Assert.AreSequenceEqual(["old.txt"], Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
+	}
+
+	[TestMethod]
+	public void Copy_OfAFolderWithALink_SkipsTheLinkAsTheListingDoes()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+
+		string outside = Path.Combine(directory.Path, "outside");
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "copy");
+
+		_ = Directory.CreateDirectory(outside);
+		_ = Directory.CreateDirectory(source);
+
+		File.WriteAllText(Path.Combine(outside, "big.bin"), "big");
+		File.WriteAllText(Path.Combine(source, "a.txt"), "a");
+
+		if (!TestLinks.TryCreateFolderLink(Path.Combine(source, "lib"), outside))
+			Assert.Inconclusive("The session cannot create a link.");
+
+		_fileSystem.Copy(source, target, overwrite: false);
+
+		Assert.AreSequenceEqual(["a.txt"], Directory.GetFileSystemEntries(target).Select(Path.GetFileName).ToArray());
+	}
+
+	[TestMethod]
 	public void ReadFolder_ListsTheEntriesLikeTheReadOnlySystem()
 	{
 		using TemporaryDirectory directory = new("localfs-");

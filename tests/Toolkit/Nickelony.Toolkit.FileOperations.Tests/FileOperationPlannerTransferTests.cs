@@ -133,6 +133,19 @@ public sealed class FileOperationPlannerTransferTests
 	}
 
 	[TestMethod]
+	public void PlanTransfer_OfAFolderWithADotInItsName_KeepsBothByAppendingCopyToTheWholeName()
+	{
+		string folder = _tree.AddFolder("my.folder");
+		string target = _tree.AddFolder("target");
+
+		_ = _tree.AddFolder("target/my.folder");
+
+		FileOperationPlan plan = CreatePlanner().PlanTransfer(sourcePaths: [folder], destinationFolderPath: target, mode: FileTransferMode.Copy);
+
+		Assert.AreEqual(_tree.PathOf("target/my.folder copy"), plan.Steps[0].FilePath);
+	}
+
+	[TestMethod]
 	public void PlanTransfer_WithoutAResolution_KeepsBoth()
 	{
 		string a = _tree.AddFile("a.txt");

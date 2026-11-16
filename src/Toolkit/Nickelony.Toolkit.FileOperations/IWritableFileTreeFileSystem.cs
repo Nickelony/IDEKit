@@ -47,16 +47,30 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// <summary>Moves a file or a folder with its content.</summary>
 	/// <param name="sourcePath">The file or folder.</param>
 	/// <param name="destinationPath">The new path.</param>
-	/// <param name="overwrite">Whether an existing file or folder at the new path is replaced.</param>
+	/// <param name="overwrite">
+	/// Whether an existing file or folder at the new path is replaced; a replaced folder keeps
+	/// nothing of its old content.
+	/// </param>
 	/// <remarks>
-	/// A move that fails leaves the item that <paramref name="overwrite"/> would have replaced as it was.
+	/// A move that fails leaves the item that <paramref name="overwrite"/> would have replaced
+	/// as it was. A move of a folder across volumes copies it and then deletes the original; when that delete fails,
+	/// the copy stays, because the original can be partly deleted by then, and the exception names both folders.
 	/// </remarks>
 	void Move(string sourcePath, string destinationPath, bool overwrite);
 
 	/// <summary>Copies a file or a folder with its content.</summary>
 	/// <param name="sourcePath">The file or folder.</param>
 	/// <param name="destinationPath">The path of the copy.</param>
-	/// <param name="overwrite">Whether an existing file or folder at the path of the copy is replaced.</param>
+	/// <param name="overwrite">
+	/// Whether an existing file or folder at the path of the copy is replaced; a replaced folder
+	/// keeps nothing of its old content, as it does in <see cref="Move"/>. Without it, a path that is taken makes
+	/// the copy fail.
+	/// </param>
+	/// <remarks>
+	/// A copy of a folder skips the links that a listing leaves out. A copy that fails removes what it created,
+	/// so the path of the copy is free again, and leaves the item that <paramref name="overwrite"/> would have replaced
+	/// as it was.
+	/// </remarks>
 	void Copy(string sourcePath, string destinationPath, bool overwrite);
 
 	/// <summary>Deletes a file, or a folder with its content.</summary>
@@ -64,5 +78,9 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// <param name="onlyIfEmpty">
 	/// Whether a folder is deleted only when it holds nothing, and a file only when it has no bytes.
 	/// </param>
+	/// <remarks>
+	/// A delete of a folder with its content that fails can have deleted part
+	/// of the content already, because it cannot be rolled back.
+	/// </remarks>
 	void Delete(string path, bool onlyIfEmpty);
 }

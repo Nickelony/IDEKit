@@ -50,7 +50,24 @@ into itself, and a move into the folder the item is in changes nothing.
 `FileOperationService` collects the items that land on existing ones and asks the `IFileConflictResolver` a single
 time. The answer, given per item as a `FileConflictPolicy`, is to keep both under the next free name, skip,
 overwrite or cancel. Two items of one name never overwrite each other: the second keeps both, whatever its answer.
-With no resolver, every conflict keeps both.
+With no resolver, every conflict keeps both. Overwrite replaces a folder as a whole for a copy and for a move alike: a
+file of the old folder that the new one lacks is gone. A keep-both name appends " copy" to the whole name of a folder,
+so `my.folder` becomes `my.folder copy`, and puts it before the extension of a file.
+
+## When a step fails
+
+`LocalWritableFileTreeFileSystem` handles a failed step by its kind:
+
+- **A copy removes what it started.** A failed copy of a folder deletes the partial copy and puts a replaced folder
+  back, so the path of the copy is free again.
+- **A move across volumes keeps the copy when the delete of the original fails.** The original can be partly deleted by
+  then, so the copy is the only whole one, and the message names both folders.
+- **A delete of a folder is not undone halfway.** A delete that fails because another program holds a file, a permanent
+  one or the trash of another volume, leaves the files it deleted before that file deleted, and reports `Failed` with
+  no completed step, so the history keeps no entry and `FoldersChanged` is not raised. The host reloads the folder.
+
+A delete clears the read-only attribute of a file that refuses it and tries again, as a file manager does, and never
+follows a link to do so.
 
 ## Nested files
 
@@ -108,7 +125,9 @@ that command.
 An undo or a redo of an operation ends in one of three ways that the [undo guide](UndoGuide.md#barriers-and-failures)
 describes: a run that was canceled before its first step is `Canceled`, one whose first step was refused or failed is
 `Refused` and keeps the entry, and one that stopped after a step is `Failed` and sets a barrier, because the disk was
-changed halfway. The [undo history design](UndoHistoryDesign.md) records the reasons.
+changed halfway. A first step that failed leaves the disk as it was, except the delete of a folder that
+[fails halfway](#when-a-step-fails), which the undo of a copy runs. The [undo history design](UndoHistoryDesign.md)
+records the reasons.
 
 ## Reporting changes
 

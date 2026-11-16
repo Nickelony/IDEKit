@@ -23,7 +23,7 @@ Nickelony.Toolkit.FileOperations.FileConflictPolicy.Skip = 1 -> Nickelony.Toolki
 Nickelony.Toolkit.FileOperations.FileNamePolicy
 Nickelony.Toolkit.FileOperations.FileNamePolicy.Comparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.ForCurrentPlatform.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
-static Nickelony.Toolkit.FileOperations.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists) -> string!
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists, bool isFolder = false) -> string!
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.Linux.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.MacOS.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 Nickelony.Toolkit.FileOperations.FileNamePolicy.NamesAreEqual(string! left, string! right) -> bool

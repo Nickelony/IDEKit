@@ -286,7 +286,8 @@ public sealed class FileOperationPlanner
 				{
 					destinationName = FileNamePolicy.GetUniqueName(
 						name,
-						candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate))
+						candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
+						isFolder
 					);
 				}
 			}
@@ -294,7 +295,8 @@ public sealed class FileOperationPlanner
 			{
 				destinationName = FileNamePolicy.GetUniqueName(
 					name,
-					candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate))
+					candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
+					isFolder
 				);
 			}
 
