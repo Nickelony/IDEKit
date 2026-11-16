@@ -174,6 +174,117 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
+	public async Task ASaveAsOfAnUntitledDocument_MarksTheSavedPointOfItsHistory()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(
+			initialText: string.Empty,
+			options: s_openOptions,
+			view: host.View,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		UndoHistory history = histories.GetHistory(created.Snapshot!.DocumentUri);
+		history.Record(Entry("Typing"));
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> typed = await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(created.Snapshot.Identity, "notes", created.Snapshot.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		DocumentSnapshot dirty = typed.StoreResult!.Snapshot!;
+		string target = Path.Combine(host.DirectoryPath, "saved.txt");
+
+		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await host.Coordinator.SaveAsAsync(
+			new DocumentSaveAsRequest(dirty.Identity, dirty.OnDiskStamp, target),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.StoreResult.Outcome);
+		Assert.IsFalse(saved.StoreResult.Snapshot!.IsDirty);
+		Assert.IsTrue(histories.TryGetHistory(DocumentUri.FromLocalPath(target), out UndoHistory? moved));
+		Assert.AreSame(history, moved);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ASaveAsOfADirtyFileDocument_MarksTheSavedPointOfItsHistory()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetHistory(opened.DocumentUri);
+
+		history.Record(Entry("Typing"));
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> typed = await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		DocumentSnapshot dirty = typed.StoreResult!.Snapshot!;
+
+		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await host.Coordinator.SaveAsAsync(
+			new DocumentSaveAsRequest(dirty.Identity, dirty.OnDiskStamp, Path.Combine(host.DirectoryPath, "copy.txt")),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.StoreResult.Outcome);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task AReloadFromDisk_MarksTheSavedPointOfTheHistory()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetHistory(opened.DocumentUri);
+
+		history.Record(Entry("Typing"));
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reloaded = await host.Coordinator.ReloadAsync(
+			new DocumentReloadRequest(opened.Identity),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReloadOutcome.Reloaded, reloaded.StoreResult?.Outcome);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ADiscard_MarksTheSavedPointOfTheHistory()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetHistory(opened.DocumentUri);
+
+		history.Record(Entry("Typing"));
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> typed = await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		DocumentSnapshot dirty = typed.StoreResult!.Snapshot!;
+
+		Assert.IsTrue(history.IsDirty);
+
+		_ = await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(dirty.Identity), TestContext.CancellationToken);
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? discarded));
+		Assert.IsFalse(discarded.IsDirty);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
 	public async Task ARename_MovesTheHistoryToTheNewKey()
 	{
 		await using var host = new CoordinatorTestHost();

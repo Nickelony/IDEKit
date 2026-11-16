@@ -874,9 +874,10 @@ UndoResult undone = await histories.UndoAsync(recorder.History);
   through its file: the entry opens it, writes and commits the other text, and releases it again.
 - **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine records a barrier
   that names it, a new undo stack does the same, and an editor that shows another document does the same unless the text matches.
-- **The history follows the document.** A rename moves it to the new URI, a commit marks its saved point, and the last
-  view that closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry,
-  with its history. A document that opens again with other text than it closed with ends the history with a barrier.
+- **The history follows the document.** A rename moves it to the new URI, and a commit, a save-as, a reload from
+  disk or a discard marks its saved point, because the store reports the document clean with the text of its file.
+  The last view that closes drops the entries that sit on it alone. An entry that spans several histories stays, as a
+  text entry, with its history. A document that opens again with other text than it closed with ends the history with a barrier.
 
 ## Reviewing a change
 

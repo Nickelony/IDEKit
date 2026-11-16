@@ -400,6 +400,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 			case AttachedDocumentChangeKind.ContentChanged:
 				Remember(documentUri, e.Snapshot.Content);
+				FollowStore(documentUri, e.Snapshot);
 				break;
 
 			case AttachedDocumentChangeKind.Saved:
@@ -412,12 +413,21 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldUri:
 				FollowRename(oldUri, documentUri);
+				FollowStore(documentUri, e.Snapshot);
 				break;
 
 			case AttachedDocumentChangeKind.Closed:
 				FollowClose(documentUri, e.Snapshot.Content);
 				break;
 		}
+	}
+
+	// A document history follows the store, whose content comparison is the authority for a document: a clean snapshot after a change of the text or the
+	// id holds the text of the file, whichever way it got there, such as a save-as, a reload from disk or a discard, so that state is the saved one.
+	private void FollowStore(DocumentUri documentUri, DocumentSnapshot snapshot)
+	{
+		if (!snapshot.IsDirty && Tracker.TryGetHistory(documentUri, out UndoHistory? history))
+			history.MarkSaved();
 	}
 
 	private void FollowOpen(DocumentUri documentUri, string content)
