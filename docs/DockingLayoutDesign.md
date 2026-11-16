@@ -305,11 +305,11 @@ a view needs for a pane that has no focus.
   stays until a tab arrives or the next arrangement drops it.
 - **The result is normalized** as section 4.3 says, and `MainArea` keeps a group. The call raises `Changed`
   once, and `TabClosed` only for a tab that merged into a group that already showed its document.
-- **A target the layout cannot read changes nothing.** `Arrange` throws `ArgumentException` for each of these:
-  - a node that is both a group and a split, or neither;
-  - a split with fewer than two children, or with sizes that do not match them;
-  - a group named twice; and
-  - an area id named twice.
+- **A target the layout cannot read changes nothing.** `Arrange` throws `ArgumentException` in each of these cases:
+  - A node is both a group and a split, or neither.
+  - A split has fewer than two children, or sizes that do not match them.
+  - A group id or an area id is named twice, or an id is empty.
+  - The main area has bounds.
 
 Why the model needs it without AvalonDock or Dock: layout presets ("two columns", "editor above output") and
 "reset the layout" reshape the groups the user already has without losing a tab. A view of any kind needs the
@@ -345,14 +345,14 @@ rebuilds the layout from them.
 - **The host makes the views first.** The restore is synchronous so that no handler sees a half-built
   layout. It replaces the old layout without asking about unsaved text: every old tab closes and raises
   `TabClosed`, and `Changed` follows once. A host calls it at start, or after its own close of every tab.
-- **A state the layout cannot read changes nothing.** `Restore` throws `ArgumentException` for each of these,
+- **A state the layout cannot read changes nothing.** `Restore` throws `ArgumentException` in each of these cases,
   and the host then opens its defaults:
-  - a version that it does not know;
-  - no arrangement or no list of groups;
-  - an arrangement that section 4.5 finds unreadable;
-  - a group state whose id the arrangement lacks;
-  - a group state that holds a null tab; and
-  - a duplicate group id.
+  - The version is one that the layout does not know.
+  - The state holds no arrangement or no list of groups.
+  - Section 4.5 finds the arrangement unreadable.
+  - A group state names an id that the arrangement lacks.
+  - A group state holds a null tab.
+  - Two group states name one id.
 - **`Restore` repairs what it can.**
   - Missing sizes become equal shares, and sizes that do not sum to 1 are normalized.
   - Pinned tabs move first, and a group keeps its first preview tab.
