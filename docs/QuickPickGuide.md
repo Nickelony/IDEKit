@@ -304,7 +304,7 @@ second `CommandRunner` over a narrower catalog.
   [preset](CommandsGuide.md#presets) of a command that needs arguments appears and its target does not.
 - **Queries stay out by default.** A command of kind `Query` answers with data that the palette does not show. Set
   `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`. A command of kind `Interactive`
-  appears, because a person is present.
+  appears, because the user is present.
 - **Items.** The label is the title from `GetTitle`, else the context title of the descriptor (`WithContextTitle`), else its
   `Title`, else the id. The description is the category from `GetCategory`, else the `Category` of the descriptor, and the
   icon key is always the `Category` of the descriptor, so a translation does not change an icon.
@@ -322,7 +322,7 @@ second `CommandRunner` over a narrower catalog.
 - **Availability.** A command whose [availability check](CommandsGuide.md#availability) names a reason is listed dimmed,
   with the reason as the detail line. The controller never accepts a dimmed item.
 - **Accepting.** The controller has closed the palette when it calls `AcceptAsync`. The provider starts the command with
-  `CommandRunner.Start` and returns a completed task, because a command of kind `Interactive` can wait for a person, and
+  `CommandRunner.Start` and returns a completed task, because a command of kind `Interactive` can wait for the user, and
   the controller accepts nothing until the task completes.
 - **Failures.** A command that fails, is unavailable or left the catalog is reported by `CommandRunner.Ran`, which is
   where the host learns of it.
