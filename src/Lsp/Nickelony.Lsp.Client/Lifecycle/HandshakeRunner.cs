@@ -95,7 +95,7 @@ internal sealed class HandshakeRunner
 			.SendNotificationCoreAsync(
 				session,
 				method: LspMethodNames.Initialized,
-				parameters: new EmptyParams(),
+				parameters: new InitializedParams(),
 				disposedAccess: DisposedAccessPolicy.Enforce,
 				cancellationToken
 			)

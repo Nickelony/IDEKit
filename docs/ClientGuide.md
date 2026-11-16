@@ -295,7 +295,6 @@ names no structure for the shape:
 | --- | --- | --- |
 | `CapabilityRegistrationParams`, `CapabilityUnregistrationParams`, `CapabilityRegistrationPayload`, `CapabilityUnregistrationPayload` | `RegistrationParams`, `UnregistrationParams`, `Registration`, `Unregistration` | the slice prefix makes the name readable alone |
 | `WorkspaceConfigurationParams`, `WorkspaceConfigurationItemPayload` | `ConfigurationParams`, `ConfigurationItem` | the slice prefix |
-| `EmptyParams` | `InitializedParams` | the name states the shape, an empty object |
 | `CodeActionDisabledPayload` | the `disabled` member of `CodeAction` | the specification names no structure for it |
 | `WindowMessageParams` | `ShowMessageParams`, `LogMessageParams` | one record serves `window/showMessage` and `window/logMessage` |
 | `CompletionRangeTextEditPayload` | `TextEdit` | the completion item's classic edit; `TextEditPayload` is the plain edit |

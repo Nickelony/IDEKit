@@ -404,7 +404,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClient client = scripted.Client;
 
-		Task<TestValuePayload> requestTask = client.SendRequestAsync<TestValuePayload>("example/echo", new EmptyParams(), CancellationToken.None);
+		Task<TestValuePayload> requestTask = client.SendRequestAsync<TestValuePayload>("example/echo", new { }, CancellationToken.None);
 
 		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "example/echo").ConfigureAwait(false);
 
