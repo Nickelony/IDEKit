@@ -836,7 +836,7 @@ open in its flow opens one named `UndoDescription`, which is `Workspace edit` by
 - **A cancellation counts before the first change only.** The entry checks the token once, and the changes after it run
   to their end, because files that a canceled run left half changed match no step.
 
-The [undo history design](UndoHistoryDesign.md#6-files-and-workspace-edits) records the reasons.
+The [undo history design](UndoHistoryIntegrationDesign.md#6-files-and-workspace-edits) records the reasons.
 
 ## Undo and redo of a document
 

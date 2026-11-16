@@ -786,9 +786,9 @@ already the newest enters the list once, and the list holds no more than its bou
 ### UNDO-9 - Drop or generate the API sketch of the undo design note
 **Value 25 · S · docs · Nickelony.Toolkit.Undo**
 
-Section 7 of `docs/UndoHistoryDesign.md` repeats the signatures of the public surface, and each change of the surface
-makes it wrong until someone edits it by hand. The section links the API reference and the baseline files, or a guard
-test compares the sketch with `PublicAPI.Unshipped.txt`.
+Section 7 of `docs/UndoHistoryIntegrationDesign.md` repeats the signatures of the public surface, and each
+change of the surface makes it wrong until someone edits it by hand. The section links the API reference and
+the baseline files, or a guard test compares the sketch with `PublicAPI.Unshipped.txt`.
 
 Done when no signature of the note can differ from the code without a test failing, or the note holds none.
 
