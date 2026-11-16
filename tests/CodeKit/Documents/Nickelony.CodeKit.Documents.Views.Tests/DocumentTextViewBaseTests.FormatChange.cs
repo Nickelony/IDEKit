@@ -70,6 +70,35 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
+	[DataRow("initial", "initial\r\n")]
+	[DataRow("", "\r\n")]
+	public async Task TypingATerminatorIntoAFileWithoutOneAndUndoingIt_LeavesTheDocumentClean(string fileText, string typedText)
+	{
+		await using var host = new CoordinatorTestHost();
+
+		File.WriteAllText(host.DocumentPath, fileText);
+
+		var view = new TestTextView(publishDelay: TimeSpan.Zero);
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+
+		Assert.AreEqual(LineTerminatorStyle.None, opened.Snapshot!.FileFormat.LineTerminatorStyle);
+
+		view.Type(typedText);
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.Snapshot.DocumentUri, out DocumentSnapshot? typed));
+		Assert.IsTrue(typed.IsDirty);
+		Assert.AreEqual(LineTerminatorStyle.CrLf, typed.FileFormat.LineTerminatorStyle);
+
+		view.Type(fileText);
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.Snapshot.DocumentUri, out DocumentSnapshot? undone));
+		Assert.AreEqual(fileText, undone.Content);
+		Assert.AreEqual(LineTerminatorStyle.None, undone.FileFormat.LineTerminatorStyle);
+		Assert.IsFalse(undone.IsDirty);
+		Assert.IsFalse(view.IsDirty);
+	}
+
+	[TestMethod]
 	public async Task ConvertingTheTerminatorsInTheEditor_MarksTheDocumentDirty_AndASaveWritesTheNewTerminatorsAndStyle()
 	{
 		await using var host = new CoordinatorTestHost();

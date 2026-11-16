@@ -157,8 +157,8 @@ The publish delay decides when typed text reaches the store:
 - **A publication carries the line terminator style of its text.** The view detects the style of the text it
   publishes, so converting the terminators of the editor needs no call to the store, and undoing the conversion
   publishes the style of the restored text.
-- **A text without a line terminator** keeps the style the document records, and the encoding and the byte-order
-  mark are always the document's.
+- **A text without a line terminator** carries the style of the file text the view last saw, so typing a terminator and
+  undoing it leaves a one-line or an empty file clean. The encoding and the byte-order mark are always the document's.
 - **One publication is in flight at a time.** A publication asked for before the store acknowledged the last one
   follows that acknowledgment against the new base, and an acknowledgment counts only when it carries the
   identity and, once applied, the text of the publication.

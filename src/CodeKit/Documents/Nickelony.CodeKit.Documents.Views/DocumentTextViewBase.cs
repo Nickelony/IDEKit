@@ -14,10 +14,11 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// the text.
 /// </summary>
 /// <remarks>
-/// The editor holds pending edits while its text differs from the last
-/// snapshot the view acknowledged, and a derived view calls <see cref="HandleTextChanged"/> after each change
-/// of that text. A publication carries the line terminator style of its text, so converting the terminators
-/// of the editor needs no call of the host, and a text without a line terminator keeps the style the document recorded.
+/// The editor holds pending edits while its text
+/// differs from the last snapshot the view acknowledged, and a derived view calls <see cref="HandleTextChanged"/>
+/// after each change of that text. A publication carries the line terminator style of its text,
+/// so converting the terminators of the editor needs no call of the host. A text without a line terminator carries
+/// the style of the file text the view last saw, so a terminator that is typed and undone leaves the document clean.
 /// The coordinator calls every member on <see cref="Dispatcher"/>, and every member returns a completed task.
 /// A call to a view on the thread of the coordinator's own step is therefore a synchronous one, and a call
 /// to a view on another dispatcher is one that completes later, which leaves the windows that the
@@ -37,6 +38,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	private DocumentSnapshot? _synchronized;
 	private DocumentKey? _savedDocumentKey;
 	private long _savedPersistedVersion;
+	private LineTerminatorStyle? _savedLineTerminatorStyle;
 	private bool _wasDirty;
 
 	// The text the view synchronized before the conflicting change, against which the typed change is measured until the conflict ends.
@@ -616,11 +618,16 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	}
 
 	// The line terminator style describes the text, so a publication carries the style of the text it publishes, and an edit of the terminators needs no
-	// call of the host. A text without a line terminator keeps the style the document recorded.
-	private static TextFileFormat WithStyleOf(string text, TextFileFormat format)
+	// call of the host. A text without a line terminator has no style of its own and takes the style of the file it was read from, so typing a terminator
+	// and undoing it leaves the document clean even when the file has none; a view that never saw the file text keeps the style the document recorded.
+	private TextFileFormat WithStyleOf(string text, TextFileFormat format)
 	{
 		LineTerminatorStyle detected = LineTerminatorDetector.Detect(text);
-		return detected == LineTerminatorStyle.None ? format : format with { LineTerminatorStyle = detected };
+
+		if (detected == LineTerminatorStyle.None)
+			detected = _savedLineTerminatorStyle ?? format.LineTerminatorStyle;
+
+		return format with { LineTerminatorStyle = detected };
 	}
 
 	// Shows the snapshot text, then records the snapshot, so a replacement that throws leaves the view on the snapshot it had. The view still
@@ -687,6 +694,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 		_savedDocumentKey = snapshot.DocumentKey;
 		_savedPersistedVersion = snapshot.PersistedVersion;
+		_savedLineTerminatorStyle = snapshot.FileFormat.LineTerminatorStyle;
 
 		SavedTextChanged?.Invoke(this, EventArgs.Empty);
 	}
@@ -701,6 +709,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 		_savedDocumentKey = null;
 		_savedPersistedVersion = 0;
+		_savedLineTerminatorStyle = null;
 
 		SavedTextChanged?.Invoke(this, EventArgs.Empty);
 	}
