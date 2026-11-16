@@ -6,23 +6,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 
 /// <summary>Plans the document changes and the caret of a completion commit without touching a document.</summary>
 /// <remarks>
-/// <para>
-/// The primary replacement range is the item's edit range while that range still fits the snapshot,
-/// because a range produced against an earlier snapshot can fall outside it. The edit contributes its insert range
-/// normally and its replacement range in overstrike mode. The supplied completion segment is the fallback for a missing
-/// or stale range, and a range that ends before the caret extends up to the caret, never past the segment's end,
-/// because the word was typed further after the item was answered. Without additional edits the plan holds
-/// the one primary replacement and applies it even when it changes nothing.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The primary replacement range is the item's edit range while that range still fits the snapshot, because a range
+/// produced against an earlier snapshot can fall outside it. The edit contributes its insert range normally
+/// and its replacement range in overstrike mode.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The supplied completion segment is the fallback for a missing or stale range. A range that ends before the caret
+/// extends up to the caret, never past the segment's end, because the word was typed further after the item
+/// was answered.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Without additional edits, the plan holds the one primary replacement and applies it even when it changes nothing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// With additional edits, the primary replacement
 /// and every additional edit form one batch that <see cref="TextEditKernel"/> prepares, so the conflict conventions
 /// are the kernel's. An insertion that only touches a replacement's boundaries is accepted, an insertion strictly
 /// inside a replacement is dropped, and a replacement is ordered before an insertion that shares its start offset.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// An entry that cannot be applied is skipped individually instead of failing the commit, because a commit
 /// must not be lost to one bad secondary edit. The primary replacement is the batch's first entry, so a conflict
 /// is resolved in its favor, and it is accepted unless it changes nothing.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class CompletionCommitPlanner
 {
@@ -63,10 +82,9 @@ public static class CompletionCommitPlanner
 
 		IReadOnlyList<TextEditOperation> operations = TextEditKernel.PrepareSkippingInvalidEntries(request.Snapshot, inputs).Edits.Operations;
 
-		// The operations are in the kernel's application order (highest source offset first), and the primary replacement is the batch's first
-		// entry, so its own position decides which operations shift it. Every operation applied after the primary lies at or below the primary
-		// start, and each shifts the inserted text and its caret by its net length delta. An insertion at the primary start is ordered before the
-		// primary replacement, so it never shifts it; deriving the shift from that position avoids comparing offsets, where that insertion shares it.
+		// The kernel applies the operations from the highest source offset down, so every operation after the primary replacement lies at
+		// or below its start and shifts the caret by its net length delta. An insertion at the primary start is ordered before the
+		// replacement, so it never shifts it; the position, not an offset comparison, decides which operations shift it.
 		int caretShift = 0;
 
 		for (int index = FindPrimaryOperationIndex(operations) + 1; index < operations.Count; index++)
@@ -120,9 +138,9 @@ public static class CompletionCommitPlanner
 		if (!range.FitsWithin(request.Snapshot.TextLength))
 			return request.CompletionSegment;
 
-		// An item whose range ends before the caret was answered before the word grew, so the commit also replaces the part typed since, as an item
-		// answered after the typing would. The caret caps the extension and the segment's end bounds it, so a segment that spans a whole word never
-		// widens an insert range past what was typed; a range that reaches the caret or passes it stays as it is.
+		// An item answered before the word grew ends before the caret, so the commit extends it to the caret, as an answer after the typing
+		// would. The segment's end bounds the extension, so a segment that spans a whole word never widens an insert range past the typing.
+		// A range that reaches the caret or passes it stays as it is.
 		if (request.CaretOffset is not int caret)
 			return range;
 
