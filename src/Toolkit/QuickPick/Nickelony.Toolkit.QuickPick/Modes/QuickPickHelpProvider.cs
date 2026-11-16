@@ -36,14 +36,19 @@ internal sealed class QuickPickHelpProvider : IQuickPickProvider
 		_reportFault = reportFault;
 	}
 
+	/// <inheritdoc/>
 	public string Prefix => ReservedPrefix;
 
+	/// <inheritdoc/>
 	public string Name => "Modes";
 
+	/// <inheritdoc/>
 	public string Placeholder => _options.HelpModePlaceholder;
 
+	/// <inheritdoc/>
 	public string EmptyText => _options.HelpModeEmptyText;
 
+	/// <inheritdoc/>
 	public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request, CancellationToken cancellationToken = default)
 	{
 		List<QuickPickItem> items = new(_modes.Count);
@@ -59,5 +64,6 @@ internal sealed class QuickPickHelpProvider : IQuickPickProvider
 		return Task.FromResult<IReadOnlyList<QuickPickItem>>(items);
 	}
 
+	/// <inheritdoc/>
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }

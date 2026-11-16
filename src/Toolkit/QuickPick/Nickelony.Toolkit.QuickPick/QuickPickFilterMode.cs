@@ -27,15 +27,20 @@ public enum QuickPickFilterMode
 
 	/// <summary>
 	/// The controller ranks the items by score like <see cref="Fuzzy"/> but drops none, and lists the items the query
-	/// does not match last in the order of the provider, because the provider or its server has filtered already.
+	/// does not match last.
 	/// </summary>
+	/// <remarks>
+	/// The provider or its server has filtered already, so the unmatched items keep the order of the provider.
+	/// </remarks>
 	RankOnly = 3,
 
 	/// <summary>
 	/// The controller splits the query into words and keeps the items whose label or description each word matches,
-	/// in any order of the words, as a prefix, as the starts of words or as a substring. The items stay in the order
-	/// of the provider, as in the command palette of VS Code, and the recent items come first in the order of use,
-	/// under any query.
+	/// in any order of the words, as a prefix, as the starts of words or as a substring.
 	/// </summary>
+	/// <remarks>
+	/// The items stay in the order of the provider, as in the command palette of VS Code, and the recent items come
+	/// first in the order of use, under any query.
+	/// </remarks>
 	Words = 4,
 }

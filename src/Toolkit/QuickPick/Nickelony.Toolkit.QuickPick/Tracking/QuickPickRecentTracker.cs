@@ -40,18 +40,16 @@ internal sealed class QuickPickRecentTracker : IDisposable
 		WhenLoadedAsync = store is null ? Task.CompletedTask : LoadAsync(store);
 	}
 
-	/// <summary>Gets a value that indicates whether the store has answered, or there is no store.</summary>
+	/// <summary>Whether the store has answered, or there is no store.</summary>
 	internal bool IsLoaded => WhenLoadedAsync.IsCompleted;
 
-	/// <summary>Gets a task that completes once the store has answered and never faults.</summary>
+	/// <summary>A task that completes once the store has answered and never faults.</summary>
 	internal Task WhenLoadedAsync { get; }
 
-	/// <summary>
-	/// Gets a task that completes once every save that was requested so far has ended and never faults.
-	/// </summary>
+	/// <summary>A task that completes once every save that was requested so far has ended and never faults.</summary>
 	internal Task WhenSavedAsync { get; private set; } = Task.CompletedTask;
 
-	/// <summary>Gets the keys of a mode.</summary>
+	/// <summary>Returns the keys of a mode.</summary>
 	/// <param name="prefix">The prefix the mode was offered under.</param>
 	/// <returns>A copy of the keys, the latest first.</returns>
 	internal IReadOnlyList<string> GetRecentKeys(string prefix) => _keysByPrefix.TryGetValue(prefix, out List<string>? keys) ? [.. keys] : [];

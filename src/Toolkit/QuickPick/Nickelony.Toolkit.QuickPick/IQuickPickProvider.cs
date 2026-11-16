@@ -74,7 +74,7 @@ public interface IQuickPickProvider
 	/// </remarks>
 	TimeSpan? QueryDebounceDelay => null;
 
-	/// <summary>Gets the part of the typed query that the controller filters and ranks the items by.</summary>
+	/// <summary>Returns the part of the typed query that the controller filters and ranks the items by.</summary>
 	/// <param name="query">The text typed after the prefix.</param>
 	/// <returns>The part to filter by; the default is the whole query.</returns>
 	/// <remarks>
@@ -104,7 +104,7 @@ public interface IQuickPickProvider
 	/// </remarks>
 	string EmptyText => QuickPickControllerOptions.DefaultEmptyText;
 
-	/// <summary>Gets the items that answer a query.</summary>
+	/// <summary>Returns the items that answer a query.</summary>
 	/// <param name="request">The query and the recent keys.</param>
 	/// <param name="cancellationToken">A token that can cancel the query.</param>
 	/// <returns>
