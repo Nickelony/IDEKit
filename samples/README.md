@@ -110,7 +110,7 @@ A right-click in an editor offers the language commands of the menus.
 | A save that the language server hears of | Start the Lua server, open a second Lua file that calls a global the first one defines, rename the global in the first file, then choose **File > Save**; the server diagnoses the second file a few seconds later, and a change without a save does not make it | [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) | `DocumentSynchronizer`, `IDocumentSynchronizationTarget.SaveDocument` |
 | A Markdown preview as a read-only view of the document | Open `README.md` and choose **View > Open preview** | [`Documents/MarkdownPreviewView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/MarkdownPreviewView.cs) | `IDocumentView`, `MarkdownRenderer` |
 | Two texts and their difference, side by side or inline, with the changed lines and words tinted, a gutter icon to revert or stage each change, and the two editors scrolling together | Edit a tab and choose **File > Compare with saved**; or right-click one file in the explorer, choose **Select for compare**, right-click another and choose **Compare with selected** | [`SampleDiffWindow`](https://github.com/Nickelony/Toolkit/blob/main/samples/Nickelony.Samples.Wpf/SampleDiffWindow.cs) | `DiffPanel`, `LineDiffer.Compare` |
-| A proposed change that the person reviews hunk by hunk: the selected file's text is the proposal for the active file, shown against the file as it is, where the stage icon accepts a hunk into the file as one undo step and the revert icon rejects it, with accept all, reject all and undo accepted; a change to the file during the review is diffed again; an agent proposes the same way through `editor.proposeChange`, whose old text must occur once in the file and which returns once the review closes | Open a tab, right-click another file in the explorer and choose **Review as change to the active file**; accept one hunk, reject another and edit the active file while the review is open | [`Workbench/SampleReviews`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleReviews.cs), [`SampleReviewWindow`](https://github.com/Nickelony/Toolkit/blob/main/samples/Nickelony.Samples.Wpf/SampleReviewWindow.cs) | `ChangeReviewSession`, `ChangeReviewPanel`, `DiffPanel.HunkActionRequested` |
+| A proposed change that the user reviews hunk by hunk: the selected file's text is the proposal for the active file, shown against the file as it is, where the stage icon accepts a hunk into the file as one undo step and the revert icon rejects it, with accept all, reject all and undo accepted; a change to the file during the review is diffed again; an agent proposes the same way through `editor.proposeChange`, whose old text must occur once in the file and which returns once the review closes | Open a tab, right-click another file in the explorer and choose **Review as change to the active file**; accept one hunk, reject another and edit the active file while the review is open | [`Workbench/SampleReviews`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleReviews.cs), [`SampleReviewWindow`](https://github.com/Nickelony/Toolkit/blob/main/samples/Nickelony.Samples.Wpf/SampleReviewWindow.cs) | `ChangeReviewSession`, `ChangeReviewPanel`, `DiffPanel.HunkActionRequested` |
 | One undo that takes back a rename across files: a run of the rename command is one step of every file it changed, Ctrl+Z restores every tab and file, **Edit > Undo** is titled with the step, and an undo refuses, and names the file, while typing sits above the step, where **Edit > Undo in this file only** cuts the step and **Edit > Discard the blocked step** drops it | Open `sample.lua` and `lib/util.lua`, rename `shout` with **Edit > Rename symbol...**, then press Ctrl+Z in either tab or choose **Edit > Undo**; type in `sample.lua` after the rename and press Ctrl+Z in `lib/util.lua` | [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs), [`Workbench/SampleTabs`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleTabs.cs) | `DocumentHistoryTracker`, `EditorUndoRecorder`, `WorkspaceEditApplierOptions.Histories`, `UndoCommandSet`, `CommandRunnerOptions.UndoGroupFactory` |
 | Unsaved typing that survives a crash, and files saved without a question: the sample keeps a draft of each changed document in the application data of the user and offers it back as unsaved text at the next start unless the file changed since; `autosaveOnFocusLoss` and `autosaveSeconds` in the settings save the files when the window loses the focus or after a pause | Type in a tab and end the process, then start the sample on the same folder: the status line reports the restored text; set `"autosaveOnFocusLoss": true` in the settings, type, and switch to another window | [`Documents/SampleDrafts`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDrafts.cs), [`Documents/SampleAutosave`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleAutosave.cs) | `DocumentDraftStore`, `DocumentDraftSynchronizer`, `DocumentDraftRestorer`, `DocumentAutosaver` |
 | A write of another program to the file of an open document that has no unsaved changes, reviewed inline: the editor shows the new text at once, the added lines are tinted, the removed lines stand above them as a read-only block, and the gutter offers an icon to keep and an icon to undo each hunk as one undo step that leaves the file unsaved; a second write while the review is open is diffed again, and the palette commands **Keep changes made outside** and **Undo changes made outside** settle every hunk | Open a tab, then change and save its file in another program; undo one hunk, and save the tab to write the earlier lines back | [`Workbench/SampleReviews`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleReviews.cs), [`Workbench/SampleOutsideReview`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleOutsideReview.cs), [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) | `DocumentViewReloadHooksFactory`, `ChangeReviewSession.StartAppliedAsync`, `InlineReviewPresenter` |
@@ -172,7 +172,7 @@ as gives it a file, and not before.
 | Commands that a key, a menu item and the palette all run through one runner, with the log of every run in the **Output** tab; a command that opens a window is `Interactive`, a command with an argument (`file.open`, `edit.renameTo`) is run by a window or a preset, and a run that cannot proceed says why | Choose **File > Open settings**, press Ctrl+K then Ctrl+T, or run **Toggle theme** from the palette, and read the **Output** tab; choose **File > Close tab** until no tab is open, then **Edit > Trim trailing whitespace** | [`Workbench/SampleCommands`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleCommands.cs), [`Workbench/SampleCommand`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleCommand.cs) | `CommandCatalog`, `CommandDescriptor`, `CommandRunner`, `CommandRunnerOptions`, `CommandKind`, `CommandUnavailableException` |
 | The details of a command: the context menu of an editor built from command ids, a menu bar that macOS draws itself, a title that follows the caret, search aliases, a command id that changed, and a command that runs once at a time | Right-click an editor or press the menu key and read the clipboard and language commands; open **Edit** with the caret on a bookmarked line (**Remove bookmark**) and on another (**Add bookmark**); type `mark line` in the command palette; choose **Run > Run command** twice and read the status line; the key bindings window lists **Go to definition** under its current id, and a `keybindings.json` that still names `navigate.definition` rebinds it; on macOS the Avalonia head hands its menus to the platform menu bar | [`Workbench/SampleCommands`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleCommands.cs), [`Keys/SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs) | `CommandSurfaceEmitter.CreateContextMenu`, `NativeMenuEmitter.Attach`, `CommandDescriptor.WithContextTitle`, `WithSearchAliases`, `WithFormerIds`, `WithSingleRun`, `KeyBindingDescriptor.FormerCommandIds` |
 | Gestures bound like keys: a press of the middle mouse button and the double tap of Shift | Tap Shift twice without typing to open the command palette, or put the pointer on a name in a Lua script and press the middle button to go to its definition; **View > Key bindings** lists both beside the other shortcuts of those commands, and `keybindings.json` may bind a gesture by the names `MouseMiddle` and `ShiftDoubleTap` | [`Keys/SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs) | `KeyCode.MouseMiddle`, `KeyCode.ShiftDoubleTap`, `ModifierDoubleTapDetector`, `HandleMouseDown` (WPF head), `HandlePointerPressed` (Avalonia head) |
-| Query commands that let a caller with no screen read the state: the text of a document and its selection as JSON, each bounded and each naming its coordinates; `editor.getContext` answers what the person sees across the open documents, `editor.getDiagnostics` and `editor.getWorkspaceDiagnostics` answer the problems of a document, open or not, with the version of the text they describe, `editor.getDocumentSymbols` and `editor.searchWorkspaceSymbols` answer where things are declared, and `editor.openDocument`, `editor.goTo`, `editor.select` and `editor.revealLine` move the editor | Run `document.read`, `selection.read` and `editor.getDiagnostics` through the command runner, as the tests of the sample do; the palette hides them because it shows no answer | [`Workbench/SampleQueries`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleQueries.cs), [`Workbench/SampleEditorContext`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleEditorContext.cs) | `CommandKind.Query`, `CommandDescriptor.ParameterSchema`, `CommandRunResult`, `EditorCommandFactory`, `EditorCommandHooks` |
+| Query commands that let a caller with no screen read the state: the text of a document and its selection as JSON, each bounded and each naming its coordinates; `editor.getContext` answers what the user sees across the open documents, `editor.getDiagnostics` and `editor.getWorkspaceDiagnostics` answer the problems of a document, open or not, with the version of the text they describe, `editor.getDocumentSymbols` and `editor.searchWorkspaceSymbols` answer where things are declared, and `editor.openDocument`, `editor.goTo`, `editor.select` and `editor.revealLine` move the editor | Run `document.read`, `selection.read` and `editor.getDiagnostics` through the command runner, as the tests of the sample do; the palette hides them because it shows no answer | [`Workbench/SampleQueries`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleQueries.cs), [`Workbench/SampleEditorContext`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleEditorContext.cs) | `CommandKind.Query`, `CommandDescriptor.ParameterSchema`, `CommandRunResult`, `EditorCommandFactory`, `EditorCommandHooks` |
 | Commands that take their document as an argument and answer what they did, so a caller edits, finds and navigates in a file that is not the active one and reads the result: replacing, formatting, finding, going to a definition, closing and saving | Connect an agent as the next section shows, or run them through the command runner | [`Workbench/SampleEdits`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleEdits.cs), [`Workbench/SampleFindAndReplace`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleFindAndReplace.cs), [`Workbench/SampleNavigation`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleNavigation.cs) | `CommandRunRequest`, `CommandUnavailableException`, `CommandMcpServer`, `CommandMcpRelay` |
 | The rows of the outline, problems, references and search results lists | The lists of the window | [`Workbench/SamplePanels`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SamplePanels.cs) | `NavigationLocation` |
 | The Lua and Roslyn language server providers | See the next section | [`LanguageServers`](https://github.com/Nickelony/Toolkit/tree/main/shared/Samples/LanguageServers) | `LanguageServerFeatureProvider` |
@@ -198,11 +198,14 @@ the commands of the window that `SampleAgentBridge.IsExposedToAgents` allows, wh
 of the bridge and **Run > Run command**, because that command starts the program named in the settings, and an agent can
 edit the settings.
 
-The window asks you before an agent runs a command for the first time in a session, and shows the name the agent's client gave
-itself as the client's own claim. Refusing answers the agent `Refused`, and the bridge asks no more about that command for a short
-while. Leaving the question unanswered for the bridge's wait answers `Refused` too, and the next call for that command asks again.
-The approval of **Run editor command** covers only a fixed list of editing commands, such as format and comment, which you can
-undo, and the window refuses an id like **File > Revert** or **Close tab** inside that command.
+The window asks you before an agent runs a command for the first time in a session, and shows the name the
+agent's client gave itself as the client's own claim.
+
+Refusing answers the agent `Refused`, and the bridge asks no more about that command for a short while.
+Leaving the question unanswered for the bridge's wait answers `Refused` too, and the next call for that
+command asks again. The approval of **Run editor command** covers only a fixed list of editing commands, such
+as format and comment, which you can undo, and the window refuses an id like **File > Revert** or **Close
+tab** inside that command.
 
 Each command an agent can reach has a description that says what it does and when to prefer it, and `edit.replaceText`
 calls itself the safe way to edit. A command that finds, changes or moves answers with data, such as the matches of
@@ -214,24 +217,29 @@ bridge.
 
 ## Message boxes
 
-**View > Message box in a window** and **View > Message box as an overlay** show one lookless message box in its two
-presentations, and **View > Toggle theme** restyles it between Light and Dark. **View > Message box with a prompt** asks
-for the name of a file in a window, and refuses a name that no file can have with a message below the field.
-**View > Message box with a form in an overlay** holds a sign-in form of two fields of the host and accepts it once both
-are filled in; the status line reports each answer. The Avalonia head selects the `HighContrast`
-variant while the platform asks for high contrast, and `NICKELONY_SAMPLE_HIGH_CONTRAST` selects it without the platform
-asking. The WPF head merges the Dark dictionary of the package for the dark theme and merges none under high contrast,
-where WPF loads the Classic dictionary by itself.
+**View > Message box in a window** and **View > Message box as an overlay** show one lookless message box in
+its two presentations, and **View > Toggle theme** restyles it between Light and Dark.
+
+**View > Message box with a prompt** asks for the name of a file in a window, and refuses a name that no file
+can have with a message below the field. **View > Message box with a form in an overlay** holds a sign-in form
+of two fields of the host and accepts it once both are filled in; the status line reports each answer.
+
+The Avalonia head selects the `HighContrast` variant while the platform asks for high contrast, and
+`NICKELONY_SAMPLE_HIGH_CONTRAST` selects it without the platform asking. The WPF head merges the Dark
+dictionary of the package for the dark theme and merges none under high contrast, where WPF loads the Classic
+dictionary by itself.
 
 ## The color picker
 
-**View > Color picker...** opens a window that shows the lookless color picker three ways: a swatch button whose popup holds the
-compact picker, a popup anchored to the swatch of a rectangle, which **Open at the swatch** opens, and an inline expanded picker with
-an intensity up to 2. A line below the buttons reports each live, committed and canceled color. The Tab key reaches the button, Enter
-opens the popup with the focus in the hex field, Enter in a field commits, Escape restores, and a click outside the popup commits.
-**View > Toggle theme** restyles an open picker between Light and Dark, and `NICKELONY_SAMPLE_HIGH_CONTRAST` shows the high-contrast
-look: the Avalonia head selects the `HighContrast` variant, and the WPF head merges the Classic dictionary, which reads the system
-colors in force.
+**View > Color picker...** opens a window that shows the lookless color picker three ways: a swatch button
+whose popup holds the compact picker, a popup anchored to the swatch of a rectangle, which **Open at the
+swatch** opens, and an inline expanded picker with an intensity up to 2. A line below the buttons reports each
+live, committed and canceled color. The Tab key reaches the button, Enter opens the popup with the focus in
+the hex field, Enter in a field commits, Escape restores, and a click outside the popup commits.
+
+**View > Toggle theme** restyles an open picker between Light and Dark, and `NICKELONY_SAMPLE_HIGH_CONTRAST`
+shows the high-contrast look: the Avalonia head selects the `HighContrast` variant, and the WPF head merges
+the Classic dictionary, which reads the system colors in force.
 
 ## The quick pick theme
 
@@ -242,15 +250,19 @@ the WPF head follows the system colors while Windows runs a high-contrast theme.
 
 ## The tree list theme
 
-The explorer and the two asset lists are lookless `TreeListView` controls, and **View > Toggle theme** restyles their rows,
-boxes and frame between Light and Dark through the keys of the package. The Avalonia head selects the `HighContrast`
-variant by the rule above. The WPF head merges the Dark dictionary of the package for the dark theme, and
-`NICKELONY_SAMPLE_HIGH_CONTRAST` merges the Classic dictionary, which reads the system colors in force, so the keys show
-without switching Windows into high contrast. The drop line, the drop highlight, the text beside the pointer and the drag
-preview are the lookless controls of the drag and drop package, and they follow the same rules: the Avalonia head includes
-the theme of `Nickelony.Toolkit.DragAndDrop.Avalonia` once and selects the variant with the list, and the WPF head merges the
-Dark or the Classic dictionary of `Nickelony.Toolkit.DragAndDrop.Wpf`. The preview window reads its keys from the explorer when
-a drag starts, so a switch reaches the next drag.
+The explorer and the two asset lists are lookless `TreeListView` controls, and **View > Toggle theme**
+restyles their rows, boxes and frame between Light and Dark through the keys of the package.
+
+The Avalonia head selects the `HighContrast` variant by the rule above. The WPF head merges the Dark
+dictionary of the package for the dark theme, and `NICKELONY_SAMPLE_HIGH_CONTRAST` merges the Classic
+dictionary, which reads the system colors in force, so the keys show without switching Windows into high
+contrast.
+
+The drop line, the drop highlight, the text beside the pointer and the drag preview are the lookless controls
+of the drag and drop package. They follow the same rules: the Avalonia head includes the theme of
+`Nickelony.Toolkit.DragAndDrop.Avalonia` once and selects the variant with the list, and the WPF head merges
+the Dark or the Classic dictionary of `Nickelony.Toolkit.DragAndDrop.Wpf`. The preview window reads its keys
+from the explorer when a drag starts, so a switch reaches the next drag.
 
 ## The dock theme
 
@@ -264,11 +276,13 @@ dictionary.
 
 The diff window, the merge window, the review window and the **Chat** tab are lookless controls: `DiffPanel`,
 `MergePanel`, `ChangeReviewPanel` and `ChatTranscriptView` take their tints, frames and message colors from
-keys, and **View > Toggle theme** restyles every window that is open between Light and Dark with no render of
-a block or a diff. The Avalonia head includes the theme of `Nickelony.CodeKit.Documents.Views.Avalonia` once
-beside the editor and Markdown themes, and it selects the variant with the rule of the message boxes. The WPF
-head merges the Dark dictionary of each of those packages for the dark theme, and
-`NICKELONY_SAMPLE_HIGH_CONTRAST` merges the Classic dictionary, which reads the system colors in force.
+keys. **View > Toggle theme** restyles every window that is open between Light and Dark with no render of a
+block or a diff.
+
+The Avalonia head includes the theme of `Nickelony.CodeKit.Documents.Views.Avalonia` once beside the editor
+and Markdown themes, and it selects the variant with the rule of the message boxes. The WPF head merges the
+Dark dictionary of each of those packages for the dark theme, and `NICKELONY_SAMPLE_HIGH_CONTRAST` merges the
+Classic dictionary, which reads the system colors in force.
 
 ## Drag and drop lists
 
@@ -304,10 +318,12 @@ by those providers, never by both. The status line names what answers each langu
 - `NICKELONY_SAMPLE_ROSLYN_SERVER` names a Roslyn server to start with.
 - `NICKELONY_SAMPLE_SERVER_TRACE` is `messages` or `verbose` to start the servers with that trace level; the
   Output tab then shows their trace messages.
-- `NICKELONY_SAMPLE_TOKEN_DELAY_MS` is a number of milliseconds that the in-process Lua source takes to answer for a text,
-  which plays a slow language server: type in a Lua file and the function names color once the answer arrives, at the
-  right place however much was typed meanwhile. The tokens of a running language server follow the typing the same way,
-  because the sample records the version of the editor's change tracker beside each text version that the server receives.
+- `NICKELONY_SAMPLE_TOKEN_DELAY_MS` is a number of milliseconds that the in-process Lua source takes to answer
+  for a text, which plays a slow language server: type in a Lua file and the function names color once the
+  answer arrives, at the right place however much was typed meanwhile.
+
+- The tokens of a running language server follow the typing the same way, because the sample records the
+  version of the editor's change tracker beside each text version that the server receives.
 
 An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the user's local application data
 folder, outside the workspace the server indexes. Each start restores a file of it that has gone missing, such
