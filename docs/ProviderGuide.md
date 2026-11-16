@@ -4,7 +4,7 @@ This guide is the reference for the public surface and conventions of `Nickelony
 language-neutral framework of the `Nickelony.Lsp` family. It owns the option type, the host hooks, the
 behavior that every provider shares, and the framework's limitations.
 
-The recipe for implementing a provider is in the [provider authoring guide](ProviderAuthoring.md). The
+The recipe for implementing a provider is in the [provider recipe](ProviderAuthoringRecipeGuide.md). The
 machinery behind the provider is in the [provider internals guide](ProviderInternals.md). The host-facing
 lifecycle, threading, and disposal contract is in the [consumer integration guide](ConsumerIntegration.md).
 
@@ -24,8 +24,8 @@ with `TextLineMap.GetPositionRange`. The semantic-token decoder resolves line an
 through the same line map.
 
 The client package carries no editor dependency, so the code that converts protocol payloads into editor
-models lives in this package, in the response parsers beside the internal feature providers. The [internals
-guide](ProviderRequestsInternals.md#response-mapping) owns its rules.
+models lives in this package, in the response parsers beside the internal feature providers. The [request internals
+page](ProviderRequestsInternals.md#response-mapping) owns its rules.
 
 ## Options
 
@@ -77,8 +77,8 @@ such as the other files of the workspace, whether the server publishes them or a
 The default drops them. The reports arrive through `WorkspaceDiagnosticsUpdated` and `GetWorkspaceDiagnostics`
 of `IWorkspaceDiagnosticsSource`. They are keyed by the `DocumentUri` the server sent, with the line and
 character it gave, because the provider reads no file. A document that the host opens leaves that set and
-reports through `IDiagnosticsSource`. The [internals
-guide](ProviderDocumentsInternals.md#diagnostics-for-documents-nothing-tracks) owns the rules.
+reports through `IDiagnosticsSource`. The [document internals
+page](ProviderDocumentsInternals.md#diagnostics-for-documents-nothing-tracks) owns the rules.
 
 `ApplyResourceOperations` tells the server that the host creates, renames, and deletes files as part of an
 edit. Without it, an edit that holds a file operation is dropped whole, so a rename or code action yields no
@@ -134,7 +134,7 @@ mirror a document to the server. A host pairs every open with one close, because
 The provider serves the documents whose URI scheme `LanguageServerProfile.DocumentSchemes` lists, `file` by
 default. A call about any other document is a no-op or answers its fallback. A document that is no file, such
 as an untitled one, reaches the server under its own URI. A rename is a close of the old URI and an open of
-the new one. The [internals guide](ProviderDocumentsInternals.md#schemes-and-the-server-selector) owns the rules.
+the new one. The [document internals page](ProviderDocumentsInternals.md#schemes-and-the-server-selector) owns the rules.
 
 A host that creates, renames, or deletes a file wraps the operation in the `RunFileOperationAsync` extension
 of `IFileOperationTarget`. That call asks the server for its edit, applies the edit through the host, runs the

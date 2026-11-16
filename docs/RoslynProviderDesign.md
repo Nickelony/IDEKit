@@ -125,6 +125,6 @@ update cadence to the library, so it stays a host concern rather than package su
 
 - [Roslyn guide](RoslynGuide.md) - the acquisition, options, launch arguments, settings, watch sets,
   diagnostics, and limitations of the Roslyn package.
-- [Provider authoring](ProviderAuthoring.md) - the provider recipe and the server compatibility constraints
-  this design follows.
+- [Provider recipe](ProviderAuthoringRecipeGuide.md) and [provider authoring](ProviderAuthoring.md) - the numbered
+  steps and the server compatibility constraints this design follows.
 - [Consumer integration](ConsumerIntegration.md) - the host-facing contract the provider honors.
