@@ -17,8 +17,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// <para>
 /// <see cref="Snapshot"/> holds the last answer, with the line map of the text it was asked about, and <see cref="Changed"/> announces a new
 /// one. The features that read the symbols of a document, such as breadcrumbs and sticky scroll, share one controller and so one request. An
-/// answer that arrives after an edit is dropped, because its offsets describe text that is gone, so the shown symbols stay until the answer to
-/// the newest text arrives. A request that fails keeps them and logs the failure, an answer of <see langword="null"/> keeps them without a log
+/// answer that arrives after an edit is dropped, because its offsets describe text that is gone, so the shown symbols stay until the newest
+/// answer arrives. A request that fails keeps them and logs the failure, an answer of <see langword="null"/> keeps them without a log
 /// entry, and an empty answer clears them.
 /// </para>
 /// <para>

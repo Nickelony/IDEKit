@@ -75,7 +75,7 @@ public sealed record DocumentSymbolQuickPickOptions
 	public string? SymbolsLabel { get; init; } = "symbols";
 
 	/// <summary>
-	/// Gets the text of the separator above the symbols of one kind in the grouped mode;
+	/// The text of the separator above the symbols of one kind in the grouped mode;
 	/// defaults to <see cref="DefaultGroupLabel"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned function is <see langword="null"/>.</exception>

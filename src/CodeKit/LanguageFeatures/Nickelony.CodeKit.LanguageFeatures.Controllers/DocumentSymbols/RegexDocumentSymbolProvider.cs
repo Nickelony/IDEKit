@@ -10,10 +10,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each <see cref="RegexSymbolRule"/> finds the declarations of one kind. The symbols of all the rules
-/// come in text order. A symbol of a deeper level or indentation than the symbol before it is its child, and the range
-/// of a symbol runs from the start of the line that holds its name to the start of the next symbol that is not deeper,
-/// so the breadcrumbs and the sticky scroll can tell which symbol holds the caret.
+/// Each <see cref="RegexSymbolRule"/> finds the declarations of one kind. The symbols of all the rules come
+/// in text order. A symbol of a deeper level or indentation than the symbol before it is its child. A symbol's range
+/// runs from the start of the line that holds its name to the start of the next symbol that is not deeper,
+/// so the breadcrumbs and sticky scroll tell which symbol holds the caret.
 /// </para>
 /// <para>
 /// A match with an empty name lists nothing, and two rules that find the same name
