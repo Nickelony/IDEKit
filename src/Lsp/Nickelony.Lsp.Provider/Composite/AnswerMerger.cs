@@ -39,8 +39,10 @@ internal static class AnswerMerger
 	// The characters that CommonMark reads as markup, which a backslash makes literal.
 	private const string MarkdownSpecialCharacters = "\\`*_[]<>#|~&";
 
-	// Escapes plain text for a Markdown hover: a special character is escaped, a line break becomes a hard break, and a
-	// list marker at the start of a line (a dash, a plus, or a number with a period or a parenthesis) is escaped too.
+	// Escapes plain text for a Markdown hover: a special character is escaped, a line break becomes a hard break, a list
+	// marker at the start of a line (a dash, a plus, or a number with a period or a parenthesis) is escaped too, and so is a line
+	// of dashes or equal signs alone, which Markdown reads as a heading underline or a rule. The indentation of four columns or
+	// more, which Markdown reads as a code block, becomes non-breaking spaces that keep the indentation visible.
 	private static string EscapeMarkdown(string text)
 	{
 		var escaped = new StringBuilder(text.Length + 8);
@@ -52,11 +54,20 @@ internal static class AnswerMerger
 				escaped.Append("  \n");
 
 			string line = lines[lineIndex];
+
 			int markerIndex = ListMarkerIndex(line);
+			int ruleIndex = RuleCharacterIndex(line);
+			int codeIndentLength = CodeIndentLength(line);
 
 			for (int index = 0; index < line.Length; index++)
 			{
-				if (index == markerIndex || MarkdownSpecialCharacters.Contains(line[index], StringComparison.Ordinal))
+				if (index < codeIndentLength)
+				{
+					escaped.Append(line[index] == '\t' ? NonBreakingSpace + NonBreakingSpace + NonBreakingSpace + NonBreakingSpace : NonBreakingSpace);
+					continue;
+				}
+
+				if (index == markerIndex || index == ruleIndex || MarkdownSpecialCharacters.Contains(line[index], StringComparison.Ordinal))
 					escaped.Append('\\');
 
 				escaped.Append(line[index]);
@@ -64,6 +75,36 @@ internal static class AnswerMerger
 		}
 
 		return escaped.ToString();
+	}
+
+	private const string NonBreakingSpace = "\u00A0";
+
+	// The length of the leading white space of a line that Markdown reads as the indent of a code block (a tab or four spaces) and that
+	// holds text after it, or 0 when the line has no such indent. A line of white space alone stays a blank line.
+	private static int CodeIndentLength(string line)
+	{
+		int length = 0;
+		bool hasTab = false;
+
+		while (length < line.Length && line[length] is ' ' or '\t')
+		{
+			hasTab |= line[length] == '\t';
+			length++;
+		}
+
+		return length < line.Length && (hasTab || length >= 4) ? length : 0;
+	}
+
+	// The index of the first character of a line that holds only dashes or only equal signs, or -1 for any other line. Markdown reads such
+	// a line under a text line as the underline of a heading, and a line of three dashes as a rule.
+	private static int RuleCharacterIndex(string line)
+	{
+		string trimmed = line.Trim(' ', '\t');
+
+		if (trimmed.Length == 0 || (trimmed[0] != '-' && trimmed[0] != '=') || trimmed.Any(character => character != trimmed[0]))
+			return -1;
+
+		return line.AsSpan().IndexOfAnyExcept(' ', '\t');
 	}
 
 	// The index of the character that makes the line a list item, or -1 when the line is not one.

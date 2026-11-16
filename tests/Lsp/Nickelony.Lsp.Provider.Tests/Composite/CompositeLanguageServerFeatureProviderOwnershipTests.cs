@@ -287,6 +287,30 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 	}
 
 	[TestMethod]
+	[DataRow("title\n---", "title  \n\\---", DisplayName = "a line of dashes under a line of text")]
+	[DataRow("title\n===", "title  \n\\===", DisplayName = "a line of equal signs under a line of text")]
+	[DataRow("title\n  ---", "title  \n  \\---", DisplayName = "an indented line of dashes")]
+	[DataRow("title\n-", "title  \n\\-", DisplayName = "a single dash")]
+	[DataRow("a---b\n-=-\n--5", "a---b  \n-=-  \n--5", DisplayName = "dashes inside text and mixed characters stay")]
+	[DataRow("first\n    indented", "first  \n\u00A0\u00A0\u00A0\u00A0indented", DisplayName = "an indent of four spaces")]
+	[DataRow("first\n\n    code", "first  \n  \n\u00A0\u00A0\u00A0\u00A0code", DisplayName = "an indent of four spaces after a blank line")]
+	[DataRow("first\n\tindented", "first  \n\u00A0\u00A0\u00A0\u00A0indented", DisplayName = "an indent of a tab")]
+	[DataRow("first\n   indented", "first  \n   indented", DisplayName = "an indent of three spaces stays")]
+	[DataRow("first\n      \nsecond", "first  \n        \nsecond", DisplayName = "a line of white space stays blank")]
+	public async Task GetHoverAsync_APlainTextHoverThatMarkdownWouldReadAsStructure_ShowsItAsWritten(string plainText, string expectedEnd)
+	{
+		StubFeatureProvider markdown = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)));
+		StubFeatureProvider plain = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent(plainText, MarkupKind.PlainText)));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([markdown, plain]);
+
+		HoverInformation? hover = await composite.GetHoverAsync(new HoverRequest(s_document, "int x", 1), TestContext.CancellationToken);
+
+		Assert.IsNotNull(hover);
+		Assert.EndsWith("\n\n---\n\n" + expectedEnd, hover.Content.Value);
+	}
+
+	[TestMethod]
 	public async Task GetHoverAsync_PlainTextHoversOnly_StaysUnescapedPlainText()
 	{
 		StubFeatureProvider first = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("a_b", MarkupKind.PlainText)));
