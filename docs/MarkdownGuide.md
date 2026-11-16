@@ -15,9 +15,8 @@ and so does the completion tooltip of
 
 ## What renders
 
-The parser is a deliberately narrow Markdig pipeline: CommonMark plus pipe tables (with GFM column
-alignment), strikethrough, autolinks, task lists, and footnotes. HTML entity references are decoded to their
-characters.
+The parser is a deliberately narrow Markdig pipeline: CommonMark plus pipe tables (with GFM column alignment),
+strikethrough, autolinks, task lists, and footnotes. HTML entity references are decoded to their characters.
 CommonMark soft line breaks render as spaces and hard breaks as line breaks. Raw HTML (block and inline, for
 example `<br>`) is not interpreted and renders as literal text, so authored content is never dropped.
 
@@ -104,10 +103,10 @@ Fenced and indented code renders as a read-only editor with syntax highlighting.
 
 The fence name is resolved in order:
 
-1. the definition name with the supplied casing;
-2. the registered definition names, matched case-insensitively;
-3. a file extension;
-4. the `HighlightingAliases` map (empty by default).
+1. It tries the definition name with the supplied casing.
+2. It tries the registered definition names, matched case-insensitively.
+3. It tries a file extension.
+4. It looks in the `HighlightingAliases` map, which is empty by default.
 
 A fence name the engine does not know (for example `json5`) is highlighted only when the host supplies a
 mapping; names and extensions the engine already knows (for example `cs`, `js`, `python`, or `javascript`) need no
@@ -137,8 +136,9 @@ TextEditor editor = MarkdownRenderer.CreateCodeBlockEditor("csx", "Console.Write
 The Avalonia binding returns its own `TextEditor` from the `Nickelony.CodeKit.Markdown.Avalonia` namespace.
 
 Rendered blocks are measured with the editor's own text view, clamped to `MaxVisibleCodeBlockLines`, and
-scroll (or clip when scrolling is disabled) beyond that. Code blocks never take focus, and mouse selection
-and drag-and-drop are suppressed unless `AllowCodeBlockSelection` is enabled.
+scroll (or clip when scrolling is disabled) beyond that. Code blocks take no keyboard focus unless
+`CodeBlockFocus` allows it, and mouse selection and drag-and-drop are suppressed unless
+`AllowCodeBlockSelection` is enabled.
 
 ## Presentation
 
@@ -191,11 +191,11 @@ body family selects each binding's own default font.
 
 `MarkdownRenderTheme.Default` sets no color. The emitters then refer to the keys of `MarkdownResourceKeys`
 (`MarkdownRendererForeground`, `...LinkForeground`, `...BorderBrush`, `...CodeBackground` and
-`...MutedForeground`), so the rendered content follows the theme variant of whatever shows it, such as a hover or a
-transcript, and needs no render when the variant switches. A color a host sets is an explicit override that never
-follows the variant, and the border and the code background derive from an explicit surface through the blend ratios.
-A host that sets only the foreground keeps the keys of the colors that derive from the surface. The
-[theming guide](ThemingGuide.md) says how a host includes the theme.
+`...MutedForeground`), so the rendered content follows the theme variant of whatever shows it, such as a hover
+or a transcript, and needs no new render when the variant switches. A color a host sets is an explicit
+override that never follows the variant, and the border and the code background derive from an explicit
+surface through the blend ratios. A host that sets only the foreground keeps the keys of the colors that
+derive from the surface. The [theming guide](ThemingGuide.md) says how a host includes the theme.
 
 A theme is a neutral value that can be constructed on any thread, and the engine brushes and font families
 it resolves to are created lazily on first use, so they are first materialized on the thread that renders
@@ -206,7 +206,7 @@ keyboard-reachable hyperlinks), code-block selection, hyperlink opening, highlig
 optional logger. Assigned hyperlink scheme sets and alias maps are copied and frozen on assignment and
 always compared case-insensitively.
 
-`AllowScrolling = false` disables scrolling entirely - overflow is clipped at the theme limits.
+`AllowScrolling = false` disables scrolling entirely: overflow is clipped at the theme limits.
 
 - With `AllowScrolling` on (the default), a viewer whose content exceeds `MaxHeight` shows a vertical scroll bar,
   and a code block that exceeds `MaxVisibleCodeBlockLines` scrolls inside the block.
@@ -234,8 +234,8 @@ lists and quotes. `BlockSpacing` drives the top and bottom margins of
 headings, thematic breaks, and code blocks and the bottom margins of paragraphs, quotes, lists, and tables;
 table cells suppress the vertical spacing of their content and tight lists render their items compactly.
 
-Other layout values (list indentation, quote padding and bar, table padding and borders, corner radii) are
-fixed and are not theme properties.
+The theme also sets the list indent, the quote bar thickness, the table cell and inline code padding, and the
+corner radius and border thickness of a code block. Table borders have no theme property.
 
 Every table cell draws its border on all four sides, because a WPF `Table` cannot collapse borders and the
 bindings render one layout plan, so an interior grid line reads twice as thick as an outer edge.
@@ -274,8 +274,8 @@ transcript.Complete(answer);
   message completes and `StreamedMarkdown.HasDefinitions` is true, the view renders the whole text as one
   document, once, and its code blocks then show no insert, propose or copy buttons.
 - **A code block streams as plain text.** While a fenced block grows, the view shows its code in a monospace
-  block and adds the text that arrives to it, so a fence that never closes costs the view the length of the code
-  and not its length again for every turn. The highlighted editor replaces the block when the closing fence
+  block and adds the text that arrives to it, so a fence that never closes costs the view only the new text on each turn
+  and not the whole code again. The highlighted editor replaces the block when the closing fence
   arrives. A host that follows the block itself reads `OpenBlockLength` and `ReadOpenBlock` of `StreamedMarkdown`,
   whose copy costs the new text and not the whole block.
 - **A code block offers actions.** `ChatCodeBlockHooks` gives the view the callbacks for insert and propose,
@@ -293,7 +293,7 @@ transcript.Complete(answer);
   no template, and its default template names the part `PART_MessagesHost`. The frame of a message is a lookless
   element too, whose background follows the role of the message, and the keys that start with `ChatTranscriptView` in
   `MarkdownResourceKeys` color both. The elements of a message refer to keys and hold no brush, so a switch of the
-  theme variant restyles a closed block with no render, as the [theming guide](ThemingGuide.md) describes.
+  theme variant restyles a closed block without a new render, as the [theming guide](ThemingGuide.md) describes.
 
 ## Wide content
 
@@ -354,10 +354,11 @@ FrameworkElement content = MarkdownRenderer.CreateContent(
 
 The Avalonia binding's `CreateContent` returns a `Control` instead of a `FrameworkElement`.
 
-Link affordances follow the options. A link carries the link brush, and `UnderlineLinks` and `HandCursorOverLinks` (both on by
-default) decide the underline and the hand cursor over an openable link, which shows the arrow when the hand is off. An
-openable link takes keyboard focus when `FocusableLinks` is `true`, or when it is unset and content interaction is enabled,
-and a link the options cannot open shows the arrow cursor and stays out of the tab order.
+Link affordances follow the options. A link carries the link brush, and `UnderlineLinks` and
+`HandCursorOverLinks` (both on by default) decide the underline and the hand cursor over an openable link.
+With the hand cursor off, the link shows the arrow instead. An openable link takes keyboard focus when
+`FocusableLinks` is `true`, or when it is unset and content interaction is enabled, and a link the options
+cannot open shows the arrow cursor and stays out of the tab order.
 
 A target without a scheme never opens. A relative link such as `docs/a.md` and an in-page anchor such as `#heading` draw
 like any other link, with the link brush and the underline, and a click does nothing, because the renderer has no base
