@@ -1,8 +1,9 @@
 # Spaced panels guide
 
-`Nickelony.Toolkit.SpacedPanels.Wpf` adds gaps between the children of WPF layout panels, with the property names,
-the defaults and the numbers of the native spacing of Avalonia 12. A layout written for one toolkit moves to the
-other by changing the panel name. Avalonia has no counterpart package because its own panels space natively.
+`Nickelony.Toolkit.SpacedPanels.Wpf` adds gaps between the children of WPF layout panels, with the property
+names, the defaults and the measurement of the native spacing of Avalonia 12. A layout written for one toolkit
+moves to the other by changing the panel name. Avalonia has no counterpart package because its own panels
+space natively.
 
 ## Install
 
@@ -40,14 +41,15 @@ infinity when it is set. A negative spacing overlaps the children, as it does in
 </tk:SpacedGrid>
 ```
 
-The grid sizes its tracks as `Grid` does, from the room left after the gaps, so `SharedSizeGroup`, `GridSplitter` and
-`ShowGridLines` keep working and no spacer row or column is added. Two limits follow:
+The grid sizes its tracks as `Grid` does, from the room left after the gaps, so `SharedSizeGroup`,
+`GridSplitter` and `ShowGridLines` work as on a `Grid`, except where the limits below say otherwise, and no
+spacer row or column is added. Two limits follow:
 
 - **A child that spans tracks is sized without the gaps it spans.** Two `Auto` columns of 50 under a 200 wide child
   that spans both, with a column spacing of 10, measure 210 wide here and 200 wide in Avalonia.
 - **`ColumnDefinition.Offset` and `ShowGridLines` ignore the gaps.** Read the rectangle of a child to find its position.
 
-Nested spaced grids do not multiply the work of an arrange: a grid inside a spaced grid is arranged once at its final
+Nested spaced grids do not repeat an arrange. A grid inside a spaced grid is arranged once, at its final
 position, however deep the nesting goes.
 
 ### The definition strings
@@ -130,9 +132,9 @@ out of the desired size.
 </tk:SpacedUniformGrid>
 ```
 
-Every cell is as large as the largest child asks for. A collapsed child takes no cell. With `Rows` and `Columns` both
-0, the grid is as many rows as columns, enough for the visible children. A `FirstColumn` that is not smaller than
-`Columns` counts as 0.
+Every cell is as large as the largest child asks for. A collapsed child takes no cell. With `Rows` and
+`Columns` both 0, the grid has as many rows as columns, enough for the visible children. A `FirstColumn` that
+is not smaller than `Columns` counts as 0.
 
 ### SpacedWrapPanel
 
@@ -150,9 +152,10 @@ start at the beginning of their line.
 
 ## Layout rounding
 
-When `UseLayoutRounding` is on, a spacing is rounded to whole device pixels before it is used, and so is the cell
-size of a uniform grid. Every gap of a panel then covers the same number of device pixels at a fractional scale such
-as 150 percent, where 5 device-independent pixels would otherwise give gaps of 7 and 8 device pixels.
+When `UseLayoutRounding` is on, a spacing is rounded to whole device pixels before it is used, and so is the
+cell size of a uniform grid. At a fractional scale such as 150 percent, rounding gives every gap of a panel
+the same number of device pixels, where 5 device-independent pixels would otherwise give gaps of 7 and 8
+device pixels.
 
 ## Moving to these panels
 
