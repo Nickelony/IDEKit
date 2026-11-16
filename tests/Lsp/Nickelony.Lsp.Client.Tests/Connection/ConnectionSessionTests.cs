@@ -16,6 +16,23 @@ public sealed class ConnectionSessionTests
 	private static ConnectionSession CreateSession() => ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
 
 	[TestMethod]
+	public void MarkEnded_CancelsTheEndedTokenOnceAndKeepsItCanceled()
+	{
+		ConnectionSession session = CreateSession();
+
+		Assert.IsFalse(session.EndedToken.IsCancellationRequested);
+
+		int callbacks = 0;
+		using CancellationTokenRegistration registration = session.EndedToken.Register(() => callbacks++);
+
+		session.MarkEnded();
+		session.MarkEnded();
+
+		Assert.IsTrue(session.EndedToken.IsCancellationRequested);
+		Assert.AreEqual(1, callbacks);
+	}
+
+	[TestMethod]
 	public void RecordServerOutputFailure_KeepsTheFirstFailure()
 	{
 		ConnectionSession session = CreateSession();

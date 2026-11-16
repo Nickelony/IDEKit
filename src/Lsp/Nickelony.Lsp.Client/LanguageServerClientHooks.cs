@@ -43,7 +43,8 @@ public sealed class LanguageServerClientHooks
 	/// </summary>
 	/// <remarks>
 	/// An answer whose title matches none of the actions the server offered counts as no choice, because the server
-	/// accepts only one of its own.
+	/// accepts only one of its own. The token is canceled when the server cancels the request, the client is disposed
+	/// or the session that sent the request ends.
 	/// </remarks>
 	public Func<ShowMessageRequestParams, CancellationToken, Task<MessageActionItemPayload?>>? ShowMessageRequest { get; init; }
 
@@ -84,8 +85,10 @@ public sealed class LanguageServerClientHooks
 	/// A set hook advertises <c>window.showDocument</c>, so a server sends the request
 	/// only to a client that answers it; without the hook the client advertises no support and a server that sends
 	/// the request anyway sees an unknown method. The request names a file, another resource or, with <c>external</c>,
-	/// a URI for an external program such as a web browser, so a host that confines the server refuses a URI
-	/// it does not open. A hook that throws is logged and answered as a document that was not shown.
+	/// a URI for an external program such as a web browser, so a host that confines the server
+	/// refuses a URI it does not open. A hook that throws is logged and answered as a document that was not shown.
+	/// The token is canceled when the server cancels the request, the client is disposed or the session that sent
+	/// the request ends.
 	/// </remarks>
 	public Func<ShowDocumentParams, CancellationToken, Task<bool>>? ShowDocument { get; init; }
 
@@ -118,11 +121,12 @@ public sealed class LanguageServerClientHooks
 	/// go through here. A request whose method has no handler gets the JSON-RPC error <c>MethodNotFound</c>.
 	/// </para>
 	/// <para>
-	/// A handler runs on a thread-pool thread, and calls can overlap, so a host
-	/// that needs the order of the notifications queues them itself. The token is canceled when the server cancels
-	/// the request or the client is disposed. A handler that throws is logged, and the server hears the JSON-RPC
-	/// error <c>InternalError</c> without the exception text. A message from a connection that does not accept server
-	/// messages is dropped and answered with <see langword="null"/>.
+	/// A handler runs on a thread-pool thread, and calls can overlap, so a host that needs
+	/// the order of the notifications queues them itself. The token is canceled when the server cancels the request,
+	/// the client is disposed or the session that sent the message ends. A handler that throws is logged,
+	/// and the server hears the JSON-RPC error <c>InternalError</c> without the exception text.
+	/// A message from a connection that does not accept server messages is dropped and answered
+	/// with <see langword="null"/>.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessages

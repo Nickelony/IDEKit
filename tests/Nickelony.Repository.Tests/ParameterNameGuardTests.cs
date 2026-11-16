@@ -34,6 +34,26 @@ public sealed class ParameterNameGuardTests
 		),
 
 		(
+			"src/Lsp/Nickelony.Lsp.Client/Connection/ClientRpcTarget.cs: ClientRpcTarget..ctor(sessionEnded)",
+			"The token ends with the session of the connection, which cancels the host hooks that the type waits on; it cancels no single call."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Client/Connection/ConnectionSessionFactory.cs: ConnectionSessionFactory.CreateRpcTarget(sessionEnded)",
+			"The token ends with the session of the connection, which cancels the host hooks that the type waits on; it cancels no single call."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Client/Connection/HostServerMessageTarget.cs: HostServerMessageTarget..ctor(sessionEnded)",
+			"The token ends with the session of the connection, which cancels the host hooks that the type waits on; it cancels no single call."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Client/Connection/HostServerMessageTarget.cs: HostServerMessageTarget.Register(sessionEnded)",
+			"The token ends with the session of the connection, which cancels the host hooks that the type waits on; it cancels no single call."
+		),
+
+		(
 			"src/Lsp/Nickelony.Lsp.Client/Lifecycle/HandshakeRunner.cs: HandshakeRunner.RunAsync(initializeCancellationToken)",
 			"The token cancels only the initialize request, and cancellationToken cancels the notifications that follow it."
 		),

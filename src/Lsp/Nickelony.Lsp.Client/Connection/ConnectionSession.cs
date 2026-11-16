@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using StreamJsonRpc;
 
 namespace Nickelony.Lsp.Client;
@@ -6,6 +7,11 @@ namespace Nickelony.Lsp.Client;
 /// <summary>
 /// Stores all process and connection objects associated with one language-server connection generation.
 /// </summary>
+[SuppressMessage(
+	"Design",
+	"CA1001:Types that own disposable fields should be disposable",
+	Justification = "The source of the end token has no timer and no wait handle, so it holds nothing to release; the garbage collector reclaims it."
+)]
 internal sealed class ConnectionSession
 {
 	private const int MaxRecentStandardErrorLines = 5;
@@ -14,6 +20,7 @@ internal sealed class ConnectionSession
 	private readonly object _recentStandardErrorSyncRoot = new();
 	private readonly Queue<string> _recentStandardErrorLines = [];
 	private readonly object _processExitCodeSyncRoot = new();
+	private readonly CancellationTokenSource _ended = new();
 
 	private ServerOutputLimitException? _serverOutputFailure;
 	private int? _processExitCode;
@@ -31,7 +38,18 @@ internal sealed class ConnectionSession
 		Process = process;
 		ReadStream = readStream;
 		WriteStream = writeStream;
+		EndedToken = _ended.Token;
 	}
+
+	/// <summary>
+	/// A token that is canceled when the teardown of the session begins, so a host hook that waits on the user
+	/// for a message of this session ends with it.
+	/// </summary>
+	internal CancellationToken EndedToken { get; }
+
+	/// <summary>Cancels <see cref="EndedToken"/>; a repeated call has no effect.</summary>
+	/// <exception cref="AggregateException">A callback registered on the token threw.</exception>
+	internal void MarkEnded() => _ended.Cancel();
 
 	/// <summary>The connection generation this session was created for.</summary>
 	internal long ConnectionGeneration { get; }

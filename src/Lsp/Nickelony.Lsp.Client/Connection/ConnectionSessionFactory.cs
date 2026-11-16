@@ -106,7 +106,7 @@ internal sealed class ConnectionSessionFactory
 			limitExceeded: session.RecordServerOutputFailure
 		);
 
-		session.RpcTarget = CreateRpcTarget(session.ConnectionGeneration);
+		session.RpcTarget = CreateRpcTarget(session.ConnectionGeneration, session.EndedToken);
 		session.JsonRpc = CreateJsonRpc(session);
 		session.RpcCompletionTask = session.JsonRpc.Completion;
 
@@ -125,8 +125,19 @@ internal sealed class ConnectionSessionFactory
 
 	/// <summary>Creates the RPC target exposed to the language server for one connection generation.</summary>
 	/// <param name="connectionGeneration">The connection generation that owns the RPC target.</param>
-	internal ClientRpcTarget CreateRpcTarget(long connectionGeneration) =>
-		new(context: _context, serverMessageRouter: _serverMessageRouter, settingsSnapshotCache: _settingsSnapshotCache, connectionGeneration);
+	/// <param name="sessionEnded">
+	/// A token that is canceled when the session of the connection ends, which cancels the hooks the target waits on.
+	/// </param>
+	internal ClientRpcTarget CreateRpcTarget(long connectionGeneration, CancellationToken sessionEnded = default)
+	{
+		return new(
+			context: _context,
+			serverMessageRouter: _serverMessageRouter,
+			settingsSnapshotCache: _settingsSnapshotCache,
+			connectionGeneration,
+			sessionEnded
+		);
+	}
 
 	/// <summary>
 	/// Starts the JSON-RPC listener and the background standard-error loop of a session that has its JSON-RPC
@@ -217,7 +228,8 @@ internal sealed class ConnectionSessionFactory
 			canAcceptServerMessagesForGeneration: _context.CanAcceptServerMessagesForGeneration,
 			connectionGeneration: session.ConnectionGeneration,
 			logger: _logger,
-			lifetime: _context.Lifetime
+			lifetime: _context.Lifetime,
+			sessionEnded: session.EndedToken
 		);
 
 		jsonRpc.Disconnected += (_, eventArgs) => _handleJsonRpcDisconnected(session, eventArgs);

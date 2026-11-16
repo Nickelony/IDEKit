@@ -396,6 +396,41 @@ public sealed class SessionTeardownTests
 	}
 
 	[TestMethod]
+	public async Task DisposeSessionAsync_CancelsTheEndedTokenOfTheSession()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using var serverOutputStream = new GatedReadStream();
+		using var serverInputStream = new RecordingStream();
+
+		var fixture = new SessionTeardownTestHost(logger, shutdownRequestTimeout: s_shortTimeout);
+		ConnectionSession session = SessionTeardownTestHost.CreateSession(generation: 6, process: null, serverOutputStream, serverInputStream);
+
+		await fixture.Teardown.DisposeSessionAsync(session).ConfigureAwait(false);
+
+		Assert.IsTrue(session.EndedToken.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public async Task DisposeSessionAsync_WhenACancellationCallbackOfAHookThrows_LogsItAndStillClearsTheSession()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using var serverOutputStream = new GatedReadStream();
+		using var serverInputStream = new RecordingStream();
+
+		var fixture = new SessionTeardownTestHost(logger, shutdownRequestTimeout: s_shortTimeout);
+		ConnectionSession session = SessionTeardownTestHost.CreateSession(generation: 7, process: null, serverOutputStream, serverInputStream);
+
+		using CancellationTokenRegistration registration = session.EndedToken.Register(() => throw new InvalidOperationException("The hook cleanup failed."));
+
+		await fixture.Teardown.DisposeSessionAsync(session).ConfigureAwait(false);
+
+		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("cancellation callback"), logger.Logs);
+		Assert.IsNull(session.JsonRpc);
+	}
+
+	[TestMethod]
 	public async Task DisposeSessionAsync_WhenTheConnectionDisposalFails_LogsTheFailureAndStillClearsTheSession()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);

@@ -391,8 +391,9 @@ await using var client = new LanguageServerClient(
   messages, so they return promptly: a later server message waits for them, while the answers to the host's own
   requests do not. A host that touches its UI posts to it.
 - `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for them, and they may
-  take as long as the answer needs. Their token is canceled when the server cancels the request or the client is
-  disposed.
+  take as long as the answer needs. Their token is canceled when the server cancels the request, the client is
+  disposed or the session that sent the request ends, such as at a stop, a restart or a lost connection, so a hook that
+  waits on the user ends with its server and a request of the next session does not queue behind it.
 - `ShowMessageRequest` is reentrant, because a host shows each message on its own. `ApplyWorkspaceEdit` calls run one
   at a time in the order the server sent the requests, because two edits applied at once can interleave on one
   document, and a call that waits for the one before it is canceled with its token. The hook runs while later edits
@@ -413,7 +414,8 @@ await using var client = new LanguageServerClient(
   - A name the client answers itself, such as `workspace/applyEdit`, is rejected when the hooks are built, because a host
     hook or the provider framework serves it. So is a name that starts with `rpc.`.
   - Handlers run on a thread-pool thread, and their calls can overlap, so a host that needs the order of the
-    notifications queues them. The token is canceled when the server cancels the request or the client is disposed.
+    notifications queues them. The token is canceled when the server cancels the request, the client is disposed or
+    the session that sent the message ends.
   - A handler that throws is logged, and the server hears the JSON-RPC error `InternalError` without the exception text.
 - A `$/progress` notification whose value is not a `begin`, `report` or `end` report, such as a
   [partial result](#partial-results), does not reach the hook.

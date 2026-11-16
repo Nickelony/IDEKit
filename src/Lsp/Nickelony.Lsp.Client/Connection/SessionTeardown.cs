@@ -87,6 +87,8 @@ internal sealed class SessionTeardown
 		// A server that stopped reading its input cannot drain the queued messages either, and the release below closes the stream.
 		bool skippedGracefulSequence = false;
 
+		EndSession(session);
+
 		// The tracker is disposed with the session, so a request that still waits is reported before the teardown sends its own messages.
 		session.WireTraffic?.ReportWaitingRequests("the session is torn down");
 
@@ -214,6 +216,25 @@ internal sealed class SessionTeardown
 		}
 
 		await WaitForBackgroundLoopsAsync(rpcCompletionTask, standardErrorLoopTask).ConfigureAwait(false);
+	}
+
+	// A hook of the session that still waits on the user is canceled first, so it neither holds the gate that the hooks of the next session
+	// share nor answers a connection that is closing. A callback of the host that throws cannot skip the stages that follow.
+	private void EndSession(ConnectionSession session)
+	{
+		try
+		{
+			session.MarkEnded();
+		}
+		catch (Exception exception)
+		{
+			_logger.LogWarning(
+				exception,
+				"A cancellation callback of a host hook threw while language server connection generation {Generation} in workspace '{Workspace}' ended.",
+				session.ConnectionGeneration,
+				_roots.DisplayText
+			);
+		}
 	}
 
 	/// <summary>Releases the resources owned by a connection session and clears its connection state.</summary>

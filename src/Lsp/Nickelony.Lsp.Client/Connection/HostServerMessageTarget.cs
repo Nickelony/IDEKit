@@ -27,6 +27,7 @@ internal sealed class HostServerMessageTarget
 	private readonly long _connectionGeneration;
 	private readonly ILogger _logger;
 	private readonly ClientLifetime _lifetime;
+	private readonly CancellationToken _sessionEnded;
 
 	private HostServerMessageTarget(
 		string method,
@@ -34,7 +35,8 @@ internal sealed class HostServerMessageTarget
 		Func<long, bool> canAcceptServerMessagesForGeneration,
 		long connectionGeneration,
 		ILogger logger,
-		ClientLifetime lifetime
+		ClientLifetime lifetime,
+		CancellationToken sessionEnded
 	)
 	{
 		_method = method;
@@ -43,6 +45,7 @@ internal sealed class HostServerMessageTarget
 		_connectionGeneration = connectionGeneration;
 		_logger = logger;
 		_lifetime = lifetime;
+		_sessionEnded = sessionEnded;
 	}
 
 	/// <summary>Registers every handler of the hooks on the JSON-RPC instance of one connection.</summary>
@@ -54,13 +57,15 @@ internal sealed class HostServerMessageTarget
 	/// <param name="connectionGeneration">The generation of the connection.</param>
 	/// <param name="logger">The logger of the client.</param>
 	/// <param name="lifetime">The lifetime of the client, whose token the disposal of the client cancels.</param>
+	/// <param name="sessionEnded">A token that is canceled when the session of the connection ends.</param>
 	internal static void Register(
 		JsonRpc jsonRpc,
 		LanguageServerClientHooks hooks,
 		Func<long, bool> canAcceptServerMessagesForGeneration,
 		long connectionGeneration,
 		ILogger logger,
-		ClientLifetime lifetime
+		ClientLifetime lifetime,
+		CancellationToken sessionEnded
 	)
 	{
 		if (hooks.ServerMessages is not { } handlers)
@@ -68,7 +73,16 @@ internal sealed class HostServerMessageTarget
 
 		foreach ((string method, Func<JsonElement, CancellationToken, Task<JsonElement?>> handler) in handlers)
 		{
-			var target = new HostServerMessageTarget(method, handler, canAcceptServerMessagesForGeneration, connectionGeneration, logger, lifetime);
+			var target = new HostServerMessageTarget(
+				method,
+				handler,
+				canAcceptServerMessagesForGeneration,
+				connectionGeneration,
+				logger,
+				lifetime,
+				sessionEnded
+			);
+
 			jsonRpc.AddLocalRpcMethod(s_handleMethod, target, new JsonRpcMethodAttribute(method) { UseSingleObjectParameterDeserialization = true });
 		}
 	}
@@ -77,7 +91,9 @@ internal sealed class HostServerMessageTarget
 	/// <param name="parameters">
 	/// The raw <c>params</c> of the message, or the default element when the message carries none.
 	/// </param>
-	/// <param name="cancellationToken">A token that the server's cancellation of the request cancels.</param>
+	/// <param name="cancellationToken">
+	/// A token that the server's cancellation of the request and the end of the session cancel.
+	/// </param>
 	/// <returns>
 	/// The answer of the handler; <see langword="null"/> when the connection does not accept server messages.
 	/// </returns>
@@ -101,7 +117,7 @@ internal sealed class HostServerMessageTarget
 			return null;
 		}
 
-		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
+		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token, _sessionEnded);
 
 		try
 		{

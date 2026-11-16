@@ -19,6 +19,7 @@ public sealed class ClientRpcTargetHooksTests
 	private sealed class TestHost : IDisposable
 	{
 		private bool _gateOpen = true;
+		private readonly CancellationTokenSource _sessionEnd = new();
 
 		internal TestHost(LanguageServerClientHooks? hooks = null)
 		{
@@ -34,7 +35,8 @@ public sealed class ClientRpcTargetHooksTests
 				context: Host.Context,
 				serverMessageRouter: Host.Router,
 				settingsSnapshotCache: Host.SettingsCache,
-				connectionGeneration: Generation
+				connectionGeneration: Generation,
+				sessionEnded: _sessionEnd.Token
 			);
 		}
 
@@ -46,8 +48,12 @@ public sealed class ClientRpcTargetHooksTests
 
 		internal void CloseGate() => _gateOpen = false;
 
+		internal Task EndSessionAsync() => _sessionEnd.CancelAsync();
+
 		public void Dispose()
 		{
+			_sessionEnd.Dispose();
+
 			Host.Router.CompleteSignalChannels();
 			Host.Subscribers.Complete();
 			Task.WhenAll(Host.Router.DiagnosticsCoalescerTask, Host.Router.ServerMessageDispatcherTask).Wait(TestPolling.DefaultTimeout);
@@ -428,6 +434,100 @@ public sealed class ClientRpcTargetHooksTests
 		await cancellation.CancelAsync();
 
 		Assert.IsNull(await pending.WaitAsync(TestPolling.DefaultTimeout));
+	}
+
+	[TestMethod]
+	public async Task ShowMessageRequestAsync_WhenTheSessionEnds_CancelsTheTokenOfTheHook()
+	{
+		var reachedHook = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ShowMessageRequest = async (_, token) =>
+				{
+					reachedHook.SetResult(true);
+					await Task.Delay(Timeout.InfiniteTimeSpan, token);
+
+					return null;
+				},
+			}
+		);
+
+		Task<MessageActionItemPayload?> pending = fixture.Target.ShowMessageRequestAsync(
+			new ShowMessageRequestParams(MessageType.Info, "wait", null),
+			CancellationToken.None
+		);
+
+		await reachedHook.Task.WaitAsync(TestPolling.DefaultTimeout);
+		await fixture.EndSessionAsync();
+
+		Assert.IsNull(await pending.WaitAsync(TestPolling.DefaultTimeout));
+	}
+
+	[TestMethod]
+	public async Task ShowDocumentAsync_WhenTheSessionEnds_CancelsTheTokenOfTheHookAndAnswersNoSuccess()
+	{
+		var reachedHook = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ShowDocument = async (_, token) =>
+				{
+					reachedHook.SetResult(true);
+					await Task.Delay(Timeout.InfiniteTimeSpan, token);
+
+					return true;
+				},
+			}
+		);
+
+		Task<ShowDocumentResponse> pending = fixture.Target.ShowDocumentAsync(
+			new ShowDocumentParams(Uri: "file:///a.cs", External: false, TakeFocus: true, Selection: null),
+			CancellationToken.None
+		);
+
+		await reachedHook.Task.WaitAsync(TestPolling.DefaultTimeout);
+		await fixture.EndSessionAsync();
+
+		Assert.IsFalse((await pending.WaitAsync(TestPolling.DefaultTimeout)).Success);
+	}
+
+	[TestMethod]
+	public async Task ApplyWorkspaceEditAsync_WhenTheSessionEnds_CancelsTheTokenOfTheHookAndReleasesTheGate()
+	{
+		var reachedHook = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		int calls = 0;
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ApplyWorkspaceEdit = async (_, token) =>
+				{
+					if (Interlocked.Increment(ref calls) > 1)
+						return new ApplyWorkspaceEditResponse(Applied: true);
+
+					reachedHook.SetResult(true);
+					await Task.Delay(Timeout.InfiniteTimeSpan, token);
+
+					return new ApplyWorkspaceEditResponse(Applied: true);
+				},
+			}
+		);
+
+		Task<ApplyWorkspaceEditResponse> pending = fixture.Target.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
+
+		await reachedHook.Task.WaitAsync(TestPolling.DefaultTimeout);
+
+		// A request of the next session shares the gate that the hook of this session holds.
+		var next = new ClientRpcTarget(context: fixture.Host.Context, serverMessageRouter: fixture.Host.Router, settingsSnapshotCache: fixture.Host.SettingsCache, connectionGeneration: Generation);
+		Task<ApplyWorkspaceEditResponse> queued = next.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
+
+		await fixture.EndSessionAsync();
+
+		Assert.IsFalse((await pending.WaitAsync(TestPolling.DefaultTimeout)).Applied);
+		Assert.IsTrue((await queued.WaitAsync(TestPolling.DefaultTimeout)).Applied);
 	}
 
 	[TestMethod]

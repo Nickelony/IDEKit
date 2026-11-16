@@ -202,6 +202,45 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task ServerMessages_HandlerThatWaitsWhenItsSessionStops_IsCanceled()
+	{
+		var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		var hooks = new LanguageServerClientHooks
+		{
+			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			{
+				[CustomMethod] = async (_, cancellationToken) =>
+				{
+					entered.TrySetResult();
+
+					try
+					{
+						await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);
+					}
+					catch (OperationCanceledException)
+					{
+						canceled.TrySetResult();
+						throw;
+					}
+
+					return null;
+				},
+			},
+		};
+
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(hooks: hooks).ConfigureAwait(false);
+
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildRequest(52, CustomMethod, "{}"));
+		await entered.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		await scripted.Client.StopAsync(CancellationToken.None).ConfigureAwait(false);
+
+		await canceled.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+	}
+
+	[TestMethod]
 	public void ServerMessages_NamesTheClientAnswersItself_AreRejected()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>

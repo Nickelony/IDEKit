@@ -9,7 +9,9 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// A synchronous host hook runs through <see cref="CallbackContainment"/>. An asynchronous hook keeps
 /// its own catch blocks, because each maps a cancellation or a fault of the hook to the answer the server expects,
-/// which the synchronous containment cannot return.
+/// which the synchronous containment cannot return. The token of an asynchronous hook ends with the server's
+/// cancellation of the request, the disposal of the client, and the end of the session that sent it, so a hook
+/// that waits on the user never outlives its connection.
 /// </remarks>
 internal sealed class ClientRpcTarget
 {
@@ -27,7 +29,10 @@ internal sealed class ClientRpcTarget
 	private readonly ILogger _logger;
 	private readonly WorkspaceRoots _roots;
 	private readonly LanguageServerClientHooks _hooks;
+
 	private readonly CancellationToken _lifetimeToken;
+	private readonly CancellationToken _sessionEnded;
+
 	private readonly int? _maxLoggedTextCharacters;
 	private readonly long _connectionGeneration;
 	private readonly SemaphoreSlim _applyWorkspaceEditGate;
@@ -45,11 +50,16 @@ internal sealed class ClientRpcTarget
 	/// The cached settings snapshot that answers the configuration requests.
 	/// </param>
 	/// <param name="connectionGeneration">The connection generation associated with the RPC target.</param>
+	/// <param name="sessionEnded">
+	/// A token that is canceled when the session of the connection ends, which cancels the host hooks the target
+	/// waits on.
+	/// </param>
 	internal ClientRpcTarget(
 		ConnectionCollaboratorContext context,
 		ServerMessageRouter serverMessageRouter,
 		SettingsSnapshotCache settingsSnapshotCache,
-		long connectionGeneration
+		long connectionGeneration,
+		CancellationToken sessionEnded = default
 	)
 	{
 		_canAcceptServerMessagesForGeneration = context.CanAcceptServerMessagesForGeneration;
@@ -59,6 +69,7 @@ internal sealed class ClientRpcTarget
 		_roots = context.Roots;
 		_hooks = context.Hooks;
 		_lifetimeToken = context.Lifetime.Token;
+		_sessionEnded = sessionEnded;
 		_maxLoggedTextCharacters = context.ServerOutput.MaxLoggedTextCharacters;
 		_connectionGeneration = connectionGeneration;
 		_applyWorkspaceEditGate = context.ApplyWorkspaceEditGate;
@@ -447,7 +458,9 @@ internal sealed class ClientRpcTarget
 	/// <see langword="null"/> when the host set no hook.
 	/// </summary>
 	/// <param name="parameters">The message and its actions.</param>
-	/// <param name="cancellationToken">A token that the server's cancellation of the request cancels.</param>
+	/// <param name="cancellationToken">
+	/// A token that the server's cancellation of the request and the end of the session cancel.
+	/// </param>
 	/// <returns>
 	/// The action the hook chose, or <see langword="null"/> when the user chose none, the hook chose an action
 	/// the server did not offer, the hook is unset or failed, or the request was canceled. A failed hook is logged,
@@ -465,7 +478,7 @@ internal sealed class ClientRpcTarget
 		if (!CanAcceptMessage(LspMethodNames.ShowMessageRequest))
 			return null;
 
-		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken, _sessionEnded);
 
 		try
 		{
@@ -504,7 +517,9 @@ internal sealed class ClientRpcTarget
 	/// set no hook.
 	/// </summary>
 	/// <param name="parameters">The edit and its label.</param>
-	/// <param name="cancellationToken">A token that the server's cancellation of the request cancels.</param>
+	/// <param name="cancellationToken">
+	/// A token that the server's cancellation of the request and the end of the session cancel.
+	/// </param>
 	/// <returns>
 	/// The answer of the hook; an answer that did not apply the edit, with a fixed reason, when the hook is unset,
 	/// failed or was canceled.
@@ -524,7 +539,7 @@ internal sealed class ClientRpcTarget
 		if (!CanAcceptMessage(LspMethodNames.ApplyEdit))
 			return s_connectionEndedBeforeEdit;
 
-		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken, _sessionEnded);
 
 		try
 		{
@@ -586,7 +601,9 @@ internal sealed class ClientRpcTarget
 
 	/// <summary>Asks the host to show a document and answers whether it did.</summary>
 	/// <param name="parameters">The protocol payload.</param>
-	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <param name="cancellationToken">
+	/// A token that the server's cancellation of the request and the end of the session cancel.
+	/// </param>
 	/// <returns>
 	/// The result, which reports no success for a request the host did not show, a hook that threw, or a connection
 	/// that ended.
@@ -601,7 +618,7 @@ internal sealed class ClientRpcTarget
 		if (_hooks.ShowDocument is not { } hook || !CanAcceptMessage(LspMethodNames.ShowDocument))
 			return new ShowDocumentResponse(Success: false);
 
-		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken, _sessionEnded);
 
 		try
 		{

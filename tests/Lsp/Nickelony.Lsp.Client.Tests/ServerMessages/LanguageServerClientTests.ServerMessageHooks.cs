@@ -443,4 +443,54 @@ public sealed partial class LanguageServerClientTests
 			}
 		}
 	}
+
+	[TestMethod]
+	public async Task ApplyWorkspaceEditHook_WhenItsSessionStops_IsCanceledAndTheNextSessionCanApplyEdits()
+	{
+		var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int calls = 0;
+
+		var hooks = new LanguageServerClientHooks
+		{
+			ApplyWorkspaceEdit = async (_, cancellationToken) =>
+			{
+				if (Interlocked.Increment(ref calls) > 1)
+					return new ApplyWorkspaceEditResponse(Applied: true, null);
+
+				entered.TrySetResult();
+
+				try
+				{
+					await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);
+				}
+				catch (OperationCanceledException)
+				{
+					canceled.TrySetResult();
+					throw;
+				}
+
+				return new ApplyWorkspaceEditResponse(Applied: true, null);
+			},
+		};
+
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(hooks: hooks).ConfigureAwait(false);
+
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildRequest(70, "workspace/applyEdit", """{ "edit": { "changes": {} } }"""));
+		await entered.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		// The hook waits on the user when the server stops, so ending the session is what releases it.
+		await scripted.Client.StopAsync(CancellationToken.None).ConfigureAwait(false);
+		await canceled.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Task<LanguageServerStartupResult> start = scripted.Client.EnsureStartedAsync(CancellationToken.None);
+		await CompleteScriptedStartupAsync(startTask: start, attempts: scripted.Attempts, attemptIndex: 1, initializeResultJson: ReadyCapabilitiesJson).ConfigureAwait(false);
+
+		scripted.Attempts[1].Responses.Push(JsonRpcFrameTestHelpers.BuildRequest(71, "workspace/applyEdit", """{ "edit": { "changes": {} } }"""));
+
+		string written = await WaitForWrittenTextAsync(scripted.Attempts[1].Recording, "\"id\":71").ConfigureAwait(false);
+
+		Assert.IsTrue(ReadResponse(written, id: 71).GetProperty("result").GetProperty("applied").GetBoolean());
+	}
 }
