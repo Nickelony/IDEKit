@@ -62,6 +62,9 @@ public sealed class FileTreeSource
 	private IReadOnlyList<FileTreeItem>? _rootListing;
 	private FileTreeIndex? _index;
 
+	// The filter caches the rules it read, so a change of a .gitignore file replaces it.
+	private GitIgnoreFilter? _gitIgnore;
+
 	private bool _isDisposed;
 
 	/// <summary>Creates a source.</summary>
@@ -104,6 +107,7 @@ public sealed class FileTreeSource
 		KeyComparer = _options.PathComparison.Comparer;
 
 		_listedFolders = new HashSet<string>(KeyComparer);
+		_gitIgnore = _options.CreateGitIgnore?.Invoke();
 
 		_echo = new FileChangeEchoLedger(_timeProvider, _options.EchoWindow, KeyComparer);
 
@@ -403,8 +407,14 @@ public sealed class FileTreeSource
 
 	/// <summary>Reloads a folder, or the whole tree.</summary>
 	/// <param name="folderPath">The folder to reload, or <see langword="null"/> to reload everything.</param>
+	/// <remarks>
+	/// With <see cref="FileTreeSourceOptions.CreateGitIgnore"/> set, a refresh also reads the <c>.gitignore</c>
+	/// files again.
+	/// </remarks>
 	public void Refresh(string? folderPath = null)
 	{
+		RenewGitIgnore();
+
 		if (folderPath is null)
 		{
 			DropIndex();
@@ -487,9 +497,17 @@ public sealed class FileTreeSource
 		_lifetime.Dispose();
 	}
 
-	// A change of the filter reads the top level again, which a source with no root item holds, and then invalidates each folder that was listed, shallowest
+	private void RenewGitIgnore()
+	{
+		if (_options.CreateGitIgnore is { } create)
+			Volatile.Write(ref _gitIgnore, create());
+	}
+
+	private void HandleEntryFilterChanged(object? sender, EventArgs e) => ReloadListedFolders();
+
+	// A change of a filter reads the top level again, which a source with no root item holds, and then invalidates each folder that was listed, shallowest
 	// first, so the controller reloads the open ones in place and forgets the others. The folders list again on pool threads, as the controller asks.
-	private void HandleEntryFilterChanged(object? sender, EventArgs e)
+	private void ReloadListedFolders()
 	{
 		string[] folders;
 
@@ -563,9 +581,13 @@ public sealed class FileTreeSource
 	internal Task HandleBatchAsync(FileChangeBatch batch, CancellationToken cancellationToken)
 	{
 		HashSet<string> folders = new(KeyComparer);
+		bool changesIgnoreRules = false;
 
 		foreach (FileChange change in batch.Entries)
 		{
+			// An edit of a .gitignore file changes which entries show, though it adds and removes no entry itself.
+			changesIgnoreRules |= _options.CreateGitIgnore is not null && IsGitIgnoreFile(change.FilePath);
+
 			if (change.Kind == FileChangeKind.Changed || _echo.TryConsume(change.FilePath, change.Kind))
 				continue;
 
@@ -573,9 +595,20 @@ public sealed class FileTreeSource
 				_ = folders.Add(parent);
 		}
 
-		InvalidateFolders(folders);
+		if (changesIgnoreRules)
+		{
+			RenewGitIgnore();
+			ReloadListedFolders();
+		}
+		else
+		{
+			InvalidateFolders(folders);
+		}
+
 		return Task.CompletedTask;
 	}
+
+	private static bool IsGitIgnoreFile(string path) => string.Equals(Path.GetFileName(path), ".gitignore", StringComparison.OrdinalIgnoreCase);
 
 	// The keys below a moved folder are paths, so they all change with it, and the map tells the tree which new key each old key became.
 	private void RaiseMoved(string oldPath, string newPath)
@@ -733,7 +766,7 @@ public sealed class FileTreeSource
 		if (isInRoot && _options.PathFilter?.Excludes(entry.Name, relative) == true)
 			return FileTreeEntryVisibility.Hidden;
 
-		if (_options.GitIgnore?.Excludes(entry.FilePath, entry.IsDirectory) == true)
+		if (Volatile.Read(ref _gitIgnore)?.Excludes(entry.FilePath, entry.IsDirectory) == true)
 			return FileTreeEntryVisibility.Hidden;
 
 		return isInRoot && _options.EntryFilter is { } filter ? filter.GetVisibility(entry, relative) : FileTreeEntryVisibility.Shown;

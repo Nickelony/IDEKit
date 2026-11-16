@@ -75,8 +75,8 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.EchoWindow.get -> System.
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.EchoWindow.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.Equals(Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? other) -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.FileTreeSourceOptions() -> void
-Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.GitIgnore.get -> Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter?
-Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.GitIgnore.init -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CreateGitIgnore.get -> System.Func<Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter!>?
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CreateGitIgnore.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.MaxFilterMatches.get -> int
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.MaxFilterMatches.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.Nesting.get -> Nickelony.Toolkit.FileOperations.FileNestingPolicy?

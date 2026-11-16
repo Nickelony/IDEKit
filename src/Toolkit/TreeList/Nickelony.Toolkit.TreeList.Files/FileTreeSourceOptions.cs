@@ -28,9 +28,16 @@ public sealed record FileTreeSourceOptions
 	public PathGlobFilter? PathFilter { get; init; }
 
 	/// <summary>
-	/// The <c>.gitignore</c> rules of the entries to leave out, or <see langword="null"/> to ignore none.
+	/// Creates the filter of the <c>.gitignore</c> rules
+	/// that leave entries out, or <see langword="null"/> to ignore none.
 	/// </summary>
-	public GitIgnoreFilter? GitIgnore { get; init; }
+	/// <remarks>
+	/// A <see cref="GitIgnoreFilter"/> caches the rules it reads, so the source calls the factory
+	/// again on <see cref="FileTreeSource.Refresh"/> and when a batch of the watcher names a <c>.gitignore</c> file,
+	/// and then reloads the folders that were listed. The factory is called on any thread and returns a new filter
+	/// each time.
+	/// </remarks>
+	public Func<GitIgnoreFilter>? CreateGitIgnore { get; init; }
 
 	/// <summary>
 	/// Judges each entry after the globs and the ignore rules,
