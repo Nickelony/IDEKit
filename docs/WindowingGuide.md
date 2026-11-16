@@ -1,15 +1,18 @@
 # Windowing guide
 
-`Nickelony.Toolkit.Windowing` decides where a window opens, asks the desktop for the attention of the user and shows
-progress on the taskbar button. A window saved on a monitor that is unplugged still opens where the user can reach it,
-a long task that ends in a background window flashes its taskbar button, bounces its Dock icon or marks it urgent, and
-a task that runs shows how far it is on the button. This guide owns the fit rules and the platform behavior of the
-request for attention and of the progress. `Nickelony.Toolkit.Windowing.Wpf` and `Nickelony.Toolkit.Windowing.Avalonia`
-apply them to a `Window`.
+`Nickelony.Toolkit.Windowing` decides where a window opens, asks the desktop for the attention of the user and
+shows progress on the taskbar button. A window saved on a monitor that is unplugged still opens where the user
+can reach it.
 
-The core package references no UI framework and no other package. A toolkit needs a UI framework to read the bounds
-of its window, to list its screens and to give a native handle, so the adapters are packages of their own and a
-host takes the one for its toolkit.
+A long task that ends in a background window requests attention in the way its platform supports: its taskbar
+button flashes on Windows, its Dock icon bounces on macOS, and its window is marked urgent on X11. A running
+task shows how far it has got on the taskbar button. This guide owns the fit rules and the platform behavior
+of the request for attention and of the progress. `Nickelony.Toolkit.Windowing.Wpf` and
+`Nickelony.Toolkit.Windowing.Avalonia` apply them to a `Window`.
+
+The core package references no UI framework and no other package. A UI framework supplies the bounds of a
+window, its screens and its native handle, so each adapter is a package of its own, and a host takes the
+adapter for its framework.
 
 ## Example
 
@@ -50,12 +53,12 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | Fit the position | The frame moves onto the working area. A window larger than the area starts at the top-left corner of the area, so its title bar can be reached. |
 | Center over an owner | With `CenterOver` the window centers over those bounds first, and the screen is the one the owner overlaps most. |
 
-- **The plan says whether it changed anything.** `WasAdjusted` is `true` when the bounds differ from the wanted ones, so a
-  host can skip a move that is none.
+- **The plan says whether it changed anything.** `WasAdjusted` is `true` when the bounds differ from the
+  wanted ones, so a host can skip the move when nothing changed.
 - **The fit does not touch the window state.** A host that saved a maximized window stores the bounds it returns to,
   fits them, and then maximizes the window.
-- **A request lists at least one screen.** `Plan` throws `ArgumentException` otherwise, because a desktop with no
-  screen has nowhere to fit to.
+- **A request lists at least one screen.** `Plan` throws `ArgumentException` otherwise, because there is no
+  screen to fit the window to.
 
 ## The adapters
 
@@ -66,17 +69,18 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | `GetNativeWindow` | The `HWND`, created without showing the window | The handle the platform gives, in the window system of its descriptor |
 | Minimum size | The `MinWidth` and `MinHeight` of the window | The same |
 
-- **A WPF host declares per-monitor DPI awareness.** Its application manifest does, and the pixels then match the
-  monitors. Another process reads and writes the scaled coordinates of Windows consistently, so the window still stays
-  on a monitor.
+- **A WPF host declares per-monitor DPI awareness** in its application manifest, and then the pixels match the
+  monitors. A process that is not per-monitor DPI aware gets the scaled coordinates of Windows, which stay
+  consistent, so the window still stays on a monitor.
 - **A fit before `Show` needs a manual start location.** The adapters set the position and the size without showing
   the window, and a start location other than `Manual` would center the window afterwards.
 - **An Avalonia window that is not shown has no frame yet.** The size it gets is the size of the client area, and the
   next `GetBounds` reads the frame.
-- **An Avalonia window remembers the bounds it had in the normal state.** Avalonia reports no restore bounds, so
-  the first `GetBounds` or `FitToScreens` call starts to follow the position and the size of the window while it is
-  normal, and `GetBounds` returns what it followed while the window is maximized, minimized or full screen. A window
-  that is first read maximized returns its current frame.
+- **An Avalonia window remembers its normal bounds.** Avalonia reports no restore bounds, so the first
+  `GetBounds` or `FitToScreens` call starts to follow the position and the size while the window is normal.
+- **`GetBounds` returns the followed bounds in the other states.** While the window is maximized, minimized or
+  full screen, `GetBounds` returns what it followed, and a window that is first read maximized returns its
+  current frame.
 
 ## Asking for attention
 
