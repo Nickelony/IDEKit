@@ -72,11 +72,11 @@ It never matches on the `Id` of a library element, which a drop of Dock creates 
    when only the index differs, and *moved* when its pane belongs to another known group. It is *moved into a
    new pane* when the pane has no group yet, *floated* when the pane stands in a window that has no area, and
    *lost* when the library no longer shows it.
-2. **Apply the tab operations** in this order. Reordered and moved tabs go through `Move(tab, group, index)`.
-   The tabs of a new pane become one group, whether the pane stands in the main area or in a new window. The
-   first tab goes through `MoveToNewGroup(tab, beside, Right)` with its old group as `beside`, which keeps the
-   identity of the group when the tab was alone in it. The others join it with `Move`. A lost tab is put back
-   by step 4.
+2. **Apply the tab operations** in this order. Reordered and moved tabs go through
+   `Move(tab, group, index)`. The tabs of a new pane become one group, whether the pane stands in
+   the main area or in a new window. The first tab goes through `MoveToNewGroup(tab, beside, Right)`
+   with its old group as `beside`, which keeps the identity of the group when the tab was alone in it. The
+   others join it with `Move`. A lost tab is put back by step 4.
 3. **Arrange.** The adapter builds an `EditorArrangement` from the description, with the id of the group of
    each pane and a fresh id for each new window, and calls `Arrange` once. That call sets the final shape: the
    order of the groups, the splits with their sizes, and the floating area and bounds of each window. Four
@@ -284,10 +284,12 @@ whole of a floating area closes the area.
 
 Why the model needs it without AvalonDock or Dock: dragging a tab to the edge of a group moves that tab, and
 `Split` makes a second tab for the document and leaves the first. Done with `Split` and a close, a move loses
-the pin and the tag, and it asks the closer about unsaved text. Moving a group keeps its tabs, order of use
-and identity, which dock back and a menu command "move group right" need in any view. A group that holds only
-the tab it is moved beside stays where it is, and a group moved beside itself changes nothing. `Select` shows
-a tab in its group without making the group active, which a view needs for a pane that has no focus.
+the pin and the tag, and it asks the closer about unsaved text.
+
+Moving a group keeps its tabs, order of use and identity, which dock back and a menu command "move group
+right" need in any view. A group that holds only the tab it is moved beside stays where it is, and a group
+moved beside itself changes nothing. `Select` shows a tab in its group without making the group active, which
+a view needs for a pane that has no focus.
 
 ### 4.5 Arrange
 
@@ -340,9 +342,9 @@ rebuilds the layout from them.
 - **A null tag is valid.** A host that makes a view lazily answers `Keep()` and later calls `SetTag`, which
   stores the tag and raises `Changed`. `EditorTab.Tag` becomes read-only, so every change of a tag reaches a
   view that draws the layout.
-- **The host makes the views first.** The restore is synchronous so that no handler sees a half-built layout.
-  It replaces the old layout without asking about unsaved text: every old tab closes and raises `TabClosed`,
-  and `Changed` follows once. A host calls it at start, or after its own close of every tab.
+- **The host makes the views first.** The restore is synchronous so that no handler sees a half-built
+  layout. It replaces the old layout without asking about unsaved text: every old tab closes and raises
+  `TabClosed`, and `Changed` follows once. A host calls it at start, or after its own close of every tab.
 - **A state the layout cannot read changes nothing.** `Restore` throws `ArgumentException` for each of these,
   and the host then opens its defaults:
   - a version that it does not know;
