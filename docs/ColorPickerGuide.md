@@ -1,6 +1,6 @@
 # Color picker guide
 
-The color picker lets a person choose a color from a square, sliders, fields and swatches, in a popup behind a swatch
+The color picker lets the user choose a color from a square, sliders, fields and swatches, in a popup behind a swatch
 button or inline in a window, and it takes its whole look from theme keys and templates. It is a `Toolkit` group,
 `Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`, over the palettes, the texts and the
 gesture kinds of `Nickelony.Toolkit.ColorPicker` and the color models of `Nickelony.Toolkit.ColorSpaces`, and it needs
@@ -43,11 +43,14 @@ Each part is a lookless control, so a host places it in a layout of its own and 
 
 `ColorPickerPopup` is no control: it shows a picker in a popup that is anchored to an element or a rectangle.
 
-A part changes its `Color` while a person drags it or presses a key on it, and raises `ColorChanged`. The square and the
-slider take the focus with a press, and with the focus the arrow keys move a value by 1 percent, 10 percent with
-Shift, Home and End move to an end, and the page keys move by a tenth. The default template of `ColorPicker` composes
-the square, a hue and an alpha slider, a hex field, a field for each channel, the swatches and the buttons, and a part
-that a retemplate leaves out loses only its own behavior.
+A part changes its `Color` while the user drags it or presses a key on it, and raises `ColorChanged`. The square and
+the slider take the focus with a press. A press or a drag on the square sets the saturation from the horizontal
+position and the value from the vertical one, and keeps the hue. On the slider, a press or a drag sets the channel from
+the horizontal position. With the focus, the arrow keys move a value by 1 percent, 10 percent with Shift, Home and End
+move to an end, and the page keys move by a tenth.
+
+The default template of `ColorPicker` composes the square, a hue and an alpha slider, a hex field, a field for each
+channel, the swatches and the buttons, and a part that a retemplate leaves out loses only its own behavior.
 
 ## Screen readers
 
@@ -55,9 +58,11 @@ that a retemplate leaves out loses only its own behavior.
 saturation and the value, and 0 to 255 for the others. `ColorSquare` is one element whose value is the text `80%, 55%`,
 the saturation and then the value, and a client that sets that text sets both. Each takes its name from
 `AutomationProperties.Name`, which the default template of `ColorPicker` sets from `ColorPickerLabels`. Without a name, the
-slider is named by its channel and the square is named "Saturation and value". A swatch grid that the host sets no name for
-takes `SwatchGrid` of its `Labels`, an empty swatch takes `EmptySwatch`, and a `ColorPickerButton` takes `ColorButton`
-of the labels of its `Picker`; the default template passes its own labels to the grids it holds.
+slider is named by its channel and the square is named "Saturation and value".
+
+A swatch grid that the host sets no name for takes `SwatchGrid` of its `Labels`, an empty swatch takes `EmptySwatch`, and
+a `ColorPickerButton` takes `ColorButton` of the labels of its `Picker`; the default template passes its own labels to the
+grids it holds.
 
 The channel fields are named the same way. `ColorPickerLabels` holds a short caption for each channel (`Red`, "R" by
 default, and likewise `Green`, `Blue` and `Alpha`) and a separate name for a screen reader (`RedName`, "Red" by
@@ -67,7 +72,7 @@ caption and the name.
 
 ## Live and committed colors
 
-`ColorPicker` holds two colors. `LiveColor` is what the parts show while a person edits, and `Color` is the committed one.
+`ColorPicker` holds two colors. `LiveColor` is what the parts show while the user edits, and `Color` is the committed one.
 A drag, a key, a click on a swatch and a field that is applied change only the live color and raise
 `LiveColorChanged`. These gestures end the edit:
 
@@ -126,7 +131,7 @@ mark it.
 
 - **`HasAlpha`** is `true` by default. Set it to `false` for a color without alpha: the picker keeps the alpha at 255, writes
   the hex text as `#RRGGBB` and hides the alpha parts.
-- **`MaxIntensity`** above 1 shows an intensity slider and field and lets a person set an `Intensity` up to the maximum.
+- **`MaxIntensity`** above 1 shows an intensity slider and field and lets the user set an `Intensity` up to the maximum.
   `RgbColor.SplitIntensity` splits a color above 1 into the color and the intensity that go in, and `WithIntensity` restores
   it. The default of 1 hides the parts.
 - **`IsExpanded`** switches between the compact layout, with the swatches and the hex field, and the layout that adds the
@@ -138,9 +143,10 @@ The keys of `ColorPickerResourceKeys` give each part its borders, thumb, focus a
 background, text, fields and error border. A color with alpha shows over a checkerboard in the swatches, the previews,
 the button and the alpha track: `ColorPickerCheckerboardBrush` and `ColorPickerCheckerboardAlternateBrush` set its
 two colors, and the `double` key `ColorPickerCheckerboardSize` sets the edge of a cell. WPF and Avalonia ship Light,
-Dark and high-contrast values for each key, as [the theming guide](ThemingGuide.md) describes. The fields are text
-boxes, and the buttons and the expander are the buttons of the engine, so the style of a host for those types applies
-to them. `ColorPickerLabels` holds the texts of the default template for a host that translates them:
+Dark and high-contrast values for each key, as [the theming guide](ThemingGuide.md) describes.
+
+The fields are text boxes, and the buttons and the expander are the buttons of the engine, so the style of a host for
+those types applies to them. `ColorPickerLabels` holds the texts of the default template for a host that translates them:
 
 ```csharp
 picker.Labels = ColorPickerLabels.Default with { Accept = "Anwenden", Cancel = "Abbrechen", Recent = "Zuletzt" };
