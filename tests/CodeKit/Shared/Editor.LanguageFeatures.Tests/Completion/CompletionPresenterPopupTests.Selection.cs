@@ -409,7 +409,7 @@ public sealed partial class CompletionPresenterPopupTests
 					CompletionPopup completionPopup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					AssertPreselectedItemScrolledIntoView(presenter: hosted.Presenter, window: completionPopup, items, preselectedIndex: 59);
+					AssertPreselectedItemScrolledIntoView(presenter: hosted.Presenter, popup: completionPopup, items, preselectedIndex: 59);
 				}
 			}
 		}

@@ -31,7 +31,7 @@ public sealed partial class CompletionControllerFactoryTests
 			controller.ScheduleRequest();
 			Assert.IsTrue(controller.CurrentPresentation.IsRequestScheduled);
 
-			// A window close cancels pending completion work, including a request that has not fired yet.
+			// A popup close cancels pending completion work, including a request that has not fired yet.
 			session.Completion.Dismiss();
 
 			Assert.IsFalse(controller.CurrentPresentation.IsRequestScheduled);

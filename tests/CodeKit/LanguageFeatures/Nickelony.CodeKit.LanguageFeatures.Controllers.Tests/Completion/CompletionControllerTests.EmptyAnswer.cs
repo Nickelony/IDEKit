@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 public sealed partial class CompletionControllerTests
 {
 	[TestMethod]
-	public void RequestAsync_EmptyAnswerWithTheDefaultOptions_DismissesTheShownWindow()
+	public void RequestAsync_EmptyAnswerWithTheDefaultOptions_DismissesTheShownPopup()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample");
 		using CompletionController controller = host.CreateController();
@@ -20,7 +20,7 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_EmptyAnswerWithNoWindowShown_DismissesNothing()
+	public void RequestAsync_EmptyAnswerWithNoPopupShown_DismissesNothing()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample");
 		using CompletionController controller = host.CreateController();
@@ -30,7 +30,7 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_EmptyAnswerWithClosesOnEmptyAnswerOff_LeavesTheWindow()
+	public void RequestAsync_EmptyAnswerWithClosesOnEmptyAnswerOff_LeavesThePopup()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample")
 		{
@@ -51,7 +51,7 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ThrowingProvider_LeavesTheShownWindow()
+	public void RequestAsync_ThrowingProvider_LeavesTheShownPopup()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample");
 
@@ -67,7 +67,7 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_CanceledRequest_LeavesTheShownWindow()
+	public void RequestAsync_CanceledRequest_LeavesTheShownPopup()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample");
 		using CompletionController controller = host.CreateController();
@@ -89,7 +89,7 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_SupersededEmptyAnswer_LeavesTheShownWindow()
+	public void RequestAsync_SupersededEmptyAnswer_LeavesTheShownPopup()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample");
 		using CompletionController controller = host.CreateController();
@@ -103,7 +103,7 @@ public sealed partial class CompletionControllerTests
 
 		host.Dispatcher.PumpUntil(() => first.Started.IsCompleted);
 
-		// The newer request answers with items, so the window shown at the end belongs to it and the older empty answer must not close it.
+		// The newer request answers with items, so the popup shown at the end belongs to it and the older empty answer must not close it.
 		host.Provider.Answer = (_, _) => Task.FromResult<IReadOnlyList<CompletionItem>>([new CompletionItem("sample")]);
 
 		Assert.IsTrue(host.RunToCompletion(controller.RequestAsync()));
@@ -117,7 +117,7 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_AnswerTheWordFilteredOut_LeavesTheShownWindow()
+	public void RequestAsync_AnswerTheWordFilteredOut_LeavesTheShownPopup()
 	{
 		using var host = new CompletionControllerTestHost(text: "zzz");
 

@@ -34,7 +34,7 @@ public sealed partial class CompletionRequestGateTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ApplyReportingNoWindow_ReturnsFalse()
+	public void RequestAsync_ApplyReportingNoPopup_ReturnsFalse()
 	{
 		using var host = new CompletionRequestGateTestHost { ApplyDirective = static _ => false };
 		using CompletionRequestGate gate = host.CreateGate();

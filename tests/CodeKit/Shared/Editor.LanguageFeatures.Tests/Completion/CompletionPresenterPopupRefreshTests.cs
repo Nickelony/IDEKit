@@ -201,7 +201,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 					// A visible tooltip describes the earlier selection, so a refresh must not leave its content in place.
 					Action assertStaleTooltipCleared = CompletionTooltipTestHelpers.ArmStaleTooltip(firstPopup);
 
-					// A new request for the same replacement start must keep the window: it is refreshed in
+					// A new request for the same replacement start must keep the popup: it is refreshed in
 					// place instead of being closed and recreated.
 					Assert.IsTrue(
 						hosted.Completion.OpenOrRefresh(

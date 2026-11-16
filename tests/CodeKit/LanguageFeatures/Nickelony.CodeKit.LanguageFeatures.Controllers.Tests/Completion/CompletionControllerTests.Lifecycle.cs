@@ -146,7 +146,7 @@ public sealed partial class CompletionControllerTests
 		host.Presenter.IsListVisible = true;
 		controller.Dispose();
 
-		// The caller owns the window and dismisses it before the controller goes, so the controller reports what the presenter still shows.
+		// The caller owns the popup and dismisses it before the controller goes, so the controller reports what the presenter still shows.
 		Assert.IsEmpty(host.Presenter.DismissThreadIds);
 		Assert.IsTrue(controller.CurrentPresentation.IsListVisible);
 	}

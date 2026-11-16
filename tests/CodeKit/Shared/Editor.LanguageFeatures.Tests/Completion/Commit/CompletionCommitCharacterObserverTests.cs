@@ -61,10 +61,10 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionPopup window, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
+			(CompletionPopup popup, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
 
-			// The window stays reachable after it closes, so a second stage that repeated the check would request the insertion again.
-			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
+			// The popup stays reachable after it closes, so a second stage that repeated the check would request the insertion again.
+			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => popup, acceptOnCommitCharacters: true);
 
 			TypeThroughInputRoute(editor, "(");
 
@@ -81,16 +81,16 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionPopup window, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
+			(CompletionPopup popup, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
 
-			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
+			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => popup, acceptOnCommitCharacters: true);
 
 			TypeThroughInputRoute(editor, "n");
 
 			Assert.AreEqual(0, getRequestCount());
 			Assert.AreEqual("prn", editor.Text);
 
-			window.Close();
+			popup.Close();
 		}
 	}
 
@@ -101,16 +101,16 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionPopup window, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
+			(CompletionPopup popup, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
 
-			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
+			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => popup, acceptOnCommitCharacters: true);
 
 			editor.TextArea.PerformTextInput("(");
 
 			Assert.AreEqual(0, getRequestCount());
 			Assert.AreEqual("pr(", editor.Text);
 
-			window.Close();
+			popup.Close();
 		}
 	}
 
@@ -119,15 +119,15 @@ public sealed class CompletionCommitCharacterObserverTests
 		editor.CaretOffset = 2;
 
 		var item = new StubCompletionData("print", commitCharacters: ["("]);
-		var window = new CompletionPopup(editor.TextArea) { StartOffset = 0, EndOffset = 2 };
+		var popup = new CompletionPopup(editor.TextArea) { StartOffset = 0, EndOffset = 2 };
 
-		window.CompletionList.CompletionData.Add(item);
-		window.Show();
-		window.CompletionList.SelectedItem = item;
+		popup.CompletionList.CompletionData.Add(item);
+		popup.Show();
+		popup.CompletionList.SelectedItem = item;
 
 		int requests = 0;
-		window.CompletionList.InsertionRequested += (_, _) => requests++;
+		popup.CompletionList.InsertionRequested += (_, _) => requests++;
 
-		return (window, () => requests);
+		return (popup, () => requests);
 	}
 }

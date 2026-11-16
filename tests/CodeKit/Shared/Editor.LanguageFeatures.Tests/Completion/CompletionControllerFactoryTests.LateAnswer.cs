@@ -38,15 +38,15 @@ public sealed partial class CompletionControllerFactoryTests
 		host.Type("re");
 		host.Answer();
 
-		CompletionPopup window = host.OpenPopup();
+		CompletionPopup popup = host.OpenPopup();
 
-		// The window spans the typed word, so the list filters by it and selects its best match, as a list opened before the typing would.
-		Assert.AreEqual(MemberAccess.Length, window.StartOffset);
-		Assert.AreEqual(MemberAccess.Length + 2, window.EndOffset);
-		Assert.AreEqual(1, window.CompletionList.ListBox.Items.Count);
-		Assert.AreEqual("rep", ((ICompletionData)window.CompletionList.ListBox.SelectedItem!).Text);
+		// The popup spans the typed word, so the list filters by it and selects its best match, as a list opened before the typing would.
+		Assert.AreEqual(MemberAccess.Length, popup.StartOffset);
+		Assert.AreEqual(MemberAccess.Length + 2, popup.EndOffset);
+		Assert.AreEqual(1, popup.CompletionList.ListBox.Items.Count);
+		Assert.AreEqual("rep", ((ICompletionData)popup.CompletionList.ListBox.SelectedItem!).Text);
 
-		window.Close();
+		popup.Close();
 	}
 
 	[TestMethod]
@@ -56,13 +56,13 @@ public sealed partial class CompletionControllerFactoryTests
 
 		host.Answer();
 
-		CompletionPopup window = host.OpenPopup();
+		CompletionPopup popup = host.OpenPopup();
 
-		Assert.AreEqual(MemberAccess.Length, window.StartOffset);
-		Assert.AreEqual(MemberAccess.Length, window.EndOffset);
-		Assert.AreEqual(3, window.CompletionList.ListBox.Items.Count);
+		Assert.AreEqual(MemberAccess.Length, popup.StartOffset);
+		Assert.AreEqual(MemberAccess.Length, popup.EndOffset);
+		Assert.AreEqual(3, popup.CompletionList.ListBox.Items.Count);
 
-		window.Close();
+		popup.Close();
 	}
 
 	[TestMethod]
@@ -73,8 +73,8 @@ public sealed partial class CompletionControllerFactoryTests
 		host.Type("re");
 		host.Answer();
 
-		CompletionPopup window = host.OpenPopup();
-		window.CompletionList.RequestInsertion(EventArgs.Empty);
+		CompletionPopup popup = host.OpenPopup();
+		popup.CompletionList.RequestInsertion(EventArgs.Empty);
 
 		// The item's own range ends where the request was made, and the typed word is part of the replaced text.
 		Assert.AreEqual("string.rep", host.Hosted.Editor.Text);
@@ -136,21 +136,21 @@ public sealed partial class CompletionControllerFactoryTests
 			DispatcherTestHelpers.PumpUntil(() => Request.IsCompleted);
 		}
 
-		/// <summary>Returns the window the answer opened, after the initial selection ran.</summary>
+		/// <summary>Returns the popup the answer opened, after the initial selection ran.</summary>
 		internal CompletionPopup OpenPopup()
 		{
 			Assert.IsTrue(Request.GetAwaiter().GetResult());
 
-			CompletionPopup window = Hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The answer opened no window.");
+			CompletionPopup popup = Hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The answer opened no popup.");
 
-			// The initial selection is posted at context-idle priority after the window opens.
+			// The initial selection is posted at context-idle priority after the popup opens.
 			DispatcherTestHelpers.PumpUntil(
-				() => window.CompletionList.ListBox.SelectedItem is ICompletionData { Text: "rep" or "byte" },
+				() => popup.CompletionList.ListBox.SelectedItem is ICompletionData { Text: "rep" or "byte" },
 				timeout: null,
 				priority: DispatcherPriority.ApplicationIdle
 			);
 
-			return window;
+			return popup;
 		}
 
 		public void Dispose()

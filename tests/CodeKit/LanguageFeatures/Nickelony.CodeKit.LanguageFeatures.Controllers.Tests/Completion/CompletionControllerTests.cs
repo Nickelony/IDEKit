@@ -81,7 +81,7 @@ public sealed partial class CompletionControllerTests
 		using var host = new CompletionControllerTestHost(text: "sample");
 
 		host.Provider = ScriptedCompletionProvider.Answering("sample");
-		host.Presenter.OnApply = static _ => throw new InvalidOperationException("The window failed.");
+		host.Presenter.OnApply = static _ => throw new InvalidOperationException("The popup failed.");
 
 		using CompletionController controller = host.CreateController();
 

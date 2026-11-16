@@ -51,24 +51,24 @@ public sealed partial class CompletionPresenterTooltipTests
 
 					ToolTip replacedTooltip = GetCompletionTooltip(replacedPopup);
 
-					// A different replacement start closes the first window and opens a new one in its place.
+					// A different replacement start closes the first popup and opens a new one in its place.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(1, 6)));
 					Assert.AreNotSame(replacedPopup, hosted.Presenter.ActivePopup);
 
-					// The list of the new window may apply a selection of its own after the open, which resolves for the new window and settles first.
+					// The list of the new popup may apply a selection of its own after the open, which resolves for the new popup and settles first.
 					CompletionPresenterTestHelpers.SettleDeferredSelection();
 					DispatcherTestHelpers.PumpUntil(() => !hosted.Completion.IsTooltipUpdatePending);
 					resolveCount = 0;
 
-					// The replaced window's list box must stop scheduling tooltip work: its selection handler
-					// is detached when the window closes, so a queued selection change cannot arm the debounce.
+					// The replaced popup's list box must stop scheduling tooltip work: its selection handler
+					// is detached when the popup closes, so a queued selection change cannot arm the debounce.
 					CompletionPresenterTestHelpers.SelectItem(replacedPopup, "sample");
 
 					Assert.IsFalse(hosted.Completion.IsTooltipUpdatePending);
 
 					DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(20.0));
 
-					// Nothing scheduled means the description resolver never ran for the stale window, and the
+					// Nothing scheduled means the description resolver never ran for the stale popup, and the
 					// replaced tooltip was not reopened.
 					Assert.AreEqual(0, resolveCount);
 					Assert.IsFalse(replacedPopup.IsTooltipOpen);

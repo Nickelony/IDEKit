@@ -22,7 +22,7 @@ public sealed class CompletionPopupKeyTests
 	{
 		using Opened opened = Open("one", "oak", "oats");
 
-		Assert.AreEqual(0, opened.SelectedIndex, "The window opens with the best match selected.");
+		Assert.AreEqual(0, opened.SelectedIndex, "The popup opens with the best match selected.");
 
 		opened.Press(Key.Down, PhysicalKey.ArrowDown);
 		opened.Press(Key.Down, PhysicalKey.ArrowDown);
@@ -36,7 +36,7 @@ public sealed class CompletionPopupKeyTests
 	{
 		using Opened opened = Open("one", "oak", "oats");
 
-		opened.Window.CompletionList.ListBox.SelectedIndex = 2;
+		opened.Popup.CompletionList.ListBox.SelectedIndex = 2;
 
 		opened.Press(Key.Up, PhysicalKey.ArrowUp);
 
@@ -68,7 +68,7 @@ public sealed class CompletionPopupKeyTests
 
 		opened.Press(Key.Escape, PhysicalKey.Escape);
 
-		Assert.IsFalse(opened.Window.IsOpen);
+		Assert.IsFalse(opened.Popup.IsOpen);
 	}
 
 	[TestMethod]
@@ -79,7 +79,7 @@ public sealed class CompletionPopupKeyTests
 		opened.Session.Completion.Dismiss();
 		opened.Press(Key.Down, PhysicalKey.ArrowDown);
 
-		Assert.AreEqual(2, opened.Editor.CaretOffset, "A closed window leaves Down to the editor, which moves its caret to the next line.");
+		Assert.AreEqual(2, opened.Editor.CaretOffset, "A closed popup leaves Down to the editor, which moves its caret to the next line.");
 	}
 
 	[TestMethod]
@@ -88,7 +88,7 @@ public sealed class CompletionPopupKeyTests
 		// The list keeps the items that the kernel kept, so the engine never swaps its own filtered list in, and the list box has to be given the items.
 		using Opened opened = Open(["one", "oak", "oats"], new CompletionPresentationOptions { FiltersList = false });
 
-		Assert.AreEqual(3, opened.Window.CompletionList.ListBox.ItemCount);
+		Assert.AreEqual(3, opened.Popup.CompletionList.ListBox.ItemCount);
 
 		opened.Press(Key.Down, PhysicalKey.ArrowDown);
 		opened.Press(Key.Down, PhysicalKey.ArrowDown);
@@ -110,24 +110,24 @@ public sealed class CompletionPopupKeyTests
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		CompletionPopup window =
+		CompletionPopup popup =
 			session.Completion.PopupPresenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-		return new Opened(editor, hostWindow, session, window);
+		return new Opened(editor, hostWindow, session, popup);
 	}
 
 	/// <summary>
 	/// A hosted editor with an open completion popup, which disposes the session before the window that hosts it.
 	/// </summary>
-	private sealed class Opened(TextEditor editor, HostWindow hostWindow, CompletionSession session, CompletionPopup window) : IDisposable
+	private sealed class Opened(TextEditor editor, HostWindow hostWindow, CompletionSession session, CompletionPopup popup) : IDisposable
 	{
 		public TextEditor Editor { get; } = editor;
 
 		public CompletionSession Session { get; } = session;
 
-		public CompletionPopup Window { get; } = window;
+		public CompletionPopup Popup { get; } = popup;
 
-		public int SelectedIndex => Window.CompletionList.ListBox.SelectedIndex;
+		public int SelectedIndex => Popup.CompletionList.ListBox.SelectedIndex;
 
 		public void Press(Key key, PhysicalKey physicalKey)
 		{

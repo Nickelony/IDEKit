@@ -46,7 +46,7 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 	/// <summary>The values the gate reported for the scheduled-request flag, in order.</summary>
 	internal List<bool> ScheduledFlags { get; } = [];
 
-	/// <summary>Holds the answer of the apply delegate, which defaults to reporting an opened window.</summary>
+	/// <summary>Holds the answer of the apply delegate, which defaults to reporting an opened popup.</summary>
 	internal Func<CompletionSessionDirective, bool> ApplyDirective { get; set; } = static _ => true;
 
 	/// <summary>
@@ -61,7 +61,7 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 	/// </summary>
 	internal Func<int>? ContextVersionProvider { get; set; }
 
-	/// <summary>Creates a decision that opens a window with one item, the shape most tests apply.</summary>
+	/// <summary>Creates a decision that opens a popup with one item, the shape most tests apply.</summary>
 	/// <param name="label">The label of the item.</param>
 	/// <returns>The decision.</returns>
 	internal static CompletionSessionDirective OpenDecision(string label = "sample") =>

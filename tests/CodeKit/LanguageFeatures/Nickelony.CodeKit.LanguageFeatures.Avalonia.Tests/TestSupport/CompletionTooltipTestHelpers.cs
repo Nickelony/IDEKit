@@ -37,7 +37,7 @@ internal static class CompletionTooltipTestHelpers
 	{
 		return new()
 		{
-			ConfigurePopup = window => CompletionPresenterTestHelpers.SetFontSize(window, editor.FontSize),
+			ConfigurePopup = popup => CompletionPresenterTestHelpers.SetFontSize(popup, editor.FontSize),
 			GetDisplayInfo = item => (item.Text, null),
 			ResolveDescriptionAsync = (item, _) => Task.FromResult<object?>(item.Description),
 		};
@@ -47,25 +47,25 @@ internal static class CompletionTooltipTestHelpers
 	/// <param name="completion">The completion presenter.</param>
 	internal static void CancelPendingUpdate(CompletionPresenter completion) => completion.CancelTooltipUpdate();
 
-	/// <summary>Opens the tooltip of the window with content that describes an earlier selection.</summary>
-	/// <param name="window">The completion popup.</param>
+	/// <summary>Opens the tooltip of the popup with content that describes an earlier selection.</summary>
+	/// <param name="popup">The completion popup.</param>
 	/// <returns>An action that asserts the stale content is gone.</returns>
 	/// <remarks>
 	/// The selection of the refreshed list can reopen the tooltip, so the invariant is that the stale content is gone,
 	/// not that nothing is open.
 	/// </remarks>
-	internal static Action ArmStaleTooltip(CompletionPopup window)
+	internal static Action ArmStaleTooltip(CompletionPopup popup)
 	{
-		ToolTip tooltip = window.Tooltip;
+		ToolTip tooltip = popup.Tooltip;
 
 		var staleContent = new TextBlock { Text = "old tooltip" };
 
 		tooltip.Content = staleContent;
-		window.IsTooltipOpen = true;
+		popup.IsTooltipOpen = true;
 
 		return () =>
 			Assert.IsFalse(
-				window.IsTooltipOpen && ReferenceEquals(staleContent, tooltip.Content),
+				popup.IsTooltipOpen && ReferenceEquals(staleContent, tooltip.Content),
 				"The stale tooltip of the previous selection survived the refresh."
 			);
 	}
