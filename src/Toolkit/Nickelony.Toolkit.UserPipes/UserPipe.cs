@@ -9,13 +9,13 @@ namespace Nickelony.Toolkit.UserPipes;
 
 /// <summary>Derives the per-user pipe of an application name and opens the server and client ends of it.</summary>
 /// <remarks>
-/// The server end admits the current user, and on Windows the user of the process token while it denies network logons,
-/// because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open to a network logon of the same account.
-/// Elsewhere the pipe is a Unix socket, and the runtime closes each connection whose peer is another user.
-/// The name holds a tag of the current user, so users of one machine never share a pipe. On Windows an elevated
-/// process owns the pipe as the Administrators group, which is the default owner of its token, and the client end
-/// refuses a pipe whose owner differs from its own default owner, so an elevated and an unelevated process of one user
-/// do not reach each other.
+/// The server end admits the current user. On Windows it admits the user of the process
+/// token and denies network logons, because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open
+/// to a network logon of the same account. Elsewhere the pipe is a Unix socket, and the runtime closes each connection
+/// whose peer is another user. The name holds a tag of the current user, so users of one machine never share a pipe.
+/// On Windows an elevated process owns the pipe as the Administrators group, which is the default owner of its token.
+/// The client end refuses a pipe whose owner differs from its own default owner, so an elevated and an unelevated
+/// process of one user do not reach each other.
 /// </remarks>
 public static class UserPipe
 {
@@ -38,7 +38,16 @@ public static class UserPipe
 	/// <param name="name">The name to check.</param>
 	/// <param name="parameterName">The name of the parameter that the exception reports.</param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.
+	/// <paramref name="name"/> breaks one of these rules:
+	/// <list type="bullet">
+	/// <item><description>It is <see langword="null"/> or empty.</description></item>
+	/// <item><description>It is longer than <see cref="MaxNameLength"/> characters.</description></item>
+	/// <item>
+	/// <description>
+	/// It holds a character other than an ASCII letter, a digit, <c>.</c>, <c>-</c> or <c>_</c>.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	public static void ValidateName(string name, string parameterName)
 	{
@@ -54,9 +63,10 @@ public static class UserPipe
 		}
 	}
 
-	/// <summary>The pipe name of an application name, which holds a tag of the current user.</summary>
+	/// <summary>Derives the pipe name of an application name, which holds a tag of the current user.</summary>
 	/// <param name="prefix">
-	/// What the pipe is for, so two features of one application never share a pipe; it follows the rules of the name.
+	/// What the pipe is for, so two features of one application never share a pipe; it follows the rules
+	/// of <see cref="ValidateName"/>.
 	/// </param>
 	/// <param name="name">The application name, which follows the rules of <see cref="ValidateName"/>.</param>
 	/// <returns>The same pipe name for the same prefix, name and user.</returns>
