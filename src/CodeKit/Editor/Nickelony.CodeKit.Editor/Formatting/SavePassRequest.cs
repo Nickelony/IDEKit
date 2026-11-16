@@ -24,9 +24,10 @@ public readonly record struct SavePassRequest(ITextSnapshot Snapshot, SavePassOp
 	/// when the text has none, or <see langword="null"/> for <see cref="Environment.NewLine"/>.
 	/// </summary>
 	/// <remarks>
-	/// A host that records a style for a text with no line terminator
-	/// passes it here. <see cref="LineTerminatorStyle.Mixed"/> and <see cref="LineTerminatorStyle.None"/> name
-	/// no single terminator, so they count as <see langword="null"/>.
+	/// A host that records a style for a text with no line terminator passes the answer
+	/// of the detector here. <see cref="LineTerminatorStyle.Mixed"/> and <see cref="LineTerminatorStyle.None"/>
+	/// name no single terminator, so a fallback ignores them and counts them as <see langword="null"/>, where a setting
+	/// that names the terminator to write rejects them.
 	/// </remarks>
 	public LineTerminatorStyle? FallbackTerminator { get; init; }
 }
