@@ -38,8 +38,8 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#drafts">document store guide</see>
 /// owns the file rules,
 /// and the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md#autosave-and-drafts">document views guide</see>
-/// covers the synchronizer that keeps drafts current and the restore that offers them back.
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md#autosave-and-drafts">autosave and drafts</see>
+/// section covers the synchronizer that keeps drafts current and the restore that offers them back.
 /// </remarks>
 public sealed class DocumentDraftStore
 {

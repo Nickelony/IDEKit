@@ -1,14 +1,15 @@
 # Undo, review and autosave
 
-This page owns undo and redo of a document, the review of a change, and autosave with drafts; the [document views guide](DocumentViewsGuide.md) covers implementing a view.
+This page owns undo and redo of a document, the review of a change, and autosave with drafts; the [document
+views guide](DocumentViewsGuide.md) covers implementing a view.
 
 ## Undo and redo of a document
 
-`DocumentHistoryTracker` of the `Nickelony.CodeKit.Documents.Views.History` namespace keeps one [undo history](UndoGuide.md)
-for each document that a view shows, under the URI of the document, in an `UndoTracker` that the other contexts of the
-host join. `EditorUndoRecorder` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia`
-mirrors the undo stack of one editor into that history, so typing, a replacement from the store and a command sit in one
-order.
+`DocumentHistoryTracker` of the `Nickelony.CodeKit.Documents.Views.History` namespace keeps one [undo
+history](UndoGuide.md) for each document that a view shows, under the URI of the document, in an `UndoTracker`
+that the other contexts of the host join. `EditorUndoRecorder` of `Nickelony.CodeKit.Documents.Views.Wpf` and
+`Nickelony.CodeKit.Documents.Views.Avalonia` mirrors the undo stack of one editor into that history, so
+typing, a replacement from the store and a command sit in one order.
 
 ```csharp
 var histories = new DocumentHistoryTracker(coordinator);
@@ -21,44 +22,55 @@ var recorder = new EditorUndoRecorder(editor, view, histories);
 UndoResult undone = await histories.UndoAsync(recorder.History);
 ```
 
-- **The engine keeps recording.** It restores the caret and the selection, and the recorder pushes a marker into the group
-  of every update and records one entry for it. An undo or a redo of the entry plays the engine groups that hold the
-  markers, then waits until the store and the other views hold the new text.
-- **A run of typed characters is one step.** One character typed or deleted next to the previous one within
-  `EditorUndoRecorderOptions.TypingMergeWindow` joins the step before it. The default is one second, and a window of zero
-  records every character. A save, an undo, a redo, a barrier and a command seal the step.
-- **The gesture goes to the history.** The recorder replaces the undo and redo bindings of the editor, so a key, a menu item
-  and `TextEditor.Undo()` reach `DocumentHistoryTracker.UndoAsync`. The routed command returns before the run ends, and
-  the result reaches the host through `UndoTracker.RunCompleted`.
-- **One recorder records a document.** The first recorder of a document holds the recording, and the typing in another
-  view of the document is recorded when the store refreshes the recording view with it. The other recorders only route the
-  gestures, and the next in line takes the recording over when the first is disposed. Typing that this view had not published yet is
-  one step of the history from then on, which undoes through the store.
-- **An entry degrades to a text entry** that puts the text before or after back through the store, when the engine cannot
-  play its group: the editor replaced or cleared its stack, a replacement of the store pushed a group into it, the
-  recorder was disposed, or a step that left the history, such as one that a barrier of another file removed, sits
-  above the entry in the engine stack. An update that the editor continued into the group before it, as a paste
-  reindent does, extends the step of that group and adds none. When a save or a later step sits between the two,
-  the update and its step are text entries, which each take one press, and every earlier entry of the recorder
-  becomes a text entry with them, so those steps lose the caret restore too. The check of such an entry is blocked
-  once the text is not what the step left.
-  A document that the store does not track, such as a file that the host released after its tab closed, is undone
-  through its file: the entry opens it, writes and commits the other text, and releases it again.
-- **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine records a barrier
-  that names it, a new undo stack does the same, and an editor that shows another document does the same unless the text matches.
-- **The history follows the document.** A rename moves it to the new URI, and a commit, a save-as, a reload from
-  disk or a discard marks its saved point, because the store reports the document clean with the text of its file.
-  The last view that closes drops the entries that sit on it alone. An entry that spans several histories stays, as a
-  text entry, with its history. A document that opens again with other text than it closed with ends the history with a barrier.
+- **The engine keeps recording.** It restores the caret and the selection, and the recorder pushes a marker
+  into the group of every update and records one entry for it. An undo or a redo of the entry plays the engine
+  groups that hold the markers, then waits until the store and the other views hold the new text.
+- **A run of typed characters is one step.** A single character typed or deleted within
+  `EditorUndoRecorderOptions.TypingMergeWindow` of the character before it joins that step. The default window
+  is one second, and a window of zero records every character. A save, an undo, a redo, a barrier and a
+  command seal the step.
+- **The gesture goes to the history.** The recorder replaces the undo and redo bindings of the editor, so a
+  key, a menu item and `TextEditor.Undo()` reach `DocumentHistoryTracker.UndoAsync`. The routed command
+  returns before the run ends, and the result reaches the host through `UndoTracker.RunCompleted`.
+- **One recorder records a document.** The first recorder of a document holds the recording, and the typing in
+  another view of the document is recorded when the store refreshes the recording view with it. The other
+  recorders only route the gestures, and the next in line takes the recording over when the first is disposed.
+  When the recording passes to a recorder, the typing that its view has not published becomes a text entry,
+  which undoes through the store.
+- **An entry degrades to a text entry.** A text entry puts the text before or after back through the store. An
+  entry degrades when the engine cannot play its group:
+  - The editor replaced or cleared its undo stack.
+  - A replacement of the store pushed a group into the stack.
+  - The recorder was disposed.
+  - A step that left the history, such as one that a barrier of another file removed, sits above the entry in
+    the engine stack.
+- **A continued update extends the step of its group.** An update that the editor continued into the group
+  before it, as a paste reindent does, extends that step and adds none.
+- **A save or a later step between two updates makes both text entries.** The update and its step each take
+  one press, and every earlier entry of the recorder becomes a text entry with them, so those steps lose the
+  caret restore too. The check of such an entry is blocked once the text is not what the step left.
+- **A document that the store does not track is undone through its file.** The entry opens the file, writes
+  and commits the other text, and releases it again. This applies to a file that the host released after its
+  tab closed.
+- **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine
+  records a barrier that names it, and an editor that shows another document does the same unless the text
+  matches. When the engine replaces the undo stack, the entries of the recorder become text entries without a
+  barrier, because the engine clears the old stack when it replaces it, so the entries cannot play their
+  groups.
+- **The history follows the document.** A rename moves it to the new URI. A commit, a save-as, a reload from
+  disk or a discard marks its saved point, because the store reports the document clean with the text of its
+  file. The last view that closes drops the entries that sit on it alone. An entry that spans several
+  histories stays, as a text entry, with its history. A document that opens again with other text than it
+  closed with gets a barrier in its history.
 
 ## Reviewing a change
 
 The user decides hunk by hunk what a change does to one or more documents. `ChangeReviewSession` of the
-`Nickelony.CodeKit.Documents.Views.Review` namespace keeps that decision for two kinds of change. A **proposal** is
-the new text of a document that an agent or an outside tool puts forward, and nothing changes until the user
-accepts a hunk. An **applied change** is a change the document holds already, such as a write of another program to
-its file, and nothing changes until the user rejects a hunk. Accepting always means the document holds the lines
-of the after text, and rejecting means it holds the lines of the before text:
+`Nickelony.CodeKit.Documents.Views.Review` namespace keeps that decision for two kinds of change. A
+**proposal** is the new text of a document that an agent or an outside tool puts forward, and nothing changes
+until the user accepts a hunk. An **applied change** is a change the document holds already, such as a write
+of another program to its file, and nothing changes until the user rejects a hunk. Accepting always means the
+document holds the lines of the after text, and rejecting means it holds the lines of the before text:
 
 ```csharp
 using ChangeReviewSession review = await ChangeReviewSession.StartAsync(
@@ -71,48 +83,54 @@ await review.AcceptHunkAsync(document.DocumentUri, document.Diff.Hunks[0]); // t
 await review.RejectAllAsync();                                             // the proposal drops the rest
 ```
 
-- **The documents must be open.** `StartAsync` and `StartAppliedAsync` throw `ArgumentException` for a document the
-  store does not track or that no view shows, `InvalidOperationException` for a document whose view holds edits it
-  cannot publish or a conflict, and `OperationCanceledException` when the token is canceled, because a hunk that
-  lands in a document nobody sees would change it unseen.
-- **The pending hunks are the diff of the before text against the after text.** `ChangeReviewDocument.Diff` lists
-  them, `BeforeText` and `AfterText` are its two sides, `IsApplied` says which of the two the document holds, and the
-  counts say how many hunks the user accepted and rejected.
-- **A proposal replaces the document when the user accepts.** The document becomes its current text plus the hunk,
-  so every view follows and an editor records one undo step. Rejecting touches no document, and `AcceptAllAsync`
-  replaces each document once.
-- **An applied change replaces the document when the user rejects.** The document gets the earlier lines of the
-  hunk in one replacement, so an editor records one undo step and the document has unsaved changes. Accepting touches
-  no document, and `RejectAllAsync` replaces each document once with its text before the change.
-- **A hunk is found by its line runs.** The hunk of a diff that another component computed with the same options
-  names the same pending hunk, and a hunk that is not pending is `UnknownHunk`.
-- **A document that changed meanwhile is diffed again.** Every action has the views publish their edits and compares
-  the text of the store with the text the review addressed. When they differ, because the user typed or undid a
-  decision, the review takes the new text as its current and original text, the action does nothing and reports
-  `Rebased`, and the user decides on the new hunks. `ReviewedDocumentChanged` tells a host to call `RefreshAsync`.
-  A decision that changed the document and that the user undid in the editor is pending again after that refresh,
-  so `AcceptedHunkCount` and `RejectedHunkCount` do not count it.
-- **Typing carries into the other side of the change.** The review merges the typed text into the proposal, or into
-  the text before an applied change, with `ThreeWayMerger` of `Nickelony.Toolkit.TextDiff`, against the text it last
-  diffed. A hunk therefore never removes a line the user typed, and Accept all and Reject all keep it. Where the
-  typing and the change touch the same lines, the document keeps the typed lines and the hunk adds the lines of the
-  other side after them, so the user decides about the second version. A proposal that deletes lines the user
-  edited loses that hunk.
-- **A renamed document stays in the review, and a closed document leaves it.** The session finds a renamed document
-  by its key and names it by its new URI. The action that notices a closed document skips it, lets the other
-  documents take the action and reports `DocumentClosed` with its URI, and `Documents` does not list it.
-  `ReviewedDocumentChanged` also fires for a rename and a close, so a host calls `RefreshAsync`.
-- **`RestoreAsync` takes the decisions that changed the documents back.** It gives each document the text it held
-  when the review started or last diffed it again, in one replacement, so those hunks are pending again and the
-  other decisions stay. A document that changed after the last action keeps its text and the call reports `Rebased`.
-- **Disposing ends the waiting actions.** The action that runs finishes, and an action that waits behind it throws
-  `ObjectDisposedException`, so a host that disposes the session on `Resolved` leaves no call pending.
+- **The documents must be open.** A hunk that lands in a document nobody sees would change it unseen, so
+  `StartAsync` and `StartAppliedAsync` refuse such documents. They throw `ArgumentException` when a document
+  is not tracked or no view shows it, `InvalidOperationException` when a view of a document holds edits it
+  cannot publish or a conflict, and `OperationCanceledException` when the token is canceled.
+- **The pending hunks are the diff of the before text against the after text.** `ChangeReviewDocument.Diff`
+  lists them, `BeforeText` and `AfterText` are its two sides, `IsApplied` says which of the two the document
+  holds, and `AcceptedHunkCount` and `RejectedHunkCount` count the hunks the user accepted and rejected.
+- **A proposal replaces the document when the user accepts.** The document becomes its current text plus the
+  hunk, so every view follows and an editor records one undo step. Rejecting touches no document, and
+  `AcceptAllAsync` replaces each document once.
+- **An applied change replaces the document when the user rejects.** The document gets the earlier lines of
+  the hunk in one replacement, so an editor records one undo step and the document has unsaved changes.
+  Accepting touches no document, and `RejectAllAsync` replaces each document once with its text before the
+  change.
+- **A hunk is found by its line runs.** A hunk that another component computed with the same options names the
+  same pending hunk, because the match compares the line runs of both sides. A hunk that is not pending is
+  `UnknownHunk`.
+- **A document that changed meanwhile is diffed again.** Every action has the views publish their edits and
+  compares the store's text with the text the review addressed. When they differ, because the user typed or
+  undid a decision, the review takes the new text as its current and original text. The action does nothing
+  and reports `Rebased`, and the user decides on the new hunks.
+- **A change that the review did not make needs a refresh.** `ReviewedDocumentChanged` tells the host to call
+  `RefreshAsync`. After that refresh, a decision that changed the document and that the user undid in the
+  editor is pending again, so `AcceptedHunkCount` and `RejectedHunkCount` do not count it.
+- **Typing carries into the other side of the change.** The review merges the typed text into the proposal, or
+  into the text before an applied change, with `ThreeWayMerger` of `Nickelony.Toolkit.TextDiff`, against the
+  text it last diffed. A hunk therefore never removes a line the user typed, and `AcceptAllAsync` and
+  `RejectAllAsync` keep it.
+- **Typing and a change on the same lines keep both.** Where they touch the same lines, the document keeps the
+  typed lines, and the hunk adds the lines of the other side after them, so the user decides about the second
+  version. A proposal that deletes lines the user edited loses that hunk.
+- **A renamed document stays in the review, and a closed document leaves it.** The session finds a renamed
+  document by its key and names it by its new URI. The action that notices a closed document skips it and lets
+  the other documents take the action, and it reports `DocumentClosed` with the URI. `Documents` does not list
+  that document. `ReviewedDocumentChanged` also fires for a rename and a close, so a host calls
+  `RefreshAsync`.
+- **`RestoreAsync` takes the decisions that changed the documents back.** It gives each document the text it
+  held when the review started or last diffed it again, in one replacement, so those hunks are pending again
+  and the other decisions stay. A document that changed after the last action keeps its text, and the call
+  reports `Rebased`.
+- **Disposing ends the waiting actions.** The action that runs finishes, and an action that waits behind it
+  throws `ObjectDisposedException`, so a host that disposes the session on `Resolved` leaves no call pending.
 
 ### An outside write to an open document
 
-The file of an open document that has no unsaved changes reloads at once when another program writes it. A host
-that passes `reportReloaded` to `DocumentViewReloadHooksFactory.Create` receives the snapshot before and the
-snapshot after each reload that changed the text, and starts the review from it:
+The file of an open document that has no unsaved changes reloads at once when another program writes it. A
+host that passes `reportReloaded` to `DocumentViewReloadHooksFactory.Create` receives the snapshot before and
+the snapshot after each reload that changed the text, and starts the review from it:
 
 ```csharp
 // One review per document, keyed by the identity policy of the store.
@@ -144,35 +162,39 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
     });
 ```
 
-- **The review starts after every view follows the file.** The callback runs on the dispatcher thread and the reload
-  pass waits for it, so it starts the review and returns, and the user decides later.
-- **A document with unsaved changes keeps the conflict path.** The reload reports a conflict instead of replacing the
-  text, so no review starts.
-- **A second write extends the review.** The session sees the new text of the document, diffs it again against the
-  text before the first write, and the user decides on the combined change. The callback starts a review only for
-  a document that has none, because a second session over one document would compete with the first.
-- **A fault of the callback does not fail the reload.** The reload has succeeded by then, so the hooks post the
-  fault to the dispatcher, where the unhandled-exception handler sees it, and the files that wait behind it still
-  reload. A start that cannot succeed, such as a document that closed meanwhile, is caught in the callback.
+- **The review starts after every view follows the file.** The callback runs on the dispatcher thread, and the
+  reload pass waits for it. So the callback starts the review and returns, and the user decides later.
+- **A document with unsaved changes keeps the conflict path.** The reload reports a conflict instead of
+  replacing the text, so no review starts.
+- **A second write extends the review.** The session sees the new text of the document, diffs it again against
+  the text before the first write, and the user decides on the combined change. The callback starts a review
+  only for a document that has none, because a second session over one document would compete with the first.
+- **A fault of the callback does not fail the reload.** The reload has succeeded by then, so the hooks post
+  the fault to the dispatcher, where the unhandled-exception handler sees it, and the files that wait behind
+  it still reload. A start that cannot succeed, such as a document that closed meanwhile, is caught in the
+  callback.
 
 ### Showing a review
 
-`ChangeReviewPanel` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` shows a
-session in a [diff view](EditorProblemsAndDiffGuide.md#diff-view): the text before the change on the original side and the text
-after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A host
-that closes its window when the user decided everything listens to `Resolved`. The panel follows every change of
-the session, so a decision made through an inline presenter or a command shows in the panel too, and a click on a
-hunk of texts the session has left behind decides nothing and shows the review again.
+`ChangeReviewPanel` of `Nickelony.CodeKit.Documents.Views.Wpf` and
+`Nickelony.CodeKit.Documents.Views.Avalonia` shows a session in a [diff
+view](EditorProblemsAndDiffGuide.md#diff-view): the text before the change on the original side and the text
+after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A
+host that closes its window when the user decided everything listens to `Resolved`.
 
-The panel is a lookless control, so its default template names the parts `PART_AcceptAll`,
-`PART_RejectAll`, `PART_Restore`, `PART_Previous`, `PART_Next`, `PART_DocumentList` and
-`PART_DiffHost`, and `StatusText` and `HasSeveralDocuments` are the properties that a template binds or triggers on.
-Its colors are the keys of `DocumentViewsResourceKeys`, and the [theming guide](ThemingGuide.md) says how a host
-includes the theme and overrides a key. The tints and icons of the diff, and of an inline presenter, are the
-`DiffPanel` keys of `EditorResourceKeys`, so one override colors both.
+The panel follows every change of the session, so a decision made through an inline presenter or a command
+shows in the panel too. A click on a hunk of texts that the session has left behind decides nothing and shows
+the review again.
 
-`InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it, so the
-the user decides in the text itself:
+The panel is a lookless control, so its default template names the parts `PART_AcceptAll`, `PART_RejectAll`,
+`PART_Restore`, `PART_Previous`, `PART_Next`, `PART_DocumentList` and `PART_DiffHost`, and `StatusText` and
+`HasSeveralDocuments` are the properties that a template binds or triggers on. Its colors are the keys of
+`DocumentViewsResourceKeys`, and the [theming guide](ThemingGuide.md) says how a host includes the theme and
+overrides a key. The tints and icons of the diff, and of an inline presenter, are the `DiffPanel` keys of
+`EditorResourceKeys`, so one override colors both.
+
+`InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it,
+so the user decides in the text itself:
 
 ```csharp
 using var presenter = new InlineReviewPresenter(editor, review, documentUri);
@@ -180,34 +202,41 @@ using var presenter = new InlineReviewPresenter(editor, review, documentUri);
 presenter.Resolved += (_, _) => review.Dispose(); // every hunk is decided
 ```
 
-- **The editor keeps its text, its caret and its undo history.** The lines of a hunk that the editor holds are tinted,
-  and the lines that it does not hold stand above them as a read-only block that no caret or selection enters.
-- **Which lines the editor holds follows the kind of change.** An applied change leaves the added lines in the editor
-  and shows the removed lines in the block. A proposal leaves the lines it would replace in the editor and shows the
-  proposed lines in the block after them, or below the last line when nothing follows.
+- **The editor keeps its text, its caret and its undo history.** The lines of a hunk that the editor holds are
+  tinted, and the lines that it does not hold stand above them as a read-only block that no caret or selection
+  enters.
+- **Which lines the editor holds follows the kind of change.** An applied change leaves the added lines in the
+  editor and shows the removed lines in the block. A proposal leaves the lines it would replace in the editor
+  and shows the proposed lines in the block after them, or below the last line when nothing follows.
 - **A gutter offers an accept icon and a reject icon at the first line of each hunk.** A click runs
-  `AcceptHunkAsync` or `RejectHunkAsync` of the session, so the document changes in one undo step of every view, and
-  `ReviewActionCompleted` reports how the action ended. A host that decides without a click calls the session.
-- **Typing hides the marks until the session diffs the new text.** A mark names a line number, so the presenter clears
-  every mark at the first edit. Once typing pauses, it asks the session to look at the document, which publishes the
-  edit of a view that publishes only on request, and it draws the hunks again when the session answers `Rebased`.
-- **A rename keeps the marks.** The presenter finds its document again with `ChangeReviewSession.TryGetCurrent`, which
-  matches the `DocumentKey` that a rename keeps, so the marks stay once the session names the document by its new URI.
+  `AcceptHunkAsync` or `RejectHunkAsync` of the session, so the document changes in one undo step of every
+  view, and `ReviewActionCompleted` reports how the action ended. A host that decides without a click calls
+  the session.
+- **Typing hides the marks until the session diffs the new text.** A mark names a line number, so the
+  presenter clears every mark at the first edit. Once typing pauses, it asks the session to look at the
+  document. The session publishes the edit of a view that publishes only on request, and the presenter draws
+  the hunks again when the session answers `Rebased`.
+- **A rename keeps the marks.** The presenter finds its document again with
+  `ChangeReviewSession.TryGetCurrent`, which matches the `DocumentKey` that a rename keeps, so the marks stay
+  once the session names the document by its new URI.
 - **A second editor of the document needs a presenter of its own.** Every presenter follows
-  `ChangeReviewSession.DocumentsChanged`, so a decision made through one editor updates the marks of the others.
-- **Accept all and reject all belong to the session.** `AcceptAllAsync` and `RejectAllAsync` settle every document of
-  the review, and each presenter shows the result.
+  `ChangeReviewSession.DocumentsChanged`, so a decision made through one editor updates the marks of the
+  others.
+- **Accept all and reject all belong to the session.** `AcceptAllAsync` and `RejectAllAsync` settle every
+  document of the review, and each presenter shows the result.
 
 ## Autosave and drafts
 
 Two collaborators in the `Nickelony.CodeKit.Documents.Views.Autosave` and
-`Nickelony.CodeKit.Documents.Views.Drafts` namespaces protect typing a host has not saved. They are independent:
-autosave writes the files, and a draft keeps the text apart from the file, so a host that never autosaves still loses
-nothing to a crash. Both arm on the edits of a view that holds its text back through its `Edited` event, which
-[publishing held-back edits](DocumentViewsLifecycleGuide.md#publishing-held-back-edits) describes.
+`Nickelony.CodeKit.Documents.Views.Drafts` namespaces protect typing that a host has not saved. They are
+independent: autosave writes the files, and a draft keeps the text apart from the file, so a host that never
+autosaves still keeps its typing across a crash, except the typing of the last `WriteDelay`. Both react to a
+change of the store that leaves a document with unsaved text, and to the edits that a view holds back and
+announces through its `Edited` event, which [publishing held-back
+edits](DocumentViewsLifecycleGuide.md#publishing-held-back-edits) describes.
 
-`DocumentAutosaver` saves every document with a file and unsaved changes, as a user's save does: the views publish
-first, then the document commits against the stamp it was read at.
+`DocumentAutosaver` saves every document with a file and unsaved changes, as the user's save does: the views
+publish first, then the document commits against the stamp it was read at.
 
 ```csharp
 using var autosaver = new DocumentAutosaver(
@@ -224,28 +253,35 @@ DocumentAutosaveResult result = await autosaver.SaveAllAsync();
 bool mayClose = result.NotSaved.Count == 0;
 ```
 
-- **The file wins a conflict.** A document whose file changed since it was read is not written, by this save or by
-  any later one, until the host resolves the conflict. It is listed in `NotSaved` with the untitled documents, the
-  documents a view held back, and the documents whose write failed, and the autosaver never resolves a conflict or
-  asks.
-- **Saves run one at a time.** `SaveAllAsync` waits for a save in progress, so its result describes the documents as
-  they stand when it returns.
-- **`Autosaved` is raised on the dispatcher** after a save the autosaver started, and only when that save wrote or
-  left a document.
+- **The file wins a conflict.** A document whose file changed since it was read is not written, by this save
+  or by any later one, until the host resolves the conflict. It is listed in `NotSaved` with the untitled
+  documents, the documents a view held back, and the documents whose write failed. The autosaver never
+  resolves a conflict or asks.
+- **Saves run one at a time.** `SaveAllAsync` waits for a save in progress, so its result describes the
+  documents as they stand when it returns.
+- **`Autosaved` is raised on the dispatcher.** It is raised after a save that the autosaver started, and only
+  when that save wrote or left a document.
 
-`DocumentDraftSynchronizer` writes the text of each document with unsaved changes to a `DocumentDraftStore` once the
-document has been quiet for `DocumentDraftSynchronizerOptions.WriteDelay`, and deletes the draft when the document is
-saved or returns to its saved text. A close, and a rename of a document without unsaved changes, delete only a
-draft that this synchronizer wrote in this run, so a draft that the restore refused lasts until the next edit of that
-document, or until a rename of it while it holds unsaved changes.
-`FlushAsync` writes the pending drafts now, for a host that wants them as new as the text when the window loses the
-focus. `Dispose` stops the synchronizer and deletes nothing, so the drafts of a normal exit stay for the next start.
-Keep one synchronizer for the life of the coordinator: it knows the drafts it wrote only while it lives, so a second
-one leaves a draft of the first behind when the text returns to the saved text, and the next start restores it.
+`DocumentDraftSynchronizer` writes the text of each document with unsaved changes to a `DocumentDraftStore`
+once the document has been quiet for `DocumentDraftSynchronizerOptions.WriteDelay`. It deletes the draft when
+the document is saved or returns to its saved text.
 
-A draft that could not be written or deleted raises `DraftFailed` on a thread of the pool, with the failure code of the
-store, so the host marshals it to its UI thread before it shows anything. A document that opens clean leaves the
-draft it already has for the host to restore or delete, and so does the close of that document's view.
+A close, and a rename of a document without unsaved changes, delete only a draft that this synchronizer wrote
+in this run. So a draft that a restore refused lasts until the next edit of that document, or until a rename
+of it while it holds unsaved changes.
+
+`FlushAsync` writes the pending drafts now, for a host that wants them as new as the text when the window
+loses the focus. `Dispose` stops the synchronizer and deletes nothing, so the drafts of a normal exit stay for
+the next start.
+
+Keep one synchronizer for the life of the coordinator. It knows the drafts it wrote only while it lives, so a
+second one leaves a draft of the first behind when the text returns to the saved text, and the next start
+restores it.
+
+A draft that could not be written or deleted raises `DraftFailed` on a thread of the pool, with the failure
+code of the store, so the host marshals it to its UI thread before it shows anything. A document that opens
+clean leaves the draft it already has for the host to restore or delete, and so does the close of that
+document's view.
 
 At the next start, the host lists the drafts and offers them back:
 
@@ -269,15 +305,16 @@ foreach (DocumentDraft draft in found.Drafts)
 }
 ```
 
-- **A restore writes nothing.** The document comes back with unsaved changes and the user saves them or not.
-- **A restore never hides a change on disk.** It compares the file stamp the draft recorded with the file as it is, and
-  reports `FileChanged` when they differ, because saving the restored text would overwrite the other change without a
-  word. A refused save does not move the stamp the draft records, so a draft typed after a refused save is refused too.
-  The draft stays on disk, so the host can show it next to the file.
-- **A restore never discards typing.** A document with unsaved changes reports `DocumentHasChanges`, and a document
-  that already holds the text of the draft reports `AlreadySaved`, which is what a crash between a save and the delete
-  of the draft leaves.
-- **The restorer deletes no draft.** The synchronizer deletes it when the document is saved, and a host that gives a draft
-  up deletes it through `DocumentDraftStore.DeleteAsync`.
+- **A restore writes no file.** The document comes back with unsaved changes, and the user saves them or not.
+- **A restore never hides a change on disk.** It compares the file stamp the draft recorded with the file as
+  it is, and reports `FileChanged` when they differ, because saving the restored text would overwrite the
+  other change without a word. A refused save does not move the stamp the draft records, so a draft typed
+  after a refused save is refused too. The draft stays on disk, so the host can show it next to the file.
+- **A restore never discards typing.** A document with unsaved changes reports `DocumentHasChanges`, and a
+  document that already holds the text of the draft reports `AlreadySaved`. The second case is what a crash
+  between a save and the delete of the draft leaves.
+- **The restorer deletes no draft.** The synchronizer deletes it when the document is saved, and a host that
+  gives a draft up deletes it through `DocumentDraftStore.DeleteAsync`.
 
-The [document store guide](DocumentStoreConcurrencyGuide.md#drafts) describes the draft files.
+The [drafts section](DocumentStoreConcurrencyGuide.md#drafts) of the document store concurrency guide
+describes the draft files.

@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// <remarks>
 /// <para>
 /// A change runs from a before text to an after text, and the hunks between them are the pending hunks. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md#reviewing-a-change">document views guide</see>
-/// covers what a hunk shows where typing and the change touch the same lines.
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md#reviewing-a-change">reviewing a change</see>
+/// section covers what a hunk shows where typing and the change touch the same lines.
 /// </para>
 /// <list type="bullet">
 /// <item>

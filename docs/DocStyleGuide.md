@@ -293,8 +293,8 @@ into list items, and move the walk-through to the guide that owns it.
 /// </item>
 /// <item><description>The actions run one at a time and are safe to call from any thread.</description></item>
 /// </list>
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md#reviewing-a-change">document views guide</see>
-/// covers typed text inside a hunk, a renamed document and a closed one.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md#reviewing-a-change">reviewing a change</see>
+/// section covers typed text inside a hunk, a renamed document and a closed one.
 /// </remarks>
 ```
 
