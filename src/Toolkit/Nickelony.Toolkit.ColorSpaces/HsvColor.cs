@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.ColorSpaces;
 /// </para>
 /// <para>
 /// A gray has no hue and black has no saturation, yet this value keeps both: an editor that changes the saturation
-/// or the value finds the hue where the person left it, and the conversion to <see cref="HslColor"/> copies it.
+/// or the value finds the hue where the host left it, and the conversion to <see cref="HslColor"/> copies it.
 /// </para>
 /// </remarks>
 public readonly record struct HsvColor(double Hue, double Saturation, double Value, double Alpha = 1.0)
