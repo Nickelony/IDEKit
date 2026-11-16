@@ -13,7 +13,8 @@ namespace Nickelony.Toolkit.Theming.Avalonia;
 /// <para>
 /// A renderer, colorizer, generator or margin paints from fields, so it reads <see cref="Value"/> in its draw
 /// call and invalidates its layer on <see cref="Changed"/>. The source resolves the key through an element of the tree,
-/// so a variant switch and overrides on an ancestor or the application all reach it.
+/// so a variant switch and overrides on an ancestor or the application all reach it, and no draw call looks
+/// a resource up.
 /// </para>
 /// <para>
 /// <see cref="Value"/> is the fallback while no resource answers the key or the resource

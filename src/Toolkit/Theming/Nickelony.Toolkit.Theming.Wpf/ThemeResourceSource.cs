@@ -11,7 +11,8 @@ namespace Nickelony.Toolkit.Theming.Wpf;
 /// <para>
 /// A renderer, colorizer, generator or margin paints from fields, so it reads <see cref="Value"/> in its draw
 /// call and invalidates its layer when <see cref="Changed"/> is raised. The source resolves the key through an element
-/// of the tree, so a variant switch and overrides on an ancestor or the application all reach it.
+/// of the tree, so a variant switch and overrides on an ancestor or the application all reach it, and no draw call
+/// looks a resource up.
 /// </para>
 /// <para>
 /// <see cref="Value"/> is the fallback while no resource answers the key or the resource has another type,
