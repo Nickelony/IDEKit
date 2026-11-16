@@ -26,7 +26,8 @@ public interface IProcessRunner
 	/// The process handle is disposed before this method returns.
 	/// </para>
 	/// <para>
-	/// A start that the operating system refuses is reported as <see cref="ProcessRunOutcome.StartFailed"/>,
+	/// A start that the operating system refuses, such as a missing
+	/// executable or working directory or a denied access, is reported as <see cref="ProcessRunOutcome.StartFailed"/>,
 	/// with the <see cref="System.ComponentModel.Win32Exception"/> in <see cref="ProcessRunResult.Exception"/>.
 	/// Nothing was launched.
 	/// </para>

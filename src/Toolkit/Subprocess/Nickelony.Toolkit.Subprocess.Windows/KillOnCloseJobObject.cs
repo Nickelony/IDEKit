@@ -72,7 +72,7 @@ public sealed class KillOnCloseJobObject : IDisposable
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>.
-	/// A call after the job is disposed or released, or after an earlier call
+	/// A call after the job is disposed, or released at the end of the host process, or after an earlier call
 	/// could not create it, returns <see langword="false"/> with no failure, because that earlier call reported it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="process"/> is <see langword="null"/>.</exception>
