@@ -35,14 +35,14 @@ public sealed record QuickPickRequest
 	/// <para>
 	/// A provider that learns its items piece by piece calls it with all the items known so far,
 	/// which replace the interim list of the earlier calls, not extend it. The call is safe from any thread,
-	/// so the provider reports from wherever its source answers.
+	/// so a provider reports wherever its source answers.
 	/// </para>
 	/// <para>
-	/// The controller ranks the items like the final answer and shows them. It ignores an empty list,
-	/// a call after the query's answer applied, and a call of a query that a newer text superseded,
-	/// so a provider reports without checking either. A call that arrives before the controller
-	/// has listed the call before it replaces that call. A provider that builds its items on each call
-	/// throttles them itself. The answer the query returns replaces the interim list.
+	/// The controller ranks and shows the items as it does the final answer. It ignores an empty list,
+	/// a call after the query's answer applied, and a call of a query that a newer text superseded, so a provider need
+	/// not check either. A call that arrives before the controller has listed the call before it replaces that call.
+	/// A provider that builds its items on each call throttles them itself. The answer the query returns replaces
+	/// the interim list.
 	/// </para>
 	/// </remarks>
 	public Action<IReadOnlyList<QuickPickItem>>? ReportInterimItems { get; init; }

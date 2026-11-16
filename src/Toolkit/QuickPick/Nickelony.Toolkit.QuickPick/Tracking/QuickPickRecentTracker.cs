@@ -4,13 +4,13 @@ namespace Nickelony.Toolkit.QuickPick;
 /// Keeps the recently accepted keys of each mode: the latest first, each key once, at most a fixed number per mode.
 /// </summary>
 /// <remarks>
-/// The tracker owns the move-to-front and the capacity rules once, and a host store only reads and writes the document.
-/// It starts loading the store when it is created and saves the whole document after each record, one save at a time.
+/// The tracker owns the move-to-front and capacity rules, and a host store only reads and writes the document.
+/// It starts loading the store when created and saves the whole document after each record, one save at a time.
 /// A store that throws is contained: a failed save keeps the keys in memory for the session, and a failed load starts
 /// with no keys and saves nothing, because the whole-document save would replace a document the tracker never read.
-/// Disposal cancels the load only; a save that was requested runs to its end, so the key of the last
-/// accept is kept when its command closes the quick pick. Every member runs on the dispatcher thread of the controller,
-/// and the store's awaits resume there.
+/// Disposal cancels the load only; a save that was requested runs to its end, so the key of the last accept is kept
+/// when its command closes the quick pick. Its members run on the controller's dispatcher thread, where the store's
+/// awaits resume.
 /// </remarks>
 internal sealed class QuickPickRecentTracker : IDisposable
 {

@@ -11,8 +11,8 @@ namespace Nickelony.Toolkit.QuickPick;
 /// decides the filter and the order. A query keeps the items it matches and ranks them by kind, then score;
 /// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#filtering-and-ranking">guide</see>
 /// lists the order of equal scores. An empty query keeps the order of the provider, except that a provider
-/// with a recent group lists its recently accepted items first, in the order of use, under that group.
-/// A group is listed by its order, and groups of equal order by the position of their first item.
+/// with a recent group lists its recent items first, in order of use, under that group. A group is listed by its order,
+/// and equal orders by the position of their first item.
 /// </para>
 /// <para>
 /// The ranker holds no state and reads only its arguments, so it runs on any thread.
@@ -400,8 +400,8 @@ internal static class QuickPickRanker
 		return rows;
 	}
 
-	// Keeps the best maxItemCount candidates of each group as they arrive. The list takes its rows group after group and caps the total, so a
-	// candidate beyond the cap of its own group never reaches a row, and the best candidate of every group stays, which fixes the order of the
+	// Keeps the best maxItemCount candidates of each group as they arrive. The list takes rows group by group and caps the total, so a
+	// candidate beyond its group's cap never reaches a row, and the best candidate of every group stays, which fixes the order of the
 	// groups. The memory is bounded by maxItemCount times the groups, whatever the number of items.
 	private sealed class BestOfEachGroup(int capacity)
 	{
