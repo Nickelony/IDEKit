@@ -8,19 +8,36 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// through and mirror them.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The session holds every occurrence of every tabstop as a range of the document. The ranges follow edits:
-/// an edit inside an occurrence grows it and every occurrence that holds it, text typed at the edge of the occurrence
-/// that owns the edit stays inside that occurrence, and a tabstop that touches another never takes the text typed
-/// in its neighbor. A tabstop whose text an edit replaces together with the text around it is dropped, and an edit
-/// that cuts across the edge of a tabstop, or replaces the whole snippet, ends the session.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>The session holds every occurrence of every tabstop as a range of the document.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The ranges follow edits. An edit inside an occurrence grows it and every occurrence
+/// that holds it. Text typed at the edge of the occurrence that owns the edit stays inside that occurrence,
+/// and a tabstop that touches another never takes the text typed in its neighbor.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A tabstop whose text an edit replaces together with the text around it is dropped. An edit that cuts across the edge
+/// of a tabstop, or replaces the whole snippet, ends the session.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="MoveNext"/> and <see cref="MovePrevious"/> visit the tabstops by ascending index,
-/// as the LSP orders them, and the tabstop after the last one is the final tabstop, which ends the session.
-/// The occurrences of one index mirror each other: <see cref="Track"/> returns the edits that copy the occurrence
+/// as the LSP orders them. The tabstop after the last one is the final tabstop, which ends the session.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The occurrences of one index mirror each other. <see cref="Track"/> returns the edits that copy the occurrence
 /// an edit touched into the others, and the session already counts them as applied.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// <para>
 /// A session belongs to one document and one thread. The class names no editor engine, so a binding drives
 /// it from the events of its editor.
@@ -168,7 +185,7 @@ public sealed class SnippetSession
 	/// <summary>Makes the next tabstop current, or the final one when none follows.</summary>
 	/// <returns>
 	/// The range to select: the first occurrence of the tabstop that became current, or the empty
-	/// range of the caret at the end of the final tabstop, after which <see cref="IsEnded"/> is <see langword="true"/>.
+	/// caret range at the end of the final tabstop, after which <see cref="IsEnded"/> is <see langword="true"/>.
 	/// A session that has ended returns the final range.
 	/// </returns>
 	public TextRange MoveNext()

@@ -9,10 +9,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// and for an empty default.
 /// </param>
 /// <param name="Choices">
-/// The unescaped choice texts in snippet order for a choice placeholder (<c>${1|a,b|}</c>),
-/// or <see langword="null"/> for a tabstop or default-text placeholder. The first choice is the text
-/// embedded in <see cref="SnippetExpansion.Text"/>; a host offering choice cycling replaces <paramref name="Range"/>
-/// with another choice text. The list is part of the expansion snapshot and must not be mutated after construction.
+/// The unescaped choice texts in snippet order
+/// for a choice placeholder (<c>${1|a,b|}</c>), or <see langword="null"/> for a tabstop or default-text placeholder;
+/// the first is embedded in <see cref="SnippetExpansion.Text"/>, and a host cycling choices
+/// replaces <paramref name="Range"/> with another. The list is part of the expansion snapshot and must not be mutated
+/// after construction.
 /// </param>
 /// <remarks>
 /// The model is deliberately flat: nested placeholders are separate entries, and the same index

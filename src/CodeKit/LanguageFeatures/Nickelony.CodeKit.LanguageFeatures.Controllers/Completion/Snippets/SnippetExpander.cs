@@ -282,12 +282,7 @@ public sealed class SnippetExpander : ISnippetExpander
 		}
 	}
 
-	/// <summary>
-	/// Consumes one escape sequence at <paramref name="index"/> when the character is a backslash:
-	/// the shared snippet escapes (<c>\$</c>, <c>\}</c>, <c>\\</c>) plus, when <paramref name="choiceEscapes"/> is set,
-	/// the choice-text escapes <c>\,</c> and <c>\|</c>. Any other escape keeps its backslash and consumes
-	/// only the backslash, because the expander does not validate the input.
-	/// </summary>
+	/// <summary>Consumes one escape sequence at <paramref name="index"/> when the character is a backslash.</summary>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="index">The current scan index; advanced past the consumed characters.</param>
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
@@ -297,6 +292,12 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <see langword="true"/> when the character was a backslash and the scan
 	/// index was consumed; otherwise, <see langword="false"/>.
 	/// </returns>
+	/// <remarks>
+	/// The shared snippet escapes are <c>\$</c>, <c>\}</c>, and <c>\\</c>.
+	/// When <paramref name="choiceEscapes"/> is set, the choice-text escapes
+	/// <c>\,</c> and <c>\|</c> apply too. Any other escape keeps its backslash and consumes only the backslash,
+	/// because the expander does not validate the input.
+	/// </remarks>
 	private static bool TryConsumeEscape(string snippet, ref int index, int endIndex, bool choiceEscapes, StringBuilder target)
 	{
 		if (!SnippetSyntaxProbe.IsEscapeAt(snippet, index, endIndex))
@@ -509,10 +510,10 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// when the method returns <see langword="true"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the body is a well-formed choice list: at least one element,
-	/// every element non-empty, terminated by <c>|}</c>. <see langword="false"/> when the terminating
-	/// <c>|}</c> is missing, an element is empty, or a <c>|</c> that is not the terminator appears;
-	/// the construct must stay literal.
+	/// <see langword="true"/> when the body is a well-formed choice list, with at least one element,
+	/// every element non-empty, and a <c>|}</c> terminator; otherwise, <see langword="false"/> when the terminating
+	/// <c>|}</c> is missing, an element is empty, or a <c>|</c> that is not the terminator appears, and the construct
+	/// must stay literal.
 	/// </returns>
 	private static bool TryExpandChoice(
 		StringBuilder builder,

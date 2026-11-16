@@ -4,20 +4,35 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// Finds the close brace of each braced snippet construct, reading a range once however many constructs open in it.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A scan skips escaped characters, nested <c>${</c> constructs, and well-formed choice
-/// segments (whose text may contain <c>}</c>). It mirrors the expansion path: a choice whose text
-/// is not terminated by <c>|}</c>, or that contains a <c>|</c> without a following <c>}</c>, is not a construct
-/// and does not consume braces. A digit run followed by <c>|</c> is a choice head whatever its value, so a construct
-/// that opens with a head the expansion path cannot use as a choice is scanned past in the same way.
-/// </para>
-/// <para>
-/// A body that opens with a variable name or a digit run and then <c>/</c> is a transform.
-/// It closes at the first <c>}</c> after the regular expression, the format and the options, which are cut
-/// at the first two unescaped slashes, so a <c>}</c> in the regular expression, such as the quantifier of <c>\d{2}</c>,
-/// does not close it. The format skips nested constructs. A transform without a part, or with a character
-/// other than a letter, digit or underscore in its options, is scanned like any other body.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A scan skips escaped characters, nested <c>${</c> constructs, and well-formed choice segments,
+/// whose text may contain <c>}</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It mirrors the expansion path. A choice whose text is not terminated by <c>|}</c>, or that contains a <c>|</c>
+/// without a following <c>}</c>, is not a construct and does not consume braces. A digit run followed by <c>|</c>
+/// is a choice head whatever its value, so a construct that opens with a head the expansion path cannot use as a choice
+/// is scanned past in the same way.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A body that opens with a variable name or a digit run and then <c>/</c> is a transform. It closes at the first
+/// <c>}</c> after the regular expression, the format and the options, which are cut at the first two unescaped slashes.
+/// So a <c>}</c> in the regular expression, such as the quantifier of <c>\d{2}</c>, does not close it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The format skips nested constructs. A transform without a part, or with a character other than a letter,
+/// digit or underscore in its options, is scanned like any other body.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
 /// Where a construct closes depends only on the position its body starts at. The first ask
 /// about a range reads the range once, from its end back to the asked position, and keeps the answer for every position
@@ -172,14 +187,14 @@ internal sealed class SnippetConstructScanner(string snippet)
 		};
 	}
 
-	/// <summary>
-	/// Finds the <c>|</c> of the first unescaped <c>|}</c> terminator in a choice body; the expansion path
-	/// rejects a choice whose first unescaped <c>|</c> is not followed by <c>}</c> as malformed, and this scan reports
-	/// no terminator for it.
-	/// </summary>
+	/// <summary>Finds the <c>|</c> of the first unescaped <c>|}</c> terminator in a choice body.</summary>
 	/// <param name="startIndex">The index of the first choice character.</param>
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
 	/// <returns>The index of the terminating <c>|</c>, or <c>-1</c> when the choice is unterminated.</returns>
+	/// <remarks>
+	/// The expansion path rejects a choice whose first unescaped <c>|</c> is not followed by <c>}</c> as malformed,
+	/// and this scan reports no terminator for it.
+	/// </remarks>
 	private int FindChoiceTerminator(int startIndex, int endIndex)
 	{
 		int index = startIndex;
@@ -227,7 +242,7 @@ internal sealed class SnippetConstructScanner(string snippet)
 		internal int StartIndex => endIndex - _entries.Count + 1;
 
 		/// <summary>
-		/// Gets the index of the last <c>}</c> character at or after <see cref="StartIndex"/>,
+		/// The index of the last <c>}</c> character at or after <see cref="StartIndex"/>,
 		/// or <c>-1</c> when there is none.
 		/// </summary>
 		internal int LastCloseBraceIndex { get; set; } = -1;
