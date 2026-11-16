@@ -45,8 +45,12 @@ public sealed class IdentifierCharacterPolicy
 		return new IdentifierCharacterPolicy(isPartCharacter, isStartCharacter);
 	}
 
+	/// <summary>
+	/// Whether the character may begin a token; the part rule decides it when the policy has no start rule.
+	/// </summary>
 	public bool IsStartCharacter(char character) => _isStartCharacter(character);
 
+	/// <summary>Whether the character may appear within a token.</summary>
 	public bool IsPartCharacter(char character) => _isPartCharacter(character);
 
 	/// <summary>

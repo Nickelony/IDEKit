@@ -14,8 +14,8 @@ internal static class TextBounds
 	internal static bool ContainsOffset(int textLength, int offset) => textLength >= 0 && (uint)offset <= (uint)textLength;
 
 	/// <summary>
-	/// Determines whether the range fits within a text of the supplied length: its offset is inside the text
-	/// (or at its end), and its length does not extend past the end.
+	/// Determines whether the range fits a text of the supplied length: its offset is inside the text or at its end,
+	/// and its length does not reach past the end.
 	/// </summary>
 	internal static bool Fits(int textLength, int offset, int length) =>
 		ContainsOffset(textLength, offset) && (uint)length <= (uint)(textLength - offset);

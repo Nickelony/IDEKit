@@ -27,14 +27,12 @@ internal static class TextEditConflictDetector
 		return CollectConflicts(candidates, maximumConflictCount);
 	}
 
-	/// <summary>
-	/// Returns the conflicts in a batch whose operations the caller already ordered by <see cref="TextEditOrderKey"/>
-	/// ascending and filtered to effective edits, so the preparation kernel does not filter, copy,
-	/// and sort the same batch a second time.
-	/// </summary>
+	/// <summary>Returns the conflicts in a batch that the caller already ordered and filtered.</summary>
 	/// <remarks>
-	/// The sequence
-	/// must be exactly the candidate order of <see cref="FindConflicts(IReadOnlyList{TextEditOperation}, int)"/>:
+	/// The caller
+	/// orders the batch by <see cref="TextEditOrderKey"/> ascending and drops the no-op edits, so the preparation
+	/// kernel does not filter, copy, and sort the same batch a second time. The sequence must be exactly
+	/// the candidate order of <see cref="FindConflicts(IReadOnlyList{TextEditOperation}, int)"/>:
 	/// ascending by start offset, end offset, and edit index, with no <see langword="null"/> or no-op entries.
 	/// The conflict order, the cap, and the pair rules are those of that overload.
 	/// </remarks>

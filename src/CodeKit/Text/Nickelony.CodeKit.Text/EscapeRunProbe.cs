@@ -23,9 +23,7 @@ public ref struct EscapeRunProbe
 		_count = 0;
 	}
 
-	/// <summary>
-	/// Indicates whether the counted run is odd, so the token that follows it belongs to an escape sequence.
-	/// </summary>
+	/// <summary>Whether the counted run is odd, so the token that follows it belongs to an escape sequence.</summary>
 	public readonly bool IsEscaped => (_count & 1) != 0;
 
 	/// <summary>Consumes the character immediately before the characters consumed so far.</summary>

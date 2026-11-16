@@ -15,13 +15,13 @@ namespace Nickelony.CodeKit.Text;
 /// </remarks>
 public readonly record struct TextPositionRange(TextPosition Start, TextPosition End)
 {
-	/// <summary>Indicates whether the range is empty (its endpoints are equal).</summary>
+	/// <summary>Whether the range is empty, with equal endpoints.</summary>
 	/// <remarks>
 	/// A reversed range is not empty; it contains no positions but still spans two endpoints.
 	/// </remarks>
 	public bool IsEmpty => Start == End;
 
-	/// <summary>Indicates whether the range ends before it starts.</summary>
+	/// <summary>Whether the range ends before it starts.</summary>
 	/// <remarks>
 	/// A reversed range identifies no content, so a caller that converts or applies a range rejects
 	/// it instead of reading it as the range between its endpoints.

@@ -24,6 +24,7 @@ public readonly record struct TextEditRequest
 	/// <summary>The range to replace; an empty range is a pure insertion.</summary>
 	public TextRange Range { get; }
 
+	/// <summary>The replacement text; an empty string deletes the range.</summary>
 	public string NewText { get; }
 
 	/// <summary>

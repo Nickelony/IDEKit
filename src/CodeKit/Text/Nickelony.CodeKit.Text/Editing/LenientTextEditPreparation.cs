@@ -48,5 +48,6 @@ public sealed class LenientTextEditPreparation
 	/// </remarks>
 	public IReadOnlyList<TextEditPreparationIssue> SkippedIssues { get; }
 
+	/// <summary>Whether an entry was skipped, so <see cref="SkippedIssues"/> is not empty.</summary>
 	public bool HasSkippedEntries => SkippedIssues.Count > 0;
 }

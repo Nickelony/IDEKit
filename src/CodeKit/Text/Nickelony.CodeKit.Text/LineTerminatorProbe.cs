@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.Text;
 public static class LineTerminatorProbe
 {
 	/// <summary>
-	/// Returns the length of the line terminator of a mode that starts at the supplied offset in a snapshot:
-	/// 2 for CRLF, 1 for another terminator character, and 0 when no terminator starts there.
+	/// Returns the length of the terminator of the given mode that starts at the offset: 2 for CRLF,
+	/// 1 for another terminator character, and 0 when none starts there.
 	/// </summary>
 	/// <param name="snapshot">The snapshot to inspect.</param>
 	/// <param name="offset">The zero-based offset to inspect.</param>

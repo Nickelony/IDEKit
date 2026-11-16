@@ -7,16 +7,16 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A feature captures <see cref="Version"/> when it sends a request, and maps the answer's edits through the changes
-/// since with <see cref="TryMap"/>. A change that overlaps the text an edit replaces refuses the whole batch,
-/// while a change before or after the replaced text moves the edit. Text typed at either end of a replaced range
-/// stays outside it, so the edit keeps replacing the same text, and text typed at the offset of an empty range moves
-/// the range after the typed text.
+/// A feature captures <see cref="Version"/> when it sends a request, and maps the answer's
+/// edits through the later changes with <see cref="TryMap"/>. A change that overlaps the text an edit replaces refuses
+/// the whole batch, while a change before or after that text moves the edit. Text typed at either end of a replaced
+/// range stays outside it, so the edit keeps replacing the same text; text typed at the offset of an empty range moves
+/// the range after it.
 /// </para>
 /// <para>
-/// A mapped edit still replaces the same text, but the surroundings changed, so a feature whose answer depends
-/// on its surroundings, such as a rename, refuses a stale answer instead of mapping it. The tracker is not thread-safe;
-/// it belongs to the thread that edits the text.
+/// A mapped edit replaces the same text, but its surroundings changed, so a feature whose answer
+/// depends on them, such as a rename, refuses a stale answer rather than mapping it. The tracker is not thread-safe
+/// and belongs to the thread that edits the text.
 /// </para>
 /// </remarks>
 public sealed class ChangeTracker

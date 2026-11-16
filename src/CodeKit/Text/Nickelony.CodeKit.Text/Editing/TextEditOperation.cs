@@ -34,9 +34,7 @@ public sealed record TextEditOperation
 	/// </summary>
 	public int EditIndex { get; }
 
-	/// <summary>
-	/// Indicates whether the operation changes nothing: it replaces an empty range with an empty string.
-	/// </summary>
+	/// <summary>Whether the operation changes nothing: it replaces an empty range with an empty string.</summary>
 	/// <remarks>
 	/// A no-op cannot conflict with another operation or violate batch ordering.
 	/// </remarks>

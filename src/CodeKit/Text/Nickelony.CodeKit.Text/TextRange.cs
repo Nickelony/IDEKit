@@ -20,6 +20,7 @@ public readonly record struct TextRange
 	/// </remarks>
 	public int EndOffset => Offset + Length;
 
+	/// <summary>Whether the range has a length of zero, so it marks one position and covers no text.</summary>
 	public bool IsEmpty => Length == 0;
 
 	/// <param name="offset">The zero-based UTF-16 start offset.</param>
@@ -59,8 +60,8 @@ public readonly record struct TextRange
 	}
 
 	/// <summary>
-	/// Determines whether this range fits within a text of the supplied length: the range offset is inside the text
-	/// (or at its very end) and the range does not extend past it.
+	/// Determines whether this range fits within a text of the supplied length: its offset is inside the text
+	/// or at its end, and it does not extend past the end.
 	/// </summary>
 	/// <param name="textLength">The length of the text this range refers to.</param>
 	/// <returns><see langword="true"/> when the range fits; otherwise, <see langword="false"/>.</returns>
