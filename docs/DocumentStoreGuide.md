@@ -140,6 +140,8 @@ that the target encoding cannot hold (`WriteFailed` with the `InvalidEncoding` f
 
 Renaming a document whose expected source stamp is missing retargets the document identity
 without a file-system move, so a not-yet-saved document can be renamed and later saved at the new path.
+A directory rename does the same when the source directory does not exist on disk and tracked documents lie below
+it: it retargets them without a move and reports `DestinationExists` when anything exists at the destination.
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.
 
@@ -193,11 +195,12 @@ documents of one URI apart.
 ### Directory operations
 
 A directory rename or recursive delete reserves its source subtree (including the directory path itself)
-while it runs.
+while it runs, and a rename reserves its destination subtree too, because the move brings files there.
 
-An open for a path in the subtree waits for the operation and then reads the post-operation state (the
-vacated path after a rename). A file rename, save-as, or directory rename into the subtree reports a busy
-destination. In-flight loads and writes inside the subtree are awaited before the physical move or delete.
+An open for a path in either subtree waits for the operation and then reads the post-operation state (the
+vacated path after a rename, the moved file at the destination). A file rename, save-as, or directory rename into
+either subtree reports a busy destination. In-flight loads and writes inside the subtrees are awaited before the
+physical move or delete.
 
 The operation validates every tracked descendant against the stamp the store currently tracks; a
 descendant whose file changed stops the operation with `ExternalFileConflict`.
@@ -427,7 +430,8 @@ Reservations are claims under the same lock. A delete is keyed by document and t
 
 - **Open.** The first open of a path loads it; a later open waits for that load and re-evaluates.
 - **Destination.** A rename, save-as, or directory rename holds its target paths until it completes.
-- **Directory.** A directory rename or delete holds its source subtree until it completes.
+- **Directory.** A directory rename or delete holds its source subtree, and a rename its destination subtree, until it
+  completes.
 - **Delete.** A file delete holds its document and a directory delete each tracked descendant, until it
   completes. A replacement and every gated operation on the document report `OperationInProgress`, and an open
   for the path waits.

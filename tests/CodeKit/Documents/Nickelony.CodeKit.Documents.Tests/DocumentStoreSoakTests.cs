@@ -21,6 +21,7 @@ public sealed class DocumentStoreSoakTests
 {
 	private const int TaskCount = 6;
 	private const int SharedPathCount = 4;
+	private const int DirectoryCount = 5;
 	private const int StepsPerTask = 5000;
 
 	private static readonly TimeSpan s_stepBudget = TimeSpan.FromSeconds(3);
@@ -85,6 +86,155 @@ public sealed class DocumentStoreSoakTests
 		await store.DisposeAsync();
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => store.OpenAsync(shared[0], s_openOptions));
+	}
+
+	[TestMethod]
+	[Timeout(90000, CooperativeCancellation = true)]
+	public async Task Soak_DirectoryOperationsOverTrackedFiles_LeaveEveryTrackedDocumentAgreeingWithItsFile()
+	{
+		int seed = TestSoak.ReadSeed(TestContext);
+
+		using var temp = new TemporaryDirectory("store-directory-soak-");
+
+		string[] directories = [.. Enumerable.Range(0, DirectoryCount).Select(index => Path.Combine(temp.Path, $"d{index}"))];
+		string[] names = ["a.txt", "b.txt", "c.txt"];
+
+		foreach (string directory in directories.Take(DirectoryCount - 2))
+		{
+			Directory.CreateDirectory(directory);
+
+			foreach (string name in names)
+				File.WriteAllText(Path.Combine(directory, name), name);
+		}
+
+		var log = new RecordingSoakLog();
+		var outcomes = new System.Collections.Concurrent.ConcurrentDictionary<string, int>(StringComparer.Ordinal);
+		var clock = Stopwatch.StartNew();
+
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		void Count(string operation, object outcome) => outcomes.AddOrUpdate($"{operation}.{outcome}", 1, static (_, count) => count + 1);
+
+		await TestSoak.RunAsync(
+			TaskCount,
+
+			body: async index =>
+			{
+				var random = new Random(HashCode.Combine(seed, index));
+
+				string AnyPath() => Path.Combine(directories[random.Next(directories.Length)], names[random.Next(names.Length)]);
+
+				string AnyDirectory() => directories[random.Next(directories.Length)];
+
+				DocumentSnapshot? AnyTracked()
+				{
+					IReadOnlyList<DocumentSnapshot> all = store.GetSnapshots();
+					return all.Count == 0 ? null : all[random.Next(all.Count)];
+				}
+
+				for (int step = 0; step < StepsPerTask && clock.Elapsed < s_stepBudget; step++)
+				{
+					switch (random.Next(14))
+					{
+						case 0:
+						case 1:
+						case 2:
+							DocumentOpenResult opened = await store.OpenAsync(AnyPath(), s_openOptions with { CreateIfMissing = random.Next(3) == 0 });
+
+							log.Observe(opened.Snapshot);
+							Count("Open", opened.Outcome);
+							break;
+
+						case 3 when AnyTracked() is { } target:
+							DocumentMutationResult replaced = store.Replace(new DocumentReplaceRequest(target.Identity, $"{index}-{step}", target.FileFormat));
+
+							log.Observe(replaced.Snapshot);
+							Count("Replace", replaced.Outcome);
+							break;
+
+						case 4 when AnyTracked() is { } toCommit:
+							DocumentCommitResult committed = await store.CommitAsync(new DocumentCommitRequest(toCommit.Identity, toCommit.OnDiskStamp));
+
+							log.Observe(committed.Snapshot);
+							Count("Commit", committed.Outcome);
+							break;
+
+						case 5 when AnyTracked() is { } toRename:
+							DocumentRenameResult renamed = await store.RenameAsync(new DocumentRenameRequest(toRename.Identity, toRename.OnDiskStamp, AnyPath()));
+
+							log.Observe(renamed.Snapshot);
+							Count("Rename", renamed.Outcome);
+							break;
+
+						case 6 when AnyTracked() is { } toSave:
+							DocumentSaveAsResult savedAs = await store.SaveAsAsync(new DocumentSaveAsRequest(toSave.Identity, toSave.OnDiskStamp, AnyPath()));
+
+							log.Observe(savedAs.Snapshot);
+							Count("SaveAs", savedAs.Outcome);
+							break;
+
+						case 7 when random.Next(8) == 0 && AnyTracked() is { } toDelete:
+							DocumentDeleteResult deleted = await store.DeleteAsync(new DocumentDeleteRequest(toDelete.Identity, toDelete.OnDiskStamp));
+
+							log.Observe(deleted.Snapshot);
+							Count("Delete", deleted.Outcome);
+							break;
+
+						case 8 when AnyTracked() is { } toRelease:
+							Count("Release", store.Release(new DocumentReleaseRequest(toRelease.Identity)).Outcome);
+							break;
+
+						case 9:
+						case 10:
+							DocumentDirectoryRenameResult directoryRenamed = await store.RenameDirectoryAsync(
+								new DocumentDirectoryRenameRequest(AnyDirectory(), AnyDirectory())
+							);
+
+							foreach (DocumentSnapshot moved in directoryRenamed.Snapshots)
+								log.Observe(moved);
+
+							Count("RenameDirectory", directoryRenamed.Outcome);
+							break;
+
+						case 11:
+						case 12:
+							// A directory that holds no file is no writer of a tracked file, so recreating it leaves the at-rest agreement alone.
+							Directory.CreateDirectory(AnyDirectory());
+							break;
+
+						case 13 when random.Next(6) == 0:
+							DocumentDirectoryDeleteResult directoryDeleted = await store.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(AnyDirectory()));
+
+							Count("DeleteDirectory", directoryDeleted.Outcome);
+							break;
+					}
+				}
+			},
+
+			seed,
+			hangBound: s_hangBound
+		);
+
+		TestContext.WriteLine($"Directory soak outcomes: {string.Join(", ", outcomes.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={pair.Value}"))}");
+
+		// Only the store wrote, moved and deleted, so at rest every tracked document agrees with its file: the stamp the store recorded is the
+		// stamp of the file, and a clean document holds the text of its file.
+		var files = new LocalDocumentFileSystem();
+
+		foreach (DocumentSnapshot snapshot in store.GetSnapshots())
+		{
+			FileStamp actual = await files.CaptureStampAsync(snapshot.DocumentUri.GetFilePath(), CancellationToken.None);
+
+			if (actual != snapshot.OnDiskStamp)
+				log.Violate($"{snapshot.DisplayName} is tracked with a stamp that is not the stamp of its file.");
+		}
+
+		log.CheckTrackedDocuments(store, temp.Path);
+		log.AssertNoViolations(seed);
+
+		await store.DisposeAsync();
+
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => store.OpenAsync(Path.Combine(directories[0], names[0]), s_openOptions));
 	}
 
 	private static async Task RunOwnStepAsync(DocumentStore store, RecordingSoakLog log, OwnDocument own, Random random, string token)

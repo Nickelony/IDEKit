@@ -145,7 +145,7 @@ internal sealed class DirectoryOperationRunner
 			},
 		};
 
-		return await RunAsync(sourceDirectoryId, plan, cancellationToken).ConfigureAwait(false);
+		return await RunAsync(directoryId: sourceDirectoryId, destinationDirectoryId, plan, cancellationToken).ConfigureAwait(false);
 	}
 
 	// Requires the store lock. Rejects a rename whose destination collides with a tracked document or another active operation, before any
@@ -187,6 +187,11 @@ internal sealed class DirectoryOperationRunner
 		// would run against the same subtree. Only this rename's own reservation is excluded: it
 		// covers the destination when the destination lies inside the source directory.
 		if (_tracker.FindDirectoryOperationUnder(destinationDirectoryId, except: ownOperation) is not null)
+			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
+
+		// A load or a write that is in flight below the destination would land while the move brings files there, and the loads that start
+		// from now on wait behind this operation's reservation of the destination subtree.
+		if (_tracker.HasOpenOrDestinationReservationUnder(destinationDirectoryId))
 			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 
 		foreach (DocumentUri destinationUri in destinationUris)
@@ -353,7 +358,7 @@ internal sealed class DirectoryOperationRunner
 			},
 		};
 
-		return await RunAsync(directoryId, plan, cancellationToken).ConfigureAwait(false);
+		return await RunAsync(directoryId, destinationDirectoryId: null, plan, cancellationToken).ConfigureAwait(false);
 	}
 
 	private DocumentDirectoryDeleteResult CreateDeleteAbortResult(
@@ -409,10 +414,15 @@ internal sealed class DirectoryOperationRunner
 	// Owns the reservation/gate/registration skeleton shared by the directory rename and delete
 	// operations. Each stop reason (cancellation, disposal, a held gate, a changed descendant, a
 	// faulted step) maps through the plan, so no operation-specific result shape appears here.
-	private async Task<TResult> RunAsync<TResult>(string directoryId, Plan<TResult> plan, CancellationToken cancellationToken)
+	private async Task<TResult> RunAsync<TResult>(
+		string directoryId,
+		string? destinationDirectoryId,
+		Plan<TResult> plan,
+		CancellationToken cancellationToken
+	)
 		where TResult : class
 	{
-		DirectoryOperationReservation directoryOperation = new(directoryId);
+		DirectoryOperationReservation directoryOperation = new(directoryId, destinationDirectoryId);
 		List<LogicalDocument> documents = [];
 		List<FileStamp> expectedStamps = [];
 		List<Task> pendingReservations = [];
@@ -423,10 +433,10 @@ internal sealed class DirectoryOperationRunner
 		{
 			_operationGate.ThrowIfStopping();
 
-			// While the reservation is active, an open for a path inside the subtree waits for this
-			// operation instead of loading a file whose location is about to change, and a file rename
-			// or save-as treats the subtree as a busy destination. The subtree reservations collected
-			// here are awaited below, before the physical move or delete.
+			// While the reservation is active, an open for a path inside the subtree, or inside the destination of a rename,
+			// waits for this operation instead of loading a file whose location is about to change or appear, and a file
+			// rename or save-as treats the subtree as a busy destination. The reservations collected here are awaited
+			// below, before the physical move or delete.
 			_tracker.BeginDirectoryOperation(directoryOperation, pendingReservations);
 		}
 
@@ -601,42 +611,58 @@ internal sealed class DirectoryOperationRunner
 		CancellationTokenSource linkedCancellation
 	)
 	{
-		// The normalized directory ids are handed to the file system, so a case-sensitive file
-		// system is not at the mercy of the caller's display spelling; this batch move passes both
-		// normalized directory ids, and a single rename moves to its normalized destination id the
-		// same way. The result and the rebased snapshots still echo the caller-supplied paths.
-		FileMoveResult move = await _fileSystem
-			.MoveDirectoryAsync(
-				sourcePath: sourceDirectoryId,
-				destinationPath: destinationDirectoryId,
-				identity: _identity,
-				cancellationToken: linkedCancellation.Token
-			)
-			.ConfigureAwait(false);
-
-		if (move.Outcome != FileMoveOutcome.Moved)
-		{
-			return CreateDirectoryRenameResult(
-				request,
-				outcome: DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome),
-				snapshots: CreateSnapshotsUnderLock(documents),
-				failure: move.Failure
-			);
-		}
-
-		// A cross-volume move may rewrite each file, so the destination stamps are re-captured before the
-		// rebase; keeping the pre-move stamp would make the next write of a descendant conflict against
-		// the store's own move. A capture failure falls back to the tracked stamp.
 		var movedStamps = new FileStamp[documents.Count];
 
-		for (int index = 0; index < documents.Count; index++)
+		// A folder that does not exist holds only documents that have no file, so the documents are retargeted without a move, as a file
+		// rename of such a document is, and the destination must be free as a file rename requires.
+		if (
+			documents.Count > 0
+			&& documents.TrueForAll(static document => !document.OnDiskStamp.Exists)
+			&& await IsMissingAsync(sourceDirectoryId, linkedCancellation.Token).ConfigureAwait(false)
+		)
 		{
-			movedStamps[index] = await _io.ResolveMovedStampAsync(
-					destinationUris[index].GetFilePath(),
-					documents[index].OnDiskStamp,
-					linkedCancellation.Token
+			if (!await IsMissingAsync(destinationDirectoryId, linkedCancellation.Token).ConfigureAwait(false))
+				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationExists, CreateSnapshotsUnderLock(documents));
+
+			Array.Fill(movedStamps, FileStamp.Missing);
+		}
+		else
+		{
+			// The normalized directory ids are handed to the file system, so a case-sensitive file
+			// system is not at the mercy of the caller's display spelling; this batch move passes both
+			// normalized directory ids, and a single rename moves to its normalized destination id the
+			// same way. The result and the rebased snapshots still echo the caller-supplied paths.
+			FileMoveResult move = await _fileSystem
+				.MoveDirectoryAsync(
+					sourcePath: sourceDirectoryId,
+					destinationPath: destinationDirectoryId,
+					identity: _identity,
+					cancellationToken: linkedCancellation.Token
 				)
 				.ConfigureAwait(false);
+
+			if (move.Outcome != FileMoveOutcome.Moved)
+			{
+				return CreateDirectoryRenameResult(
+					request,
+					outcome: DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome),
+					snapshots: CreateSnapshotsUnderLock(documents),
+					failure: move.Failure
+				);
+			}
+
+			// A cross-volume move may rewrite each file, so the destination stamps are re-captured before the
+			// rebase; keeping the pre-move stamp would make the next write of a descendant conflict against
+			// the store's own move. A capture failure falls back to the tracked stamp.
+			for (int index = 0; index < documents.Count; index++)
+			{
+				movedStamps[index] = await _io.ResolveMovedStampAsync(
+						destinationUris[index].GetFilePath(),
+						documents[index].OnDiskStamp,
+						linkedCancellation.Token
+					)
+					.ConfigureAwait(false);
+			}
 		}
 
 		lock (_syncRoot)
@@ -667,6 +693,13 @@ internal sealed class DirectoryOperationRunner
 
 			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Renamed, CreateSnapshots(documents));
 		}
+	}
+
+	// Whether nothing exists at the path, neither a file nor a directory.
+	private async Task<bool> IsMissingAsync(string path, CancellationToken cancellationToken)
+	{
+		FileStamp stamp = await _fileSystem.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
+		return !stamp.Exists && !stamp.IsDirectory;
 	}
 
 	private async Task<DocumentDirectoryDeleteResult> ExecuteDirectoryDeleteAsync(

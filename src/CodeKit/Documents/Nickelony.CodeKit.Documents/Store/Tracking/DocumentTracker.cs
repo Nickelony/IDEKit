@@ -269,7 +269,7 @@ internal sealed class DocumentTracker
 			if (ReferenceEquals(directoryOperation, except))
 				continue;
 
-			if (_comparer.IsDirectoryOrDescendant(normalizedPath, directoryOperation.DirectoryId))
+			if (Covers(directoryOperation, normalizedPath))
 				return directoryOperation;
 		}
 
@@ -307,6 +307,31 @@ internal sealed class DocumentTracker
 			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
+	}
+
+	/// <summary>
+	/// Reports whether an open loads a path or a move or save-as targets one inside a directory subtree.
+	/// </summary>
+	/// <param name="directoryId">The normalized directory path.</param>
+	/// <returns>
+	/// <see langword="true"/> when a reservation holds the directory path
+	/// or a path below it; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <remarks>
+	/// A directory rename refuses a destination subtree that holds one, because the load or the write would land
+	/// while the move brings files there.
+	/// </remarks>
+	internal bool HasOpenOrDestinationReservationUnder(string directoryId)
+	{
+		AssertLockHeld();
+
+		foreach (DocumentUri documentUri in _openReservations.Keys.Concat(_destinationReservations.Keys))
+		{
+			if (documentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
+				return true;
+		}
+
+		return false;
 	}
 
 	/// <summary>Removes an open reservation and releases the opens that wait on it.</summary>
@@ -410,6 +435,17 @@ internal sealed class DocumentTracker
 		_openReservations.Clear();
 		_destinationReservations.Clear();
 		_deleteReservations.Clear();
+	}
+
+	// A rename covers its destination subtree as well, because a load of a path there that finishes after the move would track a missing
+	// file where the move brought one.
+	private bool Covers(DirectoryOperationReservation directoryOperation, string normalizedPath)
+	{
+		if (_comparer.IsDirectoryOrDescendant(normalizedPath, directoryOperation.DirectoryId))
+			return true;
+
+		return directoryOperation.DestinationDirectoryId is { } destinationDirectoryId
+			&& _comparer.IsDirectoryOrDescendant(normalizedPath, destinationDirectoryId);
 	}
 
 	[Conditional("DEBUG")]

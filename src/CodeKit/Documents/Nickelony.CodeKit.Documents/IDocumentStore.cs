@@ -253,7 +253,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// Every tracked descendant is validated against the tracked stamp before the move
-	/// and rebased onto the destination afterwards. While the move runs, the source subtree is reserved,
+	/// and rebased onto the destination afterwards. When the source directory does not exist and every tracked
+	/// descendant is unsaved, the documents are retargeted without a move, as a file rename of an unsaved document
+	/// is, and anything at the destination reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>.
+	/// While the move runs, the source and destination subtrees are reserved,
 	/// as the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#directory-operations">document store guide</see>
 	/// describes.

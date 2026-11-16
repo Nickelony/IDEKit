@@ -25,6 +25,9 @@ public sealed class DirectoryOperationRunnerTests
 			Lifetime = new StoreLifetime();
 			Hooks = new DocumentStoreTestHooks();
 
+			// The folders above a tracked document exist on disk unless a test scripts otherwise.
+			FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(IsFolderOfADocument(path) ? FileStamp.Directory : FileStamp.Missing);
+
 			Runner = new DirectoryOperationRunner(
 				SyncRoot,
 				Tracker,
@@ -37,6 +40,8 @@ public sealed class DirectoryOperationRunnerTests
 			);
 		}
 
+		private readonly HashSet<string> _documentPaths = new(StringComparer.Ordinal);
+
 		internal ScriptedDocumentFileSystem FileSystem { get; } = new();
 
 		internal StoreLifetime Lifetime { get; }
@@ -45,10 +50,19 @@ public sealed class DirectoryOperationRunnerTests
 
 		internal DirectoryOperationRunner Runner { get; }
 
-		internal LogicalDocument Add(string firstSegment, params string[] segments) => AddDocument(PathOf([firstSegment, .. segments]));
+		internal LogicalDocument Add(string firstSegment, params string[] segments) => Track(PathOf([firstSegment, .. segments]), stamp: null);
 
 		internal LogicalDocument AddStamped(FileStamp stamp, string firstSegment, params string[] segments) =>
-			AddDocument(PathOf([firstSegment, .. segments]), stamp);
+			Track(PathOf([firstSegment, .. segments]), stamp);
+
+		private bool IsFolderOfADocument(string path) =>
+			_documentPaths.Any(documentPath => documentPath.StartsWith(path + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+
+		private LogicalDocument Track(string path, FileStamp? stamp)
+		{
+			_documentPaths.Add(path);
+			return AddDocument(path, stamp);
+		}
 
 		// Asserts that an exit released everything the operation published: its gates, its delete reservations, its directory reservation
 		// and its registration with the stop gate.
@@ -146,6 +160,7 @@ public sealed class DirectoryOperationRunnerTests
 		[
 			$"Capture:{PathOf("src", "a.txt")}",
 			$"Capture:{PathOf("src", "sub", "b.txt")}",
+			$"Capture:{PathOf("src")}",
 			$"MoveDirectory:{PathOf("src")}",
 			$"Capture:{PathOf("dest", "a.txt")}",
 			$"Capture:{PathOf("dest", "sub", "b.txt")}",
@@ -843,9 +858,10 @@ public sealed class DirectoryOperationRunnerTests
 		{
 			gatesHeld = first.DiskOperationGate.CurrentCount == 0 && second.DiskOperationGate.CurrentCount == 0;
 
+			// The directory reservation covers the destination subtree from the start, so only the reservation of each rebased path shows the setup.
 			destinationReserved = fixture.Locked(tracker =>
-				tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "a.txt")))
-				|| tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "b.txt")))
+				tracker.TryGetDestinationReservation(TestDocumentUris.Of(PathOf("dest", "a.txt")), out _)
+				|| tracker.TryGetDestinationReservation(TestDocumentUris.Of(PathOf("dest", "b.txt")), out _)
 			);
 		};
 
