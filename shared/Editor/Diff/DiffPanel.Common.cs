@@ -417,6 +417,8 @@ public sealed partial class DiffPanel
 		int caretOffset = InlineEditor.CaretOffset;
 
 		InlineEditor.Document.Text = document.Text;
+		InlineEditor.Document.UndoStack.ClearAll();
+
 		InlineEditor.CaretOffset = Math.Min(caretOffset, document.Text.Length);
 		_inlineRenderer.Highlights = document.Highlights;
 

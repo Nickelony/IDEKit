@@ -143,6 +143,21 @@ public abstract class DiffPanelTestsBase
 	}
 
 	[TestMethod]
+	public void InlineLayout_EveryFillOfTheReadOnlyEditor_LeavesNoUndoHistory()
+	{
+		DiffPanel panel = CreatePanel();
+
+		panel.Layout = DiffLayoutMode.Inline;
+
+		Assert.IsTrue(panel.InlineEditor.IsReadOnly);
+		Assert.IsFalse(panel.InlineEditor.Document.UndoStack.CanUndo);
+
+		panel.ModifiedText = "one\nTWO\nthree\nfour\nfive\nsix\n";
+
+		Assert.IsFalse(panel.InlineEditor.Document.UndoStack.CanUndo);
+	}
+
+	[TestMethod]
 	public void Options_AnIgnoreWhitespaceMode_ComputesTheDiffAgain()
 	{
 		DiffPanel panel = CreatePanel("a\nb  \nc\n", "a\nb\nc\n");
