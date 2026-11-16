@@ -56,7 +56,7 @@
 `docs/ArchitectureGuide.md` owns the family, tier, slice and internals rules and the reason for each. The namespace,
 shared-primitive and one-home rules and their reasons live in [`docs/ArchitectureNamespacesGuide.md`](docs/ArchitectureNamespacesGuide.md),
 and the `Repository` guard tests check the ones a test can read from the repository's files.
-Read it before adding a project, a project reference, a namespace, a `shared/` folder or an `InternalsVisibleTo`
+Read both pages before adding a project, a project reference, a namespace, a `shared/` folder or an `InternalsVisibleTo`
 grant. A package joins the family whose question it answers: `CodeKit` for what only means something next to a code
 editor, `Lsp` for what speaks the Language Server Protocol, and `Toolkit` for what an application with no code editor
 can use.
