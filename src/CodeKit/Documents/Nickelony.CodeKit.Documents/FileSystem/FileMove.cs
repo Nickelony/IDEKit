@@ -8,7 +8,7 @@ public enum FileMoveOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The file or folder is at the destination, and the source path no longer holds it.</summary>
+	/// <summary>The file or folder is at the destination, and the source path does not hold it.</summary>
 	Moved = 1,
 
 	/// <summary>A file or folder occupies the destination, so the source was not moved.</summary>
