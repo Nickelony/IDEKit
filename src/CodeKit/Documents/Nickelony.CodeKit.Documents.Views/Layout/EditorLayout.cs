@@ -685,10 +685,20 @@ public sealed class EditorLayout
 	/// <exception cref="ArgumentException">
 	/// The arrangement cannot be read, and the layout stays as it was:
 	/// <list type="bullet">
-	/// <item><description>A node is both a group and a split, or neither.</description></item>
-	/// <item><description>A split has fewer than two children, or sizes that do not match them.</description></item>
+	/// <item>
+	/// <description>
+	/// The arrangement holds no main area or no list of floating areas, or the list holds a null area.
+	/// </description>
+	/// </item>
+	/// <item><description>A node is null, is both a group and a split, or is neither.</description></item>
+	/// <item>
+	/// <description>
+	/// A split has fewer than two children, an orientation that no member names, or sizes that do not match
+	/// its children or are not positive and finite.
+	/// </description>
+	/// </item>
 	/// <item><description>A group id or an area id is named twice, or an id is empty.</description></item>
-	/// <item><description>The main area has bounds.</description></item>
+	/// <item><description>The main area has bounds or is maximized.</description></item>
 	/// </list>
 	/// </exception>
 	/// <remarks>
