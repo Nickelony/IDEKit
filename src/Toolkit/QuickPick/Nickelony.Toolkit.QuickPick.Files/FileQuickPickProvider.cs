@@ -47,7 +47,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file and how a glob's casing reads.
 	/// Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the identity policy the host's document store uses,
-	/// so the list and the documents agree on which paths are one file.
+	/// so the list and the documents cannot disagree about which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
 	/// Opens a file, with the line and column typed after its name,
