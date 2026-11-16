@@ -42,8 +42,8 @@ public static class IndentationPlanner
 	/// <param name="tabSize">The number of spaces per tab stop.</param>
 	/// <param name="options">The lines to leave alone and the blocks to protect.</param>
 	/// <returns>
-	/// One edit per line with a tab in its indentation and no literal line, in line order, plus the count
-	/// of literal lines left; when the conversion is refused, no edit and the line of the block at risk.
+	/// One edit per line with a tab in its indentation and no literal line, in line order, and the count
+	/// of literal lines left. A refused conversion gives no edit and the line of the block at risk.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="snapshot"/> or <paramref name="options"/> is <see langword="null"/>.
@@ -97,8 +97,8 @@ public static class IndentationPlanner
 	/// <param name="tabSize">The number of spaces per tab stop.</param>
 	/// <param name="options">The lines to leave alone and the blocks to protect.</param>
 	/// <returns>
-	/// One edit per line whose leading spaces reach a tab stop and no literal line, in line order, plus the count
-	/// of literal lines left; when the conversion is refused, no edit and the line of the block at risk.
+	/// One edit per line whose leading spaces reach a tab stop and no literal line, in line order, and the count
+	/// of literal lines left. A refused conversion gives no edit and the line of the block at risk.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="snapshot"/> or <paramref name="options"/> is <see langword="null"/>.

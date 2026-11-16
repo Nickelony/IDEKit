@@ -9,26 +9,38 @@ namespace Nickelony.CodeKit.Editor.Output;
 /// or a path names.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A file
-/// is named by a compiler message <c>File.cs(12,5): error</c>, a .NET stack frame <c>at X in /path/File.cs:line 12</c>,
-/// the <c>path:line:column</c> of a compiler, a linter or an interpreter,
-/// or a path alone. A line and a column are one-based as the tool printed them, and the target holds them zero-based,
-/// counting UTF-16 code units as the tool did. A path is a link only to a file that exists, found as written
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A file is named by a compiler message <c>File.cs(12,5): error</c>,
+/// a .NET stack frame <c>at X in /path/File.cs:line 12</c>, the <c>path:line:column</c> of a compiler,
+/// a linter or an interpreter, or a path alone. A line and a column are one-based
+/// as the tool printed them, and the target holds them zero-based, counting UTF-16 code units as the tool did.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A path is a link only to a file that exists, found as written
 /// or below the first of <see cref="OutputLinkScannerOptions.Folders"/> that holds it; the <c>/_/</c> prefix
 /// that a deterministic build gives the source root counts as relative. A UNC path is tested only when its host
 /// is in <see cref="OutputLinkScannerOptions.AllowedUncHosts"/>, and a device path never is.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A path alone is a rooted path, or a relative path with a directory separator and a file extension, so a bare
 /// <c>Game.cs</c> is no link. Only a stack frame may name a path with a space in it. Punctuation that ends a sentence
 /// or closes a bracket after a path alone or a web address stays outside the link.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A link never overlaps another: the web address wins over a path inside it, then the stack frame,
 /// the compiler message, the <c>path:line</c> form and the path alone. The scanner holds no state, so one instance
 /// serves every thread.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class OutputLinkScanner
 {
@@ -147,11 +159,11 @@ public sealed partial class OutputLinkScanner
 	}
 
 	// A path that starts with two separators of either kind names a network host, and one that continues with "." or "?" names a device.
-	// The NT spelling of a device path reaches the same redirector, and LocalPath rejects it, so it is never a link. All tests use the
-	// spelling of the output, not what the platform makes of it, so the answer is the same everywhere, and the file test never sees a
-	// path that would contact a host nobody allowed.
+	// The NT spelling of a device path reaches the same redirector, and LocalPath rejects it, so it is never a link.
 	private bool IsBlockedNetworkPath(string path)
 	{
+		// The tests read the spelling of the output, not what the platform makes of it, so the answer is the same on every platform, and the
+		// file test never reaches a host that nobody allowed.
 		if (path.Length >= 4 && IsSeparator(path[0]) && path[1] == '?' && path[2] == '?' && IsSeparator(path[3]))
 			return true;
 

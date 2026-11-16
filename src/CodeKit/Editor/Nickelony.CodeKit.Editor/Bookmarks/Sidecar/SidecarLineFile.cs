@@ -159,9 +159,16 @@ internal static class SidecarLineFile
 
 	/// <summary>Moves the line numbers of the sidecar of a renamed document to the sidecar of its new path.</summary>
 	/// <returns>
+	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone,
+	/// or in one of the cases that the remarks list; <see langword="false"/> when a path is blank or unusable,
+	/// or a file operation fails.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="sidecarExtension"/> does not form a usable file extension.
+	/// </exception>
+	/// <remarks>
 	/// <para>
-	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone.
-	/// It is also <see langword="true"/> in these cases:
+	/// The move also returns <see langword="true"/> in these cases:
 	/// </para>
 	/// <list type="bullet">
 	/// <item>
@@ -172,19 +179,13 @@ internal static class SidecarLineFile
 	/// <item><description>Both paths name one sidecar.</description></item>
 	/// </list>
 	/// <para>
-	/// It is <see langword="false"/> when a path is blank or unusable, or a file operation fails.
-	/// </para>
-	/// </returns>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="sidecarExtension"/> does not form a usable file extension.
-	/// </exception>
-	/// <remarks>
 	/// On one volume the old sidecar is moved onto the new name in one step that replaces
 	/// a sidecar sitting there, so a crash leaves the numbers under one name and never under both, and a failure
 	/// leaves both sidecars as they were. Between volumes the numbers are written to the new sidecar before the old
 	/// one is deleted, so a failure leaves the old sidecar whole, and a delete that fails after the write
 	/// reports <see langword="false"/> with both sidecars in place. A document with nothing stored deletes the sidecar
 	/// at the new path.
+	/// </para>
 	/// </remarks>
 	internal static bool Rename(string oldFilePath, string newFilePath, string sidecarExtension) =>
 		RenameWithFileSystem(oldFilePath, newFilePath, sidecarExtension, fileSystem: SidecarFileSystem.Default);

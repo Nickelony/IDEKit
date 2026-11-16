@@ -24,10 +24,10 @@ public readonly record struct CommentSpan
 	/// <summary>The kind of the comment: a line comment or a block comment.</summary>
 	public CommentKind Kind { get; }
 
-	/// <summary>Whether the comment is a line comment.</summary>
+	/// <summary>Whether the comment runs to the end of its line, as a <c>//</c> comment does.</summary>
 	public bool IsLineComment => Kind == CommentKind.Line;
 
-	/// <summary>Whether the comment is a block comment.</summary>
+	/// <summary>Whether the comment may span lines, as a <c>/* */</c> comment does.</summary>
 	public bool IsBlockComment => Kind == CommentKind.Block;
 
 	/// <param name="range">The range of the comment.</param>

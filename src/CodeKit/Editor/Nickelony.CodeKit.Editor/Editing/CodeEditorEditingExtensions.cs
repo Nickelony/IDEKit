@@ -8,16 +8,16 @@ namespace Nickelony.CodeKit.Editor.Editing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The helpers must be called on the editor's thread, like all editor document access. Editing is synchronous,
-/// so a host that tracks content changes updates its own state after the call. The edit operations
-/// apply to the editor's document by default; pass a host-owned <see cref="ITextEditTarget"/> to route
-/// the edit through it instead, under the contract that type describes. The selection and caret helpers never use
-/// an edit target, so a host that owns its documents must observe those calls and keep its own content in sync.
+/// The helpers must be called on the editor's thread. Editing is synchronous, so a host that tracks
+/// content changes updates its own state after the call. The edit operations apply to the editor's document by default;
+/// pass a host-owned <see cref="ITextEditTarget"/> to route the edit through it instead, under the contract
+/// that type describes. The selection and caret helpers never use an edit target, so a host that owns its documents
+/// must observe those calls and keep its own content in sync.
 /// </para>
 /// <para>
-/// The caret is always clamped to the current length of the editor's document, which does not reflect a target's
-/// post-edit content until the host applies the change, so a target that returns without updating the document leaves
-/// the requested caret clamped to that stale length.
+/// The caret is always clamped to the current length of the editor's document. That document does not reflect
+/// a target's post-edit content until the host applies the change, so a target that returns without updating
+/// the document leaves the requested caret clamped to that stale length.
 /// </para>
 /// </remarks>
 public static class CodeEditorEditingExtensions
@@ -216,9 +216,9 @@ public static class CodeEditorEditingExtensions
 
 		int matchedLineOffset = 0;
 
-		// Find the match before editing: the document must not change while its lines are enumerated, and the captured line data must describe
-		// the document as it was scanned. The offset and the line number are captured during the scan, so the edit and the scroll use the
-		// scanned range and line, even though the snapshot could resolve differently after a mutation-performing selector.
+		// Find the match before editing, because the document must not change while its lines are enumerated, and the captured line data must
+		// describe the document as it was scanned. The scan captures the offset and the line number, so the edit and the scroll use the scanned
+		// range and line, even if the snapshot would resolve differently after a mutation-performing selector.
 		ITextSnapshot snapshot = editor.CreateSnapshot();
 
 		foreach (ITextLine line in snapshot.Lines)

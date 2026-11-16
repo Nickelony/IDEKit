@@ -53,7 +53,7 @@ internal sealed class NavigationPlace
 		new(DocumentUri, CaretOffset, selectionStart: _selectionStart, selectionEnd: _selectionEnd, preferredLine: _preferredLine);
 
 	/// <summary>
-	/// Reads the place as a location. The scroll line survives only while no change has moved the place.
+	/// Reads the place as a location; the scroll line survives only while no change has moved the place.
 	/// </summary>
 	internal NavigationLocation ToLocation() => new(DocumentUri, CaretOffset, Selection, PreferredDocumentLine: _preferredLine);
 
@@ -85,7 +85,7 @@ internal sealed class NavigationPlace
 			&& documents.Equals(DocumentUri, other.DocumentUri);
 	}
 
-	// An offset inside the replaced text, or at either end of it, lands after the inserted text: text typed at a place goes before the place,
+	// An offset inside the replaced text, or at either end of it, lands after the inserted text. Text typed at a place goes before the place,
 	// so the place stays on the text that followed it, and text that a change removed around it leaves the place where the new text ends.
 	private static int MapOffset(int offset, TextChange change)
 	{

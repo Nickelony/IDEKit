@@ -7,17 +7,29 @@ namespace Nickelony.CodeKit.Editor.Highlighting;
 /// </summary>
 /// <typeparam name="TRuleSet">The engine's rule set type.</typeparam>
 /// <remarks>
-/// <para>
-/// A cache over static data (no cache version) builds once through a <see cref="Lazy{T}"/>; a cache over live data
-/// rebuilds when its cache version changes. A failed build is not cached, so the next access retries it.
-/// </para>
-/// <para>
-/// No lock is held while the cache-version callback or the build delegate runs, so an access never blocks on host code:
-/// two threads that observe a version change can build concurrently, and each installs its rule set with an atomic
-/// publication that replaces the snapshot current at that moment. A publication that replaces a snapshot of a different
-/// version raises <see cref="Changed"/>; the first build does not. A publication that loses a race against a later
-/// one is replaced on the next access, so the served rule set converges on the current version.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A cache over static data (no cache version) builds once through a <see cref="Lazy{T}"/>, and a cache over live data
+/// rebuilds when its cache version changes.
+/// </description>
+/// </item>
+/// <item><description>A failed build is not cached, so the next access retries it.</description></item>
+/// <item>
+/// <description>
+/// No lock is held while the cache-version callback or the build delegate runs, so an access never blocks on host code.
+/// Two threads that observe a version change can build concurrently, and each installs its rule set by an atomic
+/// publication that replaces the snapshot current at that moment.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A publication that replaces a snapshot of a different version raises <see cref="Changed"/>;
+/// the first build does not. A publication that loses a race against a later one is replaced on the next access,
+/// so the served rule set converges on the current version.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class RuleSetCache<TRuleSet>
 	where TRuleSet : class

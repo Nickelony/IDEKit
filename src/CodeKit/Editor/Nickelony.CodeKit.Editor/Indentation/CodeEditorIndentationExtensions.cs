@@ -6,21 +6,44 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 
 /// <summary>Detects the indentation of an editor's document and converts it between spaces and tabs.</summary>
 /// <remarks>
-/// <para>
-/// Each conversion replaces only the leading whitespace of the lines that change, as one batch
-/// in one undo step, so the editor's own anchors keep the caret, the selection (a rectangle too), and the scroll
-/// position on their text. A position inside a replaced indentation lands where the engine maps it, at an end
-/// of the new indentation, unless the call asks for <see cref="IndentationCaretMode.VisualColumn"/>,
-/// which keeps its column. The conversion then sets <see cref="CodeEditor.InsertSpaces"/> to match the text,
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Each conversion replaces only the leading whitespace of the lines that change, as one batch in one undo step,
+/// so the editor's own anchors keep the caret, the selection (a rectangle too), and the scroll position on their text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A position inside a replaced indentation lands where the engine maps it, at an end of the new indentation,
+/// unless the call asks for <see cref="IndentationCaretMode.VisualColumn"/>, which keeps its column.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The conversion then sets <see cref="CodeEditor.InsertSpaces"/> to match the text,
 /// and a resize also sets <see cref="CodeEditor.IndentationSize"/>. The options are not part of the undo step,
 /// so undoing a conversion restores the text and keeps the options.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A conversion that changes nothing leaves the document and its undo stack untouched but still sets the options.
-/// An optional edit target routes the batch through a host-owned <see cref="ITextEditTarget"/>
-/// that holds the same content as the editor. These conversions rewrite every line, so a text with a multi-line string
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An optional edit target routes the batch through a host-owned <see cref="ITextEditTarget"/> that holds
+/// the same content as the editor.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// These conversions rewrite every line, so a text with a multi-line string
 /// converts through <see cref="CodeEditorIndentationConversionExtensions"/>, which leaves the text of the literal.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class CodeEditorIndentationExtensions
 {

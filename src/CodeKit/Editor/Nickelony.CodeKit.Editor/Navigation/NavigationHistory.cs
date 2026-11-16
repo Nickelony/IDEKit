@@ -8,28 +8,54 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// Keeps the places a user left and the places they edited, so a host can go back, forward and to the last edit.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A place is a caret and a selection
-/// in a document, held as offsets that every <see cref="HandleTextChanged"/> moves, so an edit above a place
-/// moves it with its text. The history is engine-free and keyed by <see cref="DocumentUri"/> under the identity
-/// policy of its options, so an untitled document has places like a file. A host reports what it sees:
-/// <see cref="Observe"/> for each move of the caret that the user makes, <see cref="RecordEdit"/> for each edit,
-/// and the text changes, renames and deletes of its documents. It carries out a navigation
-/// through a <see cref="NavigationStep"/>: <see cref="BeginBack"/>, <see cref="BeginForward"/>,
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A place is a caret and a selection in a document, held as offsets that every <see cref="HandleTextChanged"/> moves,
+/// so an edit above a place moves it with its text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The history is engine-free and keyed by <see cref="DocumentUri"/> under the identity policy of its options,
+/// so an untitled document has places like a file.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A host reports what it sees: <see cref="Observe"/> for each move of the caret that the user makes,
+/// <see cref="RecordEdit"/> for each edit, and the text changes, renames and deletes of its documents.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It carries
+/// out a navigation through a <see cref="NavigationStep"/>: <see cref="BeginBack"/>, <see cref="BeginForward"/>,
 /// <see cref="BeginLastEdit"/> and <see cref="BeginNextEdit"/> lead to a place, and <see cref="BeginJump"/> keeps
 /// the place that a go to definition, a reference, a search result or a diagnostic leaves.
-/// </para>
-/// <para>
-/// A caret that moves less than <see cref="NavigationHistoryOptions.MergeLineDistance"/>
-/// lines from the place it is at takes that place along and records nothing; any other move puts the place
-/// it left on the back list and empties the forward list. The back list, the forward list and the list of edit
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A caret that moves less than <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines from the place
+/// it is at takes that place along and records nothing. Any other move puts the place it left on the back list
+/// and empties the forward list.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The back list, the forward list and the list of edit
 /// places keep at most <see cref="NavigationHistoryOptions.MaxPlaceCount"/> places each. The history keeps no time:
 /// a place is recorded when it is left, however long the caret stayed.
-/// </para>
-/// <para>
-/// A history belongs to the thread of the editors it observes and is not thread-safe.
-/// <see cref="AvailabilityChanged"/> is raised on that thread.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A history belongs to the thread of the editors it observes and is not thread-safe,
+/// and <see cref="AvailabilityChanged"/> is raised on that thread.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class NavigationHistory
 {

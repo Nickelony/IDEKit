@@ -10,20 +10,34 @@ namespace Nickelony.CodeKit.Editor.Problems;
 /// and filtered.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A host sets the problems of one document at a time, as a language server publishes them, and the tracker
 /// keeps the rest. A tool that reports problems in many documents at once, such as a build,
-/// sets them by its source instead, and each set replaces the earlier one of that source as a whole. Between two sets,
-/// <see cref="HandleTextChanged"/> moves the problems of a document with its edits, so a row stays on its text
-/// while the user types and the tool has not answered yet.
-/// </para>
-/// <para>
+/// sets them by its source instead, and each set replaces the earlier one of that source as a whole.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Between two sets, <see cref="HandleTextChanged"/> moves the problems of a document with its edits, so a row stays
+/// on its text while the user types and the tool has not answered yet.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="Groups"/> holds
 /// the problems that pass <see cref="Filter"/>, grouped as <see cref="ProblemTrackerOptions.Grouping"/> says.
-/// The counts of each group, <see cref="ShownCounts"/> and <see cref="TotalCounts"/> follow the same problems,
-/// and <see cref="TotalCounts"/> ignores the filter. The tracker is safe to call from any thread, and it raises
-/// <see cref="Changed"/> on the thread that changed it.
-/// </para>
+/// <see cref="ShownCounts"/> and <see cref="TotalCounts"/> follow the same problems,
+/// and <see cref="TotalCounts"/> ignores the filter.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The tracker is safe to call from any thread, and it raises <see cref="Changed"/> on the thread that changed it.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class ProblemTracker
 {

@@ -23,8 +23,8 @@ public sealed class HunkActionRequestedEventArgs : EventArgs
 	public DiffHunkActionKind Action { get; }
 
 	/// <summary>
-	/// Whether a handler performed the action itself, so the view leaves its texts alone.
-	/// The default is <see langword="false"/>.
+	/// Whether a handler performed the action itself, so the view leaves its texts alone;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
 	public bool Handled { get; set; }
 }

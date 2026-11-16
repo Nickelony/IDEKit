@@ -9,9 +9,9 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// <remarks>
 /// <para>
 /// A line that is a comment by itself continues with its own marker: the line-comment delimiter,
-/// any repeats of its last character such as the third slash of <c>///</c>, and the whitespace
-/// that followed it. A comment line with no text after its marker ends the comment, so a second Enter does not add
-/// another empty one. A comment that trails code does not continue.
+/// any repeats of its last character such as the third slash of <c>///</c>, and the whitespace after it. A comment line
+/// with no text after its marker ends the comment, so a second Enter adds no empty line. A comment that trails code
+/// does not continue.
 /// </para>
 /// <para>
 /// A block comment in the <c>/*</c> and <c>*/</c> style continues with a star

@@ -9,25 +9,55 @@ namespace Nickelony.CodeKit.Editor;
 /// One text editor in the terms of the text model, so the editor features work over it without naming an editor engine.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Every member runs on the thread of <see cref="Dispatcher"/>, and every event
-/// is raised there. An editor can show no document. Then <see cref="HasDocument"/> is <see langword="false"/>,
-/// the text is empty, and an operation that needs a document throws <see cref="InvalidOperationException"/>,
-/// as its documentation says.
-/// </para>
-/// <para>
-/// Lines and columns are one-based, as the editors count them: the column of the caret
-/// at the start of a line is <c>1</c>, and the column after the last character of a line
-/// is the length of the line plus one. A range of positions is a <see cref="TextPositionRange"/>, which counts lines
-/// and characters from zero. A member that takes a position clamps it to the document, so a caller may pass
-/// what a user typed.
-/// </para>
-/// <para>
-/// A binding creates the editor over its engine control, and the features take it instead of the control.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Every member runs on the thread of <see cref="Dispatcher"/>, and every event is raised there.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An editor can show no document. Then <see cref="HasDocument"/> is <see langword="false"/>, the text is empty,
+/// and an operation that needs a document throws <see cref="InvalidOperationException"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Lines and columns are one-based, as editors count them: the column of the caret at the start of a line is <c>1</c>,
+/// and the column after the last character of a line is the length of the line plus one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A range of positions is a <see cref="TextPositionRange"/>, which counts lines and characters from zero.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A member that takes a position clamps it to the document, so a caller may pass what a user typed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A binding creates the editor over its engine control, and the features take the editor instead of the control.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A host with a control that no binding covers derives from the class and implements every abstract member.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A member added after the first release is virtual with a default, so a derived class keeps compiling.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The extension points that draw into the engine stay bound to the engine and take its types.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public abstract class CodeEditor
 {

@@ -8,14 +8,15 @@ nullable reference types.
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 It holds the engines that bindings and hosts call, such as comment scanning, auto-closing, indentation, find
-and replace, bookmarks and line status, the reader of the `language-configuration.json` of Visual Studio Code and
-the catalog of languages by file name, the context of the editor that an agent reads, and the engine-free
-primitives that several packages share, such as color and change notifications. It works over the text model
-of `Nickelony.CodeKit.Text` (snapshots, ranges, positions and the edit kernel). The find bar builds its regular
-expression with `Nickelony.Toolkit.TextSearch`, the rule that the search of a folder shares. The namespaces are the
-inventory. The language-feature payloads are in `Nickelony.CodeKit.LanguageFeatures`, the provider lifecycle
-in `Nickelony.Lsp.Provider.Abstractions`, and the workspace-edit result contracts in
-`Nickelony.CodeKit.Documents.Views`.
+and replace, bookmarks and line status. It also holds the reader of the `language-configuration.json` of
+Visual Studio Code, the catalog of languages by file name, the context of the editor that an agent reads, and
+the engine-free primitives that several packages share, such as color and change notifications.
+
+It works over the text model of `Nickelony.CodeKit.Text` (snapshots, ranges, positions and the edit kernel).
+The find bar builds its regular expression with `Nickelony.Toolkit.TextSearch`, the rule that the search of a
+folder shares. The namespaces are the inventory. The language-feature payloads are in
+`Nickelony.CodeKit.LanguageFeatures`, the provider lifecycle in `Nickelony.Lsp.Provider.Abstractions`, and the
+workspace-edit result contracts in `Nickelony.CodeKit.Documents.Views`.
 
 ## Getting started
 

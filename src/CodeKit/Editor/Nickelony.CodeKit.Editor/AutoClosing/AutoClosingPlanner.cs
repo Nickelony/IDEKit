@@ -153,10 +153,9 @@ public static class AutoClosingPlanner
 		if (MatchesOpeningToken(context, openingToken))
 			return TryResolveOpeningToken(pair, in context, openingToken, closingString, out action);
 
-		// Typing the closing text, or the leading token of a multi-character closing text, can skip the configured closing text at
-		// the caret. Skip tracking decides whether a manually written closing text is skipped too. An escaped quote-like token
-		// belongs to an escape sequence, so it is not skipped. A wrapping request never resolves a skip, since the typed token
-		// replaces the selection.
+		// Typing the closing text, or the leading token of a multi-character closing text, can skip the configured closing text at the caret.
+		// Skip tracking decides whether a manually written closing text is skipped. An escaped quote-like token belongs to an escape sequence
+		// and is not skipped. A wrapping request never resolves a skip, since the typed token replaces the selection.
 		if (
 			!context.IsWrappingSelection
 			&& IsClosingInput(context.InputText, closingString)

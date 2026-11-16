@@ -12,22 +12,32 @@ namespace Nickelony.CodeKit.Editor.Languages;
 /// into a <see cref="LanguageConfiguration"/>.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The reader accepts the comments and trailing commas that the format allows. A pattern is a string,
 /// or an object with a <c>pattern</c> and <c>flags</c> member, and the flags <c>i</c>, <c>m</c>, and <c>s</c> set
 /// the matching options, so a pattern of Visual Studio Code runs as a .NET pattern. Every pattern gets a match timeout,
 /// because a pattern of a file that a user adds runs on the thread of the editor.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The reader takes the members that the editor has a feature for: <c>comments</c>, <c>brackets</c>,
 /// <c>autoClosingPairs</c> with <c>notIn</c>, <c>autoCloseBefore</c>, <c>surroundingPairs</c>, <c>wordPattern</c>,
 /// <c>indentationRules</c>, <c>folding</c>, and <c>onEnterRules</c>. A missing pair list falls back as the format says:
-/// <c>autoClosingPairs</c> to <c>brackets</c>. The string literals, which comment scanning needs,
-/// come from the pairs whose opening and closing token are one quote. A <c>stringLiterals</c> member
-/// names them outright with <c>double</c>, <c>single</c>, <c>backtick</c>, <c>tripleDouble</c>, <c>tripleSingle</c>,
-/// <c>longBracket</c>, and <c>verbatimDouble</c>; Visual Studio Code ignores that member. The other members,
-/// such as <c>colorizedBracketPairs</c>, are ignored.
-/// </para>
+/// <c>autoClosingPairs</c> to <c>brackets</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The string literals, which comment scanning needs, come from the pairs whose opening and closing
+/// token are one quote. A <c>stringLiterals</c> member names them outright with <c>double</c>, <c>single</c>,
+/// <c>backtick</c>, <c>tripleDouble</c>, <c>tripleSingle</c>, <c>longBracket</c>, and <c>verbatimDouble</c>;
+/// Visual Studio Code ignores that member. The other members, such as <c>colorizedBracketPairs</c>, are ignored.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class LanguageConfigurationParser
 {

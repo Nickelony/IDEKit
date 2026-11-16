@@ -23,12 +23,12 @@ public sealed class DocumentFormatterService : IDocumentFormatterService
 
 		CodeEditorValidation.RequireDocument(editor);
 
-		// The batch, the caret, the selection, and the scroll are all expressed in the editor's document, so every offset belongs to one text.
+		// The batch, the caret, the selection and the scroll are expressed in the editor's document, so every offset belongs to one text.
 		// A supplied target is the apply route, not a second content source. A batch applied to a differing target would corrupt that content
-		// and move the caret through offsets that do not belong to it. The mismatch is verified, because an unverified mismatch is silent, and
-		// the whole-document comparison is negligible next to the formatting.
+		// and move the caret through offsets that do not belong to it.
 		string originalContent = editor.Text;
 
+		// The mismatch is verified, because an unverified mismatch is silent, and the whole-document comparison is negligible next to the formatting.
 		if (editTarget is not null && !string.Equals(editTarget.Text, originalContent, StringComparison.Ordinal))
 			throw new InvalidOperationException("The edit target's content does not match the editor's document.");
 

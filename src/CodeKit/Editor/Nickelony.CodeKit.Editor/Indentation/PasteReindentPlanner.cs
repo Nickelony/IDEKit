@@ -8,14 +8,14 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The planner is stateless and engine-free: a binding captures its document after the paste,
-/// calls <see cref="Plan"/> and applies the edits in the undo step of the paste. Only the leading whitespace
-/// of the pasted lines changes, and a paste of one line changes nothing.
+/// The planner is stateless and engine-free: a binding captures its document after the paste, calls <see cref="Plan"/>,
+/// and applies the edits in the undo step of the paste. Only the leading whitespace of the pasted lines changes,
+/// and a paste of one line changes nothing.
 /// </para>
 /// <para>
 /// The lines keep their indentation relative to each other. Their common indentation is the smallest of the lines
 /// after the first one, and of the first one when it starts with whitespace, because a block copied from the middle
-/// of a line has lost the indentation of its first line. The block then takes a target indentation that depends
+/// of a line has lost the indentation of its first line. The block takes a target indentation that depends
 /// on the caret:
 /// </para>
 /// <list type="bullet">

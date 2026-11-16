@@ -247,11 +247,12 @@ internal ref struct CommentScanner
 				_commentState &= ~CommentStates.Block;
 			}
 
-			// The detected character and the remaining closer characters are still part of the comment and must not be reported as code.
-			// They are consumed at every depth, so an overlapping closer run such as "]]]" cannot reuse a closer character for the next nesting
-			// level. The move already consumed the detected character, so only Length - 1 characters remain; marking it a delimiter move here makes a
-			// one-character closer behave like the longer forms, where no remainder move follows to set the mark.
+			// The detected character and the remaining closer characters are part of the comment and must not be reported as code. They are
+			// consumed at every depth, so an overlapping closer run such as "]]]" cannot reuse a closer character for the next nesting level.
 			_delimiterConsumed = true;
+
+			// The move consumed the detected character, so only Length - 1 characters remain. Marking it a delimiter move here makes a one-character
+			// closer behave like the longer forms, where no remainder move follows to set the mark.
 			SetDelimiterRemainder(_closeBlockDelimiter.Length - 1);
 		}
 		else if (_allowNestedBlockComments && IsAt(index, _openBlockDelimiter))

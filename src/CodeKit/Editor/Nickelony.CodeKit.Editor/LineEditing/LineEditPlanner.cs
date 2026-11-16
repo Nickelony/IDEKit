@@ -10,22 +10,38 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 /// and converting case.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The planner
-/// is stateless and engine-free. A binding captures its document into a snapshot, calls <see cref="TryPlan"/>,
-/// prepares the edits against the snapshot, and applies them as one undo step. The commands that work
-/// on lines act on the lines the selection touches: a non-empty selection that ends at the start of a line
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The planner is stateless and engine-free. A binding captures
+/// its document into a snapshot, calls <see cref="TryPlan"/>, prepares the edits against the snapshot,
+/// and applies them as one undo step.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The commands
+/// that work on lines act on the lines the selection touches: a non-empty selection that ends at the start of a line
 /// excludes that line, and a collapsed selection acts on the caret's line. <see cref="LineEditKind.DeleteToLineEnd"/>,
 /// <see cref="LineEditKind.SwapCharacters"/> and <see cref="LineEditKind.SwapWords"/> act from the caret, and the case
 /// commands act on the selected text, or on the word at the caret when nothing is selected.
-/// </para>
-/// <para>
-/// A copy takes the terminator of the block's last line, otherwise the nearest earlier
-/// terminator, otherwise <see cref="LineEditRequest.FallbackTerminator"/>, otherwise <see cref="Environment.NewLine"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A copy takes the terminator of the block's last line,
+/// otherwise the nearest earlier terminator, otherwise <see cref="LineEditRequest.FallbackTerminator"/>,
+/// otherwise <see cref="Environment.NewLine"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A move or a join never changes the number of terminators, so a text without a final terminator
 /// stays without one, and a move keeps the terminator of every line it moves, so a move down followed by a move
 /// up restores the text.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class LineEditPlanner
 {
@@ -216,9 +232,8 @@ public static class LineEditPlanner
 			int stepEnd = LineEnd(stepLast);
 
 			// The stepped-over lines leave and return before the block, and every line keeps its own terminator, as a move up keeps it.
-			// The lines come back with the terminator that followed them, and the block takes the one that followed it.
-			// The last stepped line has no terminator when it ends the text, so it comes back with the block's terminator, which keeps the text
-			// without a final one.
+			// The lines come back with the terminator that followed them, and the block takes the one that followed it. A last stepped line
+			// with no terminator comes back with the block's, which keeps the text without a final one.
 			string stepped = _snapshot.GetText(blockEnd, stepEnd - blockEnd);
 
 			int blockTerminatorLength = LineTerminatorProbe.GetTerminatorLength(_snapshot, blockEnd);

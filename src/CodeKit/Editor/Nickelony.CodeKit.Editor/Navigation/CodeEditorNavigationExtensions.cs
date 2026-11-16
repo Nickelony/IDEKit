@@ -136,27 +136,37 @@ public static class CodeEditorNavigationExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The caret and selection offsets are clamped, and every boundary is snapped out of the interior
 	/// of a CRLF terminator, between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair,
 	/// to the start of the terminator. Offsets are not remapped between terminator styles, so a location captured
 	/// against one style can shift when the target document uses another.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The recorded caret is honored: inside a non-collapsed selection it is kept, and outside it is clamped
 	/// to the nearest selection edge. A collapsed selection collapses at the recorded caret, so a caret-only location
 	/// is applied unchanged.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// Without a preferred line, the line of the applied selection start is scrolled into view, which is the caret
 	/// line for a location that carries no selection. The reveal needs a laid-out view, so revealing a line
 	/// before the editor's template has been applied scrolls nothing.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// <see cref="NavigationLocation.DocumentUri"/> is not inspected, so a location that belongs to another document
 	/// is applied to <paramref name="editor"/> nonetheless. Callers that navigate across documents must activate
 	/// the target document first.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public static void ApplyLocation(this CodeEditor editor, NavigationLocation location, EditorFocusMode focus = EditorFocusMode.Focus)
 	{

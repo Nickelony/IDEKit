@@ -98,7 +98,7 @@ internal ref struct StringLiteralScanner
 			{
 				// The C# raw-string rule: a quote run at least as long as the opener closes the string only on its own line, after whitespace.
 				// The compiler reports a longer run there as CS8998, and a run at least that long mid-line as CS9000. The scanner closes on the
-				// opener-length prefix of either run and rescans the surplus quotes as code, which the compiler does not do.
+				// opener-length prefix of either run and rescans the surplus quotes as code; the compiler does not.
 				_rawStringQuote = '"';
 				_rawStringDelimiterLength = run;
 				_state = StringState.RawQuote;
@@ -134,10 +134,9 @@ internal ref struct StringLiteralScanner
 			return 0;
 		}
 
-		// A verbatim string opens with an at sign followed by '"': @"..." and the interpolated $@"..." and @$"..." orders.
-		// The opener is consumed in one move, so the next move starts on the first content character. The dollar sign has no other effect,
-		// because interpolation holes are not modeled. ($"@..." is not an interpolation order: the at sign follows the opening quote and is
-		// string content.)
+		// A verbatim string opens with an at sign followed by '"': @"..." and the interpolated $@"..." and @$"..." orders. The opener is one
+		// move, so the next move starts on the first content character. The dollar sign has no other effect, because interpolation holes are
+		// not modeled. ($"@..." is not an interpolation order: the at sign follows the opening quote and is string content.)
 		if (
 			c == '@'
 			&& (_style & StringLiteralStyles.VerbatimDoubleQuoted) != 0

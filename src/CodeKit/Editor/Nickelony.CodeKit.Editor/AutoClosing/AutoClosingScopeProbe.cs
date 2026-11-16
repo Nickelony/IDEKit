@@ -11,9 +11,9 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// <remarks>
 /// <para>
 /// A host with a tokenizer passes its answer as <see cref="AutoClosingOptions.GetScopeAt"/> instead. This probe serves
-/// a host that has only a <see cref="CommentSyntax"/>. It scans the text through the line
+/// a host that has only a <see cref="CommentSyntax"/>. It scans through the line
 /// that holds the point, because a typed pair character asks only about the caret's line. A later question
-/// on the same line costs nothing; one on another line scans again, so a host with large documents creates one probe
+/// on that line costs nothing, and one on another line scans again, so a host with a large document creates one probe
 /// per snapshot and asks about one line.
 /// </para>
 /// <para>

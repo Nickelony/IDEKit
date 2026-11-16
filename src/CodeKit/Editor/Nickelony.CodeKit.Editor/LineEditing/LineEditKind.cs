@@ -41,8 +41,8 @@ public enum LineEditKind
 	InsertLineAbove = 7,
 
 	/// <summary>
-	/// Deletes the text from the caret to the end of its line, or the line break when the caret is at the end
-	/// of the line, so the next line joins it.
+	/// Deletes from the caret to the end of its line, or the line break when the caret is at the end, so the next line
+	/// joins it.
 	/// </summary>
 	DeleteToLineEnd = 8,
 

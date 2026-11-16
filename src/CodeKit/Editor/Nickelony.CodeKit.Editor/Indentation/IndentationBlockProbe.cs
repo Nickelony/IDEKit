@@ -6,18 +6,33 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// Finds the line whose block a conversion of indentation could change, in a language whose blocks are its indentation.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A conversion keeps the columns that the editor shows. A reader that decides the blocks from the indentation,
-/// such as the tokenizer of Python, counts a tab as eight columns when it orders two lines. A line whose indentation
-/// holds a tab is at risk, in both directions, when the editor's tab is wider than eight columns, or is narrower
-/// and a tab sits after a space, because the reader then orders it differently from the editor.
-/// </para>
-/// <para>
-/// Converting to tabs puts a whole number of tabs in front of the spaces that remain, so a line
-/// that opens a block at a column that is not a whole number of levels deep reads deeper than it was, and the lines
-/// of its block with it. A line that opens no block is at risk only through the first rule. A literal line
-/// is no block's.
-/// </para>
+/// such as the tokenizer of Python, counts a tab as eight columns when it orders two lines.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A line whose indentation holds a tab is at risk in both directions when the editor's
+/// tab is wider than eight columns, or narrower with a tab after a space, because the reader then orders it differently
+/// from the editor.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Converting to tabs puts a whole number of tabs in front of the spaces that remain. A line that opens
+/// a block at a column that is not a whole number of levels deep then reads deeper than it was, and so do the lines
+/// of its block.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A line that opens no block is at risk only through the first rule, and a literal line is no block's.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal static class IndentationBlockProbe
 {

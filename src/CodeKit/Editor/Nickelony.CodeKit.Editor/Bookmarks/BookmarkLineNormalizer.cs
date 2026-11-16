@@ -10,8 +10,7 @@ internal static class BookmarkLineNormalizer
 	/// <param name="lineNumbers">The line numbers to normalize; the enumeration is read once.</param>
 	/// <returns>
 	/// The distinct line numbers at or above one, in ascending order; empty for an empty input. A non-empty input
-	/// with none at or above one is a caller bug, and the result is <see langword="null"/>, so a store neither deletes
-	/// nor overwrites what it holds.
+	/// with none at or above one is a caller bug, and the result is <see langword="null"/>, so a store changes nothing.
 	/// </returns>
 	internal static int[]? Normalize(IEnumerable<int> lineNumbers)
 	{

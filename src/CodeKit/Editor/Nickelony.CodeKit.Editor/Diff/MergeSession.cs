@@ -15,11 +15,11 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// of the editor to <see cref="ApplyChange"/>, so the session keeps each conflict's region in step with the text.
 /// </para>
 /// <para>
-/// A change that touches a conflict makes the session compare the conflict's text with each rendering it knows,
+/// A change that touches a conflict makes the session compare the conflict's text with each rendering it knows:
 /// the conflict markers and the four <see cref="MergeResolution"/> values. A match restores that state,
-/// so an undo that brings the markers back reopens the conflict. Any other text that still has a line
+/// so an undo that brings the markers back reopens the conflict. Other text that still has a line
 /// starting with <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> or <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c> keeps the conflict open,
-/// or reopens it when it had a decision, and text without such a line makes it <see cref="MergeConflictState.Edited"/>.
+/// or reopens it when it had a decision; text without such a line makes it <see cref="MergeConflictState.Edited"/>.
 /// </para>
 /// </remarks>
 public sealed class MergeSession
@@ -482,12 +482,11 @@ public sealed class MergeSession
 
 	// The inserted text belongs to the region that holds the offset. An empty conflict at the offset takes it only when the text is one
 	// of its renderings or has conflict marker lines, which is what an undo of its removal inserts.
-	//
-	// Lines inserted at the start of a conflict lie before its first line, so they belong to the region before it, or to the text ahead
-	// of the first region when the conflict is the first one. Lead is how many characters of the inserted text go to the region before
-	// the target.
 	private (int Target, int Lead) FindTargetRegion(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
+		// Lines inserted at the start of a conflict lie before its first line, so they belong to the region before it, or to the text ahead
+		// of the first region when the conflict is the first one. Lead is how many characters of the inserted text go to the region before
+		// the target.
 		if (offset < _bounds[0])
 			return (-1, 0);
 
@@ -511,11 +510,10 @@ public sealed class MergeSession
 	// Whole lines typed at column 1 of a conflict's first line sit before that line. The text from the first line start of the insertion
 	// that leaves a rendering of the conflict stays with the conflict, so an undo that brings back a deleted first line, or marker lines,
 	// restores it.
-	//
-	// An undo that spans from the line before keeps that line out. Without such a start, text that holds marker lines stays with the
-	// conflict and other whole lines go before it.
 	private int GetLeadLength(int index, int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
+		// An undo that spans from the line before keeps that line out. Without such a start, text that holds marker lines stays with the
+		// conflict and other whole lines go before it.
 		if (offset != _bounds[index] || removedLength > 0 || insertedLength == 0 || !Result.Segments[index].IsConflict)
 			return 0;
 

@@ -10,26 +10,42 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// Holds the state of a find box over a text: its matches, the current match, and the edits that replace them.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The controller matches exactly,
-/// over the text a host assigns to <see cref="Text"/>, and reports a malformed or runaway regular expression
-/// through <see cref="FailureKind"/> instead of throwing. Every change of the query, the scope, the text or the current
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The controller matches exactly over the text that a host assigns to <see cref="Text"/>, and reports a malformed
+/// or runaway regular expression through <see cref="FailureKind"/> instead of throwing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Every change of the query, the scope, the text or the current
 /// match raises <see cref="Changed"/> once. A host that shows a counter reads <see cref="Matches"/>
 /// and <see cref="CurrentIndex"/>.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A search that runs past <see cref="MatchBudget"/> does not hold
-/// the calling thread: with a dispatcher, it continues on a pool thread under the cap of <see cref="MatchTimeout"/>,
+/// the calling thread. With a dispatcher, it continues on a pool thread under the cap of <see cref="MatchTimeout"/>,
 /// <see cref="IsSearching"/> is <see langword="true"/> meanwhile, and <see cref="Changed"/> is raised on the dispatcher
 /// when the search ends. A change of the query, the scope or the text ends a search that is running.
-/// </para>
-/// <para>
-/// A host keeps the controller in step with its editor: it assigns the text
-/// after an edit, reports the selection through <see cref="UpdateSelection"/>, selects what <see cref="MoveToNext"/>
-/// and <see cref="MoveToPrevious"/> return, and applies <see cref="GetReplaceCurrentEdit"/>
-/// or <see cref="GetReplaceAllEdits"/> as one batch, so a replace-all is one undo step and moves anchors per match.
-/// The class is not thread-safe: use it on the thread of its dispatcher.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A host assigns the text after an edit, reports the selection through <see cref="UpdateSelection"/>,
+/// and selects what <see cref="MoveToNext"/> and <see cref="MoveToPrevious"/> return.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A host applies <see cref="GetReplaceCurrentEdit"/> or <see cref="GetReplaceAllEdits"/> as one batch,
+/// so a replace-all is one undo step and moves anchors per match.
+/// </description>
+/// </item>
+/// <item><description>The class is not thread-safe: use it on the thread of its dispatcher.</description></item>
+/// </list>
 /// </remarks>
 public sealed class FindController
 {
