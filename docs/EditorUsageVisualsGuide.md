@@ -24,18 +24,20 @@ for it.
 
 Persistence is optional. `Nickelony.CodeKit.Editor.Bookmarks` ships `IBookmarkStore` with
 `BookmarkWorkspaceStore`, which keeps every document's bookmarks in one state file of a workspace, and
-`BookmarkSidecarStore`, which writes a sidecar file next to each document; the
-[editor guide](EditorNavigationGuide.md#bookmarks) says which to take. A host restores bookmarks by passing one-based line
-numbers to `BookmarkTracker.RestoreBookmarks`, or through `BookmarkTracker.RestoreFrom`, which leaves
-the tracker unchanged when the store reports a failed load. A host saves through `SaveTo`, which
-persists the numbers `GetMarkedLineNumbers` reports.
+`BookmarkSidecarStore`, which writes a sidecar file next to each document. The [find, bookmarks and navigation
+history](EditorNavigationGuide.md#bookmarks) page says which to take.
 
-While a `BookmarkMargin` is attached to a text view and the source implements
-`IChangeNotificationSource`, the margin subscribes to the source's `Changed` event and invalidates
-itself, so programmatic toggles and restores need no manual invalidation. A row without a bookmark
-previews the flag at `HoverPreviewOpacity` while the pointer rests on it, so the margin reads as
-clickable before it is used; an icon margin that previews nothing leaves that value at its default of
-zero, as `CodeActionMargin` does. A guarded save reads:
+A host restores bookmarks by passing one-based line numbers to `BookmarkTracker.RestoreBookmarks`, or through
+`BookmarkTracker.RestoreFrom`, which leaves the tracker unchanged when the store reports a failed load. A host
+saves through `SaveTo`, which persists the numbers `GetMarkedLineNumbers` reports.
+
+While a `BookmarkMargin` is attached to a text view and the source implements `IChangeNotificationSource`, the
+margin subscribes to the source's `Changed` event and invalidates itself, so programmatic toggles and restores
+need no manual invalidation.
+
+A row without a bookmark previews the flag at `HoverPreviewOpacity` while the pointer rests on it, so the
+margin reads as clickable before it is used. An icon margin that previews nothing leaves that value at its
+default of zero, as `CodeActionMargin` does. A guarded save looks like this:
 
 ```csharp
 bookmarks.Changed += (_, _) =>
@@ -58,12 +60,14 @@ trailing empty line. Line terminators are normalized before comparison, so CRLF,
 equal.
 
 A host records the baseline after a load or save with `UnsavedChangesTracker.SetBaseline`, or lets the tracker
-follow an `ISavedTextSource` with `Follow`: the tracker takes the saved text of the source as the baseline now and each
-time the source reports a new one. A document view that derives from `DocumentTextViewBase` is such a source. It reports
-the text of each snapshot it synchronizes to that has no unsaved changes, so a save, a reload from disk and a rename move
-the baseline without a call from the host; a view opened on a document that already has unsaved changes has no saved
-text until the next save, and a closed view has none. A different source can render other kinds of change markers, such as git diff lines; the tracker follows the document
-its provider returns, reattaching when the provider returns a different one.
+follow an `ISavedTextSource` with `Follow`: the tracker takes the saved text of the source as the baseline now
+and each time the source reports a new one. A document view that derives from `DocumentTextViewBase` is such a
+source. It reports the text of each snapshot it synchronizes to that has no unsaved changes, so a save, a
+reload from disk and a rename move the baseline without a call from the host. A view opened on a document that
+already has unsaved changes has no saved text until the next save, and a closed view has none.
+
+Another `ILineStatusSource` can render other kinds of change markers, such as git diff lines. The tracker
+follows the document its provider returns, reattaching when the provider returns a different one.
 
 Because the tracker implements `IChangeNotificationSource`, an attached margin invalidates itself after
 `SetBaseline`; a source that does not raise that notification requires the host to invalidate the margin
@@ -105,8 +109,9 @@ editor.TextArea.LeftMargins.Insert(index, new FoldingChevronMargin { FoldingMana
 
 `DiagnosticsRenderer` is an `IBackgroundRenderer` that underlines the segments `ApplySegments` hands it and
 redraws its layer. A host that underlines language-feature diagnostics creates the renderer through the
-[diagnostics controller](EditorLanguageFeaturesDecorationsGuide.md#diagnostics) of its LanguageFeatures binding, and a host
-that draws its own diagnostics projects them with `DiagnosticSegmentConversion.Project`:
+diagnostics controller of its language-features binding, as the [language-features
+decorations](EditorLanguageFeaturesDecorationsGuide.md#diagnostics) page describes. A host that draws its own
+diagnostics projects them with `DiagnosticSegmentConversion.Project`:
 
 ```csharp
 var renderer = new DiagnosticsRenderer(editor.TextArea.TextView);
@@ -140,9 +145,10 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 ## Theming the visuals
 
 The editor itself, the find bar, the find matches and every drawn surface take their colors from keys of
-`EditorResourceKeys`, which the [theming guide](ThemingGuide.md) explains: `EditorSurface.ApplyStyle(editor)` styles an
-editor, its text area and its text view, and a host that creates an editor of its own calls it once. The find bar needs no
-call, because it is a lookless control with a default theme.
+`EditorResourceKeys`, which the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) page owns.
+`EditorSurface.ApplyStyle(editor)` styles an editor, its text area and its text view, and a host that creates
+an editor of its own calls it once. The find bar needs no call, because it is a lookless control with a
+default theme.
 
 `ApplyStyle` also gives the selection the corner radius `EditorSurfaceSelectionRadius`, and it clears the foreground and
 the border that the engine draws on a selection, so the selected text keeps its syntax colors. The line that holds the caret
@@ -182,10 +188,10 @@ IDisposable gutter = EditorGutter.Apply(editor, new EditorGutterOptions { TextPa
   in the stronger color of the key `EditorSurfaceLineNumbersForegroundActive`.
 - **The dotted line goes, and a spacer holds the text padding.** The spacer is the last margin of the gutter and is
   `TextPadding` wide; `KeepSeparator` keeps the dotted line, and a `TextPadding` of `0` adds no spacer.
-- **The shape survives what the engine and the host do to the list.** A toggle of `ShowLineNumbers` creates a new line number
-  margin that the call replaces at the index the engine gave it, so a host that moves its own margins to the front of the
-  gutter after each toggle finds them where it put them, and a margin that joins later, such as the folding margin, is placed
-  before the spacer.
+- **The shape survives what the engine and the host do to the list.** A toggle of `ShowLineNumbers` creates a
+  new line number margin that the call replaces at the index the engine gave it, so a host that moves its own
+  margins to the front of the gutter after each toggle finds them where it put them.
+- **A margin that joins later goes before the spacer.** The folding margin is one such margin.
 - **The list is reshaped after its change event.** The list refuses a change made inside the event, so the call reshapes it
   on the dispatcher of the editor before the next frame. Call it on the thread of the editor.
 - **A second call replaces the first.** `Apply` disposes the earlier handle of the same editor.
@@ -222,8 +228,8 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 - The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added
   earlier and its foreground wins over theirs. A transformer added later wins over it; remove and add the
   colorizer again to run it last. `Dispose` removes it and clears its colors.
-- Set `Comments` to the [comment syntax](EditorGuide.md#brackets) of the language, or a bracket inside a string or a
-  comment takes a color.
+- Set `Comments` to the comment syntax of the language, as the [editor guide](EditorGuide.md#brackets)
+  describes, or a bracket inside a string or a comment takes a color.
 - `Pairs` names the kinds of bracket, the round, square and curly ones by default, so a host adds `<` and `>` with
   `new BracketPair('<', '>')`.
 - `PairBrushes` are used in turn by depth and repeat from the first when the nesting is deeper, `UnmatchedBrush`
@@ -253,8 +259,9 @@ var renderer = new CharacterMarkRenderer(editor.TextArea)
   other call. `Dispose` removes it and closes its tooltip.
 - A mark replaces the character on the screen only. The text of the document, the caret stops, the selection and the
   clipboard keep the character.
-- Each kind of character has an option of its own in `CharacterMarkOptions`, and `MarkInComments` and `MarkInStrings`
-  leave out a scope that the [comment syntax](EditorGuide.md#character-marks) in `Comments` finds.
+- Each kind of character has an option of its own in `CharacterMarkOptions`, and `MarkInComments` and
+  `MarkInStrings` leave out a scope that the comment syntax in `Comments` finds, as the [editor
+  guide](EditorGuide.md#character-marks) describes.
 - The colors are the keys `CharacterMarkRendererForeground`, `CharacterMarkRendererBackground` and
   `CharacterMarkRendererBorderBrush`, which the text view resolves, so a theme switch repaints the boxes.
 - The scan runs once per document version, right after each edit, and a document longer than `MaxTextLength` shows no
@@ -281,7 +288,7 @@ A style names its foreground as an `ArgbColor`, and `null` keeps the editor's th
 color string reads it with `ArgbColor.TryParse`, which accepts `#RGB`, `#ARGB`, `#RRGGBB`, and `#AARRGGBB` and
 nothing else.
 
-Its build-time rejections and its scan order follow the engine's highlight engine:
+Its build-time rejections and its scan order follow the engine's highlighter:
 
 - The engine scans each line from left to right and, at each position, applies the earliest match of any
   rule. When two rules match at the same position, the rule returned first by `BuildRules` wins, so order
