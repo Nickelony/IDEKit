@@ -26,8 +26,8 @@ public interface IWillSaveTarget
 	/// <param name="cancellationToken">A token that can cancel the wait for the server.</param>
 	/// <returns>
 	/// The edit to apply to the document before it is written, or <see langword="null"/> when the server
-	/// asked for none, wants no such call, did not answer within the willSaveWaitUntil timeout of the provider options,
-	/// or the provider has no running server.
+	/// asked for none, wants no such call, did not answer within the willSaveWaitUntil timeout, or the provider
+	/// has no running server.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
