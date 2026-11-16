@@ -11,12 +11,12 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The store changes the file of a document itself, so a move or a delete of a file or of a folder with a document
-/// below it goes to the coordinator, which moves or deletes the file and keeps every view in step. A move that replaces
-/// an item carries the documents of the moved item along as a replacing rename, and refuses when a tracked document
-/// shows the item it would replace. Everything else, such as a file no document tracks and the creation and the copy
-/// of a file, is plain work of the inner file system. A move of an untracked item that replaces a tracked file leaves
-/// the open document of the replaced file to the reload of a changed file, as any change of another program does.
+/// The store changes the file of a document itself, so a move or a delete of a file or of a folder
+/// with a document below it goes to the coordinator, which moves or deletes the file and keeps every view in step.
+/// A move that replaces an item carries the documents of the moved item along as a replacing rename.
+/// Whatever the moved item is, the move is refused, and nothing changes, when a tracked document shows
+/// the item it would replace or an item below it. Everything else, such as a file no document tracks and the creation
+/// and the copy of a file, is plain work of the inner file system.
 /// </para>
 /// <para>
 /// The members run on a pool thread, as the runner of the file operations calls them, so one waits for the coordinator
@@ -107,7 +107,9 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	{
 		if (!_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(sourcePath), out DocumentSnapshot? snapshot))
 		{
+			ThrowWhenItReplacesADocument(sourcePath, destinationPath, overwrite);
 			_inner.Move(sourcePath, destinationPath, overwrite);
+
 			return;
 		}
 
@@ -122,11 +124,31 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: {result.Failure?.Message ?? result.Outcome.ToString()}.");
 	}
 
+	// An item that no document tracks is moved by the inner file system, which would replace the item at the destination under a
+	// document that shows it. The store refuses that for a moved document, so the plain move refuses it too.
+	private void ThrowWhenItReplacesADocument(string sourcePath, string destinationPath, bool overwrite)
+	{
+		if (
+			overwrite
+			&& (
+				_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(destinationPath), out _)
+				|| _coordinator.Documents.GetSnapshotsUnderDirectory(destinationPath).Count > 0
+			)
+		)
+		{
+			throw new IOException(
+				$"\"{Path.GetFileName(sourcePath)}\" was not moved: a document shows \"{Path.GetFileName(destinationPath)}\" or an item below it, which the move would replace."
+			);
+		}
+	}
+
 	private void MoveFolder(string sourcePath, string destinationPath, bool overwrite)
 	{
 		if (_coordinator.Documents.GetSnapshotsUnderDirectory(sourcePath).Count == 0)
 		{
+			ThrowWhenItReplacesADocument(sourcePath, destinationPath, overwrite);
 			_inner.Move(sourcePath, destinationPath, overwrite);
+
 			return;
 		}
 

@@ -119,7 +119,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task Move_ThatReplacesAnItem_IsPlainDiskWork_AndLeavesTheDocumentOfTheReplacedFileToTheReload()
+	public async Task Move_OfAnUntrackedFile_OntoAFileADocumentShows_FailsWithAnIOException_AndChangesNothing()
 	{
 		await using DocumentFileTestHost host = new();
 
@@ -127,10 +127,48 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 		string destination = host.Write("b.txt", "from b");
 
 		await host.OpenAsync(destination);
+
+		await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true)));
+
+		Assert.AreEqual("from a", File.ReadAllText(source));
+		Assert.AreEqual("from b", File.ReadAllText(destination));
+		Assert.IsTrue(host.IsTracked(destination));
+	}
+
+	[TestMethod]
+	public async Task Move_OfAnUntrackedFolder_OntoAFolderWithADocumentBelow_FailsWithAnIOException_AndChangesNothing()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string plain = host.Write(Path.Combine("plain", "plain.txt"), "plain");
+		string kept = host.Write(Path.Combine("library", "deep", "keep.txt"), "the only copy");
+
+		await host.OpenAsync(kept);
+		await host.MakeUnsavedAsync(kept, "the only copy, edited");
+
+		string plainFolder = Path.Combine(host.Folder, "plain");
+		string library = Path.Combine(host.Folder, "library");
+
+		await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(plainFolder, library, overwrite: true)));
+
+		Assert.IsTrue(File.Exists(plain));
+		Assert.AreEqual("the only copy", File.ReadAllText(kept));
+		Assert.IsTrue(host.IsTracked(kept));
+	}
+
+	[TestMethod]
+	public async Task Move_OfAnUntrackedFile_OntoAFileNoDocumentShows_ReplacesItAsPlainDiskWork()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "from a");
+		string destination = host.Write("b.txt", "from b");
+
 		await Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true));
 
 		Assert.AreEqual("from a", File.ReadAllText(destination));
-		Assert.IsTrue(host.IsTracked(destination), "The store still tracks the document of the replaced file, which a reload brings up to date.");
+		Assert.IsFalse(File.Exists(source));
+		Assert.IsEmpty(host.Store.GetSnapshots());
 	}
 
 	[TestMethod]
