@@ -77,6 +77,9 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		}
 	}
 
+	/// <summary>
+	/// Creates a tracker that captures the files below <paramref name="rootFolderPath"/> that match the specifications.
+	/// </summary>
 	/// <param name="rootFolderPath">The root folder whose files are captured into the tracked snapshot.</param>
 	/// <param name="watchSpecifications">
 	/// The file patterns that should participate in the tracked snapshot. The list is copied on assignment.

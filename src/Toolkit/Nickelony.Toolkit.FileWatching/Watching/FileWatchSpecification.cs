@@ -11,8 +11,13 @@ public readonly record struct FileWatchSpecification(string Filter, bool Include
 	/// <param name="specification">The specification to validate.</param>
 	/// <param name="paramName">The parameter name used in the thrown exception.</param>
 	/// <exception cref="ArgumentException">
-	/// The filter is <see langword="null"/>, empty, or whitespace-only, is <c>.</c> or <c>..</c>, is rooted,
-	/// or contains a directory separator, so it cannot address a file-name pattern under the root folder.
+	/// The filter is one of the following, so it cannot address a file-name pattern under the root folder:
+	/// <list type="bullet">
+	/// <item><description><see langword="null"/>, empty, or whitespace-only.</description></item>
+	/// <item><description><c>.</c> or <c>..</c>.</description></item>
+	/// <item><description>Rooted.</description></item>
+	/// <item><description>Contains a directory separator.</description></item>
+	/// </list>
 	/// </exception>
 	public static void Validate(FileWatchSpecification specification, string paramName)
 	{

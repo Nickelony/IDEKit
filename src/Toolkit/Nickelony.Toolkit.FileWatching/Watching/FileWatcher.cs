@@ -37,6 +37,9 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	// 0 = not disposing, 1 = disposing.
 	private int _disposeStarted;
 
+	/// <summary>
+	/// Creates a watcher of the files below <paramref name="rootFolderPath"/> that match the specifications.
+	/// </summary>
 	/// <param name="rootFolderPath">The root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
 	/// <param name="watchSpecifications">
@@ -59,9 +62,16 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="watchSpecifications"/> contains no entries,
-	/// or one of its filters is <see langword="null"/>, empty, whitespace-only, <c>.</c>, <c>..</c>, rooted,
+	/// <paramref name="watchSpecifications"/> is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Empty.</description></item>
+	/// <item>
+	/// <description>
+	/// A list with a filter that is <see langword="null"/>, empty, whitespace-only, <c>.</c>, <c>..</c>, rooted,
 	/// or contains a directory separator.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	public FileWatcher(
 		string rootFolderPath,
