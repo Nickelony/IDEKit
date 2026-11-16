@@ -80,21 +80,21 @@ public static class LanguageFeaturesResourceKeys
 	/// </summary>
 	public static ResourceKey FeaturePopupChromeMaxWidth { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeMaxWidth));
 
-	/// <summary>The background of the frame of the completion window.</summary>
-	public static ResourceKey CompletionPresenterWindowBackground { get; } =
-		Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBackground));
+	/// <summary>The background of the frame of the completion popup.</summary>
+	public static ResourceKey CompletionPresenterPopupBackground { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterPopupBackground));
 
-	/// <summary>The color of the text in the completion window that an item does not color itself.</summary>
-	public static ResourceKey CompletionPresenterWindowForeground { get; } =
-		Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowForeground));
+	/// <summary>The color of the text in the completion popup that an item does not color itself.</summary>
+	public static ResourceKey CompletionPresenterPopupForeground { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterPopupForeground));
 
-	/// <summary>The border brush of the frame of the completion window.</summary>
-	public static ResourceKey CompletionPresenterWindowBorderBrush { get; } =
-		Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderBrush));
+	/// <summary>The border brush of the frame of the completion popup.</summary>
+	public static ResourceKey CompletionPresenterPopupBorderBrush { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterPopupBorderBrush));
 
-	/// <summary>The thickness of the border of the frame of the completion window, as a <c>Thickness</c>.</summary>
-	public static ResourceKey CompletionPresenterWindowBorderThickness { get; } =
-		Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderThickness));
+	/// <summary>The thickness of the border of the frame of the completion popup, as a <c>Thickness</c>.</summary>
+	public static ResourceKey CompletionPresenterPopupBorderThickness { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterPopupBorderThickness));
 
 	/// <summary>The background of the tooltip that shows the documentation of the selected completion item.</summary>
 	public static ResourceKey CompletionPresenterTooltipBackground { get; } =
@@ -219,10 +219,10 @@ public static class LanguageFeaturesResourceKeys
 
 #if AVALONIA
 	/// <summary>
-	/// The style class that the presenter adds to the completion list of a window, which the theme selects to give
-	/// the list the keys of the window.
+	/// The style class that the presenter adds to the completion list of a popup, which the theme selects to give
+	/// the list the keys of the popup.
 	/// </summary>
-	public static string CompletionPresenterWindowStyleClass { get; } = "nickelony-completion-window";
+	public static string CompletionPresenterPopupStyleClass { get; } = "nickelony-completion-popup";
 
 	/// <summary>
 	/// The style class that the presenter adds to the completion tooltip, which the theme selects to give the tooltip
@@ -248,10 +248,10 @@ public static class LanguageFeaturesResourceKeys
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.LanguageFeatures.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>
-	/// The style of the frame of the completion window, which the presenter applies to the frame
+	/// The style of the frame of the completion popup, which the presenter applies to the frame
 	/// with <c>SetResourceReference</c> because a style of this assembly never reaches an engine type.
 	/// </summary>
-	public static ResourceKey CompletionPresenterWindowStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowStyle));
+	public static ResourceKey CompletionPresenterPopupStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterPopupStyle));
 
 	/// <summary>
 	/// The style of the code-action menu, which the presenter applies to the menu with <c>SetResourceReference</c>.
@@ -269,9 +269,7 @@ public static class LanguageFeaturesResourceKeys
 	/// </summary>
 	public static ResourceKey BreadcrumbBarMenuStyle { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarMenuStyle));
 
-	/// <summary>
-	/// The style of the completion tooltip, which the presenter applies like the style of the window.
-	/// </summary>
+	/// <summary>The style of the completion tooltip, which the presenter applies like the style of the popup.</summary>
 	public static ResourceKey CompletionPresenterTooltipStyle { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipStyle));
 
 	/// <summary>

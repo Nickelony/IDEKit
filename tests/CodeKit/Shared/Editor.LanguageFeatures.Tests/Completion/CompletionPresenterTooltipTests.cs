@@ -30,7 +30,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Tooltip_StringDescription_IsShownAsWrappingTextBlock_WithoutScheduledRequests()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -42,13 +42,13 @@ public sealed partial class CompletionPresenterTooltipTests
 					// The hooks carry no scheduled-request callback: tooltip support must not depend on scheduling.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
 					var content = tooltip.Content as TextBlock;
 
@@ -69,7 +69,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		int resolveCount = 0;
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController(
 				hooks: CompletionTooltipTestHelpers.CreateCountingHooks(onResolve: () => resolveCount++),
 
@@ -87,10 +87,10 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50.0));
 
 					// The selection armed the debounce with the delay of the presentation, so the resolve has not run yet.
@@ -104,7 +104,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Tooltip_StringDescription_ShowsAtOnceAsWrappingTextBlock_BeforeTheDebouncedPass()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -115,12 +115,12 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 
 					// The selection change itself writes the description, so moving through the list waits for no delay.
 					var immediateContent = tooltip.Content as TextBlock;
@@ -128,7 +128,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					Assert.IsNotNull(immediateContent, $"Expected a TextBlock but found {tooltip.Content?.GetType().Name ?? "null"}.");
 					Assert.AreEqual(TextWrapping.Wrap, immediateContent.TextWrapping);
 					Assert.AreEqual("A description that must wrap.", immediateContent.Text);
-					Assert.IsTrue(completionWindow.IsTooltipOpen);
+					Assert.IsTrue(completionPopup.IsTooltipOpen);
 					Assert.IsTrue(hosted.Completion.IsTooltipUpdatePending, "The debounced pass has not run yet.");
 
 					PumpPastTooltipDebounce(hosted.Completion);
@@ -145,7 +145,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Tooltip_ResolvedDescription_IsDisplayedAfterDebounce()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: new CompletionPresenterHooks { ResolveDescriptionAsync = (_, _) => Task.FromResult<object?>("resolved description") }
 			);
@@ -159,19 +159,19 @@ public sealed partial class CompletionPresenterTooltipTests
 					// No schedule initialization: the constructor creates the tooltip debouncer.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
 					var content = tooltip.Content as TextBlock;
 
 					Assert.IsNotNull(content);
 					Assert.AreEqual("resolved description", content.Text);
-					Assert.IsTrue(completionWindow.IsTooltipOpen);
+					Assert.IsTrue(completionPopup.IsTooltipOpen);
 				}
 			}
 		}
@@ -180,7 +180,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Tooltip_NullDescriptionWithoutResolver_StaysHidden()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -191,15 +191,15 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
-					Assert.IsFalse(completionWindow.IsTooltipOpen);
+					Assert.IsFalse(completionPopup.IsTooltipOpen);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 				}
 			}
@@ -209,7 +209,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Tooltip_NoSelectedItem_ClosesTheTooltipAndClearsTheState()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -220,24 +220,24 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 
 					// Clearing the selection drives the documented "no selected item" branch of the debounced
 					// update: an already open tooltip closes and the presentation state resets.
 					ListBox listBox =
-						completionWindow.CompletionList.ListBox ?? throw new InvalidOperationException("The completion list box was not available.");
+						completionPopup.CompletionList.ListBox ?? throw new InvalidOperationException("The completion list box was not available.");
 
 					listBox.SelectedItem = null;
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					Assert.IsFalse(completionWindow.IsTooltipOpen);
+					Assert.IsFalse(completionPopup.IsTooltipOpen);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 					Assert.IsNull(hosted.Controller.CurrentPresentation.TooltipContent);
 				}
@@ -252,7 +252,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		int resolverCalls = 0;
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: new CompletionPresenterHooks
 				{
@@ -272,19 +272,19 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
 					// The item's synchronous description was applied first; the resolver's null content then hides
 					// the tooltip instead of leaving the previous content visible.
 					Assert.AreEqual(1, resolverCalls);
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
-					Assert.IsFalse(completionWindow.IsTooltipOpen);
+					Assert.IsFalse(completionPopup.IsTooltipOpen);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 					Assert.IsNull(hosted.Controller.CurrentPresentation.TooltipContent);
 				}
@@ -296,7 +296,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Dismiss_WithVisibleTooltip_HidesTheTooltipAndClearsThePresentation()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -307,22 +307,22 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 
 					// Closing the window hides the tooltip with the window and resets the presentation state.
 					hosted.Completion.Dismiss();
 
-					Assert.IsFalse(completionWindow.IsTooltipOpen);
+					Assert.IsFalse(completionPopup.IsTooltipOpen);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
-					Assert.IsNull(hosted.Presenter.ActiveWindow);
+					Assert.IsNull(hosted.Presenter.ActivePopup);
 				}
 			}
 		}
@@ -333,7 +333,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var content = new StackPanel();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -344,15 +344,15 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new StubCompletionData("sample", content)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
 					// Non-string descriptions are opaque to the controller and are assigned to the tooltip unchanged
 					// instead of being wrapped like string descriptions.
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
 					Assert.AreSame(content, tooltip.Content);
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsTooltipVisible);

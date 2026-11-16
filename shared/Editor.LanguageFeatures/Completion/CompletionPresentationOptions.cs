@@ -13,40 +13,40 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Groups the window options and the settings that configure a <see cref="CompletionPresenter"/>.</summary>
+/// <summary>Groups the popup options and the settings that configure a <see cref="CompletionPresenter"/>.</summary>
 /// <remarks>
 /// <para>
 /// Grouping them gives the presenter's constructor one presentation argument instead of one adjacent
-/// argument per option. The window options reject <see langword="null"/> and validate their own values
+/// argument per option. The popup options reject <see langword="null"/> and validate their own values
 /// when they are assigned, and the tooltip delay and offset reject a negative or non-finite value, so a presentation
-/// that exists is valid on its own. The presenter still rejects window options whose maximum width cannot hold
+/// that exists is valid on its own. The presenter still rejects popup options whose maximum width cannot hold
 /// the minimum content width plus the chrome, because only the constructor sees those members together.
 /// </para>
 /// <para>
-/// The look of the window and of the tooltip is a set of keys,
+/// The look of the popup and of the tooltip is a set of keys,
 /// which <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md">the theming guide</see> describes.
 /// </para>
 /// </remarks>
 public sealed record CompletionPresentationOptions
 {
-	private readonly CompletionWindowOptions _windowOptions = CompletionWindowOptions.Default;
+	private readonly CompletionPopupOptions _popupOptions = CompletionPopupOptions.Default;
 
 	private readonly TimeSpan _commitResolveTimeout = TimeSpan.FromMilliseconds(250.0);
 	private readonly TimeSpan _tooltipResolveDelay = TimeSpan.FromMilliseconds(120.0);
 
 	private readonly double _tooltipHorizontalOffset = 10.0;
 
-	/// <summary>The presentation with the default window options and tooltip settings.</summary>
+	/// <summary>The presentation with the default popup options and tooltip settings.</summary>
 	public static CompletionPresentationOptions Default { get; } = new();
 
 	/// <summary>
-	/// The completion window's sizing and behavior options; defaults to <see cref="CompletionWindowOptions.Default"/>.
+	/// The completion popup's sizing and behavior options; defaults to <see cref="CompletionPopupOptions.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public CompletionWindowOptions WindowOptions
+	public CompletionPopupOptions PopupOptions
 	{
-		get => _windowOptions;
-		init => _windowOptions = value ?? throw new ArgumentNullException(nameof(WindowOptions));
+		get => _popupOptions;
+		init => _popupOptions = value ?? throw new ArgumentNullException(nameof(PopupOptions));
 	}
 
 	/// <summary>
@@ -54,7 +54,7 @@ public sealed record CompletionPresentationOptions
 	/// </summary>
 	/// <remarks>
 	/// The presenter
-	/// anchors the tooltip to the item list, not to the completion window, and applies the placement unconditionally.
+	/// anchors the tooltip to the item list, not to the completion popup, and applies the placement unconditionally.
 	/// <see cref="CompletionPresenterHooks.ConfigureTooltip"/> runs after it and can override the value.
 	/// </remarks>
 	public PlacementMode TooltipPlacement { get; init; } =
@@ -87,7 +87,7 @@ public sealed record CompletionPresentationOptions
 	}
 
 	/// <summary>
-	/// Whether the engine narrows the list of the window against the typed word, <see langword="true"/> by default.
+	/// Whether the engine narrows the list of the popup against the typed word, <see langword="true"/> by default.
 	/// </summary>
 	/// <remarks>
 	/// The engine hides an item whose text its own match rejects, after the session

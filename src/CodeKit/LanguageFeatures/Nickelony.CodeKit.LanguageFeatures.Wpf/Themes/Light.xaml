@@ -11,9 +11,9 @@
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBorderBrush}" Color="#A0A0A0" />
 
 	<!-- CompletionPresenter -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground}" Color="#FFFFFF" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground}" Color="#1E1E1E" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush}" Color="#A0A0A0" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterPopupForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderBrush}" Color="#A0A0A0" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground}" Color="#1E1E1E" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush}" Color="#A0A0A0" />

@@ -55,7 +55,7 @@ public static class InlineCompletionControllerFactory
 	/// </param>
 	/// <param name="isPopupOpen">
 	/// Tells whether a popup that takes the same keys is open,
-	/// such as a completion window, or <see langword="null"/> when none is. The keys leave the suggestion alone
+	/// such as a completion popup, or <see langword="null"/> when none is. The keys leave the suggestion alone
 	/// while it returns <see langword="true"/>, so the popup takes Tab and Escape first.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
@@ -77,7 +77,7 @@ public static class InlineCompletionControllerFactory
 	/// Tab accepts the whole suggestion, Ctrl+Right accepts its next word, Alt+]
 	/// and Alt+[ show the next and the previous one, and Escape dismisses it. Each key acts only while a suggestion
 	/// is on show, no selection exists and no modal input handler is active and <paramref name="isPopupOpen"/>
-	/// does not report a popup, so an open completion window takes Tab first and Tab indents as usual otherwise.
+	/// does not report a popup, so an open completion popup takes Tab first and Tab indents as usual otherwise.
 	/// </para>
 	/// <para>
 	/// When the text area replaces its document, the controller removes the suggestion and asks and shows nothing more,
@@ -210,7 +210,7 @@ public static class InlineCompletionControllerFactory
 #if AVALONIA
 			textArea.AddHandler(InputElement.KeyDownEvent, (EventHandler<KeyEventArgs>)HandleKeyDown, RoutingStrategies.Tunnel);
 #else
-			// An instance handler runs after the class handlers of the text area, which hand the key to a stacked input handler such as a completion window.
+			// An instance handler runs after the class handlers of the text area, which hand the key to a stacked input handler such as a completion popup.
 			textArea.PreviewKeyDown += HandleKeyDown;
 #endif
 		}
@@ -253,7 +253,7 @@ public static class InlineCompletionControllerFactory
 		bool isPlain
 	)
 	{
-		// A selection or a modal input handler, such as a completion window or a snippet session, owns these keys.
+		// A selection or a modal input handler, such as a completion popup or a snippet session, owns these keys.
 		if (
 			isPopupOpen?.Invoke() == true
 			|| !textArea.Selection.IsEmpty

@@ -42,7 +42,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -54,7 +54,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
@@ -62,7 +62,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 					// One keystroke both accepted the item and typed the character after the committed text.
 					Assert.AreEqual("print(", hosted.Editor.Text);
 					Assert.AreEqual("print(".Length, hosted.Editor.TextArea.Caret.Offset);
-					Assert.IsFalse(hosted.Presenter.IsWindowOpen);
+					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
@@ -74,7 +74,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "re");
@@ -94,7 +94,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 						}
 					);
 
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
@@ -116,7 +116,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pri");
@@ -128,14 +128,14 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 3);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 3);
 					hosted.Editor.CaretOffset = 3;
 
 					TypeThroughInputRoute(hosted.Editor, "n");
 
 					// The character extended the query instead of accepting the item, so the window stays open.
 					Assert.AreEqual("prin", hosted.Editor.Text);
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
@@ -147,7 +147,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -159,7 +159,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "()");
@@ -176,7 +176,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -188,7 +188,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
@@ -205,7 +205,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(presentation: CreatePresentation() with { AcceptOnCommitCharacters = false }, text: "pr");
@@ -217,7 +217,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
@@ -234,7 +234,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -246,13 +246,13 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
 
 					Assert.AreEqual("print(", hosted.Editor.Text);
-					Assert.IsFalse(hosted.Presenter.IsWindowOpen);
+					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
@@ -264,7 +264,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -278,13 +278,13 @@ public sealed class CompletionPresenterCommitCharacterTests
 					// A host item type opts into the policy through the interface, so it is not limited to the
 					// package's default completion-data adapter.
 					var item = new StubCompletionData("print", commitCharacters: ["("]);
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
 
 					Assert.AreEqual("print(", hosted.Editor.Text);
-					Assert.IsFalse(hosted.Presenter.IsWindowOpen);
+					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
@@ -296,7 +296,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -316,7 +316,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 						}
 					);
 
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
@@ -341,7 +341,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -356,7 +356,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 					hosted.Editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(hosted.Editor, e, AutoClosingOptions.Default);
 
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
@@ -374,7 +374,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
@@ -401,7 +401,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
@@ -420,7 +420,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -434,13 +434,13 @@ public sealed class CompletionPresenterCommitCharacterTests
 					// The declared set carries multiple entries and the match is the second one, exercising the
 					// list scan beyond its first entry.
 					CompletionItemAdapter item = CreateCommitItem("print", ".", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, "(");
 
 					Assert.AreEqual("print(", hosted.Editor.Text);
-					Assert.IsFalse(hosted.Presenter.IsWindowOpen);
+					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
@@ -452,7 +452,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr", configureEditor: ConsumeInputBeforeController);
@@ -464,7 +464,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
-					OpenWindowWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
+					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
 					hosted.Editor.CaretOffset = 2;
 
 					// An input service subscribed ahead of the controller consumed the character, so the policy
@@ -472,19 +472,19 @@ public sealed class CompletionPresenterCommitCharacterTests
 					TypeThroughInputRoute(hosted.Editor, "(");
 
 					Assert.AreEqual("pr", hosted.Editor.Text);
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
 	}
 
 	[TestMethod]
-	public void TypedCommitCharacter_WithoutAnOpenWindow_IsIgnored()
+	public void TypedCommitCharacter_WithoutAnOpenPopup_IsIgnored()
 	{
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr");
@@ -505,9 +505,9 @@ public sealed class CompletionPresenterCommitCharacterTests
 		}
 	}
 
-	private static CompletionPopup OpenWindowWithSelection(
+	private static CompletionPopup OpenPopupWithSelection(
 		CompletionPresenter completion,
-		CompletionWindowPresenter presenter,
+		CompletionPopupPresenter presenter,
 		ICompletionData item,
 		int startOffset,
 		int endOffset
@@ -515,7 +515,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 	{
 		Assert.IsTrue(completion.OpenOrRefresh([item], TextRange.FromBounds(startOffset, endOffset)));
 
-		CompletionPopup window = presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+		CompletionPopup window = presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 		window.CompletionList.SelectedItem = item;
 

@@ -34,45 +34,45 @@
 		</member>
 
 		<member name="SetContentWidth">
-			<summary>Sets the width of the completion window's content.</summary>
-			<param name="window">The completion window to size.</param>
+			<summary>Sets the width of the completion popup's content.</summary>
+			<param name="popup">The completion popup to size.</param>
 			<param name="width">The content width, already clamped by the caller.</param>
 		</member>
 
 		<member name="RefreshItems">
 			<summary>
-			  Makes the list of the completion window show the items that its collection holds after a replacement.
+			  Makes the list of the completion popup show the items that its collection holds after a replacement.
 			</summary>
-			<param name="window">The completion window whose list shows the items.</param>
+			<param name="popup">The completion popup whose list shows the items.</param>
 		</member>
 
-		<member name="CreateWindow">
+		<member name="CreatePopup">
 			<summary>
-			  Creates a completion window that carries the keyed look of the completion frame and the height cap.
+			  Creates a completion popup that carries the keyed look of the completion frame and the height cap.
 			</summary>
-			<param name="textArea">The text area the window completes in.</param>
-			<param name="maxHeight">The maximum window height.</param>
-			<returns>The created window, which is not shown yet.</returns>
+			<param name="textArea">The text area the popup completes in.</param>
+			<param name="maxHeight">The maximum popup height.</param>
+			<returns>The created popup, which is not shown yet.</returns>
 		</member>
 
 		<member name="MeasureRequiredWidth">
 			<summary>
-			  Measures the width that the completion window needs to show
-			  the items without clipping them, under the item template, the chrome and the font that the window's
+			  Measures the width that the completion popup needs to show
+			  the items without clipping them, under the item template, the chrome and the font that the popup's
 			  list carries now, which a host sets on the list and which is not read from the editor.
 			</summary>
-			<param name="window">
-			  The completion window whose item template, item container style and font the measurement reproduces.
+			<param name="popup">
+			  The completion popup whose item template, item container style and font the measurement reproduces.
 			</param>
-			<param name="textArea">The text area the window completes in.</param>
+			<param name="textArea">The text area the popup completes in.</param>
 			<param name="items">
 			  The items to measure, laid out together without virtualization, so the caller bounds their number.
 			</param>
 			<param name="maxHeight">
-			  The maximum window height, which decides whether the list needs a vertical scroll bar.
+			  The maximum popup height, which decides whether the list needs a vertical scroll bar.
 			</param>
 			<returns>
-			  The width of the window in device-independent units, including its chrome and the room of a vertical
+			  The width of the popup in device-independent units, including its chrome and the room of a vertical
 			  scroll bar that takes space.
 			</returns>
 		</member>

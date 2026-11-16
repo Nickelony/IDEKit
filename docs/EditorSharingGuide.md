@@ -36,7 +36,7 @@ Lever A extends to shared helpers:
 - A helper that a package outside `CodeKit` needs lives in a `Nickelony.Toolkit.*` package that both reference, with
   its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
   `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
-- A helper that only the language-features bindings use, such as `CompletionWindowSizing`, is editor source of its
+- A helper that only the language-features bindings use, such as `CompletionPopupSizing`, is editor source of its
   slice: it sits in `shared/Editor.LanguageFeatures/Completion/` and declares the binding namespace in its `#if`
   header.
 - Every helper that stays linked has a direct test in an assembly that compiles it.
@@ -73,7 +73,7 @@ Placement rules a new binding follows:
   when the type has a single member; do not fold them into the shipping type's file.
 - A hook marks an interleaving point only. State that a test reads is an `internal` property of its owner
   (`CompletionPresenter.IsTooltipUpdatePending`), and a dependency that a test replaces is a constructor
-  parameter (the show action of `CompletionWindowPresenter`).
+  parameter (the show action of `CompletionPopupPresenter`).
 - A click that a test cannot position goes through `LineStatusIconMarginBase.TryHandleClickAt`, which the press
   handler calls too.
 - Shared controller code holds the dispatcher only as the neutral `IUiDispatcher` and debounces through
@@ -283,7 +283,7 @@ causes:
   `FoldingChevronMargin`, while the icons fill and close their figures.
 - The bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot reach an internal seam of
   `Editor`, so a second seam would repeat the figure calls for one use.
-- **An engine window model** (`CompletionSeam`): the construction of the popup is the difference - each binding builds
+- **An engine popup model** (`CompletionSeam`): the construction of the popup is the difference - each binding builds
   its `CompletionPopup` over the `Popup` and the completion list of its engine, with the row template, the tooltip
   host, the placement and the engine events that move and close it. The type, its session, its input handler, its
   placement geometry and the tooltip pipeline are shared source, and the engine half of each partial type holds what
@@ -398,7 +398,7 @@ rather than adding a region at each call:
   directly.
 - `DispatcherTestHelpers` has one overload set in both toolkits' twins, so a shared test can
   name the priority without naming the timeout (section 5.1 gives the cause).
-- `CompletionWindowTestHelpers` and `CodeActionTestHelpers` are declared in the `TestSupport/` folder of each
+- `CompletionPresenterTestHelpers` and `CodeActionTestHelpers` are declared in the `TestSupport/` folder of each
   binding test project under one type name and one member set. A setup, an assertion or an event that the
   engines spell differently lives there once, and the shared test calls it without an `#if`.
 - `TestThreads.CaptureFailure` runs an action on a dedicated thread in every binding, because `Task.Run`
@@ -451,8 +451,8 @@ pairs group by their dominant cause:
 - **The window access model** (a Win32 activation hook against a deliberate no-op, because the Avalonia engine
   owns the popup): the WPF-only window-interop tests.
 - **The routed-event model** (a click raised on the item container against one raised on a non-visual inline
-  through the list box): each binding's `CompletionPresenterWindowTests.Host.cs` partial completes the
-  shared `CompletionPresenterWindowTests` class and keeps the host-composition and interaction branches.
+  through the list box): each binding's `CompletionPresenterPopupTests.Host.cs` partial completes the
+  shared `CompletionPresenterPopupTests` class and keeps the host-composition and interaction branches.
 
 The dispatcher helper is a twin pair, not a fork: `tests/TestSupport/Wpf/DispatcherTestHelpers.cs` and
 `tests/TestSupport/Avalonia/DispatcherTestHelpers.cs` hold one overload set, and only the usings and the dispatcher

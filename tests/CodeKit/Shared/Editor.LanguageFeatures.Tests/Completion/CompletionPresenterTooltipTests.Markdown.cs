@@ -35,7 +35,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: builder.Hooks());
 
 		using (hosted.HostWindow)
@@ -46,17 +46,17 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 
 					// The editor's handler wrote the raw Markdown first; the element replaced it before any frame could show it, so the debounce did not run.
 					Assert.IsTrue(hosted.Completion.IsTooltipUpdatePending);
 					Assert.HasCount(1, builder.Inputs);
 					Assert.AreEqual(FormatMarkdown, builder.Inputs[0]);
-					Assert.AreSame(builder.Built[0], GetCompletionTooltip(completionWindow).Content);
-					Assert.IsTrue(completionWindow.IsTooltipOpen);
+					Assert.AreSame(builder.Built[0], GetCompletionTooltip(completionPopup).Content);
+					Assert.IsTrue(completionPopup.IsTooltipOpen);
 				}
 			}
 		}
@@ -67,7 +67,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: builder.Hooks());
 
 		using (hosted.HostWindow)
@@ -78,15 +78,15 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					ToolTip tooltip = GetCompletionTooltip(completionWindow);
+					ToolTip tooltip = GetCompletionTooltip(completionPopup);
 
-					Assert.IsTrue(completionWindow.IsTooltipOpen);
+					Assert.IsTrue(completionPopup.IsTooltipOpen);
 					Assert.Contains(tooltip.Content, builder.Built, "The tooltip shows an element the builder returned.");
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 
@@ -105,7 +105,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: builder.Hooks());
 
 		using (hosted.HostWindow)
@@ -118,13 +118,13 @@ public sealed partial class CompletionPresenterTooltipTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([plain], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "print");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "print");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					var content = GetCompletionTooltip(completionWindow).Content as TextBlock;
+					var content = GetCompletionTooltip(completionPopup).Content as TextBlock;
 
 					Assert.IsNotNull(content);
 					Assert.AreEqual("**not** markdown", content.Text);
@@ -139,7 +139,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Tooltip_MarkdownDocumentationWithoutABuilder_ShowsTheMarkdownAsWrappingText()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -150,13 +150,13 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					var content = GetCompletionTooltip(completionWindow).Content as TextBlock;
+					var content = GetCompletionTooltip(completionPopup).Content as TextBlock;
 
 					Assert.IsNotNull(content);
 					Assert.AreEqual(FormatMarkdown, content.Text);
@@ -172,7 +172,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder { Build = _ => null };
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: builder.Hooks());
 
 		using (hosted.HostWindow)
@@ -183,13 +183,13 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					Assert.AreEqual(FormatMarkdown, (GetCompletionTooltip(completionWindow).Content as TextBlock)?.Text);
+					Assert.AreEqual(FormatMarkdown, (GetCompletionTooltip(completionPopup).Content as TextBlock)?.Text);
 				}
 			}
 		}
@@ -201,7 +201,7 @@ public sealed partial class CompletionPresenterTooltipTests
 		var logger = new RecordingLogger();
 		var builder = new RecordingMarkdownBuilder { Build = _ => throw new InvalidOperationException("The Markdown renderer failed.") };
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: builder.Hooks(), logger: logger);
 
 		using (hosted.HostWindow)
@@ -212,13 +212,13 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					Assert.AreEqual(FormatMarkdown, (GetCompletionTooltip(completionWindow).Content as TextBlock)?.Text);
+					Assert.AreEqual(FormatMarkdown, (GetCompletionTooltip(completionPopup).Content as TextBlock)?.Text);
 					Assert.IsNotEmpty(logger.Entries);
 					Assert.IsTrue(logger.Entries.All(entry => entry.EventId.Id == 1001));
 				}
@@ -231,7 +231,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: builder.Hooks());
 
 		using (hosted.HostWindow)
@@ -247,15 +247,15 @@ public sealed partial class CompletionPresenterTooltipTests
 						)
 					);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "print");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "print");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					var content = GetCompletionTooltip(completionWindow).Content as TextBlock;
+					var content = GetCompletionTooltip(completionPopup).Content as TextBlock;
 
 					Assert.IsNotNull(content);
 					Assert.AreEqual("Prints its arguments.", content.Text);
@@ -270,7 +270,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: builder.Hooks());
 
 		using (hosted.HostWindow)
@@ -281,15 +281,15 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", FormatMarkdown)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
 					// A host item supplies its own description, so only the default adapter's documentation has a kind.
 					Assert.IsEmpty(builder.Inputs);
-					Assert.AreEqual(FormatMarkdown, (GetCompletionTooltip(completionWindow).Content as TextBlock)?.Text);
+					Assert.AreEqual(FormatMarkdown, (GetCompletionTooltip(completionPopup).Content as TextBlock)?.Text);
 				}
 			}
 		}
@@ -300,7 +300,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: builder.Hooks(
 					resolveDescriptionAsync: (_, _) => Task.FromResult<object?>(new MarkupContent(FormatMarkdown, MarkupKind.Markdown))
@@ -318,18 +318,18 @@ public sealed partial class CompletionPresenterTooltipTests
 						hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("format"))], TextRange.FromBounds(0, 0))
 					);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
 					DispatcherTestHelpers.PumpUntil(() => builder.Inputs.Count > 0);
 
-					ToolTip tooltip = GetCompletionTooltip(completionWindow);
+					ToolTip tooltip = GetCompletionTooltip(completionPopup);
 
 					Assert.AreEqual(FormatMarkdown, builder.Inputs[0]);
 					Assert.Contains(tooltip.Content, builder.Built);
-					Assert.IsTrue(completionWindow.IsTooltipOpen);
+					Assert.IsTrue(completionPopup.IsTooltipOpen);
 
 					Assert.AreEqual(
 						new MarkupContent(FormatMarkdown, MarkupKind.Markdown),
@@ -345,7 +345,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		var builder = new RecordingMarkdownBuilder();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: builder.Hooks(resolveDescriptionAsync: (_, _) => Task.FromResult<object?>(new MarkupContent("Resolved text.")))
 			);
@@ -360,14 +360,14 @@ public sealed partial class CompletionPresenterTooltipTests
 						hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("format"))], TextRange.FromBounds(0, 0))
 					);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.SelectItem(completionWindow, "format");
+					CompletionPresenterTestHelpers.SelectItem(completionPopup, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
-					DispatcherTestHelpers.PumpUntil(() => GetCompletionTooltip(completionWindow).Content is TextBlock);
+					DispatcherTestHelpers.PumpUntil(() => GetCompletionTooltip(completionPopup).Content is TextBlock);
 
-					Assert.AreEqual("Resolved text.", (GetCompletionTooltip(completionWindow).Content as TextBlock)?.Text);
+					Assert.AreEqual("Resolved text.", (GetCompletionTooltip(completionPopup).Content as TextBlock)?.Text);
 					Assert.IsEmpty(builder.Inputs);
 				}
 			}

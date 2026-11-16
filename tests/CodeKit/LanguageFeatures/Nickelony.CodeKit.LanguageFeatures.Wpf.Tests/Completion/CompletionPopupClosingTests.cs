@@ -118,7 +118,7 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 		Assert.IsTrue(shown.Popup.IsOpen);
 
 		Keyboard.ClearFocus();
@@ -131,7 +131,7 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
@@ -143,7 +143,7 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 
 		TestWindowActivation.Deactivate(shown.HostWindow);
 
@@ -155,7 +155,7 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 
 		shown.HostWindow.WindowState = WindowState.Minimized;
 

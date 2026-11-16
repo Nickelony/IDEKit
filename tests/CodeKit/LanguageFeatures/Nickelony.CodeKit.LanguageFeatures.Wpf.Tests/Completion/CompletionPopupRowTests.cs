@@ -24,7 +24,7 @@ public sealed class CompletionPopupRowTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController();
@@ -43,7 +43,7 @@ public sealed class CompletionPopupRowTests
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 0)));
 
 					CompletionPopup popup =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					ListBox listBox = popup.CompletionList.ListBox;
 

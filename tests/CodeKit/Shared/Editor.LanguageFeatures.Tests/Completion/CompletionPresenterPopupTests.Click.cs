@@ -5,7 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -25,15 +25,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// <summary>
 /// Covers whether a single click on a completion item inserts it, which <c>AcceptOnSingleClick</c> sets.
 /// </summary>
-public sealed partial class CompletionPresenterWindowTests
+public sealed partial class CompletionPresenterPopupTests
 {
 	[TestMethod]
-	public void ClickOnAnItem_ByDefault_SelectsItAndLeavesTheWindowOpen()
+	public void ClickOnAnItem_ByDefault_SelectsItAndLeavesThePopupOpen()
 	{
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController();
@@ -46,13 +46,13 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					RaiseItemContainerClick(completionWindow, 1);
+					RaiseItemContainerClick(completionPopup, 1);
 
-					Assert.AreEqual("second", completionWindow.CompletionList.SelectedItem?.Text);
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.AreEqual("second", completionPopup.CompletionList.SelectedItem?.Text);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 					Assert.AreEqual("sample", hosted.Editor.Text);
 				}
 			}
@@ -60,12 +60,12 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
-	public void ClickOnAnItem_WithAcceptOnSingleClick_InsertsItAndClosesTheWindow()
+	public void ClickOnAnItem_WithAcceptOnSingleClick_InsertsItAndClosesThePopup()
 	{
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(presentation: CreatePresentation() with { AcceptOnSingleClick = true });
@@ -78,13 +78,13 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					RaiseItemContainerClick(completionWindow, 1);
+					RaiseItemContainerClick(completionPopup, 1);
 
 					Assert.AreEqual("second", hosted.Editor.Text);
-					Assert.IsFalse(hosted.Presenter.IsWindowOpen);
+					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}

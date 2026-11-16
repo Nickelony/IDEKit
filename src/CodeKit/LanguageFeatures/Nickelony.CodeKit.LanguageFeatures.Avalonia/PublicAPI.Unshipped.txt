@@ -97,8 +97,8 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOpt
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.TooltipPlacement.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.TooltipResolveDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.TooltipResolveDelay.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.WindowOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.WindowOptions.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.PopupOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.PopupOptions.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.ApplyDirective(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective directive) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.CancelTooltipUpdate() -> void
@@ -107,7 +107,7 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Dismi
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.OpenOrRefresh(System.Collections.Generic.IReadOnlyList<AvaloniaEdit.CodeCompletion.ICompletionData!>! items, Nickelony.CodeKit.Text.TextRange replacementRange) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.ScheduleDismissWhenEmpty() -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.WindowPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.PopupPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopupPresenter!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.CompletionItemFactory.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!, AvaloniaEdit.CodeCompletion.ICompletionData!>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.CompletionItemFactory.init -> void
@@ -116,8 +116,8 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.BuildMarkdownContent.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ConfigureTooltip.get -> System.Action<Avalonia.Controls.ToolTip!>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ConfigureTooltip.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ConfigureWindow.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopup!>?
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ConfigureWindow.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ConfigurePopup.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopup!>?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ConfigurePopup.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.GetDisplayInfo.get -> System.Func<AvaloniaEdit.CodeCompletion.ICompletionData!, (string! Text, string? Detail)>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.GetDisplayInfo.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ItemAdapter.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks?
@@ -128,10 +128,10 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionScopeTracker
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionScopeTracker.CompletionScopeTracker(AvaloniaEdit.Document.TextDocument! document, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionScopeTracker.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionScopeTracker.ScopeAt(int offset) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter.Close() -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter.IsWindowOpen.get -> bool
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter.WindowClosed -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopupPresenter
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopupPresenter.Close() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopupPresenter.IsPopupOpen.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopupPresenter.PopupClosed -> System.EventHandler?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics.DiagnosticsControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights.DocumentHighlightControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights.DocumentHighlightRenderer
@@ -332,11 +332,11 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.FeaturePopupChrome
 Nickelony.CodeKit.LanguageFeatures.Avalonia.FeaturePopupChrome.FeaturePopupChrome() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys
 static readonly Nickelony.CodeKit.LanguageFeatures.Avalonia.FeaturePopupChrome.ContentProperty -> Avalonia.StyledProperty<object?>!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground.get -> string!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush.get -> string!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness.get -> string!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground.get -> string!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderThickness.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterPopupForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterPopupStyleClass.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness.get -> string!

@@ -133,7 +133,7 @@ public sealed class CompletionPopupTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 		shown.Popup.CompletionList.UpdateLayout();
 
 		ListBox listBox = shown.Popup.CompletionList.ListBox;
@@ -181,16 +181,16 @@ public sealed class CompletionPopupTests
 	}
 
 	[TestMethod]
-	public void CreateWindow_TakesTheStyleClassAndTheHeightCapFromTheSeam()
+	public void CreatePopup_TakesTheStyleClassAndTheHeightCapFromTheSeam()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
-			CompletionPopup popup = CompletionSeam.CreateWindow(editor.TextArea, maxHeight: 150.0);
+			CompletionPopup popup = CompletionSeam.CreatePopup(editor.TextArea, maxHeight: 150.0);
 
 			Assert.AreEqual(150.0, popup.CompletionList.MaxHeight);
-			Assert.Contains(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass, popup.CompletionList.Classes);
+			Assert.Contains(LanguageFeaturesResourceKeys.CompletionPresenterPopupStyleClass, popup.CompletionList.Classes);
 			Assert.Contains(LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyleClass, popup.Tooltip.Classes);
 		}
 	}
@@ -203,7 +203,7 @@ public sealed class CompletionPopupTests
 		var item = (RecordingCompletionData)shown.Popup.CompletionList.CompletionData[0];
 		shown.Popup.CompletionList.ListBox.SelectedItem = item;
 
-		CompletionWindowTestHelpers.RaiseItemContainerDoubleTapped(shown.Popup, 0);
+		CompletionPresenterTestHelpers.RaiseItemContainerDoubleTapped(shown.Popup, 0);
 
 		Assert.AreEqual(1, item.CompleteCount);
 		Assert.IsFalse(shown.Popup.IsOpen);

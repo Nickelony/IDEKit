@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// </summary>
 /// <param name="Snapshot">The snapshot of the document that receives the commit.</param>
 /// <param name="CompletionSegment">
-/// The live range the completion window supplies as the fallback replacement range.
+/// The live range the completion popup supplies as the fallback replacement range.
 /// </param>
 /// <param name="InsertText">The text that replaces the primary range.</param>
 /// <param name="CaretOffsetInInsertText">

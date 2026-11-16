@@ -2,7 +2,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 
 /// <summary>Decides whether a typed character commits the selected completion item.</summary>
 /// <remarks>
-/// A binding reads the input event, the open window, and the selection from its engine, asks this policy,
+/// A binding reads the input event, the open popup, and the selection from its engine, asks this policy,
 /// and performs the insertion itself.
 /// </remarks>
 public static class CompletionCommitPolicy

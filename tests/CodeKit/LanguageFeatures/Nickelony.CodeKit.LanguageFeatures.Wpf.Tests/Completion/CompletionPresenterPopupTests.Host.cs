@@ -17,16 +17,16 @@ using TextRange = Nickelony.CodeKit.Text.TextRange;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Covers the completion window's host-composition and interaction branches: a click on an inline-based item template,
+/// Covers the completion popup's host-composition and interaction branches: a click on an inline-based item template,
 /// the activatable-window option, a bare <see cref="TextArea"/> host without a <see cref="TextEditor"/> wrapper,
 /// and a missing or detached document.
 /// </summary>
-public sealed partial class CompletionPresenterWindowTests
+public sealed partial class CompletionPresenterPopupTests
 {
 	[TestMethod]
 	public void CompletionListClick_InlineBasedItemTemplate_SelectsTheClickedItem()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -37,10 +37,10 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					(ListBox listBox, Run run) = CompletionWindowTestHelpers.PrepareInlineTemplateClick(completionWindow);
+					(ListBox listBox, Run run) = CompletionPresenterTestHelpers.PrepareInlineTemplateClick(completionPopup);
 
 					var eventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
 					{
@@ -59,9 +59,9 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_BareTextAreaHost_OpensWindow()
+	public void OpenOrRefresh_BareTextAreaHost_OpensPopup()
 	{
-		// A TextArea-only host - no TextEditor wrapper - can drive the completion window directly: the
+		// A TextArea-only host - no TextEditor wrapper - can drive the completion popup directly: the
 		// presenter and the factory read only text-area state (the document, the dispatcher, and the typography), so a
 		// custom control that composes its own TextArea is a supported composition point.
 		var textArea = new TextArea { Document = new TextDocument("sample") };
@@ -81,7 +81,7 @@ public sealed partial class CompletionPresenterWindowTests
 			);
 
 			Assert.IsTrue(completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
-			Assert.IsNotNull(completion.WindowPresenter.ActiveWindow);
+			Assert.IsNotNull(completion.PopupPresenter.ActivePopup);
 		}
 	}
 
@@ -108,20 +108,20 @@ public sealed partial class CompletionPresenterWindowTests
 
 			Assert.IsNull(textArea.Document);
 			Assert.IsFalse(completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 3)));
-			Assert.IsFalse(completion.WindowPresenter.IsWindowOpen);
+			Assert.IsFalse(completion.PopupPresenter.IsPopupOpen);
 
 			// Attaching a document restores the normal open path.
 			textArea.Document = new TextDocument("sample");
 
 			Assert.IsTrue(completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 3)));
-			Assert.IsNotNull(completion.WindowPresenter.ActiveWindow);
+			Assert.IsNotNull(completion.PopupPresenter.ActivePopup);
 		}
 	}
 
 	[TestMethod]
 	public void LeftClickOnAnItem_SelectsItAndLeavesTheKeyboardFocusInTheEditor()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -132,13 +132,13 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("beta")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.HoldFocus(completionWindow);
-					completionWindow.Frame.UpdateLayout();
+					CompletionPresenterTestHelpers.HoldFocus(completionPopup);
+					completionPopup.Frame.UpdateLayout();
 
-					ListBox listBox = completionWindow.CompletionList.ListBox;
+					ListBox listBox = completionPopup.CompletionList.ListBox;
 					DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(1) is not null);
 
 					var item = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromIndex(1);
@@ -160,8 +160,8 @@ public sealed partial class CompletionPresenterWindowTests
 					}
 
 					Assert.AreSame(item.DataContext, listBox.SelectedItem);
-					Assert.IsTrue(completionWindow.TextArea.IsKeyboardFocused);
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(completionPopup.TextArea.IsKeyboardFocused);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
@@ -173,7 +173,7 @@ public sealed partial class CompletionPresenterWindowTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "al");
@@ -190,17 +190,17 @@ public sealed partial class CompletionPresenterWindowTests
 						hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("alto"), CreateItem("beta")], TextRange.FromBounds(0, 2))
 					);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionWindowTestHelpers.HoldFocus(completionWindow);
+					CompletionPresenterTestHelpers.HoldFocus(completionPopup);
 
 					CompletionInputTestHelpers.TypeThroughInputRoute(hosted.Editor, "p");
 
 					// The typed letter went to the editor, the list followed it, and the popup never took the focus.
 					Assert.AreEqual("alp", hosted.Editor.Text);
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
-					Assert.AreEqual(1, completionWindow.CompletionList.ListBox.Items.Count);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
+					Assert.AreEqual(1, completionPopup.CompletionList.ListBox.Items.Count);
 					Assert.IsTrue(hosted.Editor.TextArea.IsKeyboardFocused);
 					Assert.AreSame(hosted.Editor.TextArea, Keyboard.FocusedElement);
 				}
@@ -214,7 +214,7 @@ public sealed partial class CompletionPresenterWindowTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "sample");
@@ -229,10 +229,10 @@ public sealed partial class CompletionPresenterWindowTests
 					// passed to AvalonEdit's filtering and rendering.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), null!, CreateItem("second")], TextRange.FromBounds(0, 3)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					Assert.HasCount(2, completionWindow.CompletionList.CompletionData);
+					Assert.HasCount(2, completionPopup.CompletionList.CompletionData);
 				}
 			}
 		}
@@ -244,7 +244,7 @@ public sealed partial class CompletionPresenterWindowTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "sample");

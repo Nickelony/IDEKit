@@ -5,7 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -33,7 +33,7 @@ public sealed class CompletionPresenterDisposalTests
 	{
 		var provider = new ScriptedCompletionProvider();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController(provider: provider);
 
 		using (hosted.HostWindow)
@@ -49,7 +49,7 @@ public sealed class CompletionPresenterDisposalTests
 			DispatcherTestHelpers.PumpUntil(() => request.Result.IsCompleted);
 
 			Assert.IsFalse(request.Result.GetAwaiter().GetResult());
-			Assert.IsNull(hosted.Presenter.ActiveWindow);
+			Assert.IsNull(hosted.Presenter.ActivePopup);
 		}
 	}
 
@@ -74,7 +74,7 @@ public sealed class CompletionPresenterDisposalTests
 		completion.ScheduleDismissWhenEmpty();
 
 		// State queries return safe defaults after disposal, and the calls above complete without throwing.
-		Assert.IsNull(completion.WindowPresenter.ActiveWindow);
+		Assert.IsNull(completion.PopupPresenter.ActivePopup);
 		Assert.IsFalse(completion.OpenOrRefresh([], TextRange.FromBounds(0, 0)));
 		Assert.IsFalse(completion.ApplyDirective(CompletionSessionDirective.None));
 
@@ -90,7 +90,7 @@ public sealed class CompletionPresenterDisposalTests
 		int resolveCount = 0;
 		var provider = new ScriptedCompletionProvider();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: CompletionTooltipTestHelpers.CreateCountingHooks(onResolve: () => resolveCount++),
 				provider: provider
@@ -106,13 +106,13 @@ public sealed class CompletionPresenterDisposalTests
 						hosted.Completion.OpenOrRefresh([new StubCompletionData("sample", "Sample documentation.")], TextRange.FromBounds(0, 5))
 					);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// Arm both debounces: the request timer, and, when the engine exposes a tooltip, the tooltip
 					// timer through the selection change.
 					hosted.Controller.ScheduleRequest();
-					completionWindow.CompletionList.SelectItem("sample");
+					completionPopup.CompletionList.SelectItem("sample");
 
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsRequestScheduled);
 
@@ -134,9 +134,9 @@ public sealed class CompletionPresenterDisposalTests
 	}
 
 	[TestMethod]
-	public void TrackedWindow_ClosingItself_ResetsWindowAndTooltipState()
+	public void TrackedPopup_ClosingItself_ResetsPopupAndTooltipState()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -151,15 +151,15 @@ public sealed class CompletionPresenterDisposalTests
 
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// Closing the window without going through the controller models a window that closes itself, for
 					// example after a commit, Escape, or focus loss.
-					completionWindow.Close();
+					completionPopup.Close();
 
-					Assert.IsNull(hosted.Presenter.ActiveWindow);
-					Assert.IsNull(hosted.Completion.WindowPresenter.ActiveWindow);
+					Assert.IsNull(hosted.Presenter.ActivePopup);
+					Assert.IsNull(hosted.Completion.PopupPresenter.ActivePopup);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 					Assert.IsNull(hosted.Controller.CurrentPresentation.TooltipContent);
@@ -169,9 +169,9 @@ public sealed class CompletionPresenterDisposalTests
 	}
 
 	[TestMethod]
-	public void Dismiss_WithTrackedWindow_ReportsTheClosureOnceAndClearsState()
+	public void Dismiss_WithTrackedPopup_ReportsTheClosureOnceAndClearsState()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -181,7 +181,7 @@ public sealed class CompletionPresenterDisposalTests
 				using (hosted.Controller)
 				{
 					int closedCount = 0;
-					hosted.Presenter.WindowClosed += (_, _) => closedCount++;
+					hosted.Presenter.PopupClosed += (_, _) => closedCount++;
 
 					Assert.IsTrue(
 						hosted.Completion.OpenOrRefresh([new StubCompletionData("sample", "Sample documentation.")], TextRange.FromBounds(0, 5))
@@ -193,7 +193,7 @@ public sealed class CompletionPresenterDisposalTests
 
 					// Dismiss funnels the cleanup through the presenter's close, so the window is dropped,
 					// its closure is reported once, and the presentation is cleared without a duplicate pass.
-					Assert.IsNull(hosted.Presenter.ActiveWindow);
+					Assert.IsNull(hosted.Presenter.ActivePopup);
 					Assert.AreEqual(1, closedCount);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsTooltipVisible);
@@ -208,9 +208,9 @@ public sealed class CompletionPresenterDisposalTests
 	}
 
 	[TestMethod]
-	public void Dispose_WhenWindowIsOpen_ClosesTheWindowAndClearsState()
+	public void Dispose_WhenPopupIsOpen_ClosesThePopupAndClearsState()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -221,8 +221,8 @@ public sealed class CompletionPresenterDisposalTests
 			hosted.Controller.Dispose();
 			hosted.Completion.Dispose();
 
-			Assert.IsNull(hosted.Presenter.ActiveWindow);
-			Assert.IsNull(hosted.Completion.WindowPresenter.ActiveWindow);
+			Assert.IsNull(hosted.Presenter.ActivePopup);
+			Assert.IsNull(hosted.Completion.PopupPresenter.ActivePopup);
 			Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
 		}
 	}
@@ -230,7 +230,7 @@ public sealed class CompletionPresenterDisposalTests
 	[TestMethod]
 	public void OpenOrRefresh_AfterDisposal_WithItems_ReturnsFalseAndOpensNothing()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -241,15 +241,15 @@ public sealed class CompletionPresenterDisposalTests
 			// The non-empty call is the disposal path the empty-list coverage does not reach: it must report its
 			// documented not-applied result and must not create a window.
 			Assert.IsFalse(hosted.Completion.OpenOrRefresh([new StubCompletionData("item")], TextRange.FromBounds(0, 1)));
-			Assert.IsFalse(hosted.Presenter.IsWindowOpen);
-			Assert.IsNull(hosted.Completion.WindowPresenter.ActiveWindow);
+			Assert.IsFalse(hosted.Presenter.IsPopupOpen);
+			Assert.IsNull(hosted.Completion.PopupPresenter.ActivePopup);
 		}
 	}
 
 	[TestMethod]
-	public void ScheduleDismissWhenEmpty_WithItemsPresent_KeepsTheWindowOpen()
+	public void ScheduleDismissWhenEmpty_WithItemsPresent_KeepsThePopupOpen()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -262,15 +262,15 @@ public sealed class CompletionPresenterDisposalTests
 						hosted.Completion.OpenOrRefresh([new StubCompletionData("sample", "Sample documentation.")], TextRange.FromBounds(0, 5))
 					);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					AwaitPopulatedList(completionWindow);
+					AwaitPopulatedList(completionPopup);
 					hosted.Completion.ScheduleDismissWhenEmpty();
 					DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50.0));
 
 					// The posted empty-list check ran, but the list still has items, so the window stays open.
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}

@@ -29,7 +29,7 @@ public sealed partial class CompletionPopup
 		CompletionList = new CompletionList { CompletionAcceptAction = CompletionAcceptAction.DoubleTapped, Focusable = false };
 
 		// The list draws the frame of the popup, so the style class of the theme goes on it.
-		CompletionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass);
+		CompletionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterPopupStyleClass);
 
 		// Neither popup asks for the overlay layer: each is a window of its own where the platform has popup windows, so it can leave the window
 		// of the editor, and an overlay popup where the platform has only overlays, such as a single view.
@@ -38,7 +38,7 @@ public sealed partial class CompletionPopup
 		// The list builds its list box once the popup holds it in the logical tree.
 		ListBox listBox = CompletionList.ListBox;
 
-		AutomationProperties.SetName(listBox, CompletionWindowPresenter.ListAutomationName);
+		AutomationProperties.SetName(listBox, CompletionPopupPresenter.ListAutomationName);
 
 		listBox.ContainerPrepared += static (sender, e) =>
 		{

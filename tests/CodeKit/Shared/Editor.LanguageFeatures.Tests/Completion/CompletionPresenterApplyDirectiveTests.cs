@@ -56,9 +56,9 @@ public sealed class CompletionPresenterApplyDirectiveTests
 	}
 
 	[TestMethod]
-	public void ApplyDirective_NonEmptyItemsWithoutMapper_OpensWindowWithTheDefaultAdapter()
+	public void ApplyDirective_NonEmptyItemsWithoutMapper_OpensPopupWithTheDefaultAdapter()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -74,10 +74,10 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					// standard scenario needs no host glue.
 					Assert.IsTrue(hosted.Completion.ApplyDirective(decision));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					CompletionItemAdapter[] adapters = [.. completionWindow.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
+					CompletionItemAdapter[] adapters = [.. completionPopup.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
 
 					Assert.HasCount(1, adapters);
 					Assert.AreSame(item, adapters[0].Item);
@@ -92,7 +92,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 	[TestMethod]
 	public void ApplyDirective_DefaultAdapter_CommitsTheInsertionText()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(text: "sample");
 
 		using (hosted.HostWindow)
@@ -106,13 +106,13 @@ public sealed class CompletionPresenterApplyDirectiveTests
 
 					CompletionItemAdapter[] adapters =
 					[
-						.. hosted.Presenter.ActiveWindow!.CompletionList.CompletionData.OfType<CompletionItemAdapter>(),
+						.. hosted.Presenter.ActivePopup!.CompletionList.CompletionData.OfType<CompletionItemAdapter>(),
 					];
 
 					// Committing replaces the completion segment with the explicit insertion text.
 					var segment = new TextSegment { StartOffset = 0, Length = 6 };
-					adapters[0].Complete(hosted.Completion.WindowPresenter.ActiveWindow!.TextArea, segment, EventArgs.Empty);
-					Assert.AreEqual("sample_insert", hosted.Completion.WindowPresenter.ActiveWindow!.TextArea.Document.Text);
+					adapters[0].Complete(hosted.Completion.PopupPresenter.ActivePopup!.TextArea, segment, EventArgs.Empty);
+					Assert.AreEqual("sample_insert", hosted.Completion.PopupPresenter.ActivePopup!.TextArea.Document.Text);
 				}
 			}
 		}
@@ -122,7 +122,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 	public void ApplyDirective_PresentationCommitResolveTimeout_ReachesTheDefaultAdapters()
 	{
 		// A zero timeout never waits, so an item whose resolve is still pending commits as listed at once.
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				text: "sample",
 
@@ -150,7 +150,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 6))));
 
 					CompletionPopup window =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					CompletionItemAdapter[] adapters = [.. window.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
 
@@ -175,7 +175,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 			},
 		};
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks, text: "sample");
 
 		using (hosted.HostWindow)
@@ -188,7 +188,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 6))));
 
 					CompletionPopup window =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					CompletionItemAdapter[] adapters = [.. window.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
 
@@ -207,7 +207,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 	[TestMethod]
 	public void ApplyDirective_DefaultAdapter_WithoutInsertionText_CommitsTheLabel()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(text: "sample");
 
 		using (hosted.HostWindow)
@@ -221,22 +221,22 @@ public sealed class CompletionPresenterApplyDirectiveTests
 
 					CompletionItemAdapter[] adapters =
 					[
-						.. hosted.Presenter.ActiveWindow!.CompletionList.CompletionData.OfType<CompletionItemAdapter>(),
+						.. hosted.Presenter.ActivePopup!.CompletionList.CompletionData.OfType<CompletionItemAdapter>(),
 					];
 
 					// Without an explicit insertion text the label is the insertion text.
 					var segment = new TextSegment { StartOffset = 0, Length = 6 };
-					adapters[0].Complete(hosted.Completion.WindowPresenter.ActiveWindow!.TextArea, segment, EventArgs.Empty);
-					Assert.AreEqual("sample", hosted.Completion.WindowPresenter.ActiveWindow!.TextArea.Document.Text);
+					adapters[0].Complete(hosted.Completion.PopupPresenter.ActivePopup!.TextArea, segment, EventArgs.Empty);
+					Assert.AreEqual("sample", hosted.Completion.PopupPresenter.ActivePopup!.TextArea.Document.Text);
 				}
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ApplyDirective_CloseDecision_ClosesOpenWindowAndReturnsFalse()
+	public void ApplyDirective_CloseDecision_ClosesOpenPopupAndReturnsFalse()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -252,16 +252,16 @@ public sealed class CompletionPresenterApplyDirectiveTests
 
 					// A close decision closes the window without opening a new one.
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
-					Assert.IsNull(hosted.Presenter.ActiveWindow);
+					Assert.IsNull(hosted.Presenter.ActivePopup);
 				}
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ApplyDirective_CloseWithItems_ClosesTheOldWindowAndOpensTheNewOne()
+	public void ApplyDirective_CloseWithItems_ClosesTheOldPopupAndOpensTheNewOne()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -271,8 +271,8 @@ public sealed class CompletionPresenterApplyDirectiveTests
 			{
 				Assert.IsTrue(hosted.Completion.OpenOrRefresh([new StubCompletionData("sample")], TextRange.FromBounds(0, 5)));
 
-				CompletionPopup oldWindow =
-					hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+				CompletionPopup oldPopup =
+					hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 				// A decision can both close and open; the close is applied first, so the previous window is
 				// closed even though the replacement uses the same replacement start.
@@ -284,12 +284,12 @@ public sealed class CompletionPresenterApplyDirectiveTests
 
 				Assert.IsTrue(hosted.Completion.ApplyDirective(decision));
 
-				CompletionPopup newWindow =
-					hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The replacement completion window was not tracked.");
+				CompletionPopup newPopup =
+					hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The replacement completion popup was not tracked.");
 
-				Assert.AreNotSame(oldWindow, newWindow);
-				Assert.IsFalse(oldWindow.IsOpen);
-				Assert.IsTrue(newWindow.IsOpen);
+				Assert.AreNotSame(oldPopup, newPopup);
+				Assert.IsFalse(oldPopup.IsOpen);
+				Assert.IsTrue(newPopup.IsOpen);
 			}
 		}
 	}
@@ -319,11 +319,11 @@ public sealed class CompletionPresenterApplyDirectiveTests
 	}
 
 	[TestMethod]
-	public void ApplyDirective_ItemsWithHookMapper_OpensWindowWithMappedItems()
+	public void ApplyDirective_ItemsWithHookMapper_OpensPopupWithMappedItems()
 	{
 		var mappedItem = new StubCompletionData("sample");
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(hooks: new CompletionPresenterHooks { CompletionItemFactory = _ => mappedItem });
 
 		using (hosted.HostWindow)
@@ -338,11 +338,11 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					// window displays.
 					Assert.IsTrue(hosted.Completion.ApplyDirective(decision));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					Assert.HasCount(1, completionWindow.CompletionList.CompletionData);
-					Assert.AreSame(mappedItem, completionWindow.CompletionList.CompletionData[0]);
+					Assert.HasCount(1, completionPopup.CompletionList.CompletionData);
+					Assert.AreSame(mappedItem, completionPopup.CompletionList.CompletionData[0]);
 				}
 			}
 		}

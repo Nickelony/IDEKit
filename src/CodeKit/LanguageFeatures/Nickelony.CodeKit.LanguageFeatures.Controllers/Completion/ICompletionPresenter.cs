@@ -1,22 +1,22 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Shows the decisions of a <see cref="CompletionController"/> in an editor's completion window and reports
-/// what the window shows.
+/// Shows the decisions of a <see cref="CompletionController"/> in an editor's completion popup and reports
+/// what the popup shows.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A binding implements the contract over its completion window, and a host with another editor
+/// A binding implements the contract over its completion popup, and a host with another editor
 /// implements it over its own popup. The controller calls <see cref="ApplyDirective"/> when a decision is ready
 /// and <see cref="Dismiss"/> when the editor replaces its document, both on its dispatcher's thread, and it reads
 /// the state members when it publishes <see cref="CompletionController.CurrentPresentation"/>, so a presenter keeps
-/// them current at the moment its window or tooltip changes.
+/// them current at the moment its popup or tooltip changes.
 /// </para>
 /// <para>
-/// The presenter owns the window lifecycle, its sizing and its tooltip, and the caller
+/// The presenter owns the popup lifecycle, its sizing and its tooltip, and the caller
 /// owns the presenter: the controller never disposes it, so the caller dismisses and disposes it after the controller.
-/// A presenter that closes its window by itself calls <see cref="CompletionController.CancelScheduledRequest"/>,
-/// so no request fires for a window that is gone.
+/// A presenter that closes its popup by itself calls <see cref="CompletionController.CancelScheduledRequest"/>,
+/// so no request fires for a popup that is gone.
 /// </para>
 /// </remarks>
 public interface ICompletionPresenter

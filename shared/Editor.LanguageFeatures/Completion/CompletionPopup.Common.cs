@@ -34,7 +34,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <para>
 /// The popup never takes the keyboard focus: the text area keeps it, so typing goes
 /// on while the list is open. A host styles the list through <see cref="CompletionList"/>
-/// from the <see cref="CompletionPresenterHooks.ConfigureWindow"/> hook. The popup closes once, and a closed popup
+/// from the <see cref="CompletionPresenterHooks.ConfigurePopup"/> hook. The popup closes once, and a closed popup
 /// is not shown again.
 /// </para>
 /// <para>

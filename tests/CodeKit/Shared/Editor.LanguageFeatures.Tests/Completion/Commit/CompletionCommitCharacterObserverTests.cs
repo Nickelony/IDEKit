@@ -25,7 +25,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CompletionCommitCharacterObserverTests
 {
 	[TestMethod]
-	public void TextInput_ReadsTheActiveWindow_UntilTheObserverIsDisposed()
+	public void TextInput_ReadsTheActivePopup_UntilTheObserverIsDisposed()
 	{
 		TextEditor editor = CreateEditor();
 		int reads = 0;
@@ -61,7 +61,7 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionPopup window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
+			(CompletionPopup window, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
 
 			// The window stays reachable after it closes, so a second stage that repeated the check would request the insertion again.
 			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
@@ -81,7 +81,7 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionPopup window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
+			(CompletionPopup window, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
 
 			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
 
@@ -101,7 +101,7 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionPopup window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
+			(CompletionPopup window, Func<int> getRequestCount) = CreatePopupWithCommitItem(editor);
 
 			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
 
@@ -114,7 +114,7 @@ public sealed class CompletionCommitCharacterObserverTests
 		}
 	}
 
-	private static (CompletionPopup Window, Func<int> GetRequestCount) CreateWindowWithCommitItem(TextEditor editor)
+	private static (CompletionPopup Window, Func<int> GetRequestCount) CreatePopupWithCommitItem(TextEditor editor)
 	{
 		editor.CaretOffset = 2;
 

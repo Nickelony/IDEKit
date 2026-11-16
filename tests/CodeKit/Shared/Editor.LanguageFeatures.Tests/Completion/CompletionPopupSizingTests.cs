@@ -27,22 +27,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the choice of the items that size a completion window, the clamp of the measured width,
+/// Covers the choice of the items that size a completion popup, the clamp of the measured width,
 /// and the bound on the number of items that one measurement lays out; the measured widths themselves are pinned
-/// in the <c>CompletionWindowSizingTests.Measurement.cs</c> partial.
+/// in the <c>CompletionPopupSizingTests.Measurement.cs</c> partial.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
-public sealed partial class CompletionWindowSizingTests
+public sealed partial class CompletionPopupSizingTests
 {
 	[TestMethod]
 	public void SelectWidestItems_NotMoreItemsThanTheLimit_ReturnsTheItemsThemselves()
 	{
 		ICompletionData[] items = [new StubCompletionData("a"), new StubCompletionData("bb"), new StubCompletionData("ccc")];
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 3);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 3);
 
 		Assert.AreSame(items, selected);
 	}
@@ -57,7 +57,7 @@ public sealed partial class CompletionWindowSizingTests
 		var shortThird = new StubCompletionData("eee");
 		var alsoLongest = new StubCompletionData("fffffff");
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(
 			[shortFirst, medium, shortSecond, longest, shortThird, alsoLongest],
 			getDisplayInfo: null,
 			maxCount: 3
@@ -71,7 +71,7 @@ public sealed partial class CompletionWindowSizingTests
 	{
 		StubCompletionData[] items = [.. Enumerable.Range(0, 5).Select(index => new StubCompletionData($"item{index}"))];
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 2);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 2);
 
 		Assert.AreSequenceEqual([items[0], items[1]], selected);
 	}
@@ -81,7 +81,7 @@ public sealed partial class CompletionWindowSizingTests
 	{
 		StubCompletionData[] items = [.. Enumerable.Range(0, 10).Select(index => new StubCompletionData(new string('x', 10 - index)))];
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
 
 		Assert.AreSequenceEqual([items[0], items[1], items[2], items[3]], selected);
 	}
@@ -91,7 +91,7 @@ public sealed partial class CompletionWindowSizingTests
 	{
 		StubCompletionData[] items = [.. Enumerable.Range(0, 10).Select(index => new StubCompletionData(new string('x', index + 1)))];
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
 
 		Assert.AreSequenceEqual([items[6], items[7], items[8], items[9]], selected);
 	}
@@ -102,7 +102,7 @@ public sealed partial class CompletionWindowSizingTests
 		var shortLabelLongDetail = new StubCompletionData("aa");
 		var longLabelNoDetail = new StubCompletionData("bbbbbb");
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(
 			[longLabelNoDetail, shortLabelLongDetail],
 			getDisplayInfo: item => (item.Text, ReferenceEquals(item, shortLabelLongDetail) ? new string('d', 20) : null),
 			maxCount: 1
@@ -117,7 +117,7 @@ public sealed partial class CompletionWindowSizingTests
 		var filteredItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { FilterText = "a" });
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([mediumItem, filteredItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([mediumItem, filteredItem], getDisplayInfo: null, maxCount: 1);
 
 		// The list shows the label, so the item filters under a shorter text without losing its place.
 		Assert.AreSequenceEqual([filteredItem], selected);
@@ -130,7 +130,7 @@ public sealed partial class CompletionWindowSizingTests
 		var deprecatedItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { Tags = [CompletionItemTag.Deprecated] });
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([mediumItem, deprecatedItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([mediumItem, deprecatedItem], getDisplayInfo: null, maxCount: 1);
 
 		Assert.AreSequenceEqual([deprecatedItem], selected);
 	}
@@ -148,7 +148,7 @@ public sealed partial class CompletionWindowSizingTests
 #endif
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
 
 		// A text block whose text lives in Inlines reports an empty Text, so the ranking uses the one-character filter text.
 		Assert.AreSequenceEqual([mediumItem], selected);
@@ -160,7 +160,7 @@ public sealed partial class CompletionWindowSizingTests
 		var richItem = new RichContentCompletionData(filterText: "a", content: new Border());
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
 
 		// An arbitrary element cannot be read as text, so the ranking uses the one-character filter text.
 		Assert.AreSequenceEqual([mediumItem], selected);
@@ -171,31 +171,31 @@ public sealed partial class CompletionWindowSizingTests
 	{
 		ReadCountingCompletionData[] items = [.. Enumerable.Range(0, 5000).Select(index => new ReadCountingCompletionData($"item{index}"))];
 
-		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null);
 
-		Assert.HasCount(CompletionWindowSizing.MaxMeasuredItemCount, selected);
+		Assert.HasCount(CompletionPopupSizing.MaxMeasuredItemCount, selected);
 		Assert.IsTrue(items.All(item => item.ContentReadCount == 1), "Ranking reads the displayed content of every item exactly once.");
 	}
 
 	[TestMethod]
 	public void ClampWidth_BelowTheMinimum_ReturnsTheMinimum()
 	{
-		CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
-		Assert.AreEqual(200.0, CompletionWindowSizing.ClampWidth(120.0, options));
+		CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
+		Assert.AreEqual(200.0, CompletionPopupSizing.ClampWidth(120.0, options));
 	}
 
 	[TestMethod]
 	public void ClampWidth_AboveTheMaximum_ReturnsTheMaximum()
 	{
-		CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
-		Assert.AreEqual(400.0, CompletionWindowSizing.ClampWidth(650.0, options));
+		CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
+		Assert.AreEqual(400.0, CompletionPopupSizing.ClampWidth(650.0, options));
 	}
 
 	[TestMethod]
 	public void ClampWidth_WithinTheLimits_ReturnsTheMeasuredWidth()
 	{
-		CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
-		Assert.AreEqual(333.5, CompletionWindowSizing.ClampWidth(333.5, options));
+		CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
+		Assert.AreEqual(333.5, CompletionPopupSizing.ClampWidth(333.5, options));
 	}
 
 	private static (TextArea TextArea, HostWindow HostWindow) CreateHostedTextArea()

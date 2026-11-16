@@ -46,7 +46,7 @@ public sealed class CompletionPopupClosingTests
 		using ShownPopup shown = Show(text: "alpha", startOffset: 0, endOffset: 5, itemTexts: ["alpha", "beta", "gamma"]);
 
 		shown.Editor.CaretOffset = 2;
-		CompletionWindowTestHelpers.SettleDeferredSelection();
+		CompletionPresenterTestHelpers.SettleDeferredSelection();
 
 		Assert.AreEqual(1, shown.Popup.CompletionList.ListBox.ItemCount, "Only alpha contains the typed text.");
 		Assert.IsTrue(shown.Popup.IsOpen);
@@ -60,7 +60,7 @@ public sealed class CompletionPopupClosingTests
 		shown.Editor.CaretOffset = 2;
 		shown.Editor.CaretOffset = 0;
 
-		CompletionWindowTestHelpers.SettleDeferredSelection();
+		CompletionPresenterTestHelpers.SettleDeferredSelection();
 
 		Assert.AreEqual(3, shown.Popup.CompletionList.ListBox.ItemCount);
 		Assert.IsTrue(shown.Popup.IsOpen);
@@ -123,7 +123,7 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 		Assert.IsTrue(shown.Popup.IsOpen);
 
 		shown.HostWindow.FocusManager?.Focus(null);
@@ -136,7 +136,7 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
@@ -148,7 +148,7 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 
 		TestWindowActivation.Deactivate(shown.HostWindow);
 

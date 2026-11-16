@@ -24,11 +24,11 @@
 		</ResourceDictionary>
 	</Styles.Resources>
 
-	<Style Selector="ae|CompletionList.nickelony-completion-window">
-		<Setter Property="Background" Value="{DynamicResource CompletionPresenterWindowBackground}" />
-		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterWindowForeground}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource CompletionPresenterWindowBorderBrush}" />
-		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterWindowBorderThickness}" />
+	<Style Selector="ae|CompletionList.nickelony-completion-popup">
+		<Setter Property="Background" Value="{DynamicResource CompletionPresenterPopupBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterPopupForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource CompletionPresenterPopupBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterPopupBorderThickness}" />
 	</Style>
 
 	<Style Selector="ToolTip.nickelony-completion-tooltip">

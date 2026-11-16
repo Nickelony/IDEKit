@@ -8,7 +8,7 @@ using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Brush = Avalonia.Media.IBrush;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -19,21 +19,21 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the look of the completion window frame: the Light values of its keys, a host override of a key and a switch
+/// Covers the look of the completion popup frame: the Light values of its keys, a host override of a key and a switch
 /// of the theme variant.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
-public sealed class CompletionWindowThemeTests
+public sealed class CompletionPopupThemeTests
 {
 	private static Color ColorOf(object? brush) =>
 #if AVALONIA
@@ -45,7 +45,7 @@ public sealed class CompletionWindowThemeTests
 	[TestMethod]
 	public void OpenOrRefresh_GivesTheFrameTheLightValuesOfItsKeys()
 	{
-		using OpenedWindow opened = Open();
+		using OpenedPopup opened = Open();
 		var frame = GetFrameElement(opened.Window);
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
@@ -59,17 +59,17 @@ public sealed class CompletionWindowThemeTests
 	{
 		Brush background = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
 
-		using OpenedWindow opened = Open(configureHost: window =>
-			window.Resources[LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground] = background
+		using OpenedPopup opened = Open(configureHost: window =>
+			window.Resources[LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground] = background
 		);
 
 		Assert.AreSame(background, GetFrameElement(opened.Window).Background);
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_ThenASwitchToDark_RestylesTheOpenWindowWithoutAnotherOpen()
+	public void OpenOrRefresh_ThenASwitchToDark_RestylesTheOpenPopupWithoutAnotherOpen()
 	{
-		using OpenedWindow opened = Open();
+		using OpenedPopup opened = Open();
 		var frame = GetFrameElement(opened.Window);
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
@@ -88,22 +88,22 @@ public sealed class CompletionWindowThemeTests
 		Assert.AreEqual(Color.FromRgb(0x55, 0x55, 0x55), ColorOf(frame.BorderBrush));
 	}
 
-	private static OpenedWindow Open(Action<HostWindow>? configureHost = null)
+	private static OpenedPopup Open(Action<HostWindow>? configureHost = null)
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		configureHost?.Invoke(hosted.HostWindow);
 
 		Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-		CompletionPopup window = hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+		CompletionPopup window = hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-		return new OpenedWindow(Controller: hosted.Controller, Completion: hosted.Completion, Host: hosted.HostWindow, window);
+		return new OpenedPopup(Controller: hosted.Controller, Completion: hosted.Completion, Host: hosted.HostWindow, window);
 	}
 
 	// Ends the session in the order the presenters ask for: the controller, the completion presenter, then the host window.
-	private sealed record OpenedWindow(CompletionController Controller, CompletionPresenter Completion, HostWindow Host, CompletionPopup Window)
+	private sealed record OpenedPopup(CompletionController Controller, CompletionPresenter Completion, HostWindow Host, CompletionPopup Window)
 		: IDisposable
 	{
 		public void Dispose()

@@ -37,7 +37,7 @@ internal static class CompletionTooltipTestHelpers
 	{
 		return new()
 		{
-			ConfigureWindow = window => CompletionWindowTestHelpers.SetFontSize(window, editor.FontSize),
+			ConfigurePopup = window => CompletionPresenterTestHelpers.SetFontSize(window, editor.FontSize),
 			GetDisplayInfo = item => (item.Text, null),
 			ResolveDescriptionAsync = (item, _) => Task.FromResult<object?>(item.Description),
 		};
@@ -48,7 +48,7 @@ internal static class CompletionTooltipTestHelpers
 	internal static void CancelPendingUpdate(CompletionPresenter completion) => completion.CancelTooltipUpdate();
 
 	/// <summary>Opens the tooltip of the window with content that describes an earlier selection.</summary>
-	/// <param name="window">The completion window.</param>
+	/// <param name="window">The completion popup.</param>
 	/// <returns>An action that asserts the stale content is gone.</returns>
 	/// <remarks>
 	/// The selection of the refreshed list can reopen the tooltip, so the invariant is that the stale content is gone,

@@ -10,12 +10,12 @@ using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHel
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-public sealed partial class CompletionPresenterWindowTests
+public sealed partial class CompletionPresenterPopupTests
 {
 	[TestMethod]
 	public void CompletionRow_WithLabelDetails_SpansTheWidthOfItsContainer()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -31,14 +31,14 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					ListBox listBox = completionWindow.CompletionList.ListBox;
+					ListBox listBox = completionPopup.CompletionList.ListBox;
 
-					completionWindow.CompletionList.UpdateLayout();
+					completionPopup.CompletionList.UpdateLayout();
 					DispatcherTestHelpers.PumpUntil(() => listBox.ContainerFromIndex(0) is not null);
-					completionWindow.CompletionList.UpdateLayout();
+					completionPopup.CompletionList.UpdateLayout();
 
 					var container = (ListBoxItem)listBox.ContainerFromIndex(0)!;
 

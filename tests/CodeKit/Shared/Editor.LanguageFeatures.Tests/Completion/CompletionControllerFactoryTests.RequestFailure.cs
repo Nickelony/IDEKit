@@ -21,11 +21,11 @@ public sealed partial class CompletionControllerFactoryTests
 	// A failure inside the item mapping runs inside the controller-owned request pipeline, so it is contained and logged instead of faulting the
 	// caller that started the request.
 	[TestMethod]
-	public void RequestAsync_ThrowingItemFactory_IsContainedLoggedAndLeavesNoWindow()
+	public void RequestAsync_ThrowingItemFactory_IsContainedLoggedAndLeavesNoPopup()
 	{
 		var logger = new RecordingLogger();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: new CompletionPresenterHooks
 				{
@@ -51,7 +51,7 @@ public sealed partial class CompletionControllerFactoryTests
 					Assert.IsFalse(request.GetAwaiter().GetResult());
 					Assert.HasCount(1, logger.Entries);
 					Assert.AreEqual(1000, logger.Entries[0].EventId.Id);
-					Assert.IsFalse(hosted.Presenter.IsWindowOpen);
+					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
 				}
 			}

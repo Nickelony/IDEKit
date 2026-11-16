@@ -75,8 +75,8 @@ per-feature notes that do not belong on a signature.
   data the library never inspects and hands back unchanged. A new seam prefers the typed form when the set of
   values is known.
 - Controller option records and presentation-state records live in `LanguageFeatures.Controllers` because they
-  name no toolkit type. Window geometry as plain numbers (`CompletionWindowOptions`) lives there too, whereas
-  window mechanics and brush-typed themes stay with the editor bindings, in their presentation options.
+  name no toolkit type. Popup geometry as plain numbers (`CompletionPopupOptions`) lives there too, whereas
+  popup mechanics and brush-typed themes stay with the editor bindings, in their presentation options.
 - A presentation state (`CompletionPresentationState`, `SignatureHelpPresentationState`) is an immutable
   record struct that its controller publishes through `CurrentPresentation`. The controller replaces the whole
   value on each change, so a host reads one consistent value and never changes it.
@@ -763,14 +763,14 @@ between shows the set shifted by that edit until the next analysis replaces it.
   types. The [editor binding guide](EditorBindingGuide.md#4-intentional-per-binding-pieces) lists those pieces,
   among them the controller factories and the sources that read the pointer, the caret, and the selection of a
   text area, brush-typed themes, and presenters.
-- The window and menu options that hold only plain numbers and flags (the completion window geometry, the
+- The popup and menu options that hold only plain numbers and flags (the completion popup geometry, the
   code-action menu height) live in the controllers package.
 - The UI-framework-neutral state those surfaces display (the hover evaluation and the code-action request
   records) lives in the feature slices of the contracts and controllers packages, and the controllers whose
   request logic names no engine type live in the controllers package.
 - A binding supplies the engine to such a controller through a source or a delegate, and a factory builds the
   controller over a text area.
-- `CompletionPresenter` stays in the bindings because it drives an engine window, and it takes its commit policy
+- `CompletionPresenter` stays in the bindings because it drives an engine popup, and it takes its commit policy
   and commit planner from the controllers package.
 - The **language-server provider lifecycle** (document open/update/close/rename, startup events, the capability
   snapshot) lives in `Nickelony.Lsp.Provider.Abstractions`, which depends on the contracts package

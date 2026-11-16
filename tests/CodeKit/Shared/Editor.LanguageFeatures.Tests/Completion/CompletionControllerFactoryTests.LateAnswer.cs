@@ -38,7 +38,7 @@ public sealed partial class CompletionControllerFactoryTests
 		host.Type("re");
 		host.Answer();
 
-		CompletionPopup window = host.OpenWindow();
+		CompletionPopup window = host.OpenPopup();
 
 		// The window spans the typed word, so the list filters by it and selects its best match, as a list opened before the typing would.
 		Assert.AreEqual(MemberAccess.Length, window.StartOffset);
@@ -56,7 +56,7 @@ public sealed partial class CompletionControllerFactoryTests
 
 		host.Answer();
 
-		CompletionPopup window = host.OpenWindow();
+		CompletionPopup window = host.OpenPopup();
 
 		Assert.AreEqual(MemberAccess.Length, window.StartOffset);
 		Assert.AreEqual(MemberAccess.Length, window.EndOffset);
@@ -73,7 +73,7 @@ public sealed partial class CompletionControllerFactoryTests
 		host.Type("re");
 		host.Answer();
 
-		CompletionPopup window = host.OpenWindow();
+		CompletionPopup window = host.OpenPopup();
 		window.CompletionList.RequestInsertion(EventArgs.Empty);
 
 		// The item's own range ends where the request was made, and the typed word is part of the replaced text.
@@ -116,7 +116,7 @@ public sealed partial class CompletionControllerFactoryTests
 		internal (
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) Hosted { get; }
@@ -137,11 +137,11 @@ public sealed partial class CompletionControllerFactoryTests
 		}
 
 		/// <summary>Returns the window the answer opened, after the initial selection ran.</summary>
-		internal CompletionPopup OpenWindow()
+		internal CompletionPopup OpenPopup()
 		{
 			Assert.IsTrue(Request.GetAwaiter().GetResult());
 
-			CompletionPopup window = Hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The answer opened no window.");
+			CompletionPopup window = Hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The answer opened no window.");
 
 			// The initial selection is posted at context-idle priority after the window opens.
 			DispatcherTestHelpers.PumpUntil(

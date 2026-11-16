@@ -36,16 +36,16 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows completion in the window of an editor: it creates, sizes and closes the completion windows of one text area,
+/// Shows completion in the popup of an editor: it creates, sizes and closes the completion popups of one text area,
 /// shows the tooltip of the selected item, and applies the commit-character input policy.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter is the window half of completion.
+/// The presenter is the popup half of completion.
 /// The engine-free <see cref="CompletionController"/> owns the requests, and <see cref="CompletionControllerFactory.Create"/> joins
 /// the two over one text area: the controller hands each decision to <see cref="ApplyDirective"/>,
-/// and the presenter cancels the scheduled request when its window closes. The presenter delegates the window lifecycle
-/// to a <see cref="CompletionWindowPresenter"/>, which shows at most one window and replaces it when a new one is opened, and the tooltip pipeline
+/// and the presenter cancels the scheduled request when its popup closes. The presenter delegates the popup lifecycle
+/// to a <see cref="CompletionPopupPresenter"/>, which shows at most one popup and replaces it when a new one is opened, and the tooltip pipeline
 /// to an internal presenter. <include file="../../docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// <para>
@@ -54,7 +54,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// declares through <see cref="ICompletionCommitCharacters"/> both accepts the item and is inserted.
 /// </para>
 /// <para>
-/// The caller owns the presenter: it creates it, passes it to the factory, keeps it, and disposes it after the controller. Disposal closes the window
+/// The caller owns the presenter: it creates it, passes it to the factory, keeps it, and disposes it after the controller. Disposal closes the popup
 /// and the tooltip, removes the commit-character policy and the subscriptions that the factory handed over, and makes every member return
 /// without effect.
 /// </para>
@@ -70,15 +70,15 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	)]
 	private readonly IUiDispatcher _dispatcher;
 
-	private readonly CompletionWindowOptions _windowOptions;
+	private readonly CompletionPopupOptions _popupOptions;
 	private readonly bool _filtersList;
 	private readonly TimeSpan _commitResolveTimeout;
 	private readonly bool _acceptOnSingleClick;
-	private readonly Action<CompletionPopup>? _configureWindow;
+	private readonly Action<CompletionPopup>? _configurePopup;
 	private readonly Func<CompletionItem, ICompletionData>? _completionItemFactory;
 	private readonly CompletionItemAdapterHooks? _itemAdapterHooks;
 
-	private readonly CompletionWindowSizeApplier _sizeApplier;
+	private readonly CompletionPopupSizeApplier _sizeApplier;
 	private readonly CompletionCommitCharacterObserver _commitObserver;
 	private readonly CompletionTooltipPresenter _tooltipPresenter;
 
@@ -98,15 +98,15 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	/// <param name="textArea">The text area the presenter serves.</param>
 	/// <param name="presentation">
-	/// The completion window options and the commit-character and tooltip settings,
+	/// The completion popup options and the commit-character and tooltip settings,
 	/// or <see langword="null"/> for <see cref="CompletionPresentationOptions.Default"/>.
 	/// </param>
 	/// <param name="hooks">The optional host hooks, or <see langword="null"/> when the host needs none.</param>
 	/// <param name="logger">An optional logger for tooltip failures.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The window options of <paramref name="presentation"/> hold a maximum window width that is smaller
-	/// than the minimum window width.
+	/// The popup options of <paramref name="presentation"/> hold a maximum popup width that is smaller than the minimum
+	/// popup width.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
@@ -122,32 +122,32 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 		presentation ??= CompletionPresentationOptions.Default;
 
-		// The presenter touches the text area's document and its windows directly and its tooltip timer runs on the text area's dispatcher,
+		// The presenter touches the text area's document and its popups directly and its tooltip timer runs on the text area's dispatcher,
 		// so creating it off the text area's thread is a caller error.
 		textArea.Dispatcher.VerifyAccess();
 
 		_textArea = textArea;
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
-		_windowOptions = presentation.WindowOptions;
+		_popupOptions = presentation.PopupOptions;
 		_filtersList = presentation.FiltersList;
 		_commitResolveTimeout = presentation.CommitResolveTimeout;
 		_acceptOnSingleClick = presentation.AcceptOnSingleClick;
 
-		presentation.WindowOptions.Validate(nameof(presentation));
-		WindowPresenter = new CompletionWindowPresenter(textArea);
+		presentation.PopupOptions.Validate(nameof(presentation));
+		PopupPresenter = new CompletionPopupPresenter(textArea);
 
-		_configureWindow = hooks?.ConfigureWindow;
+		_configurePopup = hooks?.ConfigurePopup;
 		_completionItemFactory = hooks?.CompletionItemFactory;
 		_itemAdapterHooks = hooks?.ItemAdapter;
 
-		_sizeApplier = new CompletionWindowSizeApplier(textArea, getDisplayInfo: hooks?.GetDisplayInfo, options: _windowOptions);
+		_sizeApplier = new CompletionPopupSizeApplier(textArea, getDisplayInfo: hooks?.GetDisplayInfo, options: _popupOptions);
 
 		// The presenter creates its resolve debouncer on construction and arms it on the first selection,
 		// so debounced description updates work even when the host schedules no requests.
 		_tooltipPresenter = new CompletionTooltipPresenter(
 			context: new CompletionTooltipPresenterContext(
 				Dispatcher: _dispatcher,
-				GetActiveWindow: () => WindowPresenter.ActiveWindow,
+				GetActivePopup: () => PopupPresenter.ActivePopup,
 				SetTooltipState
 			),
 
@@ -158,28 +158,27 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			logger: logger ?? NullLogger.Instance
 		);
 
-		// The window presenter belongs to this presenter and raises the event for every shown window it closes,
-		// so this presenter observes window closures regardless of whether the host, the user, or a
-		// replacement closed the window.
-		WindowPresenter.WindowClosed += HandleTrackedWindowClosed;
+		// The popup presenter belongs to this presenter and raises the event for every shown popup it closes,
+		// so this presenter observes popup closures regardless of whether the host, the user, or a
+		// replacement closed the popup.
+		PopupPresenter.PopupClosed += HandleTrackedPopupClosed;
 
-		_commitObserver = new CompletionCommitCharacterObserver(textArea, () => WindowPresenter.ActiveWindow, presentation.AcceptOnCommitCharacters);
+		_commitObserver = new CompletionCommitCharacterObserver(textArea, () => PopupPresenter.ActivePopup, presentation.AcceptOnCommitCharacters);
 	}
 
 	/// <summary>
-	/// The completion window presenter this presenter created for the text area, so a host can observe the managed
-	/// window and its closures and can close the window without going through the request pipeline.
+	/// The completion popup presenter this presenter created for the text area, so a host can observe the managed popup
+	/// and its closures and can close the popup without going through the request pipeline.
 	/// </summary>
 	/// <remarks>
-	/// This presenter owns the window lifecycle:
-	/// windows are created, configured, sized, and shown only by this presenter through <see cref="OpenOrRefresh"/>
-	/// (or its decision-applying callers), so the window presenter's reported window
-	/// and the presentation state of the controller always describe the same window. Use <see cref="Dismiss"/> to close
-	/// the window and the tooltip, or <c>WindowPresenter.Close()</c> to close the shown window; closing a shown window
-	/// by either route raises <see cref="CompletionWindowPresenter.WindowClosed"/>, and this presenter then cancels
+	/// This presenter owns the popup lifecycle: popups are created, configured, sized, and shown only by this presenter
+	/// through <see cref="OpenOrRefresh"/> (or its decision-applying callers), so the popup presenter's reported popup
+	/// and the presentation state of the controller always describe the same popup. Use <see cref="Dismiss"/> to close
+	/// the popup and the tooltip, or <c>PopupPresenter.Close()</c> to close the shown popup; closing a shown
+	/// popup by either route raises <see cref="CompletionPopupPresenter.PopupClosed"/>, and this presenter then cancels
 	/// the scheduled request and the pending tooltip update.
 	/// </remarks>
-	public CompletionWindowPresenter WindowPresenter { get; }
+	public CompletionPopupPresenter PopupPresenter { get; }
 
 	/// <summary>Indicates whether a debounced tooltip update is waiting for its delay.</summary>
 	internal bool IsTooltipUpdatePending => _tooltipPresenter.IsUpdatePending;
@@ -196,11 +195,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_tooltipPresenter.CancelUpdate();
 	}
 
-	/// <summary>Dismisses the active completion window and hides any completion tooltip.</summary>
+	/// <summary>Dismisses the active completion popup and hides any completion tooltip.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
 	/// <remarks>
 	/// Dismissing does not invalidate in-flight requests: a completion result that was already requested
-	/// can still reopen a window when the controller applies its decision afterwards. A host that treats
+	/// can still reopen a popup when the controller applies its decision afterwards. A host that treats
 	/// the dismissal as the end of the completion session calls <see cref="CompletionController.InvalidateRequests"/>
 	/// (or <see cref="CompletionController.CancelInFlightRequest"/> when the provider should stop early)
 	/// together with this method.
@@ -217,47 +216,46 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	private void DismissCore()
 	{
-		// A tracked window's tooltip is closed while the window is still tracked; the window presenter then raises
-		// WindowClosed once and the handler runs the shared cleanup, so the cleanup is not duplicated here.
-		if (WindowPresenter.ActiveWindow is CompletionPopup completionWindow)
+		// A tracked popup's tooltip is closed while the popup is still tracked; the popup presenter then raises
+		// PopupClosed once and the handler runs the shared cleanup, so the cleanup is not duplicated here.
+		if (PopupPresenter.ActivePopup is CompletionPopup completionPopup)
 		{
-			completionWindow.IsTooltipOpen = false;
-			WindowPresenter.Close();
+			completionPopup.IsTooltipOpen = false;
+			PopupPresenter.Close();
 
 			return;
 		}
 
-		// Nothing is tracked, so the window presenter raises no WindowClosed and cannot run the cleanup; run it
-		// here, then close the created-but-unshown window the window presenter may still hold.
+		// Nothing is tracked, so the popup presenter raises no PopupClosed and cannot run the cleanup; run it
+		// here, then close the created-but-unshown popup the popup presenter may still hold.
 		CompleteDismissCleanup();
-		WindowPresenter.Close();
+		PopupPresenter.Close();
 	}
 
-	// A tracked window can close itself through a commit, Escape, or focus loss, and DismissCore closes one
-	// through the window presenter; both funnel through this single cleanup, so it runs exactly once per close. The
-	// window presenter holds no window afterwards, so stale window or tooltip state must be cleared and the
-	// window's list-box handlers must be detached.
-	private void HandleTrackedWindowClosed(object? sender, EventArgs e) => CompleteDismissCleanup();
+	// A tracked popup can close itself through a commit, Escape, or focus loss, and DismissCore closes one
+	// through the popup presenter; both funnel through this single cleanup, so it runs exactly once per close. The
+	// popup presenter holds no popup afterwards, so stale popup or tooltip state must be cleared and the
+	// popup's list-box handlers must be detached.
+	private void HandleTrackedPopupClosed(object? sender, EventArgs e) => CompleteDismissCleanup();
 
 	private void CompleteDismissCleanup()
 	{
 		_controller?.CancelScheduledRequest();
 		_tooltipPresenter.CancelUpdate();
-		DetachWindowHandlers();
-		SetWindowState(false);
+		DetachPopupHandlers();
+		SetPopupState(false);
 		SetTooltipState(null, false);
 	}
 
 	/// <summary>
-	/// Opens a completion window with the given items for the replacement range, or refreshes the tracked
-	/// window in place when its replacement start is unchanged; the window sizes to its content up to the configured
-	/// maximum height.
+	/// Opens a completion popup with the given items for the replacement range, or refreshes the tracked popup in place
+	/// when its replacement start is unchanged; the popup sizes to its content up to the configured maximum height.
 	/// </summary>
 	/// <param name="items">The completion items to show.</param>
 	/// <param name="replacementRange">The zero-based range the chosen item replaces; the end is exclusive.</param>
 	/// <returns>
-	/// <see langword="true"/> when the operation was applied (the window was opened or refreshed),
-	/// even when the window closes itself right afterwards because its filtered list became empty -
+	/// <see langword="true"/> when the operation was applied (the popup was opened or refreshed),
+	/// even when the popup closes itself right afterwards because its filtered list became empty -
 	/// the close is part of the operation; otherwise, <see langword="false"/>. A text area without a document reports
 	/// <see langword="false"/> as well, because the replacement range cannot be anchored.
 	/// </returns>
@@ -269,16 +267,16 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// An offset beyond the document end is clamped to the document length.
 	/// </para>
 	/// <para>
-	/// A refresh keeps the open window when its replacement start still matches the supplied start:
-	/// its items and end offset are replaced and the window hook and the sizing run again, so per-keystroke completions
-	/// do not recreate the window. A different start closes the old window and opens a new one, which also covers
-	/// a window whose anchors moved with an edit. The supplied items are the candidate set for the typed word,
+	/// A refresh keeps the open popup when its replacement start still matches the supplied start:
+	/// its items and end offset are replaced and the popup hook and the sizing run again, so per-keystroke completions
+	/// do not recreate the popup. A different start closes the old popup and opens a new one, which also covers
+	/// a popup whose anchors moved with an edit. The supplied items are the candidate set for the typed word,
 	/// and the completion list re-ranks and filters them against the text between the two offsets.
 	/// </para>
 	/// <para>
-	/// A window whose list becomes
-	/// empty after filtering closes unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#refreshing-an-open-window">guide</see>
+	/// A popup whose list becomes
+	/// empty after filtering closes unless <see cref="CompletionPopupOptions.DismissWhenEmpty"/> is disabled. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#refreshing-an-open-popup">guide</see>
 	/// owns the handling of <see langword="null"/> entries, empty collections and the initial selection.
 	/// </para>
 	/// </remarks>
@@ -301,8 +299,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// Opens or refreshes the completion window for items that the presenter owns, after the disposal
-	/// and thread checks.
+	/// Opens or refreshes the completion popup for items that the presenter owns, after the disposal and thread checks.
 	/// </summary>
 	/// <param name="ownedItems">
 	/// The items to show, in an array that no host holds, so the presenter reuses
@@ -329,12 +326,12 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		int clampedStartOffset = document.ClampOffset(replacementRange.Offset);
 		int clampedEndOffset = document.ClampOffset(replacementRange.EndOffset);
 
-		// A refresh keeps the open window while the replacement start is unchanged; the window re-anchors its
+		// A refresh keeps the open popup while the replacement start is unchanged; the popup re-anchors its
 		// start on edits, so a shifted anchor falls back to a complete reopen.
-		if (WindowPresenter.ActiveWindow is CompletionPopup activeWindow && activeWindow.StartOffset == clampedStartOffset)
-			return RefreshWindow(activeWindow, completionItems, clampedEndOffset);
+		if (PopupPresenter.ActivePopup is CompletionPopup activePopup && activePopup.StartOffset == clampedStartOffset)
+			return RefreshPopup(activePopup, completionItems, clampedEndOffset);
 
-		return OpenWindow(completionItems, clampedStartOffset, clampedEndOffset);
+		return OpenPopup(completionItems, clampedStartOffset, clampedEndOffset);
 	}
 
 	/// <summary>Returns the items without their <see langword="null"/> entries.</summary>
@@ -367,78 +364,78 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		return kept;
 	}
 
-	private bool OpenWindow(ICompletionData[] completionItems, int startOffset, int endOffset)
+	private bool OpenPopup(ICompletionData[] completionItems, int startOffset, int endOffset)
 	{
 		Dismiss();
-		CompletionPopup completionWindow = WindowPresenter.Create(maxHeight: _windowOptions.MaxHeight);
+		CompletionPopup completionPopup = PopupPresenter.Create(maxHeight: _popupOptions.MaxHeight);
 
 		try
 		{
-			_tooltipPresenter.Attach(completionWindow);
-			ConfigureItemClick(completionWindow);
+			_tooltipPresenter.Attach(completionPopup);
+			ConfigureItemClick(completionPopup);
 
-			completionWindow.StartOffset = startOffset;
-			completionWindow.EndOffset = endOffset;
-			completionWindow.CompletionList.IsFiltering = _filtersList;
+			completionPopup.StartOffset = startOffset;
+			completionPopup.EndOffset = endOffset;
+			completionPopup.CompletionList.IsFiltering = _filtersList;
 
-			CompletionListSelection.ReplaceItems(completionWindow, completionItems);
+			CompletionListSelection.ReplaceItems(completionPopup, completionItems);
 
 			// The hook runs after the presenter applied its offsets and items, and the sizing follows it, immediately
-			// before the window is shown.
-			ApplyWindowConfiguration(completionWindow, completionItems);
+			// before the popup is shown.
+			ApplyPopupConfiguration(completionPopup, completionItems);
 
-			WindowPresenter.Show();
+			PopupPresenter.Show();
 		}
 		catch
 		{
-			// A throwing host hook or a failed show must not strand a created window or leave stale state behind.
+			// A throwing host hook or a failed show must not strand a created popup or leave stale state behind.
 			DismissCore();
 			throw;
 		}
 
-		SetWindowState(WindowPresenter.IsWindowOpen);
+		SetPopupState(PopupPresenter.IsPopupOpen);
 		ScheduleInitialSelection();
 
 		return true;
 	}
 
-	private bool RefreshWindow(CompletionPopup completionWindow, ICompletionData[] completionItems, int endOffset)
+	private bool RefreshPopup(CompletionPopup completionPopup, ICompletionData[] completionItems, int endOffset)
 	{
 		try
 		{
 			// The visible tooltip describes the earlier selection, so it is invalidated together with
 			// the item set; the selection change below re-arms the tooltip update for the new selection.
 			_tooltipPresenter.CancelUpdate();
-			completionWindow.IsTooltipOpen = false;
+			completionPopup.IsTooltipOpen = false;
 
-			completionWindow.EndOffset = endOffset;
-			completionWindow.CompletionList.IsFiltering = _filtersList;
+			completionPopup.EndOffset = endOffset;
+			completionPopup.CompletionList.IsFiltering = _filtersList;
 
-			CompletionListSelection.ReplaceItems(completionWindow, completionItems);
-			ApplyWindowConfiguration(completionWindow, completionItems);
+			CompletionListSelection.ReplaceItems(completionPopup, completionItems);
+			ApplyPopupConfiguration(completionPopup, completionItems);
 
 			// The refresh must display the replaced item set even when the query did not change.
-			CompletionListSelection.RefreshFilter(completionWindow, _textArea, isListUnfiltered: !_filtersList);
+			CompletionListSelection.RefreshFilter(completionPopup, _textArea, isListUnfiltered: !_filtersList);
 
 			DismissWhenEmpty();
 		}
 		catch
 		{
-			// A throwing host hook during a refresh must not leave a half-updated window behind.
+			// A throwing host hook during a refresh must not leave a half-updated popup behind.
 			Dismiss();
 			throw;
 		}
 
-		SetWindowState(WindowPresenter.IsWindowOpen);
+		SetPopupState(PopupPresenter.IsPopupOpen);
 		return true;
 	}
 
 	// The click handler selects the clicked item explicitly, because the list never takes the keyboard focus from the editor and so cannot
 	// select an item by itself; the selection change is also what schedules the tooltip update. The handler is harmless when the native
 	// input path already selected the item. A double click inserts through the engine's own list, so only the single-click option inserts here.
-	private void ConfigureItemClick(CompletionPopup completionWindow)
+	private void ConfigureItemClick(CompletionPopup completionPopup)
 	{
-		ListBox listBox = completionWindow.CompletionList.ListBox;
+		ListBox listBox = completionPopup.CompletionList.ListBox;
 		_itemClickSubscription?.Dispose();
 
 		_itemClickSubscription = CompletionSeam.SubscribeItemClick(
@@ -447,15 +444,15 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			(box, e) =>
 			{
 				if (CompletionListSelection.SelectClickedItem(box, e) && _acceptOnSingleClick)
-					completionWindow.CompletionList.RequestInsertion(e);
+					completionPopup.CompletionList.RequestInsertion(e);
 			}
 		);
 	}
 
-	// Both list-box handlers of a window must not outlive it: a closed or replaced window's list box can
+	// Both list-box handlers of a popup must not outlive it: a closed or replaced popup's list box can
 	// still raise a queued selection or click event, and the tooltip update such an event would schedule
-	// belongs to the stale window. The presenter owns its selection handler and detaches it here.
-	private void DetachWindowHandlers()
+	// belongs to the stale popup. The presenter owns its selection handler and detaches it here.
+	private void DetachPopupHandlers()
 	{
 		_itemClickSubscription?.Dispose();
 		_itemClickSubscription = null;
@@ -464,11 +461,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	/// <summary>
 	/// Applies a completion session decision; a requested close is performed first, and when the decision requests
-	/// items the method maps them and opens or refreshes a completion window for the decision's replacement range.
+	/// items the method maps them and opens or refreshes a completion popup for the decision's replacement range.
 	/// </summary>
 	/// <param name="directive">The decision to apply.</param>
 	/// <returns>
-	/// <see langword="true"/> when a completion window was opened or refreshed; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when a completion popup was opened or refreshed; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the presenter's dispatcher thread, or the item factory returned <see langword="null"/>
@@ -485,7 +482,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// </para>
 	/// <para>
 	/// An empty item list and a <see cref="CompletionSessionDirective.NoMatches"/>
-	/// decision return <see langword="false"/> and leave the window
+	/// decision return <see langword="false"/> and leave the popup
 	/// as it is. The method applies the decision as the newest session state without re-checking request freshness,
 	/// so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
 	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in the
@@ -502,7 +499,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		if (directive.ShouldClose)
 			Dismiss();
 
-		// A decision without items requests no session, and an empty list would not open a window.
+		// A decision without items requests no session, and an empty list would not open a popup.
 		if (directive.Items is not { Count: > 0 } decisionItems)
 			return false;
 
@@ -522,11 +519,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		return OpenOrRefreshOwned(items, replacementRange);
 	}
 
-	/// <summary>Schedules the completion window to close if it is empty.</summary>
+	/// <summary>Schedules the completion popup to close if it is empty.</summary>
 	/// <remarks>
-	/// Empty completion windows are closed instead of showing the completion list's empty template,
-	/// unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled. The close check is posted
-	/// to the text area's dispatcher and runs asynchronously, so the window may still be open when this method returns.
+	/// Empty completion popups are closed instead of showing the completion list's empty template,
+	/// unless <see cref="CompletionPopupOptions.DismissWhenEmpty"/> is disabled. The close check is posted
+	/// to the text area's dispatcher and runs asynchronously, so the popup may still be open when this method returns.
 	/// The post makes the method safe to call from any thread.
 	/// </remarks>
 	public void ScheduleDismissWhenEmpty()
@@ -537,7 +534,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_dispatcher.Post(DismissWhenEmpty, UiDispatcherPriority.Background);
 	}
 
-	/// <summary>Closes any open completion window or tooltip, and stops the presenter.</summary>
+	/// <summary>Closes any open completion popup or tooltip, and stops the presenter.</summary>
 	/// <remarks>
 	/// Disposal is synchronous and does not verify the thread, because it runs
 	/// during the teardown of the host. The caller disposes the presenter after the controller. After disposal,
@@ -549,13 +546,13 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		if (_isDisposed)
 			return;
 
-		// The close path uses the tooltip presenter, so the tracked window is closed before the tooltip is disposed; closing first also keeps
-		// the WindowClosed handler attached for the close it performs.
+		// The close path uses the tooltip presenter, so the tracked popup is closed before the tooltip is disposed; closing first also keeps
+		// the PopupClosed handler attached for the close it performs.
 		DismissCore();
 
 		_isDisposed = true;
 
-		WindowPresenter.WindowClosed -= HandleTrackedWindowClosed;
+		PopupPresenter.PopupClosed -= HandleTrackedPopupClosed;
 
 		_commitObserver.Dispose();
 		_subscriptions?.Dispose();
@@ -567,9 +564,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// Wires the controller the factory created, replacing an earlier wiring, so the closures of the window reach it.
+	/// Wires the controller the factory created, replacing an earlier wiring, so the closures of the popup reach it.
 	/// </summary>
-	/// <param name="controller">The controller, whose scheduled request a closure of the window cancels.</param>
+	/// <param name="controller">The controller, whose scheduled request a closure of the popup cancels.</param>
 	/// <param name="subscriptions">
 	/// The engine subscriptions that forward the typed characters and the document replacement to the controller,
 	/// which the presenter disposes when a later wiring replaces them or the presenter is disposed.
@@ -582,7 +579,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_subscriptions = subscriptions;
 	}
 
-	private void SetWindowState(bool hasOpenWindow) => _isListVisible = hasOpenWindow;
+	private void SetPopupState(bool hasOpenPopup) => _isListVisible = hasOpenPopup;
 
 	private void SetTooltipState(object? tooltipContent, bool isTooltipVisible)
 	{
@@ -597,34 +594,34 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	CompletionTooltipContent? ICompletionPresenter.TooltipContent => _tooltipContent;
 
-	// Applies the host window hook and the content sizing in the order both window paths rely on: the hook runs first, so the
-	// sizing measures the item template, the font and the chrome that the hook set, and the presenter sizes the window last.
-	private void ApplyWindowConfiguration(CompletionPopup completionWindow, ICompletionData[] completionItems)
+	// Applies the host popup hook and the content sizing in the order both popup paths rely on: the hook runs first, so the
+	// sizing measures the item template, the font and the chrome that the hook set, and the presenter sizes the popup last.
+	private void ApplyPopupConfiguration(CompletionPopup completionPopup, ICompletionData[] completionItems)
 	{
-		_configureWindow?.Invoke(completionWindow);
-		_sizeApplier.Apply(completionWindow, completionItems);
+		_configurePopup?.Invoke(completionPopup);
+		_sizeApplier.Apply(completionPopup, completionItems);
 	}
 
 	private void ScheduleInitialSelection() => _dispatcher.Post(SelectInitialItem, UiDispatcherPriority.ContextIdle);
 
 	private void SelectInitialItem()
 	{
-		if (WindowPresenter.ActiveWindow is not CompletionPopup completionWindow)
+		if (PopupPresenter.ActivePopup is not CompletionPopup completionPopup)
 			return;
 
-		CompletionListSelection.SelectInitialItem(completionWindow, _textArea, isListUnfiltered: !_filtersList);
+		CompletionListSelection.SelectInitialItem(completionPopup, _textArea, isListUnfiltered: !_filtersList);
 		DismissWhenEmpty();
 	}
 
 	private void DismissWhenEmpty()
 	{
-		if (!_windowOptions.DismissWhenEmpty)
+		if (!_popupOptions.DismissWhenEmpty)
 			return;
 
-		if (WindowPresenter.ActiveWindow is not CompletionPopup completionWindow)
+		if (PopupPresenter.ActivePopup is not CompletionPopup completionPopup)
 			return;
 
-		if (completionWindow.CompletionList.ListBox.Items.Count > 0)
+		if (completionPopup.CompletionList.ListBox.Items.Count > 0)
 			return;
 
 		Dismiss();

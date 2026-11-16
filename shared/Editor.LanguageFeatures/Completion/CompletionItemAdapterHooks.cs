@@ -35,7 +35,7 @@ public sealed class CompletionItemAdapterHooks
 	/// </summary>
 	/// <remarks>
 	/// An answer of <see langword="false"/> declines the commit:
-	/// the adapter inserts nothing, applies none of the item's additional text edits, and the editor closes the window
+	/// the adapter inserts nothing, applies none of the item's additional text edits, and the editor closes the popup
 	/// as it does after any commit.
 	/// </remarks>
 	public Func<CompletionItem, bool>? CanCommit { get; init; }

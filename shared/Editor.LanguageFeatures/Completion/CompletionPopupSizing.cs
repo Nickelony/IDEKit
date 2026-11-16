@@ -14,16 +14,16 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Chooses the items that size a completion window and clamps the measured width to the configured limits.
+/// Chooses the items that size a completion popup and clamps the measured width to the configured limits.
 /// </summary>
 /// <remarks>
 /// The width comes from <see cref="CompletionSeam.MeasureRequiredWidth"/>, which lays the items
-/// out under the template, the font and the chrome of the window itself. A list shows only the rows that are visible,
+/// out under the template, the font and the chrome of the popup itself. A list shows only the rows that are visible,
 /// and laying out every item of a long list costs a template instance each. The measurement therefore covers
 /// the <see cref="MaxMeasuredItemCount"/> items with the longest display text, because a label and a detail
 /// that are longer are almost always wider. A short list is measured whole.
 /// </remarks>
-internal static class CompletionWindowSizing
+internal static class CompletionPopupSizing
 {
 	/// <summary>The largest number of items that one measurement lays out.</summary>
 	internal const int MaxMeasuredItemCount = 32;
@@ -32,7 +32,7 @@ internal static class CompletionWindowSizing
 	/// Selects the items whose display text is longest, so the measurement covers the items that are most likely
 	/// the widest.
 	/// </summary>
-	/// <param name="items">The items of the window.</param>
+	/// <param name="items">The items of the popup.</param>
 	/// <param name="getDisplayInfo">An optional callback that supplies the display text and detail of an item.</param>
 	/// <param name="maxCount">The largest number of items to select.</param>
 	/// <returns>
@@ -85,14 +85,14 @@ internal static class CompletionWindowSizing
 		return selected;
 	}
 
-	/// <summary>Clamps a measured window width to the width limits of the options.</summary>
+	/// <summary>Clamps a measured popup width to the width limits of the options.</summary>
 	/// <param name="measuredWidth">The width that the measurement reported.</param>
 	/// <param name="options">The options that hold the limits.</param>
 	/// <returns>
-	/// The window width, no smaller than <see cref="CompletionWindowOptions.MinWidth"/> and no larger
-	/// than <see cref="CompletionWindowOptions.MaxWidth"/>.
+	/// The popup width, no smaller than <see cref="CompletionPopupOptions.MinWidth"/> and no larger
+	/// than <see cref="CompletionPopupOptions.MaxWidth"/>.
 	/// </returns>
-	internal static double ClampWidth(double measuredWidth, CompletionWindowOptions options) =>
+	internal static double ClampWidth(double measuredWidth, CompletionPopupOptions options) =>
 		Math.Min(options.MaxWidth, Math.Max(options.MinWidth, measuredWidth));
 
 	private static int GetDisplayLength(ICompletionData completionData, Func<ICompletionData, (string Text, string? Detail)>? getDisplayInfo)

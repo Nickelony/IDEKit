@@ -22,7 +22,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 /// <summary>
-/// Selects items in a completion window: the clicked item, the best match for the typed word,
+/// Selects items in a completion popup: the clicked item, the best match for the typed word,
 /// and the provider-preselected item.
 /// </summary>
 internal static class CompletionListSelection
@@ -53,39 +53,39 @@ internal static class CompletionListSelection
 		return true;
 	}
 
-	/// <summary>Replaces the items of the window's list.</summary>
-	/// <param name="completionWindow">The window whose list receives the items.</param>
+	/// <summary>Replaces the items of the popup's list.</summary>
+	/// <param name="completionPopup">The popup whose list receives the items.</param>
 	/// <param name="items">The items the list shows afterwards.</param>
-	internal static void ReplaceItems(CompletionPopup completionWindow, ICompletionData[] items)
+	internal static void ReplaceItems(CompletionPopup completionPopup, ICompletionData[] items)
 	{
-		IList<ICompletionData> completionData = completionWindow.CompletionList.CompletionData;
+		IList<ICompletionData> completionData = completionPopup.CompletionList.CompletionData;
 		completionData.Clear();
 
 		foreach (ICompletionData item in items)
 			completionData.Add(item);
 
-		CompletionSeam.RefreshItems(completionWindow);
+		CompletionSeam.RefreshItems(completionPopup);
 	}
 
 	/// <summary>Selects the best match for the typed word and applies the provider's preselection.</summary>
-	/// <param name="completionWindow">The window whose list is selected.</param>
+	/// <param name="completionPopup">The popup whose list is selected.</param>
 	/// <param name="textArea">The text area whose document holds the typed word.</param>
 	/// <param name="isListUnfiltered">
 	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects
 	/// is listed unselected.
 	/// </param>
-	internal static void SelectInitialItem(CompletionPopup completionWindow, TextArea textArea, bool isListUnfiltered)
+	internal static void SelectInitialItem(CompletionPopup completionPopup, TextArea textArea, bool isListUnfiltered)
 	{
-		completionWindow.CompletionList.SelectItem(GetQuery(completionWindow, textArea));
-		SelectFirstItemWhenNoneIsSelected(completionWindow, isListUnfiltered);
-		ApplyPreselection(completionWindow);
+		completionPopup.CompletionList.SelectItem(GetQuery(completionPopup, textArea));
+		SelectFirstItemWhenNoneIsSelected(completionPopup, isListUnfiltered);
+		ApplyPreselection(completionPopup);
 	}
 
 	/// <summary>
 	/// Re-filters the list against the typed word after its item set was replaced,
 	/// then applies the provider's preselection.
 	/// </summary>
-	/// <param name="completionWindow">The window whose list is refreshed.</param>
+	/// <param name="completionPopup">The popup whose list is refreshed.</param>
 	/// <param name="textArea">The text area whose document holds the typed word.</param>
 	/// <param name="isListUnfiltered">
 	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects
@@ -100,23 +100,23 @@ internal static class CompletionListSelection
 	/// the replaced items. Both behaviors are the engine's own, not a documented contract: re-check the sequence
 	/// against the engine source.
 	/// </remarks>
-	internal static void RefreshFilter(CompletionPopup completionWindow, TextArea textArea, bool isListUnfiltered)
+	internal static void RefreshFilter(CompletionPopup completionPopup, TextArea textArea, bool isListUnfiltered)
 	{
-		CompletionList completionList = completionWindow.CompletionList;
-		string query = GetQuery(completionWindow, textArea);
+		CompletionList completionList = completionPopup.CompletionList;
+		string query = GetQuery(completionPopup, textArea);
 
 		completionList.SelectItem(FilterResetQuery);
 		completionList.SelectItem(query);
 
-		SelectFirstItemWhenNoneIsSelected(completionWindow, isListUnfiltered);
-		ApplyPreselection(completionWindow);
+		SelectFirstItemWhenNoneIsSelected(completionPopup, isListUnfiltered);
+		ApplyPreselection(completionPopup);
 	}
 
 	// The engine selects an item only when its own match accepts it. A list it does not filter can hold items it rejects, such as a subsequence
 	// match, and then the kernel's order is the only ranking, so its first item is the selection.
-	private static void SelectFirstItemWhenNoneIsSelected(CompletionPopup completionWindow, bool isListUnfiltered)
+	private static void SelectFirstItemWhenNoneIsSelected(CompletionPopup completionPopup, bool isListUnfiltered)
 	{
-		ListBox listBox = completionWindow.CompletionList.ListBox;
+		ListBox listBox = completionPopup.CompletionList.ListBox;
 
 		if (!isListUnfiltered || listBox.SelectedItem is not null || listBox.Items.Count == 0)
 			return;
@@ -125,7 +125,7 @@ internal static class CompletionListSelection
 			return;
 
 		listBox.SelectedItem = firstItem;
-		completionWindow.CompletionList.ScrollIntoView(firstItem);
+		completionPopup.CompletionList.ScrollIntoView(firstItem);
 	}
 
 	// A provider may mark one item as preselected (LSP's "preselect"); a surviving marked item becomes the
@@ -134,9 +134,9 @@ internal static class CompletionListSelection
 	// adapter and custom host data follow the same policy. The hint is re-applied on an in-place refresh too,
 	// because a refresh replaces the item set and a replaced set cannot carry the prior selection. The
 	// selection is scrolled in explicitly because the engine's selected-item setter does not scroll.
-	private static void ApplyPreselection(CompletionPopup completionWindow)
+	private static void ApplyPreselection(CompletionPopup completionPopup)
 	{
-		ItemCollection items = completionWindow.CompletionList.ListBox.Items;
+		ItemCollection items = completionPopup.CompletionList.ListBox.Items;
 
 		for (int index = 0; index < items.Count; index++)
 		{
@@ -146,25 +146,25 @@ internal static class CompletionListSelection
 			if (completionItem is not ICompletionPreselection { IsPreselected: true })
 				continue;
 
-			completionWindow.CompletionList.ListBox.SelectedItem = completionItem;
-			completionWindow.CompletionList.ScrollIntoView(completionItem);
+			completionPopup.CompletionList.ListBox.SelectedItem = completionItem;
+			completionPopup.CompletionList.ScrollIntoView(completionItem);
 
 			return;
 		}
 	}
 
-	private static string GetQuery(CompletionPopup completionWindow, TextArea textArea)
+	private static string GetQuery(CompletionPopup completionPopup, TextArea textArea)
 	{
 		// A detached document has no text to query, so the query is empty; otherwise, both offsets are
-		// clamped to the current document so an edit between the window update and this query cannot
+		// clamped to the current document so an edit between the popup update and this query cannot
 		// produce an out-of-range read.
 		TextDocument? document = textArea.Document;
 
 		if (document is null)
 			return string.Empty;
 
-		int startOffset = document.ClampOffset(completionWindow.StartOffset);
-		int endOffset = Math.Max(startOffset, document.ClampOffset(completionWindow.EndOffset));
+		int startOffset = document.ClampOffset(completionPopup.StartOffset);
+		int endOffset = Math.Max(startOffset, document.ClampOffset(completionPopup.EndOffset));
 
 		return endOffset > startOffset ? document.GetText(startOffset, endOffset - startOffset) : string.Empty;
 	}

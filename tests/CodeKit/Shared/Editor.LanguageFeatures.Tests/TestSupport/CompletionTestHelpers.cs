@@ -45,19 +45,19 @@ internal static class CompletionTestHelpers
 	/// <summary>
 	/// Creates the fixed test presentation with a one-millisecond tooltip delay and the given window options.
 	/// </summary>
-	/// <param name="windowOptions">
-	/// The window options, or <see langword="null"/> for <see cref="CompletionWindowOptions.Default"/>.
+	/// <param name="popupOptions">
+	/// The window options, or <see langword="null"/> for <see cref="CompletionPopupOptions.Default"/>.
 	/// </param>
-	internal static CompletionPresentationOptions CreatePresentation(CompletionWindowOptions? windowOptions = null) =>
-		new() { WindowOptions = windowOptions ?? CompletionWindowOptions.Default, TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0) };
+	internal static CompletionPresentationOptions CreatePresentation(CompletionPopupOptions? popupOptions = null) =>
+		new() { PopupOptions = popupOptions ?? CompletionPopupOptions.Default, TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0) };
 
 	/// <summary>Creates a window presenter bound to the editor's text area.</summary>
 	/// <param name="editor">The editor whose text area the presenter serves.</param>
-	/// <param name="showWindow">
+	/// <param name="showPopup">
 	/// The action that replaces showing a created window, or <see langword="null"/> to show it.
 	/// </param>
-	internal static CompletionWindowPresenter CreateWindowPresenter(TextEditor editor, Action<CompletionPopup>? showWindow = null) =>
-		new(editor.TextArea, showWindow);
+	internal static CompletionPopupPresenter CreatePopupPresenter(TextEditor editor, Action<CompletionPopup>? showPopup = null) =>
+		new(editor.TextArea, showPopup);
 
 	/// <summary>
 	/// Creates a completion presenter and the controller
@@ -116,7 +116,7 @@ internal static class CompletionTestHelpers
 	/// </returns>
 	internal static (
 		CompletionController Controller,
-		CompletionWindowPresenter Presenter,
+		CompletionPopupPresenter Presenter,
 		HostWindow HostWindow,
 		CompletionPresenter Completion
 	) CreateHostedController(
@@ -132,7 +132,7 @@ internal static class CompletionTestHelpers
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
@@ -165,7 +165,7 @@ internal static class CompletionTestHelpers
 	internal static (
 		TextEditor Editor,
 		CompletionController Controller,
-		CompletionWindowPresenter Presenter,
+		CompletionPopupPresenter Presenter,
 		HostWindow HostWindow,
 		CompletionPresenter Completion
 	) CreateHostedEditorController(
@@ -185,7 +185,7 @@ internal static class CompletionTestHelpers
 		configureEditor?.Invoke(editor);
 		CompletionSession session = CreateController(editor, options, hooks, logger, presentation, provider, controllerHooks);
 
-		return (editor, session.Controller, session.Completion.WindowPresenter, hostWindow, session.Completion);
+		return (editor, session.Controller, session.Completion.PopupPresenter, hostWindow, session.Completion);
 	}
 
 	/// <summary>
@@ -209,7 +209,7 @@ internal static class CompletionTestHelpers
 	internal static StubCompletionData CreateItem(string text, string? description = "A description that must wrap.") => new(text, description);
 
 	/// <summary>Resolves the editor's completion tooltip of a window for tooltip-state assertions.</summary>
-	internal static ToolTip GetCompletionTooltip(CompletionPopup completionWindow) => completionWindow.Tooltip;
+	internal static ToolTip GetCompletionTooltip(CompletionPopup completionPopup) => completionPopup.Tooltip;
 
 	/// <summary>
 	/// Pumps dispatcher frames until the controller's tooltip resolve timer has run, with a deadline so a broken timer

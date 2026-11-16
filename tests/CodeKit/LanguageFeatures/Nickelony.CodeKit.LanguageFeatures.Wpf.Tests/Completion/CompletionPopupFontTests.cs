@@ -28,12 +28,12 @@ public sealed class CompletionPopupFontTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
 			configureEditor: static editor => SetEditorFont(editor),
-			presentation: CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
+			presentation: CreatePresentation(CompletionPopupOptions.Default with { MinWidth = 1.0 })
 		);
 
 		using (hosted.HostWindow)
@@ -47,12 +47,12 @@ public sealed class CompletionPopupFontTests
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
 
 					CompletionPopup popup =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					double firstOpenWidth = popup.Frame.Width;
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
-					Assert.AreSame(popup, hosted.Presenter.ActiveWindow, "The premise: the second call refreshed the open popup in place.");
+					Assert.AreSame(popup, hosted.Presenter.ActivePopup, "The premise: the second call refreshed the open popup in place.");
 
 					Assert.AreEqual(firstOpenWidth, popup.Frame.Width, delta: 0.5);
 				}
@@ -66,7 +66,7 @@ public sealed class CompletionPopupFontTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(configureEditor: static editor => SetEditorFont(editor));
@@ -80,7 +80,7 @@ public sealed class CompletionPopupFontTests
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha")], TextRange.FromBounds(0, 0)));
 
 					CompletionPopup popup =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					ListBox listBox = popup.CompletionList.ListBox;
 
@@ -115,12 +115,12 @@ public sealed class CompletionPopupFontTests
 				foreach (ICompletionData item in items)
 					popup.CompletionList.CompletionData.Add(item);
 
-				double beforeShow = CompletionSeam.MeasureRequiredWidth(window: popup, textArea: editor.TextArea, items, maxHeight: 300.0);
+				double beforeShow = CompletionSeam.MeasureRequiredWidth(popup, textArea: editor.TextArea, items, maxHeight: 300.0);
 
 				popup.Show();
 				DispatcherTestHelpers.PumpUntilIdle();
 
-				double afterShow = CompletionSeam.MeasureRequiredWidth(window: popup, textArea: editor.TextArea, items, maxHeight: 300.0);
+				double afterShow = CompletionSeam.MeasureRequiredWidth(popup, textArea: editor.TextArea, items, maxHeight: 300.0);
 
 				Assert.AreEqual(
 					expected: beforeShow,

@@ -8,7 +8,7 @@ that render or show real content also carry `[TestCategory(TestCategories.Intera
 The suite spans the completion, code-action, hover, signature-help, definition-navigation, semantic-token, and
 diagnostics-glue surfaces. Many of the scenarios are compiled from the shared
 `tests/CodeKit/Shared/Editor.LanguageFeatures.Tests` tree; the binding-local files cover the engine-specific
-pieces (the completion window interop, the routed pointer plumbing, and the tooltip path).
+pieces (the completion popup interop, the routed pointer plumbing, and the tooltip path).
 
 See `docs/EditorBindingGuide.md` section 4 for the intentional per-binding pieces, and
 `docs/EditorSharingGuide.md` section 4 for the files that stay forked.

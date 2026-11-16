@@ -28,11 +28,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class CompletionControllerFactoryTests
 {
 	[TestMethod]
-	public void RequestAsync_ProviderAnswer_OpensTheWindowWithoutAHostHook()
+	public void RequestAsync_ProviderAnswer_OpensThePopupWithoutAHostHook()
 	{
 		var provider = ScriptedCompletionProvider.Answering("sample");
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController(provider: provider);
 
 		using (hosted.HostWindow)
@@ -62,7 +62,7 @@ public sealed partial class CompletionControllerFactoryTests
 	{
 		var mappedItem = new StubCompletionData("sample");
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: new CompletionPresenterHooks { CompletionItemFactory = _ => mappedItem },
 				provider: ScriptedCompletionProvider.Answering("sample")
@@ -81,10 +81,10 @@ public sealed partial class CompletionControllerFactoryTests
 					// The automatic pipeline uses the same single item-mapping hook as the manual ApplyDirective path.
 					Assert.IsTrue(request.GetAwaiter().GetResult());
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					Assert.AreSame(mappedItem, completionWindow.CompletionList.CompletionData[0]);
+					Assert.AreSame(mappedItem, completionPopup.CompletionList.CompletionData[0]);
 				}
 			}
 		}
@@ -96,7 +96,7 @@ public sealed partial class CompletionControllerFactoryTests
 		int contextVersion = 1;
 		var provider = new ScriptedCompletionProvider();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController(
 				controllerHooks: new CompletionControllerHooks { ContextVersionProvider = () => contextVersion },
 				provider: provider
@@ -118,7 +118,7 @@ public sealed partial class CompletionControllerFactoryTests
 					DispatcherTestHelpers.PumpUntil(() => request.Result.IsCompleted);
 
 					Assert.IsFalse(request.Result.GetAwaiter().GetResult());
-					Assert.IsNull(hosted.Presenter.ActiveWindow);
+					Assert.IsNull(hosted.Presenter.ActivePopup);
 					Assert.IsFalse(request.Token.IsCancellationRequested, "The version check discards the decision without canceling the provider.");
 				}
 			}
@@ -130,7 +130,7 @@ public sealed partial class CompletionControllerFactoryTests
 	{
 		var provider = new ScriptedCompletionProvider();
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController(provider: provider);
 
 		using (hosted.HostWindow)
@@ -163,7 +163,7 @@ public sealed partial class CompletionControllerFactoryTests
 
 					Assert.IsTrue(request.GetAwaiter().GetResult());
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
-					Assert.IsNotNull(hosted.Presenter.ActiveWindow);
+					Assert.IsNotNull(hosted.Presenter.ActivePopup);
 				}
 			}
 		}

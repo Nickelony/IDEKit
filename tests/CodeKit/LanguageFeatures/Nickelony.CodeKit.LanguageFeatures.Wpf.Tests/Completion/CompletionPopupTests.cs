@@ -125,7 +125,7 @@ public sealed class CompletionPopupTests
 	{
 		using ShownPopup shown = Show();
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 		shown.Popup.Frame.UpdateLayout();
 
 		ListBox listBox = shown.Popup.CompletionList.ListBox;
@@ -146,7 +146,7 @@ public sealed class CompletionPopupTests
 	{
 		using ShownPopup shown = Show(text: "al", startOffset: 0, endOffset: 2, itemTexts: ["alpha"]);
 
-		CompletionWindowTestHelpers.HoldFocus(shown.Popup);
+		CompletionPresenterTestHelpers.HoldFocus(shown.Popup);
 		shown.Popup.Frame.UpdateLayout();
 
 		ListBox listBox = shown.Popup.CompletionList.ListBox;
@@ -226,7 +226,7 @@ public sealed class CompletionPopupTests
 
 		using (hostWindow)
 		{
-			CompletionPopup popup = CompletionSeam.CreateWindow(editor.TextArea, maxHeight: 150.0);
+			CompletionPopup popup = CompletionSeam.CreatePopup(editor.TextArea, maxHeight: 150.0);
 
 			Assert.AreEqual(new Thickness(1.0), popup.Frame.BorderThickness);
 			Assert.AreEqual(150.0, popup.Frame.MaxHeight);

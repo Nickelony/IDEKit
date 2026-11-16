@@ -10,12 +10,12 @@ using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHel
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 /// <summary>
-/// Covers the keys that an open completion window takes from the text area, sent through the key pipeline
+/// Covers the keys that an open completion popup takes from the text area, sent through the key pipeline
 /// of the headless platform: the platform raises the routed key event on the focused element, as it does for a person
 /// at the keyboard.
 /// </summary>
 [AvaloniaTestClass]
-public sealed class CompletionWindowKeyTests
+public sealed class CompletionPopupKeyTests
 {
 	[TestMethod]
 	public void Down_MovesTheSelectionToTheNextItem_AndTheEditorNeverSeesTheKey()
@@ -62,7 +62,7 @@ public sealed class CompletionWindowKeyTests
 	}
 
 	[TestMethod]
-	public void Escape_ClosesTheWindow_AndTheEditorNeverSeesTheKey()
+	public void Escape_ClosesThePopup_AndTheEditorNeverSeesTheKey()
 	{
 		using Opened opened = Open("one", "oak");
 
@@ -72,7 +72,7 @@ public sealed class CompletionWindowKeyTests
 	}
 
 	[TestMethod]
-	public void ClosedWindow_LeavesDownToTheEditor()
+	public void ClosedPopup_LeavesDownToTheEditor()
 	{
 		using Opened opened = Open("one", "oak");
 
@@ -111,13 +111,13 @@ public sealed class CompletionWindowKeyTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		CompletionPopup window =
-			session.Completion.WindowPresenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+			session.Completion.PopupPresenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 		return new Opened(editor, hostWindow, session, window);
 	}
 
 	/// <summary>
-	/// A hosted editor with an open completion window, which disposes the session before the window that hosts it.
+	/// A hosted editor with an open completion popup, which disposes the session before the window that hosts it.
 	/// </summary>
 	private sealed class Opened(TextEditor editor, HostWindow hostWindow, CompletionSession session, CompletionPopup window) : IDisposable
 	{

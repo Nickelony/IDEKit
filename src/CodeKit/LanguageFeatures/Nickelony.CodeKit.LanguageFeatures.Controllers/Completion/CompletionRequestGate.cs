@@ -44,7 +44,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// The dispatcher whose thread the gate runs the debounce timer, the scheduled callback, and the apply step on.
 	/// </param>
 	/// <param name="applyDecision">
-	/// Applies an accepted decision and reports whether it opened or refreshed a window. The gate calls
+	/// Applies an accepted decision and reports whether it opened or refreshed a popup. The gate calls
 	/// it on the dispatcher's thread.
 	/// </param>
 	/// <param name="scheduledRequestAsync">
@@ -147,8 +147,8 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// <param name="requestAsync">The callback that computes the decision for this request.</param>
 	/// <returns>
 	/// A task whose result is <see langword="true"/> when the decision was applied and the apply
-	/// delegate reported a window; <see langword="false"/> when the request was superseded, canceled, failed,
-	/// or produced no window.
+	/// delegate reported a popup; <see langword="false"/> when the request was superseded, canceled, failed,
+	/// or produced no popup.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the gate's dispatcher thread; the returned task faults.
@@ -191,7 +191,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 
 			RequestOutcome outcome = await request.ConfigureAwait(true);
 
-			// The run completes only after the decision was applied, so the recorded result carries whether the applied decision produced a window.
+			// The run completes only after the decision was applied, so the recorded result carries whether the applied decision produced a popup.
 			return outcome == RequestOutcome.Completed && decisionApplied;
 		}
 		catch (OperationCanceledException)

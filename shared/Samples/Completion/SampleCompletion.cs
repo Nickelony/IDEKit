@@ -15,7 +15,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Drives the completion window of one editor: a letter typed in code schedules a request, and a trigger character
+/// Drives the completion popup of one editor: a letter typed in code schedules a request, and a trigger character
 /// of the provider asks at once.
 /// </summary>
 internal sealed class SampleCompletion : IDisposable
@@ -25,7 +25,7 @@ internal sealed class SampleCompletion : IDisposable
 	// The look of the Markdown in the completion tooltip, which a theme switch replaces.
 	private SampleTheme _theme;
 
-	/// <param name="editor">The editor whose completion window the presenter shows.</param>
+	/// <param name="editor">The editor whose completion popup the presenter shows.</param>
 	/// <param name="provider">Answers the completion requests, and names its trigger characters.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="codeSyntax">
@@ -79,7 +79,7 @@ internal sealed class SampleCompletion : IDisposable
 		);
 	}
 
-	/// <summary>The presenter that owns the completion window.</summary>
+	/// <summary>The presenter that owns the completion popup.</summary>
 	internal CompletionPresenter Presenter { get; }
 
 	/// <summary>The controller that owns the requests and the presentation state.</summary>

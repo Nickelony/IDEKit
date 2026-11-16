@@ -112,7 +112,7 @@ public static class CompletionCommitPlanner
 		if (request.PrimaryEdit is not CompletionTextEdit edit)
 			return request.CompletionSegment;
 
-		// Overstrike mode replaces the edit's replace range, matching how the editor's own completion window treats insert versus replace ranges.
+		// Overstrike mode replaces the edit's replace range, matching how the editor's own completion popup treats insert versus replace ranges.
 		TextRange range = request.IsOverstrikeMode ? edit.ReplacementRange : edit.InsertRange;
 
 		// A range outside the snapshot is stale: the item was produced against an earlier document state, so the commit falls back to the live

@@ -28,7 +28,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 /// The subscription watches the text area's preview stage of text input, handled input included,
 /// and its <c>TextEntering</c> stage, which programmatic input reaches without the preview stage. The first stage
 /// of an input captures the document version and the caret, and the report is posted to the dispatcher, so it runs
-/// after every handler of that input: the completion window's commit, an auto-closing insert and an overtype skip
+/// after every handler of that input: the completion popup's commit, an auto-closing insert and an overtype skip
 /// apply first.
 /// </para>
 /// <para>

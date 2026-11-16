@@ -24,15 +24,15 @@
 
 	<!-- CompletionPresenter -->
 	<SolidColorBrush
-		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground}"
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground}"
 		Color="{x:Static SystemColors.WindowColor}"
 	/>
 	<SolidColorBrush
-		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground}"
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterPopupForeground}"
 		Color="{x:Static SystemColors.WindowTextColor}"
 	/>
 	<SolidColorBrush
-		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush}"
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderBrush}"
 		Color="{x:Static SystemColors.WindowTextColor}"
 	/>
 	<SolidColorBrush

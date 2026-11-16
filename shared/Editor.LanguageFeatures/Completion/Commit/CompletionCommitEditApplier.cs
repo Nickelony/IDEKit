@@ -53,7 +53,7 @@ internal static class CompletionCommitEditApplier
 	/// </exception>
 	internal static void Apply(CompletionCommitRequest request)
 	{
-		// The text area's document can be cleared while the completion window is still open; failing with a
+		// The text area's document can be cleared while the completion popup is still open; failing with a
 		// documented exception keeps the commit path from dereferencing a null document inside the engine.
 		TextDocument document =
 			request.TextArea.Document ?? throw new InvalidOperationException("The text area has no document to apply the completion commit to.");

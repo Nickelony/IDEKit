@@ -34,18 +34,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </remarks>
 internal sealed class CompletionCommitCharacterObserver : IDisposable
 {
-	private readonly Func<CompletionPopup?> _getActiveWindow;
+	private readonly Func<CompletionPopup?> _getActivePopup;
 	private readonly bool _acceptOnCommitCharacters;
 	private readonly IDisposable _subscription;
 
 	/// <param name="textArea">The text area whose text input the observer watches.</param>
-	/// <param name="getActiveWindow">
-	/// Returns the shown completion window, or <see langword="null"/> when none is shown.
+	/// <param name="getActivePopup">
+	/// Returns the shown completion popup, or <see langword="null"/> when none is shown.
 	/// </param>
 	/// <param name="acceptOnCommitCharacters">Whether a typed commit character commits the selected item.</param>
-	internal CompletionCommitCharacterObserver(TextArea textArea, Func<CompletionPopup?> getActiveWindow, bool acceptOnCommitCharacters)
+	internal CompletionCommitCharacterObserver(TextArea textArea, Func<CompletionPopup?> getActivePopup, bool acceptOnCommitCharacters)
 	{
-		_getActiveWindow = getActiveWindow;
+		_getActivePopup = getActivePopup;
 		_acceptOnCommitCharacters = acceptOnCommitCharacters;
 		_subscription = CompletionSeam.SubscribeTunnelingTextInput(textArea, HandleTextInput);
 	}
@@ -55,10 +55,10 @@ internal sealed class CompletionCommitCharacterObserver : IDisposable
 
 	private void HandleTextInput(TextInputEventArgs e)
 	{
-		if (_getActiveWindow() is not CompletionPopup completionWindow)
+		if (_getActivePopup() is not CompletionPopup completionPopup)
 			return;
 
-		var selected = completionWindow.CompletionList.SelectedItem as ICompletionCommitCharacters;
+		var selected = completionPopup.CompletionList.SelectedItem as ICompletionCommitCharacters;
 
 		bool shouldCommit = CompletionCommitPolicy.ShouldCommit(
 			acceptOnCommitCharacters: _acceptOnCommitCharacters,
@@ -70,8 +70,8 @@ internal sealed class CompletionCommitCharacterObserver : IDisposable
 		if (!shouldCommit)
 			return;
 
-		// The list closes the window and completes the selected item before the text pipeline inserts the
+		// The list closes the popup and completes the selected item before the text pipeline inserts the
 		// typed character at the caret the completion left behind.
-		completionWindow.CompletionList.RequestInsertion(e);
+		completionPopup.CompletionList.RequestInsertion(e);
 	}
 }

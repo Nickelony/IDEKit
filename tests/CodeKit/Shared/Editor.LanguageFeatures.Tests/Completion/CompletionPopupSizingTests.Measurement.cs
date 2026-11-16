@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -11,22 +11,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-public sealed partial class CompletionWindowSizingTests
+public sealed partial class CompletionPopupSizingTests
 {
 	[TestMethod]
-	public void Apply_LongerItemText_SetsAWiderWindow()
+	public void Apply_LongerItemText_SetsAWiderPopup()
 	{
 		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
 
 		using (hostWindow)
 		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 1.0 };
+			CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 1.0 };
 
 			double shortWidth = ApplyAndGetWidth(textArea, options, [new StubCompletionData("a")]);
 			double longWidth = ApplyAndGetWidth(textArea, options, [new StubCompletionData("a very long item name")]);
@@ -36,17 +36,17 @@ public sealed partial class CompletionWindowSizingTests
 	}
 
 	[TestMethod]
-	public void Apply_LargerFontOfTheWindow_SetsAWiderWindow()
+	public void Apply_LargerFontOfThePopup_SetsAWiderPopup()
 	{
 		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
 
 		using (hostWindow)
 		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 1.0 };
+			CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 1.0 };
 			ICompletionData[] items = [new StubCompletionData("a very long item name")];
 
 			double defaultFontWidth = ApplyAndGetWidth(textArea, options, items);
-			double largerFontWidth = ApplyAndGetWidth(textArea, options, items, configureWindow: window => SetFontSize(window, 30.0));
+			double largerFontWidth = ApplyAndGetWidth(textArea, options, items, configurePopup: window => SetFontSize(window, 30.0));
 
 			// The width follows the font that the window shows its items in, not the font of the editor.
 			Assert.IsGreaterThan(defaultFontWidth, largerFontWidth);
@@ -54,17 +54,17 @@ public sealed partial class CompletionWindowSizingTests
 	}
 
 	[TestMethod]
-	public void Apply_HostItemTemplate_SizesTheWindowForTheTemplate()
+	public void Apply_HostItemTemplate_SizesThePopupForTheTemplate()
 	{
 		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
 
 		using (hostWindow)
 		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 1.0 };
+			CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 1.0 };
 
 			ICompletionData[] items = [new StubCompletionData("a")];
 
-			double width = ApplyAndGetWidth(textArea, options, items, configureWindow: window => SetFixedWidthItemTemplate(window, 500.0));
+			double width = ApplyAndGetWidth(textArea, options, items, configurePopup: window => SetFixedWidthItemTemplate(window, 500.0));
 
 			// The item template alone is 500 wide whatever the label, and the chrome of the window comes on top of it.
 			Assert.IsGreaterThanOrEqualTo(500.0, width);
@@ -79,7 +79,7 @@ public sealed partial class CompletionWindowSizingTests
 
 		using (hostWindow)
 		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 1.0, MaxWidth = 150.0 };
+			CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 1.0, MaxWidth = 150.0 };
 
 			double width = ApplyAndGetWidth(textArea, options, [new StubCompletionData(new string('m', 60))]);
 
@@ -94,19 +94,19 @@ public sealed partial class CompletionWindowSizingTests
 
 		using (hostWindow)
 		{
-			double width = ApplyAndGetWidth(textArea, CompletionWindowOptions.Default, [new StubCompletionData("a")]);
-			Assert.AreEqual(CompletionWindowOptions.Default.MinWidth, width);
+			double width = ApplyAndGetWidth(textArea, CompletionPopupOptions.Default, [new StubCompletionData("a")]);
+			Assert.AreEqual(CompletionPopupOptions.Default.MinWidth, width);
 		}
 	}
 
 	[TestMethod]
-	public void Apply_WidestItemBeyondTheFirstPage_SizesTheWindow()
+	public void Apply_WidestItemBeyondTheFirstPage_SizesThePopup()
 	{
 		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
 
 		using (hostWindow)
 		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 1.0 };
+			CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 1.0 };
 
 			StubCompletionData[] shortItems = [.. Enumerable.Range(0, 300).Select(index => new StubCompletionData($"item{index}"))];
 			ICompletionData[] withLongItem = [.. shortItems];
@@ -130,13 +130,13 @@ public sealed partial class CompletionWindowSizingTests
 		{
 			ReadCountingCompletionData[] items = [.. Enumerable.Range(0, 5000).Select(index => new ReadCountingCompletionData($"item{index}"))];
 
-			ApplyAndGetWidth(textArea, CompletionWindowOptions.Default, items);
+			ApplyAndGetWidth(textArea, CompletionPopupOptions.Default, items);
 
 			int laidOut = items.Count(item => item.ImageReadCount > 0);
 
 			// The item template reads the image of every item that it lays out.
 			Assert.IsGreaterThan(0, laidOut);
-			Assert.IsLessThanOrEqualTo(CompletionWindowSizing.MaxMeasuredItemCount, laidOut);
+			Assert.IsLessThanOrEqualTo(CompletionPopupSizing.MaxMeasuredItemCount, laidOut);
 		}
 	}
 
@@ -148,11 +148,11 @@ public sealed partial class CompletionWindowSizingTests
 
 		using (hostWindow)
 		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default;
+			CompletionPopupOptions options = CompletionPopupOptions.Default;
 
 			ICompletionData[] limitItems =
 			[
-				.. Enumerable.Range(0, CompletionWindowSizing.MaxMeasuredItemCount).Select(index => new StubCompletionData($"item{index}")),
+				.. Enumerable.Range(0, CompletionPopupSizing.MaxMeasuredItemCount).Select(index => new StubCompletionData($"item{index}")),
 			];
 
 			ICompletionData[] manyItems = [.. Enumerable.Range(0, 5000).Select(index => new StubCompletionData($"item{index}"))];
@@ -167,18 +167,18 @@ public sealed partial class CompletionWindowSizingTests
 
 	private static double ApplyAndGetWidth(
 		TextArea textArea,
-		CompletionWindowOptions options,
+		CompletionPopupOptions options,
 		ICompletionData[] items,
-		Action<CompletionPopup>? configureWindow = null
+		Action<CompletionPopup>? configurePopup = null
 	)
 	{
 		var window = new CompletionPopup(textArea);
 
 		try
 		{
-			configureWindow?.Invoke(window);
+			configurePopup?.Invoke(window);
 
-			new CompletionWindowSizeApplier(textArea, getDisplayInfo: null, options).Apply(window, items);
+			new CompletionPopupSizeApplier(textArea, getDisplayInfo: null, options).Apply(window, items);
 
 			return GetFrameElement(window).Width;
 		}

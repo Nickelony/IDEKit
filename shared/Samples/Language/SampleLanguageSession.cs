@@ -140,7 +140,7 @@ internal sealed class SampleLanguageSession : IDisposable
 				editor,
 				provider: features.InlineCompletions,
 				documentUri: _documentUri,
-				isPopupOpen: () => Completion?.Presenter.WindowPresenter.IsWindowOpen == true,
+				isPopupOpen: () => Completion?.Presenter.PopupPresenter.IsPopupOpen == true,
 				logger
 			);
 
@@ -225,7 +225,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Rename = new SampleRename(editor, features.Rename, _documentUri);
 	}
 
-	/// <summary>The completion window, or <see langword="null"/> when the features complete nothing.</summary>
+	/// <summary>The completion popup, or <see langword="null"/> when the features complete nothing.</summary>
 	internal SampleCompletion? Completion { get; }
 
 	/// <summary>

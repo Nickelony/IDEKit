@@ -19,7 +19,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.AutomationTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -35,7 +35,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.AutomationTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -108,7 +108,7 @@ public sealed class AutomationIdentityTests
 	[TestMethod]
 	public void CompletionList_IsAListNamedCompletionsWhoseItemsAreNamedByLabel_AndExposesTheSelectedItem()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -120,7 +120,7 @@ public sealed class AutomationIdentityTests
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("beta")], TextRange.FromBounds(0, 0)));
 
 					CompletionPopup window =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					AwaitPopulatedList(window);
 					SettleDeferredSelection();

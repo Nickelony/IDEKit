@@ -11,7 +11,7 @@ marks of the word at the caret.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The completion window names engine types, so it ships in the binding packages as `CompletionPresenter`. It depends on
+The completion popup names engine types, so it ships in the binding packages as `CompletionPresenter`. It depends on
 `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.LanguageFeatures` for the contracts it
 drives, `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.QuickPick` for the quick-pick modes,
 `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, and

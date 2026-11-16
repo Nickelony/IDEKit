@@ -69,7 +69,7 @@ and is composite.
 - **A popup or a layer host sets the logical parent of what it shows.** The presenters already do it for
   popups (`PopupSeam`). The sticky-scroll strip is a text-view layer, so its factory does the same.
 - **An engine control keeps its template.** AvalonEdit's completion list and insight window and AvaloniaEdit's
-  completion window, list and overload viewer are styled in place. The theme sets only the properties the
+  completion popup, list and overload viewer are styled in place. The theme sets only the properties the
   engine exposes, such as `Background` and `Foreground`. Retemplating the list would fork its selection and key
   handling.
 - **The code that creates an engine control applies our style.** A WPF implicit style in our `Generic.xaml`

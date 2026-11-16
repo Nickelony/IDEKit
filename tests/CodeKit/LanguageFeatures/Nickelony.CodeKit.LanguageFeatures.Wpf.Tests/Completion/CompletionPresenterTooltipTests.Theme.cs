@@ -20,7 +20,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	{
 		ToolTip? configuredTooltip = null;
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: new CompletionPresenterHooks
 				{
@@ -48,16 +48,16 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 					Assert.AreSame(tooltip, configuredTooltip);
 
 					// The hook runs after the options, so it can override the placement; the offset it does not touch keeps the option.
 					Assert.AreEqual(PlacementMode.Left, tooltip.Placement);
 					Assert.IsFalse(tooltip.StaysOpen);
-					Assert.AreSame(completionWindow.CompletionList.ListBox, tooltip.PlacementTarget);
+					Assert.AreSame(completionPopup.CompletionList.ListBox, tooltip.PlacementTarget);
 					Assert.AreEqual(24.0, tooltip.HorizontalOffset);
 				}
 			}
@@ -67,7 +67,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	[TestMethod]
 	public void Tooltip_WithoutOptions_ReadsTheLightValuesOfItsKeys()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -78,10 +78,10 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
 					Assert.AreEqual(PlacementMode.Right, tooltip.Placement);
 					Assert.AreEqual(10.0, tooltip.HorizontalOffset);
@@ -100,9 +100,9 @@ public sealed partial class CompletionPresenterTooltipTests
 	}
 
 	[TestMethod]
-	public void Tooltip_OpenAcrossASwitchToDark_TakesTheDarkValuesWithoutANewWindow()
+	public void Tooltip_OpenAcrossASwitchToDark_TakesTheDarkValuesWithoutANewPopup()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -113,10 +113,10 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					ToolTip tooltip = completionWindow.Tooltip;
+					ToolTip tooltip = completionPopup.Tooltip;
 
 					tooltip.Content = new TextBlock { Text = "documentation" };
 					tooltip.IsOpen = true;

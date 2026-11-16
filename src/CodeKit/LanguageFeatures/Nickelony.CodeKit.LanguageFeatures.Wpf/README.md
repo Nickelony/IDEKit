@@ -19,10 +19,10 @@ helpers. It targets `net8.0-windows` (WPF).
 dotnet add package Nickelony.CodeKit.LanguageFeatures.Wpf --prerelease
 ```
 
-A `CompletionPresenter` shows the answers in the completion window, and a controller from
+A `CompletionPresenter` shows the answers in the completion popup, and a controller from
 `CompletionControllerFactory` asks the provider for them. Every hook is optional. Typed letters then open the
-window on their own, and so do the trigger characters of a provider that implements `ICompletionTriggerCharacters`.
-Without a `ScopeAt` hook every offset counts as code, so a letter in a comment opens the window too. The example
+popup on their own, and so do the trigger characters of a provider that implements `ICompletionTriggerCharacters`.
+Without a `ScopeAt` hook every offset counts as code, so a letter in a comment opens the popup too. The example
 sets one presenter hook and also asks at once. Its provider is the `LanguageServerFeatureProvider` that
 [from an editor to a language server](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#from-an-editor-to-a-language-server)
 creates:
@@ -41,7 +41,7 @@ ICompletionProvider provider = languageServerProvider;
 using var presenter = new CompletionPresenter(
     editor.TextArea,
     CompletionPresentationOptions.Default,
-    new CompletionPresenterHooks { ConfigureWindow = window => window.CompletionList.FontSize = editor.FontSize });
+    new CompletionPresenterHooks { ConfigurePopup = popup => popup.CompletionList.FontSize = editor.FontSize });
 
 using CompletionController completion = CompletionControllerFactory.Create(
     editor.TextArea,
@@ -74,10 +74,10 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
   instead of thrown.
 - A presenter that draws a window, a menu or a popup takes its settings as one `presentation` argument, the
   `...PresentationOptions` record of its feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as
-  `CompletionPresenterWindowBackground`, which a host overrides in the resources of its application; the
+  `CompletionPresenterPopupBackground`, which a host overrides in the resources of its application; the
   [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists them.
 - The completion list is a `CompletionPopup`, a WPF `Popup` that never takes the keyboard focus from the editor, and
-  `ConfigureWindow` hands it to the host. The
+  `ConfigurePopup` hands it to the host. The
   [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup)
   lists its keys and the rules that close it.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature
@@ -92,7 +92,7 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
   `StickyScrollStrip`, over the same symbols; it is off until a host calls it, and a click on a row scrolls to the header.
 - The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)
   owns the [typing triggers](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#typing-triggers),
-  the request-coordination semantics, the completion window sizing and tooltip rules, the refresh behavior,
+  the request-coordination semantics, the completion popup sizing and tooltip rules, the refresh behavior,
   code actions, and thread affinity.
 - The controllers whose request logic names no engine type come from `Nickelony.CodeKit.LanguageFeatures.Controllers`;
   this package adds the factories that read the control and the presenters that show the results.

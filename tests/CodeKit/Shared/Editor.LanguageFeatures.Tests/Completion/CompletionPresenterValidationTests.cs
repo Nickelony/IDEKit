@@ -30,7 +30,7 @@ public sealed class CompletionPresenterValidationTests
 {
 	[TestMethod]
 	public void PresentationOptions_NullMembers_ThrowAtAssignment() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionPresentationOptions.Default with { WindowOptions = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionPresentationOptions.Default with { PopupOptions = null! });
 
 	[TestMethod]
 	public void PresentationOptions_Default_PinsTheDocumentedValues()
@@ -109,7 +109,7 @@ public sealed class CompletionPresenterValidationTests
 		// The relationship between the two width limits can only be checked when the controller is created, because a
 		// with expression assigns the members one at a time.
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
-			CompletionWindowOptions.Default with
+			CompletionPopupOptions.Default with
 			{
 				MinWidth = 500,
 				MaxWidth = 400,
@@ -168,7 +168,7 @@ public sealed class CompletionPresenterValidationTests
 	[TestMethod]
 	public void OpenOrRefresh_OffsetsBeyondDocumentEnd_AreClampedToTheDocument()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(text: "sample");
 
 		using (hosted.HostWindow)
@@ -181,11 +181,11 @@ public sealed class CompletionPresenterValidationTests
 					// past the document end.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new StubCompletionData("sample")], TextRange.FromBounds(3, 99)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					Assert.AreEqual(3, completionWindow.StartOffset);
-					Assert.AreEqual(6, completionWindow.EndOffset);
+					Assert.AreEqual(3, completionPopup.StartOffset);
+					Assert.AreEqual(6, completionPopup.EndOffset);
 				}
 			}
 		}
@@ -194,7 +194,7 @@ public sealed class CompletionPresenterValidationTests
 	[TestMethod]
 	public void OpenOrRefresh_RangeBeyondTheDocument_IsAcceptedAsAClampedEmptyRange()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(text: "sample");
 
 		using (hosted.HostWindow)
@@ -205,11 +205,11 @@ public sealed class CompletionPresenterValidationTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new StubCompletionData("sample")], TextRange.FromBounds(60, 100)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					Assert.AreEqual(6, completionWindow.StartOffset);
-					Assert.AreEqual(6, completionWindow.EndOffset);
+					Assert.AreEqual(6, completionPopup.StartOffset);
+					Assert.AreEqual(6, completionPopup.EndOffset);
 				}
 			}
 		}
@@ -233,13 +233,13 @@ public sealed class CompletionPresenterValidationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutPresentation_CreatesAPresenterThatTracksNoWindow()
+	public void Constructor_WithoutPresentation_CreatesAPresenterThatTracksNoPopup()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor();
 
 		using var completion = new CompletionPresenter(editor.TextArea);
 
-		Assert.IsFalse(completion.WindowPresenter.IsWindowOpen);
+		Assert.IsFalse(completion.PopupPresenter.IsPopupOpen);
 	}
 
 	// The presenter touches the editor's windows and timers, so a member called from another thread fails fast with the dispatcher's

@@ -252,7 +252,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Run styles stay engine-typed.** `TextRunStyle` carries brushes, typefaces and decoration collections,
   because a neutral run format would make the binding create an engine brush or typeface for every element on
   every paint pass.
-- **Presenters and window/popup mechanics** (`CompletionWindowPresenter`, `CompletionPopup`, the tooltip pipeline,
+- **Presenters and popup mechanics** (`CompletionPopupPresenter`, `CompletionPopup`, the tooltip pipeline,
   `CodeActionPresenter` and its menu) are toolkit windowing, not language logic.
 - **Dispatcher adaptation** wraps one toolkit's dispatcher and thread-affinity rules behind the neutral
   `IUiDispatcher` interface: the public `UiDispatcher` of `Nickelony.Toolkit.AsyncCoordination.Wpf` and
@@ -280,12 +280,12 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **A controller options record serves every binding.** `HoverPointerOptions` (`Controllers.Hover`) is read by the
   binding's pointer source, so a host that targets every binding names one type; `CompletionControllerOptions`
   (`Controllers.Completion`) is another.
-- **Window and menu options are plain numbers and flags.** `CompletionWindowOptions` and `CodeActionMenuOptions`
+- **Popup and menu options are plain numbers and flags.** `CompletionPopupOptions` and `CodeActionMenuOptions`
   hold geometry as plain numbers and flags, and the binding applies them with its own toolkit.
 - **The presentation options stay per binding**, because they carry what only one engine has: the WPF tooltip settings
   of the completion options, and the menu factory of the code-action options, which takes the engine's text area.
-  The window and menu options reach the completion presenter and the code-action presenter through them
-  (`CompletionPresentationOptions.WindowOptions`, `CodeActionPresentationOptions.MenuOptions`).
+  The popup and menu options reach the completion presenter and the code-action presenter through them
+  (`CompletionPresentationOptions.PopupOptions`, `CodeActionPresentationOptions.MenuOptions`).
 - **A presentation-state record that names no toolkit type is a `LanguageFeatures.Controllers` type too**:
   `CompletionPresentationState` and `SignatureHelpPresentationState` hold what a host reads back from
   a controller. The other engine-free controller types and shared session helpers live there as well.
@@ -419,7 +419,7 @@ Dependency-respecting order (each step builds on the previous):
 5. Line-status margins, the unsaved-changes tracker, and the bookmark family with
    store persistence.
 6. Diagnostics renderer, fed from the neutral diagnostic projection.
-7. Language features: completion first (window presenter, themes, item bridge, hooks), then
+7. Language features: completion first (popup presenter, themes, item bridge, hooks), then
    the factories of the neutral controllers (section 6.8), the diagnostics factory among them, with the hover and
    signature-help presenters, the code-action presenter, definition navigation, and the semantic-token colorizer.
    - The hover and signature-help presenters own how their popups anchor and close.

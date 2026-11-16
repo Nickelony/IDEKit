@@ -1,5 +1,5 @@
 <!--
-	The Light, Dark and HighContrast values of the keys of the completion window and of its tooltip, and the keys that are the same in every variant. The
+	The Light, Dark and HighContrast values of the keys of the completion popup and of its tooltip, and the keys that are the same in every variant. The
 	styles that give the keys to the completion list of the engine and to the tooltip are in Generic.axaml, because they select the style classes
 	that the presenter adds.
 -->
@@ -10,34 +10,34 @@
 >
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
-			<SolidColorBrush x:Key="CompletionPresenterWindowBackground" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="CompletionPresenterWindowForeground" Color="#1E1E1E" />
-			<SolidColorBrush x:Key="CompletionPresenterWindowBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupBorderBrush" Color="#A0A0A0" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBorderBrush" Color="#A0A0A0" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
-			<SolidColorBrush x:Key="CompletionPresenterWindowBackground" Color="#252526" />
-			<SolidColorBrush x:Key="CompletionPresenterWindowForeground" Color="#D4D4D4" />
-			<SolidColorBrush x:Key="CompletionPresenterWindowBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupBackground" Color="#252526" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupBorderBrush" Color="#555555" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBackground" Color="#252526" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBorderBrush" Color="#555555" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
-			<SolidColorBrush x:Key="CompletionPresenterWindowBackground" Color="#000000" />
-			<SolidColorBrush x:Key="CompletionPresenterWindowForeground" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="CompletionPresenterWindowBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupBackground" Color="#000000" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="CompletionPresenterPopupBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBackground" Color="#000000" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBorderBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 
-	<Thickness x:Key="CompletionPresenterWindowBorderThickness">1</Thickness>
+	<Thickness x:Key="CompletionPresenterPopupBorderThickness">1</Thickness>
 	<Thickness x:Key="CompletionPresenterTooltipBorderThickness">1</Thickness>
 	<Thickness x:Key="CompletionPresenterTooltipPadding">6,4,6,4</Thickness>
 </ResourceDictionary>

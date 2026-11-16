@@ -7,7 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -20,23 +20,23 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
-using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
+using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPresenterTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the completion window's initial-selection policy and the close-when-empty behavior: which item becomes
+/// Covers the completion popup's initial-selection policy and the close-when-empty behavior: which item becomes
 /// selected for the window query, how preselection overrides the best-match ranking, and when an empty filtered list
 /// closes the window.
 /// </summary>
-public sealed partial class CompletionPresenterWindowTests
+public sealed partial class CompletionPresenterPopupTests
 {
 	[TestMethod]
-	public void ScheduleDismissWhenEmpty_WhenListIsEmpty_ClosesWindow()
+	public void ScheduleDismissWhenEmpty_WhenListIsEmpty_ClosesPopup()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(text: "sample");
 
 		using (hosted.HostWindow)
@@ -47,13 +47,13 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					completionWindow.CompletionList.CompletionData.Clear();
+					completionPopup.CompletionList.CompletionData.Clear();
 					hosted.Completion.ScheduleDismissWhenEmpty();
 
-					DispatcherTestHelpers.PumpUntil(() => !hosted.Presenter.IsWindowOpen);
+					DispatcherTestHelpers.PumpUntil(() => !hosted.Presenter.IsPopupOpen);
 
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
 				}
@@ -62,9 +62,9 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_PostedInitialSelection_EmptyFilteredList_ClosesTheWindow()
+	public void OpenOrRefresh_PostedInitialSelection_EmptyFilteredList_ClosesThePopup()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -77,30 +77,30 @@ public sealed partial class CompletionPresenterWindowTests
 					// empties the filtered list and the automatic close path must close the empty window.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("zeta")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// The initial selection is posted at context-idle priority; pumping below that priority lets
 					// the posted close run before the pump exits.
 					DispatcherTestHelpers.PumpUntil(
-						() => !hosted.Presenter.IsWindowOpen,
+						() => !hosted.Presenter.IsPopupOpen,
 						timeout: null,
 						priority: DispatcherPriority.ApplicationIdle
 					);
 
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
-					Assert.IsFalse(IsShown(completionWindow));
+					Assert.IsFalse(IsShown(completionPopup));
 				}
 			}
 		}
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_DismissWhenEmptyDisabled_KeepsTheEmptyWindowOpen()
+	public void OpenOrRefresh_DismissWhenEmptyDisabled_KeepsTheEmptyPopupOpen()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
-				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false })
+				presentation: CompletionTestHelpers.CreatePresentation(CompletionPopupOptions.Default with { DismissWhenEmpty = false })
 			);
 
 		using (hosted.HostWindow)
@@ -111,16 +111,16 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("zeta")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					ListBox listBox = completionWindow.CompletionList.ListBox;
+					ListBox listBox = completionPopup.CompletionList.ListBox;
 
 					// Wait for the posted context-idle selection to run and filter the list empty; with
 					// DismissWhenEmpty disabled the window must stay open instead of closing itself.
 					DispatcherTestHelpers.PumpUntil(() => listBox.Items.Count == 0, priority: DispatcherPriority.ApplicationIdle);
 
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
 				}
 			}
@@ -131,7 +131,7 @@ public sealed partial class CompletionPresenterWindowTests
 	public void OpenOrRefresh_ASubsequenceMatch_IsHiddenByTheEngineByDefault()
 	{
 		int count = CountListedItemsForSubsequenceQuery(
-			CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false })
+			CompletionTestHelpers.CreatePresentation(CompletionPopupOptions.Default with { DismissWhenEmpty = false })
 		);
 
 		Assert.AreEqual(0, count);
@@ -141,7 +141,7 @@ public sealed partial class CompletionPresenterWindowTests
 	public void OpenOrRefresh_FiltersListDisabled_KeepsTheSubsequenceMatchTheKernelKept()
 	{
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
-			CompletionWindowOptions.Default with
+			CompletionPopupOptions.Default with
 			{
 				DismissWhenEmpty = false,
 			}
@@ -156,7 +156,7 @@ public sealed partial class CompletionPresenterWindowTests
 	public void OpenOrRefresh_FiltersListDisabled_SelectsTheFirstItemWhenTheEngineMatchesNone()
 	{
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
-			CompletionWindowOptions.Default with
+			CompletionPopupOptions.Default with
 			{
 				DismissWhenEmpty = false,
 			}
@@ -165,7 +165,7 @@ public sealed partial class CompletionPresenterWindowTests
 			FiltersList = false,
 		};
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(presentation: presentation);
 
 		using (hosted.HostWindow)
@@ -178,12 +178,12 @@ public sealed partial class CompletionPresenterWindowTests
 						hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6))
 					);
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
 
-					ListBox listBox = completionWindow.CompletionList.ListBox;
+					ListBox listBox = completionPopup.CompletionList.ListBox;
 
 					Assert.AreEqual(2, listBox.Items.Count);
 					Assert.AreEqual("s_a_m_p_l_e", (listBox.SelectedItem as ICompletionData)?.Text);
@@ -196,7 +196,7 @@ public sealed partial class CompletionPresenterWindowTests
 	public void OpenOrRefresh_FiltersListDisabled_AnInPlaceRefreshSelectsTheFirstItemWhenTheEngineMatchesNone()
 	{
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
-			CompletionWindowOptions.Default with
+			CompletionPopupOptions.Default with
 			{
 				DismissWhenEmpty = false,
 			}
@@ -205,7 +205,7 @@ public sealed partial class CompletionPresenterWindowTests
 			FiltersList = false,
 		};
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(presentation: presentation);
 
 		using (hosted.HostWindow)
@@ -216,8 +216,8 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
 
@@ -225,7 +225,7 @@ public sealed partial class CompletionPresenterWindowTests
 						hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6))
 					);
 
-					ListBox listBox = completionWindow.CompletionList.ListBox;
+					ListBox listBox = completionPopup.CompletionList.ListBox;
 
 					Assert.AreEqual(2, listBox.Items.Count);
 					Assert.AreEqual("s_a_m_p_l_e", (listBox.SelectedItem as ICompletionData)?.Text);
@@ -237,7 +237,7 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_FiltersListEnabled_TheEngineSelectsTheItemItKept()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -248,13 +248,13 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("zebra")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
 
 					// The engine narrowed the list to the item it matches and selected it.
-					Assert.AreEqual("sample", (completionWindow.CompletionList.ListBox.SelectedItem as ICompletionData)?.Text);
+					Assert.AreEqual("sample", (completionPopup.CompletionList.ListBox.SelectedItem as ICompletionData)?.Text);
 				}
 			}
 		}
@@ -264,7 +264,7 @@ public sealed partial class CompletionPresenterWindowTests
 	// posted initial selection ran.
 	private static int CountListedItemsForSubsequenceQuery(CompletionPresentationOptions presentation)
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(presentation: presentation);
 
 		using (hosted.HostWindow)
@@ -275,22 +275,22 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// The initial selection is posted at context-idle priority; pumping below that priority lets it run before the count is read.
 					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
 
-					return completionWindow.CompletionList.ListBox.Items.Count;
+					return completionPopup.CompletionList.ListBox.Items.Count;
 				}
 			}
 		}
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_ScheduledInitialSelection_SelectsTheBestMatchForTheWindowQuery()
+	public void OpenOrRefresh_ScheduledInitialSelection_SelectsTheBestMatchForThePopupQuery()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -301,18 +301,18 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// The initial selection is posted at context-idle priority so it applies after the window's
 					// layout; pumping below that priority lets the posted selection run before the pump exits.
 					DispatcherTestHelpers.PumpUntil(
-						() => completionWindow.CompletionList.ListBox.SelectedItem is ICompletionData { Text: "sample" },
+						() => completionPopup.CompletionList.ListBox.SelectedItem is ICompletionData { Text: "sample" },
 						timeout: null,
 						priority: DispatcherPriority.ApplicationIdle
 					);
 
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 				}
 			}
 		}
@@ -321,7 +321,7 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_PreselectedItem_IsSelectedOverTheBestMatch()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -340,10 +340,10 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 1)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					AssertOpenPathPreselection(hosted.Presenter, completionWindow, items[1]);
+					AssertOpenPathPreselection(hosted.Presenter, completionPopup, items[1]);
 				}
 			}
 		}
@@ -352,7 +352,7 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_CustomDataImplementingThePreselectionInterface_IsSelectedOverTheBestMatch()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -371,10 +371,10 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 1)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					AssertOpenPathPreselection(hosted.Presenter, completionWindow, items[1]);
+					AssertOpenPathPreselection(hosted.Presenter, completionPopup, items[1]);
 				}
 			}
 		}
@@ -383,7 +383,7 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_PreselectedItemBeyondTheViewport_IsScrolledIntoView()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -406,10 +406,10 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					AssertPreselectedItemScrolledIntoView(presenter: hosted.Presenter, window: completionWindow, items, preselectedIndex: 59);
+					AssertPreselectedItemScrolledIntoView(presenter: hosted.Presenter, window: completionPopup, items, preselectedIndex: 59);
 				}
 			}
 		}

@@ -15,7 +15,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.DragAndDrop.Wpf`, `Nickelony.Toolkit.DragAndDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragAndDropResourceKeys` |
 | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the editor surface, and the drawn surfaces: the find matches, the tints and icons of a diff, a merge and an inline review, the overview ruler, the squiggles, the indentation guides, the bracket colors and the margins | `EditorResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
-| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion window, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces: the document highlights, the code-action light bulb, and the look of inlay hints, inline values, inline completions, code lenses, color swatches and links | `LanguageFeaturesResourceKeys` |
+| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion popup, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces: the document highlights, the code-action light bulb, and the look of inlay hints, inline values, inline completions, code lenses, color swatches and links | `LanguageFeaturesResourceKeys` |
 | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `ChatTranscriptView` and the colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` (WPF only) | The tab strip, the tabs and the menu button of a document pane | `EditorAvalonDockResourceKeys` |
 
@@ -110,11 +110,11 @@ styles of the scroll bar and the scroll viewer in the resources of the editor st
 colors that its scroll bar reads by name in the resources of the editor, so a scroll bar outside the editor keeps the look
 of the system. `EditorSurfaceScrollBarThickness` and the three `EditorSurfaceScrollBarThumbBackground` keys change them.
 
-The completion window is an engine control that a presenter creates, so it takes the same route. The WPF popup applies two
+The completion popup is an engine control that a presenter creates, so it takes the same route. The WPF popup applies two
 keyed styles with `SetResourceReference`, one for the border that frames the list and one for the tooltip
-(`LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle` and `CompletionPresenterTooltipStyle`), and the Avalonia popup
-adds the style classes `CompletionPresenterWindowStyleClass` to the completion list and `CompletionPresenterTooltipStyleClass`
-to the tooltip. The keys that start with `CompletionPresenterWindow` give the frame its colors and border, and
+(`LanguageFeaturesResourceKeys.CompletionPresenterPopupStyle` and `CompletionPresenterTooltipStyle`), and the Avalonia popup
+adds the style classes `CompletionPresenterPopupStyleClass` to the completion list and `CompletionPresenterTooltipStyleClass`
+to the tooltip. The keys that start with `CompletionPresenterPopup` give the frame its colors and border, and
 `CompletionPresenterTooltip` gives the tooltip its colors, border and padding. The side and the offset of the tooltip are the options `TooltipPlacement` and
 `TooltipHorizontalOffset` of `CompletionPresentationOptions`, because they decide layout. The code-action menu does the same
 with the keys that start with `CodeActionPresenterMenu`, the keyed style `CodeActionPresenterMenuStyle` in WPF and the style

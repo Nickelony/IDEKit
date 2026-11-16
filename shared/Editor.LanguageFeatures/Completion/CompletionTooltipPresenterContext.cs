@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>Groups the accessors the tooltip presenter reads from its owning completion presenter.</summary>
 /// <param name="Dispatcher">The editor dispatcher the tooltip pipeline runs on.</param>
-/// <param name="GetActiveWindow">
+/// <param name="GetActivePopup">
 /// The accessor for the currently tracked completion popup, or <see langword="null"/> when none is tracked.
 /// </param>
 /// <param name="SetTooltipState">
@@ -19,6 +19,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </param>
 internal sealed record CompletionTooltipPresenterContext(
 	IUiDispatcher Dispatcher,
-	Func<CompletionPopup?> GetActiveWindow,
+	Func<CompletionPopup?> GetActivePopup,
 	Action<object?, bool> SetTooltipState
 );

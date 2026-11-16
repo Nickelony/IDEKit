@@ -127,18 +127,18 @@ signature-help controller when its own popup takes over.
 Completion takes its provider and the document URI the same way, and its `CompletionSessionKernel` turns the
 provider's items into a decision.
 
-Completion is neutral the same way, with the window half in a presenter. `CompletionPresenter` takes the text area, a
-`CompletionPresentationOptions` bag (its `CompletionWindowOptions`, its commit-character setting, whether it
+Completion is neutral the same way, with the popup half in a presenter. `CompletionPresenter` takes the text area, a
+`CompletionPresentationOptions` bag (its `CompletionPopupOptions`, its commit-character setting, whether it
 filters the list, and the timing of its resolve requests) and a `CompletionPresenterHooks` bag, and creates the
-`CompletionWindowPresenter` for that text area itself, exposed as `presenter.WindowPresenter`. It keeps the window,
-its sizing, its tooltip and the commit-character policy. A host observes window closures through
-`WindowPresenter.WindowClosed` without keeping its own window-tracking state. A host keeps its own completion-item
+`CompletionPopupPresenter` for that text area itself, exposed as `presenter.PopupPresenter`. It keeps the popup,
+its sizing, its tooltip and the commit-character policy. A host observes popup closures through
+`PopupPresenter.PopupClosed` without keeping its own popup-tracking state. A host keeps its own completion-item
 and its items (an `ICompletionData` implementation) and can supply item factories and display-text selectors. The look
 of the window is a set of keys that a host restyles through the [theming guide](ThemingGuide.md).
 
 `CompletionControllerFactory.Create` takes the text area, the document URI, the provider, that presenter, a
 `CompletionControllerHooks` bag (the scope at the caret and the host context version), a
-`CompletionControllerOptions` record (the request delay, the trigger rule and whether an empty answer closes the window) and an optional kernel. It supplies the
+`CompletionControllerOptions` record (the request delay, the trigger rule and whether an empty answer closes the popup) and an optional kernel. It supplies the
 engine facts (the caret and the typed characters) and the dispatcher.
 
 The controller it returns owns the triggers, the debounce, the rule that the newest request wins, the move of a late
@@ -151,7 +151,7 @@ each typed character to `HandleCharacterTyped` and the replacement of its docume
 
 The completion list never takes the editor's keyboard focus, so typing goes on while it is open. The presenter
 installs explicit click selection on the list, so a click selects an item without moving the focus. The
-list is a `CompletionPopup` that `ConfigureWindow` hands to the host, and [the completion popup](#the-completion-popup)
+list is a `CompletionPopup` that `ConfigurePopup` hands to the host, and [the completion popup](#the-completion-popup)
 describes how it keeps the focus in the editor.
 
 The presenter installs the commit-character input policy while it is alive. When the selected item's
@@ -180,7 +180,7 @@ conflicts with an earlier entry that was kept. The conflict rules are:
 
 The commit text is the item's text edit when it carries one, which supersedes the insertion text. Otherwise it is the
 insertion text, or the label when no insertion text is set. The edit's own range replaces the text while it still fits
-the current document, and the completion window's segment is the fallback for a missing or stale range.
+the current document, and the completion popup's segment is the fallback for a missing or stale range.
 
 The edit can name the caret: `CompletionTextEdit.CaretOffset` is an offset in the text of the edit, which stays on the
 character it names when the commit rewrites the line terminators of a multi-line text, and a snippet places the caret by
@@ -420,7 +420,7 @@ stronger.
   text area's tunneling stage, so a window's `PreviewKeyDown` on WPF or a tunneling `KeyDown` handler on Avalonia, as the
   sample window installs, takes Tab, Enter and Esc first.
   - A host that binds one of them skips it while `TextArea.StackedInputHandlers` is not empty, which holds in snippet
-    mode and while a completion window is open.
+    mode and while a completion popup is open.
   - A handler that runs later, such as a bubbling `KeyDown`, never sees these keys in snippet mode, because the session's
     handler marks them handled.
 - **A host with its own completion data** inserts snippets itself. `CompletionInsertionResolver.Resolve` returns the
@@ -482,7 +482,7 @@ A controller serves the one document whose URI it carries, so a host recreates i
 move. Each request carries the editor's current text under that URI, so a controller that kept working
 after a replacement would hand the provider one document's text under another document's URI.
 
-- `CompletionController` closes its window, cancels its scheduled and in-flight requests, and requests nothing
+- `CompletionController` closes its popup, cancels its scheduled and in-flight requests, and requests nothing
   more once the text area replaces its document.
 - A controller from `DiagnosticsControllerFactory` clears its underlines, cancels its pulls, and pulls and shows
   nothing more, pushes included. A host with its own editor calls `DiagnosticsController.HandleDocumentReplaced`.
@@ -548,9 +548,9 @@ pointer source decides when the pointer rests, and the hover controller has no o
 
 The completion list is shown in a `CompletionPopup`, a popup that stays open when the user clicks elsewhere. The
 rules below close it, each applied by the owner the table names. The popup refuses the keyboard focus, so the text
-area keeps it, and the mouse wheel over the editor scrolls the list. `ConfigureWindow` hands the host the popup, and
+area keeps it, and the mouse wheel over the editor scrolls the list. `ConfigurePopup` hands the host the popup, and
 its `CompletionList` carries the font, the item template and the other list settings
-(`window.CompletionList.FontSize = editor.FontSize`). A popup closes once and is never shown again.
+(`popup.CompletionList.FontSize = editor.FontSize`). A popup closes once and is never shown again.
 
 The popup sits below the line that holds the start of the replaced text, with its left edge at that start, and above
 the line when it does not fit below. It places itself again when the editor scrolls, and closes when the line leaves
@@ -559,7 +559,7 @@ the view. The bindings differ where the engines do:
 | | WPF | Avalonia |
 | --- | --- | --- |
 | Host | A `Popup` window of its own, which the popup places itself against the work area of the monitor that holds the line, so a window on a second monitor, at any scaling, is placed against its own monitor | A `Popup` that Avalonia shows as a window of its own, which flips and slides inside the work area of the screen, so the popup can leave the editor's window. Where the platform has only overlays, such as a single-view lifetime, the popup sits in the overlay layer of the editor's window and never leaves it |
-| Font | The system message font, so a host that wants the editor's font sets it in `ConfigureWindow` | The font of the application, which a host sets in `ConfigureWindow` the same way |
+| Font | The system message font, so a host that wants the editor's font sets it in `ConfigurePopup` | The font of the application, which a host sets in `ConfigurePopup` the same way |
 | Window moves | The popup places itself again, and checks its line again when the window resizes | The popup moves with its window, and checks its line again when the window resizes |
 
 While the popup is open, the text area offers each preview key press to its list before any command binding runs:
@@ -588,16 +588,16 @@ The popup closes by these rules:
 | An item is inserted by Enter, Tab, a click or a commit character; the popup closes before the item completes | `CompletionPopup` |
 | The filtered list is empty and `DismissWhenEmpty` is on | `CompletionPresenter` |
 
-## Completion window sizing and tooltips
+## Completion popup sizing and tooltips
 
-The completion window sizes to its items under its own item template, font and chrome, and the
-`CompletionWindowOptions` of the presentation set the limits. The font is the one the list carries when the presenter
-measures it, and a host sets it in `ConfigureWindow`. On WPF the list carries the system message font, not the font of
+The completion popup sizes to its items under its own item template, font and chrome, and the
+`CompletionPopupOptions` of the presentation set the limits. The font is the one the list carries when the presenter
+measures it, and a host sets it in `ConfigurePopup`. On WPF the list carries the system message font, not the font of
 the editor, so the first open measures the font that the open popup draws:
 
 - The presenter lays the items out in a probe list that copies the item template, the item container style,
-  the font, the border and the scroll bar rules of the window's list, so each of them is part of the width.
-- `MinWidth` and `MaxWidth` clamp the measured width, both including the window chrome; the presenter
+  the font, the border and the scroll bar rules of the popup's list, so each of them is part of the width.
+- `MinWidth` and `MaxWidth` clamp the measured width, both including the popup chrome; the presenter
   constructor rejects a presentation whose `MaxWidth` is smaller than `MinWidth`.
 - `MaxHeight` caps the content-driven height and decides whether the list needs a scroll bar.
 - The probe holds a bounded number of items, the ones with the longest display text, because a list lays out
@@ -607,10 +607,10 @@ the editor, so the first open measures the font that the open popup draws:
 - The display text of an item is its displayed content, and a host whose template shows more, such as a detail
   beside the label, supplies `GetDisplayInfo` so that those items are among the measured ones.
 
-All numeric options are validated. The window frame takes its colors and border from the keys of
-`LanguageFeaturesResourceKeys` that start with `CompletionPresenterWindow`, so a switch of the theme variant restyles an
-open window and a host overrides a key to change the frame. `ConfigureWindow`
-runs before the presenter sizes the window - on every open and on every in-place refresh - so an item
+All numeric options are validated. The popup frame takes its colors and border from the keys of
+`LanguageFeaturesResourceKeys` that start with `CompletionPresenterPopup`, so a switch of the theme variant restyles an
+open popup and a host overrides a key to change the frame. `ConfigurePopup`
+runs before the presenter sizes the popup - on every open and on every in-place refresh - so an item
 template, a font or a border that the hook sets reaches the width, and a host that needs an exact width sets
 `MinWidth` and `MaxWidth` to it. On Avalonia the probe sits in the overlay layer of the editor's visual root
 for the duration of the measurement, because a list lays out its items only while it is attached.
@@ -655,7 +655,7 @@ var hooks = new CompletionPresenterHooks
 - A resolved documentation follows the same rule by its kind, whether the item resolved itself or a
   `ResolveDescriptionAsync` result is a `MarkupContent`, so a host resolver returns the resolved item's `Documentation`.
 - The element is built once per documentation: the selection change builds it, and the debounced pass and the
-  resolved result reuse it while the documentation is the same, until the window closes.
+  resolved result reuse it while the documentation is the same, until the popup closes.
 - `CurrentPresentation.TooltipContent` reports what the tooltip was given: the `MarkupContent` of a Markdown
   documentation while the hook is set, a `MarkupContent` that a host resolver returned, and the item's text
   otherwise.
@@ -665,14 +665,14 @@ unconditionally to the item list the tooltip is anchored to. Its colors, border 
 `LanguageFeaturesResourceKeys` that start with `CompletionPresenterTooltip`.
 
 `ConfigureTooltip` runs after the placement, so a host can make a final change to the tooltip. It runs
-only when a window opens, not when an open window refreshes in place.
+only when a popup opens, not when an open popup refreshes in place.
 
 After an open, the best-matching item is selected. A preselected item (LSP's `preselect`) that survived
 filtering wins and is scrolled into view, because the engine's selected-item setter does not scroll. The
 flag is read through `ICompletionPreselection`, which the default adapter implements.
 
-`WindowClosed` on the presenter's `WindowPresenter` is raised exactly once per shown window, whether
-it closes through `Close`, `Dispose`, or being replaced by a window for a new range.
+`PopupClosed` on the presenter's `PopupPresenter` is raised exactly once per shown popup, whether
+it closes through `Close`, `Dispose`, or being replaced by a popup for a new range.
 
 ## Completion requests and decisions
 
@@ -693,7 +693,7 @@ using CompletionController controller = CompletionControllerFactory.Create(
     provider,
     completion);
 
-// RequestAsync asks the provider at the caret, applies the decision, and reports whether a window opened.
+// RequestAsync asks the provider at the caret, applies the decision, and reports whether a popup opened.
 bool applied = await controller.RequestAsync();
 ```
 
@@ -711,10 +711,10 @@ failure is also logged.
 
 A host that runs its own request steps, such as extra provider round trips or several sources, puts them in
 its `ICompletionProvider`, which receives the request's token, or passes a kernel with its own
-`CompletionWordLocator` and `CompletionItemFilter`. A failed request leaves an open window as it is. An answer
-without items closes it, because a window that keeps the items of an earlier position commits the wrong text; set
-`CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the window. An answer whose items the word
-filtered out leaves the window as it is under either setting.
+`CompletionWordLocator` and `CompletionItemFilter`. A failed request leaves an open popup as it is. An answer
+without items closes it, because a popup that keeps the items of an earlier position commits the wrong text; set
+`CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the popup. An answer whose items the word
+filtered out leaves the popup as it is under either setting.
 
 `ApplyDirective` maps the decision's items through the `CompletionItemFactory` hook when it is set, and
 through the built-in `CompletionItemAdapter` otherwise, so plain label/description/insert-text items
@@ -726,7 +726,7 @@ host maps only shapes it can present.
 
 An empty item list reports `false` without mapping anything. A `NoMatches` decision, whose `AllItemsFilteredOut` is
 `true`, is a deliberate no-op: the current word filtered every candidate out and the user is still typing, so the
-window stays as it is and the call reports `false`.
+popup stays as it is and the call reports `false`.
 
 The decision's item set is the shared session kernel's answer for the typed word. The engine's list
 re-filters and ranks the same collection for display. The default adapter exposes the item's `FilterText`
@@ -743,7 +743,7 @@ at the caret when the answer arrives, using the kernel's `CompletionWordLocator`
 
 - **The answer stays valid** while the word at the caret starts where the answer's word started, reaches at least
   as far as it did, and still begins with its text.
-- **It then opens on the word as it stands now**: the window spans the text typed since the request, and the
+- **It then opens on the word as it stands now**: the popup spans the text typed since the request, and the
   kernel filters the answer's items by that word again with its configured filter, so the list holds the items
   that match it, whichever filter the engine applies. An answer that no item matches any more is a `NoMatches`
   decision.
@@ -751,7 +751,7 @@ at the caret when the answer arrives, using the kernel's `CompletionWordLocator`
   caret moved back between `r` and `e` it opens those that match `r`.
 - **Any other change discards the answer.** A space or a line terminator after the word, a move to another word,
   a move back into the word the answer was computed for, and an edit before the word fail the test.
-  `RequestAsync` reports `false` and leaves an open window alone.
+  `RequestAsync` reports `false` and leaves an open popup alone.
 - **A commit replaces the typed text too.** When an item's range ends before the caret, the commit replaces from the
   range start up to the caret and never past the live completion segment's end, so `string.` plus `re` and the
   item `rep` commit `string.rep`.
@@ -788,28 +788,28 @@ replaced text differs from the text it replaced in the request. The check compar
 replace whitespace that recurs everywhere, so a tracker that missed a change can still move an edit onto other whitespace.
 A long-lived tracker grows with every change until `ChangeTracker.Discard` forgets the versions no request can still ask for.
 
-## Refreshing an open window
+## Refreshing an open popup
 
 `OpenOrRefresh(items, replacementRange)` takes the range the chosen item replaces; the shared
 `CompletionSessionDirective` type carries the same range on every decision that has items, so
 `ApplyDirective` never receives a partially populated decision.
 
-When a window is open and the requested range starts where the open window starts, the window
+When a popup is open and the requested range starts where the open popup starts, the popup
 is refreshed in place. Its end offset and item list are updated, and the list is re-filtered for the new
 query, even when the query did not change, including the empty query. The initial selection is
-re-established, with no close/reopen flash and no second `WindowClosed` report.
+re-established, with no close/reopen flash and no second `PopupClosed` report.
 
 Offsets beyond the document end are clamped.
 
-A refreshed window whose filtered list is empty closes itself when the window option `DismissWhenEmpty` is enabled; the
+A refreshed popup whose filtered list is empty closes itself when the popup option `DismissWhenEmpty` is enabled; the
 call still reports `true`, because the refresh was applied.
 
-A different start offset starts a new session: the old window closes (reporting the closure) and a new
+A different start offset starts a new session: the old popup closes (reporting the closure) and a new
 one opens for the new range.
 
 - A `null` entry in the item collection is dropped, because a `null` item would throw inside the list's filtering and
   rendering.
-- An empty collection reports `false` without opening or refreshing a window, and so does a text area without a
+- An empty collection reports `false` without opening or refreshing a popup, and so does a text area without a
   document, because the replacement range cannot be anchored.
 - After an open, the initial selection is established on the dispatcher at `ContextIdle` priority, and a refresh
   re-selects synchronously as part of its re-filtering.
@@ -1112,7 +1112,7 @@ using InlineCompletionController suggestions = InlineCompletionControllerFactory
   drawn, and a suggestion of several lines ends in a marker.
 - Tab inserts the suggestion, Ctrl+Right inserts its next word, Alt+] and Alt+[ show the next and the previous suggestion
   of the answer, and Escape removes it. A key acts only while a suggestion is on show, no selection exists, no modal
-  input handler is active and `isPopupOpen` reports no popup, so an open completion window takes Tab first. A host that
+  input handler is active and `isPopupOpen` reports no popup, so an open completion popup takes Tab first. A host that
   routes its keys through commands passes `handleKeys: false` and calls `AcceptAll`, `AcceptNextWord`, `ShowNext`,
   `ShowPrevious` and `Dismiss`.
 - An insertion replaces the text from the caret to the end of the suggestion's range in one document change, so one undo
@@ -1637,7 +1637,7 @@ automation properties in Avalonia, so a screen reader announces it and a drive t
 | Control | Role | Name |
 | --- | --- | --- |
 | `FeaturePopupChrome`, the frame of the hover and the signature help | Tooltip | The text of the content, which the peer reads from its text blocks, boxes, editors and documents |
-| The list of the completion window | List, with a list item for each completion item | `Completions`, and each item by its label; the selected item is exposed through the selection pattern |
+| The list of the completion popup | List, with a list item for each completion item | `Completions`, and each item by its label; the selected item is exposed through the selection pattern |
 | The code-action menu | Menu, with a menu item for each action | `Code actions`, and each item by its title |
 | `BreadcrumbBar` | Group, with a button for each segment | `Breadcrumbs`, and each segment by its symbol name |
 | `StickyScrollStrip` | Group | `Sticky scroll`, and each row reads as the text of its header |
@@ -1649,7 +1649,7 @@ popup, is a host's to build over these peers.
 
 The controllers are created and used on the thread that owns the state they touch: for the
 editor-bound controllers, the editor thread. A neutral controller reads the editor through its source and
-shows results through host hooks on that thread, the completion controller drives its window there, and
+shows results through host hooks on that thread, the completion controller drives its popup there, and
 the debounce timers run on that thread's dispatcher.
 
 Provider requests stay asynchronous. Their continuations marshal back to the owning thread, and every publish

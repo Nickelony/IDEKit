@@ -14,7 +14,7 @@ namespace Nickelony.Samples;
 /// </param>
 /// <param name="Background">The editor background.</param>
 /// <param name="Foreground">The editor text color.</param>
-/// <param name="Surface">The background of popups, menus and the completion window.</param>
+/// <param name="Surface">The background of popups, menus and the completion popup.</param>
 /// <param name="Border">The border of popups and menus.</param>
 /// <param name="Selection">The background of selected text.</param>
 /// <param name="Keyword">The color of keywords and of the property names of the settings file.</param>

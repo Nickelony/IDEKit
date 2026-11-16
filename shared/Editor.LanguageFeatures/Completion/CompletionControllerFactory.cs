@@ -55,7 +55,7 @@ public static class CompletionControllerFactory
 	/// <param name="presenter">The presenter that shows the decisions, created for <paramref name="textArea"/>.</param>
 	/// <param name="hooks">
 	/// The optional host hooks, or <see langword="null"/> when the host needs none: the scope at the caret
-	/// and the host context version. The hooks that restyle the window and build the tooltip go
+	/// and the host context version. The hooks that restyle the popup and build the tooltip go
 	/// to the <see cref="CompletionPresenter"/>.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
@@ -76,7 +76,7 @@ public static class CompletionControllerFactory
 	/// <para>
 	/// The factory forwards each character typed into the text area, evaluated after its input applied whichever
 	/// handler applied it, and the replacement of the text area's document to the controller, so a commit of the open
-	/// window runs first and an auto-closing insert or overtype skip still triggers.
+	/// popup runs first and an auto-closing insert or overtype skip still triggers.
 	/// </para>
 	/// <para>
 	/// Ownership follows the signature help factory. The controller owns nothing: it never disposes the presenter,

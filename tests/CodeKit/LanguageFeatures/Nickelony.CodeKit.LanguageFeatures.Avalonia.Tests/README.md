@@ -9,7 +9,7 @@ attribute dispatches each test method (including `async Task` bodies) onto the h
 The suite covers the completion, code-action, hover, signature-help, definition-navigation,
 semantic-token, and diagnostics-glue surfaces. Where an assertion has no Avalonia counterpart, the test
 re-pins the expressible behavior.
-Common gaps are the completion window, which is a `Popup` whose chrome assertions read
+Common gaps are the completion popup, which is a `Popup` whose chrome assertions read
 `window.CompletionList`, the lack of an ambient mouse position, and the lack of an AvaloniaEdit
 completion-tooltip member. See `docs/EditorBindingGuide.md` section 4 for the intentional per-binding pieces
 and `docs/EditorSharingGuide.md` section 4 for the files that stay forked.

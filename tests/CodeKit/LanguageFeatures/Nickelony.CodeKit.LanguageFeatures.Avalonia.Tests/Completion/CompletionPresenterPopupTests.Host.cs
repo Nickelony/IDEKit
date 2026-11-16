@@ -15,16 +15,16 @@ using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHel
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 /// <summary>
-/// Covers the completion window's host-composition and interaction branches: a click on an item container,
+/// Covers the completion popup's host-composition and interaction branches: a click on an item container,
 /// the activatable-window option, a bare <see cref="TextArea"/> host without a <see cref="TextEditor"/> wrapper,
 /// and a missing or detached document.
 /// </summary>
-public sealed partial class CompletionPresenterWindowTests
+public sealed partial class CompletionPresenterPopupTests
 {
 	[TestMethod]
 	public void CompletionListClick_OnAnItemContainer_SelectsTheClickedItem()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -35,15 +35,15 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// An Avalonia routed event always resets Source to the element it is raised on and bubbles
 					// through the visual tree only, so the left-button release is raised on the realized item
 					// container; the controller's ancestor walk from a visual source selects the clicked item
 					// through the same explicit click-selection path.
-					ListBox listBox = completionWindow.CompletionList.ListBox;
-					PointerReleasedEventArgs eventArgs = CompletionWindowTestHelpers.RaiseItemContainerPointerReleased(completionWindow, 1);
+					ListBox listBox = completionPopup.CompletionList.ListBox;
+					PointerReleasedEventArgs eventArgs = CompletionPresenterTestHelpers.RaiseItemContainerPointerReleased(completionPopup, 1);
 
 					// The click selected the clicked item instead of throwing from the source resolution.
 					Assert.AreEqual("second", (listBox.SelectedItem as ICompletionData)?.Text);
@@ -56,7 +56,7 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void CompletionListClick_ReleaseConsumedOnTheBubblingStage_StillSelectsTheClickedItem()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
 
 		using (hosted.HostWindow)
@@ -67,18 +67,18 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					ListBox listBox = completionWindow.CompletionList.ListBox;
+					ListBox listBox = completionPopup.CompletionList.ListBox;
 
 					// The controller subscribes on the tunnel stage, so a host handler that consumes the release on the bubbling stage cannot skip the explicit
 					// click-selection: the tunnel handler has already selected the clicked item by the time the release
 					// bubbles back up to the list box.
 					static void ConsumeRelease(object? _, PointerReleasedEventArgs e) => e.Handled = true;
 
-					PointerReleasedEventArgs eventArgs = CompletionWindowTestHelpers.RaiseItemContainerPointerReleased(
-						completionWindow,
+					PointerReleasedEventArgs eventArgs = CompletionPresenterTestHelpers.RaiseItemContainerPointerReleased(
+						completionPopup,
 						1,
 						container => container.AddHandler(InputElement.PointerReleasedEvent, ConsumeRelease, RoutingStrategies.Bubble)
 					);
@@ -91,9 +91,9 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_BareTextAreaHost_OpensWindow()
+	public void OpenOrRefresh_BareTextAreaHost_OpensPopup()
 	{
-		// A TextArea-only host - no TextEditor wrapper - can drive the completion window directly: the
+		// A TextArea-only host - no TextEditor wrapper - can drive the completion popup directly: the
 		// presenter and the factory read only text-area state (the document, the dispatcher, and the typography), so a
 		// custom control that composes its own TextArea is a supported composition point.
 		var textArea = new TextArea { Document = new TextDocument("sample") };
@@ -113,7 +113,7 @@ public sealed partial class CompletionPresenterWindowTests
 			);
 
 			Assert.IsTrue(completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
-			Assert.IsNotNull(completion.WindowPresenter.ActiveWindow);
+			Assert.IsNotNull(completion.PopupPresenter.ActivePopup);
 		}
 	}
 
@@ -140,13 +140,13 @@ public sealed partial class CompletionPresenterWindowTests
 
 			Assert.IsNull(textArea.Document);
 			Assert.IsFalse(completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 3)));
-			Assert.IsFalse(completion.WindowPresenter.IsWindowOpen);
+			Assert.IsFalse(completion.PopupPresenter.IsPopupOpen);
 
 			// Attaching a document restores the normal open path.
 			textArea.Document = new TextDocument("sample");
 
 			Assert.IsTrue(completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 3)));
-			Assert.IsNotNull(completion.WindowPresenter.ActiveWindow);
+			Assert.IsNotNull(completion.PopupPresenter.ActivePopup);
 		}
 	}
 
@@ -156,7 +156,7 @@ public sealed partial class CompletionPresenterWindowTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "sample");
@@ -171,10 +171,10 @@ public sealed partial class CompletionPresenterWindowTests
 					// passed to AvaloniaEdit's filtering and rendering.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), null!, CreateItem("second")], TextRange.FromBounds(0, 3)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					Assert.HasCount(2, completionWindow.CompletionList.CompletionData);
+					Assert.HasCount(2, completionPopup.CompletionList.CompletionData);
 				}
 			}
 		}
@@ -186,7 +186,7 @@ public sealed partial class CompletionPresenterWindowTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "sample");

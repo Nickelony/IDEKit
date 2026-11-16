@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </summary>
 /// <param name="TextArea">The text area whose document receives the commit.</param>
 /// <param name="CompletionSegment">
-/// The live segment the completion window supplies as the fallback replacement range.
+/// The live segment the completion popup supplies as the fallback replacement range.
 /// </param>
 /// <param name="Insertion">
 /// The insertion that replaces the primary range,

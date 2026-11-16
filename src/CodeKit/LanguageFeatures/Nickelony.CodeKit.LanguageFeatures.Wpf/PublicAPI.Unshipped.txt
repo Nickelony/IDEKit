@@ -93,8 +93,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.FiltersList.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipResolveDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.TooltipResolveDelay.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.WindowOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.WindowOptions.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.PopupOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.PopupOptions.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.ApplyDirective(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective directive) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.CancelTooltipUpdate() -> void
@@ -103,7 +103,7 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.Dismiss() 
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.OpenOrRefresh(System.Collections.Generic.IReadOnlyList<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!>! items, Nickelony.CodeKit.Text.TextRange replacementRange) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.ScheduleDismissWhenEmpty() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.WindowPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.PopupPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopupPresenter!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.BuildMarkdownContent.get -> System.Func<string!, System.Windows.UIElement?>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.BuildMarkdownContent.init -> void
@@ -112,8 +112,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.Compl
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.CompletionPresenterHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureTooltip.get -> System.Action<System.Windows.Controls.ToolTip!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureTooltip.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureWindow.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup!>?
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureWindow.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigurePopup.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup!>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigurePopup.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.GetDisplayInfo.get -> System.Func<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!, (string! Text, string? Detail)>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.GetDisplayInfo.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ItemAdapter.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks?
@@ -124,10 +124,10 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.CompletionScopeTracker(ICSharpCode.AvalonEdit.Document.TextDocument! document, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.ScopeAt(int offset) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter.Close() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter.IsWindowOpen.get -> bool
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionWindowPresenter.WindowClosed -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopupPresenter
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopupPresenter.Close() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopupPresenter.IsPopupOpen.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopupPresenter.PopupClosed -> System.EventHandler?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics.DiagnosticsControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights.DocumentHighlightControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights.DocumentHighlightRenderer
@@ -340,11 +340,11 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.Compl
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterPopupForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterPopupStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground.get -> System.Windows.ComponentResourceKey!

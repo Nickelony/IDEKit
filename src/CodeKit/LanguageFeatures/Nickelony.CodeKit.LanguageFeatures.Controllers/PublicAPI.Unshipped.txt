@@ -233,19 +233,19 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolic
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.WordScopes.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.WordStart.get -> System.Func<char, bool>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.WordStart.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.CompletionWindowOptions() -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.DismissWhenEmpty.get -> bool
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.DismissWhenEmpty.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxHeight.get -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxHeight.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxWidth.get -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxWidth.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinWidth.get -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinWidth.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Validate(string! parameterName) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.CompletionPopupOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.DismissWhenEmpty.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.DismissWhenEmpty.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.MaxHeight.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.MaxHeight.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.MaxWidth.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.MaxWidth.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.MinWidth.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.MinWidth.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.Validate(string! parameterName) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordLocator
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.CompletionWordSpan() -> void
@@ -780,9 +780,9 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionToo
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.ToString() -> string!
-override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.GetHashCode() -> int
@@ -892,9 +892,9 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTrigg
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.Manual.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions!
-static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPopupOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander!

@@ -3,15 +3,15 @@ using Nickelony.CodeKit.Text.Validation;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Stores the size limits and behavior options of the completion window that a binding's
+/// Stores the size limits and behavior options of the completion popup that a binding's
 /// <c>CompletionPresenter</c> shows.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The record holds plain numbers and flags only, so it names no toolkit
-/// type and sits with the other neutral completion options, such as <see cref="CompletionControllerOptions"/>.
-/// The binding's presenter measures the window width from the items it shows,
-/// under the item template, the font and the chrome of the window itself, and clamps the result
+/// The record
+/// holds plain numbers and flags only, so it names no toolkit type and sits with the other neutral completion options,
+/// such as <see cref="CompletionControllerOptions"/>. The binding's presenter measures the popup width
+/// from the items it shows, under the item template, the font and the chrome of the popup itself, and clamps the result
 /// to <see cref="MinWidth"/> and <see cref="MaxWidth"/>. The height sizes to its content up to <see cref="MaxHeight"/>.
 /// A host can start from <see cref="Default"/> and override only the options it needs with a <c>with</c> expression.
 /// </para>
@@ -20,10 +20,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// so an invalid value is rejected at the offending <c>with</c> expression or object initializer. Only the relation
 /// between the widths is checked when the presenter is constructed: it rejects a record whose <see cref="MaxWidth"/>
 /// is smaller than <see cref="MinWidth"/>, because such a record could never honor its own floor.
-/// Setting both to one value pins the window width.
+/// Setting both to one value pins the popup width.
 /// </para>
 /// </remarks>
-public sealed record CompletionWindowOptions
+public sealed record CompletionPopupOptions
 {
 	private const double DefaultMinWidth = 420.0;
 	private const double DefaultMaxWidth = 920.0;
@@ -33,12 +33,12 @@ public sealed record CompletionWindowOptions
 	private readonly double _maxWidth = DefaultMaxWidth;
 	private readonly double _maxHeight = DefaultMaxHeight;
 
-	/// <summary>The minimum width of the completion window, including its chrome; defaults to 420.</summary>
+	/// <summary>The minimum width of the completion popup, including its chrome; defaults to 420.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	/// <remarks>
-	/// A list whose items need less width than this value still gets a window of this width. The value is the width
-	/// of the whole window, so the list inside it is narrower by the chrome. The presenter rejects an options record
-	/// whose <see cref="MaxWidth"/> is smaller than this value, because the window could never honor this floor.
+	/// A list whose items need less width than this value still gets a popup of this width. The value is the width
+	/// of the whole popup, so the list inside it is narrower by the chrome. The presenter rejects an options record
+	/// whose <see cref="MaxWidth"/> is smaller than this value, because the popup could never honor this floor.
 	/// </remarks>
 	public double MinWidth
 	{
@@ -47,8 +47,8 @@ public sealed record CompletionWindowOptions
 	}
 
 	/// <summary>
-	/// The maximum width of the completion window, including its chrome; a list whose items need more width is clamped
-	/// to this value, so an item wider than the window is clipped; defaults to 920.
+	/// The maximum width of the completion popup, including its chrome; a list whose items need more width is clamped
+	/// to this value, so an item wider than the popup is clipped; defaults to 920.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	public double MaxWidth
@@ -58,7 +58,7 @@ public sealed record CompletionWindowOptions
 	}
 
 	/// <summary>
-	/// The maximum height of the completion window, which sizes to its content up to this cap; defaults to 300.
+	/// The maximum height of the completion popup, which sizes to its content up to this cap; defaults to 300.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	public double MaxHeight
@@ -68,18 +68,18 @@ public sealed record CompletionWindowOptions
 	}
 
 	/// <summary>
-	/// Whether the completion window is closed when its filtered list becomes empty, instead of showing the editor's
+	/// Whether the completion popup is closed when its filtered list becomes empty, instead of showing the editor's
 	/// empty list template; defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
-	/// The check runs when the window is shown (at <c>ContextIdle</c> priority after the initial selection)
+	/// The check runs when the popup is shown (at <c>ContextIdle</c> priority after the initial selection)
 	/// and as part of an in-place refresh. A host that prefers the editor's empty template sets this option
 	/// to <see langword="false"/>.
 	/// </remarks>
 	public bool DismissWhenEmpty { get; init; } = true;
 
 	/// <summary>The default options.</summary>
-	public static CompletionWindowOptions Default { get; } = new();
+	public static CompletionPopupOptions Default { get; } = new();
 
 	/// <summary>Checks the relation between the width members, which each member cannot check alone.</summary>
 	/// <param name="parameterName">
@@ -100,7 +100,7 @@ public sealed record CompletionWindowOptions
 			throw new ArgumentOutOfRangeException(
 				parameterName,
 				MaxWidth,
-				"The maximum window width must not be smaller than the minimum window width."
+				"The maximum popup width must not be smaller than the minimum popup width."
 			);
 		}
 	}

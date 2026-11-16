@@ -42,7 +42,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr", provider: provider);
@@ -76,7 +76,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
@@ -125,7 +125,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
@@ -170,7 +170,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
@@ -207,7 +207,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
@@ -239,7 +239,7 @@ public sealed partial class CompletionControllerFactoryTests
 	}
 
 	[TestMethod]
-	public void CommitCharacterThatIsATriggerCharacter_CommitsBeforeTheTriggerReopensTheWindow()
+	public void CommitCharacterThatIsATriggerCharacter_CommitsBeforeTheTriggerReopensThePopup()
 	{
 		var provider = ScriptedCompletionProvider.Answering("member");
 		provider.TriggerCharacters = ["."];
@@ -247,7 +247,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "pr", provider: provider);
@@ -262,7 +262,7 @@ public sealed partial class CompletionControllerFactoryTests
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([item], TextRange.FromBounds(0, 2)));
 
 					CompletionPopup window =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					window.CompletionList.SelectedItem = item;
 					hosted.Editor.CaretOffset = 2;
@@ -271,16 +271,16 @@ public sealed partial class CompletionControllerFactoryTests
 
 					// The window committed the item on the keystroke itself, and the trigger has not asked yet.
 					Assert.AreEqual("print.", hosted.Editor.Text);
-					Assert.IsFalse(hosted.Presenter.IsWindowOpen);
+					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 					Assert.IsEmpty(provider.Requests);
 
-					DispatcherTestHelpers.PumpUntil(() => hosted.Presenter.IsWindowOpen);
+					DispatcherTestHelpers.PumpUntil(() => hosted.Presenter.IsPopupOpen);
 
 					// The trigger saw the committed text, and its answer opened a new window.
 					Assert.HasCount(1, provider.Requests);
 					Assert.AreEqual("print.", provider.Requests[0].DocumentText);
 					Assert.AreEqual(CompletionContext.ForCharacter('.'), provider.Requests[0].Context);
-					Assert.AreEqual("member", hosted.Presenter.ActiveWindow!.CompletionList.CompletionData[0].Text);
+					Assert.AreEqual("member", hosted.Presenter.ActivePopup!.CompletionList.CompletionData[0].Text);
 				}
 			}
 		}
@@ -295,7 +295,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
@@ -329,7 +329,7 @@ public sealed partial class CompletionControllerFactoryTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: string.Empty, provider: provider);

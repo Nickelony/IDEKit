@@ -3,7 +3,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// <summary>Groups the optional host hooks used by the <see cref="CompletionController"/>.</summary>
 /// <remarks>
 /// Every hook is optional. Without hooks, every offset counts as code and no host state guards a request.
-/// The hooks that restyle the window, map the items and build the tooltip belong to an editor binding's presenter,
+/// The hooks that restyle the popup, map the items and build the tooltip belong to an editor binding's presenter,
 /// which takes its own hook bag.
 /// </remarks>
 public sealed class CompletionControllerHooks

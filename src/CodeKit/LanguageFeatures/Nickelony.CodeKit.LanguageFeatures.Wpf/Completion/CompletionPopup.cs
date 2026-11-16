@@ -38,11 +38,11 @@ public sealed partial class CompletionPopup
 		Frame = new Border { Child = CompletionList };
 
 		// A style of this assembly never reaches a platform type by itself, so the frame and the tooltip take theirs by key.
-		Frame.SetResourceReference(FrameworkElement.StyleProperty, LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle);
+		Frame.SetResourceReference(FrameworkElement.StyleProperty, LanguageFeaturesResourceKeys.CompletionPresenterPopupStyle);
 
 		// The list builds its list box once the frame holds it.
 		CompletionList.ListBox.Focusable = false;
-		AutomationProperties.SetName(CompletionList.ListBox, CompletionWindowPresenter.ListAutomationName);
+		AutomationProperties.SetName(CompletionList.ListBox, CompletionPopupPresenter.ListAutomationName);
 
 		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list
 		// instead, so the description of an item sits at the right edge, and the item container lets the row take the width.

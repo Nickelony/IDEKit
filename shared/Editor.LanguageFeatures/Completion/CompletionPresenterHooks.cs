@@ -20,9 +20,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <summary>Groups the optional host hooks used by the <see cref="CompletionPresenter"/>.</summary>
 /// <remarks>
 /// <para>
-/// Every hook is optional. Without hooks, the presenter still opens windows,
+/// Every hook is optional. Without hooks, the presenter still opens popups,
 /// tracks presentation state, maps decision items through the default completion data adapter,
-/// and shows the descriptions that the editor provides, but the window and tooltip stay unconfigured and the tooltip
+/// and shows the descriptions that the editor provides, but the popup and tooltip stay unconfigured and the tooltip
 /// renders no Markdown. The hooks that guide the requests, the scope at the caret and the host context version,
 /// belong to the engine-free <see cref="CompletionControllerHooks"/>.
 /// </para>
@@ -30,45 +30,45 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// Host hooks should not throw. Failures raised on the standard request pipeline - the callbacks and hooks
 /// it calls while a request runs and while its decision is committed - are contained and logged, so they cannot escape
 /// timer or dispatcher callbacks. A failure that escapes from another entry point (for example a direct
-/// window open or refresh call) propagates to its caller; when it happens while a window is created or refreshed,
-/// the window is closed and the tracked state is reset.
+/// popup open or refresh call) propagates to its caller; when it happens while a popup is created or refreshed,
+/// the popup is closed and the tracked state is reset.
 /// </para>
 /// <para>
-/// The flat bag is deliberate: grouping the hooks into nested sizing and tooltip records would not reduce the number
-/// of members a host sets, and one optional hook object keeps wiring declarative. The window and tooltip look
+/// The flat bag is deliberate: grouping the hooks into nested sizing and tooltip records would not reduce
+/// the number of members a host sets, and one optional hook object keeps wiring declarative. The popup and tooltip look
 /// is not a hook but a set of theme keys.
 /// </para>
 /// </remarks>
 public sealed class CompletionPresenterHooks
 {
 	/// <summary>
-	/// The hook that configures a completion window before it is shown, or reconfigures an open window when a refresh
+	/// The hook that configures a completion popup before it is shown, or reconfigures an open popup when a refresh
 	/// replaces its items.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// The hook is invoked after the presenter applied the replacement offsets and the items, and before the presenter
-	/// sizes the window and shows it, so any value the hook sets wins except the window width. The hook runs
-	/// again when an open window is refreshed in place, after the new items were applied.
+	/// sizes the popup and shows it, so any value the hook sets wins except the popup width. The hook runs
+	/// again when an open popup is refreshed in place, after the new items were applied.
 	/// </para>
 	/// <para>
 	/// A host that installs an item template or changes the font in this hook
-	/// gets a window that fits them, because the presenter measures the window width after the hook ran, from the items
-	/// under the template, the font and the chrome that the window has then. The measured width is clamped
-	/// to <see cref="CompletionWindowOptions.MinWidth"/> and <see cref="CompletionWindowOptions.MaxWidth"/>, so a host
+	/// gets a popup that fits them, because the presenter measures the popup width after the hook ran, from the items
+	/// under the template, the font and the chrome that the popup has then. The measured width is clamped
+	/// to <see cref="CompletionPopupOptions.MinWidth"/> and <see cref="CompletionPopupOptions.MaxWidth"/>, so a host
 	/// that needs an exact width sets both to it.
 	/// </para>
 	/// </remarks>
-	public Action<CompletionPopup>? ConfigureWindow { get; init; }
+	public Action<CompletionPopup>? ConfigurePopup { get; init; }
 
 	/// <summary>The hook that configures the completion tooltip after the presenter styles and places it.</summary>
 	/// <remarks>
 	/// The presenter
 	/// applies the keyed tooltip style and the <see cref="CompletionPresentationOptions.TooltipPlacement"/>
 	/// and <see cref="CompletionPresentationOptions.TooltipHorizontalOffset"/> options before invoking this hook,
-	/// so a host can override any of those values. The hook runs only when a window is opened, not when an open
-	/// window is refreshed. An exception it throws is handled as the remarks of the class describe for a host hook:
-	/// the window being opened is closed and the exception propagates to the caller of the open, unless the request
+	/// so a host can override any of those values. The hook runs only when a popup is opened, not when an open
+	/// popup is refreshed. An exception it throws is handled as the remarks of the class describe for a host hook:
+	/// the popup being opened is closed and the exception propagates to the caller of the open, unless the request
 	/// pipeline contains and logs it.
 	/// </remarks>
 	public Action<ToolTip>? ConfigureTooltip { get; init; }
@@ -106,7 +106,7 @@ public sealed class CompletionPresenterHooks
 	/// shows by its kind: Markdown through <see cref="BuildMarkdownContent"/>, any other text as plain text.
 	/// Hosts whose items only have a synchronous description do not set this hook, or return the item's current
 	/// description to keep it visible. The token is canceled when a newer tooltip update starts, when the completion
-	/// window is closed, and when the presenter is disposed; implementations should observe it and cancel pending work.
+	/// popup is closed, and when the presenter is disposed; implementations should observe it and cancel pending work.
 	/// </para>
 	/// <para>
 	/// Without the hook, the tooltip resolves the selected item of the default <see cref="CompletionItemAdapter"/>
@@ -137,13 +137,13 @@ public sealed class CompletionPresenterHooks
 	/// </remarks>
 	public Func<string, TooltipContent?>? BuildMarkdownContent { get; init; }
 
-	/// <summary>The hook that supplies the display text and detail that decide which items size the window.</summary>
+	/// <summary>The hook that supplies the display text and detail that decide which items size the popup.</summary>
 	/// <remarks>
 	/// The presenter measures only the items with the longest display text,
 	/// which is the length of the returned <c>Text</c> plus the length of the optional <c>Detail</c>,
 	/// or <see langword="null"/> when the item has none. Without the hook, the display text of an item
 	/// is its displayed content, so a host whose item template shows more than that, such as a detail beside the label,
-	/// supplies the hook to keep the widest item among the measured ones. The window width itself comes
+	/// supplies the hook to keep the widest item among the measured ones. The popup width itself comes
 	/// from the item template, not from these strings.
 	/// </remarks>
 	public Func<ICompletionData, (string Text, string? Detail)>? GetDisplayInfo { get; init; }

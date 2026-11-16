@@ -159,7 +159,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	}
 
 	[TestMethod]
-	public void ShowRefusedByAnInactiveWindow_DismissesTheControllerOnTheNextTurn()
+	public void ShowRefusedByAnInactivePopup_DismissesTheControllerOnTheNextTurn()
 	{
 		using var scenario = new Scenario(activate: false);
 
@@ -297,7 +297,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	}
 
 	[TestMethod]
-	public void TypedTriggerCharacter_WhileTheCompletionWindowIsOpen_OpensThePopup()
+	public void TypedTriggerCharacter_WhileTheCompletionPopupIsOpen_OpensThePopup()
 	{
 		var hosted = CompletionTestHelpers.CreateHostedEditorController(text: "call", provider: ScriptedCompletionProvider.Answering("callee"));
 
@@ -318,7 +318,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 					Task<bool> completion = hosted.Controller.RequestAsync();
 					DispatcherTestHelpers.PumpUntil(() => completion.IsCompleted);
 
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 
 					TypeThroughInputRoute(hosted.Editor, "(");
 					DispatcherTestHelpers.PumpUntil(() => presenter.IsOpen);
@@ -330,7 +330,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	}
 
 	[TestMethod]
-	public void AnswerRefusedByAnInactiveWindow_IsNotShownOnActivation_AndTheNextTriggerCharacterOpensThePopup()
+	public void AnswerRefusedByAnInactivePopup_IsNotShownOnActivation_AndTheNextTriggerCharacterOpensThePopup()
 	{
 		using var scenario = new Scenario(activate: false);
 

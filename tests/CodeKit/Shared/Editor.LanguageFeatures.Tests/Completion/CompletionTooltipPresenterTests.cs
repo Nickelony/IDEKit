@@ -35,20 +35,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CompletionTooltipPresenterTests
 {
 	[TestMethod]
-	public void RunUpdate_WhenTheActiveWindowIsNoLongerTracked_DoesNotWriteTheTooltip()
+	public void RunUpdate_WhenTheActivePopupIsNoLongerTracked_DoesNotWriteTheTooltip()
 	{
 		var logger = new RecordingLogger();
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
-			var completionWindow = new CompletionPopup(editor.TextArea);
-			completionWindow.CompletionList.CompletionData.Add(new StubCompletionData("sample", "description"));
-			completionWindow.Show();
+			var completionPopup = new CompletionPopup(editor.TextArea);
+			completionPopup.CompletionList.CompletionData.Add(new StubCompletionData("sample", "description"));
+			completionPopup.Show();
 
-			CompletionPopup? activeWindow = completionWindow;
+			CompletionPopup? activePopup = completionPopup;
 			var tooltipStates = new List<(object? Content, bool Visible)>();
-			CompletionTooltipPresenterContext context = CreateContext(editor, () => activeWindow, tooltipStates);
+			CompletionTooltipPresenterContext context = CreateContext(editor, () => activePopup, tooltipStates);
 
 			using var presenter = new CompletionTooltipPresenter(
 				context,
@@ -59,44 +59,44 @@ public sealed class CompletionTooltipPresenterTests
 				logger
 			);
 
-			presenter.Attach(completionWindow);
+			presenter.Attach(completionPopup);
 
-			CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+			CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 			Assert.IsTrue(presenter.IsUpdatePending, "Selecting an item must schedule the debounced tooltip update.");
 
 			// The selection change showed the description at once. The tracked window vanishes before the debounce runs, and the update must
 			// not write into its tooltip.
 			(object? Content, bool Visible)[] shownAtOnce = [.. tooltipStates];
-			activeWindow = null;
+			activePopup = null;
 
 			DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 
 			Assert.AreSequenceEqual(shownAtOnce, tooltipStates, "An update whose window is no longer tracked must not report tooltip state.");
 
-			completionWindow.Close();
+			completionPopup.Close();
 		}
 	}
 
 	[TestMethod]
-	public void SelectionChange_WhenTheWindowIsNotTheTrackedOne_BuildsNoMarkdown()
+	public void SelectionChange_WhenThePopupIsNotTheTrackedOne_BuildsNoMarkdown()
 	{
 		var logger = new RecordingLogger();
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
-			var completionWindow = new CompletionPopup(editor.TextArea);
+			var completionPopup = new CompletionPopup(editor.TextArea);
 
-			completionWindow.CompletionList.CompletionData.Add(
+			completionPopup.CompletionList.CompletionData.Add(
 				new CompletionItemAdapter(new CompletionItem("sample") { Documentation = new MarkupContent("**docs**", MarkupKind.Markdown) })
 			);
 
-			completionWindow.Show();
+			completionPopup.Show();
 
 			var markdownInputs = new List<string>();
 
-			CompletionPopup? activeWindow = null;
-			CompletionTooltipPresenterContext context = CreateContext(editor, () => activeWindow, []);
+			CompletionPopup? activePopup = null;
+			CompletionTooltipPresenterContext context = CreateContext(editor, () => activePopup, []);
 
 			using var presenter = new CompletionTooltipPresenter(
 				context,
@@ -116,26 +116,26 @@ public sealed class CompletionTooltipPresenterTests
 				logger
 			);
 
-			presenter.Attach(completionWindow);
+			presenter.Attach(completionPopup);
 
 			// The window opens its list before it is tracked, so a selection change then belongs to no tracked window's tooltip.
-			CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+			CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 
 			Assert.IsEmpty(markdownInputs);
 
-			activeWindow = completionWindow;
+			activePopup = completionPopup;
 
-			completionWindow.CompletionList.ListBox.SelectedItem = null;
-			completionWindow.CompletionList.ListBox.SelectedItem = completionWindow.CompletionList.CompletionData[0];
+			completionPopup.CompletionList.ListBox.SelectedItem = null;
+			completionPopup.CompletionList.ListBox.SelectedItem = completionPopup.CompletionList.CompletionData[0];
 
 			Assert.HasCount(1, markdownInputs);
 
-			completionWindow.Close();
+			completionPopup.Close();
 		}
 	}
 
 	[TestMethod]
-	public void RunUpdate_WhenTheActiveWindowWasReplaced_DropsTheLateResolvedContent()
+	public void RunUpdate_WhenTheActivePopupWasReplaced_DropsTheLateResolvedContent()
 	{
 		var logger = new RecordingLogger();
 
@@ -146,18 +146,18 @@ public sealed class CompletionTooltipPresenterTests
 		{
 			using (replacementHostWindow)
 			{
-				var completionWindow = new CompletionPopup(editor.TextArea);
-				completionWindow.CompletionList.CompletionData.Add(new StubCompletionData("sample", description: null));
-				completionWindow.Show();
+				var completionPopup = new CompletionPopup(editor.TextArea);
+				completionPopup.CompletionList.CompletionData.Add(new StubCompletionData("sample", description: null));
+				completionPopup.Show();
 
 				// The replacement window only needs to be a distinct tracked window; the guard short-circuits on
 				// the identity comparison before it reads anything from it.
-				var replacementWindow = new CompletionPopup(replacementEditor.TextArea);
+				var replacementPopup = new CompletionPopup(replacementEditor.TextArea);
 
 				var resolution = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
-				CompletionPopup? activeWindow = completionWindow;
+				CompletionPopup? activePopup = completionPopup;
 				var tooltipStates = new List<(object? Content, bool Visible)>();
-				CompletionTooltipPresenterContext context = CreateContext(editor, () => activeWindow, tooltipStates);
+				CompletionTooltipPresenterContext context = CreateContext(editor, () => activePopup, tooltipStates);
 
 				using var presenter = new CompletionTooltipPresenter(
 					context,
@@ -168,9 +168,9 @@ public sealed class CompletionTooltipPresenterTests
 					logger
 				);
 
-				presenter.Attach(completionWindow);
+				presenter.Attach(completionPopup);
 
-				CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
+				CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 				DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 
 				// The null description already reported a hide decision, so the resolve is now in flight.
@@ -180,13 +180,13 @@ public sealed class CompletionTooltipPresenterTests
 
 				// The tracked window is replaced while the resolve is in flight; the late content must not be
 				// written into the replaced window's tooltip.
-				activeWindow = replacementWindow;
+				activePopup = replacementPopup;
 				resolution.TrySetResult("late resolved description");
 				DispatcherTestHelpers.PumpUntilIdle();
 
 				Assert.HasCount(1, tooltipStates, "A late resolve for a replaced window must not write tooltip state.");
 
-				completionWindow.Close();
+				completionPopup.Close();
 			}
 		}
 	}
@@ -199,7 +199,7 @@ public sealed class CompletionTooltipPresenterTests
 
 		using (hostWindow)
 		{
-			var completionWindow = new CompletionPopup(editor.TextArea);
+			var completionPopup = new CompletionPopup(editor.TextArea);
 			var plain = new CompletionItemAdapter(new CompletionItem("plain") { Documentation = "Plain text." });
 
 			var resolvable = new CompletionItemAdapter(
@@ -209,13 +209,13 @@ public sealed class CompletionTooltipPresenterTests
 				}
 			);
 
-			completionWindow.CompletionList.CompletionData.Add(plain);
-			completionWindow.CompletionList.CompletionData.Add(resolvable);
+			completionPopup.CompletionList.CompletionData.Add(plain);
+			completionPopup.CompletionList.CompletionData.Add(resolvable);
 
-			completionWindow.Show();
+			completionPopup.Show();
 
 			var tooltipStates = new List<(object? Content, bool Visible)>();
-			CompletionTooltipPresenterContext context = CreateContext(editor, () => completionWindow, tooltipStates);
+			CompletionTooltipPresenterContext context = CreateContext(editor, () => completionPopup, tooltipStates);
 
 			using var presenter = new CompletionTooltipPresenter(
 				context,
@@ -226,9 +226,9 @@ public sealed class CompletionTooltipPresenterTests
 				logger
 			);
 
-			presenter.Attach(completionWindow);
+			presenter.Attach(completionPopup);
 
-			completionWindow.CompletionList.ListBox.SelectedItem = plain;
+			completionPopup.CompletionList.ListBox.SelectedItem = plain;
 			DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 			DispatcherTestHelpers.PumpUntilIdle();
 
@@ -237,7 +237,7 @@ public sealed class CompletionTooltipPresenterTests
 			Assert.AreEqual("Plain text.", tooltipStates[0].Content);
 
 			tooltipStates.Clear();
-			completionWindow.CompletionList.ListBox.SelectedItem = resolvable;
+			completionPopup.CompletionList.ListBox.SelectedItem = resolvable;
 
 			DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 			DispatcherTestHelpers.PumpUntil(() => tooltipStates.Count > 0 && tooltipStates[^1].Visible);
@@ -247,7 +247,7 @@ public sealed class CompletionTooltipPresenterTests
 			// An item with one resolves, and the tooltip ends on the resolved text.
 			Assert.AreEqual(("Resolved text.", true), tooltipStates[^1]);
 
-			completionWindow.Close();
+			completionPopup.Close();
 		}
 	}
 
@@ -255,13 +255,13 @@ public sealed class CompletionTooltipPresenterTests
 
 	private static CompletionTooltipPresenterContext CreateContext(
 		TextEditor editor,
-		Func<CompletionPopup?> getActiveWindow,
+		Func<CompletionPopup?> getActivePopup,
 		List<(object? Content, bool Visible)> tooltipStates
 	)
 	{
 		return new(
 			Dispatcher: UiDispatcher.From(editor.TextArea.Dispatcher),
-			getActiveWindow,
+			getActivePopup,
 			SetTooltipState: (content, visible) => tooltipStates.Add((content, visible))
 		);
 	}

@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
 /// Covers the refresh-path policy of <see cref="CompletionController"/>: the empty-list close rule honors
-/// <see cref="CompletionWindowOptions.DismissWhenEmpty"/> on the refresh path too, and the posted initial selection
+/// <see cref="CompletionPopupOptions.DismissWhenEmpty"/> on the refresh path too, and the posted initial selection
 /// tolerates a document that was edited after the window was opened.
 /// </summary>
 [STATestClass]
@@ -34,11 +34,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CompletionPresenterRefreshPolicyTests
 {
 	[TestMethod]
-	public void OpenOrRefresh_RefreshEmptiesTheListWithDismissWhenEmptyDisabled_KeepsTheWindowOpen()
+	public void OpenOrRefresh_RefreshEmptiesTheListWithDismissWhenEmptyDisabled_KeepsThePopupOpen()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
-				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false })
+				presentation: CompletionTestHelpers.CreatePresentation(CompletionPopupOptions.Default with { DismissWhenEmpty = false })
 			);
 
 		using (hosted.HostWindow)
@@ -49,8 +49,8 @@ public sealed class CompletionPresenterRefreshPolicyTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// The replacement range still spells "sample"; the refreshed item set matches nothing, so
 					// the refresh empties the filtered list.
@@ -58,9 +58,9 @@ public sealed class CompletionPresenterRefreshPolicyTests
 
 					// DismissWhenEmpty is disabled, so the refresh keeps the emptied window instead of closing it
 					// like the default policy does (covered by the open-path and refresh-path close tests).
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
-					Assert.AreSame(completionWindow, hosted.Presenter.ActiveWindow);
+					Assert.AreSame(completionPopup, hosted.Presenter.ActivePopup);
 				}
 			}
 		}
@@ -72,7 +72,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "sa");
@@ -85,34 +85,34 @@ public sealed class CompletionPresenterRefreshPolicyTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 2)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					DispatcherTestHelpers.PumpUntil(() => GetVisibleItemTexts(completionWindow).Count == 1);
+					DispatcherTestHelpers.PumpUntil(() => GetVisibleItemTexts(completionPopup).Count == 1);
 
 					// The refreshed set matches the same query ("sa"), so the completion list would early-return
 					// on the query it already applied; the in-place refresh must invalidate that memoized query so
 					// the replaced item set is displayed instead of the previous one.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sand")], TextRange.FromBounds(0, 2)));
 
-					DispatcherTestHelpers.PumpUntil(() => GetVisibleItemTexts(completionWindow).Contains("sand"));
+					DispatcherTestHelpers.PumpUntil(() => GetVisibleItemTexts(completionPopup).Contains("sand"));
 
-					Assert.AreSequenceEqual(["sand"], GetVisibleItemTexts(completionWindow), SequenceOrder.InAnyOrder);
+					Assert.AreSequenceEqual(["sand"], GetVisibleItemTexts(completionPopup), SequenceOrder.InAnyOrder);
 				}
 			}
 		}
 	}
 
-	private static List<string> GetVisibleItemTexts(CompletionPopup completionWindow) =>
-		[.. completionWindow.CompletionList.ListBox.Items.Cast<ICompletionData>().Select(item => item.Text)];
+	private static List<string> GetVisibleItemTexts(CompletionPopup completionPopup) =>
+		[.. completionPopup.CompletionList.ListBox.Items.Cast<ICompletionData>().Select(item => item.Text)];
 
 	[TestMethod]
-	public void OpenOrRefresh_DocumentEditedBeforeInitialSelection_KeepsTheWindowCoherent()
+	public void OpenOrRefresh_DocumentEditedBeforeInitialSelection_KeepsThePopupCoherent()
 	{
 		(
 			TextEditor Editor,
 			CompletionController Controller,
-			CompletionWindowPresenter Presenter,
+			CompletionPopupPresenter Presenter,
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(text: "sample");
@@ -125,8 +125,8 @@ public sealed class CompletionPresenterRefreshPolicyTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6)));
 
-					CompletionPopup completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
 					// The document is edited before the posted initial selection runs, so the window performs
 					// its query against a document whose offsets have shifted since it was opened; the
@@ -134,11 +134,11 @@ public sealed class CompletionPresenterRefreshPolicyTests
 					hosted.Editor.Document.Remove(4, 2);
 
 					DispatcherTestHelpers.PumpUntil(
-						() => completionWindow.CompletionList.ListBox.SelectedItem is not null,
+						() => completionPopup.CompletionList.ListBox.SelectedItem is not null,
 						priority: DispatcherPriority.ApplicationIdle
 					);
 
-					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
 				}
 			}

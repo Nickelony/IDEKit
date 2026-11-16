@@ -56,21 +56,21 @@ internal static class CompletionSeam
 	/// <remarks>
 	/// The width goes on the frame of the popup, which draws the border, so it includes the border.
 	/// </remarks>
-	internal static void SetContentWidth(CompletionPopup window, double width) => window.Frame.Width = width;
+	internal static void SetContentWidth(CompletionPopup popup, double width) => popup.Frame.Width = width;
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='RefreshItems']/*"/>
 	/// <remarks>
 	/// The collection of the completion list is observable, so the list box reads the new items
 	/// by itself and there is nothing to do.
 	/// </remarks>
-	internal static void RefreshItems(CompletionPopup window) => _ = window;
+	internal static void RefreshItems(CompletionPopup popup) => _ = popup;
 
-	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
+	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	/// <remarks>
 	/// The popup draws its own frame and styles it by key when it is created, so the height cap is the one value
 	/// that goes on the frame here.
 	/// </remarks>
-	internal static CompletionPopup CreateWindow(TextArea textArea, double maxHeight)
+	internal static CompletionPopup CreatePopup(TextArea textArea, double maxHeight)
 	{
 		var popup = new CompletionPopup(textArea);
 
@@ -83,14 +83,14 @@ internal static class CompletionSeam
 	/// <remarks>
 	/// The probe is an unattached list box that takes the template, the item template,
 	/// the item container style, the font, the flow direction, the padding, the border and the scroll bar rules
-	/// of the window's list box, and it shows the items without virtualization. The border thickness of the popup frame
+	/// of the popup's list box, and it shows the items without virtualization. The border thickness of the popup frame
 	/// is added to the width of the probe.
 	/// </remarks>
-	internal static double MeasureRequiredWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
+	internal static double MeasureRequiredWidth(CompletionPopup popup, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
 	{
 		_ = textArea;
 
-		ListBox listBox = window.CompletionList.ListBox;
+		ListBox listBox = popup.CompletionList.ListBox;
 
 		var probe = new ListBox
 		{
@@ -119,7 +119,7 @@ internal static class CompletionSeam
 			probe.ItemsSource = items;
 			probe.Measure(new Size(double.PositiveInfinity, maxHeight));
 
-			return probe.DesiredSize.Width + window.Frame.BorderThickness.Left + window.Frame.BorderThickness.Right;
+			return probe.DesiredSize.Width + popup.Frame.BorderThickness.Left + popup.Frame.BorderThickness.Right;
 		}
 		finally
 		{

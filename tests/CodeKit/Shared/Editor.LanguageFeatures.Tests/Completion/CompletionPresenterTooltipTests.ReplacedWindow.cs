@@ -21,11 +21,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class CompletionPresenterTooltipTests
 {
 	[TestMethod]
-	public void Tooltip_SelectionChangeOnAReplacedWindowsListBox_DoesNotScheduleStaleTooltipWork()
+	public void Tooltip_SelectionChangeOnAReplacedPopupsListBox_DoesNotScheduleStaleTooltipWork()
 	{
 		int resolveCount = 0;
 
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				hooks: new CompletionPresenterHooks
 				{
@@ -46,23 +46,23 @@ public sealed partial class CompletionPresenterTooltipTests
 					// The description is null, so only the controller's own debounced path would resolve one.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup replacedWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The first completion window was not tracked.");
+					CompletionPopup replacedPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The first completion popup was not tracked.");
 
-					ToolTip replacedTooltip = GetCompletionTooltip(replacedWindow);
+					ToolTip replacedTooltip = GetCompletionTooltip(replacedPopup);
 
 					// A different replacement start closes the first window and opens a new one in its place.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(1, 6)));
-					Assert.AreNotSame(replacedWindow, hosted.Presenter.ActiveWindow);
+					Assert.AreNotSame(replacedPopup, hosted.Presenter.ActivePopup);
 
 					// The list of the new window may apply a selection of its own after the open, which resolves for the new window and settles first.
-					CompletionWindowTestHelpers.SettleDeferredSelection();
+					CompletionPresenterTestHelpers.SettleDeferredSelection();
 					DispatcherTestHelpers.PumpUntil(() => !hosted.Completion.IsTooltipUpdatePending);
 					resolveCount = 0;
 
 					// The replaced window's list box must stop scheduling tooltip work: its selection handler
 					// is detached when the window closes, so a queued selection change cannot arm the debounce.
-					CompletionWindowTestHelpers.SelectItem(replacedWindow, "sample");
+					CompletionPresenterTestHelpers.SelectItem(replacedPopup, "sample");
 
 					Assert.IsFalse(hosted.Completion.IsTooltipUpdatePending);
 
@@ -71,7 +71,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					// Nothing scheduled means the description resolver never ran for the stale window, and the
 					// replaced tooltip was not reopened.
 					Assert.AreEqual(0, resolveCount);
-					Assert.IsFalse(replacedWindow.IsTooltipOpen);
+					Assert.IsFalse(replacedPopup.IsTooltipOpen);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 				}
 			}

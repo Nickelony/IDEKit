@@ -970,7 +970,7 @@ changes than a session can send.
 
 `tests/TestSupport/TestMeasurements.cs` times two input sizes in a test and fails on a ratio, which a loaded machine
 can disturb. `QuoteRunBenchmarks` and `TextSnapshotBenchmarks` in `benchmarks/` show the same scaling for the
-comment scanner and the snapshot line table without gating a build. The completion window sizing probe has no
+comment scanner and the snapshot line table without gating a build. The completion popup sizing probe has no
 benchmark, because it needs a WPF host.
 
 Done when no complexity probe remains in `TestMeasurements.cs`, and each scaling claim it pinned is either a

@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 /// <summary>
 /// Gives the completion presenter its Avalonia calls: the text-input and completion-list subscriptions,
-/// the window construction, and the width measurement.
+/// the popup construction, and the width measurement.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -72,10 +72,9 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='SetContentWidth']/*"/>
 	/// <remarks>
-	/// The completion window is a popup that draws no chrome of its own, so the width is applied
-	/// to its completion list.
+	/// The completion popup is a popup that draws no chrome of its own, so the width is applied to its completion list.
 	/// </remarks>
-	internal static void SetContentWidth(CompletionPopup window, double width) => window.CompletionList.Width = width;
+	internal static void SetContentWidth(CompletionPopup popup, double width) => popup.CompletionList.Width = width;
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='RefreshItems']/*"/>
 	/// <remarks>
@@ -83,20 +82,20 @@ internal static class CompletionSeam
 	/// box counts its items when it receives the collection, so it reads the new items only when it is given
 	/// the collection again. Without it, the keys that move the selection work from a stale count.
 	/// </remarks>
-	internal static void RefreshItems(CompletionPopup window)
+	internal static void RefreshItems(CompletionPopup popup)
 	{
-		CompletionListBox listBox = window.CompletionList.ListBox;
+		CompletionListBox listBox = popup.CompletionList.ListBox;
 
 		listBox.ItemsSource = null;
-		listBox.ItemsSource = window.CompletionList.CompletionData;
+		listBox.ItemsSource = popup.CompletionList.CompletionData;
 	}
 
-	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
+	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	/// <remarks>
 	/// The popup draws its frame on its completion list, so the height cap goes there; the style class of the theme,
 	/// the item template and the automation names are the popup's own.
 	/// </remarks>
-	internal static CompletionPopup CreateWindow(TextArea textArea, double maxHeight)
+	internal static CompletionPopup CreatePopup(TextArea textArea, double maxHeight)
 	{
 		var popup = new CompletionPopup(textArea);
 
@@ -109,24 +108,24 @@ internal static class CompletionSeam
 	/// <remarks>
 	/// <para>
 	/// The probe is a completion list box that takes the item template, the item container theme, the font,
-	/// the flow direction, the padding and the border of the window's list box and shows the items
+	/// the flow direction, the padding and the border of the popup's list box and shows the items
 	/// in a stack panel without virtualization. A list box realizes its item containers and applies their styles
-	/// only while it is attached to a visual root, and the popup of an unshown window is not attached, so the probe
-	/// sits in the overlay layer of the text area's visual root for the duration of the measurement.
+	/// only while it is attached to a visual root, and the popup of an unshown popup is not attached, so the probe sits
+	/// in the overlay layer of the text area's visual root for the duration of the measurement.
 	/// </para>
 	/// <para>
 	/// A text area outside a visual tree has no overlay layer, and the measurement reports 0, so the caller's minimum
 	/// width applies.
 	/// </para>
 	/// </remarks>
-	internal static double MeasureRequiredWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
+	internal static double MeasureRequiredWidth(CompletionPopup popup, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
 	{
 		var overlayLayer = OverlayLayer.GetOverlayLayer(textArea);
 
 		if (overlayLayer is null)
 			return 0.0;
 
-		CompletionListBox listBox = window.CompletionList.ListBox;
+		CompletionListBox listBox = popup.CompletionList.ListBox;
 
 		var probe = new CompletionListBox
 		{

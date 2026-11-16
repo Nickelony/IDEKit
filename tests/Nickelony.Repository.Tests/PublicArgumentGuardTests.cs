@@ -140,7 +140,7 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/Completion/CompletionWindowOptions.cs: CompletionWindowOptions.Validate(parameterName)",
+			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/Completion/CompletionPopupOptions.cs: CompletionPopupOptions.Validate(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
 		),
 

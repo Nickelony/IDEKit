@@ -24,7 +24,7 @@ internal sealed class SampleInlineCompletions : IDisposable
 	/// <param name="provider">Answers the suggestion requests.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="isPopupOpen">
-	/// Tells whether the completion window of the editor is open, so it takes the keys first.
+	/// Tells whether the completion popup of the editor is open, so it takes the keys first.
 	/// </param>
 	/// <param name="logger">
 	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
