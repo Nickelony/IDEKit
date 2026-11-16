@@ -46,9 +46,9 @@ internal static class AnswerMerger
 	// The characters that CommonMark reads as markup, which a backslash makes literal.
 	private const string MarkdownSpecialCharacters = "\\`*_[]<>#|~&";
 
-	// Escapes plain text for a Markdown hover: a special character is escaped, a line break becomes a hard break, a list marker at the start of a line (a dash, a plus, or a number with a period or a parenthesis) is escaped too, and so is a line of dashes or equal signs alone, which Markdown reads as a heading underline or a rule.
-
-	// The indentation of four columns or more, which Markdown reads as a code block, becomes non-breaking spaces that keep the indentation visible.
+	// Escapes plain text for a Markdown hover: a special character is escaped, a line break becomes a hard break, a list
+	// marker at the start of a line (a dash, a plus, or a number with a period or a parenthesis) is escaped too, and so is
+	// a line of dashes or equal signs alone, which Markdown reads as a heading underline or a rule.
 
 	// The indentation of four columns or more, which Markdown reads as a code block, becomes non-breaking spaces that keep
 	// the indentation visible.
