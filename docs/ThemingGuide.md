@@ -1,8 +1,10 @@
 # Theming guide
 
-A lookless control keeps its behavior in code and its look in a theme, so a host changes one key, one property or the
-whole template without touching the control. This guide owns what a host includes, how it selects Light, Dark and
-high contrast, and how it overrides a few keys. [The design note](LooklessControlsDesign.md) gives the reasons.
+A lookless control keeps its behavior in code and its look in a theme, so a host changes one key, one property
+or the whole template without touching the control. This guide owns what a host includes, how it selects
+Light, Dark or high contrast, how it overrides a few keys, how it imports a Visual Studio Code theme, and how
+a host follows the motion preference. The [lookless controls design](LooklessControlsDesign.md) gives the
+reasons.
 
 - [Editor and drawn-surface keys](ThemingEditorKeysGuide.md) owns how the text editor, the drawn surfaces and
   the AvalonDock tabs take their look from the theme, and the tables that name each key.
@@ -16,18 +18,20 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.ColorPicker.Wpf`, `Nickelony.Toolkit.ColorPicker.Avalonia` | `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker`, `ColorPickerButton` | `ColorPickerResourceKeys` |
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
 | `Nickelony.Toolkit.DragAndDrop.Wpf`, `Nickelony.Toolkit.DragAndDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragAndDropResourceKeys` |
-| `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the editor surface, and the drawn surfaces: the find matches, the tints and icons of a diff, a merge and an inline review, the overview ruler, the squiggles, the indentation guides, the bracket colors and the margins | `EditorResourceKeys` |
+| `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the editor surface and its drawn surfaces, which the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) lists, plus the find matches and the tints and icons of a diff, a merge and an inline review | `EditorResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
-| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion popup, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces: the document highlights, the code-action light bulb, and the look of inlay hints, inline values, inline completions, code lenses, color swatches and links | `LanguageFeaturesResourceKeys` |
+| `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion popup, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces that the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) lists | `LanguageFeaturesResourceKeys` |
 | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `ChatTranscriptView` and the colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` (WPF only) | The tab strip, the tabs and the menu button of a document pane | `EditorAvalonDockResourceKeys` |
 
-Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
-properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,
-and its `Uri` properties name the theme files, so a host spells no `pack://` or `avares://` address. `Keys` below stands for
-the key holder of a package. A key that is the same in every variant, such as a glyph geometry, is defined once in the file
-of the control, and a key that a host defines, such as the style of the message box buttons, is declared and left undefined
-by the theme.
+Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys`
+class. Its properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF
+and `string` in Avalonia. Its `Uri` properties name the theme files, so a host spells no `pack://` or
+`avares://` address. In the examples below, `Keys` stands for the key holder of a package.
+
+A key that is the same in every variant, such as a glyph geometry, is defined once in the file of the control.
+A key that a host defines, such as the style of the message box buttons, is declared and left undefined by the
+theme.
 
 ## Include a theme
 
@@ -48,11 +52,22 @@ logger, under the control area, and the message names the address to include. A 
 does the same by calling `MissingTemplateReporter.ReportIfMissing(this, includeUri)` in `OnAttachedToVisualTree`, after
 the base call.
 
-A template of the host that lacks a part leaves the behavior of that part off and never throws. A part the control
-cannot work without also logs one warning for the control type and the part, through the Avalonia logger or, in
-WPF, through `Trace`: `PART_Buttons` of the message box, `PART_Canvas` of the tree list, and `PART_Input` and
-`PART_List` of the quick pick. A control of the host's own calls
-`MissingTemplateReporter.ReportMissingPart(this, partName)` for a part of its own, and any other part logs nothing.
+A template of the host that lacks a part leaves the behavior of that part off and never throws. A part that a
+package control cannot work without logs one warning for the control type and the part, through the Avalonia
+logger or, in WPF, through `Trace`:
+
+| Control | Part |
+| --- | --- |
+| `MessageBoxContent` | `PART_Buttons` |
+| `TreeListView` | `PART_Canvas` |
+| `QuickPickBox` | `PART_Input` and `PART_List` |
+| `ColorPickerButton` | `PART_Swatch` |
+| `ColorSlider` | `PART_Track` |
+| `ColorSquare` | `PART_Surface` |
+| `ColorSwatchGrid` | `PART_Items` |
+
+A control of the host's own calls `MissingTemplateReporter.ReportMissingPart(this, partName)` for a part of
+its own, and any other part logs nothing.
 
 ## Select Light, Dark or high contrast
 
@@ -66,9 +81,10 @@ WPF, through `Trace`: `PART_Buttons` of the message box, `PART_Canvas` of the tr
   `SystemParameters.HighContrast` is set, so the system colors reach the controls.
 - **The `HighContrast` variant inherits Dark.** An entry of an Avalonia theme dictionary that lacks a key falls back to
   the `Dark` entry.
-- **Fluent has no high-contrast variant.** `ThemeVariantResolver.Follow` assigns the resolved variant to
-  `RequestedThemeVariant` and assigns it again when `PlatformSettings.ColorValuesChanged` is raised, until its
-  subscription is disposed. A host that wants one assignment calls `ThemeVariantResolver.Resolve`.
+- **Fluent has no high-contrast variant, so the toolkit ships a `HighContrast` entry of its own.**
+  `ThemeVariantResolver.Follow` assigns the resolved variant to `RequestedThemeVariant` now, and assigns it
+  again when `PlatformSettings.ColorValuesChanged` is raised, until its subscription is disposed. A host that
+  wants one assignment calls `ThemeVariantResolver.Resolve`.
 - **A host writes the HighContrast entry of its own keys with `x:Static`.** The XAML converter of a theme variant reads
   the built-in variants only, so the key is `{x:Static theming:ThemeVariantResolver.HighContrast}`.
 
@@ -86,12 +102,14 @@ A host retemplates only when it needs another structure: WPF sets `Template` and
 `ControlTheme` that declares its own template. What a template that lacks a part does is described under
 [Include a theme](#include-a-theme).
 
-The drag preview is the one control that shows in a window of its own, which does not inherit the resources of the
-element that started the drag. `DragPreviewPresenter.Show` therefore resolves each key of `DragPreview` once, on that
-element, and sets the values in the resources of the preview, so an override on an ancestor of the source reaches the
-preview, and a variant switch reaches the next drag. Avalonia also gives the preview window the theme variant of the
-source. A key that a host reads in its own template of the preview, and that is no key of the package, resolves through
-the application resources and the theme dictionaries.
+The drag preview is the one control that shows in a window of its own, which does not inherit the resources of
+the element that started the drag. `DragPreviewPresenter.Show` therefore resolves each key of `DragPreview`
+once, on that element, and sets the values in the resources of the preview. An override on an ancestor of the
+source reaches the preview, and a variant switch reaches the next drag. Avalonia also gives the preview window
+the theme variant of the source.
+
+A key that a host reads in its own template of the preview, and that is no key of the package, resolves
+through the application resources and the theme dictionaries.
 
 ## Import a Visual Studio Code theme
 
@@ -115,34 +133,41 @@ highlighting.Theme = theme.TokenTheme;          // the TextMate rules
 TextMateTokenStyle style = theme.SemanticStyles.Resolve(token.Type, token.Modifiers);
 ```
 
-- **The syntax is the one Visual Studio Code reads.** Comments and trailing commas are allowed, and `include`
-  names another theme file relative to the folder of the file that names it. The including file wins a color,
-  and its rules come after the included rules. A chain of includes that leads back to a file, or nests too
-  deeply, is an issue.
-- **The kind comes from the host, then the file, then the background.** Visual Studio Code takes the kind of
-  a theme from the `uiTheme` of the extension that contributes the file, and the light themes it ships have no
-  `type`. A host that reads `package.json` passes that value as the `kind` argument (`vs` is Light, `vs-dark`
-  is Dark, `hc-black` is HighContrast, and `hc-light` is HighContrastLight). Without it the reader takes the
-  `type` of the file, and without that the kind of `editor.background`: Light when its luma is in the upper half
-  of the range, Dark otherwise, and Dark when the file sets no background. The background shows no high-contrast
-  kind, so a high-contrast theme needs the argument or the `type`.
+- **The syntax is the one Visual Studio Code reads.** Comments and trailing commas are allowed.
+- **An `include` names another theme file.** Its path is relative to the folder of the file that names it. The
+  including file wins a color, and its rules come after the included rules. A chain that leads back to a file,
+  or nests too deeply, is an issue.
+- **The kind comes from the host, then the file, then the background.** The `kind` argument of `ReadFile`
+  wins. Without it, the reader takes the `type` of the file, which is `dark`, `light`, `hc` or `hcLight`.
+- **Without a `type`, the background decides.** The kind is Light when the luminance of `editor.background` is
+  in the upper half of the range, Dark otherwise, and Dark when the file sets no background.
+- **The `uiTheme` of the extension names the kind.** Visual Studio Code names a theme's kind in the `uiTheme`
+  of the extension that contributes the file, and the light themes it ships have no `type`.
+- **A host maps `uiTheme` to the `kind` argument.** A host that reads `package.json` maps `vs` to Light,
+  `vs-dark` to Dark, `hc-black` to HighContrast, and `hc-light` to HighContrastLight, and passes the result as
+  `kind`.
+- **A high-contrast theme needs the argument or the `type`.** The background gives only Light or Dark, so it
+  cannot name a high-contrast kind.
 - **A fault is a result, not an exception.** The `ColorThemeIssue` holds the file, which is the included file
   when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
-  shape and an include that cannot be read each give one.
-- **The color map is complete.** A key that the file leaves out takes the color of the Dark or the Light theme
-  of its package, chosen by the kind of the theme, so an imported theme that sets a few colors still looks
-  whole. A high-contrast kind takes the Dark colors, or the Light colors for `hcLight`, because the contrast of
-  the window follows the operating system.
+  shape, and an unreadable include each produce one.
+- **The color map is complete.** A key that the file leaves out takes the Dark or the Light color of its
+  package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
+- **High-contrast kinds take the Dark colors, and `HighContrastLight` takes the Light colors.** They do so
+  because the contrast of a theme follows the operating system.
 - **Alpha follows the surface.** A color that a surface draws over the text keeps its alpha, so a selection or
-  a find match shows the text through it. A color that is text or a stroke is composed over the editor
-  background, so it keeps one look wherever it is drawn. The last column of the table says which.
-- **What the reader cannot use is logged.** A key of the file that no surface reads is logged once for the
-  read, at information level, with the number of keys and the first of them. A color that is no hexadecimal
-  color, and a selector that is no semantic token selector, is logged and left out.
-- **A semantic token takes the most specific rule per property.** An exact type outranks `*`, then more
-  modifiers outrank fewer, then a rule with a language, and a later rule outranks an earlier one. The
-  foreground and each font trait come from the first rule in that order that sets them. A token that no rule
-  styles resolves to a style without formatting, so the TextMate colors show through.
+  a find match shows the text through it. A text or stroke color is composed over the editor background, so it
+  looks the same everywhere. The last column of the table says which.
+- **What the reader cannot use is logged.** A key that no surface reads is logged once for the read, at
+  information level, with the number of keys and the first of them.
+- **A color or a selector that is invalid is left out.** A color that is no hexadecimal color, and a selector
+  that is no semantic token selector, is logged as a warning and left out.
+- **A semantic token takes the most specific rule per property.** Rules rank in this order: an exact type
+  before `*`, more modifiers before fewer, a rule that names a language before one that does not, and a later
+  rule before an earlier one.
+- **Each property comes from the first rule that sets it.** The foreground and each font trait are taken
+  separately, and a token that no rule styles resolves to a style without formatting, so the TextMate colors
+  show through.
 
 `EditorThemeColorApplier.Apply` writes each color as a solid brush under its key, as the override of [a few
 keys](#change-a-few-keys) does, so it outranks the Light and Dark entries. The drawn surfaces and the styles
@@ -201,15 +226,17 @@ listing rules.
 
 ## Follow the motion preference
 
-An animation that a package or a host runs reads `MotionPreference.AreAnimationsEnabled` when it starts, and jumps to
-its end value while the property is `false`. The type is in `Nickelony.Toolkit.Theming.Wpf` and
-`Nickelony.Toolkit.Theming.Avalonia`.
+An animation that a package or a host runs reads `MotionPreference.AreAnimationsEnabled` when it starts, and
+jumps to its end value while the property is `false`. Each of `Nickelony.Toolkit.Theming.Wpf` and
+`Nickelony.Toolkit.Theming.Avalonia` holds a `MotionPreference` class.
 
 - **WPF reads `SystemParameters.ClientAreaAnimation`.** `MotionPreference.Changed` is raised when the system reports a
   change.
-- **Avalonia exposes no such setting.** Windows reads the system setting each time the property is read, and every other
-  platform answers `true` until the host sets `MotionPreference.AreAnimationsEnabledOverride` from a source of its own.
-  Setting the override raises `Changed`; a change of the Windows setting while the program runs reaches the next read.
+- **Avalonia has no system setting to subscribe to.** `AreAnimationsEnabled` reads the Windows setting each
+  time it is read. Every other platform answers `true` until the host sets
+  `MotionPreference.AreAnimationsEnabledOverride` from a source of its own.
+- **A change of the Windows setting raises no event.** It reaches the next read. Setting the override raises
+  `Changed` when the answer changes.
 - **`Changed` is a static event.** A subscriber that outlives its owner keeps the owner alive, so it unsubscribes when the
   owner goes away.
 
