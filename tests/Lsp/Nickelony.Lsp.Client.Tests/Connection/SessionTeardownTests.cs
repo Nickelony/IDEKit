@@ -287,7 +287,7 @@ public sealed class SessionTeardownTests
 	}
 
 	[TestMethod]
-	public async Task DisposeSessionAsync_WhenTheExitDispatchSpendsTheBudget_ReleasesTheConnectionWithinTwoShutdownTimeouts()
+	public async Task DisposeSessionAsync_WhenTheExitDispatchSpendsTheBudget_ReleasesTheConnectionWithoutAnotherTimeout()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
@@ -295,8 +295,9 @@ public sealed class SessionTeardownTests
 		using var blockedInputStream = new GatedWriteStream();
 
 		var connection = new RecordingLanguageServerConnection(serverOutputStream, blockedInputStream);
+		var time = new FakeTimeProvider();
 		var shutdownRequestTimeout = TimeSpan.FromSeconds(1);
-		var fixture = new SessionTeardownTestHost(logger, shutdownRequestTimeout);
+		var fixture = new SessionTeardownTestHost(logger, shutdownRequestTimeout, timeProvider: time);
 
 		ConnectionSession session = SessionTeardownTestHost.CreateSession(
 			generation: 15,
@@ -312,22 +313,36 @@ public sealed class SessionTeardownTests
 		// unanswered shutdown request spends one timeout and the exit dispatch spends the shared exit budget.
 		Task blockedNotification = session.JsonRpc.NotifyAsync("example/large", new string('x', 256 * 1024));
 
-		var stopwatch = Stopwatch.StartNew();
-		Task<TimeSpan> released = connection.Disposed.ContinueWith(_ => stopwatch.Elapsed, TaskContinuationOptions.ExecuteSynchronously);
+		long start = time.GetTimestamp();
+		Task dispose = fixture.Teardown.DisposeSessionAsync(session);
 
 		try
 		{
-			await fixture.Teardown.DisposeSessionAsync(session).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+			await TestPolling.UntilAsync(() => time.ArmedTimerCount > 0, TestPolling.DefaultTimeout, "The shutdown request should wait on the clock.").ConfigureAwait(false);
+			time.Advance(shutdownRequestTimeout);
+
+			await TestPolling
+				.UntilAsync(
+					() => logger.Logs.Any(log => log.Contains("did not acknowledge shutdown", StringComparison.Ordinal)) && time.ArmedTimerCount > 0,
+					TestPolling.DefaultTimeout,
+					"The exit dispatch should wait on the clock once the shutdown request timed out."
+				)
+				.ConfigureAwait(false);
+
+			time.Advance(shutdownRequestTimeout);
+
+			// The exit dispatch spent the whole budget, so the drain waits no further: without the shared budget it would wait
+			// one more timeout, which only an advance of the clock ends.
+			await dispose.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 		}
 		finally
 		{
 			blockedInputStream.Release();
 		}
 
-		TimeSpan releasedAfter = await released.ConfigureAwait(false);
+		await connection.Disposed.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		// Without the shared budget the drain would wait one more timeout after the exit dispatch.
-		Assert.IsLessThan(shutdownRequestTimeout * 2.5, releasedAfter, string.Join(Environment.NewLine, logger.Logs));
+		Assert.AreEqual(shutdownRequestTimeout * 2, time.GetElapsedTime(start), string.Join(Environment.NewLine, logger.Logs));
 		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not drain"), logger.Logs);
 
 		// The handler's disposal ends the blocked notification, and its outcome is not what this test checks.
