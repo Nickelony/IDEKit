@@ -95,8 +95,9 @@ public partial class FindBar : Control
 	private void SetHasProblem(bool hasProblem) => SetValue(s_hasProblemPropertyKey, hasProblem);
 
 	// The counter is a live region, so a screen reader announces "3 of 7" when a search or a step changes it. A WPF live region
-	// announces a change only when its peer raises the event, and the peer can raise it once a client has asked for it. The
-	// default template's counter joins the control and content views by its own peer while it holds text.
+	// announces a change only when its peer raises the event, which the peer can do once a client has asked.
+
+	// The default template's counter joins the control and content views by its own peer while it holds text.
 	private void PublishSummaryToAutomation()
 	{
 		if (SummaryPart is null)
