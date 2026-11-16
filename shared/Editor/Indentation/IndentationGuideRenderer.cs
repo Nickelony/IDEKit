@@ -72,10 +72,13 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	/// </remarks>
 	private const int MaxNeighborScanLines = 64;
 
-	/// <summary>The number of document lines that the search for the extent of the active guide reads in all.</summary>
+	/// <summary>
+	/// The number of document lines that the search for the extent of the active guide reads on each side
+	/// of the caret line.
+	/// </summary>
 	/// <remarks>
-	/// The bound keeps the work for one caret line small, so a block that is longer than the bound from the caret
-	/// to the edge of the view shows no mark.
+	/// The bound keeps the work for one caret line small, so a block that reaches further than the bound from the caret
+	/// to the edge of the view shows no mark on that side.
 	/// </remarks>
 	private const int MaxActiveScanLines = 20000;
 
@@ -282,7 +285,15 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 		while (scope.IsOpenAbove && scope.First > firstVisible)
 		{
-			if (IsDeeperThanScope(scope, document, lineNumber: scope.First - 1, indentationSize))
+			bool isDeeper = false;
+
+			if (scope.RemainingReadsAbove > 0)
+			{
+				scope.RemainingReadsAbove--;
+				isDeeper = IsDeeperThanScope(scope, document, lineNumber: scope.First - 1, indentationSize);
+			}
+
+			if (isDeeper)
 				scope.First--;
 			else
 				scope.IsOpenAbove = false;
@@ -290,7 +301,15 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 		while (scope.IsOpenBelow && scope.Last < lastVisible)
 		{
-			if (IsDeeperThanScope(scope, document, lineNumber: scope.Last + 1, indentationSize))
+			bool isDeeper = false;
+
+			if (scope.RemainingReadsBelow > 0)
+			{
+				scope.RemainingReadsBelow--;
+				isDeeper = IsDeeperThanScope(scope, document, lineNumber: scope.Last + 1, indentationSize);
+			}
+
+			if (isDeeper)
 				scope.Last++;
 			else
 				scope.IsOpenBelow = false;
@@ -311,20 +330,8 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		return new ActiveScope(document, caretLine, indentationSize, level, anchor: lineGuides > level ? caretLine : caretLine + 1);
 	}
 
-	private static bool IsDeeperThanScope(ActiveScope scope, TextDocument document, int lineNumber, int indentationSize)
-	{
-		if (scope.RemainingReads <= 0)
-		{
-			scope.IsOpenAbove = false;
-			scope.IsOpenBelow = false;
-
-			return false;
-		}
-
-		scope.RemainingReads--;
-
-		return GetGuideCount(document, document.GetLineByNumber(lineNumber), indentationSize) > scope.Level;
-	}
+	private static bool IsDeeperThanScope(ActiveScope scope, TextDocument document, int lineNumber, int indentationSize) =>
+		GetGuideCount(document, document.GetLineByNumber(lineNumber), indentationSize) > scope.Level;
 
 	private static int GetGuideCount(TextDocument document, DocumentLine line, int indentationSize)
 	{
@@ -388,7 +395,8 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	private readonly record struct ActiveGuideSpan(int Level, int FirstLine, int LastLine);
 
 	/// <summary>
-	/// The scope of one caret line in one version of the text, and how far the reads for it have reached on each side.
+	/// The scope of one caret line in one version of the text, and how far the reads for it have reached on each side,
+	/// with a read budget for each side.
 	/// </summary>
 	private sealed class ActiveScope(TextDocument document, int caretLine, int indentationSize, int level, int anchor)
 	{
@@ -400,11 +408,12 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		internal int First { get; set; } = anchor;
 		internal int Last { get; set; } = anchor;
 
-		// A side is open until a line that is not deeper than the guide, or the end of the reads that remain, closes it.
+		// A side is open until a line that is not deeper than the guide, or the end of the reads that remain on that side, closes it.
 		internal bool IsOpenAbove { get; set; } = true;
 		internal bool IsOpenBelow { get; set; } = true;
 
-		internal int RemainingReads { get; set; } = MaxActiveScanLines;
+		internal int RemainingReadsAbove { get; set; } = MaxActiveScanLines;
+		internal int RemainingReadsBelow { get; set; } = MaxActiveScanLines;
 
 		internal bool IsFor(TextDocument other, int line, int size) =>
 			ReferenceEquals(document, other) && ReferenceEquals(_version, other.Version) && caretLine == line && indentationSize == size;

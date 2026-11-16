@@ -413,6 +413,40 @@ public abstract class IndentationGuideRendererTestsBase
 	}
 
 	[TestMethod]
+	public void Draw_ABlockLongerThanOneReadBudget_MarksBothEndsAfterTheViewVisitedEach()
+	{
+		// The block spans 30,000 lines, so each side of the caret is shorter than the budget of one side and the two sides together are longer.
+		string text = "class C\r\n{\r\n" + string.Join("\r\n", Enumerable.Range(0, 30_000).Select(static index => $"    int field{index} = 1;")) + "\r\n}";
+
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(text, static editor => editor.Options.IndentationSize = 4);
+
+		using (window)
+		{
+			Pen activePen = CreatePen(Colors.Red);
+			var renderer = new IndentationGuideRenderer(editor.TextArea) { Pen = CreatePen(Colors.Gray), ActivePen = activePen };
+
+			using (renderer)
+			{
+				TextView textView = editor.TextArea.TextView;
+
+				editor.TextArea.Caret.Line = 15_002;
+
+				editor.ScrollToLine(29_990);
+				TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+				textView.EnsureVisualLines();
+
+				Assert.IsNotEmpty(ReadGuides(Render(renderer, textView)).Where(guide => guide.Pen == activePen), "The far end below is marked.");
+
+				editor.ScrollToLine(5);
+				TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+				textView.EnsureVisualLines();
+
+				Assert.IsNotEmpty(ReadGuides(Render(renderer, textView)).Where(guide => guide.Pen == activePen), "The far end above is marked.");
+			}
+		}
+	}
+
+	[TestMethod]
 	public void MovingTheCaretToAnotherLine_InvalidatesTheGuideLayerWithoutBuildingTheVisualLinesAgain()
 	{
 		(TextEditor editor, HostWindow window, IndentationGuideRenderer renderer, Pen _, Pen _) = CreateScopedRenderer();
