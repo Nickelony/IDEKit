@@ -29,21 +29,40 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 /// Draws the occurrences of the symbol at the caret as background rectangles behind the text of a text view.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// An occurrence is filled with the brush of its <see cref="DocumentHighlightKind"/>: <see cref="ReadBrush"/>,
-/// <see cref="WriteBrush"/> or <see cref="TextBrush"/>. Each brush is a translucent
-/// fill from a key of <see cref="LanguageFeaturesResourceKeys"/> that starts with <c>DocumentHighlightRenderer</c>,
-/// which the text view resolves, so a switch of the theme variant redraws the occurrences. A brush that the host
-/// assigns outranks its key, and the host invalidates the view after it, because a brush assigned between passes
-/// applies to the next pass.
-/// </para>
-/// <para>
+/// <see cref="WriteBrush"/> or <see cref="TextBrush"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Each brush is a translucent fill from a key of <see cref="LanguageFeaturesResourceKeys"/>
+/// that starts with <c>DocumentHighlightRenderer</c>, which the text view resolves, so a switch of the theme variant
+/// redraws the occurrences.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A brush that the host assigns outranks its key. The host invalidates the view after it, because a brush assigned
+/// between passes applies to the next pass.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The ranges address the text that the occurrences
-/// were found for, so a host replaces them with <see cref="SetHighlights"/> whenever the text changes;
-/// the controller
-/// of <see cref="DocumentHighlightControllerFactory"/> does. The renderer draws in <see cref="KnownLayer.Background"/>,
-/// behind the selection and the text, and it is single-threaded: call its members from the thread that owns the view.
-/// </para>
+/// were found for, so a host replaces them with <see cref="SetHighlights"/> whenever the text changes.
+/// The controller of <see cref="DocumentHighlightControllerFactory"/> does.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The renderer draws in <see cref="KnownLayer.Background"/>, behind the selection and the text,
+/// and it is single-threaded: call its members from the thread that owns the view.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 {
