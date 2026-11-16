@@ -28,7 +28,7 @@ public sealed class SampleWindowNestedListsTests
 
 				Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, static () => { });
 
-				// WPF binds public properties only, so a group whose members were internal showed an empty row that had no expander.
+				// WPF binds public properties only, so a template that bound the internal members of a group showed an empty row that had no expander.
 				var heroes = (TreeViewItem)tree.ItemContainerGenerator.ContainerFromIndex(0);
 				var texts = new List<string>();
 

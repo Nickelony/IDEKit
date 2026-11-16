@@ -61,6 +61,9 @@ internal sealed class SampleWindow : Window
 	// The tag that tells the Exit item of the File menu from the items of the catalog.
 	private const string ExitItemTag = "ExitMenuItem";
 
+	// The tag that tells the Layout menu from the menus of the catalog.
+	private const string LayoutMenuTag = "LayoutMenu";
+
 	private readonly EditorDockPresenter _dock;
 	private readonly SampleDockState _dockState;
 	private readonly TabControl _lists = new();
@@ -1225,7 +1228,7 @@ internal sealed class SampleWindow : Window
 		Menu menu = CommandSurfaceEmitter.CreateMenu(Workbench.Commands.Surface);
 
 		KeepExit(menu);
-		KeepLast(menu, CreateLayoutMenu());
+		KeepLayoutMenu(menu);
 
 		return menu;
 	}
@@ -1251,25 +1254,34 @@ internal sealed class SampleWindow : Window
 		Add();
 	}
 
-	// The surface writes the menu bar again when it is rebuilt, so the menu that only this window has is put after the menus of the surface each time.
-	private static void KeepLast(Menu menu, MenuItem item)
+	// The surface writes the menu bar again when it is rebuilt, so the menu that only this window has is made again after the menus of the surface each
+	// time. The new menu waits for the dispatcher, because a menu item that the bar dropped a moment ago keeps its visual parent until the bar has finished
+	// the change that dropped it.
+	private void KeepLayoutMenu(Menu menu)
 	{
-		bool isMoving = false;
+		bool isPending = false;
 
 		void Put()
 		{
-			if (isMoving || (menu.Items.Count > 0 && ReferenceEquals(menu.Items[^1], item)))
+			isPending = false;
+
+			if (menu.Items.Count > 0 && menu.Items[^1] is MenuItem { Tag: LayoutMenuTag })
 				return;
 
-			isMoving = true;
+			foreach (MenuItem stale in menu.Items.OfType<MenuItem>().Where(item => Equals(item.Tag, LayoutMenuTag)).ToArray())
+				menu.Items.Remove(stale);
 
-			menu.Items.Remove(item);
-			_ = menu.Items.Add(item);
-
-			isMoving = false;
+			_ = menu.Items.Add(CreateLayoutMenu());
 		}
 
-		menu.Items.CollectionChanged += (_, _) => Put();
+		menu.Items.CollectionChanged += (_, _) =>
+		{
+			if (isPending)
+				return;
+
+			isPending = true;
+			Dispatcher.UIThread.Post(Put);
+		};
 
 		Put();
 	}
@@ -1288,12 +1300,12 @@ internal sealed class SampleWindow : Window
 
 	private MenuItem CreateLayoutMenu()
 	{
-		var menu = new MenuItem { Header = "_Layout" };
+		var menu = new MenuItem { Header = "_Layout", Tag = LayoutMenuTag };
 
 		LayoutMenu = menu;
 
 		// A menu with no item shows no submenu, so one placeholder stands until the menu opens and lists the layouts.
-		_ = menu.Items.Add(new MenuItem());
+		_ = menu.Items.Add(new MenuItem { Header = "_Default layout" });
 
 		menu.SubmenuOpened += (_, _) => FillLayoutMenu(menu);
 

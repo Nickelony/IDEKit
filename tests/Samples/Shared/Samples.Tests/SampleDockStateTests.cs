@@ -140,4 +140,34 @@ public sealed class SampleDockStateTests
 			}
 		);
 	}
+
+	[TestMethod]
+	public async Task ALayoutSavedByName_SurvivesARestart()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			async window =>
+			{
+				window.DockState.SaveLayout("review");
+
+				await SampleTestHost.WaitUntilAsync(
+					() => ReadLayoutFile(directory)?.Layouts?.Layouts?.Any(layout => layout.Name == "review") == true,
+					"The layout was not remembered."
+				);
+			}
+		);
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			async window =>
+			{
+				await SampleTestHost.WaitUntilAsync(() => window.DockState.Layouts.Find("review") is not null, "The saved layout did not come back.");
+				Assert.AreEqual("review", window.DockState.Layouts.ActiveName);
+			}
+		);
+	}
 }

@@ -181,14 +181,13 @@ internal sealed record SampleStep(string Phase, string Name)
 
 /// <summary>A group of the tree, which holds models and other groups.</summary>
 /// <param name="name">The name of the group.</param>
-/// <remarks>The members are public because a WPF binding reads a public property only.</remarks>
 internal sealed class SampleGroup(string name)
 {
 	/// <summary>The name of the group.</summary>
-	public string Name { get; } = name;
+	internal string Name { get; } = name;
 
 	/// <summary>The models and groups the group holds.</summary>
-	public ObservableCollection<object> Children { get; } = [];
+	internal ObservableCollection<object> Children { get; } = [];
 
 	/// <summary>The name of the group, which a drag preview carries.</summary>
 	public override string ToString() => Name;

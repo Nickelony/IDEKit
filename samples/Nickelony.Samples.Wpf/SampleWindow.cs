@@ -1024,10 +1024,10 @@ internal sealed class SampleWindow : Window
 		grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 		grid.RowDefinitions.Add(new RowDefinition());
 
-		var groups = new HierarchicalDataTemplate(typeof(SampleGroup)) { ItemsSource = new Binding(nameof(SampleGroup.Children)) };
+		var groups = new HierarchicalDataTemplate(typeof(SampleGroup)) { ItemsSource = new Binding { Converter = SampleGroupConverter.Children } };
 		var text = new FrameworkElementFactory(typeof(TextBlock));
 
-		text.SetBinding(TextBlock.TextProperty, new Binding(nameof(SampleGroup.Name)));
+		text.SetBinding(TextBlock.TextProperty, new Binding { Converter = SampleGroupConverter.Name });
 		groups.VisualTree = text;
 
 		var tree = new TreeView { ItemsSource = Workbench.DragLists.Outline };

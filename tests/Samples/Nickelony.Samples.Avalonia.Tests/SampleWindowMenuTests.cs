@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using AvaloniaEdit;
 
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -65,8 +66,10 @@ public sealed class SampleWindowMenuTests
 				Assert.IsTrue(HasExit(menu), "The File menu starts with Exit.");
 
 				window.Workbench.Commands.Surface.Rebuild();
+				Dispatcher.UIThread.RunJobs();
 
 				Assert.IsTrue(HasExit(menu), "The File menu written again has Exit.");
+				Assert.IsTrue(menu.Items[^1] is MenuItem { Header: "_Layout" }, "The Layout menu stays the last one.");
 
 				return Task.CompletedTask;
 			}
