@@ -65,8 +65,8 @@ internal sealed class SampleApplication : Application
 		Uri treeListThemeUri = TreeListResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(treeListThemeUri) { Source = treeListThemeUri });
 
-		Uri dragDropThemeUri = DragDropResourceKeys.ThemeUri;
-		Styles.Add(new StyleInclude(dragDropThemeUri) { Source = dragDropThemeUri });
+		Uri dragAndDropThemeUri = DragAndDropResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(dragAndDropThemeUri) { Source = dragAndDropThemeUri });
 
 		// The Fluent defaults size tabs and list rows for touch, and an editor window wants them compact.
 		Styles.Add(

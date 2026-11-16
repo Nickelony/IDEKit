@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 /// Reads the values that the theme of the drag and drop package gives a control, in the one call shape
 /// that the engines share.
 /// </summary>
-internal static class DragDropLookTestHelpers
+internal static class DragAndDropLookTestHelpers
 {
 	/// <summary>Reads the color of a solid brush.</summary>
 	internal static Color ColorOf(object? brush)
@@ -61,7 +61,7 @@ internal static class DragDropLookTestHelpers
 		_ = element.TryFindResource(key, ThemeVariant.Dark, out object? value);
 		return value;
 #else
-		ResourceDictionary dark = new() { Source = DragDropResourceKeys.DarkThemeUri };
+		ResourceDictionary dark = new() { Source = DragAndDropResourceKeys.DarkThemeUri };
 		return dark[key];
 #endif // AVALONIA
 	}

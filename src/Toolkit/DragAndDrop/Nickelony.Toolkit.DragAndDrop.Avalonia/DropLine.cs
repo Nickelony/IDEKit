@@ -20,7 +20,7 @@ public sealed partial class DropLine : TemplatedControl
 	}
 
 	/// <summary>
-	/// The height of the line, which the default theme reads from <see cref="DragDropResourceKeys.DropLineThickness"/>.
+	/// The height of the line, which the default theme reads from <see cref="DragAndDropResourceKeys.DropLineThickness"/>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double Thickness
@@ -40,6 +40,6 @@ public sealed partial class DropLine : TemplatedControl
 	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnAttachedToVisualTree(e);
-		MissingTemplateReporter.ReportIfMissing(this, DragDropResourceKeys.ThemeUri);
+		MissingTemplateReporter.ReportIfMissing(this, DragAndDropResourceKeys.ThemeUri);
 	}
 }

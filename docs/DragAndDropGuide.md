@@ -12,7 +12,7 @@ Set the two roles on a list box. It reorders its items by drag, with no policy a
 
 ```xml
 <ListBox ItemsSource="{Binding Steps}" SelectionMode="Extended"
-         dd:DragDropBehavior.IsDragSource="True" dd:DragDropBehavior.IsDropTarget="True" />
+         dd:DragAndDropBehavior.IsDragSource="True" dd:DragAndDropBehavior.IsDropTarget="True" />
 ```
 
 Two lists exchange items when one hub reaches both. Set it once on the window, and give a policy to the list that
@@ -22,11 +22,11 @@ copies:
 DragHub hub = new();
 ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item };
 
-DragDropBehavior.SetHub(window, hub);
+DragAndDropBehavior.SetHub(window, hub);
 
-DragDropBehavior.SetSourcePolicy(shelf, new ListDragSourcePolicy(sourceKind: "models", options));
-DragDropBehavior.SetDropPolicy(shelf, new ListDropPolicy(options));
-DragDropBehavior.SetDropPolicy(spare, new ListDropPolicy(options));
+DragAndDropBehavior.SetSourcePolicy(shelf, new ListDragSourcePolicy(sourceKind: "models", options));
+DragAndDropBehavior.SetDropPolicy(shelf, new ListDropPolicy(options));
+DragAndDropBehavior.SetDropPolicy(spare, new ListDropPolicy(options));
 ```
 
 A move is the default between lists of one runtime type, and the copy key of the platform copies when the source
@@ -35,7 +35,7 @@ takes `ListDropPolicy<T>`, which accepts every item that is a `T`.
 
 ## The behavior
 
-`DragDropBehavior` holds the attached properties. The same names exist in every engine.
+`DragAndDropBehavior` holds the attached properties. The same names exist in every engine.
 
 | Property | Meaning |
 | --- | --- |
@@ -79,7 +79,7 @@ whose policy supplies the items, and a target whose request carries the pointer 
   cancels the drag.
 - **The indicator is a templated control.** The insertion line, the highlight and the hint draw in the adorner layer
   above the control, and a control with no such layer takes the drop with no indicator. The look is a key of
-  `DragDropResourceKeys`, which the [theming guide](ThemingGuide.md) covers.
+  `DragAndDropResourceKeys`, which the [theming guide](ThemingGuide.md) covers.
 - **The keys reorder through the policy.** Alt+Up and Alt+Down build the request of a drop beside the neighbor,
   `DropRequest.CreateMove`, and hand it to the drop policy of the control. A policy that refuses a drop refuses the key,
   and one that writes through an undo stack records the key like a drag. A host with a key map of its own turns the

@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// <remarks>
 /// <para>
 /// The host places the hint beside the pointer and sets its <see cref="Text"/>. The default template is a border
-/// around a text block, and it names no part. The look is a key of <see cref="DragDropResourceKeys"/> or a standard
+/// around a text block, and it names no part. The look is a key of <see cref="DragAndDropResourceKeys"/> or a standard
 /// property of the control, and the hint never takes a pointer event.
 /// </para>
 /// <para>

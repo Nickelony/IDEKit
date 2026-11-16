@@ -39,7 +39,7 @@ public sealed class DragPreviewPresenter
 
 	/// <summary>Creates a presenter that reads the position of the pointer from the system.</summary>
 	public DragPreviewPresenter()
-		: this(DragDropSeam.TryReadPointer) { }
+		: this(DragAndDropSeam.TryReadPointer) { }
 
 	// A test replaces the read of the pointer, which only a drag of the operating system has a meaning for.
 	internal DragPreviewPresenter(PointerReader readPointer) => _readPointer = readPointer;
@@ -57,7 +57,7 @@ public sealed class DragPreviewPresenter
 	/// <summary>
 	/// The control that draws the open preview, which a test reads, or <see langword="null"/> while none is shown.
 	/// </summary>
-	internal DragPreview? Preview => Handle is null ? null : DragDropSeam.FindPreview(Handle);
+	internal DragPreview? Preview => Handle is null ? null : DragAndDropSeam.FindPreview(Handle);
 
 	/// <summary>Opens the preview and starts to follow the pointer; a preview that is open closes first.</summary>
 	/// <param name="owner">
@@ -70,7 +70,7 @@ public sealed class DragPreviewPresenter
 	/// </param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The preview resolves each key of <see cref="DragDropResourceKeys"/> that names
+	/// The preview resolves each key of <see cref="DragAndDropResourceKeys"/> that names
 	/// a <see cref="DragPreview"/> once, on <paramref name="owner"/>, so a value that a host set on an ancestor
 	/// of the owner or in its theme reaches the window, which does not inherit from that ancestor.
 	/// </remarks>
@@ -81,10 +81,10 @@ public sealed class DragPreviewPresenter
 
 		Close();
 
-		Handle = DragDropSeam.CreatePreview(owner, model, contentTemplate);
+		Handle = DragAndDropSeam.CreatePreview(owner, model, contentTemplate);
 
-		_tracking = DragDropSeam.TrackPointer(owner, HandleSeen);
-		_timer = DragDropSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
+		_tracking = DragAndDropSeam.TrackPointer(owner, HandleSeen);
+		_timer = DragAndDropSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
 
 		Move();
 	}
@@ -101,7 +101,7 @@ public sealed class DragPreviewPresenter
 		_hasSeenPointer = false;
 
 		if (Handle is not null)
-			DragDropSeam.ClosePreview(Handle);
+			DragAndDropSeam.ClosePreview(Handle);
 
 		Handle = null;
 	}
@@ -121,8 +121,8 @@ public sealed class DragPreviewPresenter
 			return;
 
 		if (_readPointer(Handle, out double x, out double y))
-			DragDropSeam.MovePreview(Handle, x, y);
+			DragAndDropSeam.MovePreview(Handle, x, y);
 		else if (_hasSeenPointer)
-			DragDropSeam.MovePreview(Handle, _seenX, _seenY);
+			DragAndDropSeam.MovePreview(Handle, _seenX, _seenY);
 	}
 }

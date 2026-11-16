@@ -6,20 +6,20 @@ using System.Windows.Interop;
 namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 
 [STATestClass]
-public sealed class DragDropSeamTests
+public sealed class DragAndDropSeamTests
 {
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void MovePreview_OpensAWindowThatTakesNoFocusAndNoPointerEvent_AtTheFirstPositionAndFollowsFromThere()
 	{
-		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
+		object handle = DragAndDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
 		var preview = (Window)handle;
 
 		try
 		{
 			Assert.IsFalse(preview.IsVisible, "A preview with no position yet stays hidden instead of flashing at the corner of the screen.");
 
-			DragDropSeam.MovePreview(handle, screenX: 300.0, screenY: 200.0);
+			DragAndDropSeam.MovePreview(handle, screenX: 300.0, screenY: 200.0);
 
 			IntPtr native = new WindowInteropHelper(preview).Handle;
 
@@ -38,20 +38,20 @@ public sealed class DragDropSeamTests
 			Assert.AreEqual(0x08000000, style & 0x08000000, "The window is never activated.");
 			Assert.AreEqual(0x00000020, style & 0x00000020, "The window lets a pointer event through to the window under it.");
 
-			DragDropSeam.MovePreview(handle, screenX: 10.0, screenY: 20.0);
+			DragAndDropSeam.MovePreview(handle, screenX: 10.0, screenY: 20.0);
 
 			Assert.AreEqual((26, 36), ReadCorner(native));
 		}
 		finally
 		{
-			DragDropSeam.ClosePreview(handle);
+			DragAndDropSeam.ClosePreview(handle);
 		}
 	}
 
 	[TestMethod]
 	public void TrackPointer_FollowsNothing_BecauseTheCursorOfTheSystemIsRead()
 	{
-		IDisposable tracking = DragDropSeam.TrackPointer(new Border(), (_, _) => { });
+		IDisposable tracking = DragAndDropSeam.TrackPointer(new Border(), (_, _) => { });
 		tracking.Dispose();
 	}
 

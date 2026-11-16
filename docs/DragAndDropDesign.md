@@ -181,7 +181,7 @@ and no rows and its whole-control highlight names no root.
 - **`...State`, `...Result`, `...Decision`, `...Options`** keep their table meaning. `DropState` is what a target
   publishes about a drag over it.
 - **`...Behavior`** is a new row of the vocabulary: a static holder of attached properties that gives any element a
-  behavior without a subclass. `DragDropBehavior` is its first use.
+  behavior without a subclass. `DragAndDropBehavior` is its first use.
 - **`Drag` and `Drop` as the last word** of `SystemDrag`, `DropLine`, `DropHighlight` and `DropHint` are concept
   nouns, each listed in `VocabularyGuardTests` with its reason; `DragPreview` and `DragPreviewModel` end in
   `Preview` and `Model`, which the table lacks, so they take rows too.
@@ -215,7 +215,7 @@ facts, and the control that owns the geometry implements it:
   Internal helpers of the tree list package would be out of reach of the engine packages, and the architecture
   guide forbids internal access across packages.
 - **The public surface the engine packages give the tree list packages** is `DragPreviewPresenter`, `SystemDrag`,
-  `DropInput`, `DragDropResourceKeys` and the controls of section 8.1.
+  `DropInput`, `DragAndDropResourceKeys` and the controls of section 8.1.
 
 ## 5. The flow of one drag
 
@@ -283,7 +283,7 @@ thread and may continue elsewhere; `ListDropPolicy` changes its collections on t
 
 ## 6. The attached behavior
 
-`DragDropBehavior` is a static class with the same properties in every engine, written once in the shared source.
+`DragAndDropBehavior` is a static class with the same properties in every engine, written once in the shared source.
 
 | Property | Type | Meaning |
 | --- | --- | --- |
@@ -305,10 +305,10 @@ whole setup of a reorderable list:
 
 ```xml
 <ListBox ItemsSource="{Binding Triggers}" SelectionMode="Extended"
-         dd:DragDropBehavior.IsDragSource="True" dd:DragDropBehavior.IsDropTarget="True" />
+         dd:DragAndDropBehavior.IsDragSource="True" dd:DragAndDropBehavior.IsDropTarget="True" />
 ```
 
-Controls that exchange items share one hub. A window sets it once, as `dd:DragDropBehavior.Hub="{x:Static
+Controls that exchange items share one hub. A window sets it once, as `dd:DragAndDropBehavior.Hub="{x:Static
 local:App.DragHub}"` on the root element. A tree list takes its hub in its constructor instead, and a list box
 inherits the property or creates its own. A source under one hub and a target under another therefore see no
 session, and the target would refuse everything with no visible cause. A descriptor from this process that the
@@ -493,7 +493,7 @@ the control. It is created when a drag enters the target, removed on leave or dr
 
 ### 8.3 Keys
 
-One key holder, `DragDropResourceKeys`, names every key, from one shared source, typed `ComponentResourceKey` in
+One key holder, `DragAndDropResourceKeys`, names every key, from one shared source, typed `ComponentResourceKey` in
 WPF and `string` in Avalonia, and exposes the addresses of the theme files, as the lookless note decides.
 
 | Key | Styles |
@@ -593,7 +593,7 @@ the core and the engine packages.
 - **The tree list keeps its zones.** It computes `DropHit` from its rows, so a drop between rows and the level of a
   nested drop behave as the tree list guide describes, and `DropZoneCalculator` is the one function that both the
   tree list and the items handler call.
-- **`TreeListResourceKeys` has no drag key.** The drag keys belong to `DragDropResourceKeys`.
+- **`TreeListResourceKeys` has no drag key.** The drag keys belong to `DragAndDropResourceKeys`.
 
 ## 11. Gong compared
 
@@ -658,7 +658,7 @@ How the members of `DropInfo` map:
 | `TargetCollection` | `DropRequest.TargetList` |
 | `TargetItem` | `DropRequest.TargetItem` |
 | `TargetGroup` | Dropped |
-| `TargetScrollViewer`, `TargetScrollingMode` | `DragDropBehavior.AutoScroll` |
+| `TargetScrollViewer`, `TargetScrollingMode` | `DragAndDropBehavior.AutoScroll` |
 | `VisualTarget`, `VisualTargetItem`, `VisualTargetOrientation`, `VisualTargetFlowDirection` | Not in the request; the handler reads them |
 | `KeyStates` | `DropRequest.Modifiers` |
 | `NotHandled`, `EventType` | Dropped |

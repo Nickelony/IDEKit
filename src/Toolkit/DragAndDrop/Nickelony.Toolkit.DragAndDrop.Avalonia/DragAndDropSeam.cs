@@ -24,7 +24,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 /// <c>AllowDrop</c> and drag call are members of it.
 /// </para>
 /// </remarks>
-internal static class DragDropSeam
+internal static class DragAndDropSeam
 {
 	private const double PreviewOffset = DragPreviewOverlay.Offset;
 
@@ -103,7 +103,7 @@ internal static class DragDropSeam
 		if (contentTemplate is not null)
 			preview.ContentTemplate = contentTemplate;
 
-		foreach (string key in DragDropResourceKeys.PreviewKeys)
+		foreach (string key in DragAndDropResourceKeys.PreviewKeys)
 		{
 			if (owner.TryFindResource(key, variant, out object? value) && value is not null)
 				preview.Resources[key] = value;

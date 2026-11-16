@@ -20,7 +20,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
-public sealed class DragDropBehaviorTests
+public sealed class DragAndDropBehaviorTests
 {
 	private const double UpperHalf = 0.25;
 	private const double LowerHalf = 0.75;
@@ -28,11 +28,11 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void ADragInsideOneList_ReordersItsItems_AndSelectsTheMovedItem()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		Assert.IsNotNull(host.Start(list: 0, index: 0));
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 
 		TransferEffects effect = list.HandleDragOver(host.OverItem(0, index: 2, LowerHalf));
 
@@ -55,14 +55,14 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void ADragOfSeveralSelectedItems_MovesThemTogetherInTheOrderTheListShowsThem()
 	{
-		using DragDropListTestHost host = new(itemCount: 5);
+		using DragAndDropListTestHost host = new(itemCount: 5);
 
 		host.Select(list: 0, 3, 1);
 
 		Assert.IsNotNull(host.Start(list: 0, index: 1));
 		Assert.AreSequenceEqual(["b", "d"], [.. host.Request!.Session.Items]);
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 
 		_ = list.HandleDragOver(host.OverItem(0, index: 4, LowerHalf));
 		_ = list.HandleDrop(host.OverItem(0, index: 4, LowerHalf));
@@ -77,11 +77,11 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void ADropThatLeavesTheListAsItIs_IsRefusedWithNoIndicator()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		_ = host.Start(list: 0, index: 1);
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 
 		TransferEffects effect = list.HandleDragOver(host.OverItem(0, index: 1, LowerHalf));
 
@@ -94,11 +94,11 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void APointerBelowTheLastItem_DropsAfterTheLastItem()
 	{
-		using DragDropListTestHost host = new(itemCount: 3, listHeight: 300.0);
+		using DragAndDropListTestHost host = new(itemCount: 3, listHeight: 300.0);
 
 		_ = host.Start(list: 0, index: 0);
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 		ItemBounds last = host.BoundsOf(0, index: 2);
 
 		Assert.AreEqual(TransferEffects.Move, list.HandleDragOver(host.Over(last.Left + 5.0, last.Top + last.Height + 40.0)));
@@ -119,19 +119,19 @@ public sealed class DragDropBehaviorTests
 		DragHub hub = new();
 		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => $"{item}2" };
 
-		using DragDropListTestHost host = new(listCount: 2, itemCount: 3);
+		using DragAndDropListTestHost host = new(listCount: 2, itemCount: 3);
 
-		DragDropBehavior.SetHub(host.Panel, hub);
+		DragAndDropBehavior.SetHub(host.Panel, hub);
 
 		foreach (ListBox box in host.Lists)
 		{
-			DragDropBehavior.SetSourcePolicy(box, new ListDragSourcePolicy(options: options));
-			DragDropBehavior.SetDropPolicy(box, new ListDropPolicy(options));
+			DragAndDropBehavior.SetSourcePolicy(box, new ListDragSourcePolicy(options: options));
+			DragAndDropBehavior.SetDropPolicy(box, new ListDropPolicy(options));
 		}
 
 		_ = host.Start(list: 0, index: 1);
 
-		DragDropAttacher second = host.AttacherOf(1);
+		DragAndDropAttacher second = host.AttacherOf(1);
 
 		Assert.AreEqual(
 			TransferEffects.Copy,
@@ -165,18 +165,18 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void ASourceUnderAnotherHub_IsRefusedWithTheReason_AndTheMismatchIsReportedOnce()
 	{
-		using DragDropListTestHost host = new(listCount: 2);
+		using DragAndDropListTestHost host = new(listCount: 2);
 
 		List<Exception> faults = [];
 
-		DragDropBehavior.SetHub(host.Lists[0], new DragHub());
-		DragDropBehavior.SetHub(host.Lists[1], new DragHub());
+		DragAndDropBehavior.SetHub(host.Lists[0], new DragHub());
+		DragAndDropBehavior.SetHub(host.Lists[1], new DragHub());
 
-		DragDropBehavior.SetReportFault(host.Lists[1], faults.Add);
+		DragAndDropBehavior.SetReportFault(host.Lists[1], faults.Add);
 
 		_ = host.Start(list: 0, index: 0);
 
-		DragDropAttacher second = host.AttacherOf(1);
+		DragAndDropAttacher second = host.AttacherOf(1);
 
 		Assert.AreEqual(TransferEffects.None, second.HandleDragOver(host.OverItem(1, index: 1, UpperHalf)));
 		Assert.AreEqual(TransferEffects.None, second.HandleDragOver(host.OverItem(1, index: 1, LowerHalf)));
@@ -191,11 +191,11 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void ALeaveThatAnEnterFollowsAtOnce_EndsNoHover_AndALeaveAlone_EndsIt()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		_ = host.Start(list: 0, index: 0);
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 
 		_ = list.HandleDragOver(host.OverItem(0, index: 2, UpperHalf));
 
@@ -221,7 +221,7 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void APressOnASelectedItemOfASelection_WaitsForTheRelease_AndThenSelectsThatItemAlone()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		host.Select(list: 0, 0, 1, 2);
 
@@ -236,7 +236,7 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void AControlPressOnASelectedItemOfASelection_WaitsForTheRelease_AndThenTogglesThatItem()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		host.Select(list: 0, 0, 1, 2);
 
@@ -251,7 +251,7 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void AControlDragOfASelection_CarriesTheWholeSelection()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		host.Select(list: 0, 0, 1, 2);
 
@@ -264,7 +264,7 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void APressOnAnUnselectedItemOrOnASingleSelection_LeavesThePressToTheControl()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		Assert.IsFalse(host.Press(list: 0, index: 3));
 
@@ -277,7 +277,7 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void AMoveBelowTheThreshold_StartsNoDrag()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		_ = host.Press(list: 0, index: 0);
 
@@ -292,7 +292,7 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void TheKeys_MoveTheSelectedItemsByOnePlace_ThroughThePolicyOfTheList()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		host.Select(list: 0, 1);
 
@@ -314,7 +314,7 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void TheKeys_AtTheEndOfTheList_TakeTheKeyAndChangeNothing()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		host.Select(list: 0, 3);
 
@@ -328,11 +328,11 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void TheKeys_AreRefusedByAPolicyThatRefusesTheDrop_AndTurnOffWithTheirProperty()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
 		host.Select(list: 0, 1);
 
-		DragDropBehavior.SetDropPolicy(host.Lists[0], new RefusingPolicy());
+		DragAndDropBehavior.SetDropPolicy(host.Lists[0], new RefusingPolicy());
 
 		Assert.IsTrue(host.AttacherOf(0).HandleKey(1));
 
@@ -340,8 +340,8 @@ public sealed class DragDropBehaviorTests
 
 		Assert.AreEqual(string.Join(",", ["a", "b", "c", "d"]), string.Join(",", host.Items[0]));
 
-		DragDropBehavior.SetDropPolicy(host.Lists[0], null);
-		DragDropBehavior.SetReordersWithKeys(host.Lists[0], false);
+		DragAndDropBehavior.SetDropPolicy(host.Lists[0], null);
+		DragAndDropBehavior.SetReordersWithKeys(host.Lists[0], false);
 
 		Assert.IsFalse(host.AttacherOf(0).HandleKey(1));
 	}
@@ -349,11 +349,11 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void ADragNearTheEdge_ScrollsTheListWhileThePointerRests()
 	{
-		using DragDropListTestHost host = new(itemCount: 80, listHeight: 160.0);
+		using DragAndDropListTestHost host = new(itemCount: 80, listHeight: 160.0);
 
 		_ = host.Start(list: 0, index: 0);
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 		double bottom = host.GetHeight(0);
 
 		_ = list.HandleDragOver(host.Over(40.0, bottom - 4.0));
@@ -372,14 +372,14 @@ public sealed class DragDropBehaviorTests
 	{
 		Border source = new() { DataContext = "payload" };
 
-		DragDropBehavior.SetIsDragSource(source, true);
-		DragDropBehavior.SetSourcePolicy(source, new ListDragSourcePolicy());
+		DragAndDropBehavior.SetIsDragSource(source, true);
+		DragAndDropBehavior.SetSourcePolicy(source, new ListDragSourcePolicy());
 
 		using HostWindow window = TestHost.ShowInHostWindow(source);
 
 		SystemDragRequest? request = null;
 
-		DragDropAttacher attacher = DragDropBehavior.Attach(
+		DragAndDropAttacher attacher = DragAndDropBehavior.Attach(
 			source,
 
 			(_, _, drag) =>
@@ -406,15 +406,15 @@ public sealed class DragDropBehaviorTests
 	[TestMethod]
 	public void TakingBothRolesOff_RemovesTheAttacher_AndTheHandlersWithIt()
 	{
-		using DragDropListTestHost host = new();
+		using DragAndDropListTestHost host = new();
 
-		DragDropBehavior.SetIsDragSource(host.Lists[0], false);
+		DragAndDropBehavior.SetIsDragSource(host.Lists[0], false);
 
-		Assert.IsNotNull(DragDropBehavior.GetAttacher(host.Lists[0]));
+		Assert.IsNotNull(DragAndDropBehavior.GetAttacher(host.Lists[0]));
 
-		DragDropBehavior.SetIsDropTarget(host.Lists[0], false);
+		DragAndDropBehavior.SetIsDropTarget(host.Lists[0], false);
 
-		Assert.IsNull(DragDropBehavior.GetAttacher(host.Lists[0]));
+		Assert.IsNull(DragAndDropBehavior.GetAttacher(host.Lists[0]));
 	}
 
 	private sealed class RefusingPolicy : IDropPolicy

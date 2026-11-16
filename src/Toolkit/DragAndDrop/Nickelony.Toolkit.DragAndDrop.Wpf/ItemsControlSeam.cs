@@ -21,7 +21,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// of the item in <c>Items</c>, which differs from the index in a filtered source list.
 /// </para>
 /// <para>
-/// This file never names the WPF <c>DragDrop</c> class, which <c>DragDropSeam</c> owns.
+/// This file never names the WPF <c>DragDrop</c> class, which <c>DragAndDropSeam</c> owns.
 /// </para>
 /// </remarks>
 internal static class ItemsControlSeam
@@ -368,7 +368,7 @@ internal static class ItemsControlSeam
 	{
 		for (var node = source as DependencyObject; node is not null && !ReferenceEquals(node, boundary); node = GetParent(node))
 		{
-			if (DragDropBehavior.GetIsDragSource(node))
+			if (DragAndDropBehavior.GetIsDragSource(node))
 				return true;
 		}
 
@@ -384,7 +384,7 @@ internal static class ItemsControlSeam
 
 		// The adorner sits in the layer of the window, outside the tree of the element, so an override on the element or on one of its ancestors would
 		// not reach it. The indicator takes the value of each of its keys from the element once, and the templates still refer to the keys.
-		foreach (ComponentResourceKey key in DragDropResourceKeys.IndicatorKeys)
+		foreach (ComponentResourceKey key in DragAndDropResourceKeys.IndicatorKeys)
 		{
 			if (element.TryFindResource(key) is { } value)
 				adorner.Resources[key] = value;

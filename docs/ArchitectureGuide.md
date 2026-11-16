@@ -413,7 +413,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   for the drags of its rows, and a list box or a control of a host takes it with no tree list package. The drag of the
   system, the reading of a drop, the lookless `DropLine`, `DropHighlight`, `DropHint` and `DragPreview`, and the preview
   window that follows the pointer are in `Nickelony.Toolkit.DragAndDrop.Wpf` and `Nickelony.Toolkit.DragAndDrop.Avalonia`, one
-  source that both compile with the key holder `DragDropResourceKeys`, a seam of each engine that is the one file naming the
+  source that both compile with the key holder `DragAndDropResourceKeys`, a seam of each engine that is the one file naming the
   `DragDrop` class of the engine, and theme files that stay per engine. The Avalonia package references
   `Nickelony.Toolkit.Theming.Avalonia`. The tree list views take them, and so does a host with another control.
   The [drag-and-drop design](DragAndDropDesign.md) owns the rules.

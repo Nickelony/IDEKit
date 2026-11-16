@@ -28,7 +28,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// also reorders its selected items with Alt+Up and Alt+Down through the same policy.
 /// </para>
 /// </remarks>
-public static partial class DragDropBehavior
+public static partial class DragAndDropBehavior
 {
 	/// <summary>
 	/// Replaces the attacher of an element by one that starts its drags through a function, so a test drives a drag
@@ -37,11 +37,11 @@ public static partial class DragDropBehavior
 	/// <param name="element">The element.</param>
 	/// <param name="startDrag">Starts the drag of the operating system and returns the effect it reported.</param>
 	/// <returns>The new attacher, with the roles that the properties of the element set.</returns>
-	internal static DragDropAttacher Attach(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag)
+	internal static DragAndDropAttacher Attach(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag)
 	{
 		GetAttacher(element)?.Dispose();
 
-		DragDropAttacher attacher = new(element, startDrag);
+		DragAndDropAttacher attacher = new(element, startDrag);
 
 		SetAttacher(element, attacher);
 		attacher.Update();
@@ -52,7 +52,7 @@ public static partial class DragDropBehavior
 	// An element has an attacher while it plays a role, and the attacher takes its subscriptions off when the last role ends.
 	private static void Refresh(Element element)
 	{
-		DragDropAttacher? attacher = GetAttacher(element);
+		DragAndDropAttacher? attacher = GetAttacher(element);
 
 		if (!GetIsDragSource(element) && !GetIsDropTarget(element))
 		{
@@ -67,7 +67,7 @@ public static partial class DragDropBehavior
 
 		if (attacher is null)
 		{
-			attacher = new DragDropAttacher(element);
+			attacher = new DragAndDropAttacher(element);
 			SetAttacher(element, attacher);
 		}
 

@@ -23,7 +23,7 @@ public sealed class AvaloniaTestApp : Application
 	{
 		Styles.Add(new FluentTheme());
 
-		Uri theme = DragDropResourceKeys.ThemeUri;
+		Uri theme = DragAndDropResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(theme) { Source = theme });
 	}
 }

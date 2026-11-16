@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// <para>
 /// The default template is a border around the content, and it names no part.
 /// The content template of the default theme draws the label of the model; a host sets <c>ContentTemplate</c>
-/// to draw the dragged items instead. The look is a key of <see cref="DragDropResourceKeys"/> or a standard property
+/// to draw the dragged items instead. The look is a key of <see cref="DragAndDropResourceKeys"/> or a standard property
 /// of the control, and the preview never takes a pointer event.
 /// </para>
 /// <para>

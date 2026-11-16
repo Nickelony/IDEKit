@@ -28,15 +28,15 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 /// A drag that starts through <see cref="Start"/> stays open until <see cref="EndDrag"/>, so a test reads the state
 /// of the target between two inputs.
 /// </remarks>
-internal sealed class DragDropListTestHost : IDisposable
+internal sealed class DragAndDropListTestHost : IDisposable
 {
 	private TaskCompletionSource<TransferEffects> _drag = new();
 #if !AVALONIA
 	private readonly SynchronizationContext? _previousContext = SynchronizationContext.Current;
 #endif // AVALONIA
-	private readonly List<DragDropAttacher> _attachers = [];
+	private readonly List<DragAndDropAttacher> _attachers = [];
 
-	internal DragDropListTestHost(int listCount = 1, int itemCount = 4, Func<int, string>? name = null, double listHeight = 160.0)
+	internal DragAndDropListTestHost(int listCount = 1, int itemCount = 4, Func<int, string>? name = null, double listHeight = 160.0)
 	{
 #if !AVALONIA
 		// A frame of the dispatcher installs its synchronization context only while it runs, and the work after a drop resumes on the context that the drop saw.
@@ -65,13 +65,13 @@ internal sealed class DragDropListTestHost : IDisposable
 				SelectionMode = Multiple,
 			};
 
-			DragDropBehavior.SetIsDragSource(box, true);
-			DragDropBehavior.SetIsDropTarget(box, true);
+			DragAndDropBehavior.SetIsDragSource(box, true);
+			DragAndDropBehavior.SetIsDropTarget(box, true);
 
 			Lists.Add(box);
 			Items.Add(items);
 
-			_attachers.Add(DragDropBehavior.Attach(box, startDrag: (_, _, request) => StartDrag(list, request)));
+			_attachers.Add(DragAndDropBehavior.Attach(box, startDrag: (_, _, request) => StartDrag(list, request)));
 
 #if AVALONIA
 			panel.Children.Add(box);
@@ -105,7 +105,7 @@ internal sealed class DragDropListTestHost : IDisposable
 	/// <summary>The list the drag that started last came from.</summary>
 	internal int SourceList { get; private set; }
 
-	internal DragDropAttacher AttacherOf(int list) => _attachers[list];
+	internal DragAndDropAttacher AttacherOf(int list) => _attachers[list];
 
 	/// <summary>Gets the bounds of an item in the coordinates of its list.</summary>
 	internal ItemBounds BoundsOf(int list, int index) =>
@@ -224,7 +224,7 @@ internal sealed class DragDropListTestHost : IDisposable
 
 	public void Dispose()
 	{
-		foreach (DragDropAttacher attacher in _attachers)
+		foreach (DragAndDropAttacher attacher in _attachers)
 			attacher.Dispose();
 
 		_ = _drag.TrySetResult(TransferEffects.None);

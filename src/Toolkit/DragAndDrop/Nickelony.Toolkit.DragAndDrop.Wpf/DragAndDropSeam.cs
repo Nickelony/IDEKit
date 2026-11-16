@@ -20,7 +20,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// This file is the one place of the package that names the WPF <c>DragDrop</c> class.
 /// </para>
 /// </remarks>
-internal static class DragDropSeam
+internal static class DragAndDropSeam
 {
 	private const double PreviewOffset = 16.0;
 
@@ -87,7 +87,7 @@ internal static class DragDropSeam
 		if (contentTemplate is not null)
 			preview.ContentTemplate = contentTemplate;
 
-		foreach (ComponentResourceKey key in DragDropResourceKeys.PreviewKeys)
+		foreach (ComponentResourceKey key in DragAndDropResourceKeys.PreviewKeys)
 		{
 			if (owner.TryFindResource(key) is { } value)
 				preview.Resources[key] = value;

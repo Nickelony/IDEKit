@@ -17,7 +17,7 @@ dotnet add package Nickelony.Toolkit.DragAndDrop.Avalonia --prerelease
 The controls are lookless, so the application adds the theme of the package to its styles once. Without it they draw nothing, and each control type logs a warning that names this address:
 
 ```csharp
-Uri theme = DragDropResourceKeys.ThemeUri;
+Uri theme = DragAndDropResourceKeys.ThemeUri;
 Styles.Add(new StyleInclude(theme) { Source = theme });
 ```
 
@@ -26,11 +26,11 @@ Two attached properties make a list box reorder its items by drag, with no polic
 ```xml
 <ListBox xmlns:dd="using:Nickelony.Toolkit.DragAndDrop.Avalonia"
          ItemsSource="{Binding Steps}" SelectionMode="Multiple"
-         dd:DragDropBehavior.IsDragSource="True" dd:DragDropBehavior.IsDropTarget="True" />
+         dd:DragAndDropBehavior.IsDragSource="True" dd:DragAndDropBehavior.IsDropTarget="True" />
 ```
 
 ```csharp
-DragDropBehavior.SetHub(window, new DragHub());
+DragAndDropBehavior.SetHub(window, new DragHub());
 ```
 
 An element that is no list takes drops of the system itself, and each event arrives as a `DropInput` with the single effect to hand back to the system:
@@ -62,7 +62,7 @@ preview.Close();
 - **The indicator is a templated control in the adorner layer.** A control with no layer above it takes the drop with no indicator.
 - **`ReportFault` receives the failures the behavior contained,** such as a policy that threw and a source under another hub.
 - **The Avalonia drag starts from the press event and is awaited.** A call with no press event starts no drag and returns `TransferEffects.None`.
-- **The look is a theme.** `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` are lookless controls with a Light, Dark and `HighContrast` entry for each key of `DragDropResourceKeys`, and a style or a theme of one type restyles it. Fluent has no high-contrast variant, so the host assigns `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
+- **The look is a theme.** `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` are lookless controls with a Light, Dark and `HighContrast` entry for each key of `DragAndDropResourceKeys`, and a style or a theme of one type restyles it. Fluent has no high-contrast variant, so the host assigns `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
 - **The preview reads its keys from the source once.** `Show` resolves each key of `DragPreview` on the element that starts the drag, in the theme variant of that element, so a value set on an ancestor of the source reaches the preview window. A drag lasts seconds, so a variant switch reaches the next drag.
 - **The preview follows the cursor where the system reports it.** Windows, macOS and X11 report the position for the whole screen. On native Wayland the preview is a layer in the window of the source and follows only what that window sees.
 - **A target answers with one effect,** because the system applies its own modifier rules to a set of several.

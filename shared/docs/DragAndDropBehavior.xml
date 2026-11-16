@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <doc>
 	<members>
-		<member name="DragDropBehavior.IsDragSource">
+		<member name="DragAndDropBehavior.IsDragSource">
 			<summary>
 			  Gets whether the element starts a drag from a press of the primary button once the pointer moved
 			  past the drag threshold.
@@ -20,7 +20,7 @@
 			</remarks>
 		</member>
 
-		<member name="DragDropBehavior.IsDropTarget">
+		<member name="DragAndDropBehavior.IsDropTarget">
 			<summary>Gets whether the element takes drops.</summary>
 			<param name="element">The element.</param>
 			<returns>
@@ -34,7 +34,7 @@
 			</remarks>
 		</member>
 
-		<member name="DragDropBehavior.Hub">
+		<member name="DragAndDropBehavior.Hub">
 			<summary>Gets the hub that holds the drags of the element and of the elements below it.</summary>
 			<param name="element">The element.</param>
 			<returns>The hub, or <see langword="null" /> when none is set above the element.</returns>
@@ -48,7 +48,7 @@
 			</remarks>
 		</member>
 
-		<member name="DragDropBehavior.SourcePolicy">
+		<member name="DragAndDropBehavior.SourcePolicy">
 			<summary>Gets what the element lets the user drag out.</summary>
 			<param name="element">The element.</param>
 			<returns>The policy, or <see langword="null" /> for the default.</returns>
@@ -59,7 +59,7 @@
 			</remarks>
 		</member>
 
-		<member name="DragDropBehavior.DropPolicy">
+		<member name="DragAndDropBehavior.DropPolicy">
 			<summary>Gets what the element accepts.</summary>
 			<param name="element">The element.</param>
 			<returns>The policy, or <see langword="null" /> for the default.</returns>
@@ -73,7 +73,7 @@
 			</remarks>
 		</member>
 
-		<member name="DragDropBehavior.Options">
+		<member name="DragAndDropBehavior.Options">
 			<summary>
 			  Gets the keys that turn a move into a copy or a link and the pause before a hovered container expands.
 			</summary>
@@ -81,7 +81,7 @@
 			<returns>The options, or <see langword="null" /> for <see cref="DragOptions.Default" />.</returns>
 		</member>
 
-		<member name="DragDropBehavior.AutoScroll">
+		<member name="DragAndDropBehavior.AutoScroll">
 			<summary>
 			  Gets whether an items control scrolls along its axis while the pointer is near its edge during a drag
 			  over it.
@@ -90,7 +90,7 @@
 			<returns><see langword="true" /> when the control scrolls; otherwise, <see langword="false" />.</returns>
 		</member>
 
-		<member name="DragDropBehavior.Orientation">
+		<member name="DragAndDropBehavior.Orientation">
 			<summary>
 			  Gets the axis of the items, which overrides the one the handler reads from the panel of the control.
 			</summary>
@@ -105,7 +105,7 @@
 			</remarks>
 		</member>
 
-		<member name="DragDropBehavior.PreviewTemplate">
+		<member name="DragAndDropBehavior.PreviewTemplate">
 			<summary>Gets the content template of the drag preview, which receives a <c>DragPreviewModel</c>.</summary>
 			<param name="element">The element.</param>
 			<returns>
@@ -113,7 +113,7 @@
 			</returns>
 		</member>
 
-		<member name="DragDropBehavior.ShowsPreview">
+		<member name="DragAndDropBehavior.ShowsPreview">
 			<summary>Gets whether the source shows a preview that follows the pointer.</summary>
 			<param name="element">The element.</param>
 			<returns>
@@ -121,7 +121,7 @@
 			</returns>
 		</member>
 
-		<member name="DragDropBehavior.ReordersWithKeys">
+		<member name="DragAndDropBehavior.ReordersWithKeys">
 			<summary>Gets whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
 			<param name="element">The element.</param>
 			<returns>
@@ -137,7 +137,7 @@
 			</remarks>
 		</member>
 
-		<member name="DragDropBehavior.ReportFault">
+		<member name="DragAndDropBehavior.ReportFault">
 			<summary>Gets what receives each failure the behavior contained.</summary>
 			<param name="element">The element.</param>
 			<returns>The callback, or <see langword="null" /> to drop the failures.</returns>

@@ -54,9 +54,9 @@ public sealed class DragPreviewTests
 
 		using IDisposable scope = TestHost.Realize(preview);
 
-		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x2D, g: 0x2D, b: 0x30), DragDropLookTestHelpers.ColorOf(preview.Background));
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(preview.Foreground));
-		Assert.AreEqual(Colors.Transparent, DragDropLookTestHelpers.ColorOf(preview.BorderBrush));
+		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x2D, g: 0x2D, b: 0x30), DragAndDropLookTestHelpers.ColorOf(preview.Background));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragAndDropLookTestHelpers.ColorOf(preview.Foreground));
+		Assert.AreEqual(Colors.Transparent, DragAndDropLookTestHelpers.ColorOf(preview.BorderBrush));
 		Assert.AreEqual(new Thickness(0.0), preview.BorderThickness);
 		Assert.AreEqual(new Thickness(left: 8.0, top: 3.0, right: 8.0, bottom: 3.0), preview.Padding);
 		Assert.AreEqual(new CornerRadius(3.0), preview.CornerRadius);
@@ -72,12 +72,12 @@ public sealed class DragPreviewTests
 
 		Assert.AreEqual(
 			Color.FromArgb(a: 0xF0, r: 0x3C, g: 0x3C, b: 0x3C),
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.DarkValue(preview, DragDropResourceKeys.DragPreviewBackground))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.DarkValue(preview, DragAndDropResourceKeys.DragPreviewBackground))
 		);
 
 		Assert.AreEqual(
 			Colors.Transparent,
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.DarkValue(preview, DragDropResourceKeys.DragPreviewBorderBrush))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.DarkValue(preview, DragAndDropResourceKeys.DragPreviewBorderBrush))
 		);
 	}
 
@@ -88,19 +88,19 @@ public sealed class DragPreviewTests
 
 		using IDisposable scope = TestHost.Realize(preview);
 
-		object? background = DragDropLookTestHelpers.HighContrastValue(preview, DragDropResourceKeys.DragPreviewBackground);
-		object? foreground = DragDropLookTestHelpers.HighContrastValue(preview, DragDropResourceKeys.DragPreviewForeground);
-		object? frame = DragDropLookTestHelpers.HighContrastValue(preview, DragDropResourceKeys.DragPreviewBorderBrush);
-		object? thickness = DragDropLookTestHelpers.HighContrastValue(preview, DragDropResourceKeys.DragPreviewBorderThickness);
+		object? background = DragAndDropLookTestHelpers.HighContrastValue(preview, DragAndDropResourceKeys.DragPreviewBackground);
+		object? foreground = DragAndDropLookTestHelpers.HighContrastValue(preview, DragAndDropResourceKeys.DragPreviewForeground);
+		object? frame = DragAndDropLookTestHelpers.HighContrastValue(preview, DragAndDropResourceKeys.DragPreviewBorderBrush);
+		object? thickness = DragAndDropLookTestHelpers.HighContrastValue(preview, DragAndDropResourceKeys.DragPreviewBorderThickness);
 
 #if AVALONIA
-		Assert.AreEqual(Colors.Black, DragDropLookTestHelpers.ColorOf(background));
-		Assert.AreEqual(Colors.White, DragDropLookTestHelpers.ColorOf(foreground));
-		Assert.AreEqual(Colors.White, DragDropLookTestHelpers.ColorOf(frame));
+		Assert.AreEqual(Colors.Black, DragAndDropLookTestHelpers.ColorOf(background));
+		Assert.AreEqual(Colors.White, DragAndDropLookTestHelpers.ColorOf(foreground));
+		Assert.AreEqual(Colors.White, DragAndDropLookTestHelpers.ColorOf(frame));
 #else
-		Assert.AreEqual(SystemColors.WindowColor, DragDropLookTestHelpers.ColorOf(background));
-		Assert.AreEqual(SystemColors.WindowTextColor, DragDropLookTestHelpers.ColorOf(foreground));
-		Assert.AreEqual(SystemColors.WindowTextColor, DragDropLookTestHelpers.ColorOf(frame));
+		Assert.AreEqual(SystemColors.WindowColor, DragAndDropLookTestHelpers.ColorOf(background));
+		Assert.AreEqual(SystemColors.WindowTextColor, DragAndDropLookTestHelpers.ColorOf(foreground));
+		Assert.AreEqual(SystemColors.WindowTextColor, DragAndDropLookTestHelpers.ColorOf(frame));
 #endif // AVALONIA
 
 		Assert.AreEqual(
@@ -115,14 +115,14 @@ public sealed class DragPreviewTests
 	{
 		DragPreview preview = new() { Content = new DragPreviewModel([], "x") };
 
-		preview.Resources[DragDropResourceKeys.DragPreviewBackground] = new SolidColorBrush(Colors.Magenta);
-		preview.Resources[DragDropResourceKeys.DragPreviewOpacity] = 0.5;
+		preview.Resources[DragAndDropResourceKeys.DragPreviewBackground] = new SolidColorBrush(Colors.Magenta);
+		preview.Resources[DragAndDropResourceKeys.DragPreviewOpacity] = 0.5;
 
 		using IDisposable scope = TestHost.Realize(preview);
 
-		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(preview.Background));
+		Assert.AreEqual(Colors.Magenta, DragAndDropLookTestHelpers.ColorOf(preview.Background));
 		Assert.AreEqual(0.5, preview.Opacity);
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(preview.Foreground), "Only the overridden keys change.");
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragAndDropLookTestHelpers.ColorOf(preview.Foreground), "Only the overridden keys change.");
 		Assert.AreEqual(1, preview.TemplateApplyCount);
 	}
 

@@ -55,8 +55,8 @@ public sealed class DropHintTests
 
 		using IDisposable scope = TestHost.Realize(hint);
 
-		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x2D, g: 0x2D, b: 0x30), DragDropLookTestHelpers.ColorOf(hint.Background));
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(hint.Foreground));
+		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x2D, g: 0x2D, b: 0x30), DragAndDropLookTestHelpers.ColorOf(hint.Background));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragAndDropLookTestHelpers.ColorOf(hint.Foreground));
 		Assert.AreEqual(new Thickness(left: 6.0, top: 2.0, right: 6.0, bottom: 2.0), hint.Padding);
 		Assert.AreEqual(new CornerRadius(0.0), hint.CornerRadius);
 	}
@@ -70,12 +70,12 @@ public sealed class DropHintTests
 
 		Assert.AreEqual(
 			Color.FromArgb(a: 0xF0, r: 0x3C, g: 0x3C, b: 0x3C),
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.DarkValue(hint, DragDropResourceKeys.DropHintBackground))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.DarkValue(hint, DragAndDropResourceKeys.DropHintBackground))
 		);
 
 		Assert.AreEqual(
 			Color.FromRgb(0xFF, 0xFF, 0xFF),
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.DarkValue(hint, DragDropResourceKeys.DropHintForeground))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.DarkValue(hint, DragAndDropResourceKeys.DropHintForeground))
 		);
 	}
 
@@ -86,15 +86,15 @@ public sealed class DropHintTests
 
 		using IDisposable scope = TestHost.Realize(hint);
 
-		object? background = DragDropLookTestHelpers.HighContrastValue(hint, DragDropResourceKeys.DropHintBackground);
-		object? foreground = DragDropLookTestHelpers.HighContrastValue(hint, DragDropResourceKeys.DropHintForeground);
+		object? background = DragAndDropLookTestHelpers.HighContrastValue(hint, DragAndDropResourceKeys.DropHintBackground);
+		object? foreground = DragAndDropLookTestHelpers.HighContrastValue(hint, DragAndDropResourceKeys.DropHintForeground);
 
 #if AVALONIA
-		Assert.AreEqual(Color.FromRgb(0x1A, 0xEB, 0xFF), DragDropLookTestHelpers.ColorOf(background));
-		Assert.AreEqual(Colors.Black, DragDropLookTestHelpers.ColorOf(foreground));
+		Assert.AreEqual(Color.FromRgb(0x1A, 0xEB, 0xFF), DragAndDropLookTestHelpers.ColorOf(background));
+		Assert.AreEqual(Colors.Black, DragAndDropLookTestHelpers.ColorOf(foreground));
 #else
-		Assert.AreEqual(SystemColors.HighlightColor, DragDropLookTestHelpers.ColorOf(background));
-		Assert.AreEqual(SystemColors.HighlightTextColor, DragDropLookTestHelpers.ColorOf(foreground));
+		Assert.AreEqual(SystemColors.HighlightColor, DragAndDropLookTestHelpers.ColorOf(background));
+		Assert.AreEqual(SystemColors.HighlightTextColor, DragAndDropLookTestHelpers.ColorOf(foreground));
 #endif // AVALONIA
 	}
 
@@ -103,12 +103,12 @@ public sealed class DropHintTests
 	{
 		DropHint hint = new();
 
-		hint.Resources[DragDropResourceKeys.DropHintBackground] = new SolidColorBrush(Colors.Magenta);
+		hint.Resources[DragAndDropResourceKeys.DropHintBackground] = new SolidColorBrush(Colors.Magenta);
 
 		using IDisposable scope = TestHost.Realize(hint);
 
-		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(hint.Background));
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(hint.Foreground), "Only the overridden key changes.");
+		Assert.AreEqual(Colors.Magenta, DragAndDropLookTestHelpers.ColorOf(hint.Background));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragAndDropLookTestHelpers.ColorOf(hint.Foreground), "Only the overridden key changes.");
 		Assert.AreEqual(1, hint.TemplateApplyCount);
 	}
 

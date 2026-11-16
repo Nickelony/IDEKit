@@ -23,14 +23,14 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 /// <remarks>
 /// The tree starts as a (expanded: a1, a2), b (collapsed: b1), c (leaf) and d (empty group).
 /// </remarks>
-internal sealed class DragDropTreeTestHost : IDisposable
+internal sealed class DragAndDropTreeTestHost : IDisposable
 {
 	private TaskCompletionSource<TransferEffects> _drag = new();
 #if !AVALONIA
 	private readonly SynchronizationContext? _previousContext = SynchronizationContext.Current;
 #endif // AVALONIA
 
-	internal DragDropTreeTestHost(bool withList = false)
+	internal DragAndDropTreeTestHost(bool withList = false)
 	{
 #if !AVALONIA
 		// A frame of the dispatcher installs its synchronization context only while it runs, and the work after a drop resumes on the context that the drop saw.
@@ -63,8 +63,8 @@ internal sealed class DragDropTreeTestHost : IDisposable
 		Tree.ItemTemplate = template;
 #endif // AVALONIA
 
-		DragDropBehavior.SetIsDragSource(Tree, true);
-		DragDropBehavior.SetIsDropTarget(Tree, true);
+		DragAndDropBehavior.SetIsDragSource(Tree, true);
+		DragAndDropBehavior.SetIsDropTarget(Tree, true);
 
 		StackPanel panel = new();
 
@@ -75,20 +75,20 @@ internal sealed class DragDropTreeTestHost : IDisposable
 			ListItems = [];
 			List = new ListBox { ItemsSource = ListItems, Height = 120.0 };
 
-			DragDropBehavior.SetIsDragSource(List, true);
-			DragDropBehavior.SetIsDropTarget(List, true);
+			DragAndDropBehavior.SetIsDragSource(List, true);
+			DragAndDropBehavior.SetIsDropTarget(List, true);
 
 			AddChild(panel, List);
 		}
 
-		DragDropBehavior.SetHub(panel, new DragHub());
+		DragAndDropBehavior.SetHub(panel, new DragHub());
 
 		Window = TestHost.ShowInHostWindow(panel);
 
-		TreeAttacher = DragDropBehavior.Attach(Tree, (_, _, request) => StartDrag(request));
+		TreeAttacher = DragAndDropBehavior.Attach(Tree, (_, _, request) => StartDrag(request));
 
 		if (List is not null)
-			ListAttacher = DragDropBehavior.Attach(List, (_, _, request) => StartDrag(request));
+			ListAttacher = DragAndDropBehavior.Attach(List, (_, _, request) => StartDrag(request));
 
 		Expand("a");
 	}
@@ -103,9 +103,9 @@ internal sealed class DragDropTreeTestHost : IDisposable
 
 	internal ObservableCollection<FakeNode>? ListItems { get; }
 
-	internal DragDropAttacher TreeAttacher { get; }
+	internal DragAndDropAttacher TreeAttacher { get; }
 
-	internal DragDropAttacher? ListAttacher { get; }
+	internal DragAndDropAttacher? ListAttacher { get; }
 
 	internal SystemDragRequest? Request { get; private set; }
 

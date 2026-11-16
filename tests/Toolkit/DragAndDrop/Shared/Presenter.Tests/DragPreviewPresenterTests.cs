@@ -115,7 +115,7 @@ public sealed class DragPreviewPresenterTests
 		for (int move = 0; move < 30; move++)
 			preview.Move();
 
-		DragDropLookTestHelpers.ApplyTemplate(control);
+		DragAndDropLookTestHelpers.ApplyTemplate(control);
 
 		Assert.AreEqual(1, control.TemplateApplyCount, "The preview is created once for a drag, and the pointer moving only moves it.");
 
@@ -129,7 +129,7 @@ public sealed class DragPreviewPresenterTests
 		Border source = new();
 
 		ancestor.Children.Add(source);
-		ancestor.Resources[DragDropResourceKeys.DragPreviewBackground] = new SolidColorBrush(Colors.Magenta);
+		ancestor.Resources[DragAndDropResourceKeys.DragPreviewBackground] = new SolidColorBrush(Colors.Magenta);
 
 		using IDisposable scope = TestHost.ShowInHostWindow(ancestor);
 
@@ -149,13 +149,13 @@ public sealed class DragPreviewPresenterTests
 
 		Assert.AreEqual(
 			Colors.Magenta,
-			DragDropLookTestHelpers.ColorOf(control.Background),
+			DragAndDropLookTestHelpers.ColorOf(control.Background),
 			"A separate window does not inherit from the ancestor, so the presenter copies the value."
 		);
 
 		Assert.AreEqual(
 			Color.FromRgb(0xFF, 0xFF, 0xFF),
-			DragDropLookTestHelpers.ColorOf(control.Foreground),
+			DragAndDropLookTestHelpers.ColorOf(control.Foreground),
 			"A key that only the theme defines is found through the source too."
 		);
 
@@ -205,8 +205,8 @@ public sealed class DragPreviewPresenterTests
 
 		DragPreview control = preview.Preview!;
 
-		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x2D, g: 0x2D, b: 0x30), DragDropLookTestHelpers.ColorOf(control.Background));
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(control.Foreground));
+		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x2D, g: 0x2D, b: 0x30), DragAndDropLookTestHelpers.ColorOf(control.Background));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragAndDropLookTestHelpers.ColorOf(control.Foreground));
 
 		preview.Close();
 	}
@@ -222,7 +222,7 @@ public sealed class DragPreviewPresenterTests
 		StackPanel ancestor = new();
 
 		ancestor.Children.Add(source);
-		ancestor.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DragDropResourceKeys.DarkThemeUri });
+		ancestor.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DragAndDropResourceKeys.DarkThemeUri });
 #endif // AVALONIA
 
 		using IDisposable scope = TestHost.ShowInHostWindow(ancestor);
@@ -239,7 +239,7 @@ public sealed class DragPreviewPresenterTests
 
 		preview.Show(owner: source, model: s_model);
 
-		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x3C, g: 0x3C, b: 0x3C), DragDropLookTestHelpers.ColorOf(preview.Preview!.Background));
+		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x3C, g: 0x3C, b: 0x3C), DragAndDropLookTestHelpers.ColorOf(preview.Preview!.Background));
 
 #if AVALONIA
 		Assert.AreEqual(

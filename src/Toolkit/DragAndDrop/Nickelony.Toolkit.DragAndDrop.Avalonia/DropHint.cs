@@ -59,6 +59,6 @@ public sealed partial class DropHint : TemplatedControl
 	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnAttachedToVisualTree(e);
-		MissingTemplateReporter.ReportIfMissing(this, DragDropResourceKeys.ThemeUri);
+		MissingTemplateReporter.ReportIfMissing(this, DragAndDropResourceKeys.ThemeUri);
 	}
 }

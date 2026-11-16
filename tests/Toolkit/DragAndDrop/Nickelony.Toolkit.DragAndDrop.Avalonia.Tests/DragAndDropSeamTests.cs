@@ -5,26 +5,26 @@ using Avalonia.Controls.Primitives;
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 
 [TestClass]
-public sealed class DragDropSeamTests
+public sealed class DragAndDropSeamTests
 {
 	[TestMethod]
 	public void MovePreview_OpensThePreviewAtTheFirstPositionAndFollowsFromThere()
 	{
-		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
+		object handle = DragAndDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
 		var preview = (Window)handle;
 
 		Assert.IsFalse(preview.IsVisible, "A preview with no position yet stays hidden instead of flashing at the corner of the screen.");
 
-		DragDropSeam.MovePreview(handle, screenX: 300.0, screenY: 200.0);
+		DragAndDropSeam.MovePreview(handle, screenX: 300.0, screenY: 200.0);
 
 		Assert.IsTrue(preview.IsVisible);
 		Assert.AreEqual(new PixelPoint(316, 216), preview.Position);
 
-		DragDropSeam.MovePreview(handle, screenX: 10.0, screenY: 20.0);
+		DragAndDropSeam.MovePreview(handle, screenX: 10.0, screenY: 20.0);
 
 		Assert.AreEqual(new PixelPoint(26, 36), preview.Position);
 
-		DragDropSeam.ClosePreview(handle);
+		DragAndDropSeam.ClosePreview(handle);
 	}
 
 	[TestMethod]
@@ -74,7 +74,7 @@ public sealed class DragDropSeamTests
 
 		DragPreviewOverlay overlay = DragPreviewOverlay.Open((Border)window.Content, new DragPreview())!;
 
-		Assert.IsFalse(DragDropSeam.TryReadPointer(overlay, out double x, out double y));
+		Assert.IsFalse(DragAndDropSeam.TryReadPointer(overlay, out double x, out double y));
 		Assert.AreEqual(0.0, x);
 		Assert.AreEqual(0.0, y);
 
@@ -141,7 +141,7 @@ public sealed class DragDropSeamTests
 
 		window.Show();
 
-		IDisposable tracking = DragDropSeam.TrackPointer((Border)window.Content, (_, _) => { });
+		IDisposable tracking = DragAndDropSeam.TrackPointer((Border)window.Content, (_, _) => { });
 
 		tracking.Dispose();
 		tracking.Dispose();
@@ -150,7 +150,7 @@ public sealed class DragDropSeamTests
 	[TestMethod]
 	public void TrackPointer_OfAnElementOutsideAnyWindow_FollowsNothing()
 	{
-		IDisposable tracking = DragDropSeam.TrackPointer(new Border(), (_, _) => { });
+		IDisposable tracking = DragAndDropSeam.TrackPointer(new Border(), (_, _) => { });
 		tracking.Dispose();
 	}
 }

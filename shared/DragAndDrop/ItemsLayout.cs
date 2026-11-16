@@ -44,7 +44,7 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 	/// <inheritdoc/>
 	public bool IsHorizontal =>
 		(
-			DragDropBehavior.GetOrientation(element)
+			DragAndDropBehavior.GetOrientation(element)
 			?? (ItemsControlSeam.IsHorizontal(element) ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical)
 		) == LayoutOrientation.Horizontal;
 

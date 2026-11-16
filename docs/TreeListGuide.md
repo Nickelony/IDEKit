@@ -252,7 +252,7 @@ shared source, so both answer the same way. The view is a lookless control that 
   and a host restyles the rows with a style or a template of `TreeListRowElement`.
 - **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a `DropLine`,
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
-  pointer. Their keys are `DragDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,
+  pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,
   and the same look serves any other control that takes a drop. An Avalonia host includes the theme of
   `Nickelony.Toolkit.DragAndDrop.Avalonia` beside the one of the list.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,

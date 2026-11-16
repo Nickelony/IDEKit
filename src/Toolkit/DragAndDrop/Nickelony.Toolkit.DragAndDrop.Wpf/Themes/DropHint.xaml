@@ -7,14 +7,14 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="clr-namespace:Nickelony.Toolkit.DragAndDrop.Wpf"
 >
-	<Thickness x:Key="{x:Static local:DragDropResourceKeys.DropHintPadding}">6,2,6,2</Thickness>
-	<CornerRadius x:Key="{x:Static local:DragDropResourceKeys.DropHintCornerRadius}">0</CornerRadius>
+	<Thickness x:Key="{x:Static local:DragAndDropResourceKeys.DropHintPadding}">6,2,6,2</Thickness>
+	<CornerRadius x:Key="{x:Static local:DragAndDropResourceKeys.DropHintCornerRadius}">0</CornerRadius>
 
 	<Style TargetType="{x:Type local:DropHint}">
-		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHintBackground}}" />
-		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHintForeground}}" />
-		<Setter Property="Padding" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHintPadding}}" />
-		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHintCornerRadius}}" />
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHintBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHintForeground}}" />
+		<Setter Property="Padding" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHintPadding}}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHintCornerRadius}}" />
 
 		<Setter Property="Template">
 			<Setter.Value>

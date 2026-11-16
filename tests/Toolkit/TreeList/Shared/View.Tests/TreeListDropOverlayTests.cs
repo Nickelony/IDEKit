@@ -145,7 +145,7 @@ public sealed class TreeListDropOverlayTests
 	{
 		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
 
-		host.View.Resources[DragDropResourceKeys.DropLineBackground] = new SolidColorBrush(Colors.Magenta);
+		host.View.Resources[DragAndDropResourceKeys.DropLineBackground] = new SolidColorBrush(Colors.Magenta);
 
 		_ = host.View.HandleDragOver(Over(y: (2 * ViewTestHost.RowHeight) + 18.0));
 		host.UpdateLayout();

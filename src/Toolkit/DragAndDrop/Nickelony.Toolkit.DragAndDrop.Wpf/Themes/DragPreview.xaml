@@ -8,18 +8,18 @@
 	xmlns:local="clr-namespace:Nickelony.Toolkit.DragAndDrop.Wpf"
 	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
-	<Thickness x:Key="{x:Static local:DragDropResourceKeys.DragPreviewPadding}">8,3,8,3</Thickness>
-	<CornerRadius x:Key="{x:Static local:DragDropResourceKeys.DragPreviewCornerRadius}">3</CornerRadius>
-	<sys:Double x:Key="{x:Static local:DragDropResourceKeys.DragPreviewOpacity}">1</sys:Double>
+	<Thickness x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewPadding}">8,3,8,3</Thickness>
+	<CornerRadius x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewCornerRadius}">3</CornerRadius>
+	<sys:Double x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewOpacity}">1</sys:Double>
 
 	<Style TargetType="{x:Type local:DragPreview}">
-		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewBackground}}" />
-		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewForeground}}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewBorderBrush}}" />
-		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewBorderThickness}}" />
-		<Setter Property="Padding" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewPadding}}" />
-		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewCornerRadius}}" />
-		<Setter Property="Opacity" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewOpacity}}" />
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DragPreviewBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DragPreviewForeground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DragPreviewBorderBrush}}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DragPreviewBorderThickness}}" />
+		<Setter Property="Padding" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DragPreviewPadding}}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DragPreviewCornerRadius}}" />
+		<Setter Property="Opacity" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DragPreviewOpacity}}" />
 
 		<Setter Property="ContentTemplate">
 			<Setter.Value>

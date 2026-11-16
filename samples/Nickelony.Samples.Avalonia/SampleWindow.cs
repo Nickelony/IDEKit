@@ -850,10 +850,10 @@ internal sealed class SampleWindow : Window
 
 		AutomationProperties.SetAutomationId(steps, "StepsList");
 
-		DragDropBehavior.SetIsDragSource(steps, true);
-		DragDropBehavior.SetIsDropTarget(steps, true);
-		DragDropBehavior.SetDropPolicy(steps, Workbench.DragLists.StepDrop);
-		DragDropBehavior.SetReportFault(steps, ReportDragFault);
+		DragAndDropBehavior.SetIsDragSource(steps, true);
+		DragAndDropBehavior.SetIsDropTarget(steps, true);
+		DragAndDropBehavior.SetDropPolicy(steps, Workbench.DragLists.StepDrop);
+		DragAndDropBehavior.SetReportFault(steps, ReportDragFault);
 
 		var caption = new TextBlock
 		{
@@ -881,12 +881,12 @@ internal sealed class SampleWindow : Window
 
 		AutomationProperties.SetAutomationId(tree, "GroupTree");
 
-		DragDropBehavior.SetHub(tree, Workbench.DragHub);
-		DragDropBehavior.SetIsDragSource(tree, true);
-		DragDropBehavior.SetIsDropTarget(tree, true);
-		DragDropBehavior.SetSourcePolicy(tree, Workbench.DragLists.OutlineSource);
-		DragDropBehavior.SetDropPolicy(tree, Workbench.DragLists.OutlineDrop);
-		DragDropBehavior.SetReportFault(tree, ReportDragFault);
+		DragAndDropBehavior.SetHub(tree, Workbench.DragHub);
+		DragAndDropBehavior.SetIsDragSource(tree, true);
+		DragAndDropBehavior.SetIsDropTarget(tree, true);
+		DragAndDropBehavior.SetSourcePolicy(tree, Workbench.DragLists.OutlineSource);
+		DragAndDropBehavior.SetDropPolicy(tree, Workbench.DragLists.OutlineDrop);
+		DragAndDropBehavior.SetReportFault(tree, ReportDragFault);
 
 		ListBox inbox = CreateModelList("InboxList", Workbench.DragLists.Inbox, Workbench.DragLists.InboxDrop);
 
@@ -914,12 +914,12 @@ internal sealed class SampleWindow : Window
 		AutomationProperties.SetAutomationId(list, id);
 
 		// One hub for the window, so a model dragged out of a list or a tree is found by every other list and tree of the window.
-		DragDropBehavior.SetHub(list, Workbench.DragHub);
-		DragDropBehavior.SetIsDragSource(list, true);
-		DragDropBehavior.SetIsDropTarget(list, true);
-		DragDropBehavior.SetSourcePolicy(list, Workbench.DragLists.ModelSource);
-		DragDropBehavior.SetDropPolicy(list, dropPolicy);
-		DragDropBehavior.SetReportFault(list, ReportDragFault);
+		DragAndDropBehavior.SetHub(list, Workbench.DragHub);
+		DragAndDropBehavior.SetIsDragSource(list, true);
+		DragAndDropBehavior.SetIsDropTarget(list, true);
+		DragAndDropBehavior.SetSourcePolicy(list, Workbench.DragLists.ModelSource);
+		DragAndDropBehavior.SetDropPolicy(list, dropPolicy);
+		DragAndDropBehavior.SetReportFault(list, ReportDragFault);
 
 		return list;
 	}

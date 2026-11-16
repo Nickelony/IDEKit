@@ -24,7 +24,7 @@ public sealed class AvaloniaTestApp : Application
 		Styles.Add(new FluentTheme());
 
 		// The view draws its drop indicator with the controls of the drag and drop package, so that theme is included too.
-		foreach (Uri theme in new[] { TreeListResourceKeys.ThemeUri, DragDropResourceKeys.ThemeUri })
+		foreach (Uri theme in new[] { TreeListResourceKeys.ThemeUri, DragAndDropResourceKeys.ThemeUri })
 			Styles.Add(new StyleInclude(theme) { Source = theme });
 	}
 }

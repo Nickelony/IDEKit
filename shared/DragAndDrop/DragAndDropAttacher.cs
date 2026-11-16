@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The attacher is the built-in handler of <see cref="DragDropBehavior"/>.
+/// The attacher is the built-in handler of <see cref="DragAndDropBehavior"/>.
 /// It reads the pointer, finds the item under it, hands the meaning to a <see cref="DragSourceCoordinator"/>
 /// and a <see cref="DropTargetCoordinator"/>, and draws the indicator from the state of the second. A policy decides
 /// what is dragged and what is accepted, and the attacher never changes a list itself.
@@ -27,7 +27,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// can feed them inputs, because the system drag of WPF is a modal loop that a test cannot enter.
 /// </para>
 /// </remarks>
-internal sealed class DragDropAttacher : IDisposable
+internal sealed class DragAndDropAttacher : IDisposable
 {
 	private static readonly TimeSpan s_frameInterval = TimeSpan.FromMilliseconds(50.0);
 
@@ -61,11 +61,11 @@ internal sealed class DragDropAttacher : IDisposable
 	private bool _hasReportedMismatch;
 	private bool _isDisposed;
 
-	internal DragDropAttacher(Element element)
+	internal DragAndDropAttacher(Element element)
 		: this(element, startDrag: SystemDrag.StartAsync) { }
 
 	// A test replaces the start of the drag of the operating system, which only a real pointer can end.
-	internal DragDropAttacher(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag)
+	internal DragAndDropAttacher(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag)
 	{
 		_element = element;
 		_startDrag = startDrag;
@@ -84,8 +84,8 @@ internal sealed class DragDropAttacher : IDisposable
 	/// <summary>Brings the subscriptions in line with the roles the element has now.</summary>
 	internal void Update()
 	{
-		bool isSource = DragDropBehavior.GetIsDragSource(_element);
-		bool isTarget = DragDropBehavior.GetIsDropTarget(_element);
+		bool isSource = DragAndDropBehavior.GetIsDragSource(_element);
+		bool isTarget = DragAndDropBehavior.GetIsDropTarget(_element);
 
 		if (isSource || isTarget)
 		{
@@ -145,7 +145,7 @@ internal sealed class DragDropAttacher : IDisposable
 	/// </returns>
 	internal bool HandlePress(SourceInput input)
 	{
-		if (!DragDropBehavior.GetIsDragSource(_element) || _isDragging)
+		if (!DragAndDropBehavior.GetIsDragSource(_element) || _isDragging)
 			return false;
 
 		_press = null;
@@ -226,8 +226,8 @@ internal sealed class DragDropAttacher : IDisposable
 	internal bool HandleKey(int offset)
 	{
 		if (
-			!DragDropBehavior.GetIsDropTarget(_element)
-			|| !DragDropBehavior.GetReordersWithKeys(_element)
+			!DragAndDropBehavior.GetIsDropTarget(_element)
+			|| !DragAndDropBehavior.GetReordersWithKeys(_element)
 			|| !_layout.IsItemsControl
 			|| _layout.HasOrderedView
 		)
@@ -264,7 +264,7 @@ internal sealed class DragDropAttacher : IDisposable
 		if (!TryBuildRequest(input, out DropTargetRequest request) || GetTarget() is not { } target)
 			return TransferEffects.None;
 
-		_tick ??= DragDropSeam.StartTimer(s_frameInterval, HandleTick);
+		_tick ??= DragAndDropSeam.StartTimer(s_frameInterval, HandleTick);
 
 		return target.HandleDragOver(in request);
 	}
@@ -328,7 +328,7 @@ internal sealed class DragDropAttacher : IDisposable
 
 				ReportFault(
 					new InvalidOperationException(
-						"The source of the drag belongs to another DragHub. Set DragDropBehavior.Hub on an ancestor of both controls."
+						"The source of the drag belongs to another DragHub. Set DragAndDropBehavior.Hub on an ancestor of both controls."
 					)
 				);
 			}
@@ -375,7 +375,7 @@ internal sealed class DragDropAttacher : IDisposable
 
 	private double GetAutoScrollStep(DropInput input)
 	{
-		if (!DragDropBehavior.GetAutoScroll(_element) || !_layout.IsItemsControl)
+		if (!DragAndDropBehavior.GetAutoScroll(_element) || !_layout.IsItemsControl)
 			return 0.0;
 
 		bool isHorizontal = _layout.IsHorizontal;
@@ -497,12 +497,12 @@ internal sealed class DragDropAttacher : IDisposable
 	// A preview that cannot be shown costs the drag its picture and nothing else.
 	private void ShowPreview(SystemDragRequest request)
 	{
-		if (!DragDropBehavior.GetShowsPreview(_element))
+		if (!DragAndDropBehavior.GetShowsPreview(_element))
 			return;
 
 		try
 		{
-			_preview.Show(owner: _element, new DragPreviewModel(request.Session.Items, request.Label), DragDropBehavior.GetPreviewTemplate(_element));
+			_preview.Show(owner: _element, new DragPreviewModel(request.Session.Items, request.Label), DragAndDropBehavior.GetPreviewTemplate(_element));
 		}
 		catch (Exception exception)
 		{
@@ -563,14 +563,14 @@ internal sealed class DragDropAttacher : IDisposable
 			_indicator.Update(target.State, _lastInput?.X ?? 0.0, _lastInput?.Y ?? 0.0);
 	}
 
-	private DragHub GetHub() => DragDropBehavior.GetHub(_element) ?? _ownHub;
+	private DragHub GetHub() => DragAndDropBehavior.GetHub(_element) ?? _ownHub;
 
-	private IDropPolicy GetDropPolicy() => DragDropBehavior.GetDropPolicy(_element) ?? _defaultDrop;
+	private IDropPolicy GetDropPolicy() => DragAndDropBehavior.GetDropPolicy(_element) ?? _defaultDrop;
 
 	// A coordinator holds its hub or its policy, so a change of either builds a new one for the next drag.
 	private DragSourceCoordinator? GetSource()
 	{
-		IDragSourcePolicy? policy = DragDropBehavior.GetSourcePolicy(_element) ?? (_layout.IsItemsControl ? _defaultSource : null);
+		IDragSourcePolicy? policy = DragAndDropBehavior.GetSourcePolicy(_element) ?? (_layout.IsItemsControl ? _defaultSource : null);
 		DragHub hub = GetHub();
 
 		if (_source is null || !ReferenceEquals(_sourceHub, hub) || !ReferenceEquals(_sourcePolicy, policy))
@@ -585,11 +585,11 @@ internal sealed class DragDropAttacher : IDisposable
 
 	private DropTargetCoordinator? GetTarget()
 	{
-		if (!DragDropBehavior.GetIsDropTarget(_element))
+		if (!DragAndDropBehavior.GetIsDropTarget(_element))
 			return null;
 
-		IDropPolicy? policy = DragDropBehavior.GetDropPolicy(_element) ?? (_layout.IsItemsControl && _layout.List is not null ? _defaultDrop : null);
-		DragOptions options = DragDropBehavior.GetOptions(_element) ?? DragOptions.Default;
+		IDropPolicy? policy = DragAndDropBehavior.GetDropPolicy(_element) ?? (_layout.IsItemsControl && _layout.List is not null ? _defaultDrop : null);
+		DragOptions options = DragAndDropBehavior.GetOptions(_element) ?? DragOptions.Default;
 
 		if (_target is null || !ReferenceEquals(_targetPolicy, policy) || !ReferenceEquals(_targetOptions, options))
 		{
@@ -613,7 +613,7 @@ internal sealed class DragDropAttacher : IDisposable
 	{
 		try
 		{
-			DragDropBehavior.GetReportFault(_element)?.Invoke(exception);
+			DragAndDropBehavior.GetReportFault(_element)?.Invoke(exception);
 		}
 		catch (Exception) when (!_isDisposed)
 		{

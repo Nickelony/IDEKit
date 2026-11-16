@@ -1,6 +1,6 @@
 #nullable enable
-Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior
-Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys
+Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior
+Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreview
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreview.Content.get -> object?
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreview.Content.set -> void
@@ -49,64 +49,64 @@ Nickelony.Toolkit.DragAndDrop.Avalonia.DropLine.Thickness.get -> double
 Nickelony.Toolkit.DragAndDrop.Avalonia.DropLine.Thickness.set -> void
 Nickelony.Toolkit.DragAndDrop.Avalonia.SystemDrag
 override Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput.GetHashCode() -> int
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetAutoScroll(Avalonia.AvaloniaObject! element) -> bool
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetDropPolicy(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.IDropPolicy?
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetHub(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.DragHub?
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetIsDragSource(Avalonia.AvaloniaObject! element) -> bool
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetIsDropTarget(Avalonia.AvaloniaObject! element) -> bool
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetOptions(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.DragOptions?
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetOrientation(Avalonia.AvaloniaObject! element) -> Avalonia.Layout.Orientation?
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetPreviewTemplate(Avalonia.AvaloniaObject! element) -> Avalonia.Controls.Templates.IDataTemplate?
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetReordersWithKeys(Avalonia.AvaloniaObject! element) -> bool
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetReportFault(Avalonia.AvaloniaObject! element) -> System.Action<System.Exception!>?
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetShowsPreview(Avalonia.AvaloniaObject! element) -> bool
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.GetSourcePolicy(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy?
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetAutoScroll(Avalonia.AvaloniaObject! element, bool value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetDropPolicy(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.IDropPolicy? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetHub(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.DragHub? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetIsDragSource(Avalonia.AvaloniaObject! element, bool value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetIsDropTarget(Avalonia.AvaloniaObject! element, bool value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetOptions(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.DragOptions? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetOrientation(Avalonia.AvaloniaObject! element, Avalonia.Layout.Orientation? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetPreviewTemplate(Avalonia.AvaloniaObject! element, Avalonia.Controls.Templates.IDataTemplate? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetReordersWithKeys(Avalonia.AvaloniaObject! element, bool value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetReportFault(Avalonia.AvaloniaObject! element, System.Action<System.Exception!>? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetShowsPreview(Avalonia.AvaloniaObject! element, bool value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SetSourcePolicy(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DragPreviewBackground.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DragPreviewBorderBrush.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DragPreviewBorderThickness.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DragPreviewCornerRadius.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DragPreviewForeground.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DragPreviewOpacity.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DragPreviewPadding.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHighlightBackground.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHighlightBorderBrush.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHighlightBorderThickness.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHighlightCornerRadius.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHintBackground.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHintCornerRadius.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHintForeground.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropHintPadding.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropLineBackground.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.DropLineThickness.get -> string!
-static Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropResourceKeys.ThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetAutoScroll(Avalonia.AvaloniaObject! element) -> bool
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetDropPolicy(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.IDropPolicy?
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetHub(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.DragHub?
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetIsDragSource(Avalonia.AvaloniaObject! element) -> bool
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetIsDropTarget(Avalonia.AvaloniaObject! element) -> bool
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetOptions(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.DragOptions?
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetOrientation(Avalonia.AvaloniaObject! element) -> Avalonia.Layout.Orientation?
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetPreviewTemplate(Avalonia.AvaloniaObject! element) -> Avalonia.Controls.Templates.IDataTemplate?
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetReordersWithKeys(Avalonia.AvaloniaObject! element) -> bool
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetReportFault(Avalonia.AvaloniaObject! element) -> System.Action<System.Exception!>?
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetShowsPreview(Avalonia.AvaloniaObject! element) -> bool
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.GetSourcePolicy(Avalonia.AvaloniaObject! element) -> Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy?
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetAutoScroll(Avalonia.AvaloniaObject! element, bool value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetDropPolicy(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.IDropPolicy? value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetHub(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.DragHub? value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetIsDragSource(Avalonia.AvaloniaObject! element, bool value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetIsDropTarget(Avalonia.AvaloniaObject! element, bool value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetOptions(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.DragOptions? value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetOrientation(Avalonia.AvaloniaObject! element, Avalonia.Layout.Orientation? value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetPreviewTemplate(Avalonia.AvaloniaObject! element, Avalonia.Controls.Templates.IDataTemplate? value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetReordersWithKeys(Avalonia.AvaloniaObject! element, bool value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetReportFault(Avalonia.AvaloniaObject! element, System.Action<System.Exception!>? value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetShowsPreview(Avalonia.AvaloniaObject! element, bool value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SetSourcePolicy(Avalonia.AvaloniaObject! element, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? value) -> void
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DragPreviewBackground.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DragPreviewBorderBrush.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DragPreviewBorderThickness.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DragPreviewCornerRadius.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DragPreviewForeground.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DragPreviewOpacity.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DragPreviewPadding.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHighlightBackground.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHighlightBorderBrush.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHighlightBorderThickness.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHighlightCornerRadius.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHintBackground.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHintCornerRadius.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHintForeground.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHintPadding.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropLineBackground.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropLineThickness.get -> string!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput.operator !=(Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput left, Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput right) -> bool
 static Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput.operator ==(Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput left, Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput right) -> bool
 static Nickelony.Toolkit.DragAndDrop.Avalonia.SystemDrag.AttachTarget(Avalonia.Controls.Control! target, System.Func<Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragAndDrop.Avalonia.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! drop) -> System.IDisposable!
 static Nickelony.Toolkit.DragAndDrop.Avalonia.SystemDrag.StartAsync(Avalonia.Controls.Control! source, object? pressSource, Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragAndDrop.TransferEffects>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.AutoScrollProperty -> Avalonia.AttachedProperty<bool>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.DropPolicyProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.IDropPolicy?>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.HubProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.DragHub?>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.IsDragSourceProperty -> Avalonia.AttachedProperty<bool>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.IsDropTargetProperty -> Avalonia.AttachedProperty<bool>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.OptionsProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.DragOptions?>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.OrientationProperty -> Avalonia.AttachedProperty<Avalonia.Layout.Orientation?>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.PreviewTemplateProperty -> Avalonia.AttachedProperty<Avalonia.Controls.Templates.IDataTemplate?>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.ReordersWithKeysProperty -> Avalonia.AttachedProperty<bool>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.ReportFaultProperty -> Avalonia.AttachedProperty<System.Action<System.Exception!>?>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.ShowsPreviewProperty -> Avalonia.AttachedProperty<bool>!
-static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragDropBehavior.SourcePolicyProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy?>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.AutoScrollProperty -> Avalonia.AttachedProperty<bool>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.DropPolicyProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.IDropPolicy?>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.HubProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.DragHub?>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.IsDragSourceProperty -> Avalonia.AttachedProperty<bool>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.IsDropTargetProperty -> Avalonia.AttachedProperty<bool>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.OptionsProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.DragOptions?>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.OrientationProperty -> Avalonia.AttachedProperty<Avalonia.Layout.Orientation?>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.PreviewTemplateProperty -> Avalonia.AttachedProperty<Avalonia.Controls.Templates.IDataTemplate?>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.ReordersWithKeysProperty -> Avalonia.AttachedProperty<bool>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.ReportFaultProperty -> Avalonia.AttachedProperty<System.Action<System.Exception!>?>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.ShowsPreviewProperty -> Avalonia.AttachedProperty<bool>!
+static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.SourcePolicyProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy?>!
 static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreview.ContentProperty -> Avalonia.StyledProperty<object?>!
 static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreview.ContentTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
 static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DropHint.DropEffectProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.DragAndDrop.TransferEffects>!

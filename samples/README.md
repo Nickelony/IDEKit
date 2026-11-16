@@ -273,7 +273,7 @@ head merges the Dark dictionary of each of those packages for the dark theme, an
 ## Drag and drop lists
 
 The **Asset bins** tab shows two tree lists and two plain list boxes under one drag hub, the **Build steps** tab shows a
-list that a policy of the host guards, and the **Nested lists** tab shows a `TreeView` of groups beside a list. The list boxes take the two attached properties of `DragDropBehavior` and no list code:
+list that a policy of the host guards, and the **Nested lists** tab shows a `TreeView` of groups beside a list. The list boxes take the two attached properties of `DragAndDropBehavior` and no list code:
 
 - **The shelf reorders by drag,** takes models of the reference list and the spare list, and takes files that the file
   manager drops, each as a model, through a small policy over `DragPayload.Files`.

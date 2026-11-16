@@ -43,7 +43,7 @@ sealed class TextFilePolicy(List<string> opened) : IDropPolicy
 }
 ```
 
-Controls that exchange items share one `DragHub`, an instance a host owns, so two windows and the tests of one process stay apart. `Nickelony.Toolkit.DragAndDrop.Wpf` and `Nickelony.Toolkit.DragAndDrop.Avalonia` attach these policies to a list box with `DragDropBehavior`.
+Controls that exchange items share one `DragHub`, an instance a host owns, so two windows and the tests of one process stay apart. `Nickelony.Toolkit.DragAndDrop.Wpf` and `Nickelony.Toolkit.DragAndDrop.Avalonia` attach these policies to a list box with `DragAndDropBehavior`.
 
 ## Remarks
 

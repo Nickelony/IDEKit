@@ -44,7 +44,7 @@ public static class SystemDrag
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(request);
 
-		return DragDropSeam.StartDragAsync(source, pressSource, request);
+		return DragAndDropSeam.StartDragAsync(source, pressSource, request);
 	}
 
 	/// <summary>
@@ -65,6 +65,6 @@ public static class SystemDrag
 		ArgumentNullException.ThrowIfNull(leave);
 		ArgumentNullException.ThrowIfNull(drop);
 
-		return DragDropSeam.AttachDropTarget(target, over, leave, drop);
+		return DragAndDropSeam.AttachDropTarget(target, over, leave, drop);
 	}
 }

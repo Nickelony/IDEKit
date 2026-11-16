@@ -5,19 +5,19 @@
 	xmlns:local="clr-namespace:Nickelony.Toolkit.DragAndDrop.Wpf"
 >
 	<!-- DropLine -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropLineBackground}" Color="#007FD4" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropLineBackground}" Color="#007FD4" />
 
 	<!-- DropHighlight -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBackground}" Color="#40007FD4" />
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBorderBrush}" Color="#007FD4" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropHighlightBackground}" Color="#40007FD4" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropHighlightBorderBrush}" Color="#007FD4" />
 
 	<!-- DropHint -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHintBackground}" Color="#F03C3C3C" />
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHintForeground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropHintBackground}" Color="#F03C3C3C" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropHintForeground}" Color="#FFFFFF" />
 
 	<!-- DragPreview -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DragPreviewBackground}" Color="#F03C3C3C" />
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DragPreviewForeground}" Color="#FFFFFF" />
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DragPreviewBorderBrush}" Color="Transparent" />
-	<Thickness x:Key="{x:Static local:DragDropResourceKeys.DragPreviewBorderThickness}">0</Thickness>
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewBackground}" Color="#F03C3C3C" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewForeground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewBorderBrush}" Color="Transparent" />
+	<Thickness x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewBorderThickness}">0</Thickness>
 </ResourceDictionary>

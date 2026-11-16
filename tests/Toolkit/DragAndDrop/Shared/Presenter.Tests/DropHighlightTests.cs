@@ -56,8 +56,8 @@ public sealed class DropHighlightTests
 
 		using IDisposable scope = TestHost.Realize(highlight);
 
-		Assert.AreEqual(Color.FromArgb(a: 0x33, r: 0x00, g: 0x78, b: 0xD4), DragDropLookTestHelpers.ColorOf(highlight.Background));
-		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), DragDropLookTestHelpers.ColorOf(highlight.BorderBrush));
+		Assert.AreEqual(Color.FromArgb(a: 0x33, r: 0x00, g: 0x78, b: 0xD4), DragAndDropLookTestHelpers.ColorOf(highlight.Background));
+		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), DragAndDropLookTestHelpers.ColorOf(highlight.BorderBrush));
 		Assert.AreEqual(new Thickness(1.0), highlight.BorderThickness);
 		Assert.AreEqual(new CornerRadius(0.0), highlight.CornerRadius);
 	}
@@ -71,12 +71,12 @@ public sealed class DropHighlightTests
 
 		Assert.AreEqual(
 			Color.FromArgb(a: 0x40, r: 0x00, g: 0x7F, b: 0xD4),
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.DarkValue(highlight, DragDropResourceKeys.DropHighlightBackground))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.DarkValue(highlight, DragAndDropResourceKeys.DropHighlightBackground))
 		);
 
 		Assert.AreEqual(
 			Color.FromRgb(0x00, 0x7F, 0xD4),
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.DarkValue(highlight, DragDropResourceKeys.DropHighlightBorderBrush))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.DarkValue(highlight, DragAndDropResourceKeys.DropHighlightBorderBrush))
 		);
 	}
 
@@ -87,16 +87,16 @@ public sealed class DropHighlightTests
 
 		using IDisposable scope = TestHost.Realize(highlight);
 
-		object? fill = DragDropLookTestHelpers.HighContrastValue(highlight, DragDropResourceKeys.DropHighlightBackground);
-		object? outline = DragDropLookTestHelpers.HighContrastValue(highlight, DragDropResourceKeys.DropHighlightBorderBrush);
+		object? fill = DragAndDropLookTestHelpers.HighContrastValue(highlight, DragAndDropResourceKeys.DropHighlightBackground);
+		object? outline = DragAndDropLookTestHelpers.HighContrastValue(highlight, DragAndDropResourceKeys.DropHighlightBorderBrush);
 
 #if AVALONIA
-		Assert.AreEqual(Color.FromArgb(a: 0x66, r: 0xFF, g: 0xFF, b: 0x00), DragDropLookTestHelpers.ColorOf(fill));
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0x00), DragDropLookTestHelpers.ColorOf(outline));
+		Assert.AreEqual(Color.FromArgb(a: 0x66, r: 0xFF, g: 0xFF, b: 0x00), DragAndDropLookTestHelpers.ColorOf(fill));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0x00), DragAndDropLookTestHelpers.ColorOf(outline));
 #else
-		Assert.AreEqual(SystemColors.HotTrackColor, DragDropLookTestHelpers.ColorOf(fill));
+		Assert.AreEqual(SystemColors.HotTrackColor, DragAndDropLookTestHelpers.ColorOf(fill));
 		Assert.AreEqual(0.4, ((SolidColorBrush)fill!).Opacity, "The fill is translucent, so the rows under it stay readable.");
-		Assert.AreEqual(SystemColors.HotTrackColor, DragDropLookTestHelpers.ColorOf(outline));
+		Assert.AreEqual(SystemColors.HotTrackColor, DragAndDropLookTestHelpers.ColorOf(outline));
 #endif // AVALONIA
 	}
 
@@ -105,17 +105,17 @@ public sealed class DropHighlightTests
 	{
 		DropHighlight highlight = new();
 
-		highlight.Resources[DragDropResourceKeys.DropHighlightBorderBrush] = new SolidColorBrush(Colors.Magenta);
-		highlight.Resources[DragDropResourceKeys.DropHighlightCornerRadius] = new CornerRadius(4.0);
+		highlight.Resources[DragAndDropResourceKeys.DropHighlightBorderBrush] = new SolidColorBrush(Colors.Magenta);
+		highlight.Resources[DragAndDropResourceKeys.DropHighlightCornerRadius] = new CornerRadius(4.0);
 
 		using IDisposable scope = TestHost.Realize(highlight);
 
-		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(highlight.BorderBrush));
+		Assert.AreEqual(Colors.Magenta, DragAndDropLookTestHelpers.ColorOf(highlight.BorderBrush));
 		Assert.AreEqual(new CornerRadius(4.0), highlight.CornerRadius);
 
 		Assert.AreEqual(
 			Color.FromArgb(a: 0x33, r: 0x00, g: 0x78, b: 0xD4),
-			DragDropLookTestHelpers.ColorOf(highlight.Background),
+			DragAndDropLookTestHelpers.ColorOf(highlight.Background),
 			"Only the overridden keys change."
 		);
 

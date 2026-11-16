@@ -52,7 +52,7 @@ public sealed class DropLineTests
 
 		using IDisposable scope = TestHost.Realize(line);
 
-		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), DragDropLookTestHelpers.ColorOf(line.Background));
+		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), DragAndDropLookTestHelpers.ColorOf(line.Background));
 		Assert.AreEqual(2.0, line.Thickness);
 	}
 
@@ -82,7 +82,7 @@ public sealed class DropLineTests
 
 		Assert.AreEqual(
 			Color.FromRgb(0x00, 0x7F, 0xD4),
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.DarkValue(line, DragDropResourceKeys.DropLineBackground))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.DarkValue(line, DragAndDropResourceKeys.DropLineBackground))
 		);
 	}
 
@@ -102,7 +102,7 @@ public sealed class DropLineTests
 
 		Assert.AreEqual(
 			expected,
-			DragDropLookTestHelpers.ColorOf(DragDropLookTestHelpers.HighContrastValue(line, DragDropResourceKeys.DropLineBackground))
+			DragAndDropLookTestHelpers.ColorOf(DragAndDropLookTestHelpers.HighContrastValue(line, DragAndDropResourceKeys.DropLineBackground))
 		);
 	}
 
@@ -111,12 +111,12 @@ public sealed class DropLineTests
 	{
 		DropLine line = new();
 
-		line.Resources[DragDropResourceKeys.DropLineBackground] = new SolidColorBrush(Colors.Magenta);
-		line.Resources[DragDropResourceKeys.DropLineThickness] = 6.0;
+		line.Resources[DragAndDropResourceKeys.DropLineBackground] = new SolidColorBrush(Colors.Magenta);
+		line.Resources[DragAndDropResourceKeys.DropLineThickness] = 6.0;
 
 		using IDisposable scope = TestHost.Realize(line);
 
-		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(line.Background));
+		Assert.AreEqual(Colors.Magenta, DragAndDropLookTestHelpers.ColorOf(line.Background));
 		Assert.AreEqual(6.0, line.Thickness);
 		Assert.AreEqual(1, line.TemplateApplyCount);
 	}
@@ -128,7 +128,7 @@ public sealed class DropLineTests
 
 		using IDisposable scope = TestHost.Realize(line);
 
-		Assert.AreEqual(Colors.Orange, DragDropLookTestHelpers.ColorOf(line.Background));
+		Assert.AreEqual(Colors.Orange, DragAndDropLookTestHelpers.ColorOf(line.Background));
 		Assert.AreEqual(4.0, line.Thickness);
 	}
 

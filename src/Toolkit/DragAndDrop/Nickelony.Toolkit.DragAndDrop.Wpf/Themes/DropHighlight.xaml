@@ -7,14 +7,14 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="clr-namespace:Nickelony.Toolkit.DragAndDrop.Wpf"
 >
-	<Thickness x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBorderThickness}">1</Thickness>
-	<CornerRadius x:Key="{x:Static local:DragDropResourceKeys.DropHighlightCornerRadius}">0</CornerRadius>
+	<Thickness x:Key="{x:Static local:DragAndDropResourceKeys.DropHighlightBorderThickness}">1</Thickness>
+	<CornerRadius x:Key="{x:Static local:DragAndDropResourceKeys.DropHighlightCornerRadius}">0</CornerRadius>
 
 	<Style TargetType="{x:Type local:DropHighlight}">
-		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHighlightBackground}}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHighlightBorderBrush}}" />
-		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHighlightBorderThickness}}" />
-		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropHighlightCornerRadius}}" />
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHighlightBackground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHighlightBorderBrush}}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHighlightBorderThickness}}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropHighlightCornerRadius}}" />
 
 		<Setter Property="Template">
 			<Setter.Value>

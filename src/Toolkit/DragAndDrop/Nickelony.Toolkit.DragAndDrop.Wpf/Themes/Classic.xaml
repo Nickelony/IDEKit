@@ -8,23 +8,23 @@
 	xmlns:local="clr-namespace:Nickelony.Toolkit.DragAndDrop.Wpf"
 >
 	<!-- DropLine -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropLineBackground}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropLineBackground}" Color="{x:Static SystemColors.HotTrackColor}" />
 
 	<!-- DropHighlight: the fill is translucent, so the rows under it stay readable. -->
 	<SolidColorBrush
-		x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBackground}"
+		x:Key="{x:Static local:DragAndDropResourceKeys.DropHighlightBackground}"
 		Color="{x:Static SystemColors.HotTrackColor}"
 		Opacity="0.4"
 	/>
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBorderBrush}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropHighlightBorderBrush}" Color="{x:Static SystemColors.HotTrackColor}" />
 
 	<!-- DropHint -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHintBackground}" Color="{x:Static SystemColors.HighlightColor}" />
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHintForeground}" Color="{x:Static SystemColors.HighlightTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropHintBackground}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DropHintForeground}" Color="{x:Static SystemColors.HighlightTextColor}" />
 
 	<!-- DragPreview: the frame keeps the preview apart from the windows it passes over. -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DragPreviewBackground}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DragPreviewForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DragPreviewBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<Thickness x:Key="{x:Static local:DragDropResourceKeys.DragPreviewBorderThickness}">1</Thickness>
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<Thickness x:Key="{x:Static local:DragAndDropResourceKeys.DragPreviewBorderThickness}">1</Thickness>
 </ResourceDictionary>

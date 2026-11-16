@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 /// the theme to include.
 /// </summary>
 [STATestClass]
-public sealed partial class DragDropMissingThemeTests
+public sealed partial class DragAndDropMissingThemeTests
 {
 	[TestMethod]
 	public void AControlWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
@@ -28,7 +28,7 @@ public sealed partial class DragDropMissingThemeTests
 			Assert.HasCount(1, sink.Warnings);
 
 			Assert.Contains(nameof(DropLine), sink.Warnings[0]);
-			Assert.Contains(DragDropResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
+			Assert.Contains(DragAndDropResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
 
 			Assert.AreEqual(0, first.TemplateApplyCount);
 		}

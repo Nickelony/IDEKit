@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
 /// one without spelling it.
 /// </remarks>
-public static class DragDropResourceKeys
+public static class DragAndDropResourceKeys
 {
 	/// <summary>The brush of the line that shows between which two items a drop lands.</summary>
 	public static ResourceKey DropLineBackground { get; } = Create(typeof(DropLine), nameof(DropLineBackground));

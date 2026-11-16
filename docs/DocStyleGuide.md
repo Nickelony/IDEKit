@@ -43,7 +43,7 @@ A restatement is still a defect. When the parameter name is the whole descriptio
 for:
 
 ```csharp
-// Before (src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Wpf/DragDropBehavior.cs)
+// Before (src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Wpf/DragAndDropBehavior.cs)
 /// <param name="element">The element.</param>
 
 // After

@@ -3,13 +3,13 @@ using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
-public static partial class DragDropBehavior
+public static partial class DragAndDropBehavior
 {
 	/// <summary>Identifies the <c>IsDragSource</c> attached property.</summary>
 	public static readonly DependencyProperty IsDragSourceProperty = DependencyProperty.RegisterAttached(
 		name: "IsDragSource",
 		propertyType: typeof(bool),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(false, HandleRoleChanged)
 	);
 
@@ -19,7 +19,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty IsDropTargetProperty = DependencyProperty.RegisterAttached(
 		name: "IsDropTarget",
 		propertyType: typeof(bool),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(false, HandleRoleChanged)
 	);
 
@@ -27,7 +27,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty HubProperty = DependencyProperty.RegisterAttached(
 		name: "Hub",
 		propertyType: typeof(DragHub),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new FrameworkPropertyMetadata(defaultValue: null, FrameworkPropertyMetadataOptions.Inherits)
 	);
 
@@ -35,7 +35,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty SourcePolicyProperty = DependencyProperty.RegisterAttached(
 		name: "SourcePolicy",
 		propertyType: typeof(IDragSourcePolicy),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(null)
 	);
 
@@ -43,7 +43,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty DropPolicyProperty = DependencyProperty.RegisterAttached(
 		name: "DropPolicy",
 		propertyType: typeof(IDropPolicy),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(null)
 	);
 
@@ -51,7 +51,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty OptionsProperty = DependencyProperty.RegisterAttached(
 		name: "Options",
 		propertyType: typeof(DragOptions),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(null)
 	);
 
@@ -59,7 +59,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty AutoScrollProperty = DependencyProperty.RegisterAttached(
 		name: "AutoScroll",
 		propertyType: typeof(bool),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(true)
 	);
 
@@ -67,7 +67,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty OrientationProperty = DependencyProperty.RegisterAttached(
 		name: "Orientation",
 		propertyType: typeof(Orientation?),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(null)
 	);
 
@@ -75,7 +75,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty PreviewTemplateProperty = DependencyProperty.RegisterAttached(
 		name: "PreviewTemplate",
 		propertyType: typeof(DataTemplate),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(null)
 	);
 
@@ -83,7 +83,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty ShowsPreviewProperty = DependencyProperty.RegisterAttached(
 		name: "ShowsPreview",
 		propertyType: typeof(bool),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(true)
 	);
 
@@ -91,7 +91,7 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty ReordersWithKeysProperty = DependencyProperty.RegisterAttached(
 		name: "ReordersWithKeys",
 		propertyType: typeof(bool),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(true)
 	);
 
@@ -99,18 +99,18 @@ public static partial class DragDropBehavior
 	public static readonly DependencyProperty ReportFaultProperty = DependencyProperty.RegisterAttached(
 		name: "ReportFault",
 		propertyType: typeof(Action<Exception>),
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(null)
 	);
 
 	private static readonly DependencyProperty s_attacherProperty = DependencyProperty.RegisterAttached(
 		name: "Attacher",
-		propertyType: typeof(DragDropAttacher),
-		ownerType: typeof(DragDropBehavior),
+		propertyType: typeof(DragAndDropAttacher),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(null)
 	);
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.IsDragSource']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.IsDragSource']/*"/>
 	public static bool GetIsDragSource(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -126,7 +126,7 @@ public static partial class DragDropBehavior
 		element.SetValue(IsDragSourceProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.IsDropTarget']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.IsDropTarget']/*"/>
 	public static bool GetIsDropTarget(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -142,7 +142,7 @@ public static partial class DragDropBehavior
 		element.SetValue(IsDropTargetProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.Hub']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.Hub']/*"/>
 	public static DragHub? GetHub(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -158,7 +158,7 @@ public static partial class DragDropBehavior
 		element.SetValue(HubProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.SourcePolicy']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.SourcePolicy']/*"/>
 	public static IDragSourcePolicy? GetSourcePolicy(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -174,7 +174,7 @@ public static partial class DragDropBehavior
 		element.SetValue(SourcePolicyProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.DropPolicy']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.DropPolicy']/*"/>
 	public static IDropPolicy? GetDropPolicy(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -190,7 +190,7 @@ public static partial class DragDropBehavior
 		element.SetValue(DropPolicyProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.Options']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.Options']/*"/>
 	public static DragOptions? GetOptions(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -208,7 +208,7 @@ public static partial class DragDropBehavior
 		element.SetValue(OptionsProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.AutoScroll']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.AutoScroll']/*"/>
 	public static bool GetAutoScroll(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -226,7 +226,7 @@ public static partial class DragDropBehavior
 		element.SetValue(AutoScrollProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.Orientation']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.Orientation']/*"/>
 	public static Orientation? GetOrientation(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -242,7 +242,7 @@ public static partial class DragDropBehavior
 		element.SetValue(OrientationProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.PreviewTemplate']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.PreviewTemplate']/*"/>
 	public static DataTemplate? GetPreviewTemplate(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -258,7 +258,7 @@ public static partial class DragDropBehavior
 		element.SetValue(PreviewTemplateProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.ShowsPreview']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ShowsPreview']/*"/>
 	public static bool GetShowsPreview(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -274,7 +274,7 @@ public static partial class DragDropBehavior
 		element.SetValue(ShowsPreviewProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.ReordersWithKeys']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReordersWithKeys']/*"/>
 	public static bool GetReordersWithKeys(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -290,7 +290,7 @@ public static partial class DragDropBehavior
 		element.SetValue(ReordersWithKeysProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.ReportFault']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReportFault']/*"/>
 	public static Action<Exception>? GetReportFault(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -306,9 +306,9 @@ public static partial class DragDropBehavior
 		element.SetValue(ReportFaultProperty, value);
 	}
 
-	internal static DragDropAttacher? GetAttacher(FrameworkElement element) => (DragDropAttacher?)element.GetValue(s_attacherProperty);
+	internal static DragAndDropAttacher? GetAttacher(FrameworkElement element) => (DragAndDropAttacher?)element.GetValue(s_attacherProperty);
 
-	private static void SetAttacher(FrameworkElement element, DragDropAttacher? attacher) => element.SetValue(s_attacherProperty, attacher);
+	private static void SetAttacher(FrameworkElement element, DragAndDropAttacher? attacher) => element.SetValue(s_attacherProperty, attacher);
 
 	private static void HandleRoleChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
 	{

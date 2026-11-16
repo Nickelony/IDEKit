@@ -8,11 +8,11 @@
 	xmlns:local="clr-namespace:Nickelony.Toolkit.DragAndDrop.Wpf"
 	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
-	<sys:Double x:Key="{x:Static local:DragDropResourceKeys.DropLineThickness}">2</sys:Double>
+	<sys:Double x:Key="{x:Static local:DragAndDropResourceKeys.DropLineThickness}">2</sys:Double>
 
 	<Style TargetType="{x:Type local:DropLine}">
-		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropLineBackground}}" />
-		<Setter Property="Thickness" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropLineThickness}}" />
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropLineBackground}}" />
+		<Setter Property="Thickness" Value="{DynamicResource {x:Static local:DragAndDropResourceKeys.DropLineThickness}}" />
 
 		<Setter Property="Template">
 			<Setter.Value>

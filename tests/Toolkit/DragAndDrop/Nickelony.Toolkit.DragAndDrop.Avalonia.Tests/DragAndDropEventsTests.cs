@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 /// with no seam between the events and the handler, and runs one whole drag from a press to the drop.
 /// </summary>
 [TestClass]
-public sealed class DragDropEventsTests
+public sealed class DragAndDropEventsTests
 {
 	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(DragHub.DescriptorFormatName);
 
@@ -30,9 +30,9 @@ public sealed class DragDropEventsTests
 			SelectionMode = SelectionMode.Multiple,
 		};
 
-		DragDropBehavior.SetHub(list, hub);
-		DragDropBehavior.SetIsDragSource(list, true);
-		DragDropBehavior.SetIsDropTarget(list, true);
+		DragAndDropBehavior.SetHub(list, hub);
+		DragAndDropBehavior.SetIsDragSource(list, true);
+		DragAndDropBehavior.SetIsDropTarget(list, true);
 
 		return list;
 	}
@@ -81,7 +81,7 @@ public sealed class DragDropEventsTests
 		window.AddHandler(AvaloniaDragDrop.DropEvent, (_, e) => effects.Add(e.DragEffects), handledEventsToo: true);
 
 		DragDropEffects allowed = DragDropEffects.Move | DragDropEffects.Copy;
-		DragDropAttacher attacher = DragDropBehavior.GetAttacher(list)!;
+		DragAndDropAttacher attacher = DragAndDropBehavior.GetAttacher(list)!;
 
 		window.DragDrop(
 			point: Center(list, index: 2, along: 0.75),
@@ -158,7 +158,7 @@ public sealed class DragDropEventsTests
 		ListBox list = CreateList(out ObservableCollection<string> items, hub);
 		List<Exception> faults = [];
 
-		DragDropBehavior.SetReportFault(list, faults.Add);
+		DragAndDropBehavior.SetReportFault(list, faults.Add);
 
 		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(list);
 
@@ -175,7 +175,7 @@ public sealed class DragDropEventsTests
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		DragDropAttacher attacher = DragDropBehavior.GetAttacher(list)!;
+		DragAndDropAttacher attacher = DragAndDropBehavior.GetAttacher(list)!;
 
 		Assert.IsTrue(attacher.State.IsOver, "The drag started from the press and reached the list.");
 		Assert.AreEqual(2, attacher.State.IndicatorIndex);
@@ -203,8 +203,8 @@ public sealed class DragDropEventsTests
 
 		tree.DataTemplates.Add(new FuncTreeDataTemplate<FakeNode>((node, _) => new TextBlock { Text = node.Name }, node => node.Children ?? []));
 
-		DragDropBehavior.SetHub(tree, hub);
-		DragDropBehavior.SetIsDropTarget(tree, true);
+		DragAndDropBehavior.SetHub(tree, hub);
+		DragAndDropBehavior.SetIsDropTarget(tree, true);
 
 		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(tree);
 
@@ -239,7 +239,7 @@ public sealed class DragDropEventsTests
 			modifiers: RawInputModifiers.None
 		);
 
-		DragDropAttacher attacher = DragDropBehavior.GetAttacher(tree)!;
+		DragAndDropAttacher attacher = DragAndDropBehavior.GetAttacher(tree)!;
 
 		Assert.AreEqual(DropIndicatorKind.Item, attacher.State.Indicator, "The middle of a group is a drop inside it.");
 

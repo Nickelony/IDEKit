@@ -5,12 +5,12 @@ using Avalonia.Layout;
 
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 
-public static partial class DragDropBehavior
+public static partial class DragAndDropBehavior
 {
 	/// <summary>Identifies the <c>IsDragSource</c> attached property.</summary>
 	public static readonly AttachedProperty<bool> IsDragSourceProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
 		"IsDragSource",
-		typeof(DragDropBehavior),
+		typeof(DragAndDropBehavior),
 		defaultValue: false
 	);
 
@@ -19,14 +19,14 @@ public static partial class DragDropBehavior
 	/// </summary>
 	public static readonly AttachedProperty<bool> IsDropTargetProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
 		"IsDropTarget",
-		typeof(DragDropBehavior),
+		typeof(DragAndDropBehavior),
 		defaultValue: false
 	);
 
 	/// <summary>Identifies the <c>Hub</c> attached property, which the descendants of an element inherit.</summary>
 	public static readonly AttachedProperty<DragHub?> HubProperty = AvaloniaProperty.RegisterAttached<Control, DragHub?>(
 		name: "Hub",
-		ownerType: typeof(DragDropBehavior),
+		ownerType: typeof(DragAndDropBehavior),
 		defaultValue: null,
 		inherits: true
 	);
@@ -34,72 +34,72 @@ public static partial class DragDropBehavior
 	/// <summary>Identifies the <c>SourcePolicy</c> attached property.</summary>
 	public static readonly AttachedProperty<IDragSourcePolicy?> SourcePolicyProperty = AvaloniaProperty.RegisterAttached<Control, IDragSourcePolicy?>(
 		"SourcePolicy",
-		typeof(DragDropBehavior)
+		typeof(DragAndDropBehavior)
 	);
 
 	/// <summary>Identifies the <c>DropPolicy</c> attached property.</summary>
 	public static readonly AttachedProperty<IDropPolicy?> DropPolicyProperty = AvaloniaProperty.RegisterAttached<Control, IDropPolicy?>(
 		"DropPolicy",
-		typeof(DragDropBehavior)
+		typeof(DragAndDropBehavior)
 	);
 
 	/// <summary>Identifies the <c>Options</c> attached property.</summary>
 	public static readonly AttachedProperty<DragOptions?> OptionsProperty = AvaloniaProperty.RegisterAttached<Control, DragOptions?>(
 		"Options",
-		typeof(DragDropBehavior)
+		typeof(DragAndDropBehavior)
 	);
 
 	/// <summary>Identifies the <c>AutoScroll</c> attached property.</summary>
 	public static readonly AttachedProperty<bool> AutoScrollProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
 		"AutoScroll",
-		typeof(DragDropBehavior),
+		typeof(DragAndDropBehavior),
 		defaultValue: true
 	);
 
 	/// <summary>Identifies the <c>Orientation</c> attached property.</summary>
 	public static readonly AttachedProperty<Orientation?> OrientationProperty = AvaloniaProperty.RegisterAttached<Control, Orientation?>(
 		"Orientation",
-		typeof(DragDropBehavior)
+		typeof(DragAndDropBehavior)
 	);
 
 	/// <summary>Identifies the <c>PreviewTemplate</c> attached property.</summary>
 	public static readonly AttachedProperty<IDataTemplate?> PreviewTemplateProperty = AvaloniaProperty.RegisterAttached<Control, IDataTemplate?>(
 		"PreviewTemplate",
-		typeof(DragDropBehavior)
+		typeof(DragAndDropBehavior)
 	);
 
 	/// <summary>Identifies the <c>ShowsPreview</c> attached property.</summary>
 	public static readonly AttachedProperty<bool> ShowsPreviewProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
 		"ShowsPreview",
-		typeof(DragDropBehavior),
+		typeof(DragAndDropBehavior),
 		defaultValue: true
 	);
 
 	/// <summary>Identifies the <c>ReordersWithKeys</c> attached property.</summary>
 	public static readonly AttachedProperty<bool> ReordersWithKeysProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
 		"ReordersWithKeys",
-		typeof(DragDropBehavior),
+		typeof(DragAndDropBehavior),
 		defaultValue: true
 	);
 
 	/// <summary>Identifies the <c>ReportFault</c> attached property.</summary>
 	public static readonly AttachedProperty<Action<Exception>?> ReportFaultProperty = AvaloniaProperty.RegisterAttached<Control, Action<Exception>?>(
 		"ReportFault",
-		typeof(DragDropBehavior)
+		typeof(DragAndDropBehavior)
 	);
 
-	private static readonly AttachedProperty<DragDropAttacher?> s_attacherProperty = AvaloniaProperty.RegisterAttached<Control, DragDropAttacher?>(
+	private static readonly AttachedProperty<DragAndDropAttacher?> s_attacherProperty = AvaloniaProperty.RegisterAttached<Control, DragAndDropAttacher?>(
 		"Attacher",
-		typeof(DragDropBehavior)
+		typeof(DragAndDropBehavior)
 	);
 
-	static DragDropBehavior()
+	static DragAndDropBehavior()
 	{
 		IsDragSourceProperty.Changed.AddClassHandler<Control>(HandleRoleChanged);
 		IsDropTargetProperty.Changed.AddClassHandler<Control>(HandleRoleChanged);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.IsDragSource']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.IsDragSource']/*"/>
 	public static bool GetIsDragSource(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -115,7 +115,7 @@ public static partial class DragDropBehavior
 		element.SetValue(IsDragSourceProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.IsDropTarget']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.IsDropTarget']/*"/>
 	public static bool GetIsDropTarget(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -131,7 +131,7 @@ public static partial class DragDropBehavior
 		element.SetValue(IsDropTargetProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.Hub']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.Hub']/*"/>
 	public static DragHub? GetHub(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -147,7 +147,7 @@ public static partial class DragDropBehavior
 		element.SetValue(HubProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.SourcePolicy']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.SourcePolicy']/*"/>
 	public static IDragSourcePolicy? GetSourcePolicy(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -163,7 +163,7 @@ public static partial class DragDropBehavior
 		element.SetValue(SourcePolicyProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.DropPolicy']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.DropPolicy']/*"/>
 	public static IDropPolicy? GetDropPolicy(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -179,7 +179,7 @@ public static partial class DragDropBehavior
 		element.SetValue(DropPolicyProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.Options']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.Options']/*"/>
 	public static DragOptions? GetOptions(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -197,7 +197,7 @@ public static partial class DragDropBehavior
 		element.SetValue(OptionsProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.AutoScroll']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.AutoScroll']/*"/>
 	public static bool GetAutoScroll(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -215,7 +215,7 @@ public static partial class DragDropBehavior
 		element.SetValue(AutoScrollProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.Orientation']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.Orientation']/*"/>
 	public static Orientation? GetOrientation(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -231,7 +231,7 @@ public static partial class DragDropBehavior
 		element.SetValue(OrientationProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.PreviewTemplate']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.PreviewTemplate']/*"/>
 	public static IDataTemplate? GetPreviewTemplate(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -247,7 +247,7 @@ public static partial class DragDropBehavior
 		element.SetValue(PreviewTemplateProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.ShowsPreview']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ShowsPreview']/*"/>
 	public static bool GetShowsPreview(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -263,7 +263,7 @@ public static partial class DragDropBehavior
 		element.SetValue(ShowsPreviewProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.ReordersWithKeys']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReordersWithKeys']/*"/>
 	public static bool GetReordersWithKeys(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -279,7 +279,7 @@ public static partial class DragDropBehavior
 		element.SetValue(ReordersWithKeysProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragDropBehavior.xml" path="doc/members/member[@name='DragDropBehavior.ReportFault']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReportFault']/*"/>
 	public static Action<Exception>? GetReportFault(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -295,9 +295,9 @@ public static partial class DragDropBehavior
 		element.SetValue(ReportFaultProperty, value);
 	}
 
-	internal static DragDropAttacher? GetAttacher(Control element) => element.GetValue(s_attacherProperty);
+	internal static DragAndDropAttacher? GetAttacher(Control element) => element.GetValue(s_attacherProperty);
 
-	private static void SetAttacher(Control element, DragDropAttacher? attacher) => element.SetValue(s_attacherProperty, attacher);
+	private static void SetAttacher(Control element, DragAndDropAttacher? attacher) => element.SetValue(s_attacherProperty, attacher);
 
 	private static void HandleRoleChanged(Control element, AvaloniaPropertyChangedEventArgs e) => Refresh(element);
 }

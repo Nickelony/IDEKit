@@ -14,7 +14,7 @@ public sealed class SortedViewTests
 	[TestMethod]
 	public void AReorderInASortedView_IsRefusedWithTheReason()
 	{
-		using DragDropListTestHost host = new(itemCount: 4, name: index => new[] { "d", "b", "a", "c" }[index]);
+		using DragAndDropListTestHost host = new(itemCount: 4, name: index => new[] { "d", "b", "a", "c" }[index]);
 
 		ICollectionView view = CollectionViewSource.GetDefaultView(host.Items[0]);
 
@@ -24,7 +24,7 @@ public sealed class SortedViewTests
 
 		_ = host.Start(list: 0, index: 0);
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 
 		Assert.AreEqual(TransferEffects.None, list.HandleDragOver(host.OverItem(0, index: 2, along: 0.75)));
 		Assert.AreEqual("A sorted or grouped list cannot be reordered by dragging", host.HintOf(0));
@@ -36,7 +36,7 @@ public sealed class SortedViewTests
 	[TestMethod]
 	public void ADropBesideAnItemOfAFilteredView_LandsBesideItInTheSourceList()
 	{
-		using DragDropListTestHost host = new(itemCount: 5);
+		using DragAndDropListTestHost host = new(itemCount: 5);
 
 		ICollectionView view = CollectionViewSource.GetDefaultView(host.Items[0]);
 
@@ -47,7 +47,7 @@ public sealed class SortedViewTests
 		// The view shows a, c, d, e, so the second shown item is c, which the source holds at index 2.
 		_ = host.Start(list: 0, index: 0);
 
-		DragDropAttacher list = host.AttacherOf(0);
+		DragAndDropAttacher list = host.AttacherOf(0);
 
 		Assert.AreEqual(TransferEffects.Move, list.HandleDrop(host.OverItem(0, index: 1, along: 0.75)));
 
