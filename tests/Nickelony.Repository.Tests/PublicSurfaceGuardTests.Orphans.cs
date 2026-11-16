@@ -390,16 +390,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.ColorPicker.Wpf: ColorPickerLabels",
-			"scenario: A WPF host translates the texts of the default template of a picker (ColorPickerGuide)."
-		),
-
-		(
-			"Toolkit.ColorPicker.Avalonia: ColorPickerLabels",
-			"scenario: An Avalonia host translates the texts of the default template of a picker (ColorPickerGuide)."
-		),
-
-		(
 			"Toolkit.ColorPicker.Wpf: ColorSlider",
 			"scenario: A WPF host places the slider of one channel in a layout of its own, or retemplates it (ColorPickerGuide)."
 		),
@@ -417,16 +407,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.ColorPicker.Avalonia: ColorSquare",
 			"scenario: An Avalonia host places the saturation and value square in a layout of its own, or retemplates it (ColorPickerGuide)."
-		),
-
-		(
-			"Toolkit.ColorPicker.Wpf: ColorSwatchActionKind",
-			"scenario: A WPF host reads from the gesture of a grid what a person did on a swatch (ColorPickerGuide)."
-		),
-
-		(
-			"Toolkit.ColorPicker.Avalonia: ColorSwatchActionKind",
-			"scenario: An Avalonia host reads from the gesture of a grid what a person did on a swatch (ColorPickerGuide)."
 		),
 
 		(

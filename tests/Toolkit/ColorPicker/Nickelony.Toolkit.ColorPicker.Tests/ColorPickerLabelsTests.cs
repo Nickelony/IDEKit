@@ -1,10 +1,4 @@
-#if AVALONIA
-namespace Nickelony.Toolkit.ColorPicker.Avalonia.Tests;
-
-#else
-namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
-
-#endif // AVALONIA
+namespace Nickelony.Toolkit.ColorPicker.Tests;
 
 /// <summary>
 /// Verifies the texts of the picker: the defaults are English, a text is replaced with a <c>with</c> expression,

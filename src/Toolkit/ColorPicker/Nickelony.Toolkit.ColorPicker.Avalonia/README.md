@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-It targets `net8.0`, needs no editor control, and edits the colors of [`Nickelony.Toolkit.ColorSpaces`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.ColorSpaces/README.md).
+It targets `net8.0`, needs no editor control, and edits the colors of [`Nickelony.Toolkit.ColorSpaces`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.ColorSpaces/README.md). The palettes, the texts and the swatch gesture kinds are in [`Nickelony.Toolkit.ColorPicker`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker/README.md), which the package brings.
 
 ## Getting started
 

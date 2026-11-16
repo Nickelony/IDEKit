@@ -1,12 +1,6 @@
-#if AVALONIA
-namespace Nickelony.Toolkit.ColorPicker.Avalonia;
+namespace Nickelony.Toolkit.ColorPicker;
 
-#else
-namespace Nickelony.Toolkit.ColorPicker.Wpf;
-
-#endif // AVALONIA
-
-/// <summary>Classifies what a person did on a swatch of a <see cref="ColorSwatchGrid"/>.</summary>
+/// <summary>Classifies what a person did on a swatch of a <c>ColorSwatchGrid</c>.</summary>
 public enum ColorSwatchActionKind
 {
 	/// <summary>

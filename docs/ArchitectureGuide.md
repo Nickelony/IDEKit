@@ -384,12 +384,13 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   which references no UI framework. Each package references the theming leaf of its engine.
 - The color picker is the lookless `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker` and `ColorPickerButton` of
   `Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`, with the `ColorPickerPopup` that anchors a
-  picker to an element or a rectangle. Their shared halves, the key holder `ColorPickerResourceKeys` and the texts of
-  `ColorPickerLabels` are one source that both compile, because their brushes and elements are toolkit types, and the theme
-  files stay per engine. The color models, the hex format, the intensity split and the `ColorPalette` are in
-  `Nickelony.Toolkit.ColorSpaces`, which references no UI framework, so a package that needs no picker takes them too. Each
-  picker package references that leaf and the theming leaf of its engine. [The design note](ColorPickerDesign.md) gives the
-  reasons.
+  picker to an element or a rectangle. Their shared halves and the key holder `ColorPickerResourceKeys` are one source
+  that both compile, because their brushes and elements are toolkit types, and the theme files stay per engine. The
+  `ColorPalette`, the texts of `ColorPickerLabels` and the `ColorSwatchActionKind` are in `Nickelony.Toolkit.ColorPicker`,
+  which references no UI framework, so a view model names them with no engine reference. The color models, the hex format
+  and the intensity split are in `Nickelony.Toolkit.ColorSpaces`, which references no UI framework either, so a package
+  that needs no picker takes them too. Each picker package references both of them and the theming leaf of its engine.
+  [The design note](ColorPickerDesign.md) gives the reasons.
 - The warning that a lookless Avalonia control logs when its theme is not included, the warning that a lookless control logs
   when its template lacks an essential part, the HighContrast theme variant, and the `ThemeResourceSource` that a drawn
   surface reads its theme resources through are in `Nickelony.Toolkit.Theming.Avalonia` and `Nickelony.Toolkit.Theming.Wpf`,

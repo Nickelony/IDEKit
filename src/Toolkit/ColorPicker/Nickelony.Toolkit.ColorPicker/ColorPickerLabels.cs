@@ -1,10 +1,4 @@
-#if AVALONIA
-namespace Nickelony.Toolkit.ColorPicker.Avalonia;
-
-#else
-namespace Nickelony.Toolkit.ColorPicker.Wpf;
-
-#endif // AVALONIA
+namespace Nickelony.Toolkit.ColorPicker;
 
 /// <summary>The texts of the default template of a color picker, which a host replaces to translate them.</summary>
 /// <remarks>

@@ -95,6 +95,7 @@ jobs:
           dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests
+          dotnet build tests/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Tests
           dotnet build tests/Toolkit/Theming/Nickelony.Toolkit.Theming.Tests
           dotnet build tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Tests
           dotnet build tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands.Tests
@@ -263,6 +264,10 @@ jobs:
       - name: Test ColorSpaces
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test ColorPicker
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Theming
         if: success() || failure()

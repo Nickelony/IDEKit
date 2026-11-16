@@ -24,8 +24,10 @@ Light, Dark and high-contrast variants for each engine, and a host changes a key
 
 ## 2. The model
 
-The model lives in `Nickelony.Toolkit.ColorSpaces` beside `ArgbColor`, names no engine type and is the only place
-that converts between color spaces.
+The color model lives in `Nickelony.Toolkit.ColorSpaces` beside `ArgbColor`, names no engine type and is the only
+place that converts between color spaces. The palette, the texts and the gesture kinds, which also name no engine type,
+live in `Nickelony.Toolkit.ColorPicker`, the neutral package that the WPF and Avalonia pickers share, so a view model
+names them with no engine reference.
 
 - **Three spaces, one alpha.** `RgbColor`, `HsvColor` and `HslColor` hold `double` components and an `Alpha` that is
   opaque by default. Hue is in degrees, and every other component of a color in the picker is between 0 and 1.

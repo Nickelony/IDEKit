@@ -1,4 +1,6 @@
-namespace Nickelony.Toolkit.ColorSpaces.Tests;
+using Nickelony.Toolkit.ColorSpaces;
+
+namespace Nickelony.Toolkit.ColorPicker.Tests;
 
 [TestClass]
 public sealed class ColorPaletteTests

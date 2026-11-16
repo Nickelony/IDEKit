@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral parts of a color picker: the palettes of color slots that a picker shows as swatches, the texts of its default template, and the kinds of gesture a person makes on a swatch.</Description>
+		<PackageTags>color-picker;color;palette;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
+	</ItemGroup>
+</Project>

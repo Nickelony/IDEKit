@@ -9,6 +9,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.ColorPicker\Nickelony.Toolkit.ColorPicker.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
 		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
 	</ItemGroup>

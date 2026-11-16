@@ -2,9 +2,10 @@
 
 The color picker lets a person choose a color from a square, sliders, fields and swatches, in a popup behind a swatch
 button or inline in a window, and it takes its whole look from theme keys and templates. It is a `Toolkit` group,
-`Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`, over the color models of
-`Nickelony.Toolkit.ColorSpaces`, and it needs no editor. This guide covers the parts, the live and committed colors, the
-popup, the palettes, the intensity and the look. [The design note](ColorPickerDesign.md) gives the reasons.
+`Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`, over the palettes, the texts and the
+gesture kinds of `Nickelony.Toolkit.ColorPicker` and the color models of `Nickelony.Toolkit.ColorSpaces`, and it needs
+no editor. This guide covers the parts, the live and committed colors, the popup, the palettes, the intensity and the
+look. [The design note](ColorPickerDesign.md) gives the reasons.
 
 ## Show a swatch button
 
@@ -13,6 +14,7 @@ keyboard. Its `Picker` is the picker in the popup, where a host sets the palette
 committed colors:
 
 ```csharp
+using Nickelony.Toolkit.ColorPicker;
 using Nickelony.Toolkit.ColorPicker.Wpf;   // or Nickelony.Toolkit.ColorPicker.Avalonia
 using Nickelony.Toolkit.ColorSpaces;
 
@@ -100,10 +102,11 @@ while it is open.
 
 ## Palettes and recent colors
 
-A `ColorPalette` is a name and a list of slots that each hold a color or nothing. `Palettes` of a picker shows each one under
-its name, and `Recent` is the palette of the last colors that were committed, newest first and without repeats, up to
-`MaxRecentColors`. A host saves `Recent` and the editable palettes from their `Changed` events and fills them again at
-start-up.
+A `ColorPalette` is a name and a list of slots that each hold a color or nothing, and it lives in
+`Nickelony.Toolkit.ColorPicker`, so a view model holds one with no reference to an engine. `Palettes` of a picker shows
+each one under its name, and `Recent` is the palette of the last colors that were committed, newest first and
+without repeats, up to `MaxRecentColors`. A host saves `Recent` and the editable palettes from their `Changed` events and
+fills them again at start-up.
 
 | Gesture on a swatch | Result |
 | --- | --- |

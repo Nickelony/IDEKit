@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Nickelony.Toolkit.ColorPicker;
 using Nickelony.Toolkit.ColorPicker.Avalonia;
 using Nickelony.Toolkit.ColorSpaces;
 

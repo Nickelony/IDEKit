@@ -4,7 +4,7 @@
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:colorspaces="using:Nickelony.Toolkit.ColorSpaces"
+	xmlns:colorpicker="using:Nickelony.Toolkit.ColorPicker"
 	xmlns:local="using:Nickelony.Toolkit.ColorPicker.Avalonia"
 	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
 >
@@ -230,7 +230,7 @@
 
 						<ItemsControl Name="PART_Palettes" Focusable="False" IsTabStop="False" ItemsSource="{TemplateBinding Palettes}">
 							<ItemsControl.ItemTemplate>
-								<DataTemplate x:DataType="colorspaces:ColorPalette">
+								<DataTemplate x:DataType="colorpicker:ColorPalette">
 									<StackPanel Margin="0,8,0,0">
 										<TextBlock Classes="caption" Text="{Binding Name}" />
 										<local:ColorSwatchGrid Palette="{Binding}" SelectedColor="{Binding $parent[local:ColorPicker].LiveColor}" />

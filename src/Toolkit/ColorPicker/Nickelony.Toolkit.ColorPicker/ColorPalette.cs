@@ -1,4 +1,6 @@
-namespace Nickelony.Toolkit.ColorSpaces;
+using Nickelony.Toolkit.ColorSpaces;
+
+namespace Nickelony.Toolkit.ColorPicker;
 
 /// <summary>
 /// A named list of color slots, each holding a color or nothing, that a picker shows as a grid of swatches.

@@ -22,14 +22,6 @@ Nickelony.Toolkit.ColorSpaces.ColorChannel.Hue = 0 -> Nickelony.Toolkit.ColorSpa
 Nickelony.Toolkit.ColorSpaces.ColorChannel.Red = 3 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
 Nickelony.Toolkit.ColorSpaces.ColorChannel.Saturation = 1 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
 Nickelony.Toolkit.ColorSpaces.ColorChannel.Value = 2 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
-Nickelony.Toolkit.ColorSpaces.ColorPalette
-Nickelony.Toolkit.ColorSpaces.ColorPalette.Changed -> System.EventHandler?
-Nickelony.Toolkit.ColorSpaces.ColorPalette.ColorPalette(string! name, System.Collections.Generic.IEnumerable<Nickelony.Toolkit.ColorSpaces.ArgbColor?>! slots, bool isEditable = false) -> void
-Nickelony.Toolkit.ColorSpaces.ColorPalette.IsEditable.get -> bool
-Nickelony.Toolkit.ColorSpaces.ColorPalette.Name.get -> string!
-Nickelony.Toolkit.ColorSpaces.ColorPalette.Replace(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.ColorSpaces.ArgbColor?>! slots) -> void
-Nickelony.Toolkit.ColorSpaces.ColorPalette.SetSlot(int index, Nickelony.Toolkit.ColorSpaces.ArgbColor? color) -> void
-Nickelony.Toolkit.ColorSpaces.ColorPalette.Slots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorSpaces.ArgbColor?>!
 Nickelony.Toolkit.ColorSpaces.HslColor
 Nickelony.Toolkit.ColorSpaces.HslColor.Alpha.get -> double
 Nickelony.Toolkit.ColorSpaces.HslColor.Alpha.init -> void

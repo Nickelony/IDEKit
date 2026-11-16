@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Nickelony.Toolkit.ColorPicker;
 using Nickelony.Toolkit.ColorPicker.Wpf;
 using Nickelony.Toolkit.ColorSpaces;
 

@@ -1,12 +1,12 @@
 # Nickelony.Toolkit.ColorSpaces
 
-**Colors for any application**: an eight-bit ARGB value with hexadecimal parsing and formatting, luma and blending, the RGB, HSV and HSL models with an alpha channel, and palettes of color slots, independent of any UI toolkit.
+**Colors for any application**: an eight-bit ARGB value with hexadecimal parsing and formatting, luma and blending, and the RGB, HSV and HSL models with an alpha channel, independent of any UI toolkit.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.ColorSpaces.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.ColorSpaces)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references nothing, so a theme, an option record or a syntax highlighter can hold a color without taking a WPF or Avalonia type. A binding converts the value to the color type of its toolkit where it builds a brush, and the models are what the color picker of the Toolkit edits.
+The package references nothing, so a theme, an option record or a syntax highlighter can hold a color without taking a WPF or Avalonia type. A binding converts the value to the color type of its toolkit where it builds a brush, and the models are what the [color picker](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker/README.md) of the Toolkit edits.
 
 ## Getting started
 
@@ -40,7 +40,6 @@ RgbColor bright = new RgbColor(1.6, 0.8, 1.2).SplitIntensity(out double intensit
 - **The hue survives a gray.** `ToHsv` and `ToHsl` take the hue to report when a color has none, and the conversion between HSV and HSL copies the hue as it is.
 - **`SplitIntensity` takes the largest channel above 1 as an intensity** and `WithIntensity` multiplies it back, so a host that stores light colors with 1.0 as normal brightness edits the color in the range of a picker.
 - **`ColorChannel` names the component that a slider edits.** `HsvColor.GetChannel` and `WithChannel` read and write it as a position between 0 and 1.
-- **`ColorPalette` is a list of slots that hold a color or nothing**, with a change event for a host that saves the custom colors of a user. It is used from one thread.
 
 ## License
 

@@ -1,0 +1,56 @@
+#nullable enable
+Nickelony.Toolkit.ColorPicker.ColorPalette
+Nickelony.Toolkit.ColorPicker.ColorPalette.Changed -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.ColorPalette.ColorPalette(string! name, System.Collections.Generic.IEnumerable<Nickelony.Toolkit.ColorSpaces.ArgbColor?>! slots, bool isEditable = false) -> void
+Nickelony.Toolkit.ColorPicker.ColorPalette.IsEditable.get -> bool
+Nickelony.Toolkit.ColorPicker.ColorPalette.Name.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPalette.Replace(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.ColorSpaces.ArgbColor?>! slots) -> void
+Nickelony.Toolkit.ColorPicker.ColorPalette.SetSlot(int index, Nickelony.Toolkit.ColorSpaces.ArgbColor? color) -> void
+Nickelony.Toolkit.ColorPicker.ColorPalette.Slots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorSpaces.ArgbColor?>!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.<Clone>$() -> Nickelony.Toolkit.ColorPicker.ColorPickerLabels!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Accept.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Accept.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Alpha.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Alpha.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.AlphaName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.AlphaName.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Blue.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Blue.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.BlueName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.BlueName.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Cancel.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Cancel.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ColorPickerLabels() -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Details.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Details.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Equals(Nickelony.Toolkit.ColorPicker.ColorPickerLabels? other) -> bool
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Green.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Green.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.GreenName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.GreenName.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hex.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hex.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hue.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hue.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Intensity.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Intensity.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Recent.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Recent.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Red.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Red.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.RedName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.RedName.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Square.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Square.init -> void
+Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind.Assign = 1 -> Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind.Choose = 0 -> Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind.Clear = 2 -> Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind.Commit = 3 -> Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind
+override Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Equals(object? obj) -> bool
+override Nickelony.Toolkit.ColorPicker.ColorPickerLabels.GetHashCode() -> int
+override Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ToString() -> string!
+static Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Default.get -> Nickelony.Toolkit.ColorPicker.ColorPickerLabels!
+static Nickelony.Toolkit.ColorPicker.ColorPickerLabels.operator !=(Nickelony.Toolkit.ColorPicker.ColorPickerLabels? left, Nickelony.Toolkit.ColorPicker.ColorPickerLabels? right) -> bool
+static Nickelony.Toolkit.ColorPicker.ColorPickerLabels.operator ==(Nickelony.Toolkit.ColorPicker.ColorPickerLabels? left, Nickelony.Toolkit.ColorPicker.ColorPickerLabels? right) -> bool
