@@ -4,13 +4,13 @@
 and reconciles the changes missed while a watcher was unavailable. This guide owns the debounce and retry
 policy, the supervisor and its recovery, the snapshot tracker, and the seams that substitute the engine.
 
-The package references `Nickelony.Toolkit.LocalPaths`, for the local-path comparison,
-`Nickelony.Toolkit.AsyncCoordination`, for the cancellation of its lifetime token and the observation of its
-background tasks, `Nickelony.Toolkit.AtomicFiles`, for the test of a sharing violation, and the logging
-abstractions, so a host adopts file watching without an editor or UI-framework dependency.
-`Nickelony.Lsp.Provider` builds its workspace watching on it, and `Nickelony.Toolkit.QuickPick.Files` builds the
-file list of its quick open on it. The reload coordinator of `Nickelony.CodeKit.Documents` takes paths and no
-batch, so a host connects a batch to it itself, as [Reloading changed files](#reloading-changed-files) shows.
+The package references `Nickelony.Toolkit.LocalPaths` for the local-path comparison,
+`Nickelony.Toolkit.AsyncCoordination` for the cancellation of its lifetime token and the observation of its
+background tasks, and `Nickelony.Toolkit.AtomicFiles` for the test of a sharing violation. It also uses the
+logging abstractions, so a host adopts file watching without an editor or UI-framework dependency.
+`Nickelony.Lsp.Provider` and `Nickelony.Toolkit.QuickPick.Files` build their workspace watching and their
+quick-open file list on it. The reload coordinator of `Nickelony.CodeKit.Documents` takes paths and no batch,
+so a host connects a batch to it itself, as [Reloading changed files](#reloading-changed-files) shows.
 
 ## Example
 
@@ -42,34 +42,37 @@ A host that watches for the life of a window uses a [supervisor](#the-supervisor
 ## Specifications
 
 A `FileWatchSpecification` is a file-name filter and a flag that recurses into subdirectories. The filter is
-not empty or whitespace-only, holds no directory separator and is neither rooted nor `.` or `..`; the watcher
-and the tracker validate it and throw `ArgumentException` otherwise. Matching uses the runtime's simple
-wildcard grammar, where `*` matches any run of characters and `?` matches one, and `*.*` reads as `*`, so the
-watcher and the tracker's wildcard walk select the same files. The casing rule follows the
-`LocalPathComparisonPolicy` that the host passes. An empty specification list is rejected, so a host that
-wants no watching creates no watcher.
+not `null`, empty or whitespace-only, holds no directory separator, and is neither rooted nor `.` or `..`. The
+watcher and the tracker validate it and throw `ArgumentException` otherwise.
+
+Matching uses the runtime's simple wildcard grammar, where `*` matches any run of characters and `?` matches
+one, and `*.*` reads as `*`, so the watcher and the tracker's wildcard walk select the same files. The casing
+rule follows the `LocalPathComparisonPolicy` that the host passes. An empty specification list is rejected, so
+a host that wants no watching creates no watcher.
 
 ## The watcher
 
-`FileWatcher` queues each event of its `FileSystemWatcher` instances as a `FileChange` with a `FileChangeKind`. A
-rename reports a deleted change for the old path and a created change for the new path, each only when that endpoint
-still matches a specification.
+`FileWatcher` queues each event of its `FileSystemWatcher` instances as a `FileChange` with a
+`FileChangeKind`. A rename reports a deleted change for the old path and a created change for the new path,
+and each endpoint counts only when it still matches a specification.
 
 The watcher starts one unfiltered `FileSystemWatcher` per `IncludeSubdirectories` value and forwards an event only
 when a specification of that value matches its file name. Each `FileSystemWatcher` holds its own OS handle and buffer,
 and before .NET 11 its own inotify instance on Linux, against a default limit of 128 per user.
 
-- Changes within the debounce delay of each other form one batch. A sustained stream still dispatches at least
-  once per maximum dispatch delay. `FileWatcherOptions` sets both values, the attempt limit below and the buffer size of
-  each native watcher, and a `FileWatcher` built without options uses `FileWatcherOptions.Default`.
-- One dispatch runs at a time, and the same path coalesces to one change. A delete followed by a create of the same
-  path in one batch is delivered as one `Changed`, because a program that saves through a replace shows exactly
-  that pair. A replacement that changes only the casing stays a delete and a create, and so does a pair whose path is
-  a folder when the batch is delivered, because a folder that was swapped changes what the tree lists. A delete and a
-  create in two batches stay two changes. A folder that a file replaces still folds into one `Changed` of the file,
-  which says nothing of the files the folder held, so a host that tracks those rescans.
-- A change can arrive more than once: after a recovery, a change can come from the replacement watcher and again from
-  the reconciliation, so a host applies each change idempotently.
+- Changes within the debounce delay of each other form one batch, and a sustained stream still dispatches
+  at least once per maximum dispatch delay. `FileWatcherOptions` sets both delays, the attempt limit
+  (`MaxDispatchAttempts`) and the buffer size of each native watcher, and a `FileWatcher` built without
+  options uses `FileWatcherOptions.Default`.
+- One dispatch runs at a time, and the same path coalesces to one change.
+- A delete followed by a create of the same path in one batch is delivered as one `Changed`, because a program
+  that saves through a replace shows exactly that pair. A delete and a create in two batches stay two changes.
+- A replacement that changes only the casing stays a delete and a create. So does a pair whose path is a
+  folder when the batch is delivered, because a folder that was swapped changes what the tree lists.
+- A folder that a file replaces still folds into one `Changed` of the file, which says nothing of the files
+  the folder held, so a host that tracks those rescans.
+- A change can arrive more than once, after a recovery, from both the replacement watcher and the
+  reconciliation, so a host applies each change idempotently.
 - A failed dispatch retries with bounded exponential backoff that starts at the debounce delay. When the
   attempt limit is reached the batch is dropped, the watchers stop and the owner is told once through the failure
   callback, so it can replace the watcher.
@@ -106,34 +109,36 @@ only `Entries` to `ApplyTrackedChanges` leaves a locked file unapplied, so a lat
 
 ## The supervisor
 
-A `FileWatchSupervisor` owns the watcher and the tracked snapshot of one root folder, and a failure of that
+A `FileWatchSupervisor` owns the watcher and the tracked snapshot of one root folder. A failure of that
 watcher stays inside the root.
 
 1. `EnsureWatcherStartedAsync` starts the watcher when the owner enables watching, and captures the baseline
    snapshot. The start and the capture run outside the supervisor lock, so disposal and failure handling stay
    responsive.
    - A call that arrives during a start waits for it to settle and then decides again.
-   - A failure that the watcher reports before its start settles is recovered after the capture, and disposal during
-     a start disposes the watcher without a failure report. A failure that it reports while the capture runs
-     replaces the watcher at once, and the reconciliation waits for the baseline.
+   - A failure that the watcher reports before its start settles is recovered after the capture.
+   - A failure that it reports while the capture runs replaces the watcher at once, and the reconciliation
+     waits for the baseline.
+   - Disposal during a start disposes the watcher when that start ends, and reports no failure.
    - A canceled token stops the capture and disposes the watcher it started, so the next call starts over and
      captures the baseline.
-   - Disposal stops a capture that is walking the root, whether it is the baseline, a recovery or a rescan, and a
-     stopped recovery or rescan dispatches nothing.
-2. A failure that a watcher reports replaces that watcher: the supervisor starts a replacement at once, and a
-   background reconciliation then clones the tracked snapshot, captures a fresh snapshot and dispatches the delta
-   between the two. A failure callback for a watcher that was already replaced is stale and ignored. A replacement
-   that fails before its start settles is replaced in turn, a bounded number of times for one failure notice, and then
-   the supervisor releases it and reports `RecoveryFailed`.
+   - Disposal stops a capture that walks the root, whether baseline, recovery or rescan, and a stopped
+     recovery or rescan dispatches nothing.
+2. A failure that a watcher reports replaces that watcher. The supervisor starts a replacement at once, and a
+   background reconciliation then clones the tracked snapshot, captures a fresh snapshot and dispatches the
+   delta between the two.
+   - A failure callback for a watcher that was already replaced is stale and ignored.
+   - A replacement that fails before its start settles is replaced in turn, a bounded number of times for one
+     failure notice. Then the supervisor releases it and reports `RecoveryFailed`.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
    `FileWatchFailure` with the code `StartFailed`, `RecoveryFailed` or `ReconciliationFailed`, until a watcher
-   starts again. A root that does not exist reports nothing, because nothing can be watched there, unless the owner
-   opts in to the [retry of a missing root](#a-missing-root).
+   starts again or the failure code changes. A root that does not exist reports nothing, because nothing can
+   be watched there, unless the owner opts in to the [retry of a missing root](#a-missing-root).
 
-The hooks carry everything the owner decides: the enabled and disposed probes, the failure report, the dispatch of
-coalesced batches (which names the delivering supervisor, so a nested root's own watcher stays the single forwarder
-for its subtree) and the observation of the supervisor's background tasks. The supervisor never reads the owner's
-state itself, so a host decides when watching is wanted and when the owner is gone.
+The hooks carry the owner's decisions: the enabled and disposed probes, the failure report, the dispatch of
+coalesced batches, and the observation of background tasks. The dispatch names the delivering supervisor, so a
+nested root's own watcher stays the single forwarder for its subtree. The supervisor never reads the owner's
+state, so the host decides when watching is wanted and when the owner is gone.
 
 The supervisor runs `IsEnabled` and `IsDisposed` under its own lock, so they must return without blocking and
 never call back into the supervisor. The watcher factory and the start of the watcher run outside the lock.
@@ -143,22 +148,23 @@ never call back into the supervisor. The watcher factory and the start of the wa
 watcher's notification lock, so they must return promptly and leave long work to a background task.
 
 `ObserveBackgroundTask` is optional: without it, the supervisor logs the fault of a background task to its own
-logger as a warning. A host that reports the fault elsewhere supplies the hook and passes the task to
-`TaskFaultObserver.ObserveAsync` from `Nickelony.Toolkit.AsyncCoordination`, which calls a delegate with the fault of
-a task nobody awaits.
+logger as a warning. A host that reports the fault elsewhere supplies the hook and passes each task to
+`TaskFaultObserver.ObserveAsync` from `Nickelony.Toolkit.AsyncCoordination`, which calls a delegate with the
+fault of a task nobody awaits.
 
 The owner also keeps the recovery baseline current:
 
 - **`ApplyTrackedChanges`.** The owner passes the changes of each forwarded batch to it. Without the call, a
   recovery replays every change since the start, because the tracked snapshot never moves.
-- **`RescanAsync`.** The owner calls it after it dropped buffered changes of the root, and the supervisor dispatches
-  what the tracked snapshot lacks. Its token stops the capture before the capture replaces the tracked snapshot,
-  and a cancellation after that point still reaches the dispatch. A rescan that follows a faulted dispatch also
-  delivers the difference that dispatch lost.
+- **`RescanAsync`.** The owner calls it after it dropped buffered changes of the root, and the supervisor
+  dispatches what the tracked snapshot lacks.
+  - A rescan does nothing while the root's watcher is not running, because the next recovery or start captures
+    the root itself.
+  - Its token stops the capture before the capture replaces the tracked snapshot, and a cancellation after
+    that point still reaches the dispatch.
+  - A rescan that follows a faulted dispatch also delivers the difference that dispatch lost.
 - **`IsWatcherActive`.** An owner with nested roots reads it to forward a subtree through the outer watcher while the
   root's own watcher is inactive.
-
-[Reloading changed files](#reloading-changed-files) wires a supervisor in one example.
 
 ### Start and recovery
 
@@ -185,24 +191,28 @@ replacing a watcher.
                                              dispatch it, then clear the owner's view
 ```
 
-- **One fence.** The step that installs the first watcher opens the baseline capture under the same lock, so no
-  failure can reach a recovery between the install and the fence. A reconciliation, whether it follows a recovery or
-  a rescan, waits for the baseline before it reads the tracked snapshot. A failure at startup therefore compares
-  against the baseline and does not report every file as created.
-- **A baseline that never published.** A capture the token canceled leaves nothing to compare with, so the waiting
-  reconciliation captures the root and dispatches nothing.
-- **The latest reconciliation owns the delta.** An earlier reconciliation that finishes its capture after a later
-  one began dispatches nothing, because the later one compares against the same view and reports a superset. A later
-  one whose capture faults hands the delta to the newest earlier one that is still capturing; when none is left, the
-  next recovery or `RescanAsync` dispatches it.
-- **A missing root.** See [A missing root](#a-missing-root).
-- **A faulted dispatch keeps the delta.** The capture has replaced the tracked snapshot by then, so the supervisor
-  keeps the snapshot the owner last saw until a dispatch of the delta succeeds. A recovery retries the dispatch with
-  bounded exponential backoff, because no caller awaits it, and a retry that finds a newer reconciliation holding the
-  delta sends nothing, so an older delta never follows a newer one. When the attempts run out, the fault reaches
-  `ObserveBackgroundTask`, `ReportFailure` receives `ReconciliationFailed` because the owner's view of the root is
-  stale, and the next recovery or `RescanAsync` dispatches the delta again. A rescan does not retry and reports no
-  failure: its returned task faults, and the caller decides.
+- **One fence.** The step that installs the first watcher opens the baseline capture under the same lock, so
+  no failure can reach a recovery between the install and the fence.
+- **A reconciliation waits for the baseline.** It follows a recovery or a rescan, and it waits for the
+  baseline before it reads the tracked snapshot. A failure at startup therefore compares against the baseline
+  and does not report every file as created.
+- **A baseline that never published.** A capture the token canceled leaves nothing to compare with, so the
+  waiting reconciliation captures the root and dispatches nothing. That capture is the baseline of the runs
+  after it.
+- **The latest reconciliation owns the delta.** An earlier one that finishes its capture after a later one
+  began dispatches nothing, because the later one compares against the same view and reports a superset.
+- **A hand-off keeps the delta moving.** A later one whose capture does not publish hands the delta to the
+  newest earlier one that is still capturing. When none is left, the next recovery or `RescanAsync` dispatches
+  it.
+- **A faulted dispatch keeps the delta.** The capture has replaced the tracked snapshot by then, so the
+  supervisor keeps the snapshot the owner last saw until a dispatch of the delta succeeds.
+- **A recovery retries the dispatch.** It uses bounded exponential backoff, because no caller awaits it. A
+  retry that finds a newer reconciliation holding the delta sends nothing, so an older delta never follows a
+  newer one.
+- **Exhausted attempts report a failure.** The fault reaches `ObserveBackgroundTask`, and `ReportFailure`
+  receives `ReconciliationFailed`, because the owner's view of the root is stale. The next recovery or
+  `RescanAsync` dispatches the delta again.
+- **A rescan does not retry.** It reports no failure: its returned task faults, and the caller decides.
 
 ### A missing root
 
@@ -219,11 +229,13 @@ a test or a host supplies the clock:
   what changed while the root was missing instead of replacing the snapshot with a new baseline.
 - Disabling watching through `IsEnabled`, or disposing the supervisor, ends the retries.
 
-A real watcher on a deleted or renamed root does not raise a watcher error on every platform, and the native watchers
-keep reporting changes under paths that are gone. A watcher therefore checks that the root exists before it dispatches
-each batch, and a missing root drops the batch and counts as a watcher failure, so a supervisor recovers as it does
-from any failure and the retry above takes over. A root that is removed or renamed while nothing changes below it is
-noticed at the next change. The integration test of the deleted root ends inconclusive where the platform raises none.
+A real watcher on a deleted or renamed root does not raise a watcher error on every platform, and the native
+watchers keep reporting changes under paths that are gone. A watcher therefore checks that the root exists
+before it dispatches each batch. A missing root drops the batch and counts as a watcher failure, so a
+supervisor recovers as it does from any failure, and the retry above takes over.
+
+A root that is removed or renamed while nothing changes below it is noticed at the next change. The
+integration test of the deleted root ends inconclusive where the platform raises none.
 
 ## How a change travels
 
@@ -233,10 +245,10 @@ A change reaches the owner in four steps under a supervisor:
    split into its two endpoints, and each endpoint is matched on its own.
 2. The debouncer coalesces the change by path with the other pending changes and restarts its timer, which is held to
    the maximum dispatch delay.
-3. When the timer fires, the dispatcher drains the pending changes into a `FileChangeBatch`, sets aside the files
-   that a [locked-file wait](#locked-files) holds back, and calls the dispatch callback of the watcher. A batch that
-   fails is requeued ahead of newer changes and retried with backoff, and once the retries run out the watcher stops
-   and reports through its failure callback.
+3. When the timer fires, the dispatcher drains the pending changes into a `FileChangeBatch`, sets aside the
+   files that a [locked-file wait](#locked-files) holds back, and calls the watcher's dispatch callback. A
+   failed batch is requeued ahead of newer changes and retried with backoff. When the retries run out, the
+   watcher stops and reports through its failure callback.
 4. The callback of a watcher that a supervisor made is `FileWatchSupervisorHooks.DispatchAsync`, which receives the
    supervisor and the batch. The owner passes the changes of the batch to `ApplyTrackedChanges` so the tracked snapshot
    follows, and it forwards the batch to its consumer.
@@ -246,11 +258,13 @@ A recovery or a rescan skips the first three steps: the delta between two snapsh
 
 ## The snapshot tracker
 
-`FileSnapshotTracker` tracks the last known file set of a root so that a recovery reports a delta instead of a
-full rescan. A capture claims an ordering ticket before the walk, and an apply that claimed a later ticket wins, so
-a recovery capture cannot resurrect a stale entry over a concurrent apply's commit. A capture against a
-briefly-missing root keeps the previous snapshot instead of installing an empty one, which would make the next
-delta report every file as created.
+`FileSnapshotTracker` tracks the last known file set of a root, so that a recovery reports a delta instead of
+a full rescan. Two rules govern its entries:
+
+- A capture claims an ordering ticket before the walk, and an apply that claimed a later ticket wins, so a
+  recovery capture cannot resurrect a stale entry over a concurrent apply's commit.
+- A capture against a briefly-missing root keeps the previous snapshot instead of installing an empty one,
+  which would make the next delta report every file as created.
 
 `FileSnapshotWalker` reads the files from the file system, and `FileSnapshotDiffer` turns two snapshots into the
 changes that reconcile them. The tracker exposes the delta through `IFileSnapshotTracker`, so a substituted tracker
@@ -259,12 +273,14 @@ decides which vanished paths count as deleted and the supervisor reads no file i
 A walk follows the watch specifications and applies these rules:
 
 - It includes hidden and system files, because the file-system watcher observes them.
-- It excludes every link, an entry with a link target such as a symbolic link or a junction, because a link can loop or
-  lead out of the root. On Windows the reparse-point attribute also marks a cloud-sync placeholder, such as a file that
-  OneDrive keeps on demand, and a deduplicated file. Neither has a link target, so the walk includes them, and it does
-  so in every process: a process in the expose mode of the placeholder compatibility setting sees every file and
-  folder of a synced folder with the attribute, so a test of the attribute alone would list none. The
-  `FileSystemLinkProbe` of `Nickelony.Toolkit.LocalPaths` makes the test.
+- It excludes every link, an entry with a link target such as a symbolic link or a junction, because a link
+  can loop or lead out of the root.
+- On Windows the reparse-point attribute also marks a cloud-sync placeholder, such as a file that OneDrive
+  keeps on demand, and a deduplicated file. Neither has a link target, so the walk includes them in every
+  process.
+- A process in the expose mode of the placeholder compatibility setting sees every file and folder of a synced
+  folder with the attribute, so a test of the attribute alone would list none. The `FileSystemLinkProbe` of
+  `Nickelony.Toolkit.LocalPaths` makes the test.
 - It never opens a file that the provider keeps online only, because opening it downloads it. Such a file gets an entry
   from its length and last write time with the fingerprint zero, and the reuse of a held fingerprint keeps the entry
   steady when the file is downloaded later.
@@ -274,9 +290,9 @@ A walk follows the watch specifications and applies these rules:
 - A file-system fault such as a folder that vanishes mid-walk is logged at debug level and does not fail the
   capture.
 - It reads the length and the last write time of each file from the folder enumeration, so a file whose
-  fingerprint it reads needs no stat of its own; on Windows a reuse candidate is confirmed with one stat, as
-  [Fingerprint reuse](#fingerprint-reuse) says. A literal filter that does not recurse reads its one path with a
-  stat.
+  fingerprint it reads needs no stat of its own.
+- On Windows a reuse candidate is confirmed with one stat, as [Fingerprint reuse](#fingerprint-reuse) says. A
+  literal filter that does not recurse reads its one path with a stat.
 - A `FileSnapshotEntry` records the last write time, the length, and a content fingerprint.
 - A capture reuses the held fingerprint of an unchanged file instead of opening it, as
   [Fingerprint reuse](#fingerprint-reuse) describes.
@@ -292,18 +308,21 @@ A capture reuses the fingerprint of a file that the tracked snapshot already hol
 The file's length and last write time equal the held entry's, and that write time is at least two seconds
 older than the start of the capture that produced the held entry. Every other file is fingerprinted again.
 
-On Windows the directory index that the enumeration reads can lag behind a file that a process still holds open
-for writing, so a capture confirms a reuse candidate with a stat of the file before it reuses the fingerprint.
-Every file it fingerprints records the length and last write time of the handle that the fingerprint opens, so
-consecutive captures of such a file agree. On Unix the enumeration reads `lstat`, which is current, so no extra
-stat runs.
+On Windows the directory index can lag behind a file that a process still holds open for writing, so a capture
+confirms a reuse candidate with a stat of the file before it reuses the fingerprint. Every file it
+fingerprints records the length and last write time of the handle that the fingerprint opens, so consecutive
+captures of such a file agree. On Unix the enumeration reads `lstat`, which is current, so no extra stat runs.
 
 The two-second margin exists because a file system with a coarse clock can give a write that follows a
 fingerprint read the same timestamp, so a recent write cannot vouch for the content read earlier. The tracker
-keeps one start time per snapshot. A capture or an applied change fingerprinted each entry after that start,
-except an entry whose fingerprint a capture reused from the snapshot before it; that entry passed the same age
-test against the earlier start, so the margin holds for all of them. The rule assumes file times from the local
-clock, so a network share whose clock runs more than two seconds behind can hide a same-length rewrite.
+keeps one start time per snapshot.
+
+A capture or an applied change fingerprints each entry after that start, except an entry whose fingerprint a
+capture reused from the snapshot before it. That entry passed the same age test against the earlier start, so
+the margin holds for all of them.
+
+The rule assumes file times from the local clock, so a network share whose clock runs more than two seconds
+behind can hide a same-length rewrite.
 
 A rewrite that leaves both the length and the write time unchanged is not detected, such as a same-length
 rewrite that restores an older write time or a write through a memory-mapped view. A capture of files that are
@@ -311,26 +330,31 @@ unchanged and older than the margin opens none of them.
 
 ## Substituting the engine
 
-`IFileWatcher` and `IFileSnapshotTracker` are the two seams. A host that observes a different file view than the real
-file system, such as a virtual folder, returns its own implementations from a `FileWatcherFactory` and a
-`FileSnapshotTrackerFactory`. The two must agree on the file view: a tracker that captures from the real file system
-produces a delta that does not match the changes of a substituted watcher. A `FileWatchSupervisorRequest` that
-leaves both factories `null` selects the stock `FileWatcher` and `FileSnapshotTracker`, each with the path comparison
-of the platform and the logger of the supervisor, and the stock watcher takes the `FileWatcherOptions` of the request's
-`WatcherOptions`, or the defaults.
+`IFileWatcher` and `IFileSnapshotTracker` are the two seams. A host that observes a different file view than
+the real file system, such as a virtual folder, returns its own implementations from a `FileWatcherFactory`
+and a `FileSnapshotTrackerFactory`. The two must agree on the file view, because a tracker that captures from
+the real file system produces a delta that does not match the changes of a substituted watcher.
 
-A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`, whose `FileWatcherStartOutcome` is
-`Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`, `RootFolderMissing` or `StartupFailed` for one
-that does not; `Unknown`, the zero value, is no answer. A substituted tracker keeps its snapshots as
-`FileSnapshotEntry` values keyed by normalized path, and `FileSnapshotDiffer.Build` turns two such snapshots into the
-changes that reconcile them.
+A `FileWatchSupervisorRequest` that leaves both factories `null` selects the stock `FileWatcher` and
+`FileSnapshotTracker`, each with the path comparison of the platform and the logger of the supervisor. The
+stock watcher takes the `FileWatcherOptions` of the request's `WatcherOptions`, or the defaults.
+
+A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`. Its
+`FileWatcherStartOutcome` is `Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`,
+`RootFolderMissing` or `StartupFailed` for one that does not. `Unknown`, the zero value, is no answer.
+
+A substituted tracker keeps its snapshots as `FileSnapshotEntry` values keyed by normalized path, and
+`FileSnapshotDiffer.Build` turns two such snapshots into the changes that reconcile them.
 
 ## Reloading changed files
 
-A host that reloads documents passes a `FileChangeBatch` to `QueueFileChanges` of `Nickelony.CodeKit.Documents`, which queues the
-created and the changed files on a `FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`. The dispatch
-queues the paths and starts a pass without awaiting it: a conflict prompt would stall the watcher, and an exception
-from the pass would count as a failed dispatch, which the watcher retries and then drops with its batch.
+A host that reloads documents passes a `FileChangeBatch` to `QueueFileChanges` of
+`Nickelony.CodeKit.Documents`. It queues the created and the changed files on a
+`FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`.
+
+The dispatch queues the paths and starts a pass without awaiting it. A conflict prompt would stall the
+watcher, and an exception from the pass would count as a failed dispatch, which the watcher retries and then
+drops with its batch.
 
 A host that keeps reloading for the life of a window watches through a `FileWatchSupervisor`, so the reloads
 survive an engine error that would stop a [bare watcher](#the-watcher) for good. The supervisor
@@ -362,19 +386,20 @@ var supervisor = new FileWatchSupervisor(
 await supervisor.EnsureWatcherStartedAsync(lifetime);
 ```
 
-A reload that must read each file complete sets `WatcherOptions` of the request to a `FileWatcherOptions` with a
-positive `MaxLockedFileWait`, so a file that its writer still holds reloads once after the writer closes it.
-`QueueFileChanges` and `ApplyTrackedChanges` read `Entries` only, so a file in `LockedChanges` is neither reloaded nor
-applied, and the host tells the user from that list.
+A reload that must read each file complete sets `WatcherOptions` to a `FileWatcherOptions` with a positive
+`MaxLockedFileWait`, so a file its writer still holds reloads once the writer closes it. `QueueFileChanges`
+and `ApplyTrackedChanges` read `Entries` only, so a file in `LockedChanges` is neither reloaded nor applied,
+and the host tells the user from that list.
 
 ## Limitations
 
 - The pattern applies to folders too, because the engine matches it against the name of every item it reports.
-  A `*` filter reports the creation, change and deletion of a folder as a `FileChange` that names the folder, and a
-  renamed folder that matches is a deletion of the old path and a creation of the new one, with no change for the
-  files below it. A filter such as `*.cs` reports nothing for a folder whose name does not match, so the changes
-  to the files below a folder that moves in, moves out or is renamed under such a name go unreported until
-  `RescanAsync` or a recovery reconciles them.
+- A `*` filter reports the creation, change and deletion of a folder as a `FileChange` that names the folder.
+  A renamed folder that matches is a deletion of the old path and a creation of the new one, with no change
+  for the files below it.
+- A filter such as `*.cs` reports nothing for a folder whose name does not match, so the changes to the files
+  below a folder that moves in, moves out or is renamed under such a name go unreported until `RescanAsync` or
+  a recovery reconciles them.
 - Patterns are file-name filters under one root. A host that watches several roots creates one supervisor per root.
 - A watcher can lose changes: a dispatch that keeps failing stops it, and disposal drops the changes it has
   not delivered. The supervisor replaces a failed watcher and reconciles the missed changes through the
