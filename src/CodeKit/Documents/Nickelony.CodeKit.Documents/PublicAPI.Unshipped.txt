@@ -276,6 +276,7 @@ Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.Canceled = 9 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.ExternalFileConflict = 7 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.FileMissing = 12 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.NotOnDisk = 11 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.ReadFailed = 8 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome

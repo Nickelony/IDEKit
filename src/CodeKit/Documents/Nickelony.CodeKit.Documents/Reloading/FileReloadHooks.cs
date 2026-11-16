@@ -52,9 +52,9 @@ public sealed class FileReloadHooks<TDecision>
 	/// <para>
 	/// It is not called
 	/// for a <see cref="DocumentReloadOutcome.Reloaded"/>, <see cref="DocumentReloadOutcome.Unchanged"/>,
-	/// or <see cref="DocumentReloadOutcome.Canceled"/> result, nor for an external conflict that the resolver resolved.
-	/// A failed resolution is reported as the original conflict result, and a conflict without a resolver is reported
-	/// without prompting.
+	/// <see cref="DocumentReloadOutcome.FileMissing"/> or <see cref="DocumentReloadOutcome.Canceled"/> result,
+	/// nor for an external conflict that the resolver resolved. A failed resolution is reported
+	/// as the original conflict result, and a conflict without a resolver is reported without prompting.
 	/// </para>
 	/// <para>
 	/// It runs where <see cref="ReloadDocument"/> runs.

@@ -163,7 +163,8 @@ public sealed class EnumValueStabilityTests
 			(DocumentReloadOutcome.ReadFailed, 8),
 			(DocumentReloadOutcome.Canceled, 9),
 			(DocumentReloadOutcome.UnsavedChanges, 10),
-			(DocumentReloadOutcome.NotOnDisk, 11)
+			(DocumentReloadOutcome.NotOnDisk, 11),
+			(DocumentReloadOutcome.FileMissing, 12)
 		);
 	}
 

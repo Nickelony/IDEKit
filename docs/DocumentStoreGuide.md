@@ -729,10 +729,10 @@ host needs no loop of its own. A path the store does not track when its turn com
 The coordinator asks `DecideReload` only when `ResolveConflict` is also supplied, so a conflict that nothing resolves is not
 prompted. A hook must not await the pass it runs in, because that pass waits for the hook.
 
-A reload result other than `Reloaded`, `Unchanged`, or `Canceled` is reported through `ReportReloadFailure`
-with the original result, unless a conflict resolution returns `ResolvedWithDisk` or `ResolvedWithLogical`. A
-`Canceled` result stops the pass and leaves the canceled and following entries pending; a callback exception
-leaves the failing entry and its followers pending.
+A reload result other than `Reloaded`, `Unchanged`, `FileMissing`, or `Canceled` is reported through
+`ReportReloadFailure` with the original result, unless a conflict resolution returns `ResolvedWithDisk` or
+`ResolvedWithLogical`. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a
+callback exception leaves the failing entry and its followers pending.
 
 A conflict is a reload that reports `ExternalFileConflict`: the document has unsaved changes and its file changed.
 `ResolveExternalConflictAsync` settles it with the stamp that the reload observed, so a file that changed again

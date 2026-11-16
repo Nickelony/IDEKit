@@ -218,7 +218,7 @@ public sealed class FileReloadCoordinator<TDecision>
 	{
 		DocumentReloadResult result = await _hooks.ReloadDocument(filePath, cancellationToken).ConfigureAwait(false);
 
-		if (result.Outcome is DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged)
+		if (result.Outcome is DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged or DocumentReloadOutcome.FileMissing)
 			return false;
 
 		if (result.Outcome == DocumentReloadOutcome.Canceled)

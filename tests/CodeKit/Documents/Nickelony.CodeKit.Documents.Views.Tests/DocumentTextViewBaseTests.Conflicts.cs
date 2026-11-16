@@ -8,6 +8,42 @@ public sealed partial class DocumentTextViewBaseTests
 	private const string ThreeLines = "one\ntwo\nthree\n";
 
 	[TestMethod]
+	public async Task ReloadingACleanDocumentWhoseFileIsGone_KeepsTheEditorTextAndASaveWritesTheFileAgain()
+	{
+		await using var host = new CoordinatorTestHost();
+		var view = new TestTextView(publishDelay: TimeSpan.Zero);
+
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+
+		File.Delete(host.DocumentPath);
+
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reloaded = await host.Coordinator.ReloadAsync(
+			new DocumentReloadRequest(opened.Snapshot!.Identity),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReloadOutcome.FileMissing, reloaded.StoreResult?.Outcome);
+		Assert.AreEqual("initial", reloaded.StoreResult!.Snapshot!.Content);
+		Assert.IsFalse(reloaded.StoreResult.Snapshot.ExistsOnDisk);
+		Assert.IsFalse(reloaded.StoreResult.Snapshot.IsDirty);
+		Assert.AreEqual("initial", view.Text);
+		Assert.IsFalse(view.IsDirty);
+
+		// The text the editor kept is the user's, so typing and saving brings the file back.
+		view.Type("initial, kept");
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.Snapshot.DocumentUri, out DocumentSnapshot? typed));
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
+			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+		Assert.AreEqual("initial, kept", File.ReadAllText(host.DocumentPath));
+	}
+
+	[TestMethod]
 	[DataRow("one\ntwo\nTHREE!\n", "first\ntwo\nthree\n", "first\ntwo\nTHREE!\n")]
 	[DataRow("ONE\ntwo\nthree\n", "one\ntwo\nthe third\n", "ONE\ntwo\nthe third\n")]
 	public void AcknowledgeApply_OfAPublicationThatAChangeOfAnotherLineOvertook_ShowsBothChangesAndPublishesThem(

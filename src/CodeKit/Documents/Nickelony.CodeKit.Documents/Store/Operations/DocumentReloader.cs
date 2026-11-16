@@ -275,6 +275,20 @@ internal sealed class DocumentReloader
 			if (unadopted is not null)
 				return unadopted;
 
+			// A file that is gone leaves nothing to adopt, and an editor may hold the last copy of its text, so the document keeps the text and
+			// only records that the file is missing, which a later commit writes again.
+			if (!file.OnDiskStamp.Exists)
+			{
+				document.ObserveOnDiskStamp(file.OnDiskStamp);
+
+				return CreateReloadResult(
+					request,
+					outcome: DocumentReloadOutcome.FileMissing,
+					snapshot: CreateSnapshot(document),
+					observedOnDiskStamp: file.OnDiskStamp
+				);
+			}
+
 			document.AdoptDiskContent(content, fileFormat, file.OnDiskStamp);
 			RememberRequestedEncoding(document, request, fileFormat);
 

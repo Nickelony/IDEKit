@@ -275,7 +275,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Reload_CleanDocumentWithMissingFileReloadsAsEmptyContent()
+	public async Task Reload_CleanDocumentWithMissingFile_KeepsTheTextAndRecordsTheMissingFile()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -288,14 +288,53 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReloadOutcome.Reloaded, result.Outcome);
-		Assert.AreEqual(string.Empty, result.Snapshot!.Content);
+		Assert.AreEqual(DocumentReloadOutcome.FileMissing, result.Outcome);
+		Assert.AreEqual("original", result.Snapshot!.Content);
 		Assert.AreEqual(FileStamp.Missing, result.Snapshot.OnDiskStamp);
+		Assert.AreEqual(FileStamp.Missing, result.ObservedOnDiskStamp);
 		Assert.IsFalse(result.Snapshot.ExistsOnDisk);
 		Assert.IsFalse(result.Snapshot.IsDirty);
-
-		// A missing file has no on-disk format to adopt, so the document keeps the format it had.
+		Assert.AreEqual(initial.Version, result.Snapshot.Version);
 		Assert.AreEqual(initial.FileFormat, result.Snapshot.FileFormat);
+	}
+
+	[TestMethod]
+	public async Task Reload_CleanDocumentWithMissingFileAndARequestedEncoding_KeepsTheText()
+	{
+		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Missing));
+
+		DocumentReloadResult result = await store.ReloadAsync(
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), TextEncoding.Utf8),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReloadOutcome.FileMissing, result.Outcome);
+		Assert.AreEqual("original", result.Snapshot!.Content);
+	}
+
+	[TestMethod]
+	public async Task Reload_CleanDocumentWhoseMissingFileWasRecorded_ReportsUnchangedTheNextTime()
+	{
+		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Missing));
+		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Missing));
+
+		DocumentRequestIdentity identity = new(initial.DocumentKey, initial.DocumentUri, initial.Version);
+
+		_ = await store.ReloadAsync(new DocumentReloadRequest(identity), TestContext.CancellationToken);
+
+		DocumentReloadResult second = await store.ReloadAsync(new DocumentReloadRequest(identity), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReloadOutcome.Unchanged, second.Outcome);
+		Assert.AreEqual("original", second.Snapshot!.Content);
 	}
 
 	[TestMethod]

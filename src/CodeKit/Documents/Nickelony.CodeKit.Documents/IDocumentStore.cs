@@ -93,12 +93,12 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// A dirty document
-	/// is never overwritten: the reload reports <see cref="DocumentReloadOutcome.ExternalFileConflict"/> when the disk
-	/// stamp differs from the tracked stamp and <see cref="DocumentReloadOutcome.Unchanged"/> when it matches,
-	/// whereas a request that asks for an encoding reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>.
-	/// A clean document adopts a changed stamp as <see cref="DocumentReloadOutcome.Reloaded"/>.
-	/// A missing file reloads as empty content with a missing stamp and keeps the current format;
+	/// A dirty document is never overwritten:
+	/// the reload reports <see cref="DocumentReloadOutcome.ExternalFileConflict"/> when the disk stamp differs
+	/// from the tracked stamp and <see cref="DocumentReloadOutcome.Unchanged"/> when it matches, whereas a request
+	/// that asks for an encoding reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>. A clean document
+	/// adopts a changed stamp as <see cref="DocumentReloadOutcome.Reloaded"/>. A clean document whose file is missing
+	/// keeps its text and records the missing stamp, which reports <see cref="DocumentReloadOutcome.FileMissing"/>;
 	/// a directory fails with <see cref="DocumentReloadOutcome.ReadFailed"/>. A reload and every other file
 	/// operation on the document, a delete included, exclude one another: the one that arrives
 	/// second reports <see cref="DocumentReloadOutcome.OperationInProgress"/>. A file whose bytes

@@ -55,6 +55,15 @@ public enum DocumentReloadOutcome
 
 	/// <summary>The document has no file, as an untitled document has none, so there is nothing to read.</summary>
 	NotOnDisk = 11,
+
+	/// <summary>
+	/// The clean document's file no longer exists, so the reload kept its text and recorded the missing file.
+	/// </summary>
+	/// <remarks>
+	/// A later commit writes the file again. A document with unsaved changes reports <see cref="ExternalFileConflict"/>
+	/// for a missing file instead.
+	/// </remarks>
+	FileMissing = 12,
 }
 
 /// <summary>Contains the outcome of reloading a document.</summary>
