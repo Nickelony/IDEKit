@@ -7,10 +7,13 @@ using Nickelony.Toolkit.Tasks;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The tasks of the Run menu: they run the fake compiler through a <see cref="TaskRunner"/>, show its output
-/// in the Output tab and give its problems to the Problems tab, and one of them stays running as a watch task.
+/// The tasks of the Run menu, which run the fake compiler through a <see cref="TaskRunner"/>.
 /// </summary>
 /// <remarks>
+/// <para>
+/// The tasks show the output in the Output tab and give its problems to the Problems tab, and one of them stays running
+/// as a watch task.
+/// </para>
 /// <para>
 /// The tool prints a problem in two forms, which the two matchers read:
 /// <c>file(line,column): severity CODE: message</c> on one line, and a file name followed by an indented

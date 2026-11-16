@@ -5,12 +5,12 @@ using System.Text;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// A tool that reads like a compiler, so the tasks of the sample have output to turn into problems: it checks the Lua
-/// files below a folder, or one file, and prints what it finds in the forms of two kinds of tool.
+/// A tool that reads like a compiler, so the tasks of the sample have output to turn into problems.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The sample runs its own executable with <see cref="Argument"/>, so the tool needs no other program and no shell.
+/// It checks the Lua files below a folder, or one file, and prints its findings in the forms of two kinds of tool.
+/// The sample runs its own executable with <see cref="Argument"/>, so the tool needs no other program or shell.
 /// The first argument after it is the mode and the second names the file or the folder:
 /// </para>
 /// <list type="bullet">
