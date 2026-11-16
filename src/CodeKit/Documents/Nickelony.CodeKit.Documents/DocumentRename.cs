@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="ExpectedOnDiskStamp">The source stamp that must still match before the move.</param>
 /// <param name="DestinationPath">The path that receives the moved file.</param>
 /// <param name="ReplaceExisting">
-/// Whether a file that exists at the destination is replaced by the move, so the document follows the file
-/// onto a path that an overwrite replaces; defaults to <see langword="false"/>.
+/// Whether a file that exists at the destination is replaced by the move, so the document follows the file onto a path
+/// that an overwrite replaces; defaults to <see langword="false"/>.
 /// </param>
 /// <remarks>
 /// <para>
@@ -22,11 +22,11 @@ namespace Nickelony.CodeKit.Documents;
 /// </para>
 /// <para>
 /// A replacing rename sets the destination file aside only after the source file proved current, moves the source,
-/// and deletes the aside copy after the move succeeded. A failed move puts the destination back, so it survives; when
-/// that fails too, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/> and the failure names the path
-/// that holds the replaced file. A destination that a tracked document shows
-/// reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination directory
-/// reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently.
+/// and deletes the aside copy after the move succeeded. A failed move puts the destination back, so it survives;
+/// when that fails too, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/>
+/// and the failure names the path that holds the replaced file. A destination that a tracked
+/// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
+/// directory reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently.
 /// </para>
 /// </remarks>
 public sealed record DocumentRenameRequest(
@@ -83,8 +83,8 @@ public enum DocumentRenameOutcome
 	MoveFailed = 12,
 
 	/// <summary>
-	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move
-	/// also failed, or a replaced file that could not be put back.
+	/// The move failed and its final state could not be established; for example, a case-only move whose rollback
+	/// move also failed, or a replaced file that could not be put back.
 	/// </summary>
 	MoveStateUnknown = 13,
 

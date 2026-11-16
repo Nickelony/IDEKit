@@ -18,13 +18,15 @@ namespace Nickelony.CodeKit.Documents;
 /// with <see cref="DocumentDirectoryRenameOutcome.ExternalFileConflict"/>.
 /// </para>
 /// <para>
-/// A replacing rename requires the source to be an existing directory, sets the destination directory aside, moves
-/// the source, and deletes the aside copy after the move succeeded. A failed move puts the destination back, so it
-/// survives; when that fails too, the outcome is <see cref="DocumentDirectoryRenameOutcome.MoveStateUnknown"/> and the
-/// failure names the path that holds the replaced directory. A tracked document at or below the destination
-/// reports <see cref="DocumentDirectoryRenameOutcome.DestinationInUse"/>, and a destination that contains the source
-/// or lies inside it reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>, because replacing it
-/// would take the source with it. A rename that only changes the case of the directory replaces nothing.
+/// A replacing
+/// rename requires the source to be an existing directory, sets the destination directory aside, moves the source,
+/// and deletes the aside copy after the move succeeded. A failed move puts the destination back, so it survives;
+/// when that fails too, the outcome is <see cref="DocumentDirectoryRenameOutcome.MoveStateUnknown"/>
+/// and the failure names the path that holds the replaced directory. A tracked document
+/// at or below the destination reports <see cref="DocumentDirectoryRenameOutcome.DestinationInUse"/>, and a destination
+/// that contains the source or lies inside it reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>,
+/// because replacing it would take the source with it. A rename that only changes the case of the directory
+/// replaces nothing.
 /// </para>
 /// </remarks>
 public sealed record DocumentDirectoryRenameRequest(string SourceDirectoryPath, string DestinationDirectoryPath, bool ReplaceExisting = false);
@@ -68,8 +70,8 @@ public enum DocumentDirectoryRenameOutcome
 	MoveFailed = 9,
 
 	/// <summary>
-	/// The move failed and its final state could not be established, or a replaced directory could not be put back;
-	/// the tracked descendants keep their previous identities.
+	/// The move failed and its final state could not be established, or a replaced directory
+	/// could not be put back; the tracked descendants keep their previous identities.
 	/// </summary>
 	MoveStateUnknown = 10,
 
