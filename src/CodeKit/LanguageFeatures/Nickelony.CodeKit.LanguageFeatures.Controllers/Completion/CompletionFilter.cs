@@ -73,9 +73,9 @@ public static class CompletionFilter
 	/// </param>
 	/// <param name="word">The word being typed.</param>
 	/// <returns>
-	/// A fresh caller-owned list containing the matching completion items ranked by their score, highest first.
-	/// Items of an equal score follow <see cref="CompletionItem.SortTextComparer"/>, and items that still compare equal
-	/// keep their input order. An empty or whitespace-only word returns every item in its input order.
+	/// A fresh caller-owned list of the matching items, ranked by score, highest first. Items of an equal
+	/// score follow <see cref="CompletionItem.SortTextComparer"/>, and items that still tie keep their input order.
+	/// An empty or whitespace-only word returns every item in input order.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="items"/> or <paramref name="word"/> is <see langword="null"/>.

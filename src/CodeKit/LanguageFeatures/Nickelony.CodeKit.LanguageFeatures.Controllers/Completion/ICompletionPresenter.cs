@@ -6,22 +6,34 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A binding implements the contract over its completion popup, and a host with another editor
-/// implements it over its own popup. The controller calls <see cref="ApplyDirective"/> when a decision is ready
-/// and <see cref="Dismiss"/> when the editor replaces its document, both on its dispatcher's thread, and it reads
-/// the state members when it publishes <see cref="CompletionController.CurrentPresentation"/>, so a presenter keeps
-/// them current at the moment its popup or tooltip changes.
+/// A binding implements the contract
+/// over its completion popup, and a host with another editor implements it over its own popup. The controller calls
+/// <see cref="ApplyDirective"/> and <see cref="Dismiss"/> on its dispatcher's thread, and it reads the state members
+/// when it publishes <see cref="CompletionController.CurrentPresentation"/>, so the presenter keeps them current
+/// when its popup or tooltip changes.
 /// </para>
-/// <para>
-/// The presenter owns the popup lifecycle, its sizing and its tooltip, and the caller
-/// owns the presenter: the controller never disposes it, so the caller dismisses and disposes it after the controller.
-/// A presenter whose popup closes by itself, because the user pressed Escape, committed an item, moved the focus
-/// or scrolled the line away, calls <see cref="CompletionController.InvalidateRequests"/>, so neither a request
-/// that is scheduled nor the answer of one in flight reopens a popup that is gone. A close that the presenter
-/// performs while it applies a decision, such as the replacement of a popup by a newer answer,
-/// does not call it, because that decision is the newest state of the session. For the same reason that close
-/// does not cancel a request that newer typing scheduled, which only a close the user or the host causes cancels.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The presenter owns the popup lifecycle, its sizing and its tooltip. The caller owns the presenter:
+/// the controller never disposes it, so the caller dismisses and disposes it after the controller.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A popup that closes by itself, because the user pressed Escape, committed an item, moved the focus or scrolled
+/// the line away, calls <see cref="CompletionController.InvalidateRequests"/>, so neither a scheduled request
+/// nor the answer of one in flight reopens a popup that is gone.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A close that the presenter performs while it applies a decision, such as the replacement of a popup
+/// by a newer answer, does not call it, because that decision is the newest state of the session. For the same reason,
+/// that close does not cancel a request that newer typing scheduled; only a close by the user or the host does.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public interface ICompletionPresenter
 {

@@ -11,20 +11,38 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A <see cref="CompletionController"/> owns one gate and forwards
-/// its request members to it. The gate presents nothing: it hands an accepted decision to the delegate it was given
-/// and reports the scheduled-request flag through a callback. A new request cancels the token of the request in flight,
-/// and a decision is applied only while no newer request, cancellation, invalidation, disposal, or host context change
-/// made it stale.
+/// A <see cref="CompletionController"/> owns one gate and forwards its request
+/// members to it. The gate presents nothing: it hands an accepted decision to the delegate it was given, and it reports
+/// the scheduled-request flag through a callback.
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item><description>A new request cancels the token of the request in flight.</description></item>
+/// <item>
+/// <description>
+/// A decision is applied only while no newer request, cancellation, invalidation, disposal, or host context change made
+/// it stale.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The gate runs the scheduled callback and applies decisions on the thread of its dispatcher,
-/// so use it from that thread. A provider continuation can resume on a thread-pool thread when the thread
-/// that started the request has no synchronization context that posts to the dispatcher, so every decision is applied
-/// through the dispatcher, even when the continuation already runs there. The dispatched step compares a generation
-/// that every new request, cancellation, and invalidation advances, so a decision that one of them made stale
-/// is never applied, whichever thread the continuation ran on.
-/// </para>
+/// so use it from that thread.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A provider continuation can resume on a thread-pool thread when the thread that started the request
+/// has no synchronization context that posts to the dispatcher. So every decision is applied through the dispatcher,
+/// even when the continuation already runs there.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The dispatched step compares a generation that every new request, cancellation, and invalidation advances,
+/// so a decision that one of them made stale is never applied, whichever thread the continuation ran on.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed partial class CompletionRequestGate : IDisposable
 {
@@ -175,10 +193,9 @@ internal sealed partial class CompletionRequestGate : IDisposable
 			int contextVersion = _contextVersionProvider?.Invoke() ?? 0;
 			int generation = _lifetime.AdvanceGeneration();
 
-			// The lifetime admits the request as the newest one, cancels the superseded request's token, and classifies the outcome. The apply
-			// step runs after the provider's await, which resumes on a thread-pool thread when the creating thread captured no synchronization
-			// context, so it is marshaled to the dispatcher explicitly. The generation and the version are checked in that same dispatched step,
-			// so a cancellation or a host change on the dispatcher's thread cannot land between the check and the decision it guards.
+			// The lifetime admits the request as the newest one and cancels the superseded token. The apply step runs after the await,
+			// which can resume on a thread-pool thread, so it is marshaled to the dispatcher explicitly. The checks and the decision then
+			// share one step, so a cancellation or a host change cannot land between them.
 			Task<RequestOutcome> request = _lifetime.RunAsync(
 				state: requestAsync,
 				computeAsync: static (callback, cancellationToken) => callback(cancellationToken),

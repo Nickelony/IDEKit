@@ -8,9 +8,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Coordinates the completion requests of one document in one editor: their triggers and scheduling,
-/// the decision of the newest request, the move of a late answer onto the word at the caret, and the end of the session
-/// when the editor shows another document.
+/// Coordinates the completion requests of one document in one editor: it schedules them, decides the newest,
+/// and ends the session when the editor shows another document.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -56,14 +55,13 @@ public sealed partial class CompletionController : IDisposable
 	private bool _isScheduledRequestForTypedWord;
 
 	/// <param name="captureContext">
-	/// Captures the document text and the caret of the editor on the dispatcher's thread,
-	/// or returns <see langword="null"/> when the editor has no document. The controller calls it when a request starts
-	/// and again when the answer arrives, to move the answer onto the word at the caret then.
+	/// Captures the document text and the caret on the dispatcher's thread, or returns <see langword="null"/>
+	/// when the editor has no document. The controller calls it at each request and each answer, to move the answer
+	/// onto the word at the caret.
 	/// </param>
 	/// <param name="documentUri">
-	/// The identifier of the edited document, which every request carries. One controller serves one document:
-	/// when the editor replaces its document, the host forwards the replacement to <see cref="HandleDocumentReplaced"/>
-	/// and the controller stops requesting, so the host creates a new controller for the next document.
+	/// The identifier of the edited document, which every request carries. A controller serves one document;
+	/// after <see cref="HandleDocumentReplaced"/> it stops requesting, so the host creates a new one.
 	/// </param>
 	/// <param name="provider">
 	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>,
@@ -188,40 +186,54 @@ public sealed partial class CompletionController : IDisposable
 	public void InvalidateRequests() => _gate.InvalidateRequests();
 
 	/// <summary>
-	/// Asks the provider for completion at the caret and shows the kernel's decision:
-	/// the controller admits the request, rejects a superseded or canceled result, and hands an accepted
-	/// one to the presenter.
+	/// Asks the provider for completion at the caret, and shows the answer unless a newer request superseded
+	/// it or it was canceled.
 	/// </summary>
 	/// <param name="context">
 	/// The reason the request was triggered, or <see langword="null"/> for <see cref="CompletionContext.Invoked"/>;
 	/// a typed trigger character passes <see cref="CompletionContext.ForCharacter"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the request was applied and the presenter opened or refreshed a list;
-	/// <see langword="false"/> when the request was superseded, canceled, failed, discarded because the caret
-	/// left the word, or produced no list, when the editor has no document, and after the editor replaced its document.
+	/// <see langword="true"/> when the presenter opened
+	/// or refreshed a list; otherwise, <see langword="false"/> when the request was superseded, canceled, failed,
+	/// discarded because the caret left the word, or produced no list, or when the editor has no document
+	/// or replaced it.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// <para>
-	/// The request carries a snapshot of the document and the caret taken when the call starts.
-	/// Starting a request cancels the previous request's token and the request <see cref="ScheduleRequest()"/> armed,
-	/// so a scheduled word request never supersedes it later. A result that completes after a newer request started,
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The request carries a snapshot of the document and the caret taken when the call starts. Starting a request
+	/// cancels the previous request's token and the request that <see cref="ScheduleRequest()"/> armed, so a scheduled
+	/// word request never supersedes it later.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A result is discarded when it completes after a newer request started,
 	/// after <see cref="CancelInFlightRequest"/> or <see cref="InvalidateRequests"/> was called, or after the host
-	/// context version changed, is discarded even when the provider ignored the token.
-	/// </para>
-	/// <para>
-	/// A result that completes
-	/// after the user typed on within the word is applied to the word at the caret now, so the list opens
+	/// context version changed, even when the provider ignored the token.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A result
+	/// that completes after the user typed within the word is applied to the word at the caret now, so the list opens
 	/// filtered by the text typed since the request. A result that completes after the caret left the word is discarded
 	/// (<see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#answers-that-arrive-after-typing">answers that arrive after typing</see>).
-	/// </para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A provider failure is logged as a warning, and the task reports <see langword="false"/>, so timer, dispatcher,
+	/// and event-handler callers never observe it. A cancellation reports <see langword="false"/> too.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// <para>
-	/// A provider failure is logged as a warning and the task reports <see langword="false"/>, so timer, dispatcher,
-	/// and event-handler callers never observe it, and a cancellation
-	/// reports <see langword="false"/> too. A canceled or failed request leaves an open popup
-	/// as it is. An answer without items closes it unless <see cref="CompletionControllerOptions.ClosesOnEmptyAnswer"/>
-	/// is <see langword="false"/>.
+	/// A canceled or failed request leaves an open popup as it is. An answer without items closes
+	/// it unless <see cref="CompletionControllerOptions.ClosesOnEmptyAnswer"/> is <see langword="false"/>.
 	/// </para>
 	/// </remarks>
 	public Task<bool> RequestAsync(CompletionContext? context = null)

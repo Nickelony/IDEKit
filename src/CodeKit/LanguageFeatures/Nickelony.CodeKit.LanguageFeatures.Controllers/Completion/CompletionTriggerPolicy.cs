@@ -60,7 +60,7 @@ public sealed record CompletionTriggerPolicy
 	}
 
 	/// <summary>
-	/// Whether a trigger character requests completion in every scope, or only in the <see cref="WordScopes"/>;
+	/// Whether a trigger character opens completion in every scope rather than only in the <see cref="WordScopes"/>;
 	/// defaults to <see langword="true"/>, because a server can complete inside a string, such as a module path
 	/// after a dot.
 	/// </summary>

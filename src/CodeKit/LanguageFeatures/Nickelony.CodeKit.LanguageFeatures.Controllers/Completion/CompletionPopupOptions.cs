@@ -8,19 +8,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The record
-/// holds plain numbers and flags only, so it names no toolkit type and sits with the other neutral completion options,
-/// such as <see cref="CompletionControllerOptions"/>. The binding's presenter measures the popup width
-/// from the items it shows, under the item template, the font and the chrome of the popup itself, and clamps the result
-/// to <see cref="MinWidth"/> and <see cref="MaxWidth"/>. The height sizes to its content up to <see cref="MaxHeight"/>.
-/// A host can start from <see cref="Default"/> and override only the options it needs with a <c>with</c> expression.
+/// The record holds plain numbers and flags only, so it names no toolkit
+/// type and sits with the other neutral completion options, such as <see cref="CompletionControllerOptions"/>.
+/// The binding's presenter measures the popup width from the items it shows, the item template,
+/// the font and the popup chrome, and clamps the result to <see cref="MinWidth"/> and <see cref="MaxWidth"/>.
+/// The height sizes to its content up to <see cref="MaxHeight"/>. A host can start from <see cref="Default"/>
+/// and override only the options it needs with a <c>with</c> expression.
 /// </para>
 /// <para>
-/// Every numeric option validates itself when it is assigned,
-/// so an invalid value is rejected at the offending <c>with</c> expression or object initializer. Only the relation
-/// between the widths is checked when the presenter is constructed: it rejects a record whose <see cref="MaxWidth"/>
-/// is smaller than <see cref="MinWidth"/>, because such a record could never honor its own floor.
-/// Setting both to one value pins the popup width.
+/// Every numeric option validates itself when it is assigned, so an invalid value is rejected at the offending
+/// <c>with</c> expression or object initializer. The presenter checks only the relation between the widths
+/// when it is constructed: a record whose <see cref="MaxWidth"/> is smaller than <see cref="MinWidth"/> is rejected,
+/// because it could never honor its own floor. Setting both to one value pins the popup width.
 /// </para>
 /// </remarks>
 public sealed record CompletionPopupOptions
@@ -47,8 +46,8 @@ public sealed record CompletionPopupOptions
 	}
 
 	/// <summary>
-	/// The maximum width of the completion popup, including its chrome; a list whose items need more width is clamped
-	/// to this value, so an item wider than the popup is clipped; defaults to 920.
+	/// The maximum width of the completion popup, including its chrome; the popup never grows past it, so an item wider
+	/// than it is clipped; defaults to 920.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	public double MaxWidth
