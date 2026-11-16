@@ -64,6 +64,41 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
+	public void Open_WithoutActivation_IntoAnEmptyGroupThatIsNotActive_ShowsTheTabAndLeavesTheActiveGroupAlone()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(documentUri: Uri("a"), tag: "a");
+		layout.Float(a);
+
+		EditorGroup floating = layout.ActiveGroup;
+		EditorGroup main = layout.MainArea.Groups.Single();
+
+		EditorTab b = layout.Open(documentUri: Uri("b"), tag: "b", group: main, activate: false);
+
+		Assert.AreSame(b, main.ActiveTab);
+		Assert.AreSame(floating, layout.ActiveGroup);
+	}
+
+	[TestMethod]
+	public void Open_APreviewWithoutActivation_ReplacingTheOnlyTabOfAGroupThatIsNotActive_LeavesTheActiveGroupAlone()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(documentUri: Uri("a"), tag: "a", isPreview: true);
+		EditorTab b = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: Uri("b"));
+
+		EditorGroup right = b.Group!;
+		EditorGroup left = a.Group!;
+
+		EditorTab c = layout.Open(documentUri: Uri("c"), tag: "c", group: left, activate: false, isPreview: true);
+
+		Assert.AreSame(c, left.ActiveTab);
+		Assert.AreEqual("c", Names(left));
+		Assert.AreSame(right, layout.ActiveGroup);
+	}
+
+	[TestMethod]
 	public void Open_AtAnIndex_StaysAfterThePinnedTabs()
 	{
 		var layout = new EditorLayout();

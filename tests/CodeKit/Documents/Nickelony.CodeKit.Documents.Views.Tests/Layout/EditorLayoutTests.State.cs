@@ -210,6 +210,16 @@ public sealed partial class EditorLayoutTests
 			},
 
 			new() { Arrangement = arrangement, Groups = [null!] },
+
+			new()
+			{
+				Arrangement = arrangement,
+
+				Groups =
+				[
+					new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { Document = Uri("a").ToString() }, null!] },
+				],
+			},
 		];
 
 		foreach (EditorLayoutState state in unreadable)

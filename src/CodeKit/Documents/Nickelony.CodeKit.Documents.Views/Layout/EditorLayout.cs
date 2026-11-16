@@ -162,11 +162,12 @@ public sealed class EditorLayout
 	/// <exception cref="ArgumentException"><paramref name="group"/> is not a group of this layout.</exception>
 	/// <remarks>
 	/// The first tab of an empty group is shown whatever <paramref name="activate"/> says, so a group
-	/// that holds a tab always shows one. A host that makes a view for a new tab calls <see cref="FindTab"/> first,
-	/// so it makes none for a document the group already shows. A document that the group shows already keeps its tab:
-	/// a preview tab that is opened without <paramref name="isPreview"/> stays open from then on, and an open
-	/// tab never becomes a preview. The replaced tab closes without a question, so a host calls <see cref="KeepOpen"/>
-	/// on the first edit of a preview tab.
+	/// that holds a tab always shows one, and only <paramref name="activate"/> makes the group the active group.
+	/// A host that makes a view for a new tab calls <see cref="FindTab"/> first, so it makes none for a document
+	/// the group already shows. A document that the group shows already keeps its tab: a preview tab that is opened
+	/// without <paramref name="isPreview"/> stays open from then on, and an open tab never becomes a preview.
+	/// The replaced tab closes without a question, so a host calls <see cref="KeepOpen"/> on the first edit
+	/// of a preview tab.
 	/// </remarks>
 	public EditorTab Open(
 		DocumentUri documentUri,
@@ -208,8 +209,11 @@ public sealed class EditorLayout
 
 		tab.IsPreview = isPreview;
 
-		if (activate || target.TabList.Count == 1)
+		// The only tab of a group is shown whatever the caller asks, but a group that was not the active group stays so.
+		if (activate)
 			Show(target, tab);
+		else if (target.TabList.Count == 1)
+			ShowTab(target, tab);
 
 		Publish();
 
@@ -747,8 +751,8 @@ public sealed class EditorLayout
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// The version is unknown, the arrangement cannot be read as <see cref="Arrange"/> says, a group state names
-	/// an id the arrangement lacks, or two group states name one id. The layout stays as it was, and the host opens
-	/// its defaults.
+	/// an id the arrangement lacks, two group states name one id, or a group state holds a <see langword="null"/> tab.
+	/// The layout stays as it was, the restorer is not asked, and the host opens its defaults.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// <paramref name="restorer"/> returned <see langword="null"/>.
@@ -787,6 +791,10 @@ public sealed class EditorLayout
 		{
 			if (groupState is null || !groupIds.Contains(groupState.Id, StringComparer.Ordinal))
 				throw new ArgumentException("A group state names a group that the arrangement lacks.", nameof(state));
+
+			// The tabs are checked before the restorer is asked about any of them, so a state that cannot be read leaves no view the layout does not own.
+			if (groupState.Tabs?.Contains(null!) == true)
+				throw new ArgumentException("A group state holds a null tab.", nameof(state));
 
 			if (!states.TryAdd(groupState.Id, groupState))
 				throw new ArgumentException($"The group id '{groupState.Id}' is named twice.", nameof(state));
@@ -1261,11 +1269,8 @@ public sealed class EditorLayout
 	{
 		List<EditorTab> tabs = [];
 
-		foreach (EditorTabState? tabState in state.Tabs ?? [])
+		foreach (EditorTabState tabState in state.Tabs ?? [])
 		{
-			if (tabState is null)
-				throw new ArgumentException("A group state holds a null tab.", nameof(state));
-
 			if (
 				!DocumentUri.TryParse(tabState.Document, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri)
 				|| tabs.Exists(other => _documents.Equals(other.DocumentUri, documentUri))
