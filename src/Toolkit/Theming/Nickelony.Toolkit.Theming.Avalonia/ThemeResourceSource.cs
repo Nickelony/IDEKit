@@ -11,16 +11,15 @@ namespace Nickelony.Toolkit.Theming.Avalonia;
 /// <typeparam name="T">The type of the resource, such as a brush or a <see cref="double"/>.</typeparam>
 /// <remarks>
 /// <para>
-/// A renderer, a colorizer, a generator or a margin paints from fields, so it reads <see cref="Value"/> in its draw
-/// call and invalidates its layer when <see cref="Changed"/> is raised. The source resolves the key through an element
-/// of the tree, so a switch of the theme variant, an override in the resources of an ancestor and an override
-/// in the resources of the application all reach it, and no draw call looks a resource up.
+/// A renderer, colorizer, generator or margin paints from fields, so it reads <see cref="Value"/> in its draw
+/// call and invalidates its layer on <see cref="Changed"/>. The source resolves the key through an element of the tree,
+/// so a variant switch and overrides on an ancestor or the application all reach it.
 /// </para>
 /// <para>
-/// <see cref="Value"/> is the fallback while no resource answers the key or the resource has another type,
-/// which covers the time before the owner is attached to a visual root and a host that never included a theme.
+/// <see cref="Value"/> is the fallback while no resource answers the key or the resource
+/// has another type, which covers the time before the owner joins a visual root and a host that never included a theme.
 /// The element reaches the source weakly, so a source that nothing references is collected, and its subscription ends
-/// at the next change of the resource after that. The source must be used on the UI thread.
+/// at the next resource change after that. The source must be used on the UI thread.
 /// </para>
 /// </remarks>
 public sealed class ThemeResourceSource<T>
