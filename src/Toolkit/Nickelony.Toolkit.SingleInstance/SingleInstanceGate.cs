@@ -144,9 +144,7 @@ public sealed class SingleInstanceGate : IDisposable
 	/// </description>
 	/// </item>
 	/// <item><description>A hand-over of a command line does not wait for either handler.</description></item>
-	/// <item>
-	/// <description>The argument handler runs the messages in order and never twice at once.</description>
-	/// </item>
+	/// <item><description>The argument handler runs the messages in order and never twice at once.</description></item>
 	/// <item>
 	/// <description>The close handler runs one request at a time, and may take as long as the user does.</description>
 	/// </item>
