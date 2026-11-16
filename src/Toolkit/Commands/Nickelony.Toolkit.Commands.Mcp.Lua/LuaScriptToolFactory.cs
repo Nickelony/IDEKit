@@ -27,8 +27,9 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// <para>
 /// <see cref="LuaScriptToolOptions"/> bounds a script: the time, the commands it calls, the growth of the heap
 /// and the JSON it sends. The time ends it inside the interpreter and inside the pattern functions, and the library
-/// functions that build a string refuse a result above the memory bound, so no single library call runs for long
-/// or allocates without a bound. A command that ignores its token is the one call the tool cannot cut short.
+/// functions that build a string (<c>string.rep</c>, <c>table.concat</c> and <c>string.gsub</c>) refuse a result
+/// above a fraction of the memory bound, so no single library call runs for long or allocates without a bound.
+/// A command that ignores its token is the one call the tool cannot cut short.
 /// </para>
 /// </remarks>
 public static class LuaScriptToolFactory

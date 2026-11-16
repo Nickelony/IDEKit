@@ -64,7 +64,7 @@ public sealed record LuaScriptToolOptions
 	/// whose other threads grow the heap by the bound in the same time can see a script canceled for it.
 	/// </para>
 	/// <para>
-	/// <c>string.rep</c> and <c>table.concat</c> refuse a string above a sixteenth
+	/// <c>string.rep</c>, <c>table.concat</c> and <c>string.gsub</c> refuse a string above a sixteenth
 	/// of the bound in bytes. The check runs between instructions, so one that allocates much, such as a concatenation
 	/// that doubles a string, can take the heap past the bound by a small factor before the script ends.
 	/// A script cannot call <c>collectgarbage</c>.
