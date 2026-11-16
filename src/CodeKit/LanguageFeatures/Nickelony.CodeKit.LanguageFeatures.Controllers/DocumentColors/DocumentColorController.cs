@@ -67,6 +67,9 @@ public sealed partial class DocumentColorController : IDisposable
 	// The presentations of the latest query with the text they address, so only one of them is applied, and only to that text.
 	private (string Text, IReadOnlyList<ColorPresentation> Presentations)? _presented;
 
+	// Counts the calls of GetPresentationsAsync, so a call that finishes after a newer one started does not replace the newer one's answer.
+	private int _presentationCallCount;
+
 	/// <param name="documentUri">
 	/// The document
 	/// whose colors the controller shows: the URI that each request carries. The controller serves that one document,
@@ -248,6 +251,8 @@ public sealed partial class DocumentColorController : IDisposable
 			return [];
 		}
 
+		int callNumber = ++_presentationCallCount;
+
 		IReadOnlyList<ColorPresentation> presentations = await presenter
 			.GetColorPresentationsAsync(
 				new ColorPresentationRequest(documentUri: _documentUri, documentText: text, range: color.Range, color: replacement ?? color.Color),
@@ -255,7 +260,7 @@ public sealed partial class DocumentColorController : IDisposable
 			)
 			.ConfigureAwait(true);
 
-		if (!_lifetime.IsDisposed && !_isDocumentReplaced)
+		if (!_lifetime.IsDisposed && !_isDocumentReplaced && callNumber == _presentationCallCount)
 			_presented = (text, presentations);
 
 		return presentations;

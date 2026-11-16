@@ -350,6 +350,38 @@ public sealed class DocumentColorControllerTests
 	}
 
 	[TestMethod]
+	public async Task TryApplyPresentation_AnOlderQueryThatFinishesLast_DoesNotReplaceTheNewerOne()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			var olderGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			var provider = (PresentingProvider)host.Provider;
+
+			provider.BeforeAnswer = request => request.Color == RgbColor.FromArgb(ArgbColor.FromRgb(0, 0, 255)) ? Task.CompletedTask : olderGate.Task;
+
+			Task<IReadOnlyList<ColorPresentation>> older = controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+
+			IReadOnlyList<ColorPresentation> newer = await controller.GetPresentationsAsync(
+				Color(),
+				RgbColor.FromArgb(ArgbColor.FromRgb(0, 0, 255)),
+				TestContext.CancellationToken
+			);
+
+			olderGate.SetResult();
+
+			// The older call resumes on the dispatcher of the controller, so the test pumps it.
+			host.Dispatcher.PumpUntil(() => older.IsCompleted);
+
+			IReadOnlyList<ColorPresentation> olderPresentations = await older;
+
+			Assert.IsFalse(controller.TryApplyPresentation(olderPresentations[0]), "The older query finished last and is not the latest.");
+			Assert.IsTrue(controller.TryApplyPresentation(newer[0]));
+		}
+	}
+
+	[TestMethod]
 	public async Task TryApplyPresentation_AfterAnEditOfTheText_AppliesNothing()
 	{
 		using Host host = ShownHost(out DocumentColorController controller);
@@ -565,12 +597,17 @@ public sealed class DocumentColorControllerTests
 
 	private sealed class PresentingProvider : ScriptedProvider, IColorPresentationProvider
 	{
-		public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
+		internal Func<ColorPresentationRequest, Task>? BeforeAnswer { get; set; }
+
+		public async Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
 			ColorPresentationRequest request,
 			CancellationToken cancellationToken = default
 		)
 		{
-			return Task.FromResult(Present(request));
+			if (BeforeAnswer is { } before)
+				await before(request).ConfigureAwait(true);
+
+			return Present(request);
 		}
 	}
 
