@@ -291,7 +291,7 @@ public sealed class LocalPathTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void IsFolderOrDescendant_WhenTheBoundaryIsTheAlternateSeparator_DoesNotContinueTheDirectory()
+	public void IsFolderOrDescendant_WhenTheBoundaryIsTheAlternateSeparator_DoesNotContinueTheFolder()
 	{
 		string directory = LocalPath.Normalize(Path.Combine(s_directory, "Folder"));
 

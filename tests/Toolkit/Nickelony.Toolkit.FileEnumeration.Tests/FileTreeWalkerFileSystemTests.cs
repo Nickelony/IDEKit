@@ -70,7 +70,7 @@ public sealed class FileTreeWalkerFileSystemTests
 		);
 
 		Assert.AreSequenceEqual(["Scripts/main.lua"], Walk(tree, honorsGitIgnore: false, filter));
-		Assert.DoesNotContain(tree.PathOf("Scripts/Engine"), tree.ReadFolders);
+		Assert.DoesNotContain(tree.PathOf("Scripts/Engine"), tree.ReadDirectories);
 	}
 
 	[TestMethod]
@@ -109,7 +109,7 @@ public sealed class FileTreeWalkerFileSystemTests
 		);
 
 		Assert.AreSequenceEqual(["a.cs"], Walk(tree, honorsGitIgnore: false, filter));
-		Assert.DoesNotContain(tree.PathOf("ignored"), tree.ReadFolders);
+		Assert.DoesNotContain(tree.PathOf("ignored"), tree.ReadDirectories);
 	}
 
 	[TestMethod]
@@ -151,8 +151,8 @@ public sealed class FileTreeWalkerFileSystemTests
 		tree.AddFile("src/generated/g.cs");
 
 		Assert.AreSequenceEqual([".gitignore", "src/.gitignore", "src/a.cs", "src/keep.log"], Walk(tree, honorsGitIgnore: true));
-		Assert.DoesNotContain(tree.PathOf("node_modules"), tree.ReadFolders);
-		Assert.DoesNotContain(tree.PathOf("src/generated"), tree.ReadFolders);
+		Assert.DoesNotContain(tree.PathOf("node_modules"), tree.ReadDirectories);
+		Assert.DoesNotContain(tree.PathOf("src/generated"), tree.ReadDirectories);
 	}
 
 	[TestMethod]

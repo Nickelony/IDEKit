@@ -44,7 +44,7 @@ public sealed class DocumentUriComparerVolumeDesignatorTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void ADirectoryOnADrive_UnderACaseSensitiveDefault_HoldsThePathsOfTheDriveWhateverItsCase()
+	public void AFolderOnADrive_UnderACaseSensitiveDefault_HoldsThePathsOfTheDriveWhateverItsCase()
 	{
 		Assert.IsTrue(s_sensitive.IsFolderOrDescendant(@"C:\Work\Src\A.cs", @"c:\Work"));
 		Assert.IsTrue(s_sensitive.TryGetRelativePath(@"C:\Work\Src\A.cs", @"c:\Work", out string relativePath));

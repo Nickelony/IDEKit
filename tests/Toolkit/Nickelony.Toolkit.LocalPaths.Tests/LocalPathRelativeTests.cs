@@ -10,7 +10,7 @@ public sealed class LocalPathRelativeTests
 	private static readonly string s_directory = LocalPath.Normalize(Path.Combine(Path.GetTempPath(), "relative-path", "source"));
 
 	[TestMethod]
-	public void TryGetRelativePath_ADescendant_YieldsThePathBelowTheDirectoryWithNativeSeparators()
+	public void TryGetRelativePath_ADescendant_YieldsThePathBelowTheFolderWithNativeSeparators()
 	{
 		string path = Path.Combine(s_directory, "sub", "a.txt");
 
@@ -29,7 +29,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void TryGetRelativePath_TheDirectoryItself_YieldsAnEmptyPath(bool ignoreCase)
+	public void TryGetRelativePath_TheFolderItself_YieldsAnEmptyPath(bool ignoreCase)
 	{
 		Assert.IsTrue(
 			LocalPath.TryGetRelativePath(
@@ -46,7 +46,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void TryGetRelativePath_ASiblingThatSharesTheNamePrefix_IsNotBelowTheDirectory(bool ignoreCase)
+	public void TryGetRelativePath_ASiblingThatSharesTheNamePrefix_IsNotBelowTheFolder(bool ignoreCase)
 	{
 		string sibling = Path.Combine(s_directory + "-copy", "a.txt");
 
@@ -65,7 +65,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void TryGetRelativePath_APathOutsideTheDirectory_IsNotBelowIt(bool ignoreCase)
+	public void TryGetRelativePath_APathOutsideTheFolder_IsNotBelowIt(bool ignoreCase)
 	{
 		string outside = LocalPath.Normalize(Path.Combine(path1: Path.GetTempPath(), path2: "relative-path", path3: "other", path4: "a.txt"));
 
@@ -84,7 +84,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true, true)]
 	[DataRow(false, false)]
-	public void TryGetRelativePath_ADirectorySpelledInAnotherCase_FollowsThePolicy(bool ignoreCase, bool isBelow)
+	public void TryGetRelativePath_AFolderSpelledInAnotherCase_FollowsThePolicy(bool ignoreCase, bool isBelow)
 	{
 		string path = Path.Combine(s_directory.ToUpperInvariant(), "A.txt");
 
@@ -125,7 +125,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void TryGetRelativePath_ADirectoryWithATrailingSeparator_DropsTheSeparatorFromTheRemainder(bool ignoreCase)
+	public void TryGetRelativePath_AFolderWithATrailingSeparator_DropsTheSeparatorFromTheRemainder(bool ignoreCase)
 	{
 		string directory = s_directory + Path.DirectorySeparatorChar;
 		string path = Path.Combine(s_directory, "sub", "a.txt");
@@ -183,7 +183,7 @@ public sealed class LocalPathRelativeTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void TryGetRelativePath_ADirectoryThatDiffersOnlyInCaseOnAShare_FollowsThePolicy()
+	public void TryGetRelativePath_AFolderThatDiffersOnlyInCaseOnAShare_FollowsThePolicy()
 	{
 		string share = LocalPath.Normalize(@"\\server\share");
 		string path = LocalPath.Normalize(@"\\SERVER\SHARE\a.txt");
@@ -253,7 +253,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void TryGetRelativePathWithSlashes_TheDirectoryItself_YieldsAnEmptyPath(bool ignoreCase)
+	public void TryGetRelativePathWithSlashes_TheFolderItself_YieldsAnEmptyPath(bool ignoreCase)
 	{
 		Assert.IsTrue(
 			LocalPath.TryGetRelativePathWithSlashes(
@@ -270,7 +270,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void TryGetRelativePathWithSlashes_ASiblingThatSharesTheNamePrefix_IsNotBelowTheDirectory(bool ignoreCase)
+	public void TryGetRelativePathWithSlashes_ASiblingThatSharesTheNamePrefix_IsNotBelowTheFolder(bool ignoreCase)
 	{
 		string sibling = Path.Combine(s_directory + "-copy", "a.txt");
 
@@ -368,7 +368,7 @@ public sealed class LocalPathRelativeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void Rebase_TheSourceDirectoryItself_YieldsTheDestination(bool ignoreCase)
+	public void Rebase_TheSourceFolderItself_YieldsTheDestination(bool ignoreCase)
 	{
 		string destination = Path.Combine(Path.GetTempPath(), "relative-path", "destination");
 

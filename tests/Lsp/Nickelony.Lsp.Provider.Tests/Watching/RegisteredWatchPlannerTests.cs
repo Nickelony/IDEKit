@@ -45,7 +45,7 @@ public sealed class RegisteredWatchPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_LiteralDirectoriesBeforeTheFirstGlobSegment_BecomeTheFolder()
+	public void Plan_LiteralFoldersBeforeTheFirstGlobSegment_BecomeTheFolder()
 	{
 		IReadOnlyList<RegisteredWatchPlan> plans = Plan(Watcher("config/*.json"), Watcher("src/generated/**/*.cfg"));
 		Assert.AreSequenceEqual(["config:*.json", Path.Combine("src", "generated") + ":**/*.cfg"], [.. plans.Select(Described)]);

@@ -6,7 +6,7 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Runs several tasks at once against one store over a real local directory, each on documents
+/// Runs several tasks at once against one store over a real local folder, each on documents
 /// of its own and all of them on a few shared paths, and checks what the contracts promise once they finish.
 /// </summary>
 /// <remarks>
@@ -100,26 +100,26 @@ public sealed class DocumentStoreSoakTests
 		int renamed = await RunFolderSoakAsync(favorFreeDestinations: true);
 
 		// The shape moves existing folders onto absent names, so the renames that succeed are the common case instead of a handful.
-		Assert.IsGreaterThan(100, renamed, "The soak must exercise successful directory renames.");
+		Assert.IsGreaterThan(100, renamed, "The soak must exercise successful folder renames.");
 	}
 
-	// Returns the number of directory renames that succeeded. A soak that favors free destinations renames an existing directory onto a name that
+	// Returns the number of folder renames that succeeded. A soak that favors free destinations renames an existing folder onto a name that
 	// does not exist, which most renames of the plain soak are not, because most names exist or hold a tracked document.
 	private async Task<int> RunFolderSoakAsync(bool favorFreeDestinations)
 	{
 		int seed = TestSoak.ReadSeed(TestContext);
 
-		using var temp = new TemporaryFolder("store-directory-soak-");
+		using var temp = new TemporaryFolder("store-folder-soak-");
 
-		string[] directories = [.. Enumerable.Range(0, FolderCount).Select(index => Path.Combine(temp.Path, $"d{index}"))];
+		string[] folders = [.. Enumerable.Range(0, FolderCount).Select(index => Path.Combine(temp.Path, $"d{index}"))];
 		string[] names = ["a.txt", "b.txt", "c.txt"];
 
-		foreach (string directory in directories.Take(FolderCount - 2))
+		foreach (string folder in folders.Take(FolderCount - 2))
 		{
-			Directory.CreateDirectory(directory);
+			Directory.CreateDirectory(folder);
 
 			foreach (string name in names)
-				File.WriteAllText(Path.Combine(directory, name), name);
+				File.WriteAllText(Path.Combine(folder, name), name);
 		}
 
 		var log = new RecordingSoakLog();
@@ -137,13 +137,13 @@ public sealed class DocumentStoreSoakTests
 			{
 				var random = new Random(HashCode.Combine(seed, index));
 
-				string AnyPath() => Path.Combine(directories[random.Next(directories.Length)], names[random.Next(names.Length)]);
+				string AnyPath() => Path.Combine(folders[random.Next(folders.Length)], names[random.Next(names.Length)]);
 
-				string AnyFolder() => directories[random.Next(directories.Length)];
+				string AnyFolder() => folders[random.Next(folders.Length)];
 
-				string? ExistingFolder() => directories.OrderBy(_ => random.Next()).FirstOrDefault(Directory.Exists);
+				string? ExistingFolder() => folders.OrderBy(_ => random.Next()).FirstOrDefault(Directory.Exists);
 
-				string? FreeFolder() => directories.OrderBy(_ => random.Next()).FirstOrDefault(directory => !Directory.Exists(directory));
+				string? FreeFolder() => folders.OrderBy(_ => random.Next()).FirstOrDefault(folder => !Directory.Exists(folder));
 
 				DocumentSnapshot? AnyTracked()
 				{
@@ -215,26 +215,26 @@ public sealed class DocumentStoreSoakTests
 							string from = favorFreeDestinations ? ExistingFolder() ?? AnyFolder() : AnyFolder();
 							string onto = favorFreeDestinations ? FreeFolder() ?? AnyFolder() : AnyFolder();
 
-							DocumentFolderRenameResult directoryRenamed = await store.RenameFolderAsync(
+							DocumentFolderRenameResult folderRenamed = await store.RenameFolderAsync(
 								new DocumentFolderRenameRequest(from, onto, ReplaceExisting: random.Next(3) == 0)
 							);
 
-							foreach (DocumentSnapshot moved in directoryRenamed.Snapshots)
+							foreach (DocumentSnapshot moved in folderRenamed.Snapshots)
 								log.Observe(moved);
 
-							Count("RenameDirectory", directoryRenamed.Outcome);
+							Count("RenameFolder", folderRenamed.Outcome);
 							break;
 
 						case 11:
 						case 12:
-							// A directory that holds no file is no writer of a tracked file, so recreating it leaves the at-rest agreement alone.
+							// A folder that holds no file is no writer of a tracked file, so recreating it leaves the at-rest agreement alone.
 							Directory.CreateDirectory(AnyFolder());
 							break;
 
 						case 13 when random.Next(6) == 0:
-							DocumentFolderDeleteResult directoryDeleted = await store.DeleteFolderAsync(new DocumentFolderDeleteRequest(AnyFolder()));
+							DocumentFolderDeleteResult folderDeleted = await store.DeleteFolderAsync(new DocumentFolderDeleteRequest(AnyFolder()));
 
-							Count("DeleteDirectory", directoryDeleted.Outcome);
+							Count("DeleteFolder", folderDeleted.Outcome);
 							break;
 					}
 				}
@@ -244,7 +244,7 @@ public sealed class DocumentStoreSoakTests
 			hangBound: s_hangBound
 		);
 
-		TestContext.WriteLine($"Directory soak outcomes: {string.Join(", ", outcomes.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={pair.Value}"))}");
+		TestContext.WriteLine($"Folder soak outcomes: {string.Join(", ", outcomes.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={pair.Value}"))}");
 
 		// Only the store wrote, moved and deleted, so at rest every tracked document agrees with its file: the stamp the store recorded is the
 		// stamp of the file, and a clean document holds the text of its file.
@@ -263,9 +263,9 @@ public sealed class DocumentStoreSoakTests
 
 		await store.DisposeAsync();
 
-		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => store.OpenAsync(Path.Combine(directories[0], names[0]), s_openOptions));
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => store.OpenAsync(Path.Combine(folders[0], names[0]), s_openOptions));
 
-		return outcomes.GetValueOrDefault($"RenameDirectory.{DocumentFolderRenameOutcome.Renamed}");
+		return outcomes.GetValueOrDefault($"RenameFolder.{DocumentFolderRenameOutcome.Renamed}");
 	}
 
 	private static async Task RunOwnStepAsync(DocumentStore store, RecordingSoakLog log, OwnDocument own, Random random, string token)

@@ -325,7 +325,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task GetSnapshots_ReturnsEveryTrackedDocumentInIdOrderWhateverItsDirectory()
+	public async Task GetSnapshots_ReturnsEveryTrackedDocumentInIdOrderWhateverItsFolder()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);

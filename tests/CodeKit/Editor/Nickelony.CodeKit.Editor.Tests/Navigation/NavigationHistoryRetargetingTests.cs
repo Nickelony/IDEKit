@@ -98,7 +98,7 @@ public sealed class NavigationHistoryRetargetingTests
 	}
 
 	[TestMethod]
-	public void HandleFolderRenamed_RetargetsTheDocumentsBelowTheDirectory()
+	public void HandleFolderRenamed_RetargetsTheDocumentsBelowTheFolder()
 	{
 		var host = new NavigationHistoryTestHost();
 
@@ -279,7 +279,7 @@ public sealed class NavigationHistoryRetargetingTests
 	}
 
 	[TestMethod]
-	public void HandleFolderDeleted_DropsTheDocumentsBelowTheDirectoryOnly()
+	public void HandleFolderDeleted_DropsTheDocumentsBelowTheFolderOnly()
 	{
 		var host = new NavigationHistoryTestHost();
 
@@ -301,7 +301,7 @@ public sealed class NavigationHistoryRetargetingTests
 	}
 
 	[TestMethod]
-	public void HandleDocumentDeleted_UntitledDocumentsAreNotUnderADirectory()
+	public void HandleDocumentDeleted_UntitledDocumentsAreNotUnderAFolder()
 	{
 		var host = new NavigationHistoryTestHost();
 

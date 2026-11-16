@@ -86,7 +86,7 @@ public sealed class DocumentSnapshotReaderTests
 	}
 
 	[TestMethod]
-	public void GetSnapshots_ReturnsEveryTrackedDocumentInIdOrderWhateverItsDirectory()
+	public void GetSnapshots_ReturnsEveryTrackedDocumentInIdOrderWhateverItsFolder()
 	{
 		var host = new StoreCollaboratorsTestHost();
 

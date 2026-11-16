@@ -316,8 +316,8 @@ public sealed partial class DocumentTextViewBaseTests
 	[DataRow(IdentityChange.Rename, true)]
 	[DataRow(IdentityChange.SaveAs, false)]
 	[DataRow(IdentityChange.SaveAs, true)]
-	[DataRow(IdentityChange.DirectoryRename, false)]
-	[DataRow(IdentityChange.DirectoryRename, true)]
+	[DataRow(IdentityChange.FolderRename, false)]
+	[DataRow(IdentityChange.FolderRename, true)]
 	public async Task IdentityChange_OfAViewWithPendingEdits_MergesTheChangeAnotherViewPublished_OrReportsAConflict(
 		IdentityChange kind,
 		bool conflicts
@@ -502,7 +502,7 @@ public sealed partial class DocumentTextViewBaseTests
 	{
 		Rename,
 		SaveAs,
-		DirectoryRename,
+		FolderRename,
 	}
 
 	private async Task<string> ChangeIdentityAsync(CoordinatorTestHost host, IdentityChange kind, string destinationDirectory)

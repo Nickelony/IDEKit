@@ -21,7 +21,7 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 
 	private readonly Dictionary<string, FileAttributes> _attributes = new(StringComparer.Ordinal);
 
-	private readonly List<string> _readFolders = [];
+	private readonly List<string> _readDirectories = [];
 	private readonly List<string> _textReads = [];
 
 	/// <param name="root">The absolute path of the root folder.</param>
@@ -35,12 +35,12 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 	public string Root { get; }
 
 	/// <summary>The folders a read was asked for, in order.</summary>
-	public IReadOnlyList<string> ReadFolders
+	public IReadOnlyList<string> ReadDirectories
 	{
 		get
 		{
 			lock (_syncRoot)
-				return [.. _readFolders];
+				return [.. _readDirectories];
 		}
 	}
 
@@ -109,7 +109,7 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 	{
 		lock (_syncRoot)
 		{
-			_readFolders.Add(folderPath);
+			_readDirectories.Add(folderPath);
 
 			if (!_folders.Contains(folderPath))
 				throw new DirectoryNotFoundException(folderPath);

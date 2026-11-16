@@ -10,14 +10,14 @@ public sealed class DocumentUriComparerContainmentTests
 	private static readonly LocalPathComparisonPolicy s_sensitive = LocalPathComparisonPolicy.CaseSensitive;
 
 	[TestMethod]
-	public void ADirectoryOutsideEveryVolume_FollowsTheFileDefault()
+	public void AFolderOutsideEveryVolume_FollowsTheFileDefault()
 	{
 		Assert.IsTrue(Comparer(s_insensitive).IsFolderOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
 		Assert.IsFalse(Comparer(s_sensitive).IsFolderOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
 	}
 
 	[TestMethod]
-	public void ADirectoryInsideACaseSensitiveVolume_HoldsNoCaseVariantOfItsName()
+	public void AFolderInsideACaseSensitiveVolume_HoldsNoCaseVariantOfItsName()
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
@@ -30,7 +30,7 @@ public sealed class DocumentUriComparerContainmentTests
 	}
 
 	[TestMethod]
-	public void ADirectoryInsideACaseInsensitiveVolume_HoldsEveryCaseVariantOfItsName()
+	public void AFolderInsideACaseInsensitiveVolume_HoldsEveryCaseVariantOfItsName()
 	{
 		DocumentUriComparer comparer = Comparer(s_sensitive, (Join(s_work, "win"), s_insensitive));
 
@@ -42,7 +42,7 @@ public sealed class DocumentUriComparerContainmentTests
 	}
 
 	[TestMethod]
-	public void ADirectoryAboveANestedVolume_HoldsTheDocumentsOfTheVolumeByTheirOwnRule()
+	public void AFolderAboveANestedVolume_HoldsTheDocumentsOfTheVolumeByTheirOwnRule()
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
@@ -56,7 +56,7 @@ public sealed class DocumentUriComparerContainmentTests
 	}
 
 	[TestMethod]
-	public void ANestedVolume_TakesTheRuleOfTheInnermostVolumeThatHoldsTheDirectory()
+	public void ANestedVolume_TakesTheRuleOfTheInnermostVolumeThatHoldsTheFolder()
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "cs"), s_sensitive), (Join(s_work, "cs", "ci"), s_insensitive));
 
@@ -69,7 +69,7 @@ public sealed class DocumentUriComparerContainmentTests
 	}
 
 	[TestMethod]
-	public void ASiblingThatSharesTheNamePrefixOfTheDirectory_IsNotBeneathIt()
+	public void ASiblingThatSharesTheNamePrefixOfTheFolder_IsNotBeneathIt()
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
@@ -79,7 +79,7 @@ public sealed class DocumentUriComparerContainmentTests
 	}
 
 	[TestMethod]
-	public void TheDirectoryItself_IsBeneathItself_AndADriveRootHoldsEveryPath()
+	public void TheFolderItself_IsBeneathItself_AndADriveRootHoldsEveryPath()
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
@@ -90,7 +90,7 @@ public sealed class DocumentUriComparerContainmentTests
 	}
 
 	[TestMethod]
-	public void TryGetRelativePath_KeepsTheCasingOfThePathBelowTheDirectory()
+	public void TryGetRelativePath_KeepsTheCasingOfThePathBelowTheFolder()
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
@@ -105,7 +105,7 @@ public sealed class DocumentUriComparerContainmentTests
 	}
 
 	[TestMethod]
-	public void TryGetRelativePath_ForAPathOutsideTheDirectory_ReportsNothing()
+	public void TryGetRelativePath_ForAPathOutsideTheFolder_ReportsNothing()
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
