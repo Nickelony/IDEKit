@@ -18,7 +18,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewAttacher _attacher;
-	private readonly ReopenLog _reopens = new();
+	private readonly ReopenTracker _reopens = new();
 	private readonly AttachedDocumentChangeForwarder _attachedChanges;
 	private readonly CoordinatorOperationRunner _operations;
 	private readonly CoordinatorTeardown _teardown;
@@ -270,7 +270,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		DocumentSnapshot? opened = null;
 		DocumentViewCoordinatorOpenResult result;
 
-		// The log watches until the release has decided, because a caller without a view can open the document until then.
+		// The tracker watches until the release has decided, because a caller without a view can open the document until then.
 		int position = _reopens.Watch();
 
 		try

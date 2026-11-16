@@ -10,10 +10,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// A call that loads a document for a view
 /// releases the document when no view shows it, because no one else holds it. A caller that opened the same file
 /// without a view between the load and the release holds it too, and the release would leave that caller's
-/// identity without a document. The log keeps the keys of those opens only while a call is watching, so it holds
+/// identity without a document. The tracker keeps the keys of those opens only while a call is watching, so it holds
 /// nothing at rest.
 /// </remarks>
-internal sealed class ReopenLog
+internal sealed class ReopenTracker
 {
 	private readonly object _syncRoot = new();
 	private readonly List<DocumentKey> _reopened = [];
