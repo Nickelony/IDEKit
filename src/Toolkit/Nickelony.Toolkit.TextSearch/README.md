@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The find bar of `Nickelony.CodeKit.Editor` and the search of `Nickelony.Toolkit.FileSearch` both build their expressions here, so one query finds the same text in an editor and in a folder. A host that matches text for another job takes the package alone, because it references nothing.
+The find bar of `Nickelony.CodeKit.Editor` and the search of `Nickelony.Toolkit.FileSearch` both build their expressions here, so one query finds the same text in an editor and in a folder. A host that matches text for another job can use the package alone, because it references nothing.
 
 ## Getting started
 

@@ -35,15 +35,15 @@ public static class FindPatternBuilder
 	/// <exception cref="ArgumentNullException"><paramref name="findText"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// A whole-word match groups a regular expression so every alternative keeps both boundaries,
-	/// and uses <c>\b</c>, which anchors on word characters. Find text that starts or ends with a non-word
-	/// character (for example <c>-foo</c>) then does not match after a space and can match inside a larger token;
-	/// a token-accurate rule needs the caller's identifier policy, which this neutral primitive does not know.
+	/// A whole-word match groups a regular expression so every alternative keeps both boundaries, and uses <c>\b</c>,
+	/// which anchors on word characters. Find text that starts or ends with a non-word character, such as <c>-foo</c>,
+	/// then does not match after a space and can match inside a larger token. A token-accurate rule needs
+	/// the caller's identifier policy, which this neutral primitive does not know.
 	/// </para>
 	/// <para>
 	/// A CRLF is one line terminator. An anchoring <c>$</c> of a regular
 	/// expression becomes a lookaround that holds before a line feed and before a carriage return and line feed,
-	/// but never between the two, so a CRLF line ends where its characters end, and <c>\n</c> outside a class matches
+	/// but never between the two, so a CRLF line ends where its characters end. <c>\n</c> outside a class matches
 	/// a whole CRLF, and a lone LF too. A pattern with a regular expression also gets a guard at both ends, so a match
 	/// never starts or ends between the CR and the LF of one line terminator: <c>.</c> and a class such as <c>\s</c>
 	/// can match the CR, but never leave it behind alone. Literal find text gets the guard only when it holds
@@ -92,9 +92,9 @@ public static class FindPatternBuilder
 
 	// .NET anchors a multiline $ only before a line feed, so it never holds at the end of a CRLF line, and a \n matches the LF of a CRLF alone.
 	// The rewrite makes $ hold before a CRLF and \n match the whole CRLF. An escaped $, one inside a character class, one inside a group
-	// comment and one inside the # comment of an (?x) pattern are text, and stay as they are, and so does a \r\n pair, which already names the
-	// whole line terminator. A line break of an (?x) pattern is white space, so it stays too, and a # comment that ends the pattern gets a line
-	// break, which ends it before the guard that the caller closes the pattern with.
+	// comment, and one inside the # comment of an (?x) pattern are text, so they stay as they are. A \r\n pair already names the whole line
+	// terminator, and a line break of an (?x) pattern is white space, so both stay too. A # comment that ends the pattern gets a line break,
+	// which ends it before the guard that the caller closes the pattern with.
 	private static string RewriteLineTerminators(string pattern)
 	{
 		if (pattern.AsSpan().IndexOfAny(s_rewriteTriggers) < 0)
