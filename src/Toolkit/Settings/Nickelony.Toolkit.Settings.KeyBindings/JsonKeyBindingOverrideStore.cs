@@ -13,15 +13,15 @@ namespace Nickelony.Toolkit.Settings.KeyBindings;
 /// A file that cannot be read
 /// as an override document is refused: <see cref="LoadAsync"/> throws <see cref="InvalidDataException"/>,
 /// so <see cref="KeyBindingService.CreateAsync"/> propagates it, and <see cref="IKeyBindingService.ReloadAsync"/> answers
-/// <see cref="KeyBindingOutcome.InvalidOverrides"/> and keeps the bindings it holds. The store refuses every save
-/// until a load reads the file, so the user's edit stays until the user fixes or removes it.
+/// <see cref="KeyBindingOutcome.InvalidOverrides"/> and keeps its bindings. The store refuses every save until a load
+/// reads the file, so the edit stays until the user fixes or removes it.
 /// </para>
 /// <para>
 /// A host calls <see cref="Reject"/> after the service refused a document, or to start the service over a file
-/// it cannot read, so the file stays as it is and a load returns no overrides without reading it. That rejection lasts
+/// it cannot read, so the file stays unchanged and a load returns no overrides without reading it. The rejection lasts
 /// for the life of the store: the host creates the service again over the same store,
 /// with <see cref="KeyBindingService.Create"/> over an empty document, to start with the catalog defaults,
-/// and creates a new store once the user fixed the file.
+/// and creates a new store once the user has fixed the file.
 /// </para>
 /// </remarks>
 public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
