@@ -5,7 +5,8 @@ using Nickelony.Toolkit.KeyBindings;
 namespace Nickelony.Toolkit.Settings.KeyBindings;
 
 /// <summary>
-/// Keeps the key-binding overrides of an application in a JSON settings file that a rejected file protects.
+/// Keeps the key-binding overrides of an application in a JSON settings file, which the store does not overwrite
+/// while the file is rejected.
 /// </summary>
 /// <remarks>
 /// <para>

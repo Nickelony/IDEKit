@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.Settings.KeyBindings
 
-**A JSON file for the key-binding overrides** of [`Nickelony.Toolkit.KeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md), in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: it implements `IKeyBindingOverrideStore` over a settings file that a rejected file protects.
+**A JSON file for the key-binding overrides** of [`Nickelony.Toolkit.KeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md), in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: it implements `IKeyBindingOverrideStore` over a settings file that the store does not overwrite while the file is rejected.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Settings.KeyBindings.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Settings.KeyBindings)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
