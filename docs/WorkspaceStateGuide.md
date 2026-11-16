@@ -1,7 +1,7 @@
 # Workspace state guide
 
 `Nickelony.Toolkit.WorkspaceState` keeps what an application remembers about a project folder in named files of one
-state folder, and maps each document of the folder to a key in them. A host with no code editor takes it alone to keep
+state folder, and maps each document of the folder to a key in them. A host with no code editor can use it alone to keep
 its open tabs or its layout, and the bookmark store of `Nickelony.CodeKit.Editor` keeps the bookmarks of every document
 in one of its files. The package references no editor package.
 
