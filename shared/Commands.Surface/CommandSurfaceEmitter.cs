@@ -26,24 +26,41 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 /// Writes the menus and the toolbars of a <see cref="CommandSurface"/> as controls that follow the surface.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A menu item binds to the <see cref="SurfaceCommand.Command"/> of its command, so the control enables
 /// and disables with the command, and the emitter copies the text, the shortcut and the checked state of the command
-/// onto it each time the command raises a change. A checked item shows the state of the command and not a toggle
-/// of its own, so the check mark follows the host.
-/// </para>
-/// <para>
+/// onto it each time the command raises a change.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A checked item shows the state of the command and not a toggle of its own, so the check mark follows the host.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A menu that opens asks the surface to refresh, so a command whose availability the host changed
 /// without a notice is accurate on display. After a <see cref="CommandSurface.Rebuilt"/> the controls are written
-/// again from the new lists. The controls belong to the UI thread, and the surface refreshes and rebuilds on the thread
+/// again from the new lists.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The controls belong to the UI thread, and the surface refreshes and rebuilds on the thread
 /// of the runner's dispatcher, so a runner whose host raises notices or changes the catalog on another thread
 /// has a dispatcher configured.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A control follows the surface from its creation until it leaves its window, so a window that closes does not stay
 /// alive through the surface. A control that is shown again is written from the surface at once, and a control
 /// that was never shown follows the surface until it is.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class CommandSurfaceEmitter
 {

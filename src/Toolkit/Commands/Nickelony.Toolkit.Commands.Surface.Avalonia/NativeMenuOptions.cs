@@ -15,7 +15,7 @@ public sealed record NativeMenuOptions
 	public static NativeMenuOptions Default { get; } = new();
 
 	/// <summary>
-	/// Gets the key gesture a native item shows for a command from its id,
+	/// Returns the key gesture a native item shows for a command from its id,
 	/// or <see langword="null"/> to show none; the default shows none.
 	/// </summary>
 	/// <remarks>
