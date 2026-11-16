@@ -78,7 +78,7 @@ internal sealed class CommandMcpToolSet(
 	}
 
 	private const string ListSchema = """
-		{"type":"object","properties":{"filter":{"type":"string","description":"Words that must all appear, in any case, in the id, kind, title, category or description of a command. Example: query rooms."},"offset":{"type":"integer","minimum":0,"description":"How many matching commands to skip, to read the next page."}},"additionalProperties":false}
+		{"type":"object","properties":{"filter":{"type":"string","description":"Words that must all appear, in any case, in the id, kind, title, category, description or search aliases of a command. Example: query rooms."},"offset":{"type":"integer","minimum":0,"description":"How many matching commands to skip, to read the next page."}},"additionalProperties":false}
 		""";
 
 	private const string DescribeSchema = """
