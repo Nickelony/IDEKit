@@ -11,9 +11,9 @@ namespace Nickelony.Lsp.Roslyn;
 /// The extension of the language's project files, which the profile asks the server to open.
 /// </param>
 /// <param name="WatchSpecifications">
-/// The language's own source and project patterns, without the shared build inputs.
-/// Both patterns are recursive because the Roslyn language server analyzes the whole workspace tree: the source pattern
-/// drives document synchronization, and the project pattern tells the server which projects to load.
+/// The language's source and project patterns, without the shared build inputs. Both are recursive because the Roslyn
+/// server analyzes the whole workspace tree: the source pattern drives document synchronization, and the project
+/// pattern tells the server which projects to load.
 /// </param>
 internal sealed record RoslynLanguageDescriptor(
 	string LanguageId,

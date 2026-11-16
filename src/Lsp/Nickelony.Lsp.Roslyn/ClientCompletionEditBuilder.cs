@@ -8,14 +8,14 @@ namespace Nickelony.Lsp.Roslyn;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The server lists a completion whose change is more than the word typed, such as the body
-/// of an override or the <c>async</c> that an <c>await</c> needs in its method, with an edit of the typed
+/// The server lists a completion whose change is more than the word typed,
+/// such as the body of an override or the <c>async</c> that an <c>await</c> needs, with an edit of the typed
 /// word and no more. The resolved item carries the change as the command <c>roslyn.client.completionComplexEdit</c>,
 /// which is not in the server's <c>executeCommandProvider</c>, because the client applies it.
 /// </para>
 /// <para>
-/// The arguments of the command are the document, the edit, whether the text of the edit is a snippet, and the offset
-/// of the caret in the document the edit produces, which is <c>-1</c> when the caret is to stay after the text.
+/// The arguments of the command are the document, the edit, whether its text is a snippet,
+/// and the caret offset in the document the edit produces, which is <c>-1</c> when the caret is to stay after the text.
 /// The range of the edit may start before the word typed, as it does for an override, which replaces the keyword too.
 /// </para>
 /// </remarks>

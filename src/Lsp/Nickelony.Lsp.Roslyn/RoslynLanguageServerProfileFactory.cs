@@ -65,15 +65,14 @@ public static class RoslynLanguageServerProfileFactory
 	/// <param name="language">The language that the profile serves.</param>
 	/// <param name="options">The Roslyn session options to apply, or <see langword="null"/> for the defaults.</param>
 	/// <returns>
-	/// A profile whose watch specifications are the language's
-	/// own source and project patterns followed by the shared build inputs. The options apply to a client
-	/// that the provider creates itself, not to one that the host supplies.
+	/// A profile whose watch specifications are the language's own source and project patterns followed
+	/// by the shared build inputs. The options apply only to a client that the provider creates itself.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="language"/> is not a defined value.</exception>
 	/// <remarks>
 	/// The profile keeps the default <see cref="LanguageServerProfile.DocumentSchemes"/>, so the provider
 	/// serves <c>file</c> documents only and no <c>untitled</c> or other document reaches the Roslyn language server;
-	/// the server is not verified against a document that is no file.
+	/// the server is not verified against a document that is not a file.
 	/// </remarks>
 	public static LanguageServerProfile Create(RoslynLanguage language, RoslynLanguageServerOptions? options = null) =>
 		Create(RoslynLanguageDescriptor.For(language), options);
@@ -82,9 +81,9 @@ public static class RoslynLanguageServerProfileFactory
 	/// <param name="languages">The languages that the profile serves; a language listed twice counts once.</param>
 	/// <param name="options">The Roslyn session options to apply, or <see langword="null"/> for the defaults.</param>
 	/// <returns>
-	/// A profile that opens each document with the language identifier its file extension names,
-	/// and whose watch specifications and project files cover every language. The options apply to a client
-	/// that the provider creates itself, not to one that the host supplies.
+	/// A profile that opens each document with the language identifier its file extension names, and whose watch
+	/// specifications and project files cover every language. The options apply only to a client that the provider
+	/// creates itself.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="languages"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="languages"/> is empty.</exception>
@@ -136,7 +135,8 @@ public static class RoslynLanguageServerProfileFactory
 			ServerLineTerminators = LineTerminatorMode.Unicode,
 			ClientCapabilities = ClientCapabilities,
 			Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ServerArgumentsBuilder.Build(serverOptions) },
-			// The Roslyn server has no request that only answers, so the probe is the reserved one that every server must answer with an error.
+			// The Roslyn server has no request that only answers, so the probe is the reserved unknown request, which every server must
+			// answer with an error.
 			ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 
 			Hooks = new LanguageServerProfileHooks

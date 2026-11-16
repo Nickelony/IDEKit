@@ -31,15 +31,15 @@ public sealed record RoslynLanguageServerOptions
 	public static RoslynLanguageServerOptions Default { get; } = new();
 
 	/// <summary>
-	/// The maximum number of projects loaded automatically: the cap of the server's own discovery and of the project
-	/// files the profile asks it to open; defaults to 200, and <see langword="null"/> keeps the server's default cap
-	/// and opens every project file found.
+	/// The maximum number of projects loaded automatically; defaults to <c>200</c>, and <see langword="null"/> keeps
+	/// the server's default cap and opens every project file found.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>
 	/// <c>0</c> disables automatic project loading for the session, so the profile asks
 	/// the server to open no solution or project. A positive value caps the project files across the workspace roots;
-	/// a solution is opened whole. The value only applies to this session.
+	/// a solution is opened whole. The cap covers the server's own discovery and the project files the profile asks
+	/// it to open. The value only applies to this session.
 	/// </remarks>
 	public int? MaxAutoLoadProjects
 	{
@@ -89,7 +89,7 @@ public sealed record RoslynLanguageServerOptions
 
 	/// <summary>
 	/// Whether completion offers types and extension methods
-	/// that are not imported yet, which defaults to <see langword="true"/>.
+	/// that are not imported yet; defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
 	/// Committing such an item adds the required import.
@@ -97,12 +97,12 @@ public sealed record RoslynLanguageServerOptions
 	public bool ShowCompletionItemsFromUnimportedNamespaces { get; init; } = true;
 
 	/// <summary>
-	/// Whether the provider offers the code actions that the server leaves to the client to interpret, the nested menu
-	/// of an issue ("Suppress or configure issues") and the fix-all actions; defaults to <see langword="false"/>,
-	/// so the provider omits them.
+	/// Whether the provider offers the code actions that the server leaves to the client to interpret;
+	/// defaults to <see langword="false"/>, so the provider omits them.
 	/// </summary>
 	/// <remarks>
-	/// The actions arrive as submenus:
+	/// Those actions are the nested
+	/// menu of an issue ("Suppress or configure issues") and the fix-all actions. They arrive as submenus:
 	/// <see cref="Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Children"/> holds the actions
 	/// of a submenu, and a fix-all action opens one entry for each scope the server lists. The menu of the editor
 	/// bindings shows them. Set it only for a host whose menu shows a submenu, because a menu without submenus

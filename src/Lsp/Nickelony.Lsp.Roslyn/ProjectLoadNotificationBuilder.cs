@@ -10,16 +10,28 @@ namespace Nickelony.Lsp.Roslyn;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A root that holds exactly one <c>.sln</c>
-/// or <c>.slnx</c> file at its top level contributes a <c>solution/open</c> notification for it. The language's project
-/// files under the other roots go into one <c>project/open</c> notification. The walk skips the <c>bin</c>,
-/// <c>obj</c> and <c>node_modules</c> folders, hidden folders, folders whose name starts with a dot and every link
-/// (an entry with a link target, such as a symbolic link or a junction), and it visits the shallower folders first.
-/// A folder of a cloud-sync provider is no link, so a synced workspace loads like any other.
+/// A root that holds exactly one <c>.sln</c> or <c>.slnx</c> file at its top
+/// level contributes a <c>solution/open</c> notification for it. The language's project files under the other roots go
+/// into one <c>project/open</c> notification.
 /// </para>
 /// <para>
-/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> and
-/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> bound the walk, which stops at the folder cap
+/// The walk for project files skips these entries, and it visits the shallower folders first:
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The <c>bin</c>, <c>obj</c> and <c>node_modules</c> folders, hidden folders, and folders whose name starts
+/// with a dot.
+/// </description>
+/// </item>
+/// <item>
+/// <description>Every link, which is an entry with a link target, such as a symbolic link or a junction.</description>
+/// </item>
+/// </list>
+/// <para>
+/// A folder of a cloud-sync provider is no link,
+/// so a synced workspace loads like any other. <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/>
+/// and <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> bound the walk, which stops at the folder cap
 /// with the projects found so far. A solution is opened whole.
 /// </para>
 /// </remarks>

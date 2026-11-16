@@ -22,7 +22,7 @@ public static class RoslynClientCommandReader
 	public static string PeekReferences { get; } = "roslyn.client.peekReferences";
 
 	/// <summary>
-	/// Reads the declaration that a <see cref="PeekReferences"/> command asks the client to show the references of.
+	/// Reads the declaration whose references a <see cref="PeekReferences"/> command asks the client to show.
 	/// </summary>
 	/// <param name="command">The command of a lens.</param>
 	/// <param name="documentUri">Receives the URI of the document the lens belongs to, as the server names it.</param>

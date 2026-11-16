@@ -56,17 +56,19 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
 - **Completions that insert more than a word commit in full.** The profile turns the command of an override or an
   `await` completion into its edit and caret, and the editor bindings resolve the item before they commit it
   ([completions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#completions)).
-- **`RoslynOnTypeFormattingProvider` sends the auto-insert request.** The server lists no on-type formatting and writes the
-  documentation comment skeleton after `///` through `textDocument/_vs_onAutoInsert`, which the provider sends for the characters the
-  server lists ([auto-insert](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#auto-insert)). A host that loads a Roslyn
-  extension assembly talks to it with `SendDocumentRequestAsync`
+- **`RoslynOnTypeFormattingProvider` sends the auto-insert request.** The server lists no on-type formatting.
+  It writes the documentation comment skeleton after `///` through `textDocument/_vs_onAutoInsert`, so the
+  provider sends that request for the characters the server lists
+  ([auto-insert](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#auto-insert)). A host that
+  loads a Roslyn extension assembly talks to it with `SendDocumentRequestAsync`
   ([extensions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#extensions)).
 - **Nested and fix-all code actions are opt-in.** `RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`
   offers "Suppress or configure issues" and the fix-all actions as submenus, which the menus of the editor bindings show
   ([code actions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#nested-and-fix-all-actions)).
 - **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsUpdated` event
-  ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)). A call of an obsolete
-  member carries the deprecated tag, which the server leaves out, through `DiagnosticMappingPolicy.DeprecatedCodes`.
+  ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)). The server
+  sends no deprecated tag for a call of an obsolete member, so `DiagnosticMappingPolicy.DeprecatedCodes` maps
+  the compiler codes of those diagnostics to it.
 - **A loose source file with no project** gets reduced cross-file features; add it to a project
   ([limitations](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#limitations)).
 

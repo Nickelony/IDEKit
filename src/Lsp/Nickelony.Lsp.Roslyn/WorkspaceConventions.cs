@@ -2,8 +2,8 @@ namespace Nickelony.Lsp.Roslyn;
 
 /// <summary>Describes the workspace file patterns a Roslyn-backed provider mirrors to the language server.</summary>
 /// <remarks>
-/// The shared build inputs - the solution, project-asset, build-properties, build-targets, build-packages,
-/// and global-json patterns - are language-neutral: they drive the project and solution loading the Roslyn language
+/// The shared build inputs (the solution, project-asset, build-properties, build-targets, build-packages,
+/// and global-json patterns) are language-neutral: they drive the project and solution loading that the Roslyn language
 /// server performs for both C# and Visual Basic. A <see cref="RoslynLanguageDescriptor"/> declares its own source
 /// and project patterns, and the profile composes them with these, so the build inputs stay declared once.
 /// </remarks>

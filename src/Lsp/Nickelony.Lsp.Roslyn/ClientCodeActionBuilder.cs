@@ -18,8 +18,8 @@ namespace Nickelony.Lsp.Roslyn;
 /// </para>
 /// <para>
 /// A nested menu lists its actions flat, and the path of each action names
-/// the groups above it (for example <c>Suppress or configure issues</c>, <c>Suppress CS0168</c>, <c>in Source</c>),
-/// so the builder groups the actions by the path into submenus. An action resolves through <c>codeAction/resolve</c>
+/// the groups above it, such as <c>Suppress or configure issues</c>, <c>Suppress CS0168</c>, and <c>in Source</c>.
+/// The builder groups the actions by that path into submenus. An action resolves through <c>codeAction/resolve</c>
 /// with its own data. A fix-all action becomes a submenu with one action for each scope that the server lists,
 /// and an action of it resolves through <c>codeAction/resolveFixAll</c> with the scope.
 /// </para>
@@ -35,7 +35,7 @@ internal static class ClientCodeActionBuilder
 	/// <summary>Builds the actions to offer in place of a code action with a client command.</summary>
 	/// <param name="command">The code action that the server sent.</param>
 	/// <returns>
-	/// The entry to offer, or <see langword="null"/> when the command is none of the two or its argument
+	/// The entry to offer, or <see langword="null"/> when the command is neither of the two or its argument
 	/// is not what the server sends.
 	/// </returns>
 	internal static IReadOnlyList<ClientCodeAction>? Build(ClientCodeCommand command)
