@@ -6,9 +6,8 @@ using Microsoft.Win32.SafeHandles;
 namespace Nickelony.Toolkit.Subprocess.Windows;
 
 /// <summary>
-/// Wraps a Windows job object configured with <c>JobObjectLimitKillOnJobClose</c>, so that the processes
-/// assigned to it are forcibly terminated when the last handle to the job is released, including when the host
-/// application crashes.
+/// Wraps a Windows job object configured with <c>JobObjectLimitKillOnJobClose</c>, which terminates the processes
+/// assigned to it when the last handle to the job is released, including when the host application crashes.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -72,9 +71,9 @@ public sealed class KillOnCloseJobObject : IDisposable
 	/// of its own.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>. A call after the job
-	/// was disposed or released at the end of the host process, or after an earlier call could not create the job,
-	/// returns <see langword="false"/> with no failure, because that earlier call reported it.
+	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>.
+	/// A call after the job is disposed or released, or after an earlier call
+	/// could not create it, returns <see langword="false"/> with no failure, because that earlier call reported it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="process"/> is <see langword="null"/>.</exception>
 	/// <remarks>
