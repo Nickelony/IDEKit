@@ -20,7 +20,8 @@ public sealed class DragSession
 		string label,
 		IReadOnlyList<string> filePaths,
 		object? origin,
-		Action<DragSession, TransferResult>? completed
+		Action<DragSession, TransferResult>? completed,
+		IReadOnlyList<int>? sourceIndexes = null
 	)
 	{
 		SourceId = sourceId;
@@ -32,6 +33,7 @@ public sealed class DragSession
 		Label = label;
 		FilePaths = filePaths;
 		Origin = origin;
+		SourceIndexes = sourceIndexes;
 
 		_completed = completed;
 	}
@@ -76,6 +78,17 @@ public sealed class DragSession
 	/// A move that another application reports removes nothing, because the origin is known in this process only.
 	/// </remarks>
 	public object? Origin { get; }
+
+	/// <summary>
+	/// The indexes of <see cref="Items"/> in <see cref="Origin"/>, in the order of <see cref="Items"/>,
+	/// or <see langword="null"/> when the source does not know them.
+	/// </summary>
+	/// <remarks>
+	/// A target that reorders or moves out of a list reads the places from here, because two items of a list
+	/// can be equal and a search by value finds the first of them. A target uses them only while the origin still holds
+	/// each item at its index.
+	/// </remarks>
+	public IReadOnlyList<int>? SourceIndexes { get; }
 
 	/// <summary>
 	/// The result of the drop, which completes after the target has done its work, possibly long after the operating

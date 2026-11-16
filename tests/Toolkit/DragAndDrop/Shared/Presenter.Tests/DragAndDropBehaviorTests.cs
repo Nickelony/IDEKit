@@ -312,6 +312,66 @@ public sealed class DragAndDropBehaviorTests
 	}
 
 	[TestMethod]
+	public void ADragOfOneOfTwoEqualItems_MovesTheItemThatWasPressed()
+	{
+		using DragAndDropListTestHost host = new(name: NameWithTwoEqualItems);
+
+		object first = host.Items[0][0];
+		object second = host.Items[0][3];
+
+		Assert.AreNotSame(first, second);
+		Assert.IsNotNull(host.Start(list: 0, index: 3));
+
+		DragAndDropAttacher list = host.AttacherOf(0);
+
+		Assert.AreEqual(TransferEffects.Move, list.HandleDragOver(host.OverItem(0, index: 2, UpperHalf)));
+		Assert.AreEqual(TransferEffects.Move, list.HandleDrop(host.OverItem(0, index: 2, UpperHalf)));
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		host.EndDrag(TransferEffects.Move);
+
+		Assert.AreEqual(string.Join(",", ["a", "b", "a", "c"]), string.Join(",", host.Items[0]));
+		Assert.AreSame(first, host.Items[0][0]);
+		Assert.AreSame(second, host.Items[0][2]);
+#if AVALONIA
+		Assert.AreSame(second, host.SelectedOf(0).Single());
+#endif // AVALONIA
+	}
+
+#if AVALONIA
+	// The selection of WPF holds every item that equals a selected one, so only the selection model of Avalonia can pick one of two equal items.
+	[TestMethod]
+	public void TheKeys_MoveTheSelectedOneOfTwoEqualItems()
+	{
+		using DragAndDropListTestHost host = new(name: NameWithTwoEqualItems);
+
+		object first = host.Items[0][0];
+		object second = host.Items[0][3];
+
+		ItemsControlSeam.SelectOnly(host.Lists[0], 3);
+
+		Assert.IsTrue(host.AttacherOf(0).HandleKey(-1));
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual(string.Join(",", ["a", "b", "a", "c"]), string.Join(",", host.Items[0]));
+		Assert.AreSame(first, host.Items[0][0]);
+		Assert.AreSame(second, host.Items[0][2]);
+	}
+#endif // AVALONIA
+
+	// Two items that are equal and are not the same instance, as two records with the same values are.
+	private static string NameWithTwoEqualItems(int item)
+	{
+		return item switch
+		{
+			0 or 3 => new string('a', 1),
+			1 => "b",
+			_ => "c",
+		};
+	}
+
+	[TestMethod]
 	public void TheKeys_AtTheEndOfTheList_TakeTheKeyAndChangeNothing()
 	{
 		using DragAndDropListTestHost host = new();

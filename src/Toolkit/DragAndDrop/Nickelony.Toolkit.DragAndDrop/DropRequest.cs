@@ -46,6 +46,10 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	/// <param name="items">The items to move.</param>
 	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="sourceKind">The kind of the items, for the session of the request.</param>
+	/// <param name="itemIndexes">
+	/// The index of each of <paramref name="items"/> in <paramref name="list"/>, or <see langword="null"/> to look
+	/// each item up by value. A list with equal items needs them, because the lookup finds the first of the equal ones.
+	/// </param>
 	/// <returns>
 	/// The request, or <see langword="null"/> when an item is not in the list or the offset is zero. Its position names
 	/// the neighbor by its index, boxed as the key, because two items of a list can be equal.
@@ -53,13 +57,19 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/>, <paramref name="items"/> or <paramref name="sourceKind"/> is <see langword="null"/>.
 	/// </exception>
-	public static DropRequest? CreateMove(IList list, IReadOnlyList<object> items, int offset, string sourceKind = "items")
+	public static DropRequest? CreateMove(
+		IList list,
+		IReadOnlyList<object> items,
+		int offset,
+		string sourceKind = "items",
+		IReadOnlyList<int>? itemIndexes = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(list);
 		ArgumentNullException.ThrowIfNull(items);
 		ArgumentNullException.ThrowIfNull(sourceKind);
 
-		int[] indexes = ListDropKernel.GetIndexes(list, items);
+		int[] indexes = ListDropKernel.GetIndexes(list, items, itemIndexes);
 
 		if (indexes.Length == 0 || indexes.Length != items.Count || offset == 0)
 			return null;
@@ -77,7 +87,8 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 			label: string.Empty,
 			filePaths: [],
 			origin: list,
-			completed: null
+			completed: null,
+			sourceIndexes: itemIndexes is null ? null : [.. itemIndexes]
 		);
 
 		return new DropRequest(

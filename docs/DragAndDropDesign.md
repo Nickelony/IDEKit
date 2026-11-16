@@ -163,6 +163,8 @@ and no rows and its whole-control highlight names no root.
   `ItemsSource` of the source as `DragSession.Origin`. `ListDropPolicy` reorders when the origin is its own list,
   and otherwise inserts into its list and removes from the origin, so one policy completes a move in this process.
   A move reported by another application removes nothing (section 5.3).
+  `DragSession.SourceIndexes` names where each item sat, so a list that holds two equal items moves the one that was
+  dragged and not the first of them.
 - **`SourceKind` scopes who may exchange.** A target reads `DragSession.SourceKind`, as the tree list does, and a
   separate hub keeps two groups of controls apart. No context string is needed.
 

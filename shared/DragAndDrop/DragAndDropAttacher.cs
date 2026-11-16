@@ -243,7 +243,9 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 		// The key is a drop beside the neighbor, so the policy of the target decides it as it decides a drag, and a host policy that refuses a drop
 		// refuses the key too.
-		if (DropRequest.CreateMove(list, moving, offset) is not { } request)
+		IReadOnlyList<int>? indexes = FindIndexes(list, items: moving, pressed: null, pressedIndex: -1);
+
+		if (DropRequest.CreateMove(list, items: moving, offset, itemIndexes: indexes) is not { } request)
 			return true;
 
 		IDropPolicy policy = GetDropPolicy();
@@ -432,6 +434,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 	private void StartDrag(PendingInput press)
 	{
 		IList? origin = null;
+		IReadOnlyList<int>? originIndexes = null;
 		IReadOnlyList<object> items;
 
 		if (_layout.IsItemsControl)
@@ -448,6 +451,9 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 			if (origin is not null && !ReferenceEquals(origin, _layout.List))
 				items = [.. items.Where(origin.Contains)];
+
+			// A flat list numbers its containers like its list, and the row of a tree does not.
+			originIndexes = FindIndexes(list: origin, items, pressed, pressedIndex: ItemsControlSeam.IsTree(_element) ? -1 : press.Index);
 		}
 		else
 		{
@@ -463,11 +469,73 @@ internal sealed class DragAndDropAttacher : IDisposable
 			itemType: items[0].GetType(),
 			firstItemLabel: items[0].ToString() ?? string.Empty,
 			keys: null,
-			origin
+			origin,
+			originIndexes
 		);
 
 		if (request is not null)
 			_ = RunDragAsync(source, request, press.Input.Event);
+	}
+
+	// The place of each item in a list. Two items of a list can be equal, so the pressed item takes the place that was pressed, every other item takes
+	// a place that holds the same instance, and only then a place that holds an equal item and that no other item took.
+	private static int[]? FindIndexes(IList? list, IReadOnlyList<object> items, object? pressed, int pressedIndex)
+	{
+		if (list is null)
+			return null;
+
+		int[] indexes = [.. items.Select(_ => -1)];
+		HashSet<int> taken = [];
+
+		if (pressed is not null && pressedIndex >= 0 && pressedIndex < list.Count && Equals(list[pressedIndex], pressed))
+		{
+			int position = -1;
+
+			for (int index = 0; index < items.Count && position < 0; index++)
+			{
+				if (ReferenceEquals(items[index], pressed))
+					position = index;
+			}
+
+			if (position < 0)
+				position = items.ToList().FindIndex(item => Equals(item, pressed));
+
+			if (position >= 0)
+			{
+				indexes[position] = pressedIndex;
+				_ = taken.Add(pressedIndex);
+			}
+		}
+
+		for (int position = 0; position < items.Count; position++)
+		{
+			if (indexes[position] >= 0)
+				continue;
+
+			int found = FindUntaken(list, item: items[position], taken, byReference: true);
+
+			if (found < 0)
+				found = FindUntaken(list, item: items[position], taken, byReference: false);
+
+			if (found < 0)
+				return null;
+
+			indexes[position] = found;
+			_ = taken.Add(found);
+		}
+
+		return indexes;
+	}
+
+	private static int FindUntaken(IList list, object item, HashSet<int> taken, bool byReference)
+	{
+		for (int index = 0; index < list.Count; index++)
+		{
+			if (!taken.Contains(index) && (byReference ? ReferenceEquals(list[index], item) : Equals(list[index], item)))
+				return index;
+		}
+
+		return -1;
 	}
 
 	private async Task RunDragAsync(DragSourceCoordinator source, SystemDragRequest request, object? pressEvent)

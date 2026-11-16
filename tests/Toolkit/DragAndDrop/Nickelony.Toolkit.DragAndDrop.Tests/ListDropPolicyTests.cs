@@ -429,6 +429,142 @@ public sealed class ListDropPolicyTests
 		Assert.IsEmpty(moveOnly.GetFilePaths(request.Items));
 	}
 
+	[TestMethod]
+	public async Task AReorderOfOneOfTwoEqualItems_MovesTheItemTheSourceNamed()
+	{
+		Step first = new("a");
+		Step second = new("a");
+
+		List<Step> list = [first, new("b"), new("c"), second];
+
+		DragPayload payload = DraggingEqual(list, items: [second], originIndexes: [3]);
+
+		_ = await RunAsync(new ListDropPolicy(), Drop(payload, list, insertIndex: 2));
+
+		Assert.AreSame(first, list[0]);
+		Assert.AreSame(second, list[2]);
+		Assert.AreSequenceEqual(["a", "b", "a", "c"], list.Select(step => step.Name).ToArray());
+	}
+
+	[TestMethod]
+	public async Task AMoveOutOfOneOfTwoEqualItems_RemovesTheItemTheSourceNamedFromTheOrigin()
+	{
+		Step first = new("a");
+		Step second = new("a");
+
+		List<Step> origin = [first, second];
+		List<Step> target = [];
+
+		DragPayload payload = DraggingEqual(origin, items: [second], originIndexes: [1]);
+
+		_ = await RunAsync(new ListDropPolicy(), Drop(payload, target, insertIndex: 0, allowed: TransferEffects.Move));
+
+		Assert.AreSame(first, origin.Single());
+		Assert.AreSame(second, target.Single());
+	}
+
+	[TestMethod]
+	public async Task SourceIndexesThatTheOriginNoLongerHolds_FallBackToTheLookupByValue()
+	{
+		List<string> list = ["a", "b", "c", "d"];
+		DragHub hub = new();
+
+		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).StartDrag(
+			source: "list",
+			items: ["d"],
+			itemType: typeof(string),
+			firstItemLabel: "d",
+			keys: null,
+			origin: list,
+			originIndexes: [0]
+		)!;
+
+		_ = await RunAsync(new ListDropPolicy(), Drop(hub.ReadPayload(request.DescriptorText, [], null), list, insertIndex: 1));
+
+		Assert.AreSequenceEqual(["a", "d", "b", "c"], list);
+	}
+
+	[TestMethod]
+	public void CreateMove_WithTheIndexesOfTheItems_NamesTheNeighborOfTheItemAtThatIndex()
+	{
+		Step first = new("a");
+		Step second = new("a");
+
+		List<Step> list = [first, new("b"), new("c"), second];
+
+		DropRequest request = DropRequest.CreateMove(list, items: [second], offset: -1, itemIndexes: [3])!;
+
+		Assert.AreEqual(2, request.Position.TargetKey);
+		Assert.AreEqual(2, request.InsertIndex);
+		Assert.AreSequenceEqual([3], request.Payload.Session!.SourceIndexes!.ToArray());
+	}
+
+	[TestMethod]
+	public void Begin_KeepsTheOriginIndexesOnlyWhileThePolicyDragsTheItemsAsFound()
+	{
+		DragHub hub = new();
+
+		SystemDragRequest asFound = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).StartDrag(
+			source: "list",
+			items: ["x", "y"],
+			itemType: typeof(string),
+			firstItemLabel: "x",
+			keys: null,
+			origin: new List<string>(),
+			originIndexes: [2, 5]
+		)!;
+
+		Assert.AreSequenceEqual([2, 5], asFound.Session.SourceIndexes!.ToArray());
+
+		DragHub other = new();
+
+		SystemDragRequest replaced = new DragSourceCoordinator(other, new ReplacingSourcePolicy()).StartDrag(
+			source: "list",
+			items: ["x", "y"],
+			itemType: typeof(string),
+			firstItemLabel: "x",
+			keys: null,
+			origin: new List<string>(),
+			originIndexes: [2, 5]
+		)!;
+
+		Assert.IsNull(replaced.Session.SourceIndexes);
+	}
+
+	private sealed record Step(string Name);
+
+	private static DragPayload DraggingEqual(IList origin, IReadOnlyList<object> items, IReadOnlyList<int> originIndexes)
+	{
+		DragHub hub = new();
+
+		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy("things")).StartDrag(
+			source: "list",
+			items,
+			itemType: typeof(Step),
+			firstItemLabel: "first",
+			keys: null,
+			origin,
+			originIndexes
+		)!;
+
+		return hub.ReadPayload(request.DescriptorText, [], null);
+	}
+
+	private sealed class ReplacingSourcePolicy : IDragSourcePolicy
+	{
+		public string SourceKind => "things";
+
+		public IReadOnlyList<object> GetItems(DragSourceRequest request) => [.. request.Items];
+
+		public TransferEffects GetAllowedEffects(IReadOnlyList<object> items) => TransferEffects.Move;
+
+		public string? GetDragLabel(IReadOnlyList<object> items) => null;
+
+		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
+
+		public void HandleDragCompleted(DragSession session, TransferResult result) { }
+	}
+
 	private sealed class RefusingPolicy : IDropPolicy
 	{
 		public DropDecision Decide(DropRequest request) => DropDecision.Reject();

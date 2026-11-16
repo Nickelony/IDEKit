@@ -18,11 +18,21 @@ internal static class ListDropKernel
 	/// <param name="target">The list that receives the items.</param>
 	/// <param name="items">The dragged items in visual order.</param>
 	/// <param name="origin">The list the items come from, or <see langword="null"/> when the source names none.</param>
-	internal static DropDecision Decide(ListDropOptions options, DropRequest request, IList target, IReadOnlyList<object> items, IList? origin)
+	/// <param name="sourceIndexes">
+	/// The indexes of the items in the origin, or <see langword="null"/> when the source knows none.
+	/// </param>
+	internal static DropDecision Decide(
+		ListDropOptions options,
+		DropRequest request,
+		IList target,
+		IReadOnlyList<object> items,
+		IList? origin,
+		IReadOnlyList<int>? sourceIndexes = null
+	)
 	{
 		if (ReferenceEquals(origin, target))
 		{
-			int[] indexes = GetIndexes(target, items);
+			int[] indexes = GetIndexes(target, items, sourceIndexes);
 
 			if (indexes.Length != items.Count || DropIndexOperations.IsNoOp(GetInsertIndex(request, target), indexes))
 				return DropDecision.Reject();
@@ -60,19 +70,23 @@ internal static class ListDropKernel
 	/// <param name="target">The list that receives the items.</param>
 	/// <param name="items">The dragged items in visual order.</param>
 	/// <param name="origin">The list the items come from, or <see langword="null"/> when the source names none.</param>
+	/// <param name="sourceIndexes">
+	/// The indexes of the items in the origin, or <see langword="null"/> when the source knows none.
+	/// </param>
 	internal static TransferResult Drop(
 		ListDropOptions options,
 		DropRequest request,
 		DropDecision decision,
 		IList target,
 		IReadOnlyList<object> items,
-		IList? origin
+		IList? origin,
+		IReadOnlyList<int>? sourceIndexes = null
 	)
 	{
 		int insertIndex = GetInsertIndex(request, target);
 
 		if (ReferenceEquals(origin, target))
-			return Reorder(options, list: target, items, insertIndex);
+			return Reorder(options, list: target, items, insertIndex, sourceIndexes);
 
 		object[] arriving = decision.Effect == TransferEffects.Copy && options.CloneItem is { } clone ? [.. items.Select(clone)] : [.. items];
 
@@ -83,7 +97,7 @@ internal static class ListDropKernel
 		// has no origin here, and its source removes the originals once the drop reports the move.
 		if (decision.Effect == TransferEffects.Move && origin is not null)
 		{
-			foreach (int index in GetIndexes(origin, items).Reverse())
+			foreach (int index in GetIndexes(origin, items, sourceIndexes).Reverse())
 				options.Remove(origin, index);
 		}
 
@@ -116,9 +130,15 @@ internal static class ListDropKernel
 		return decision.IsAccepted ? policy.DropAsync(request, decision, cancellationToken) : Task.FromResult(TransferResult.Canceled());
 	}
 
-	private static TransferResult Reorder(ListDropOptions options, IList list, IReadOnlyList<object> items, int insertIndex)
+	private static TransferResult Reorder(
+		ListDropOptions options,
+		IList list,
+		IReadOnlyList<object> items,
+		int insertIndex,
+		IReadOnlyList<int>? sourceIndexes
+	)
 	{
-		int[] indexes = GetIndexes(list, items);
+		int[] indexes = GetIndexes(list, items, sourceIndexes);
 
 		if (indexes.Length != items.Count || DropIndexOperations.IsNoOp(insertIndex, indexes))
 			return TransferResult.Canceled();
@@ -142,9 +162,31 @@ internal static class ListDropKernel
 		return TransferResult.Completed(TransferEffects.Move, [.. moved]);
 	}
 
-	// The indexes of the items in a list in ascending order, one for each distinct item that the list holds.
-	internal static int[] GetIndexes(IList list, IReadOnlyList<object> items) =>
-		[.. items.Select(list.IndexOf).Where(index => index >= 0).Distinct().Order()];
+	// The indexes of the items in a list in ascending order. The indexes that the source named win while the list still holds each item there, because
+	// two items of a list can be equal and a search by value would find the first of them; without them, each distinct item that the list holds
+	// counts once, at the first place it equals.
+	internal static int[] GetIndexes(IList list, IReadOnlyList<object> items, IReadOnlyList<int>? sourceIndexes = null)
+	{
+		if (sourceIndexes is not null && sourceIndexes.Count == items.Count && AreHeldAt(list, items, sourceIndexes))
+			return [.. sourceIndexes.Order()];
+
+		return [.. items.Select(list.IndexOf).Where(index => index >= 0).Distinct().Order()];
+	}
+
+	private static bool AreHeldAt(IList list, IReadOnlyList<object> items, IReadOnlyList<int> indexes)
+	{
+		HashSet<int> seen = [];
+
+		for (int position = 0; position < indexes.Count; position++)
+		{
+			int index = indexes[position];
+
+			if (index < 0 || index >= list.Count || !seen.Add(index) || !Equals(list[index], items[position]))
+				return false;
+		}
+
+		return true;
+	}
 
 	private static int GetInsertIndex(DropRequest request, IList target) =>
 		request.InsertIndex < 0 ? target.Count : Math.Min(request.InsertIndex, target.Count);

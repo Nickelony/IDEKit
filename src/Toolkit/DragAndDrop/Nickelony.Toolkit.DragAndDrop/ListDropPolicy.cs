@@ -44,7 +44,7 @@ public sealed class ListDropPolicy : IDropPolicy
 		if (!ReferenceEquals(origin, target) && (origin is null || origin.GetType() != target.GetType()))
 			return DropDecision.Reject();
 
-		return ListDropKernel.Decide(options: _options, request, target, items: session.Items, origin);
+		return ListDropKernel.Decide(options: _options, request, target, items: session.Items, origin, sourceIndexes: session.SourceIndexes);
 	}
 
 	/// <inheritdoc/>
@@ -60,7 +60,15 @@ public sealed class ListDropPolicy : IDropPolicy
 			return Task.FromResult(TransferResult.Canceled());
 
 		return Task.FromResult(
-			ListDropKernel.Drop(options: _options, request, decision, target, items: session.Items, origin: session.Origin as IList)
+			ListDropKernel.Drop(
+				options: _options,
+				request,
+				decision,
+				target,
+				items: session.Items,
+				origin: session.Origin as IList,
+				sourceIndexes: session.SourceIndexes
+			)
 		);
 	}
 
@@ -124,7 +132,14 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 			return DropDecision.Reject();
 		}
 
-		return ListDropKernel.Decide(options: _options, request, target, items: session.Items, origin: session.Origin as IList);
+		return ListDropKernel.Decide(
+			options: _options,
+			request,
+			target,
+			items: session.Items,
+			origin: session.Origin as IList,
+			sourceIndexes: session.SourceIndexes
+		);
 	}
 
 	/// <inheritdoc/>
@@ -140,7 +155,15 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 			return Task.FromResult(TransferResult.Canceled());
 
 		return Task.FromResult(
-			ListDropKernel.Drop(options: _options, request, decision, target, items: session.Items, origin: session.Origin as IList)
+			ListDropKernel.Drop(
+				options: _options,
+				request,
+				decision,
+				target,
+				items: session.Items,
+				origin: session.Origin as IList,
+				sourceIndexes: session.SourceIndexes
+			)
 		);
 	}
 

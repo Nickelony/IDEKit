@@ -214,7 +214,7 @@ internal static class ItemsControlSeam
 
 				foreach (object item in items)
 				{
-					int index = listBox.Items.IndexOf(item);
+					int index = IndexOfInstance(listBox, item);
 
 					if (index >= 0)
 						listBox.Selection.Select(index);
@@ -227,8 +227,20 @@ internal static class ItemsControlSeam
 		}
 		else if (element is SelectingItemsControl selecting && items.Count > 0)
 		{
-			selecting.SelectedIndex = selecting.Items.IndexOf(items[0]);
+			selecting.SelectedIndex = IndexOfInstance(selecting, items[0]);
 		}
+	}
+
+	// The place of an item that two equal items share goes to the instance that was asked for, and an equal item stands in only for an instance the control lacks.
+	private static int IndexOfInstance(ItemsControl control, object item)
+	{
+		for (int index = 0; index < control.ItemCount; index++)
+		{
+			if (ReferenceEquals(control.Items[index], item))
+				return index;
+		}
+
+		return control.Items.IndexOf(item);
 	}
 
 	internal static bool IsTree(Element element) => element is TreeView;

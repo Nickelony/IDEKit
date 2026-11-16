@@ -59,6 +59,11 @@ public sealed class DragSourceCoordinator
 	/// </param>
 	/// <param name="keys">The keys of the items, or <see langword="null"/> when the items are their own keys.</param>
 	/// <param name="origin">The collection the items were dragged out of, or <see langword="null"/>.</param>
+	/// <param name="originIndexes">
+	/// The index of each of <paramref name="items"/> in <paramref name="origin"/>,
+	/// or <see langword="null"/> when they are not known. The session keeps them only when the policy drags the items
+	/// as found.
+	/// </param>
 	/// <returns>
 	/// What to start the drag of the system with, or <see langword="null"/> when the source has no policy,
 	/// no item can be dragged, or the hub holds a drag.
@@ -73,7 +78,8 @@ public sealed class DragSourceCoordinator
 		Type itemType,
 		string firstItemLabel,
 		IReadOnlyList<object>? keys = null,
-		object? origin = null
+		object? origin = null,
+		IReadOnlyList<int>? originIndexes = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(source);
@@ -107,7 +113,8 @@ public sealed class DragSourceCoordinator
 			label,
 			filePaths: files,
 			origin,
-			completed: HandleSessionCompleted
+			completed: HandleSessionCompleted,
+			sourceIndexes: originIndexes is not null && ReferenceEquals(dragged, items) ? [.. originIndexes] : null
 		);
 
 		if (!Hub.TryBegin(session))
