@@ -66,8 +66,8 @@ public enum DocumentMutationOutcome
 public sealed record DocumentMutationResult(DocumentMutationOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot)
 {
 	/// <summary>
-	/// Whether the document holds
-	/// the requested state: the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>), or it already held
+	/// Whether the document holds the requested state,
+	/// because the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>) or it already held
 	/// it (<see cref="DocumentMutationOutcome.NoChange"/>).
 	/// </summary>
 	public bool Applied => Outcome is DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange;

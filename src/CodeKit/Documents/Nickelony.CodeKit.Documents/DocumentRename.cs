@@ -17,12 +17,14 @@ namespace Nickelony.CodeKit.Documents;
 /// so a later commit creates the file at the new path. In that case, the source is re-checked before the retarget:
 /// a file or folder that appeared reports <see cref="DocumentRenameOutcome.ExternalFileConflict"/>,
 /// and an existing destination reports <see cref="DocumentRenameOutcome.DestinationExists"/>,
-/// even with <paramref name="ReplaceExisting"/>. A replacing rename
-/// sets the destination file aside only after the source file proved current, moves the source, and deletes the aside
-/// copy after the move succeeded; <see cref="DocumentRenameResult.LeftoverPath"/> names a copy that the delete left,
-/// and <see cref="DocumentRenameOutcome.MoveStateUnknown"/> reports a move whose final state is not known.
-/// A destination that a tracked document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>,
-/// and a destination folder reports <see cref="DocumentRenameOutcome.DestinationExists"/>. The
+/// even with <paramref name="ReplaceExisting"/>.
+/// A replacing rename sets the destination file aside only after the source
+/// file proved current, moves the source, and deletes the aside copy after the move succeeded, clearing the read-only
+/// attribute first when that refuses the delete. <see cref="DocumentRenameResult.LeftoverPath"/> names a copy
+/// that the delete left, and <see cref="DocumentRenameOutcome.MoveStateUnknown"/> reports
+/// a move whose final state is not known. A destination that a tracked
+/// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
+/// folder reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#document-scope">document store guide</see>
 /// describes the order of those steps.
 /// </remarks>
