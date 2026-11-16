@@ -14,7 +14,7 @@ Nickelony Toolkit is a set of .NET libraries in three families, and each family 
   typed commands, key bindings and a quick pick for a command palette or a quick open, plus leaf libraries for
   files, paths, state, watching, matching, async work and processes.
 
-The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) names the package to reference for each
+The [import map](ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) names the package to reference for each
 common host, and the [architecture guide](ArchitectureGuide.md#families) states which family may reference which.
 
 The guides cover the model, the lifecycles, and the deliberate trade-offs, and the sidebar lists every one of them.

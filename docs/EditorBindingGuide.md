@@ -156,7 +156,7 @@ feature with its options, hooks and presentation state. It also holds the `Compl
 `SnippetExpander` that completion shares, the go-to calls of `CodeEditorDefinitionExtensions`, the
 `DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that read the
 editor or the language server.
-The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) names each namespace. A language-server
+The [import map](ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) names each namespace. A language-server
 package never references it.
 
 ### `Nickelony.CodeKit.Markdown` (Text + Editor + Markdig + logging)

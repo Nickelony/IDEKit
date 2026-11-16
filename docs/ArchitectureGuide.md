@@ -57,7 +57,7 @@ language package and needs no row.
 
 No family has a meta-package. A host references the top package of the feature it uses and NuGet brings the
 packages below it, so `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack. The
-[import map](ConsumerIntegration.md#packages-and-imports-by-feature) names the package to reference for each
+[import map](ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) names the package to reference for each
 common host. A meta-package would add a package that only names the others, and adding one breaks no host.
 
 ## Tiers

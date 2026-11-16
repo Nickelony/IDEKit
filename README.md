@@ -11,7 +11,7 @@ so a package is placed by what it is for, and a host takes only the families it 
 
 No family has a meta-package. Reference the top package of the feature you use and NuGet brings the rest: for
 example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack. The
-[import map](docs/ConsumerIntegration.md#packages-and-imports-by-feature) names that package for each common host.
+[import map](docs/ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) names that package for each common host.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
@@ -223,7 +223,7 @@ framework and the LSP client. Both speak the message types of `Nickelony.Lsp.Pro
 
 A host takes the areas that cover its feature and none of the others. The areas are a catalog of what ships;
 the [architecture guide](docs/ArchitectureGuide.md#tiers) defines tiers as dependency levels and states the
-direction of their references, and the [import map](docs/ConsumerIntegration.md#packages-and-imports-by-feature)
+direction of their references, and the [import map](docs/ConsumerIntegrationImportMap.md#packages-and-imports-by-feature)
 names the package a common host references. Each package name links to its folder and README, and the
 [dependency diagram](#dependency-diagram) lists each package's references.
 

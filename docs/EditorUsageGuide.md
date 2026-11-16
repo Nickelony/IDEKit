@@ -42,7 +42,7 @@ global using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 global using Nickelony.CodeKit.Text.Editing;
 ```
 
-The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) lists the namespaces of every other feature.
+The [import map](ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) lists the namespaces of every other feature.
 
 ## The editor contract
 

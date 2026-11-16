@@ -8,7 +8,7 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The import map of <c>docs/ConsumerIntegration.md</c> names real packages and namespaces, lists the packages
+/// The import map of <c>docs/ConsumerIntegrationImportMap.md</c> names real packages and namespaces, lists the packages
 /// that NuGet brings with each host package, and covers every namespace that holds a public type.
 /// </summary>
 [TestClass]
@@ -28,7 +28,7 @@ public sealed partial class ImportMapGuardTests
 
 		string[] rows = ImportMapRows();
 
-		Assert.IsNotEmpty(rows, "docs/ConsumerIntegration.md holds no import map, so this guard checks nothing.");
+		Assert.IsNotEmpty(rows, "docs/ConsumerIntegrationImportMap.md holds no import map, so this guard checks nothing.");
 
 		HashSet<string> declaredNamespaces = [.. RepositoryModel.SourceProjects.SelectMany(RepositoryModel.DeclaredNamespaces)];
 		HashSet<string> mapped = new(StringComparer.Ordinal);
@@ -54,7 +54,7 @@ public sealed partial class ImportMapGuardTests
 
 		Assert.IsEmpty(
 			violations,
-			"docs/ConsumerIntegration.md differs from the repository:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
+			"docs/ConsumerIntegrationImportMap.md differs from the repository:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
 		);
 	}
 
@@ -109,7 +109,7 @@ public sealed partial class ImportMapGuardTests
 		Assert.IsEmpty(
 			violations,
 
-			"Host rows of docs/ConsumerIntegration.md differ from the project references:"
+			"Host rows of docs/ConsumerIntegrationImportMap.md differ from the project references:"
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 		);
@@ -132,7 +132,7 @@ public sealed partial class ImportMapGuardTests
 			StringComparer.Ordinal
 		);
 
-		Assert.IsNotEmpty(mapped, "The import map of docs/ConsumerIntegration.md names no namespace, so this guard checks nothing.");
+		Assert.IsNotEmpty(mapped, "The import map of docs/ConsumerIntegrationImportMap.md names no namespace, so this guard checks nothing.");
 
 		List<string> violations = [];
 
@@ -142,7 +142,7 @@ public sealed partial class ImportMapGuardTests
 			{
 				violations.Add(
 					s_unimportedNamespaces.Rejection(
-						$"{ns} holds a public type, and no row of the import map in docs/ConsumerIntegration.md names it. Add it to the row of its feature, or list it with the reason no host imports it.",
+						$"{ns} holds a public type, and no row of the import map in docs/ConsumerIntegrationImportMap.md names it. Add it to the row of its feature, or list it with the reason no host imports it.",
 						Guard
 					)
 				);
@@ -155,17 +155,17 @@ public sealed partial class ImportMapGuardTests
 	}
 
 	/// <summary>
-	/// The text of <c>docs/ConsumerIntegration.md</c> from the heading of the import map to the end of the file.
+	/// The text of <c>docs/ConsumerIntegrationImportMap.md</c> from the heading of the import map to the end of the file.
 	/// </summary>
 	private static string ReadImportMap()
 	{
-		string text = File.ReadAllText(RepositoryPaths.Below("docs", "ConsumerIntegration.md")).ReplaceLineEndings("\n");
+		string text = File.ReadAllText(RepositoryPaths.Below("docs", "ConsumerIntegrationImportMap.md")).ReplaceLineEndings("\n");
 		int start = text.IndexOf(ImportMapHeading, StringComparison.Ordinal);
 
 		Assert.IsGreaterThanOrEqualTo(
 			0,
 			start,
-			$"docs/ConsumerIntegration.md holds no '{ImportMapHeading}' section, so the import-map guards check nothing."
+			$"docs/ConsumerIntegrationImportMap.md holds no '{ImportMapHeading}' section, so the import-map guards check nothing."
 		);
 
 		return text[start..];
