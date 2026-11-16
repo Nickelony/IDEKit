@@ -39,12 +39,6 @@ public sealed partial class ColorSwatchGrid
 {
 	internal const string ItemsPartName = "PART_Items";
 
-	/// <summary>The name that a screen reader reads for the grid when the host sets none.</summary>
-	internal const string AutomationName = "Color swatches";
-
-	/// <summary>The name that a screen reader reads for a swatch whose slot holds no color.</summary>
-	internal const string EmptySwatchName = "Empty";
-
 	private CheckerboardSource? _checkerboard;
 	private ColorPalette? _observedPalette;
 	private ColorSwatchModel[] _models = [];

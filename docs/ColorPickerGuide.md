@@ -55,7 +55,9 @@ that a retemplate leaves out loses only its own behavior.
 saturation and the value, and 0 to 255 for the others. `ColorSquare` is one element whose value is the text `80%, 55%`,
 the saturation and then the value, and a client that sets that text sets both. Each takes its name from
 `AutomationProperties.Name`, which the default template of `ColorPicker` sets from `ColorPickerLabels`. Without a name, the
-slider is named by its channel and the square is named "Saturation and value".
+slider is named by its channel and the square is named "Saturation and value". A swatch grid that the host sets no name for
+takes `SwatchGrid` of its `Labels`, an empty swatch takes `EmptySwatch`, and a `ColorPickerButton` takes `ColorButton`
+of the labels of its `Picker`; the default template passes its own labels to the grids it holds.
 
 The channel fields are named the same way. `ColorPickerLabels` holds a short caption for each channel (`Red`, "R" by
 default, and likewise `Green`, `Blue` and `Alpha`) and a separate name for a screen reader (`RedName`, "Red" by

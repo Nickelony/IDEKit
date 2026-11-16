@@ -38,11 +38,17 @@ internal sealed class ColorSwatchAutomationPeer : AutomationPeer, ISelectionItem
 	ISelectionProvider? ISelectionItemProvider.SelectionContainer => _list;
 
 	/// <inheritdoc/>
-	void ISelectionItemProvider.Select() => _grid.ChooseAt(_model.Index);
+	void ISelectionItemProvider.Select()
+	{
+		ThrowIfDisabled();
+		_grid.ChooseAt(_model.Index);
+	}
 
 	/// <inheritdoc/>
 	void ISelectionItemProvider.AddToSelection()
 	{
+		ThrowIfDisabled();
+
 		if (!_model.IsSelected)
 			_grid.ChooseAt(_model.Index);
 	}
@@ -54,7 +60,11 @@ internal sealed class ColorSwatchAutomationPeer : AutomationPeer, ISelectionItem
 	}
 
 	/// <inheritdoc/>
-	void IInvokeProvider.Invoke() => _grid.CommitAt(_model.Index);
+	void IInvokeProvider.Invoke()
+	{
+		ThrowIfDisabled();
+		_grid.CommitAt(_model.Index);
+	}
 
 	/// <summary>Raises the change of selection that the grid made since the last call.</summary>
 	internal void NotifyStatesChanged()
@@ -73,7 +83,7 @@ internal sealed class ColorSwatchAutomationPeer : AutomationPeer, ISelectionItem
 	protected override string GetClassNameCore() => nameof(ColorSwatchModel);
 
 	/// <inheritdoc/>
-	protected override string? GetNameCore() => _model.Name ?? ColorSwatchGrid.EmptySwatchName;
+	protected override string? GetNameCore() => _model.Name ?? _grid.Labels.EmptySwatch;
 
 	/// <inheritdoc/>
 	protected override string? GetAutomationIdCore() => _model.Index.ToString(CultureInfo.InvariantCulture);
@@ -136,6 +146,12 @@ internal sealed class ColorSwatchAutomationPeer : AutomationPeer, ISelectionItem
 
 	/// <inheritdoc/>
 	protected override bool TrySetParent(AutomationPeer? parent) => true;
+
+	private void ThrowIfDisabled()
+	{
+		if (!_grid.IsEffectivelyEnabled)
+			throw new InvalidOperationException("The swatch grid is disabled.");
+	}
 
 	private Control? GetContainer() => _grid.ItemsPart?.ContainerFromIndex(_model.Index);
 }

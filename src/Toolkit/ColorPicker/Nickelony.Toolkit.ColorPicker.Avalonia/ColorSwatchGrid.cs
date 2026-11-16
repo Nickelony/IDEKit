@@ -32,6 +32,13 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 		validate: value => value > 0
 	);
 
+	/// <summary>Identifies the <see cref="Labels"/> styled property.</summary>
+	public static readonly StyledProperty<ColorPickerLabels> LabelsProperty = AvaloniaProperty.Register<ColorSwatchGrid, ColorPickerLabels>(
+		nameof(Labels),
+		ColorPickerLabels.Default,
+		validate: value => value is not null
+	);
+
 	/// <summary>Identifies the <see cref="Swatches"/> direct property.</summary>
 	public static readonly DirectProperty<ColorSwatchGrid, IReadOnlyList<ColorSwatchModel>> SwatchesProperty = AvaloniaProperty.RegisterDirect<
 		ColorSwatchGrid,
@@ -93,6 +100,17 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 	{
 		get => GetValue(ColumnsProperty);
 		set => SetValue(ColumnsProperty, value);
+	}
+
+	/// <summary>
+	/// The texts that name the grid and its empty swatches for a screen reader;
+	/// defaults to <see cref="ColorPickerLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	public ColorPickerLabels Labels
+	{
+		get => GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
 	}
 
 	/// <summary>

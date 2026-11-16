@@ -39,9 +39,6 @@ public sealed partial class ColorPickerButton
 {
 	internal const string SwatchPartName = "PART_Swatch";
 
-	/// <summary>The name that a screen reader reads for the button when the host sets none.</summary>
-	internal const string AutomationName = "Color";
-
 	// The click that dismisses the popup of a button reaches the button too, and it would open the popup again at once.
 	private const long ReopenGuardMilliseconds = 250;
 

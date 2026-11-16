@@ -62,6 +62,8 @@ Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.ColorSwatchGrid() -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Columns.get -> int
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Columns.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Labels.get -> Nickelony.Toolkit.ColorPicker.ColorPickerLabels!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Labels.set -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Palette.get -> Nickelony.Toolkit.ColorPicker.ColorPalette?
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Palette.set -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SelectedColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
@@ -135,6 +137,7 @@ static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.IsDraggingPro
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.ColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.HsvColor>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.IsDraggingProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare!, bool>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.ColumnsProperty -> Avalonia.StyledProperty<int>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.LabelsProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorPicker.ColorPickerLabels!>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.PaletteProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorPicker.ColorPalette?>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SelectedColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ArgbColor?>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SwatchInvokedEvent -> Avalonia.Interactivity.RoutedEvent<Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs!>!

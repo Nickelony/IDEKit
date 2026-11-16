@@ -25,6 +25,9 @@ public sealed class ColorPickerLabelsTests
 		Assert.AreEqual("Intensity", labels.Intensity);
 		Assert.AreEqual("Saturation and value", labels.Square);
 		Assert.AreEqual("Recent", labels.Recent);
+		Assert.AreEqual("Color swatches", labels.SwatchGrid);
+		Assert.AreEqual("Empty", labels.EmptySwatch);
+		Assert.AreEqual("Color", labels.ColorButton);
 		Assert.AreEqual("Details", labels.Details);
 		Assert.AreEqual("OK", labels.Accept);
 		Assert.AreEqual("Cancel", labels.Cancel);
@@ -57,6 +60,9 @@ public sealed class ColorPickerLabelsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Intensity = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Square = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Recent = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { SwatchGrid = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { EmptySwatch = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { ColorButton = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Details = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Accept = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Cancel = null! });

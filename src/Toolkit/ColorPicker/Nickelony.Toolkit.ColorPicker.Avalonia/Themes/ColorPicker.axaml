@@ -224,6 +224,7 @@
 							<local:ColorSwatchGrid
 								Name="PART_Recent"
 								AutomationProperties.Name="{ReflectionBinding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}"
+								Labels="{TemplateBinding Labels}"
 								Palette="{TemplateBinding Recent}"
 								SelectedColor="{TemplateBinding LiveColor}"
 							/>
@@ -236,6 +237,7 @@
 										<TextBlock Classes="caption" Text="{Binding Name}" />
 										<local:ColorSwatchGrid
 											AutomationProperties.Name="{Binding Name}"
+											Labels="{Binding $parent[local:ColorPicker].Labels}"
 											Palette="{Binding}"
 											SelectedColor="{Binding $parent[local:ColorPicker].LiveColor}"
 										/>

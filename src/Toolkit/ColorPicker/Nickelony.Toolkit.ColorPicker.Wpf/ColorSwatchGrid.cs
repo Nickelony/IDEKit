@@ -47,6 +47,15 @@ public sealed partial class ColorSwatchGrid : Control
 		validateValueCallback: value => (int)value > 0
 	);
 
+	/// <summary>Identifies the <see cref="Labels"/> dependency property.</summary>
+	public static readonly DependencyProperty LabelsProperty = DependencyProperty.Register(
+		name: nameof(Labels),
+		propertyType: typeof(ColorPickerLabels),
+		ownerType: typeof(ColorSwatchGrid),
+		typeMetadata: new FrameworkPropertyMetadata(ColorPickerLabels.Default),
+		validateValueCallback: value => value is not null
+	);
+
 	private static readonly DependencyPropertyKey s_swatchesPropertyKey = DependencyProperty.RegisterReadOnly(
 		name: nameof(Swatches),
 		propertyType: typeof(IReadOnlyList<ColorSwatchModel>),
@@ -98,6 +107,17 @@ public sealed partial class ColorSwatchGrid : Control
 	{
 		get => (int)GetValue(ColumnsProperty);
 		set => SetValue(ColumnsProperty, value);
+	}
+
+	/// <summary>
+	/// The texts that name the grid and its empty swatches for a screen reader;
+	/// defaults to <see cref="ColorPickerLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	public ColorPickerLabels Labels
+	{
+		get => (ColorPickerLabels)GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
 	}
 
 	/// <summary>

@@ -37,6 +37,12 @@ Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Intensity.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Intensity.init -> void
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Recent.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Recent.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SwatchGrid.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SwatchGrid.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.EmptySwatch.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.EmptySwatch.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ColorButton.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ColorButton.init -> void
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Red.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Red.init -> void
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.RedName.get -> string!

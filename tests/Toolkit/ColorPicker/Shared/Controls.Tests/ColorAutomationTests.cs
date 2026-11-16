@@ -297,6 +297,67 @@ public sealed class ColorAutomationTests
 	}
 
 	[TestMethod]
+	public void TheSwatchGridAndItsEmptySwatch_TakeTheirFallbackNamesFromTheLabels()
+	{
+		var grid = new ColorSwatchGrid
+		{
+			Palette = new ColorPalette("Basic", [null]),
+			Labels = ColorPickerLabels.Default with { SwatchGrid = "Farbfelder", EmptySwatch = "Leer" },
+		};
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
+
+		Assert.AreEqual("Farbfelder", NameOf(grid));
+		Assert.AreEqual("Leer", ChildrenOf(grid)[0].GetName());
+		Assert.Throws<ArgumentException>(() => grid.Labels = null!);
+	}
+
+	[TestMethod]
+	public void TheColorPickerButton_TakesItsFallbackNameFromTheLabelsOfItsPicker()
+	{
+		var button = new ColorPickerButton();
+
+		button.Picker.Labels = ColorPickerLabels.Default with { ColorButton = "Farbe" };
+
+		Assert.AreEqual("Farbe", NameOf(button));
+	}
+
+	[TestMethod]
+	public void ADisabledSwatchGrid_RefusesToSelectOrInvokeASwatchItem()
+	{
+		var grid = new ColorSwatchGrid
+		{
+			Palette = new ColorPalette("Basic", [ArgbColor.FromRgb(255, 0, 0), ArgbColor.FromRgb(0, 255, 0)]),
+			IsEnabled = false,
+		};
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
+
+		List<ColorSwatchActionKind> gestures = [];
+
+		grid.SwatchInvoked += (_, e) => gestures.Add(e.Action);
+
+		AutomationPeer item = ChildrenOf(grid)[1];
+
+		Assert.Throws<DisabledException>(() => SelectionItemOf(item).Select());
+		Assert.Throws<DisabledException>(() => SelectionItemOf(item).AddToSelection());
+		Assert.Throws<DisabledException>(() => InvokeOf(item));
+		Assert.IsEmpty(gestures);
+	}
+#if !AVALONIA
+
+	[TestMethod]
+	public void ASwatchItem_KeepsTheLocalizedControlTypeOfAListItem()
+	{
+		var grid = new ColorSwatchGrid { Palette = new ColorPalette("Basic", [ArgbColor.FromRgb(255, 0, 0)]) };
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
+
+		Assert.AreNotEqual(string.Empty, ChildrenOf(grid)[0].GetLocalizedControlType());
+	}
+#endif // AVALONIA
+
+	[TestMethod]
 	public void SelectingOrInvokingASwatchItem_RaisesTheGestureOfAClickOrADoubleClick()
 	{
 		var grid = new ColorSwatchGrid { Palette = new ColorPalette("Basic", [ArgbColor.FromRgb(255, 0, 0), ArgbColor.FromRgb(0, 255, 0)]) };

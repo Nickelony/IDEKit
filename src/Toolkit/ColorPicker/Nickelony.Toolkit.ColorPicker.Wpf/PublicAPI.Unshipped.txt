@@ -62,6 +62,8 @@ Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid
 Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.ColorSwatchGrid() -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Columns.get -> int
 Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Columns.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Labels.get -> Nickelony.Toolkit.ColorPicker.ColorPickerLabels!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Labels.set -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Palette.get -> Nickelony.Toolkit.ColorPicker.ColorPalette?
 Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Palette.set -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SelectedColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
@@ -141,6 +143,7 @@ static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.IsDraggingProperty
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.ColorProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.IsDraggingProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.ColumnsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.LabelsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.PaletteProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SelectedColorProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SwatchInvokedEvent -> System.Windows.RoutedEvent!

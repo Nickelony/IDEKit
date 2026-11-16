@@ -20,6 +20,9 @@ public sealed record ColorPickerLabels
 	private string _intensity = "Intensity";
 	private string _square = "Saturation and value";
 	private string _recent = "Recent";
+	private string _swatchGrid = "Color swatches";
+	private string _emptySwatch = "Empty";
+	private string _colorButton = "Color";
 	private string _details = "Details";
 	private string _accept = "OK";
 	private string _cancel = "Cancel";
@@ -143,6 +146,36 @@ public sealed record ColorPickerLabels
 	{
 		get => _recent;
 		init => _recent = value ?? throw new ArgumentNullException(nameof(Recent));
+	}
+
+	/// <summary>
+	/// The name of a swatch grid for a screen reader when the host sets none through <c>AutomationProperties.Name</c>;
+	/// the default is "Color swatches".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string SwatchGrid
+	{
+		get => _swatchGrid;
+		init => _swatchGrid = value ?? throw new ArgumentNullException(nameof(SwatchGrid));
+	}
+
+	/// <summary>The name of a swatch whose slot holds no color for a screen reader; the default is "Empty".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string EmptySwatch
+	{
+		get => _emptySwatch;
+		init => _emptySwatch = value ?? throw new ArgumentNullException(nameof(EmptySwatch));
+	}
+
+	/// <summary>
+	/// The name of a color button for a screen reader when the host sets none through <c>AutomationProperties.Name</c>;
+	/// the default is "Color".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ColorButton
+	{
+		get => _colorButton;
+		init => _colorButton = value ?? throw new ArgumentNullException(nameof(ColorButton));
 	}
 
 	/// <summary>
