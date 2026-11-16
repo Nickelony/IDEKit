@@ -34,7 +34,7 @@ await service.History.UndoAsync();
   segment of dots and a segment that is a file in the middle are refused. A name is never trimmed.
 - **A name is checked per file system.** `FileNamePolicy` has a preset for each `FileNameStyle`, Windows, Linux, macOS
   and a portable one: it refuses the reserved device names and a trailing dot on Windows, counts bytes on Linux, warns
-  about the colon on macOS, and compares names by the case and normalization rules of the system. A check on every key
+  about the colon on macOS, and compares names by the case and normalization rules of the system. A check on each key press
   of an edit box reads each folder through `FileOperationPlanner.WithListingCache`, and the operation plans again
   against the disk.
 - **The disk is a seam.** `IWritableFileTreeFileSystem` adds the changing members to the reading ones of
@@ -65,11 +65,11 @@ so `my.folder` becomes `my.folder copy`, and puts it before the extension of a f
   would remove it. The step fails before anything changes, and the message names the link. A move on one volume keeps
   its links.
 - **A move across volumes keeps the copy when the delete of the original fails.** The original can be partly deleted by
-  then, so the copy is the only whole one, and the message names both folders. A folder that the move replaced is gone
-  by then, because the copy stands in its place. The step reports `Failed` with no completed step, so
+  then, so the copy is the only whole one, and the message names both folders. By then, a folder that the move replaced is
+  already gone, because the copy stands in its place. The step reports `Failed` with no completed step, so
   `FoldersChanged` is not raised although the copy is on the disk, and a retry after the lock is released keeps both
   under the next free name.
-- **A copy reads every folder.** A folder that the user may not list fails the copy and removes the partial copy,
+- **A copy reads every folder it copies.** A folder that the user may not list fails the copy and removes the partial copy,
   instead of leaving that folder empty.
 - **A delete of a folder is not undone halfway.** A delete that fails because another program holds a file, a permanent
   one or the trash of another volume, leaves the files it deleted before that file deleted, and reports `Failed` with
