@@ -11,23 +11,42 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The commands are <c>editor.getContext</c> (a query), <c>editor.openDocument</c>, <c>editor.goTo</c>,
-/// <c>editor.select</c> and <c>editor.revealLine</c>. The hooks of the host
-/// add the others: <c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunEditorCommandAsync"/>,
-/// <c>editor.getDiagnostics</c> with <see cref="EditorCommandHooks.ReadDiagnosticsAsync"/>,
-/// <c>editor.getWorkspaceDiagnostics</c> with <see cref="EditorCommandHooks.ReadWorkspaceDiagnosticsAsync"/>,
-/// <c>editor.getDocumentSymbols</c> with <see cref="EditorCommandHooks.GetDocumentSymbolProvider"/>,
+/// The commands are <c>editor.getContext</c> (a query), <c>editor.openDocument</c>, <c>editor.goTo</c>, <c>editor.select</c> and
+/// <c>editor.revealLine</c>. The hooks of the host add the others:
+/// <list type="bullet">
+/// <item>
+/// <description><c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunEditorCommandAsync"/></description>
+/// </item>
+/// <item>
+/// <description><c>editor.getDiagnostics</c> with <see cref="EditorCommandHooks.ReadDiagnosticsAsync"/></description>
+/// </item>
+/// <item>
+/// <description>
+/// <c>editor.getWorkspaceDiagnostics</c> with <see cref="EditorCommandHooks.ReadWorkspaceDiagnosticsAsync"/>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <c>editor.getDocumentSymbols</c> with <see cref="EditorCommandHooks.GetDocumentSymbolProvider"/>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <c>editor.searchWorkspaceSymbols</c> with <see cref="EditorCommandHooks.GetWorkspaceSymbolProviders"/>
-/// and <c>editor.proposeChange</c> with <see cref="EditorCommandHooks.ReviewChangeAsync"/>. Every line and character
-/// an argument or an answer carries is zero-based and counts UTF-16 code units, and the end of a range is exclusive,
-/// as in the language server protocol.
+/// </description>
+/// </item>
+/// <item>
+/// <description><c>editor.proposeChange</c> with <see cref="EditorCommandHooks.ReviewChangeAsync"/></description>
+/// </item>
+/// </list>
+/// Every line and character an argument or an answer carries is zero-based and counts UTF-16 code units, and the end of a range is
+/// exclusive, as in the language server protocol.
 /// </para>
 /// <para>
-/// A command that names a position or a range refuses one outside the document with the bounds
-/// in its message, because an agent that miscounts a line would otherwise act on the wrong text with no error.
-/// An edit of <c>editor.proposeChange</c> names its target by a text that occurs once instead of by an offset,
-/// for the same reason. The handlers touch the editors, so the runner that runs them needs a dispatcher of the thread
-/// that owns the editors.
+/// A command that names a position or a range refuses one outside the document with the bounds in its message, because an agent
+/// that miscounts a line would otherwise act on the wrong text with no error. An edit of <c>editor.proposeChange</c> names its
+/// target by a text that occurs once instead of by an offset, for the same reason. The handlers touch the editors, so the runner
+/// that runs them needs a dispatcher of the thread that owns the editors.
 /// </para>
 /// </remarks>
 public sealed class EditorCommandFactory

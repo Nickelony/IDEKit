@@ -36,7 +36,7 @@ public sealed class EditorCommandHooks
 	/// </para>
 	/// <para>
 	/// A run that the callback starts is nested in the run of <c>editor.runCommand</c>.
-	/// The approval of the agent bridge covers that one command and neither asks about the id it names nor keeps
+	/// The approval of the agent bridge covers that one command. It neither asks about the id it names nor keeps
 	/// the turn of the actions for it, so the callback answers <see langword="false"/> for every id that the user
 	/// has not accepted with that approval, such as one that closes, reverts or deletes.
 	/// </para>

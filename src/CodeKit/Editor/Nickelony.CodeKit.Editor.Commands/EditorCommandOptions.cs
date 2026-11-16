@@ -12,8 +12,8 @@ public sealed record EditorCommandOptions
 	public static EditorCommandOptions Default { get; } = new();
 
 	/// <summary>
-	/// The fully qualified folders that a path argument must lie in, or <see langword="null"/> to accept any path.
-	/// A relative path starts at the first folder.
+	/// The fully qualified folders that a path argument must lie in, or <see langword="null"/> to accept any path;
+	/// a relative path starts at the first folder.
 	/// </summary>
 	/// <remarks>
 	/// <para>

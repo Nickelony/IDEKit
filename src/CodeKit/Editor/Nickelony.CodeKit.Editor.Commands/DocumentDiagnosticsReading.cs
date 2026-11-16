@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="Path">The local path of the document, or its URI when it is not a file.</param>
 /// <param name="IsOpen">Whether an editor shows the document.</param>
 /// <param name="Version">
-/// The version of the document text that the diagnostics were computed for, or <see langword="null"/> when the host
-/// does not name one. A version older than the one of the last edit means that the analysis of the edit
-/// has not finished.
+/// The version of the text that the diagnostics
+/// were computed for, or <see langword="null"/> when the host names none. A version older than that of the last edit
+/// means the analysis of the edit has not finished.
 /// </param>
 /// <param name="Total">The number of diagnostics the document has.</param>
 /// <param name="Truncated">Whether <paramref name="Diagnostics"/> holds fewer than <paramref name="Total"/>.</param>
