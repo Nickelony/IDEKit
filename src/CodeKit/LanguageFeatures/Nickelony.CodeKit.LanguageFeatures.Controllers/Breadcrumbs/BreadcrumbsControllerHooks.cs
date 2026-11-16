@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 
 /// <summary>Groups the required and optional host hooks used by the <see cref="BreadcrumbsController"/>.</summary>
 /// <param name="ShowPath">
-/// Shows the symbol path of the caret, for example as the segments of a bar. The controller calls it with the segments
-/// from the outermost to the innermost, an empty list included, only when the path differs from the one it showed last.
+/// Shows the symbol path of the caret, such as a bar of segments. The controller calls it with the segments
+/// from the outermost to the innermost, an empty list included, only when the path differs from the one shown last.
 /// </param>
 /// <param name="MoveCaretTo">
 /// Moves the caret to a picked symbol and reveals it. The range is the name of the symbol, or the symbol
