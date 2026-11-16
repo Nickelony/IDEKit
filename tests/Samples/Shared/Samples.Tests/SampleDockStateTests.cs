@@ -78,6 +78,34 @@ public sealed class SampleDockStateTests
 	}
 
 	[TestMethod]
+	public async Task ALayoutFileWhoseArrangementCannotBeApplied_StartsWithTheDefaultLayout_AndShowsWhy()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		// A null group is no exception type that the arranger names, so the restore must catch every non-fatal exception, not one kind.
+		WriteLayoutFile(directory, "{\"version\": 1, \"editors\": {\"groups\": [null]}, \"panels\": []}");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			async window =>
+			{
+				await SampleTestHost.WaitUntilAsync(
+					() => window.Workbench.StatusBar.Message.Contains("could not be applied", StringComparison.Ordinal),
+					"The window said nothing."
+				);
+
+				await SampleTestHost.WaitUntilAsync(
+					() => ReadLayoutFile(directory) is { Version: SampleDockLayout.CurrentVersion } layout && layout.Editors.Groups.All(group => group is not null),
+					"The file was not replaced."
+				);
+
+				Assert.HasCount(1, window.Workbench.Tabs.Layout.Groups);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ALayoutFileThatCannotBeOpened_StaysAsItIs_AndShowsWhy()
 	{
 		using var directory = new TemporaryDirectory("sample-");

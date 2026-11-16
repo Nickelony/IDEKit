@@ -73,7 +73,7 @@ internal sealed class SampleDockState
 				SampleLayoutArranger.Arrange(_workbench.Tabs.Layout, state.Editors);
 				_dock.RestorePanels(state.Panels);
 			}
-			catch (ArgumentException exception)
+			catch (Exception exception) when (exception is not OutOfMemoryException)
 			{
 				_workbench.StatusBar.Report($"The remembered layout could not be applied ({exception.Message}); the arrangement shown replaces it.");
 			}
