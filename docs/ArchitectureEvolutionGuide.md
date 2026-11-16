@@ -1,6 +1,8 @@
 # Changing a published package
 
-This page states which changes to the public surface of a published package are breaking, how each kind of public type takes new members, and which version number carries each class of change. It is one page of the [architecture guide](ArchitectureGuide.md).
+This page states which changes to the public surface of a published package are breaking, how each kind of
+public type takes new members, and which version number carries each class of change. It is one page of the
+[architecture guide](ArchitectureGuide.md).
 
 ## Evolution after publication
 
@@ -32,53 +34,53 @@ fails to build, fails to bind at run time, or sees different behavior, so the cl
 | A fix that brings behavior to what its documentation states | Patch |
 | A fix of behavior that no documentation states | Breaking |
 
-The fix rows outrank the others, so a fix that throws the exception a member documents is a patch. A contract is what
-the documentation of a member or a guide states, and a test alone does not make one.
+The fix rows outrank the others, so a fix that throws the exception a member documents is a patch. A contract
+is what the documentation of a member or a guide states, and a test alone does not make one.
 
 A tuning or visual default sets how fast the library reacts or how a control looks, so its value is not a
-contract, and a host that needs a particular value sets it on the option. A limit that truncates or refuses output,
-such as the bound on a captured stream or on a frame, is not a tuning default, because a changed limit changes the
-result of a call.
+contract. A host that needs a particular value sets it on the option. A limit that truncates or refuses
+output, such as the bound on a captured stream or on a frame, is not a tuning default, because a changed limit
+changes the result of a call.
 
-A new interface member takes a default implementation, which every target framework of the repository supports;
-where a default cannot be written, the new member goes on a sibling interface that a host opts into.
+A new interface member takes a default implementation, which every target framework of the repository
+supports. Where a default cannot be written, the new member goes on a sibling interface that a host opts into.
 
 ### Growth routes
 
-Each kind of public type has one route for new members. The remarks of a type state a rule of its own only where
-the type differs from the route below.
+Each kind of public type has one route for new members. The remarks of a type state a rule of their own only
+where the type differs from the route below.
 
 - **Outcome enums.** Every public `...Outcome` enum can grow, so a host `switch` over one keeps a default
   branch, unless the enum's remarks say its set is closed by definition, as those of
   `KeyStrokeDispatchOutcome` do. Without a default branch, a new member reaches the `switch` unhandled, which
-  costs a host most.
-- **Other enums.** Every other enum is closed unless its remarks say it can grow, as those of `QuickPickFilterMode`
-  do, so a host that switches over a closed enum needs no default branch.
+  costs a host the most.
+- **Other enums.** Every other enum is closed unless its remarks say it can grow, as those of
+  `QuickPickFilterMode` do, so a host that switches over a closed enum needs no default branch.
 - **Open kinds.** A kind a host may extend is a sealed class with static members, such as
   `CompletionItemKind`, and not an enum, so a new well-known member is additive. A host that draws by kind
   keeps a default branch for the kinds it does not know, a custom one included.
-- **Failure codes.** A `...FailureCodes` string set is open, so a host that branches on a code keeps a default branch,
-  and a failure mode that the operation's result had no word for arrives as a new code.
-- **Interfaces.** An interface that a host can implement, whether as an adapter, a decorator or a fake, grows by a
-  default member or by an interface that the library reads with a type test, as the coordinator reads
-  `IDocumentPublishingView` on a view that implements it beside `IDocumentView`.
-- **Hooks and profiles.** A hooks type and `LanguageServerProfile` grow by an optional init-only property, never
-  by a positional parameter and never by a `required` member.
-- **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types are
-  positional records.
+- **Failure codes.** A `...FailureCodes` string set is open, so a host that branches on a code keeps a default
+  branch, and a failure mode that the operation's result had no word for arrives as a new code.
+- **Interfaces.** An interface that a host can implement, whether as an adapter, a decorator or a fake, grows
+  by a default member or by an interface that the library reads with a type test. The coordinator reads
+  `IDocumentPublishingView` that way, on a view that implements it along with `IDocumentView`.
+- **Hooks and profiles.** A hooks type and `LanguageServerProfile` grow by an optional init-only property,
+  never by a positional parameter and never by a `required` member.
+- **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types
+  are positional records.
 - **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
-  `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are open families, so a new node type is
-  additive and a host `switch` over one keeps a default branch.
-- **Markdown emitters.** The emitters of the bindings throw on an unknown plan node, because the planner and the
-  emitters ship at one version, so a node type arrives with its case.
+  `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are open families. A new node type
+  is additive, and a host `switch` over one keeps a default branch.
+- **Markdown emitters.** The emitters of the bindings throw on an unknown plan node, because the planner and
+  the emitters ship at one version, so a node type arrives with its case.
 - **Bridge tools and text.** An MCP client lists the tools of the agent bridge at run time, so a new tool is
   additive. An answer's text may change in a minor release, while the first word of an error is stable, as the
-  [commands guide](CommandsAgentBridgeGuide.md#the-agent-bridge) says.
+  [agent tools guide](CommandsAgentToolsGuide.md#what-an-agent-sees) says.
 
 An aggregate interface that a host implements, such as `ILanguageServerFeatureProvider`, never gains a base
-interface, because that adds abstract members to every implementer. A feature added after publication arrives as a
-sibling interface that the provider also implements, and a consumer reads it with a type test (`as` or `is`), so a
-decorator or a fake that lacks it stays valid.
+interface, because that adds abstract members to every implementer. A feature added after publication arrives
+as a sibling interface that the provider also implements. A consumer reads it with a type test (`as` or `is`),
+so a decorator or a fake that lacks it stays valid.
 
 ### Versions
 
@@ -86,35 +88,37 @@ The version number carries the classes of the table: a major version holds break
 additive ones, and a patch version holds the fixes that the table classes as a patch.
 
 - **Prerelease.** A version with a prerelease suffix carries no compatibility promise.
-- **Lockstep.** Every package ships at one version, and a package depends on another package of the repository at
-  exactly that version, so a host that mixes versions fails at restore and not at run time.
+- **Lockstep.** Every package ships at one version, and a package depends on another package of the repository
+  at exactly that version, so a host that mixes versions fails at restore and not at run time.
 - **Persisted formats.** A document a release writes loads in every later release of the same major version.
-  The key binding overrides document carries a schema version and reads only the current one, so a release
-  raising the version reads the one it replaces too, or waits for a major version.
-- **Bookmark state.** The `bookmarks.json` state file of `BookmarkWorkspaceStore` follows the same rule. The bookmark
-  sidecar has no version, so a release adds to its [format](EditorNavigationGuide.md#bookmarks) only with a line that an older
-  reader skips.
-- **Log event ids.** An event id of the [log event id table](ArchitectureGuide.md#log-event-ids) keeps its event and its name, and a new event
-  takes an unused id of the block of its package.
-- **Dependencies.** A dependency whose types appear in the public surface of a package, such as an editor engine,
-  the logging abstractions or `System.Text.Json`, moves to a new major version only with a major version of the
-  package, because a host compiled against the old types fails to bind.
+- **Key binding overrides.** The overrides document carries a schema version. Its package writes only the
+  current version and reads that version and the one before it, and it rejects any other version. So a release
+  that raises the version reads the one it replaces too, or waits for a major version.
+- **Bookmark state.** The `bookmarks.json` state file of `BookmarkWorkspaceStore` follows the same rule. The
+  bookmark sidecar has no version, so a release adds to its format only with a line that an older reader
+  skips. The [bookmarks section of the editor navigation guide](EditorNavigationGuide.md#bookmarks) describes
+  the sidecar.
+- **Log event ids.** An event id of the [log event id table](ArchitectureGuide.md#log-event-ids) keeps its
+  event and its name, and a new event takes an unused id of the block of its package.
+- **Dependencies.** A dependency whose types appear in the public surface of a package, such as an editor
+  engine, the logging abstractions or `System.Text.Json`, moves to a new major version only with a major
+  version of the package, because a host compiled against the old types fails to bind.
 - **Dependency ranges.** The editor engines, Markdig and TextMateSharp state a range that stops below the next
   major, so a restore never picks one for a host.
 - **Dependency floors.** The logging abstractions and `System.Text.Json` state a floor only, because they
-  follow the runtime of the host and a cap would turn away a host on a newer one.
-- **Range source.** `Directory.Packages.props` states each range once, and `PackedDependencyGuardTests` reads them
-  back from the nuspec of packed packages.
-- **Retirement.** A member leaves the surface in two steps: a minor release marks it `[Obsolete]` and names its
-  replacement, and the next major release deletes it.
+  follow the runtime of the host, and a cap would turn away a host on a newer one.
+- **Range source.** `Directory.Packages.props` states each range once, and `PackedDependencyGuardTests` reads
+  them back from the nuspec of packed packages.
+- **Retirement.** A member leaves the surface in two steps: a minor release marks it `[Obsolete]` and names
+  its replacement, and the next major release deletes it.
 
-No entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) outside its release work of 1.0 and
-its plan for 2.0 is breaking by this table: each entry is additive, fixes behavior that a document states, or touches no
-public surface.
+No entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) outside its release work
+of 1.0 and its plan for 2.0 is breaking by this table. Each entry is additive, fixes behavior that a document
+states, or touches no public surface.
 
-Every package targets `net8.0`, and the WPF packages target `net8.0-windows`, which `TargetFrameworkGuardTests`
-keeps. An application on a later .NET consumes them unchanged. No package targets `netstandard2.0`,
-because the code relies on the `ArgumentNullException.ThrowIfNull` family and on language and library
-features that neither .NET Standard version has, and .NET Framework hosts are not the audience. Raising the
-floor is a target-framework change, which is breaking for a host that stays on the older runtime, so it waits
-for a major version.
+Every package targets `net8.0`, and the WPF packages target `net8.0-windows`, which
+`TargetFrameworkGuardTests` keeps. An application on a later .NET consumes them unchanged. No package targets
+`netstandard2.0`, because the code relies on the `ArgumentNullException.ThrowIfNull` family and on language
+and library features that no .NET Standard version has, and .NET Framework hosts are not the audience. Raising
+the floor is a target-framework change, which is breaking for a host that stays on the older runtime, so it
+waits for a major version.
