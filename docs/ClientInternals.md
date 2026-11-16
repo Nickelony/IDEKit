@@ -123,30 +123,9 @@ No public member returns these lines. `ConnectionSession` is internal, so a host
 
 ## Bounds on server output
 
-`BoundedLineReader` reads the standard error. A line that passes `MaxStandardErrorLineCharacters` without a
-line break fails the read instead of growing one string. `ConnectionSessionFactory.CreateMessageHandler` wraps
-the read stream of the connection in a `FrameBoundedReadStream`. That stream tracks the header lines of each
-frame as the bytes pass, and it throws as soon as the announced size, header block included, passes
-`MaxFrameBytes`. By then the message handler has buffered the header block and one read, and no content.
-
-The stream accepts one `Content-Length` line per frame in its plain form: digits, with optional spaces or tabs
-around them, under the name in any letter case. StreamJsonRpc also reads a sign and other whitespace, matches
-the name in one letter case only, and keeps the last of several lines. The stream therefore fails any other
-form, a second line, and a line past its tracked window, instead of counting a length that the handler does
-not read. Each of these failures is a `ServerOutputLimitException`, an `IOException` whose message names the
-option.
-
-`ConnectionSession.ServerOutputFailure` keeps the first such failure, and the stream records it before it
-throws. A request or a startup attempt that fails with the loss of the connection therefore reports the bound
-as its cause. `ProtocolSender` passes the failure as the inner exception of the
-`LanguageServerConnectionUnavailableException`, and `StartupCoordinator` returns it as the `Exception` of the
-start.
-
-A frame failure arrives at the supervisor as the JSON-RPC disconnect that carries it. A line failure arrives
-as `HandleServerOutputLimit`, which detaches and disposes the session as a disconnect does. Both log at error
-level. `LoggedServerText.Cut` cuts the server text of a log line to `MaxLoggedTextCharacters`, and it appends
-a note with the text's original length. The provider cuts with `TextTruncator` from `Nickelony.CodeKit.Text`,
-which writes the same note. The client does not reference a `CodeKit` package, so it keeps its own cut.
+The bounds and their failures are in the [client wire guide](ClientWireGuide.md#bounds-on-server-output); the
+remarks of the classes that enforce them, such as `FrameBoundedReadStream` and `BoundedLineReader`, state the
+rules.
 
 ## `ConnectionState`
 
