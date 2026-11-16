@@ -120,13 +120,13 @@ public enum KeyCode
 	/// <summary>The Down Arrow key.</summary>
 	Down = 24,
 
-	/// <summary>The Select key, a legacy key that few keyboards have.</summary>
+	/// <summary>The Select key, an old key that few keyboards have.</summary>
 	Select = 25,
 
-	/// <summary>The Print key, a legacy key that is not the Print Screen key.</summary>
+	/// <summary>The Print key, an old key that is not the Print Screen key.</summary>
 	Print = 26,
 
-	/// <summary>The Execute key, a legacy key that few keyboards have.</summary>
+	/// <summary>The Execute key, an old key that few keyboards have.</summary>
 	Execute = 27,
 
 	/// <summary>The Print Screen key.</summary>
