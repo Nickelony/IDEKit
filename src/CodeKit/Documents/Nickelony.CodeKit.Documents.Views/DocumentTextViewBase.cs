@@ -226,7 +226,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <remarks>
 	/// Text the user typed meanwhile stays pending against the renamed document, merged with a change
 	/// another writer made meanwhile, as an overtaken publication is. A view with no open document,
-	/// or a disposed one, reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
+	/// a disposed one, or one that shows a document other than <see cref="DocumentViewIdentityChange.OldDocumentKey"/>
+	/// reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
 	/// </remarks>
 	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
 		DocumentViewIdentityChange change,
@@ -244,6 +245,15 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			return new DocumentViewIdentityResult(
 				DocumentViewIdentityOutcome.Failed,
 				NoDocument(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed)
+			);
+		}
+
+		// A rename keeps the document key, so a change from another key concerns a document this view no longer shows.
+		if (_synchronized.DocumentKey != change.OldDocumentKey)
+		{
+			return new DocumentViewIdentityResult(
+				DocumentViewIdentityOutcome.Failed,
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, "The view shows another document than the identity change concerns.")
 			);
 		}
 

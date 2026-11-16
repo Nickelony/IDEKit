@@ -562,7 +562,11 @@ keeps that typing, and the result reports it as an unsynchronized view with the 
 - Any other unexpected exception of the open or attach phase is `OpenFailed` without a snapshot.
 - A file or directory delete that completes closes and detaches every attached view of the removed
   documents, including a view that attached to a removed document while the delete ran. A view that the host
-  attached to another document while the delete ran stays open.
+  attached to another document while the delete ran stays open. A delete issued with the URI that a rename vacated
+  answers `DocumentNotFound` and closes no view of a document that the store still tracks under its new URI.
+- A directory rename leases and acknowledges only the captured views that still show the moved document: a view that
+  the host detached, closed, or attached to another document while the rename ran is left alone, and
+  `AcknowledgeIdentityAsync` of a view answers `Failed` for a change of another document key.
 - A view whose `CloseAsync` throws is still detached, and the result reports it as an `Unsynchronized` issue whose
   `Failure` has the code `ViewCloseFailed` and carries the exception.
 - Stopping the coordinator (`StopAsync`/`DisposeAsync`) rejects new operations, waits for active ones, closes and

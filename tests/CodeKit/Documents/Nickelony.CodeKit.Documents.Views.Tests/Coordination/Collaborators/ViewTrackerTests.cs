@@ -320,10 +320,12 @@ public sealed class ViewTrackerTests
 		var view = new FakeDocumentView("a");
 		var failure = new DocumentOperationFailure("code", "message");
 
-		fixture.Register(view, TestHost.Snapshot("old"));
+		DocumentSnapshot opened = TestHost.Snapshot("old");
+
+		fixture.Register(view, opened);
 		fixture.Tracker.RecordFailure(view, failure);
 
-		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 5);
+		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 5, key: opened.DocumentKey);
 
 		fixture.Tracker.UpdateIdentity(view, renamed);
 
@@ -336,16 +338,19 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void UpdateIdentity_ToAnotherDocumentKey_QueuesTheCloseOfTheOldDocumentBeforeTheOpenOfTheNewOne()
+	public void UpdateIdentity_ToAnotherDocumentKey_LeavesTheRegistrationAlone()
 	{
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("old"));
-		fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("new", version: 5));
+		TakeChanges(fixture.Tracker);
 
-		Assert.AreSequenceEqual(["Opened old", "Closed old", "Opened new"], TakeChanges(fixture.Tracker));
-		Assert.AreSequenceEqual([TestDocumentUris.Of("new")], AttachedIds(fixture.Tracker));
+		Assert.IsFalse(fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("new", version: 5)));
+
+		Assert.IsEmpty(TakeChanges(fixture.Tracker));
+		Assert.AreEqual(TestDocumentUris.Of("old"), fixture.Tracker.GetDocumentUri(view));
+		Assert.AreSequenceEqual([TestDocumentUris.Of("old")], AttachedIds(fixture.Tracker));
 	}
 
 	[TestMethod]

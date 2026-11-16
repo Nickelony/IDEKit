@@ -222,6 +222,25 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
+	public void AcknowledgeIdentity_OfAnotherDocument_FailsAndLeavesTheViewOnItsDocument()
+	{
+		var view = new TestTextView();
+		DocumentSnapshot opened = Snapshot("print(1)");
+		view.Open(opened);
+
+		DocumentSnapshot other = TestSnapshots.Create(document: "other.lua", content: "print(2)", version: 1);
+		var change = new DocumentViewIdentityChange(other.DocumentKey, other.DocumentUri, Snapshot("print(3)", 1, other.DocumentKey));
+
+		DocumentViewIdentityResult acknowledged = view.AcknowledgeIdentity(change);
+
+		Assert.AreEqual(DocumentViewIdentityOutcome.Failed, acknowledged.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, acknowledged.Failure?.Code);
+		Assert.AreEqual(opened.DocumentKey, view.DocumentKey);
+		Assert.AreEqual(opened.DocumentUri, view.DocumentUri);
+		Assert.AreEqual("print(1)", view.Text);
+	}
+
+	[TestMethod]
 	public void DirtyChanged_IsRaisedOnlyWhenIsDirtyChanges()
 	{
 		var view = new TestTextView();

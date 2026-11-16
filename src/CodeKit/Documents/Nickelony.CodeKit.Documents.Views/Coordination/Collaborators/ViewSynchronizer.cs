@@ -466,6 +466,19 @@ internal sealed class ViewSynchronizer
 		return pairs;
 	}
 
+	// Yields the views of the pairs that are still registered to the document of their snapshot, each time it is enumerated, so a leased
+	// operation that captured its views before an awaited store call leases and acknowledges only the views that still show the document.
+	internal IEnumerable<IDocumentView> GetStillRegisteredViews(IEnumerable<ViewSnapshotPair> pairs)
+	{
+		foreach (ViewSnapshotPair pair in pairs)
+		{
+			if (IsStillOnTheCapturedDocument(pair))
+				yield return pair.View;
+		}
+	}
+
+	private bool IsStillOnTheCapturedDocument(ViewSnapshotPair pair) => _views.GetDocumentKey(pair.View) == pair.Snapshot.DocumentKey;
+
 	// A view that cannot report its document key is not matched to a late identity change: the
 	// captured pairs remain its only coordination point. Runs inside a dispatched action.
 	internal static bool TryGetViewDocumentKey(IDocumentView view, [NotNullWhen(true)] out DocumentKey? documentKey)
@@ -544,6 +557,11 @@ internal sealed class ViewSynchronizer
 
 		foreach (ViewSnapshotPair pair in pairs)
 		{
+			// A view that the host detached or attached to another document since the capture does not show the moved document, so the
+			// move of that document is not its identity change; a view now on another moved document follows through the key it reports.
+			if (!IsStillOnTheCapturedDocument(pair))
+				continue;
+
 			capturedViews.Add(pair.View);
 
 			if (!snapshotsByKey.TryGetValue(pair.Snapshot.DocumentKey, out DocumentSnapshot? snapshot))

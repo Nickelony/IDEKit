@@ -507,14 +507,15 @@ internal sealed class ViewTracker
 	/// <param name="snapshot">The snapshot the view acknowledged.</param>
 	/// <returns>
 	/// <see langword="true"/> when the registration moved; otherwise, <see langword="false"/>, when the view
-	/// is not registered or the registration already follows a newer snapshot of the same document.
+	/// is not registered, is registered to another document, or already follows a newer snapshot of the same document.
 	/// </returns>
 	/// <remarks>
 	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh.
 	/// The previous document URI is read from the registration itself, so a stale caller-supplied id cannot leave
 	/// the view in the vacated list or duplicate it in the new one. Two renames can overlap, and an acknowledgment
-	/// of the older one can complete after the newer one, so an acknowledgment of the same document at a lower version
-	/// leaves the registration alone.
+	/// of the older one can complete after the newer one, so an acknowledgment of the same document at a lower
+	/// version leaves the registration alone. A rename keeps the document key, so a snapshot of another document
+	/// never re-keys a registration: that view was attached elsewhere while the operation ran.
 	/// </remarks>
 	internal bool UpdateIdentity(IDocumentView view, DocumentSnapshot snapshot)
 	{
@@ -523,30 +524,19 @@ internal sealed class ViewTracker
 			if (!_registrations.TryGetValue(view, out ViewEntry? registration))
 				return false;
 
-			if (registration.DocumentKey == snapshot.DocumentKey && snapshot.Version < registration.Version)
+			if (registration.DocumentKey != snapshot.DocumentKey || snapshot.Version < registration.Version)
 				return false;
 
 			DocumentUri oldDocumentUri = registration.DocumentUri;
-			DocumentKey oldDocumentKey = registration.DocumentKey;
 
 			registration.DocumentUri = snapshot.DocumentUri;
-			registration.DocumentKey = snapshot.DocumentKey;
 			registration.Version = snapshot.Version;
 			registration.PersistedVersion = snapshot.PersistedVersion;
 			registration.IsUnsynchronized = false;
 			registration.LastFailure = null;
 
-			// A view that attached while a move ran attached its document under the old id, so its acknowledgment moves the attached document too. A
-			// registration that changes its document key counts against the new key.
-			if (oldDocumentKey != snapshot.DocumentKey)
-			{
-				_attachedDocuments.Detach(oldDocumentKey);
-				_attachedDocuments.Attach(snapshot);
-			}
-			else
-			{
-				_attachedDocuments.Observe(snapshot);
-			}
+			// A view that attached while a move ran attached its document under the old id, so its acknowledgment moves the attached document too.
+			_attachedDocuments.Observe(snapshot);
 
 			if (string.Equals(oldDocumentUri.ToString(), snapshot.DocumentUri.ToString(), StringComparison.Ordinal))
 				return true;

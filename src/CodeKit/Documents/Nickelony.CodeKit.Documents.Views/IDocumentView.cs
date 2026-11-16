@@ -101,8 +101,11 @@ public interface IDocumentView
 	/// A token that can cancel the acknowledgment, which the coordinator cancels when it stops.
 	/// </param>
 	/// <remarks>
-	/// The view should update its document URI and content from <see cref="DocumentViewIdentityChange.Snapshot"/>
-	/// before reporting success. A successful result also clears the coordinator's unsynchronized state for the view.
+	/// The view should update its document URI
+	/// and content from <see cref="DocumentViewIdentityChange.Snapshot"/> before reporting success. A successful result
+	/// also clears the coordinator's unsynchronized state for the view. A rename keeps the document key,
+	/// so a view that shows a document other than <see cref="DocumentViewIdentityChange.OldDocumentKey"/> must report
+	/// <see cref="DocumentViewIdentityOutcome.Failed"/> instead of adopting the snapshot.
 	/// </remarks>
 	ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default);
 

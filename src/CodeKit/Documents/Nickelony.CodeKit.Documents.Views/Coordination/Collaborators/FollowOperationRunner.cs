@@ -143,7 +143,8 @@ internal sealed class FollowOperationRunner
 						DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>
 					>
 					{
-						Views = pairs.Select(pair => pair.View),
+						// A captured view that was detached or attached to another document since is not leased or acknowledged.
+						Views = _synchronizer.GetStillRegisteredViews(pairs),
 						ExecuteStoreAsync = () => _store.RenameDirectoryAsync(request, cancellationToken),
 						IsApplied = result => result.Outcome == DocumentDirectoryRenameOutcome.Renamed,
 

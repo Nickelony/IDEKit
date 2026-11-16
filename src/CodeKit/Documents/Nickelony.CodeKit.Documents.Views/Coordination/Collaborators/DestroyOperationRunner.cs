@@ -263,8 +263,13 @@ internal sealed class DestroyOperationRunner
 						// that does not exist.
 						IsApplied = result => result.Outcome is DocumentDeleteOutcome.Deleted or DocumentDeleteOutcome.DocumentNotFound,
 
-						UpdateViews = (section, _, failedViewIssues) =>
+						UpdateViews = (section, result, failedViewIssues) =>
 						{
+							// An identity from before a rename names a URI that the document left, so the store answers DocumentNotFound while the
+							// document still exists under its new URI, and its views stay open to follow the rename.
+							if (result.Outcome == DocumentDeleteOutcome.DocumentNotFound && IsTracked(request.Identity.DocumentKey))
+								return;
+
 							foreach (IDocumentView view in views)
 								_attacher.CloseCapturedView(section, view, deletedDocumentKey: request.Identity.DocumentKey, failedViewIssues);
 
@@ -310,14 +315,14 @@ internal sealed class DestroyOperationRunner
 					>
 					{
 						// A captured view detached since is not leased or checked.
-						Views = GetStillRegisteredViews(pairs),
+						Views = _synchronizer.GetStillRegisteredViews(pairs),
 
 						// A view with pending edits, a conflict or an unsynchronized failure blocks the delete: the delete destroys the
 						// documents whose unsaved state the view still holds. The check runs in the action that enters the leases.
 						CollectBlockingIssues = (section, issues) =>
 							_synchronizer.CollectBlockingViewIssues(
 								section,
-								views: GetStillRegisteredViews(pairs),
+								views: _synchronizer.GetStillRegisteredViews(pairs),
 								includeUnsynchronizedState: true,
 								blockingIssues: issues
 							),
@@ -364,6 +369,8 @@ internal sealed class DestroyOperationRunner
 		});
 	}
 
+	private bool IsTracked(DocumentKey documentKey) => _store.GetSnapshots().Any(snapshot => snapshot.DocumentKey == documentKey);
+
 	private DocumentSnapshot? GetCurrentSnapshot(DocumentUri documentUri) =>
 		_store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) ? snapshot : null;
 
@@ -390,15 +397,5 @@ internal sealed class DestroyOperationRunner
 	{
 		foreach (IDocumentView view in _views.GetPeers(documentUri, sourceView: null))
 			yield return view;
-	}
-
-	// Yields the captured views that are still registered each time it is enumerated.
-	private IEnumerable<IDocumentView> GetStillRegisteredViews(IEnumerable<ViewSnapshotPair> pairs)
-	{
-		foreach (ViewSnapshotPair pair in pairs)
-		{
-			if (_views.Contains(pair.View))
-				yield return pair.View;
-		}
 	}
 }
