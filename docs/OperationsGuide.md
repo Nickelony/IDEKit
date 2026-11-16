@@ -33,8 +33,8 @@ A cancel button calls `tracker.RequestCancel(snapshot.Id)`, which cancels `impor
 
 `OperationTracker.Begin` returns an `OperationHandle` that the code running the operation holds.
 
-- **`Report(fraction, message)` reports progress.** The fraction is clamped to the range from 0 to 1, and `null` means
-  that the amount of work is unknown.
+- **`Report(fraction, message)` reports progress.** The fraction is clamped to the range from 0 to 1, and `null`, or
+  `NaN`, means that the amount of work is unknown.
 - **`Complete`, `Fail(message)` and `Cancel` end the operation.** The first end wins, and every later call changes
   nothing.
 - **A cancel request only asks.** `RequestCancel` cancels the token of a cancelable operation, and the operation stays
@@ -59,8 +59,8 @@ moment, and a state other than `Running` is the last event of that operation. Th
 that reports at a high rate throttles its reports.
 
 - **The events keep the order of the changes.** A surface that applies them in order stays in step.
-- **A dispatcher marshals the event.** With an `IUiDispatcher`, the event is posted to its thread; without one, it is
-  raised on the thread that made the change, outside the lock of the tracker.
+- **A dispatcher marshals the event.** With an `IUiDispatcher`, the event is posted to its thread; without one, the
+  calling thread raises it outside the lock of the tracker, unless another thread is already raising the queued events.
 - **A subscriber that throws changes no operation.** Its exception goes to the fault report of the tracker.
 
 ## Commands
