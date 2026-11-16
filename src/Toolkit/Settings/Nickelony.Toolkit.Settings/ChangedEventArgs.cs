@@ -5,6 +5,7 @@ namespace Nickelony.Toolkit.Settings;
 public sealed class ChangedEventArgs<T> : EventArgs
 	where T : class
 {
+	/// <summary>Creates the arguments that carry the load which replaced the document.</summary>
 	/// <param name="load">The load that replaced the document.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="load"/> is <see langword="null"/>.</exception>
 	public ChangedEventArgs(JsonDocumentLoadResult<T> load)

@@ -12,7 +12,7 @@ public sealed record JsonDocumentStoreOptions
 	private JsonDocumentMismatchPolicy _mismatchPolicy;
 	private JsonDocumentConflictPolicy _conflictPolicy;
 
-	/// <summary>Gets the options that keep every default of the store.</summary>
+	/// <summary>The options that keep every default of the store.</summary>
 	public static JsonDocumentStoreOptions Default { get; } = new();
 
 	/// <summary>

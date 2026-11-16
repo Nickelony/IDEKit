@@ -14,28 +14,44 @@ namespace Nickelony.Toolkit.Settings;
 /// </summary>
 /// <typeparam name="T">The type of the settings document.</typeparam>
 /// <remarks>
-/// <para>
-/// A file that exists but cannot be read as the document is rejected: the store reports the reason,
-/// holds the defaults, and refuses every save until a load reads the file or finds it missing, so a hand edit
-/// survives until the user fixes or removes it. A save before the first load loads first, so it cannot overwrite a file
-/// that would have been rejected.
-/// </para>
-/// <para>
-/// A save also refuses to overwrite a hand edit
-/// made after the store last read or wrote the file: it compares the content of the file with what the store last saw,
-/// ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file. An edit made between that check
-/// and the replace is not detected, because nothing locks the file against other programs.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A file that exists but cannot be read as the document is rejected. The store reports the reason, holds the defaults,
+/// and refuses every save until a load reads the file or finds it missing, so a hand edit survives until the user fixes
+/// or removes it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A save before the first load loads first, so it cannot overwrite a file that would have been rejected.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A save refuses
+/// to overwrite a hand edit made after the store last read or wrote the file. It compares the content of the file
+/// with what the store last saw, ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file,
+/// unless <see cref="JsonDocumentStoreOptions.ConflictPolicy"/> is <see cref="JsonDocumentConflictPolicy.Merge"/>.
+/// An edit made between that check and the replace is not detected, because nothing locks the file
+/// against other programs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="JsonDocumentStoreOptions"/> adds three behaviors that are off by default: upgrade steps that bring a file
 /// written by an older build up to the document, a default for a property whose value has the wrong kind, and a merge
 /// with the file on a conflict.
-/// </para>
-/// <para>
-/// A load and a save never run at the same time. The members that wait for a file operation do not capture
-/// the calling context, so the synchronous members are safe to call from a UI thread. The store is safe to use
-/// from several threads.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A load and a save never run at the same time. The store is safe to use from several threads, and its members
+/// that wait for a file operation do not capture the calling context, so the synchronous members are safe to call
+/// from a UI thread.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 [SuppressMessage(
 	"Design",
@@ -78,11 +94,13 @@ public sealed class JsonDocumentStore<T>
 	/// The metadata that serializes the document; its options decide the layout of the file.
 	/// </param>
 	/// <param name="createDefaults">
-	/// Creates the document that stands for a missing or rejected file; it runs once per load, on any thread.
+	/// Creates the document that stands for a missing or rejected file; it runs when the store is created
+	/// and for each load that finds such a file, on any thread.
 	/// </param>
 	/// <param name="normalize">
-	/// Returns the canonical form of a document, such as one with every number clamped into its range,
-	/// or <see langword="null"/> to keep each document as it is.
+	/// Returns the canonical form of a document, such as one with every number clamped into its range;
+	/// the function must not return <see langword="null"/>. A <see langword="null"/> function keeps each document
+	/// as it is.
 	/// </param>
 	/// <param name="options">
 	/// The optional behavior, or <see langword="null"/> for <see cref="JsonDocumentStoreOptions.Default"/>.
@@ -141,12 +159,13 @@ public sealed class JsonDocumentStore<T>
 
 	/// <summary>
 	/// Raised after <see cref="Reload"/> or <see cref="ReloadAsync"/> replaced the current document,
-	/// whatever the file held, and after a save that ended as <see cref="JsonDocumentSaveOutcome.Conflict"/> reloaded
-	/// the file.
+	/// whatever the file held, and after a save that ended as <see cref="JsonDocumentSaveOutcome.Conflict"/>
+	/// or <see cref="JsonDocumentSaveOutcome.Merged"/> replaced it.
 	/// </summary>
 	/// <remarks>
-	/// A save that succeeds does not raise it, because the caller of a save already holds the document.
-	/// The store has released its operation gate when the event is raised, so a handler may load or save.
+	/// A save that writes the document the caller passed does not raise it, because the caller
+	/// already holds that document. The store has released its operation gate when the event is raised, so a handler
+	/// may load or save.
 	/// </remarks>
 	public event EventHandler<ChangedEventArgs<T>>? Changed;
 
@@ -235,9 +254,11 @@ public sealed class JsonDocumentStore<T>
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The write goes through <see cref="AtomicFileWriter"/>,
-	/// and the store creates the folder of the file when it is missing. A file that another program changed,
-	/// created or deleted since the last load or save ends the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>:
+	/// The write
+	/// goes through <see cref="AtomicFileWriter"/>, and the store creates the folder of the file when it is missing.
+	/// A file that another program changed, created or deleted since the last load or save ends the save
+	/// as <see cref="JsonDocumentSaveOutcome.Conflict"/> under <see cref="JsonDocumentConflictPolicy.Refuse"/>,
+	/// and is merged under <see cref="JsonDocumentConflictPolicy.Merge"/>. On a conflict,
 	/// the store reloads the file, raises <see cref="Changed"/>, and rejects the file when it cannot be read
 	/// as the document. A save writes the form of the document, not an edit of the file, so a comment that the file
 	/// held is lost when the serializer skips comments, and so is the layout of a hand edit.
