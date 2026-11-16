@@ -24,6 +24,7 @@ namespace Nickelony.Samples;
 internal sealed partial class SampleCommands : IDisposable
 {
 	private readonly UndoCommandSet _undoCommands;
+	private readonly SampleBlockedStep _blockedStep;
 
 	private static readonly IReadOnlyList<ContextMenuEntry> s_editorContextMenu =
 	[
@@ -153,6 +154,8 @@ internal sealed partial class SampleCommands : IDisposable
 			}
 		);
 
+		_blockedStep = new SampleBlockedStep(documents.Undo.Tracker);
+
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
 
@@ -176,7 +179,7 @@ internal sealed partial class SampleCommands : IDisposable
 			new CommandRunnerOptions
 			{
 				Dispatcher = dispatcher,
-				UndoGroupFactory = _undoCommands.CreateGroup,
+				UndoGroupFactory = CreateUndoGroup,
 				Operations = Operations,
 			}
 		);
@@ -239,6 +242,13 @@ internal sealed partial class SampleCommands : IDisposable
 			Runner.RaiseStateChanged(SampleCommandIds.GoForward);
 			Runner.RaiseStateChanged(SampleCommandIds.GoToLastEdit);
 			Runner.RaiseStateChanged(SampleCommandIds.GoToNextEdit);
+		};
+
+		// The two ways around a covered step are enabled only while an undo refused one, so the menus ask again after each undo.
+		_blockedStep.Changed += (_, _) =>
+		{
+			Runner.RaiseStateChanged(SampleCommandIds.UndoHereOnly);
+			Runner.RaiseStateChanged(SampleCommandIds.DiscardStep);
 		};
 
 		// No window listens yet, so the notice waits in the status bar.
@@ -597,6 +607,10 @@ internal sealed partial class SampleCommands : IDisposable
 		_statusBar.Report("Discarded the newest step without running it");
 	}
 
+	// The rename names its own step after the new name, which only its arguments know, so the runner opens no group for it.
+	private UndoGroup? CreateUndoGroup(CommandDescriptor descriptor) =>
+		descriptor.Id == SampleCommandIds.RenameTo ? null : _undoCommands.CreateGroup(descriptor);
+
 	private CommandDescriptor CreateRenameToCommand()
 	{
 		return CommandDescriptor
@@ -932,7 +946,7 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Undoes the part of the newest step that belongs to the history that has the focus, when the step is blocked by newer steps of another file and "
 					+ "each of its changes touches one file. The rest of the step stays below the steps that blocked it.",
 
-				availability: () => _documents.Undo.Tracker.ActiveHistory is { CanUndo: true } ? null : "There is no step to undo"
+				availability: () => _blockedStep.FindNotBlockedReason(_documents.Undo.Tracker.ActiveHistory)
 			),
 
 			Command(
@@ -951,7 +965,7 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Drops the newest step of the history that has the focus without running it, and ends the steps before it, because they were made for the "
 					+ "state that the step changed. The steps above it stay.",
 
-				availability: () => _documents.Undo.Tracker.ActiveHistory is { CanUndo: true } ? null : "There is no step to discard"
+				availability: () => _blockedStep.FindNotBlockedReason(_documents.Undo.Tracker.ActiveHistory)
 			),
 
 			Command(

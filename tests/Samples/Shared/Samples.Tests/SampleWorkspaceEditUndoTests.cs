@@ -47,8 +47,8 @@ public sealed class SampleWorkspaceEditUndoTests
 				UndoHistory scriptHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath));
 				UndoHistory moduleHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath));
 
-				Assert.AreEqual("Rename symbol to", scriptHistory.NextUndoDescription);
-				Assert.AreEqual("Rename symbol to", moduleHistory.NextUndoDescription);
+				Assert.AreEqual("Rename symbol to yell", scriptHistory.NextUndoDescription);
+				Assert.AreEqual("Rename symbol to yell", moduleHistory.NextUndoDescription);
 
 				UndoResult undone = await workbench.Undo.UndoAsync(moduleHistory);
 
@@ -124,7 +124,7 @@ public sealed class SampleWorkspaceEditUndoTests
 				workbench.Tabs.ActivePane = module;
 
 				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(UndoCommandSet.UndoCommandId, out CommandDescriptor? undo));
-				Assert.AreEqual("Undo Rename symbol to", undo.GetContextTitle());
+				Assert.AreEqual("Undo Rename symbol to yell", undo.GetContextTitle());
 
 				CommandRunResult undone = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
@@ -199,14 +199,58 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				await workbench.Commands.RenameSymbolAsync("yell");
 
+				script.Editor.Document.Insert(script.Editor.Document.TextLength, "\n-- typed after the rename");
 				workbench.Tabs.ActivePane = module;
+
+				await workbench.Commands.Runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
 				CommandRunResult discarded = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.DiscardStep));
 
 				Assert.AreEqual(CommandRunOutcome.Completed, discarded.Outcome, discarded.Message);
 				Assert.Contains("function util.yell(text)", module.Editor.Text);
 				Assert.IsFalse(workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath)).CanUndo);
-				Assert.IsFalse(workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath)).CanUndo);
+				Assert.IsTrue(workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath)).CanUndo, "The typing above the step stays.");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task TheTwoWaysAroundABlockedStep_AreUnavailableUntilAnUndoRefusesAStep()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane script = workbench.LuaPane();
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+
+				CommandRunner runner = workbench.Commands.Runner;
+
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "No step exists yet.");
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "No step exists yet.");
+
+				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
+
+				await workbench.Commands.RenameSymbolAsync("yell");
+				workbench.Tabs.ActivePane = module;
+
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "No step is covered by a newer one.");
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "No step is covered by a newer one.");
+
+				script.Editor.Document.Insert(script.Editor.Document.TextLength, "\n-- typed after the rename");
+
+				await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
+
+				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The undo was refused.");
+				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The undo was refused.");
+
+				await runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoHereOnly));
+
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The step left the history.");
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The step left the history.");
 			}
 		);
 	}

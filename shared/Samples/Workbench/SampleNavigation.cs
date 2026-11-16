@@ -5,6 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Samples;
 
@@ -195,7 +196,12 @@ internal sealed class SampleNavigation
 		if (await pane.Session.Language.Rename.RequestEditsAsync(newName.Trim()) is not { } edit)
 			throw new CommandUnavailableException(NoSymbolToRename);
 
-		int changed = await _documents.ApplyEditAsync(edit);
+		int changed;
+
+		// The step names the new name, so Edit > Undo says which rename it takes back.
+		using (_documents.Undo.Tracker.BeginGroup($"Rename symbol to {newName.Trim()}"))
+			changed = await _documents.ApplyEditAsync(edit);
+
 		_statusBar.Report($"Renamed in {changed} document(s)");
 
 		return changed;
