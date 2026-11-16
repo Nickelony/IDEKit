@@ -172,7 +172,8 @@ internal sealed class ProviderComposition
 				notificationSender,
 				Closer,
 				signals,
-				renamer
+				renamer,
+				testHooks
 			)
 		);
 

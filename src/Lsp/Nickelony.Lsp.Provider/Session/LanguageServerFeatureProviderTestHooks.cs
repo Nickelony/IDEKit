@@ -46,6 +46,16 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 	internal Action<DocumentUri>? PendingCloseFollowObserver { get; set; }
 
 	/// <summary>
+	/// The observer invoked with the URI of a document whose skipped update is about to check whether it still applies,
+	/// or <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// The check follows the settled start and precedes the update's place in the document's lane. A host call
+	/// in between has no behavior-level oracle that times it, so the observer lets a test queue one at that point.
+	/// </remarks>
+	internal Action<DocumentUri>? UpdateRetryObserver { get; set; }
+
+	/// <summary>
 	/// The observer invoked after the features reacted to a document the server now holds in its current state,
 	/// or <see langword="null"/>.
 	/// </summary>

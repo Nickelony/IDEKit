@@ -118,7 +118,8 @@ internal sealed class SynchronizerTestHost : IDisposable
 				notificationSender,
 				Closer,
 				signals,
-				Renamer
+				Renamer,
+				TestHooks
 			)
 		);
 

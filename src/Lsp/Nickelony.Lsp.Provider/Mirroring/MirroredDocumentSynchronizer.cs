@@ -33,6 +33,9 @@ internal sealed class MirroredDocumentSynchronizer
 	private readonly ConcurrentDictionary<DocumentUri, HostText> _newestHostTexts;
 	private long _hostTextStamp;
 
+	// The documents whose skipped update has not finished its retry, which a save waits for.
+	private readonly OwedUpdateRetries _owedRetries;
+
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
 	private readonly MirroredDocumentTracker _documents;
@@ -43,6 +46,7 @@ internal sealed class MirroredDocumentSynchronizer
 	private readonly DocumentCloser _closer;
 	private readonly DocumentRenameCoordinator _renamer;
 	private readonly DocumentSignals _signals;
+	private readonly LanguageServerFeatureProviderTestHooks _testHooks;
 
 	/// <param name="context">The collaborators the synchronizer runs against.</param>
 	internal MirroredDocumentSynchronizer(MirroredDocumentSynchronizerContext context)
@@ -57,8 +61,10 @@ internal sealed class MirroredDocumentSynchronizer
 		_closer = context.Closer;
 		_renamer = context.Renamer;
 		_signals = context.Signals;
+		_testHooks = context.TestHooks;
 
 		_newestHostTexts = new(_documents.Comparer);
+		_owedRetries = new OwedUpdateRetries(_documents.Comparer);
 	}
 
 	/// <summary>
@@ -241,6 +247,10 @@ internal sealed class MirroredDocumentSynchronizer
 	/// never reached the tracker. The update retries once the startup settles, like an open, but only while no later
 	/// open or update of the document states newer text.
 	/// </para>
+	/// <para>
+	/// A save that reached the lane behind a skipped update waits for the retry, so it follows the change
+	/// the retry sends.
+	/// </para>
 	/// </remarks>
 	private async Task UpdateDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
@@ -250,6 +260,8 @@ internal sealed class MirroredDocumentSynchronizer
 		HostText hostText
 	)
 	{
+		var debt = new OwedUpdateRetries.Debt();
+
 		try
 		{
 			await _lifecycle.TryEnsureStartedForOperationAsync(CancellationToken.None).ConfigureAwait(false);
@@ -257,7 +269,7 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			DocumentMirrorOutcome? outcome = await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content).ConfigureAwait(false);
+			DocumentMirrorOutcome? outcome = await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content, retryDebt: debt).ConfigureAwait(false);
 
 			if (outcome == DocumentMirrorOutcome.SkippedWhileUnavailable)
 				await RetrySkippedUpdateAsync(documentUri, hostText).ConfigureAwait(false);
@@ -266,13 +278,15 @@ internal sealed class MirroredDocumentSynchronizer
 		{
 			reservation.Complete();
 			ForgetHostText(documentUri, hostText);
+			_owedRetries.Settle(documentUri, debt);
 		}
 	}
 
 	/// <summary>Retries a skipped update while a startup or restart replay settles, as an open does.</summary>
 	/// <remarks>
 	/// The retry applies the text of <paramref name="hostText"/> only while it is the newest text the host stated
-	/// for the document and the document is still tracked, so it never overwrites the text of a later call or recreates
+	/// for the document and the document is still tracked. The check runs in the document's lane, so a close or a later
+	/// call that is already queued has run first, and the retry never overwrites the text of a later call or recreates
 	/// a closed document.
 	/// </remarks>
 	private async Task RetrySkippedUpdateAsync(DocumentUri documentUri, HostText hostText)
@@ -281,8 +295,7 @@ internal sealed class MirroredDocumentSynchronizer
 		{
 			bool started = await _lifecycle.TryEnsureStartedForOperationAsync(CancellationToken.None).ConfigureAwait(false);
 
-			if (!_newestHostTexts.TryGetValue(documentUri, out HostText? newest) || newest != hostText || !_documents.IsTracked(documentUri))
-				return;
+			_testHooks.UpdateRetryObserver?.Invoke(documentUri);
 
 			DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
 					documentUri,
@@ -290,7 +303,8 @@ internal sealed class MirroredDocumentSynchronizer
 					content: hostText.Content,
 					mode: DocumentSynchronizationMode.Update,
 					requestLease: null,
-					cancellationToken: CancellationToken.None
+					cancellationToken: CancellationToken.None,
+					appliesInLane: () => _newestHostTexts.TryGetValue(documentUri, out HostText? newest) && newest == hostText && _documents.IsTracked(documentUri)
 				)
 				.ConfigureAwait(false);
 
@@ -335,7 +349,9 @@ internal sealed class MirroredDocumentSynchronizer
 	/// the server does not hold, or of one a restart has not reopened yet, sends nothing. The notification carries
 	/// the tracked text, which is the text of the last change the operation sent. A send that fails
 	/// with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks the connection unavailable,
-	/// as a failed open or change does; the tracked server copy stays as it is, because a save changes no text.
+	/// as a failed open or change does; the tracked server copy stays as it is, because a save
+	/// changes no text. A save that finds a skipped update of the document with its retry still owed leaves the lane,
+	/// waits for the retry and queues again, so it follows the retried change.
 	/// </remarks>
 	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri)
 	{
@@ -344,23 +360,42 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			await _scheduler
-				.EnqueuePerDocumentAsync(
-					documentUri,
+			Task? owedRetry;
 
-					async token =>
-					{
-						if (_documents.GetOpenDocumentSnapshot(documentUri) is not { } document)
-							return false;
+			do
+			{
+				owedRetry = null;
 
-						return await _notificationSender
-							.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document), token)
-							.ConfigureAwait(false);
-					},
+				await _scheduler
+					.EnqueuePerDocumentAsync(
+						documentUri,
 
-					CancellationToken.None
-				)
-				.ConfigureAwait(false);
+						async token =>
+						{
+							// An update that this lane skipped before the save still owes its change to the server, which the save must follow, so
+							// the save leaves the lane and queues again once the retry ended.
+							if (_owedRetries.PendingFor(documentUri) is { } pending)
+							{
+								owedRetry = pending;
+								return false;
+							}
+
+							if (_documents.GetOpenDocumentSnapshot(documentUri) is not { } document)
+								return false;
+
+							return await _notificationSender
+								.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document), token)
+								.ConfigureAwait(false);
+						},
+
+						CancellationToken.None
+					)
+					.ConfigureAwait(false);
+
+				if (owedRetry is not null)
+					await owedRetry.ConfigureAwait(false);
+			}
+			while (owedRetry is not null);
 		}
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
@@ -434,13 +469,15 @@ internal sealed class MirroredDocumentSynchronizer
 	/// the provider is disposed, no client is configured, or a connection failure interrupted the update.
 	/// </returns>
 	/// <remarks>
-	/// The update's reservation completes once the update has joined the scheduler.
+	/// The update's reservation completes once the update has joined the scheduler. An update that the lane skipped
+	/// records the retry it owes in <paramref name="retryDebt"/> before the lane moves on to the next operation.
 	/// </remarks>
 	private async Task<DocumentMirrorOutcome?> SynchronizeLatestDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		DocumentUri documentUri,
 		long? hostVersion,
-		string content
+		string content,
+		OwedUpdateRetries.Debt retryDebt
 	)
 	{
 		if (_context.Disposal.IsDisposed)
@@ -475,6 +512,9 @@ internal sealed class MirroredDocumentSynchronizer
 						.ConfigureAwait(false);
 
 					outcome = result.Outcome;
+
+					if (outcome == DocumentMirrorOutcome.SkippedWhileUnavailable)
+						_owedRetries.Owe(documentUri, retryDebt);
 				},
 
 				reservation
@@ -506,13 +546,16 @@ internal sealed class MirroredDocumentSynchronizer
 		}
 	}
 
+	// A non-null appliesInLane runs in the document's lane before the synchronization, which it leaves out with
+	// DocumentMirrorOutcome.NotApplied when the check returns false.
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentAsync(
 		DocumentUri documentUri,
 		long? hostVersion,
 		string content,
 		DocumentSynchronizationMode mode,
 		DocumentRequestLease? requestLease,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		Func<bool>? appliesInLane = null
 	)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
@@ -531,7 +574,12 @@ internal sealed class MirroredDocumentSynchronizer
 			return await _scheduler
 				.EnqueuePerDocumentAsync(
 					documentUri,
-					token => SynchronizeDocumentInSlotAsync(documentUri, hostVersion, content, mode, requestLease, cancellationToken: token),
+
+					token =>
+						appliesInLane is not null && !appliesInLane()
+							? Task.FromResult(new DocumentSynchronizationResult(DocumentMirrorOutcome.NotApplied, Document: null))
+							: SynchronizeDocumentInSlotAsync(documentUri, hostVersion, content, mode, requestLease, cancellationToken: token),
+
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -783,6 +831,12 @@ internal sealed class MirroredDocumentSynchronizer
 		/// flow settles.
 		/// </summary>
 		SkippedWhileUnavailable,
+
+		/// <summary>
+		/// The operation's own check found, when its turn in the lane came, that a later call or a close
+		/// had made it obsolete, so it changed nothing.
+		/// </summary>
+		NotApplied,
 
 		/// <summary>
 		/// The tracked state is up to date and no notification was sent, either because the server already mirrors

@@ -9,5 +9,6 @@ internal sealed record MirroredDocumentSynchronizerContext(
 	DocumentNotificationSender NotificationSender,
 	DocumentCloser Closer,
 	DocumentSignals Signals,
-	DocumentRenameCoordinator Renamer
+	DocumentRenameCoordinator Renamer,
+	LanguageServerFeatureProviderTestHooks TestHooks
 );
