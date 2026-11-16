@@ -59,9 +59,9 @@ public sealed record WordCompletionOptions
 	/// of the requested document, or <see langword="null"/> to offer the words of the requested document alone.
 	/// </summary>
 	/// <remarks>
-	/// The provider calls it on the thread that runs the request, so it returns texts that this thread may read.
-	/// It leaves the requested document out of the list or keeps it, because a word that is offered
-	/// once is offered once.
+	/// The provider calls it on the thread that calls the provider, before the scan, which runs on the thread pool;
+	/// the texts it returns are strings, so the scan reads them on any thread. It leaves the requested document
+	/// out of the list or keeps it, because a word that is offered once is offered once.
 	/// </remarks>
 	public Func<IReadOnlyList<string>>? OtherDocuments { get; init; }
 }

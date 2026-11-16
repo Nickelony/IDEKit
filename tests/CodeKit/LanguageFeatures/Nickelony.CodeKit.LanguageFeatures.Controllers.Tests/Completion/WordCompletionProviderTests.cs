@@ -173,6 +173,67 @@ public sealed partial class WordCompletionProviderTests
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.GetCompletionItemsAsync(null!));
 	}
 
+	[TestMethod]
+	public async Task TheScan_RunsOffTheCallingThread_AndTheListOfOtherDocumentsIsReadOnIt()
+	{
+		int callingThread = -1;
+		int otherDocumentsThread = -1;
+
+		var options = new WordCompletionOptions
+		{
+			OtherDocuments = () =>
+			{
+				otherDocumentsThread = Environment.CurrentManagedThreadId;
+				return ["elsewhere_word"];
+			},
+		};
+
+		var snapshot = new ThreadRecordingSnapshot("snapshot_word\n");
+		var request = new CompletionRequest(TestDocumentUris.NonFile, snapshot, 14);
+
+		// A dedicated thread that blocks on the answer cannot run the scan itself, which a pool thread that awaits could.
+		IReadOnlyList<CompletionItem> items = await Task.Factory.StartNew(
+			function: () =>
+			{
+				callingThread = Environment.CurrentManagedThreadId;
+				return new WordCompletionProvider(options).GetCompletionItemsAsync(request).GetAwaiter().GetResult();
+			},
+
+			cancellationToken: CancellationToken.None,
+			creationOptions: TaskCreationOptions.LongRunning,
+			scheduler: TaskScheduler.Default
+		);
+
+		Assert.AreEqual(callingThread, otherDocumentsThread, "The host's callback may need the thread that owns the editor.");
+		Assert.AreNotEqual(callingThread, snapshot.ReadThread, "The scan of the document would hold the caller for the length of a large text.");
+		Assert.AreSequenceEqual(["snapshot_word", "elsewhere_word"], [.. items.Select(item => item.Label)]);
+	}
+
+	private sealed class ThreadRecordingSnapshot(string text) : ITextSnapshot
+	{
+		private readonly StringTextSnapshot _inner = new(text);
+
+		internal int ReadThread { get; private set; } = -1;
+
+		public int TextLength => _inner.TextLength;
+
+		public int LineCount => _inner.LineCount;
+
+		public IReadOnlyList<ITextLine> Lines => _inner.Lines;
+
+		public char GetCharAt(int offset) => _inner.GetCharAt(offset);
+
+		public string GetText(int offset, int length)
+		{
+			ReadThread = Environment.CurrentManagedThreadId;
+			return _inner.GetText(offset, length);
+		}
+
+		public ITextLine GetLineByOffset(int offset) => _inner.GetLineByOffset(offset);
+
+		public ITextLine GetLineByNumber(int lineNumber) => _inner.GetLineByNumber(lineNumber);
+	}
+
 	[GeneratedRegex(@"[a-z]+(?:-[a-z]+)*")]
 	private static partial Regex HyphenatedWord();
 }

@@ -38,6 +38,16 @@ public sealed class WordCompletionProvider : ICompletionProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
+		// The host's list of other documents is read on the calling thread, which owns what it reads, and the scan of every text runs on the
+		// thread pool, because a large document would hold the UI thread for the length of the scan.
+		IReadOnlyList<string>? otherTexts = _options.OtherDocuments?.Invoke();
+
+		// The scan observes the token itself, so a canceled request ends with the OperationCanceledException that the scan throws.
+		return Task.Run<IReadOnlyList<CompletionItem>>(() => CollectItems(request, otherTexts, cancellationToken), CancellationToken.None);
+	}
+
+	private List<CompletionItem> CollectItems(CompletionRequest request, IReadOnlyList<string>? otherTexts, CancellationToken cancellationToken)
+	{
 		string text = request.DocumentText;
 		TextRange? typed = WordScanner.FindWordAt(text, request.CaretOffset, _options.WordPattern);
 
@@ -56,7 +66,7 @@ public sealed class WordCompletionProvider : ICompletionProvider
 				candidates[value] = (distance, DocumentDetail);
 		}
 
-		if (_options.OtherDocuments?.Invoke() is { } otherTexts)
+		if (otherTexts is not null)
 		{
 			foreach (string otherText in otherTexts)
 			{
@@ -92,6 +102,6 @@ public sealed class WordCompletionProvider : ICompletionProvider
 			);
 		}
 
-		return Task.FromResult<IReadOnlyList<CompletionItem>>(items);
+		return items;
 	}
 }
