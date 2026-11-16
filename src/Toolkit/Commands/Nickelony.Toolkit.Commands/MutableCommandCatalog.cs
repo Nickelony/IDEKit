@@ -10,8 +10,8 @@ namespace Nickelony.Toolkit.Commands;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <see cref="Register"/> adds a batch of commands and returns the handle that removes exactly that batch,
-/// so a contributor that disposes its handle leaves the commands of every other contributor in place.
+/// <see cref="Register"/> returns a handle that removes exactly its batch, so a contributor that disposes its handle
+/// leaves every other command in place.
 /// </description>
 /// </item>
 /// <item>
@@ -22,29 +22,21 @@ namespace Nickelony.Toolkit.Commands;
 /// </item>
 /// <item>
 /// <description>
-/// Any thread can register, dispose a handle, or read <see cref="Descriptors"/> or a command.
+/// Any thread can register, dispose a handle, or read <see cref="Descriptors"/>, and each change swaps
+/// in a new snapshot.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="Descriptors"/> is a snapshot that never changes after a caller got it, and each change swaps
-/// in a new one.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// <see cref="CommandsChanged"/> is raised after the new list is visible, outside the lock, on the thread
-/// that made the change. Two threads that change the catalog at once can raise their events in either order,
-/// so a subscriber that needs the current state reads <see cref="Descriptors"/> rather than accumulating the ids.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// A subscriber that throws changes nothing: the later subscribers still run, and the change still returns its handle.
-/// The exception goes to the fault report of the constructor.
+/// <see cref="CommandsChanged"/> is raised after the new list is visible. Two threads that change
+/// the catalog at once can raise their events in either order, so a subscriber that needs the current state
+/// reads <see cref="Descriptors"/>.
 /// </description>
 /// </item>
 /// </list>
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#commands-that-come-and-go">commands guide</see>
+/// covers a subscriber that throws.
 /// </remarks>
 public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 {
@@ -79,9 +71,13 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 	/// <returns>A handle whose disposal removes exactly these commands. Disposing it again does nothing.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="descriptors"/> contains a <see langword="null"/> entry, a command whose id
-	/// is the id of a command in the catalog or in the list, or a command whose former id is the id or a former id
-	/// of another command; or <paramref name="contributor"/> is empty or whitespace-only.
+	/// The registration is invalid:
+	/// <list type="bullet">
+	/// <item><description>An entry is <see langword="null"/>.</description></item>
+	/// <item><description>A command's id is another command's id, in the catalog or the batch.</description></item>
+	/// <item><description>A command's former id is the id or a former id of another command.</description></item>
+	/// <item><description><paramref name="contributor"/> is empty or whitespace-only.</description></item>
+	/// </list>
 	/// </exception>
 	public IDisposable Register(IEnumerable<CommandDescriptor> descriptors, string? contributor = null)
 	{

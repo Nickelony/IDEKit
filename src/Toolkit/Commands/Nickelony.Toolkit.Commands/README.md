@@ -70,18 +70,24 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
 
 ## Remarks
 
-- **Targets are parameters.** A record names its targets, and the selection only fills an omitted one. A member without a default value is `required` in the schema, even when its type is nullable.
-- **A run never throws.** It ends as `Completed`, `Canceled`, `Unavailable`, `NotFound`, `InvalidArguments` or `Failed`, and `Unavailable` and `InvalidArguments` carry a reason that says what to change. A handler throws `CommandUnavailableException` or `CommandInvalidArgumentsException` to choose one of them, and any other exception it throws is `Failed`.
+- **Targets are parameters.** A record names its targets, and the selection fills only an omitted one. A member without a default
+  value is `required` in the schema, even when its type is nullable.
+- **A run never throws.** It ends as `Completed`, `Canceled`, `Unavailable`, `NotFound`, `InvalidArguments` or `Failed`. A handler
+  picks `Unavailable` or `InvalidArguments` by throwing `CommandUnavailableException` or `CommandInvalidArgumentsException`, and
+  any other exception is `Failed`.
 - **A command answers with data**, such as the id of a room it created, so a caller sees what it changed.
-- **One run is one undo step.** `CommandRunnerOptions.UndoGroupFactory` opens it, and `Dispatcher` makes handlers start on the UI thread whichever thread calls. A WPF or Avalonia host passes `UiDispatcher.FromCurrent()` of `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`.
-- **A command declares what a surface asks about it.** `WithAvailability` tells a key, a menu and the palette whether a run with no arguments can start, `runner.CanRun(id)` answers from it, and `WithDescription` tells an agent what the command does and when to prefer it.
-- **A menu or a toolbar lists a command by its placement.** `WithMenuPlacement`, `WithToolbarPlacement`, `WithAccessKey`, `WithIcon` and `WithChecked` describe it, `CommandRunner.RaiseStateChanged` tells a surface that a state changed, and `Nickelony.Toolkit.Commands.Surface` turns a catalog into the menus.
-- **A rename keeps stored data working.** `WithFormerIds` makes the catalog resolve the old id, `WithSearchAliases` adds names a search matches, `WithContextTitle` makes the title follow the state of the host, and `WithSingleRun` turns a second run away while the first is under way.
-- **Commands can come and go.** `MutableCommandCatalog.Register` returns a handle that removes exactly the commands it added, and its `CommandsChanged` event names the ids that joined, left or were replaced. A contributor prefixes its command ids with its own id.
+- **One run is one undo step.** A WPF or Avalonia host passes `UiDispatcher.FromCurrent()` from
+  `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, so handlers start on the UI thread
+  whichever thread calls.
+- **A command declares what a surface asks about it.** A key, a menu and the palette read its availability, and an agent reads its
+  description.
+- **A rename keeps stored data working.** `WithFormerIds` makes the catalog resolve the old id.
 - **`Ran` reports every run** with its request and result, and a request prints to one line of text that `TryParse` reads back.
-- **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the runtime.
+- **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the
+  runtime.
 
-The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the rules a host follows when it writes commands, and what breaks when it ignores one.
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the rules a host follows when it
+writes commands, and what breaks when it ignores one.
 
 ## License
 
