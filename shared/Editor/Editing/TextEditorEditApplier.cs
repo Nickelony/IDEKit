@@ -11,11 +11,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
 #endif // AVALONIA
 
-/// <summary>Applies the single operation of a keystroke to an editor through its edit target.</summary>
+/// <summary>Applies the operations of a keystroke to an editor through its edit target.</summary>
 /// <remarks>
 /// The auto-closing service applies one operation for each keystroke, and the default target of the editor
-/// takes it without the <see cref="PreparedTextEdits"/> carrier and its defensive copy. The other editing helpers work
-/// over the editor contract and prepare a batch.
+/// takes it without the <see cref="PreparedTextEdits"/> carrier and its defensive copy. A selection of several parts,
+/// such as a column selection, travels as one batch. The other editing helpers work over the editor contract
+/// and prepare a batch.
 /// </remarks>
 internal static class TextEditorEditApplier
 {
@@ -45,5 +46,24 @@ internal static class TextEditorEditApplier
 			defaultTarget.ApplySingle(operation);
 		else
 			target.Apply(TextEditKernel.Prepare([operation]).Edits);
+	}
+
+	/// <summary>
+	/// Applies <paramref name="operations"/> as one batch through <paramref name="editTarget"/>,
+	/// or directly to the editor's document when no target is supplied.
+	/// </summary>
+	/// <param name="textEditor">The editor whose document is edited.</param>
+	/// <param name="operations">The operations to apply, which do not overlap.</param>
+	/// <param name="editTarget">
+	/// The target to apply to, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
+	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
+	internal static void ApplyBatch(TextEditor textEditor, IReadOnlyList<TextEditOperation> operations, ITextEditTarget? editTarget)
+	{
+		TextEditorValidation.RequireDocument(textEditor);
+
+		ITextEditTarget target = editTarget ?? textEditor.GetCodeEditor().EditTarget;
+
+		target.Apply(TextEditKernel.Prepare(operations).Edits);
 	}
 }

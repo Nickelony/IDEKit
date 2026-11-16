@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Text.Editing;
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using ModifierKeys = Avalonia.Input.KeyModifiers;
@@ -14,6 +15,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using System.Windows.Input;
@@ -398,6 +400,11 @@ public sealed class AutoClosingService
 		if (action.Kind != AutoClosingActionKind.InsertClosingText || action.ClosingText is not string closingText)
 			return AppliedAutoClosing.None;
 
+		// The selected text, start and length of a column selection describe the span around the whole block,
+		// so each part of the block is wrapped on its own.
+		if (editor.TextArea.Selection is RectangleSelection columns)
+			return ApplyColumnSelectionAction(editor, e, inputText, closingText, columns, editTarget);
+
 		string selectedText = editor.SelectedText;
 
 		if (
@@ -441,6 +448,94 @@ public sealed class AutoClosingService
 		e.Handled = true;
 
 		return new AppliedAutoClosing(AutoClosingAction.CreateInsert(closingText), DidWrapSelection: true);
+	}
+
+	/// <summary>
+	/// Wraps each non-empty part of a column selection in the typed opening token and the closing text, as one edit,
+	/// and restores a column selection over the enclosed text.
+	/// </summary>
+	/// <remarks>
+	/// The same gates apply as to a stream selection, taken over the parts: nothing is wrapped when every part
+	/// is whitespace or only repeats the typed quote text, or when the editor's read-only section provider refuses
+	/// to replace a part wholesale. A single undo removes the wrap of every part.
+	/// </remarks>
+	private AppliedAutoClosing ApplyColumnSelectionAction(
+		TextEditor editor,
+		TextInputEventArgs e,
+		string inputText,
+		string closingText,
+		RectangleSelection columns,
+		ITextEditTarget? editTarget
+	)
+	{
+		TextDocument document = editor.Document;
+
+		SelectionSegment[] parts = [.. columns.Segments.Where(part => part.Length > 0).OrderBy(part => part.StartOffset)];
+
+		string[] texts = [.. parts.Select(part => document.GetText(part.StartOffset, part.Length))];
+
+		if (
+			texts.All(string.IsNullOrWhiteSpace)
+			|| (texts.All(text => string.Equals(text, inputText, StringComparison.Ordinal)) && string.Equals(closingText, inputText, StringComparison.Ordinal))
+			|| parts.Any(part => !IsRangeEditable(editor, part.StartOffset, part.Length))
+		)
+		{
+			return AppliedAutoClosing.None;
+		}
+
+		TextViewPosition start = columns.StartPosition;
+		TextViewPosition end = columns.EndPosition;
+
+		var operations = new List<TextEditOperation>(parts.Length);
+
+		for (int index = 0; index < parts.Length; index++)
+		{
+			operations.Add(
+				new TextEditOperation(
+					range: new TextRange(parts[index].StartOffset, parts[index].Length),
+					newText: inputText + texts[index] + closingText,
+					editIndex: index
+				)
+			);
+		}
+
+		TextEditorEditApplier.ApplyBatch(editor, operations, editTarget);
+
+		// The corners move right by the opening token, so the columns keep enclosing the text of each part.
+		editor.TextArea.Selection = new RectangleSelection(
+			editor.TextArea,
+			ShiftColumn(document, start, inputText.Length),
+			ShiftColumn(document, end, inputText.Length)
+		);
+
+		// The closing text of each wrap is tracked like a typed pair, and only where it is present in the document.
+		int shift = 0;
+
+		foreach (SelectionSegment part in parts)
+		{
+			int closingOffset = part.EndOffset + shift + inputText.Length;
+
+			if (DocumentTextProbe.MatchesAt(document, closingOffset, closingText))
+				_tracking.Track(document, closingOffset, closingText);
+
+			shift += inputText.Length + closingText.Length;
+		}
+
+		e.Handled = true;
+
+		return new AppliedAutoClosing(AutoClosingAction.CreateInsert(closingText), DidWrapSelection: true);
+	}
+
+	/// <summary>
+	/// Moves a corner of a column selection right by <paramref name="columnCount"/> characters, within its line.
+	/// </summary>
+	private static TextViewPosition ShiftColumn(TextDocument document, TextViewPosition position, int columnCount)
+	{
+		int column = Math.Clamp(position.Column + columnCount, 1, document.GetLineByNumber(position.Line).Length + 1);
+
+		return position.VisualColumn < 0
+			? new TextViewPosition(position.Line, column)
+			: new TextViewPosition(position.Line, column, position.VisualColumn + columnCount);
 	}
 
 	/// <summary>Returns the number of closing texts currently tracked for <paramref name="document"/>.</summary>

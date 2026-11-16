@@ -163,7 +163,8 @@ document. The rest of its behavior:
 - **A non-empty selection is wrapped** and stays selected, unless `AutoClosingOptions.SurroundMode` or the
   `WrapSelection` of the pair keeps its kind from wrapping. A whitespace-only selection, a selection that only
   repeats the typed quote text, and a selection the provider will not replace wholesale fall through to normal
-  text input.
+  text input. A column selection wraps each of its non-empty parts in the same edit and stays a column selection
+  over the enclosed text, and the same cases fall through when taken over its parts.
 - **A skip action** moves the caret past the existing closing text and marks the event handled without changing
   text or involving a target. It is ignored when a selection is active.
 - **A handled event raises no `TextEntered`**, so a host that reacts to typed characters, such as a completion
