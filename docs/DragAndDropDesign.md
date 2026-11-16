@@ -27,7 +27,7 @@ One engine-free core serves every control, because the parts of a drag do not de
 
 The first consumer is the trigger list of Tomb Editor. It is a WinForms `DarkListView` that the editor rebuilds on
 each event, shown in the order the level compilers emit: `TriggerInstance.SortTriggerList` is a stable `OrderBy` that
-puts setup triggers first, then non-target, target and camera triggers last. A user order therefore survives only
+puts setup triggers first, then non-target, target, and camera triggers last. A user order therefore survives only
 within one of those groups, and only if the host writes it to every sector of the trigger's area through its undo.
 The port is a WPF `ListBox` in an `ElementHost` with the two attached properties and a host `IDropPolicy` that
 refuses a drop across groups with a reason. Which order wins when the sectors of an area list the triggers differently is
@@ -76,7 +76,7 @@ of packages in `src/Toolkit/DragAndDrop/`, by the pattern of the quick pick and 
   project. The theme files, the interop for the cursor position and the registration of the properties stay per
   engine.
 - **The tree list references the core and the engine packages.** `Nickelony.Toolkit.TreeList` takes the core for
-  its payload, effects and policies, and `Nickelony.Toolkit.TreeList.{Engine}` takes the engine package for the
+  its payload, effects, and policies, and `Nickelony.Toolkit.TreeList.{Engine}` takes the engine package for the
   elements of the indicator, the preview and the calls of the system drag (section 10). The core takes nothing
   from the tree list, so a list box uses it with no tree list package.
 - **The core has a second namespace for the authors of an engine adapter.** A namespace holds a bounded number of
@@ -84,7 +84,7 @@ of packages in `src/Toolkit/DragAndDrop/`, by the pattern of the quick pick and 
   and the generic list policy are counted. A host names the values, the policies, the hub, the options and
   `TransferEffectResolver`, which a policy calls to pick an effect. Only the code that adapts an engine or a control
   names the coordinators, `DropTargetRequest`, `SystemDragRequest`, `DropState`, `DropHit`, `DropItemDescriptor`,
-  `DropZoneCalculator`, `AutoScrollCalculator` and `IDropTargetLayout`, so those sit in
+  `DropZoneCalculator`, `AutoScrollCalculator`, and `IDropTargetLayout`, so those sit in
   `Nickelony.Toolkit.DragAndDrop.Adapters`. `PublicTypeBoundGuardTests` keeps both namespaces under the bound.
 - **The namespace is `Nickelony.Toolkit.DragAndDrop`, so it hides no engine type.** WPF and Avalonia each have a
   `DragDrop` class, and a namespace of that name would bind the simple name in every file under
@@ -124,14 +124,14 @@ The indicator kinds are `Item` and `Target`, and the descriptor is `DropItemDesc
 and no rows and its whole-control highlight names no root.
 
 - **`InputModifiers` makes the tree list depend on the core for its keyboard API.** A host that takes the tree list
-  takes the core anyway, because the payload, the effects and the policies live there. `KeyModifiers` of
+  takes the core anyway, because the payload, the effects, and the policies live there. `KeyModifiers` of
   `Nickelony.Toolkit.KeyBindings` names the modifiers of a key chord and belongs to a package that a tree list does
   not reference, so the two enums stay apart.
 - **Per-event values are structs.** `DropHit`, `DropPosition` and `DropTargetRequest` are built for every pointer event
   and are `readonly record struct` types passed by `in`. `DropRequest` is a record class, because `DropAsync` is
   asynchronous and an `async` method cannot take an `in` parameter, and the coordinator builds it from the
   `DropTargetRequest` only after the decision key (section 5.2) shows that the position, the modifiers, the allowed
-  effects, the session, the list or the insertion index changed.
+  effects, the session, the list, or the insertion index changed.
 
 ### 4.2 The contracts and the services
 
@@ -156,7 +156,7 @@ and no rows and its whole-control highlight names no root.
   the hint while a deferred answer runs and supersedes the answer when the position changes. The timer reports
   that the pointer rested on one target for the delay. Both are the parts of the tree list coordinator that the
   target coordinator needs, moved out of it.
-- **The gate keys a decision by place, modifiers and session.** A tree list has a key for each row, and
+- **The gate keys a decision by place, modifiers, and session.** A tree list has a key for each row, and
   `DropPosition.TargetKey` carries it. An items control has none, so its place is the list, the insertion index, the
   placement and the level. Two positions that differ in any of them are two questions to the policy.
 - **The origin lets a target move items out of their list.** The handler of an items control passes the
@@ -172,7 +172,7 @@ and no rows and its whole-control highlight names no root.
 
 `CONVENTIONS.md` decides each name, and the same change adds the rows it names.
 
-- **`...Request`** is the complete input of one call: `DropRequest`, `SystemDragRequest` and `DragSourceRequest`
+- **`...Request`** is the complete input of one call: `DropRequest`, `SystemDragRequest`, and `DragSourceRequest`
   follow it. `...Offer` is not used for a drop, because it is the pairing of a server payload with a connection
   generation. `Start` has no row in the vocabulary and `Starter` is retired, so no type is named for starting.
 - **`...Policy`** is the choice of a rule that is implemented in code: `IDragSourcePolicy`, `IDropPolicy`,
@@ -217,7 +217,7 @@ facts, and the control that owns the geometry implements it:
   Internal helpers of the tree list package would be out of reach of the engine packages, and the architecture
   guide forbids internal access across packages.
 - **The public surface the engine packages give the tree list packages** is `DragPreviewPresenter`, `SystemDrag`,
-  `DropInput`, `DragAndDropResourceKeys` and the controls of section 8.1.
+  `DropInput`, `DragAndDropResourceKeys`, and the controls of section 8.1.
 
 ## 5. The flow of one drag
 
@@ -231,7 +231,7 @@ the pointer, the threshold, the hit test and the system calls, and the core owns
 2. A pointer moved past the threshold asks the `DragSourceCoordinator` for a request. The coordinator asks the
    source policy for the items, builds the session, offers it to the hub and returns the `SystemDragRequest`, or
    `null` when the hub already holds a drag or no item can be dragged.
-3. The engine writes the descriptor text, the file paths and the text into the system data and starts the
+3. The engine writes the descriptor text, the file paths, and the text into the system data and starts the
    system drag: WPF calls `DoDragDrop` and waits for the modal loop, and Avalonia awaits `DoDragDropAsync` with the
    kept press event. The preview opens before the call (section 8.4).
 4. The result of the system drag goes to `HandleDragFinished(effect)`, which releases the hub for the next drag.
@@ -239,7 +239,7 @@ the pointer, the threshold, the hit test and the system calls, and the core owns
 
 ### 5.2 Over a target
 
-1. The engine reads the drag events of the target: the position, the modifiers and the allowed effects, and a
+1. The engine reads the drag events of the target: the position, the modifiers, and the allowed effects, and a
    payload that the hub resolves from the descriptor.
 2. The built-in handler turns the position into a `DropHit` and a `DropPosition`, and the tree list does the
    same with its own geometry. The `DropTargetCoordinator` receives the payload, the position, the modifiers and
@@ -358,7 +358,7 @@ control reports an index for (`ItemsControl.ContainerFromElement` and the contai
   index of the container, because in WPF the container index is the order of the view while the policy changes the
   `ItemsSource`. `DropIndexOperations` gives the index after the moved items are removed, and a drop that leaves the
   list as it is gets a rejection.
-- **Sorted, filtered and grouped views.** A filter changes which items are shown and not where they sit in the
+- **Sorted, filtered, and grouped views.** A filter changes which items are shown and not where they sit in the
   source, so a drop beside a shown item lands correctly. A view that sorts (`SortDescriptions`) or groups
   (`IsGrouping`) has a visual order that the source does not keep, so the handler rejects a reorder there with a
   reason, and a host with such a view drops into its source with a policy of its own.
@@ -385,7 +385,7 @@ control reports an index for (`ItemsControl.ContainerFromElement` and the contai
 
 ### 6.4 The insertion line, the highlight and the scroll
 
-The handler shows the `DropLine` for `Before`, `After` and `FirstChild` and the `DropHighlight` for `Inside`
+The handler shows the `DropLine` for `Before`, `After` and `FirstChild`, and the `DropHighlight` for `Inside`
 (section 8.2). A frame timer runs while a drag is over the target. On each tick it advances the hover timer and
 scrolls the scroll viewer along the layout axis by the step of `AutoScrollCalculator`, which grows with the depth of
 the pointer into the edge band. `DropState` holds that one step, and `DropState.IsIndicatorBelow` says whether the
@@ -399,7 +399,7 @@ source is outside the hub:
 
 1. A leave posts a check at Input priority and changes nothing else.
 2. An enter or over of the same target before the check runs cancels it. A row-to-row move ends that way.
-3. A check that runs with no such event ends the hover: it stops the timer, cancels a deferred answer and removes
+3. A check that runs with no such event ends the hover: it stops the timer, cancels a deferred answer, and removes
    the indicator.
 
 The check runs inside the pumped loop while the button is held, and after `DoDragDrop` returns when Escape ends the
@@ -466,7 +466,7 @@ The look is the one the lookless note decides: templated controls whose keys bel
 | `DragPreview` | The preview that follows the pointer. Its content is a `DragPreviewModel`. | |
 
 - **They are composite controls with a default theme per engine.** WPF derives from `Control` and Avalonia from
-  `TemplatedControl`, with the part names, states and the parity guard of the lookless note. `DragPreview` is a
+  `TemplatedControl`, with the part names, states, and the parity guard of the lookless note. `DragPreview` is a
   `ContentControl` in WPF. In Avalonia it is a `TemplatedControl` with a `Content` and a `ContentTemplate` of its own,
   because an Avalonia `ContentControl` has a template with no theme at all, so the check for a missing include would
   find one and the preview would draw the type name of its model.
@@ -477,7 +477,7 @@ The look is the one the lookless note decides: templated controls whose keys bel
   trigger or a pseudo-class on one control.
 - **`DragPreviewModel` holds the items.** It carries the dragged items, their count, the label of the source
   policy and the effect, and the default template shows the label with the count. A host's `PreviewTemplate`
-  draws the items as it likes and replaces gong's preview templates, its multi-item panel and its count limit.
+  draws the items as it likes and replaces gong's preview templates, its multi-item panel, and its count limit.
 
 ### 8.2 The indicator host
 
@@ -508,7 +508,7 @@ WPF and `string` in Avalonia, and exposes the addresses of the theme files, as t
 Each key is defined in Light, Dark and HighContrast, and the parity guard compares the key sets.
 
 - **A key that is the same in every variant is defined once in the file of its control.** They are the thickness of
-  the line, the border thickness, the radius and the padding of the highlight, the hint and the preview, and the
+  the line, the border thickness, the radius, and the padding of the highlight, the hint and the preview, and the
   opacity of the preview.
 - **High contrast keeps the line and the highlight visible and the preview apart.** The line and the outline of the
   highlight take the hot-track color, the fill of the highlight is a translucent hot-track color so the rows under it
@@ -527,7 +527,7 @@ the pointer. `DragPreviewPresenter` in the engine packages owns it:
 - **Avalonia.** The same window where the platform lets an application place one. Native Wayland places none and
   tells a client the pointer only over its own surfaces, so the preview is a layer in the overlay of the window
   that follows the drag positions that window sees. The cursor position comes from the platform: the system
-  cursor on Windows, Quartz on macOS and `XQueryPointer` under X11.
+  cursor on Windows, Quartz on macOS, and `XQueryPointer` under X11.
 - **The preview is created once for each drag**, and the pointer moving only moves it. A test counts template
   applications.
 - **The preview captures the source's keys at the drag start.** A separate window gets the keys of the theme
@@ -570,7 +570,7 @@ A drag out of this application and a drag into it are two directions of one wire
 
 ## 10. The tree list
 
-The tree list keeps its control, its controller, its row model and its drop zones, and builds its drag and drop on
+The tree list keeps its control, its controller, its row model, and its drop zones, and builds its drag and drop on
 the core and the engine packages.
 
 | What the tree list uses | Home |
@@ -672,12 +672,12 @@ How the members of `DropInfo` map:
 
 ### 12.1 The core
 
-- **The tree list's coordinator, hub and effect tests move with their types** and keep passing against the core,
+- **The tree list's coordinator, hub, and effect tests move with their types** and keep passing against the core,
   because no rule changes.
 - **The target coordinator is tested with a scripted policy** and a fake clock: the effect choice by modifier, the
   refusal of a drop on a dragged item, a deferred answer that arrives, one that is superseded and one that is
   canceled by a leave, the hover delay, and the work starting after the callback.
-- **`ListDropPolicy` is tested on plain lists**: a reorder with one and with several items, the no-op, a move and a
+- **`ListDropPolicy` is tested on plain lists**: a reorder with one and with several items, the no-op, a move, and a
   copy between lists, the clone, a list of another runtime type, `ListDropPolicy<T>`, the origin that is not a list,
   the three hooks, and `MoveAsync` at both ends of the list.
 - **A recording layout tests the seam of section 4.4**: a drop inside a dragged subtree is refused, and a subtree
@@ -685,17 +685,17 @@ How the members of `DropInfo` map:
 
 ### 12.2 The engine packages
 
-- **Realize, default, override and template count for each lookless control, in each engine.** The realize test
+- **Realize, default, override, and template count for each lookless control, in each engine.** The realize test
   finds the parts, the default test reads a Light and a Dark value, the override test sets one key and sees the
   part change, and the count test asserts that moving the pointer applies no template after the first.
-- **Avalonia drives the real events.** The headless `DragDrop` extension raises enter, over, leave and drop on a
+- **Avalonia drives the real events.** The headless `DragDrop` extension raises enter, over, leave, and drop on a
   list, and a full in-process drag starts from a press, moves and releases. The tests assert the effect, the
-  selection, the collection and the indicator, and the leave rule between two rows.
+  selection, the collection, and the indicator, and the leave rule between two rows.
 - **WPF cannot construct a drag event**, so the shared behavior reads the drop through an internal seam that takes a
   `DropInput`, as the tree list view does, and a test passes inputs to it. The tentative leave of section 6.5 is
   tested with a dispatcher frame: a leave followed by an enter in one callback ends nothing, and a leave alone ends
   the hover. The modal loop and the preview window are checked by hand in the sample on a desktop.
-- **The parity guard lists the new controls**, their parts, states and keys, and the project, vocabulary, naming
+- **The parity guard lists the new controls**, their parts, states, and keys, and the project, vocabulary, naming
   and public-surface guards take their rows in the same change.
 - **A preview test** asserts that the preview window holds the values of the keys the source resolves, with a key
   overridden on an ancestor of the source and with no `Application`.
@@ -711,7 +711,7 @@ How the members of `DropInfo` map:
 - **The sample shows a list that a host policy guards.** It refuses a drop across two groups with a reason, as the
   trigger list of section 1 does, and reorders by Alt+Up and Alt+Down.
 - **The sample tests cover the policies and the state.** The live drag is driven through the agent bridge on a
-  desktop, in Light, Dark and HighContrast, and the high-contrast switch is looked at by hand. The drives include
+  desktop, in Light, Dark, and HighContrast, and the high-contrast switch is looked at by hand. The drives include
   Escape in the middle of a drag, a Control-drag of a multi-selection, a drag from a tree list to a list in another
   window, and a drag out to the file manager.
 
