@@ -29,10 +29,9 @@ public sealed class SliceGuardTests
 
 	private const string ProviderAbstractionsPackage = "Nickelony.Lsp.Provider.Abstractions";
 
-	// A namespace directly below an editor binding root that Text, Editor and LanguageFeatures do not name, keyed by its last segment.
+	// A namespace directly below an editor binding root that Text, Editor, LanguageFeatures and its controllers do not name, keyed by its last segment.
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
-		("Breadcrumbs", "The bar and the factory that show the symbol path of a caret, which exist only against an engine's controls."),
 
 		(
 			"Gutter",
@@ -45,7 +44,6 @@ public sealed class SliceGuardTests
 		),
 
 		("Rendering", "Text-run styling types that exist only against an engine's rendering types."),
-		("StickyScroll", "The strip and the factory that pin header lines over a text view, which exist only against an engine's controls."),
 
 		(
 			"Themes",
@@ -237,7 +235,9 @@ public sealed class SliceGuardTests
 			LastSegment(TextPackage),
 		};
 
-		foreach (string package in new[] { TextPackage, "Nickelony.CodeKit.Editor", "Nickelony.CodeKit.LanguageFeatures" })
+		string[] packages = [TextPackage, "Nickelony.CodeKit.Editor", "Nickelony.CodeKit.LanguageFeatures", "Nickelony.CodeKit.LanguageFeatures.Controllers"];
+
+		foreach (string package in packages)
 		{
 			string[] declaredBelow =
 			[
