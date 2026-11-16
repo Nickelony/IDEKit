@@ -63,12 +63,14 @@ A plural string is an object of forms in the file, named as the CLDR names them 
 { "Rooms": { "one": "{count} room", "other": "{count} rooms" } }
 ```
 
-`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package carries the CLDR
-cardinal rules for whole counts, one rule per family of languages, such as the Slavic, Celtic, Semitic and Romance
-families, and a region tag takes the rule of its language. European Portuguese (`pt-PT` and the regions whose data
-follows it) has its own rule: `0` is `other` there and `one` in `pt` and `pt-BR`. A language with no rule takes the
-English rule and raises `MissingPluralRule` once, because the forms of its file would otherwise be chosen wrongly in
-silence. A form the file lacks falls back to `other`. The rules do not cover fractions.
+`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package carries
+the CLDR cardinal rules for whole counts, one rule per family of languages, such as the Slavic, Celtic,
+Semitic and Romance families. A region tag takes the rule of its language.
+
+European Portuguese (`pt-PT` and the regions whose data follows it) has its own rule: `0` is `other` there and
+`one` in `pt` and `pt-BR`. A language with no rule takes the English rule and raises `MissingPluralRule` once,
+because the forms of its file would otherwise be chosen wrongly in silence. A form the file lacks falls back
+to `other`. The rules do not cover fractions.
 
 A placeholder is `{name}` or `{0}`, optionally followed by a format after a colon (`{size:N1}`), and a doubled brace is
 one brace. `Format` fills positional placeholders from an argument list and named ones from a dictionary, with the
@@ -113,10 +115,11 @@ through its `other` form.
 
 ## Pseudo-language
 
-`PseudoLocalizer.Convert` accents the letters of a string, grows it by about a third and brackets it, and keeps every
-placeholder. A host that generates a pseudo-language folder from its English files, or a test that builds one in
-memory, finds the clipped label and the hard-coded string by switching to it. The `Localizer` raises
-`PropertyChanged` for the indexer when the language changes, so a bound string follows the switch at once.
+`PseudoLocalizer.Convert` accents the letters of a string, grows it by about a third and brackets it, and
+keeps every placeholder. A host that generates a pseudo-language folder from its English files, or a test that
+builds one in memory, reveals a clipped label or a hard-coded string by switching to it. The `Localizer`
+raises `PropertyChanged` for the indexer when the language changes, so a bound string follows the switch at
+once.
 
 ## Adapters
 
