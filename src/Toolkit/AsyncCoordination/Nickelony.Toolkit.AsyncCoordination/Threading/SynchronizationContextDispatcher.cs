@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// A host uses it on a thread that has a pump but no WPF
 /// or Avalonia dispatcher, such as a Windows Forms form, a console host with a pump, or a test. The dispatcher thread
 /// is the creating thread. Its <see cref="SynchronizationContext.Current"/> carries the work to it, so a continuation
-/// that an <see langword="await"/> on that thread resumes through the same context, and that context
-/// must run what it receives on the creating thread. A context that runs posted work on another thread,
+/// that an <see langword="await"/> on that thread resumes returns through the same context,
+/// which must run what it receives on the creating thread. A context that runs posted work on another thread,
 /// such as a pool-backed subclass, makes <see cref="CheckAccess"/> report the wrong thread.
 /// </para>
 /// <para>

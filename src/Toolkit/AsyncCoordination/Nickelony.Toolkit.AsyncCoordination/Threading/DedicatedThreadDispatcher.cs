@@ -155,8 +155,9 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 	}
 
 	// Adding after CompleteAdding throws InvalidOperationException, and adding after the queue is disposed throws ObjectDisposedException,
-	// which derives from it. The dispatcher's own context lets that exception out, so the dispatcher drops the callback. An await's context drops the
-	// continuation instead, because the runtime rethrows a fault of a continuation's post on the thread pool, which ends the process.
+	// which derives from it. The dispatcher's own context lets that exception out, and the dispatcher reads it as a thread that is shutting down:
+	// Post and Schedule drop the callback, InvokeAsync returns a canceled task, and Invoke throws. An await's context drops the continuation
+	// instead, because the runtime rethrows a fault of a continuation's post on the thread pool, which ends the process.
 	private sealed class QueueSynchronizationContext(DedicatedThreadDispatcher owner, bool dropsAfterDisposal) : SynchronizationContext
 	{
 		public override void Post(SendOrPostCallback d, object? state)
