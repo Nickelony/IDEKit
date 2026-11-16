@@ -9,7 +9,7 @@ public enum FileTreeEntryVisibility
 	Shown = 0,
 
 	/// <summary>
-	/// A tree shows the entry marked as dimmed, and so it does everything below a dimmed folder; a file list
+	/// A tree shows the entry dimmed, and dims everything below a dimmed folder too; a file list
 	/// leaves it out, because it lists only what is shown at full strength.
 	/// </summary>
 	Dimmed = 1,

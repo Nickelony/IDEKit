@@ -21,6 +21,7 @@ public sealed class FileTreeEntryFilter
 {
 	private readonly Func<FileTreeEntry, string, FileTreeEntryVisibility> _decide;
 
+	/// <summary>Creates a filter that judges each entry with <paramref name="decide"/>.</summary>
 	/// <param name="decide">
 	/// Decides from an entry and its path below the root folder that holds it, written with slashes
 	/// as <see cref="PathGlobFilter"/> writes it.

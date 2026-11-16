@@ -32,7 +32,7 @@ public interface IFileTreeFileSystem
 	IReadOnlyList<FileTreeEntry> ReadDirectory(string path);
 
 	/// <summary>
-	/// Gets the attributes of a file or a folder,
+	/// Returns the attributes of a file or a folder,
 	/// as <see cref="File.GetAttributes(string)"/> does, except that the reparse-point attribute marks a link only.
 	/// </summary>
 	/// <param name="path">The file or folder.</param>
@@ -56,7 +56,7 @@ public interface IFileTreeFileSystem
 	bool DirectoryExists(string path);
 
 	/// <summary>
-	/// Gets the full path of an entry with the spelling that its folder holds, which differs from a given name
+	/// Returns the full path of an entry with the spelling that its folder holds, which differs from a given name
 	/// only in its casing.
 	/// </summary>
 	/// <param name="folderPath">The folder that holds the entry.</param>

@@ -24,6 +24,10 @@ public sealed class PathGlobFilter
 	private readonly string[][] _pathGlobs;
 	private readonly bool _ignoreCase;
 
+	/// <summary>
+	/// Creates a filter that excludes the entries that <paramref name="globs"/> match, with casing decided
+	/// by <paramref name="pathComparison"/>.
+	/// </summary>
 	/// <param name="globs">The globs to exclude, in the grammar the type describes.</param>
 	/// <param name="pathComparison">The comparison that decides whether casing matters.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="globs"/> is <see langword="null"/>.</exception>

@@ -7,14 +7,36 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// filter excludes.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The walk includes hidden and system files, and skips every entry that links elsewhere, such as a symbolic link
-/// or a junction, so it cannot leave the root or loop; <see cref="LocalFileTreeFileSystem"/> describes what it counts
-/// as a link. A folder that cannot be read, or that vanishes while the walk runs,
-/// contributes no files and does not stop the walk. Each folder is read whole before its files are returned,
-/// and its subfolders are walked afterwards, so the files of one folder come out together. The comparison of the filter
-/// decides whether an entry lies below the root, so the walk agrees with the caller that built the filter.
+/// or a junction, so it cannot leave the root or loop. <see cref="LocalFileTreeFileSystem"/> describes what it counts
+/// as a link.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A folder that cannot be read, or that vanishes while the walk runs, contributes no files and does not stop the walk.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Each folder is read whole before its files are returned, and its subfolders are walked afterwards, so the files
+/// of one folder come out together.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The comparison of the filter decides whether an entry lies below the root, so the walk agrees with the caller
+/// that built the filter.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// An entry that does not lie below the root is skipped, because the filter cannot place it and the root bounds
 /// the list.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class FileTreeWalker
 {
