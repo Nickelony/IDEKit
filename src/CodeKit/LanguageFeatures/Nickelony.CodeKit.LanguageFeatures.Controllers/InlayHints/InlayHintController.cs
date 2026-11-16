@@ -15,17 +15,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller asks once on the dispatcher turn after its creation, and again after each edit or scroll settles. A scroll to lines that
-/// an answer for the current text, or a request in flight, already covers asks nothing. An answer that arrives after an edit is dropped,
-/// because its offsets describe text that is gone, so the shown hints stay until the answer to the newest text arrives. A hint outside the
-/// text of the request is left out.
-/// A request that fails keeps the shown hints and logs the failure, an answer of <see langword="null"/> keeps them without a log entry,
-/// and an empty answer removes the hints of the requested range.
+/// The controller asks the provider for the hints of the lines on show, once on the dispatcher turn after its creation,
+/// and again after each edit or scroll settles.
 /// </para>
+/// <list type="bullet">
+/// <item><description>A scroll to lines that an answer for the current text, or a request in flight, already covers asks nothing.</description></item>
+/// <item><description>An answer that arrives after an edit is dropped, because its offsets describe text that is gone, so the shown hints stay until the answer to the newest text arrives.</description></item>
+/// <item><description>A hint outside the text of the request is left out.</description></item>
+/// <item><description>A request that fails keeps the shown hints and logs the failure. An answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes the hints of the requested range.</description></item>
+/// </list>
 /// <para>
 /// A provider that also implements <see cref="IFeatureRefreshSource"/> makes the controller ask again at once when the provider says its hints
-/// are stale. <see cref="IsEnabled"/> turns the hints off and on, and <see cref="ResolveAsync"/> completes the tooltip of a hint the user
-/// pointed at.
+/// are stale. <see cref="IsEnabled"/> turns the hints off and on, and <see cref="ResolveAsync"/> completes the tooltip of a hint the user pointed at.
 /// </para>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
