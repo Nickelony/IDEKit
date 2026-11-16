@@ -1325,6 +1325,33 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task FindReferences_LeavesOutTheMentionsOfTheNameInCommentsAndStrings()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				const string text = "function greet(name) return name end\n-- greet is called below\nprint(greet(\"greet\"))\n";
+
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = text;
+				pane.Editor.CaretOffset = text.IndexOf("greet", StringComparison.Ordinal);
+
+				LocationsReading all = Read<LocationsReading>(
+					await RunAsync(workbench, SampleCommandIds.FindReferences, new FindReferencesArguments(pane.FilePath))
+				);
+
+				// The declaration and the call are references; the comment and the string only repeat the word.
+				Assert.AreEqual(2, all.Total);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task NextProblem_SelectsTheProblemsInTurnAndAnswersTheSelection_AndADocumentWithoutProblemsIsUnavailable()
 	{
 		using var directory = new TemporaryDirectory("sample-");
