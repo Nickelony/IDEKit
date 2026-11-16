@@ -20,6 +20,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	// The options of a handle that the caller drives: a descendant scope would end the process when the caller disposes the handle.
 	private readonly ProcessRunnerOptions _startOptions;
 
+	/// <summary>Creates a runner that runs processes with the given options.</summary>
 	/// <param name="options">
 	/// The run options; <see langword="null"/> takes <see cref="ProcessRunnerOptions.Default"/>.
 	/// </param>

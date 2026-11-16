@@ -5,7 +5,7 @@ public sealed record LoginShellEnvironmentOptions
 {
 	private readonly TimeSpan _timeout = TimeSpan.FromSeconds(10);
 
-	/// <summary>Gets the options with every member at its default.</summary>
+	/// <summary>The options with every member at its default.</summary>
 	public static LoginShellEnvironmentOptions Default { get; } = new();
 
 	/// <summary>

@@ -132,9 +132,7 @@ public sealed record ProcessRunRequest
 		init => _environmentVariables = value is null || value.Count == 0 ? s_emptyEnvironment : value.ToFrozenDictionary();
 	}
 
-	/// <summary>
-	/// Indicates whether the executable, file, or shell target is launched through the operating system shell.
-	/// </summary>
+	/// <summary>Whether the executable, file, or shell target is launched through the operating system shell.</summary>
 	/// <remarks>
 	/// <para>
 	/// The "shell" is the operating system's shell launcher (file associations on Windows, the platform opener
@@ -154,9 +152,7 @@ public sealed record ProcessRunRequest
 	/// </remarks>
 	public bool UseShellExecute { get; init; }
 
-	/// <summary>
-	/// Indicates whether the process is started without a console window when it is a console application.
-	/// </summary>
+	/// <summary>Whether the process is started without a console window when it is a console application.</summary>
 	/// <remarks>
 	/// The setting has no effect when <see cref="UseShellExecute"/> is <see langword="true"/>, and it is ignored
 	/// on platforms that do not create console windows.
@@ -496,7 +492,7 @@ public sealed record ProcessRunResult
 	/// </remarks>
 	public Exception? Exception { get; init; }
 
-	/// <summary>Indicates whether the process ran to completion and reported a zero exit code.</summary>
+	/// <summary>Whether the process ran to completion and reported a zero exit code.</summary>
 	/// <remarks>
 	/// The convenience is equivalent to <c>Outcome == ProcessRunOutcome.Exited &amp;&amp; ExitCode == 0</c>;
 	/// it is <see langword="false"/> for every other outcome, including an exit whose code could not be observed.
@@ -515,7 +511,7 @@ public sealed record ProcessRunResult
 	/// </remarks>
 	public string? StandardOutput { get; init; }
 
-	/// <summary>Indicates whether the captured standard output was truncated at the capture bound.</summary>
+	/// <summary>Whether the captured standard output was truncated at the capture bound.</summary>
 	/// <remarks>
 	/// The flag is <see langword="true"/> only when <see cref="StandardOutput"/> is reported and output
 	/// beyond <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> was discarded; the reported text
@@ -531,7 +527,7 @@ public sealed record ProcessRunResult
 	/// </remarks>
 	public string? StandardError { get; init; }
 
-	/// <summary>Indicates whether the captured standard error was truncated at the capture bound.</summary>
+	/// <summary>Whether the captured standard error was truncated at the capture bound.</summary>
 	/// <remarks>
 	/// See <see cref="StandardOutputTruncated"/>; the flag describes the error stream the same way.
 	/// </remarks>
