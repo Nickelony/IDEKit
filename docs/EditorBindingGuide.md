@@ -12,17 +12,18 @@ are the cross-platform Avalonia/AvaloniaEdit binding.
 They are the worked example of the shape this guide describes: every piece named in section 3 has a
 counterpart in both, and the binding test suites pin their behavior.
 
-The AvaloniaEdit binding is the `Nickelony.CodeKit.*.Avalonia` projects, each beside its WPF twin in the folder
-of its feature, such as `src/CodeKit/Editor/`, with its suites in the same folder of `tests/CodeKit/`.
+The AvaloniaEdit binding is the `Nickelony.CodeKit.*.Avalonia` projects, each beside its WPF twin in the
+folder of its feature, such as `src/CodeKit/Editor/`, with its suites in the same folder of `tests/CodeKit/`.
 Its engine-neutral files are shared with the WPF binding ([editor sharing guide](EditorSharingGuide.md)), and
 its engine divergences are the pieces section 4 marks as intentionally per-binding:
 
 - It has no freezables, and its margin properties are `StyledProperty<T>` fields instead of
   `DependencyProperty` fields.
-- It has no ambient pointer position, so its `TryMoveCaretToMousePosition` takes the `PointerEventArgs` that carries one.
+- It has no ambient pointer position, so its `TryMoveCaretToMousePosition` takes the `PointerEventArgs` that
+  carries one.
 
-- [Editor-binding patterns](EditorBindingPatternsGuide.md) owns the patterns a binding copies, the bring-up
-  order and test layering, and what a binding does not port.
+[Editor-binding patterns](EditorBindingPatternsGuide.md) owns the patterns a binding copies, the bring-up
+order and test layering, and what a binding does not port.
 
 | Sections | Page |
 | --- | --- |
@@ -37,30 +38,31 @@ lists the references of every package. This section applies the rule to a bindin
 
 The dependency direction is fixed:
 
-- A binding references `Nickelony.CodeKit.Text` and `Nickelony.CodeKit.Editor`; a binding that hosts the language-feature controllers also
-  references `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.CodeKit.LanguageFeatures.Controllers`; its
-  language-features package references its own base package. Each TextMate and Markdown binding package
-  references its base package the same way, and no neutral package references a binding.
+- A binding references `Nickelony.CodeKit.Text` and `Nickelony.CodeKit.Editor`. A binding that hosts the
+  language-feature controllers also references `Nickelony.CodeKit.LanguageFeatures` and
+  `Nickelony.CodeKit.LanguageFeatures.Controllers`, and its language-features package references its own base
+  package.
+- Each TextMate and Markdown binding package references its base package the same way, and no neutral package
+  references a binding.
 - The neutral packages are never pushed upward: `Text`, `Editor`, `LanguageFeatures` and its controllers must not know
   about a UI toolkit, a binding, or a concrete editor control. A type that needs a toolkit
   type lives in the binding; the neutral half is the contract, planner, or record the
   binding consumes.
-- `Nickelony.Lsp.Provider.Abstractions` references `Nickelony.CodeKit.LanguageFeatures` only, so a
-  binding hosts a language provider directly - see the
-  [consumer integration guide](ConsumerIntegration.md) for construction, event
-  marshaling, and cancellation behavior.
+- `Nickelony.Lsp.Provider.Abstractions` references `Nickelony.CodeKit.LanguageFeatures` and no editor package,
+  so a binding hosts a language provider directly. See the [consumer integration
+  guide](ConsumerIntegration.md) for construction, event marshaling, and cancellation behavior.
 - A binding ships as its own packages in the repository's "Editor bindings" group (root
   README) and mirrors the AvalonEdit split: a base package (documents, editing, margins,
   renderers) plus a language-features package (controller factories and sources, the completion presenter
   and its windows, the code-action presenter, themes).
-- The engine-neutral Markdown content model lives in `Nickelony.CodeKit.Markdown`, a
-  neutral package beside `Editor` that references `Text`, `Editor`, Markdig, and the logging abstractions; the Markdown
-  bindings reference it. It stays out of `Editor` because `Editor` references only `Text` and must not take
-  Markdig.
+- The engine-neutral Markdown content model lives in `Nickelony.CodeKit.Markdown`, a neutral package beside
+  `Editor` that references `Text`, the `ColorSpaces` and `TextFiles` Toolkit packages, Markdig, and the
+  logging abstractions; the Markdown bindings reference it. It stays out of `Editor` because `Editor` must not
+  take Markdig.
 - The engine-neutral TextMate theme model and scope-ranking rule engine live in `Nickelony.CodeKit.TextMate`,
-  a neutral package beside `Editor` that references `Editor` and the logging abstractions; the TextMate bindings
-  reference it and convert its `ArgbColor` results to brushes. It takes no TextMateSharp reference, because
-  the rule engine never reads a token model.
+  a neutral package beside `Editor` that references the `ColorSpaces` Toolkit package and the logging
+  abstractions; the TextMate bindings reference it and convert its `ArgbColor` results to brushes. It takes no
+  TextMateSharp reference, because the rule engine never reads a token model.
 
 ### Terminology
 
@@ -68,10 +70,10 @@ This guide uses these nouns in a precise sense:
 
 - **binding** - the [architecture guide](ArchitectureGuide.md#binding) defines it; the bindings are
   `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` with their feature layers.
-- **adapter**, **bridge** - not synonyms for a binding; each names a type that adapts a neutral
-  contract to an engine API (the `TextEditorAdapter` adapter, the
-  `PolicyIndentationStrategy` indentation bridge). A type named `...Adapter` works the other way, as the
-  [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines.
+- **adapter**, **bridge** - not synonyms for a binding; each names a type that adapts a neutral contract to an
+  engine API (the `TextEditorAdapter`, and the `PolicyIndentationStrategy` indentation bridge). A type named
+  `...Adapter` works the other way, as the [vocabulary
+  table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines.
 - **seam** - the [editor sharing guide](EditorSharingGuide.md#2-the-shared-source-shape-lever-b) defines it.
 - **engine** - the underlying text-editor toolkit a binding targets (AvalonEdit over WPF, AvaloniaEdit
   over Avalonia). This guide uses "engine-neutral" and "engine-typed" in this sense.
@@ -85,11 +87,9 @@ One naming policy follows from that vocabulary:
 - **A type's role suffix names its part in a feature, not its size.** Keep one suffix per role across a
   feature.
   - `Controller` - drives one language feature for one editor, as the
-    [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines it:
-    `HoverController`.
+    [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines it: `HoverController`.
   - `Coordinator` - sequences collaborators that it does not own, as the
-    [naming rules](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) define it:
-    `DocumentViewCoordinator`.
+    [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines it: `DocumentViewCoordinator`.
   - `Tracker` - follows changing state and answers queries about it, as the same rules define it:
     `UnsavedChangesTracker`.
   - `Presenter` - maps neutral state onto a toolkit surface.
@@ -125,7 +125,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Brackets** (`Editor.Brackets`): `BracketOperations`.
 - **Character marks** (`Editor.CharacterMarks`): `CharacterMarkOperations`.
 - **Line commands** (`Editor.LineEditing`): `LineEditPlanner`.
-- **Navigation identity and history** (`Editor.Navigation`): `NavigationLocation`, `NavigationHistory` and `CodeEditor.AttachNavigationHistory`.
+- **Navigation identity and history** (`Editor.Navigation`): `NavigationLocation`, `NavigationHistory` and `CodeEditorNavigationExtensions.AttachNavigationHistory`.
 - **Line-status contracts** (`Editor.LineStatus`): `ILineStatusSource`.
 - **Change notifications** (`Editor.Notifications`): `IChangeNotificationSource`.
 - **Formatting** (`Editor.Formatting`): `IDocumentFormatter`, and `SavePassPlanner` for the pass before a save.
@@ -135,7 +135,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Scanning** (`Editor.Scanning`): `IncrementalLineStateCache` for the per-line state of a tokenizer, beside the comment and string scanners.
 - **Supporting primitives**: find/replace and theming helpers.
 
-### `Nickelony.CodeKit.LanguageFeatures` (Text only)
+### `Nickelony.CodeKit.LanguageFeatures` (Text + Toolkit packages)
 
 The neutral feature contracts, one namespace per feature. Each namespace holds its provider contract (or its
 source, for a push-model feature) and its request and payload records. A feature has one contract, and a controller
@@ -167,7 +167,7 @@ editor or the language server.
 The [import map](ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) names each namespace. A language-server
 package never references it.
 
-### `Nickelony.CodeKit.Markdown` (Text + Editor + Markdig + logging)
+### `Nickelony.CodeKit.Markdown` (Text + Toolkit packages + Markdig + logging)
 
 The package is the public Markdown content model and its render settings: its `PublicAPI.Unshipped.txt` lists
 them, and a binding reads them as any host does, because only `Nickelony.CodeKit.Markdown.Tests` reaches the
@@ -189,7 +189,7 @@ package's internals.
   `MarkdownCodeBlock.NormalizedCode` hands a code block's text to the bindings' code-block factory, so no
   binding links a copy of the rule.
 
-### `Nickelony.CodeKit.TextMate` (Editor + logging)
+### `Nickelony.CodeKit.TextMate` (Toolkit ColorSpaces + logging)
 
 The package holds the TextMate token theme and the rule engine that ranks it, and a binding reads them as any
 host does, because only `Nickelony.CodeKit.TextMate.Tests` reaches the package's internals.
@@ -249,66 +249,67 @@ These pieces belong to the binding packages rather than `Text`/`Editor`/`Languag
 binding owns. A piece identical modulo the engine namespace is single-sourced into every binding, and the
 [editor sharing guide](EditorSharingGuide.md) lists the files that stay forked. Port the shape, not the code:
 
-- **Framework-typed hooks** carry toolkit values (`ContextMenu`, windows) - they are the host's own editor
-  state exposed to a binding's presenter or controller (`CodeActionMenuHooks` for the menu).
-- **The binding supplies the engine facts** its text area holds: the caret, the selection and the text through the
-  `CodeEditor` adapter, and the offset under the pointer through a delegate or a source (`IHoverPointerSource`), so
-  the host is never asked for them.
-- **Themes and style resolution** bind colors, brushes, and metrics to one toolkit's
-  rendering model (the colorizer's style resolver).
-- **Looks and templates.** The [lookless controls design](LooklessControlsDesign.md) decides how a control separates
-  its look from its behavior and how a host themes it.
-- **Run styles stay engine-typed.** `TextRunStyle` carries brushes, typefaces and decoration collections,
+- **Framework-typed hooks** carry toolkit values (`ContextMenu`, windows). They are the host's own editor
+  state, exposed to a binding's presenter or controller (`CodeActionMenuHooks` for the menu).
+- **Engine facts** stay in the binding, which supplies the caret, the selection and the text through the
+  `CodeEditor` adapter, and the offset under the pointer through a delegate or a source
+  (`IHoverPointerSource`), so the host is never asked for them.
+- **Themes and style resolution** bind colors, brushes, and metrics to one toolkit's rendering model (the
+  colorizer's style resolver).
+- **Looks and templates** belong to the [lookless controls design](LooklessControlsDesign.md), which decides
+  how a control separates its look from its behavior and how a host themes it.
+- **Run styles** stay engine-typed. `TextRunStyle` carries brushes, typefaces and decoration collections,
   because a neutral run format would make the binding create an engine brush or typeface for every element on
   every paint pass.
 - **Presenters and popup mechanics** (`CompletionPopupPresenter`, `CompletionPopup`, the tooltip pipeline,
   `CodeActionPresenter` and its menu) are toolkit windowing, not language logic.
 - **Dispatcher adaptation** wraps one toolkit's dispatcher and thread-affinity rules behind the neutral
-  `IUiDispatcher` interface: the public `UiDispatcher` of `Nickelony.Toolkit.AsyncCoordination.Wpf` and
-  `Nickelony.Toolkit.AsyncCoordination.Avalonia` implements it over the toolkit dispatcher, so shared controller
-  code never names a toolkit dispatcher type.
-- **A binding writes no dispatcher adapter of its own.** It references the package of its toolkit.
-- **The gutter** (`EditorGutter`) shapes the list of margins of one toolkit's text area. It names the engine's line number
-  margin, its dotted line and the change event of the list, so it has no engine-free half.
-- **Margins and renderers** (`LineStatusMarginBase`-derived margins,
-  `DiagnosticsRenderer`) draw into one toolkit's visual layers: the margins derive from the engine's
-  `AbstractMargin`, and the renderer implements `IBackgroundRenderer`.
-- **Code that reacts to a change of `TextArea.LeftMargins` changes the list after the event.** The list refuses a change
-  that is made while it raises its change event once the text area and another handler are subscribed, so a margin that
-  joins or leaves is handled on the dispatcher, as `EditorGutter` does, and a margin that must not draw a frame is hidden
+  `IUiDispatcher` interface. The public `UiDispatcher` of `Nickelony.Toolkit.AsyncCoordination.Wpf` and
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia` implements it over the toolkit dispatcher, so shared
+  controller code never names a toolkit dispatcher type.
+- **Dispatcher adapters** come from the toolkit package, so a binding writes none of its own and references
+  that package.
+- **The gutter** (`EditorGutter`) shapes the list of margins of one toolkit's text area. It names the engine's
+  line number margin, its dotted line and the change event of the list, so it has no engine-free half.
+- **Margins and renderers** (`LineStatusMarginBase`-derived margins, `DiagnosticsRenderer`) draw into one
+  toolkit's visual layers. The margins derive from the engine's `AbstractMargin`, and the renderer implements
+  `IBackgroundRenderer`.
+- **A margin that joins or leaves** changes the list after the change event, on the dispatcher, as
+  `EditorGutter` does. The list of `TextArea.LeftMargins` refuses a change made while it raises its change
+  event, once the text area and another handler are subscribed. A margin that must not draw a frame is hidden
   at once instead of being moved.
-- **Input services** bind to one toolkit's event shapes (text-entering, preview key,
-  mouse) - `AutoClosingService` is the reference.
-- **Text-area glue** such as `TextAreaNavigationExtensions` and `TextEditorNavigationExtensions`
-  applies neutral results to a concrete editor surface.
-- **`PolicyIndentationStrategy`** adapts the neutral `IIndentationPolicy` onto one
-  toolkit's indentation strategy.
-- **An options record that names no engine type is a `LanguageFeatures.Controllers` type instead.** A controller
-  options record holds request timing and trigger policy, such as a debounce delay, the pointer rest delay or the
+- **Input services** bind to one toolkit's event shapes (text-entering, preview key, mouse).
+  `AutoClosingService` is the reference.
+- **Text-area glue**, such as `TextAreaNavigationExtensions` and `TextEditorNavigationExtensions`, applies
+  neutral results to a concrete editor surface.
+- **`PolicyIndentationStrategy`** adapts the neutral `IIndentationPolicy` onto one toolkit's indentation
+  strategy.
+- **Options records** that name no engine type belong in `LanguageFeatures.Controllers`. A controller options
+  record holds request timing and trigger policy, such as a debounce delay, the pointer rest delay or the
   trigger rule.
-- **A controller options record serves every binding.** `HoverPointerOptions` (`Controllers.Hover`) is read by the
-  binding's pointer source, so a host that targets every binding names one type; `CompletionControllerOptions`
-  (`Controllers.Completion`) is another.
-- **Popup and menu options are plain numbers and flags.** `CompletionPopupOptions` and `CodeActionMenuOptions`
-  hold geometry as plain numbers and flags, and the binding applies them with its own toolkit.
-- **The presentation options stay per binding**, because they carry what only one engine has: the WPF tooltip settings
-  of the completion options, and the menu factory of the code-action options, which takes the engine's text area.
-  The popup and menu options reach the completion presenter and the code-action presenter through them
+- **Controller options records** serve every binding. `HoverPointerOptions` (`Controllers.Hover`) is read by
+  the binding's pointer source, so a host that targets every binding names one type;
+  `CompletionControllerOptions` (`Controllers.Completion`) is another.
+- **Popup and menu options** are plain numbers and flags. `CompletionPopupOptions` and `CodeActionMenuOptions`
+  hold geometry that the binding applies with its own toolkit.
+- **Presentation options** stay per binding, because they carry what only one engine has: the WPF tooltip
+  settings of the completion options, and the menu factory of the code-action options, which takes the
+  engine's text area. The popup and menu options reach the presenters through them
   (`CompletionPresentationOptions.PopupOptions`, `CodeActionPresentationOptions.MenuOptions`).
-- **A presentation-state record that names no toolkit type is a `LanguageFeatures.Controllers` type too**:
-  `CompletionPresentationState` and `SignatureHelpPresentationState` hold what a host reads back from
-  a controller. The other engine-free controller types and shared session helpers live there as well.
-- **Engine-free pieces do not stay in a binding package.** A type that names no engine type belongs in a neutral
+- **Presentation-state records** that name no toolkit type belong in `LanguageFeatures.Controllers` too.
+  `CompletionPresentationState` and `SignatureHelpPresentationState` hold what a host reads back from a
+  controller, and the other engine-free controller types and shared session helpers live there as well.
+- **Engine-free pieces** stay out of a binding package. A type that names no engine type belongs in a neutral
   package (`Text`, `Editor`, `LanguageFeatures`, `LanguageFeatures.Controllers`, or a neutral package such as
-  `Markdown`): the scrolling and selection enums are the `CodeKit.Text.Editing` types `LineScrollingMode` and
-  `LineReplacementSelectionMode`, and the focus enum is `Editor.Navigation.EditorFocusMode`.
-- **Shared engine-free helpers are not binding types.** One that several packages need is public API of the
-  lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
-  sets out.
-- **The completion popup and its tooltip exist in every binding.** Each binding hosts the list of its engine in a
-  `CompletionPopup` that it owns, with the tooltip pipeline, the options and the hooks that go with it, so a Markdown
-  documentation renders in both. The [language-features completion popup](EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup)
-  describes them.
+  `Markdown`). So the scrolling and selection enums are the `CodeKit.Text.Editing` types `LineScrollingMode`
+  and `LineReplacementSelectionMode`, and the focus enum is `Editor.Navigation.EditorFocusMode`.
+- **Shared engine-free helpers** are not binding types. One that several packages need is public API of the
+  lowest package they reference, as lever A of the [editor sharing
+  guide](EditorSharingGuide.md#1-levers-for-sharing) sets out.
+- **The completion popup and its tooltip** exist in every binding. Each binding hosts the list of its engine
+  in a `CompletionPopup` that it owns, with the tooltip pipeline, the options and the hooks that go with it,
+  so a Markdown documentation renders in both. The [language-features completion
+  popup](EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup) page describes them.
 
 ## 5. Sharing source and documentation between bindings
 
