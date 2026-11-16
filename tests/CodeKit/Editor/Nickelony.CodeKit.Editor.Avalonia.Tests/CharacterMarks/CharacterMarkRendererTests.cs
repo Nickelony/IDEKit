@@ -1,4 +1,7 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.CharacterMarks;
 
@@ -19,5 +22,48 @@ public sealed class CharacterMarkRendererTests : CharacterMarkRendererTestsBase
 			renderer.Draw(textView, drawingContext);
 
 		return drawing.Children.Count == 0 ? null : drawing;
+	}
+
+	[TestMethod]
+	public void ShowTooltip_Closed_PutsBackTheTipTheDelayAndThePlacementOfTheHost()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("a");
+
+		using (window)
+		{
+			TextView textView = editor.TextArea.TextView;
+
+			ToolTip.SetTip(textView, "host tip");
+			ToolTip.SetShowDelay(textView, 700);
+			ToolTip.SetPlacement(textView, PlacementMode.Top);
+
+			using (CharacterMarkSeam.ShowTooltip(textView, "mark"))
+			{
+				Assert.AreEqual("mark", ToolTip.GetTip(textView));
+				Assert.AreEqual(0, ToolTip.GetShowDelay(textView));
+				Assert.AreEqual(PlacementMode.Pointer, ToolTip.GetPlacement(textView));
+			}
+
+			Assert.AreEqual("host tip", ToolTip.GetTip(textView));
+			Assert.AreEqual(700, ToolTip.GetShowDelay(textView));
+			Assert.AreEqual(PlacementMode.Top, ToolTip.GetPlacement(textView));
+		}
+	}
+
+	[TestMethod]
+	public void ShowTooltip_ClosedOnAViewWithoutATooltip_LeavesNoneOfItsValuesSet()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("a");
+
+		using (window)
+		{
+			TextView textView = editor.TextArea.TextView;
+
+			CharacterMarkSeam.ShowTooltip(textView, "mark").Dispose();
+
+			Assert.IsFalse(textView.IsSet(ToolTip.TipProperty));
+			Assert.IsFalse(textView.IsSet(ToolTip.ShowDelayProperty));
+			Assert.IsFalse(textView.IsSet(ToolTip.PlacementProperty));
+		}
 	}
 }

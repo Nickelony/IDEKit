@@ -20,7 +20,9 @@
 			</summary>
 			<param name="textView">The text view that the tooltip belongs to.</param>
 			<param name="text">The text of the tooltip.</param>
-			<returns>A handle that closes the tooltip when it is disposed.</returns>
+			<returns>
+			  A handle that closes the tooltip when it is disposed and leaves the tooltip of the text view as the host had it.
+			</returns>
 		</member>
 	</members>
 </doc>

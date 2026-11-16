@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Rendering;
@@ -43,6 +44,14 @@ internal static class CharacterMarkSeam
 	/// <include file="../../../../../shared/docs/CharacterMarkSeam.xml" path="doc/members/member[@name='ShowTooltip']/*"/>
 	internal static IDisposable ShowTooltip(TextView textView, string text)
 	{
+		// The tooltip borrows three properties of the text view, so the host's own tip, placement and delay come back when it closes.
+		Action[] restore =
+		[
+			KeepValue(textView, ToolTip.TipProperty),
+			KeepValue(textView, ToolTip.PlacementProperty),
+			KeepValue(textView, ToolTip.ShowDelayProperty),
+		];
+
 		ToolTip.SetTip(textView, text);
 		ToolTip.SetPlacement(textView, PlacementMode.Pointer);
 		ToolTip.SetShowDelay(textView, 0);
@@ -51,7 +60,15 @@ internal static class CharacterMarkSeam
 		return new ActionSubscription(() =>
 		{
 			ToolTip.SetIsOpen(textView, false);
-			ToolTip.SetTip(textView, null);
+
+			foreach (Action put in restore)
+				put();
 		});
+	}
+
+	private static Action KeepValue<T>(TextView textView, StyledProperty<T> property)
+	{
+		Optional<T> local = textView.GetBaseValue(property);
+		return local.HasValue ? () => textView.SetValue(property, local.Value) : () => textView.ClearValue(property);
 	}
 }
