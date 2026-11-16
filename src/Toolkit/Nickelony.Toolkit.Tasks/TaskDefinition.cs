@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 namespace Nickelony.Toolkit.Tasks;
 
 /// <summary>
-/// Describes a task: a tool to run with its arguments, folder and environment, and the matchers that read its output.
+/// Describes a task: a tool to run with its arguments, folder, and environment, and the matchers that read its output.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -44,7 +44,7 @@ public sealed record TaskDefinition
 
 	/// <summary>
 	/// The executable to run; a name without a folder is searched
-	/// as <see cref="Subprocess.ProcessRunRequest.FileName"/> says.
+	/// for as <see cref="Subprocess.ProcessRunRequest.FileName"/> describes.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is blank.</exception>
@@ -125,11 +125,11 @@ public sealed record TaskDefinition
 
 	/// <summary>
 	/// Whether the tool keeps running and prints its problems in cycles, as a compiler
-	/// in watch mode does; a run then ends when its token is canceled.
+	/// in watch mode does; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// A background task needs a matcher with <see cref="ProblemMatcher.Background"/>,
-	/// and <see cref="TaskRunner"/> rejects one without.
+	/// A run of a background task ends when its token is canceled. The task needs
+	/// a matcher with <see cref="ProblemMatcher.Background"/>, and <see cref="TaskRunner"/> rejects one without.
 	/// </remarks>
 	public bool IsBackground { get; init; }
 }

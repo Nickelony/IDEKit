@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Tasks;
 /// that ends it.
 /// </summary>
 /// <remarks>
-/// A watch tool such as a compiler in watch mode never exits, so its output carries a begin line and an end
+/// A watch tool, such as a compiler in watch mode, never exits, so its output carries a begin line and an end
 /// line around the problems of each pass. The problems between the two lines are one cycle, which replaces the problems
 /// of the cycle before it.
 /// </remarks>
@@ -20,10 +20,11 @@ public sealed record BackgroundPatternPair
 	public required Regex End { get; init; }
 
 	/// <summary>
-	/// Whether a cycle is open when the tool starts, for a tool that prints no begin line before its first pass.
+	/// Whether a cycle is open when the tool starts, for a tool that prints no begin line before its first pass;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// Without it, the lines before the first begin line are not matched.
+	/// While it is <see langword="false"/>, the matchers do not read the lines before the first begin line.
 	/// </remarks>
 	public bool ActiveOnStart { get; init; }
 }

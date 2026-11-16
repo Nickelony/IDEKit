@@ -3,8 +3,8 @@ using System.Collections.Frozen;
 namespace Nickelony.Toolkit.Tasks;
 
 /// <summary>
-/// Holds what the variables of a task read from the host: the folder and file
-/// it works on, values of its own and the environment.
+/// Holds what the variables of a task read from the host: the folder and file it works on, the host's own values,
+/// and the environment.
 /// </summary>
 /// <remarks>
 /// <see cref="TaskVariableExpander"/> documents the variables. The record is immutable, and a collection is copied
@@ -34,7 +34,7 @@ public sealed record TaskContext
 	/// that the package defines.
 	/// </summary>
 	/// <remarks>
-	/// A name may hold a colon, so <c>"config:tabSize"</c> serves <c>${config:tabSize}</c>. A value is used
+	/// A name may hold a colon, so <c>"config:tabSize"</c> supplies <c>${config:tabSize}</c>. A value is used
 	/// as it stands and is not expanded again.
 	/// </remarks>
 	public IReadOnlyDictionary<string, string> Values

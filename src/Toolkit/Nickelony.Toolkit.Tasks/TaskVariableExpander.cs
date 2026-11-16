@@ -7,9 +7,8 @@ namespace Nickelony.Toolkit.Tasks;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A name that <see cref="TaskContext.Values"/>
-/// holds takes that value. Otherwise, a variable is one of these, and a variable whose source the context lacks
-/// is unresolved:
+/// A name that <see cref="TaskContext.Values"/> holds is replaced
+/// with that value. Otherwise, a variable is one of these, and a variable whose source the context lacks is unresolved:
 /// </para>
 /// <list type="bullet">
 /// <item>
@@ -19,7 +18,7 @@ namespace Nickelony.Toolkit.Tasks;
 /// </item>
 /// <item>
 /// <description>
-/// <c>file</c>, <c>fileDirname</c>, <c>fileBasename</c>, <c>fileBasenameNoExtension</c> and <c>fileExtname</c>:
+/// <c>file</c>, <c>fileDirname</c>, <c>fileBasename</c>, <c>fileBasenameNoExtension</c>, and <c>fileExtname</c>:
 /// the file and its parts, the extension with its dot.
 /// </description>
 /// </item>

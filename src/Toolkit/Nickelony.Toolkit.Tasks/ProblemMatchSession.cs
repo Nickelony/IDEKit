@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.Tasks;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A session holds the state of the patterns of one matcher between two lines, such as the file name
-/// that a multi-line sequence has read, so one session serves one run and one stream of lines. The session is not safe
+/// A session keeps what the patterns of its matcher have read between two lines, such as the file
+/// name of a multi-line sequence, so one session serves one run and one stream of lines. The session is not safe
 /// for several threads.
 /// </para>
 /// <para>
@@ -143,7 +143,7 @@ public sealed class ProblemMatchSession
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			// A line that the expression cannot decide in its time is no match, and the run goes on with the next line.
+			// A line that the expression cannot decide within its match timeout is no match, and the run goes on with the next line.
 			return null;
 		}
 	}

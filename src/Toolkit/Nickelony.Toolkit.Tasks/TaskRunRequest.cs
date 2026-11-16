@@ -1,13 +1,22 @@
 namespace Nickelony.Toolkit.Tasks;
 
 /// <summary>
-/// Describes one run of a task: the definition, the values of its variables and the callbacks that follow the run.
+/// Describes one run of a task: the definition, the values of its variables, and the callbacks that follow the run.
 /// </summary>
 /// <remarks>
-/// A callback runs on the thread of the pool that drains the output, one call at a time and in order,
-/// and it returns promptly, because the pipe is drained on the thread that calls it. A callback that throws
-/// does not stop the run, and its exception goes to the fault report of the runner. A host that touches a UI marshals
-/// to its UI thread.
+/// A callback runs on a thread-pool thread that drains the output, one call at a time and in order:
+/// <list type="bullet">
+/// <item>
+/// <description>A callback returns promptly, because the thread that calls it also drains the pipe.</description>
+/// </item>
+/// <item>
+/// <description>
+/// A callback that throws does not stop the run, and its exception goes to the <c>reportFault</c> action
+/// that the <see cref="TaskRunner"/> was constructed with.
+/// </description>
+/// </item>
+/// <item><description>A host that touches a UI marshals to its UI thread.</description></item>
+/// </list>
 /// </remarks>
 public sealed record TaskRunRequest
 {
@@ -15,7 +24,7 @@ public sealed record TaskRunRequest
 	public required TaskDefinition Task { get; init; }
 
 	/// <summary>
-	/// The values of the variables of the task, or <see langword="null"/> for a context that holds none.
+	/// The values that the variables of the task read, or <see langword="null"/> for a context that holds none.
 	/// </summary>
 	public TaskContext? Context { get; init; }
 
@@ -24,12 +33,12 @@ public sealed record TaskRunRequest
 	/// before the matchers read it; <see langword="null"/> for none.
 	/// </summary>
 	/// <remarks>
-	/// The line has no terminator, and a host that shows the output of the task shows these lines.
+	/// The line has no line terminator, and a host that shows the output of the task shows these lines.
 	/// </remarks>
 	public Action<string>? OutputLineReceived { get; init; }
 
 	/// <summary>
-	/// Receives the problems of a run when it ends, or of each cycle of a background task when it ends;
+	/// Receives the problems of a run when it ends, or of each cycle of a background task at its end line;
 	/// <see langword="null"/> for none.
 	/// </summary>
 	/// <remarks>

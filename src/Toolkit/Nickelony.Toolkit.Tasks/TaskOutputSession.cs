@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.Tasks;
 /// <remarks>
 /// A cycle is the whole run of a task that is not a background task, and the span between a begin line and an end line
 /// of a background task. The stream of standard output and the stream of standard error call <see cref="HandleLine"/>
-/// from two threads, so one lock keeps the lines, the sessions and the callbacks in one order.
+/// from two threads, so one lock keeps the lines, the sessions, and the callbacks in one order.
 /// </remarks>
 internal sealed class TaskOutputSession
 {
@@ -133,7 +133,7 @@ internal sealed class TaskOutputSession
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			// A line that the expression cannot decide in its time is no marker.
+			// A line that the expression cannot decide within its match timeout is no marker.
 			return false;
 		}
 	}

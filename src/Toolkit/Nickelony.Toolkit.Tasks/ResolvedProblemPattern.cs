@@ -39,6 +39,9 @@ internal sealed class ResolvedProblemPattern
 
 	internal bool HasMessage => _groups[MessageField] >= 0;
 
+	/// <summary>
+	/// Checks the group references of a pattern against its regular expression and turns them into group numbers.
+	/// </summary>
 	/// <exception cref="ArgumentException">
 	/// A group reference names a group that the regular expression lacks.
 	/// </exception>

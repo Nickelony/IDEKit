@@ -8,12 +8,17 @@ public enum ProblemFileLocationMode
 	/// </summary>
 	Absolute = 1,
 
-	/// <summary>The name is relative to the folder of the matcher, and a fully qualified name stays as it is.</summary>
+	/// <summary>
+	/// The name is relative to <see cref="ProblemMatcher.FileRootPath"/>, and a fully qualified name stays as it is.
+	/// </summary>
 	Relative = 2,
 
 	/// <summary>
-	/// The name is tried as a full path and then relative to the folder, and the first that names
-	/// an existing file wins; when neither does, the first that can be formed is used.
+	/// The name is tried as a full path and then relative to <see cref="ProblemMatcher.FileRootPath"/>, and the first
+	/// candidate that names an existing file wins.
 	/// </summary>
+	/// <remarks>
+	/// When neither candidate names an existing file, the first candidate that can be formed is used.
+	/// </remarks>
 	Either = 3,
 }

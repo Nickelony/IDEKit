@@ -21,8 +21,9 @@ public sealed class TaskRunner
 	private readonly IProcessRunner _processRunner;
 	private readonly Action<Exception> _reportFault;
 
+	/// <summary>Creates a runner that starts tools through an <see cref="IProcessRunner"/>.</summary>
 	/// <param name="processRunner">
-	/// Starts the tool; <see langword="null"/> takes a new <see cref="ProcessRunner"/> with its defaults.
+	/// Starts the tool; <see langword="null"/> uses a new <see cref="ProcessRunner"/> with its defaults.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives the exception that a callback of a request threw, or <see langword="null"/> to drop it.
@@ -34,8 +35,10 @@ public sealed class TaskRunner
 	}
 
 	/// <summary>Runs a task until its tool exits or the token is canceled.</summary>
-	/// <param name="request">The task, the values of its variables and the callbacks.</param>
-	/// <param name="cancellationToken">A token that can cancel the run, which also ends a background task.</param>
+	/// <param name="request">The task, the values of its variables, and the callbacks.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the run, which is also how a host ends a background task.
+	/// </param>
 	/// <returns>A task that produces the result of the run.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
