@@ -7,13 +7,13 @@ namespace Nickelony.Toolkit.Localization.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	[DataRow(LocalizationProblemKind.MissingKey, 1)]
-	[DataRow(LocalizationProblemKind.MissingFile, 2)]
-	[DataRow(LocalizationProblemKind.BrokenFile, 3)]
-	[DataRow(LocalizationProblemKind.BadPlaceholder, 4)]
-	[DataRow(LocalizationProblemKind.MissingLanguage, 5)]
-	public void LocalizationProblemKind_Member_KeepsItsValue(LocalizationProblemKind kind, int value) => Assert.AreEqual(value, (int)kind);
+	[DataRow(LocalizationIssueKind.MissingKey, 1)]
+	[DataRow(LocalizationIssueKind.MissingFile, 2)]
+	[DataRow(LocalizationIssueKind.BrokenFile, 3)]
+	[DataRow(LocalizationIssueKind.BadPlaceholder, 4)]
+	[DataRow(LocalizationIssueKind.MissingLanguage, 5)]
+	public void LocalizationIssueKind_Member_KeepsItsValue(LocalizationIssueKind kind, int value) => Assert.AreEqual(value, (int)kind);
 
 	[TestMethod]
-	public void LocalizationProblemKind_HasNoMemberBeyondThePinnedOnes() => Assert.AreEqual(5, Enum.GetValues<LocalizationProblemKind>().Length);
+	public void LocalizationIssueKind_HasNoMemberBeyondThePinnedOnes() => Assert.AreEqual(5, Enum.GetValues<LocalizationIssueKind>().Length);
 }

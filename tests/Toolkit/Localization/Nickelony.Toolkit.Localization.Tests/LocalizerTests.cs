@@ -44,39 +44,39 @@ public sealed class LocalizerTests
 	public void Indexer_AMissingKey_ReturnsTheLastSegmentAndReportsItOnce()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		List<LocalizationProblem> problems = Collect(localizer);
+		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.AreEqual("Nope", localizer["Editor.MainWindow.Nope"]);
 		Assert.AreEqual("Nope", localizer["Editor.MainWindow.Nope"]);
 
-		LocalizationProblem problem = Assert.ContainsSingle(problems);
+		LocalizationIssue issue = Assert.ContainsSingle(issues);
 
-		Assert.AreEqual(LocalizationProblemKind.MissingKey, problem.Kind);
-		Assert.AreEqual("Editor.MainWindow.Nope", problem.Key);
+		Assert.AreEqual(LocalizationIssueKind.MissingKey, issue.Kind);
+		Assert.AreEqual("Editor.MainWindow.Nope", issue.Key);
 	}
 
 	[TestMethod]
 	public void Indexer_AKeyWhoseFileExistsInNoLanguage_ReportsAMissingFile()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		List<LocalizationProblem> problems = Collect(localizer);
+		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.AreEqual("Browse", localizer["Generic.Browse"]);
 
-		Assert.AreEqual(LocalizationProblemKind.MissingFile, Assert.ContainsSingle(problems).Kind);
+		Assert.AreEqual(LocalizationIssueKind.MissingFile, Assert.ContainsSingle(issues).Kind);
 	}
 
 	[TestMethod]
 	public void Indexer_AKeyWithoutAFileSegment_ReportsAMissingKey()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		List<LocalizationProblem> problems = Collect(localizer);
+		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.AreEqual("Title", localizer["Title"]);
 		Assert.AreEqual("", localizer[""]);
 
-		Assert.IsNotEmpty(problems);
-		Assert.IsTrue(problems.All(problem => problem.Kind == LocalizationProblemKind.MissingKey));
+		Assert.IsNotEmpty(issues);
+		Assert.IsTrue(issues.All(issue => issue.Kind == LocalizationIssueKind.MissingKey));
 	}
 
 	[TestMethod]
@@ -121,12 +121,12 @@ public sealed class LocalizerTests
 	public void LoadLanguage_ALanguageTheSourceLacks_ReturnsFalseReportsItAndKeepsTheLoadedLanguage()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		List<LocalizationProblem> problems = Collect(localizer);
+		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.IsFalse(localizer.LoadLanguage("de"));
 
 		Assert.AreEqual("en", localizer.Language);
-		Assert.AreEqual(LocalizationProblemKind.MissingLanguage, Assert.ContainsSingle(problems).Kind);
+		Assert.AreEqual(LocalizationIssueKind.MissingLanguage, Assert.ContainsSingle(issues).Kind);
 		Assert.AreEqual("Editor", localizer["Editor.MainWindow.Title"]);
 	}
 
@@ -187,34 +187,34 @@ public sealed class LocalizerTests
 		FakeLocalizationFileSource source = Source().With("en", "Broken", "{ not json").WithUnreadable("en", "Locked");
 		Localizer localizer = LoadedLocalizer(source);
 
-		List<LocalizationProblem> problems = Collect(localizer);
+		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.AreEqual("A", localizer["Broken.A"]);
 		Assert.AreEqual("A", localizer["Broken.A"]);
 		Assert.AreEqual("B", localizer["Locked.B"]);
 		Assert.AreEqual("Close", localizer["Common.Close"], "Common is a missing file, so the last segment shows.");
 
-		Assert.AreEqual(2, problems.Count(problem => problem.Kind == LocalizationProblemKind.BrokenFile));
-		Assert.IsNotNull(problems.First(problem => problem.Kind == LocalizationProblemKind.BrokenFile).Exception);
+		Assert.AreEqual(2, issues.Count(issue => issue.Kind == LocalizationIssueKind.BrokenFile));
+		Assert.IsNotNull(issues.First(issue => issue.Kind == LocalizationIssueKind.BrokenFile).Exception);
 	}
 
 	[TestMethod]
 	public void Indexer_AFileWhoseRootIsNotAnObject_IsReportedAsBroken()
 	{
 		Localizer localizer = LoadedLocalizer(Source().With("en", "List", "[1, 2]"));
-		List<LocalizationProblem> problems = Collect(localizer);
+		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.AreEqual("Item", localizer["List.Item"]);
-		Assert.AreEqual(LocalizationProblemKind.BrokenFile, problems[0].Kind);
-		Assert.AreEqual(LocalizationProblemKind.MissingKey, problems[1].Kind, "The broken file holds no strings, so the key is missing too.");
+		Assert.AreEqual(LocalizationIssueKind.BrokenFile, issues[0].Kind);
+		Assert.AreEqual(LocalizationIssueKind.MissingKey, issues[1].Kind, "The broken file holds no strings, so the key is missing too.");
 	}
 
 	[TestMethod]
-	public void ProblemReported_AHandlerThatThrows_DoesNotBreakTheLookup()
+	public void IssueReported_AHandlerThatThrows_DoesNotBreakTheLookup()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
 
-		localizer.ProblemReported += static (_, _) => throw new InvalidOperationException("The host handler failed.");
+		localizer.IssueReported += static (_, _) => throw new InvalidOperationException("The host handler failed.");
 
 		Assert.AreEqual("Nope", localizer["Editor.Nope"]);
 	}
@@ -223,12 +223,12 @@ public sealed class LocalizerTests
 	public void TryGetValue_AMissingKey_ReportsNothing()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		List<LocalizationProblem> problems = Collect(localizer);
+		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.IsFalse(localizer.TryGetValue("Editor.Nope", out _));
 		Assert.IsTrue(localizer.TryGetValue("~Editor.MainWindow.Title", out string? value));
 		Assert.AreEqual("Editor", value);
-		Assert.IsEmpty(problems);
+		Assert.IsEmpty(issues);
 	}
 
 	[TestMethod]
@@ -270,13 +270,13 @@ public sealed class LocalizerTests
 		await Task.WhenAll(readers).ConfigureAwait(false);
 	}
 
-	private static List<LocalizationProblem> Collect(Localizer localizer)
+	private static List<LocalizationIssue> Collect(Localizer localizer)
 	{
-		var problems = new List<LocalizationProblem>();
+		var issues = new List<LocalizationIssue>();
 
-		localizer.ProblemReported += (object? _, ProblemReportedEventArgs e) => problems.Add(e.Problem);
+		localizer.IssueReported += (object? _, IssueReportedEventArgs e) => issues.Add(e.Issue);
 
-		return problems;
+		return issues;
 	}
 
 	public required TestContext TestContext { get; set; }

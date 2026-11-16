@@ -2,10 +2,10 @@ namespace Nickelony.Toolkit.Localization;
 
 /// <summary>What a localizer found wrong while it loaded a file or resolved a string.</summary>
 /// <remarks>
-/// The enum can grow as the localizer learns another problem to report, so a host that switches over it keeps
+/// The enum can grow as the localizer learns another issue to report, so a host that switches over it keeps
 /// a default branch.
 /// </remarks>
-public enum LocalizationProblemKind
+public enum LocalizationIssueKind
 {
 	/// <summary>No loaded language holds the key, so the string shows the last segment of the key.</summary>
 	MissingKey = 1,
@@ -25,19 +25,19 @@ public enum LocalizationProblemKind
 	MissingLanguage = 5,
 }
 
-/// <summary>Describes one problem that a localizer reports once.</summary>
+/// <summary>Describes one issue that a localizer reports once.</summary>
 /// <param name="Kind">What went wrong.</param>
 /// <param name="Message">A sentence for a log or a status line.</param>
 /// <param name="Key">
-/// The key that was resolved, or <see langword="null"/> when the problem is not about one key.
+/// The key that was resolved, or <see langword="null"/> when the issue is not about one key.
 /// </param>
 /// <param name="Language">
-/// The language tag that the problem concerns, or <see langword="null"/> when there is none.
+/// The language tag that the issue concerns, or <see langword="null"/> when there is none.
 /// </param>
-/// <param name="FileName">The file that the problem concerns, or <see langword="null"/> when there is none.</param>
+/// <param name="FileName">The file that the issue concerns, or <see langword="null"/> when there is none.</param>
 /// <param name="Exception">The exception that caused it, or <see langword="null"/> when there was none.</param>
-public sealed record LocalizationProblem(
-	LocalizationProblemKind Kind,
+public sealed record LocalizationIssue(
+	LocalizationIssueKind Kind,
 	string Message,
 	string? Key = null,
 	string? Language = null,

@@ -16,7 +16,7 @@ var localizer = new Localizer(
     new FolderLocalizationFileSource(Path.Combine(AppContext.BaseDirectory, "Resources", "Localization")),
     new LocalizerOptions { PreloadedFiles = ["TombEditor", "Common"] });
 
-localizer.ProblemReported += (_, e) => log.Warning(e.Problem.Message);
+localizer.IssueReported += (_, e) => log.Warning(e.Issue.Message);
 
 if (!localizer.LoadLanguage("pt-BR"))
     localizer.LoadLanguage("en");
@@ -75,8 +75,8 @@ value rejects stay in the text as written and are reported, because a translator
 
 ## Reports
 
-A defect raises `ProblemReported` once, on the thread that met it, with a `ProblemReportedEventArgs` that carries a
-`LocalizationProblem` whose `LocalizationProblemKind` says what went wrong, and the lookup goes on:
+A defect raises `IssueReported` once, on the thread that met it, with an `IssueReportedEventArgs` that carries a
+`LocalizationIssue` whose `LocalizationIssueKind` says what went wrong, and the lookup goes on:
 
 | Kind | Meaning |
 | --- | --- |

@@ -638,8 +638,8 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A test of a host checks the keys of its XAML files against the loaded language (LocalizationGuide)."
 		),
 
-		("Toolkit.Localization: LocalizationProblem", "scenario: A host logs the defects that the localizer reports (LocalizationGuide)."),
-		("Toolkit.Localization: LocalizationProblemKind", "scenario: A host branches on the kind of a reported defect (LocalizationGuide)."),
+		("Toolkit.Localization: LocalizationIssue", "scenario: A host logs the defects that the localizer reports (LocalizationGuide)."),
+		("Toolkit.Localization: LocalizationIssueKind", "scenario: A host branches on the kind of a reported defect (LocalizationGuide)."),
 
 		(
 			"Toolkit.Localization: LocalizerOptions",
@@ -649,8 +649,8 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.Localization: PseudoLocalizer", "scenario: A host generates a pseudo-language to test its layout (LocalizationGuide)."),
 
 		(
-			"Toolkit.Localization: ProblemReportedEventArgs",
-			"scenario: A host handler of the ProblemReported event reads the defect from it (LocalizationGuide)."
+			"Toolkit.Localization: IssueReportedEventArgs",
+			"scenario: A host handler of the IssueReported event reads the defect from it (LocalizationGuide)."
 		),
 
 		("Toolkit.Localization: ScopedLocalizer", "scenario: A view model reads its strings through the scope of its type (LocalizationGuide)."),

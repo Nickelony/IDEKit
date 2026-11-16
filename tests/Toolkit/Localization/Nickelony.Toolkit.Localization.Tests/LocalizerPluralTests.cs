@@ -123,15 +123,15 @@ public sealed class LocalizerPluralTests
 	public void Format_ABadPlaceholder_DoesNotThrowKeepsTheTextAndReportsIt()
 	{
 		Localizer localizer = Load("en");
-		var problems = new List<LocalizationProblem>();
+		var issues = new List<LocalizationIssue>();
 
-		localizer.ProblemReported += (_, e) => problems.Add(e.Problem);
+		localizer.IssueReported += (_, e) => issues.Add(e.Issue);
 
 		string text = localizer.Format("App.Broken", 1);
 
 		Assert.AreEqual("Open { and {0:Z} and {name", text.Replace("{0:Z}", "{0:Z}"));
-		Assert.IsNotEmpty(problems);
-		Assert.IsTrue(problems.All(problem => problem.Kind == LocalizationProblemKind.BadPlaceholder));
+		Assert.IsNotEmpty(issues);
+		Assert.IsTrue(issues.All(issue => issue.Kind == LocalizationIssueKind.BadPlaceholder));
 	}
 
 	[TestMethod]

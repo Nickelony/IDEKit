@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.Localization;
 /// </para>
 /// <para>
 /// A string that cannot be resolved shows the last segment of its key, and a defect
-/// is reported once through <see cref="ProblemReported"/>: a missing key, a missing or broken file, a missing language
+/// is reported once through <see cref="IssueReported"/>: a missing key, a missing or broken file, a missing language
 /// and a placeholder that stayed unfilled. A lookup never throws for any of them. An instance is safe
 /// for concurrent lookups, and a language switch is atomic.
 /// </para>
@@ -66,7 +66,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <remarks>
 	/// A handler that throws is contained, so a lookup that reports a defect still returns its string.
 	/// </remarks>
-	public event EventHandler<ProblemReportedEventArgs>? ProblemReported;
+	public event EventHandler<IssueReportedEventArgs>? IssueReported;
 
 	/// <summary>The instance that a markup extension reads; a host sets it once at startup.</summary>
 	public static Localizer? Default { get; set; }
@@ -116,8 +116,8 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (!requestedOrParentPresent)
 		{
 			Report(
-				new LocalizationProblem(
-					LocalizationProblemKind.MissingLanguage,
+				new LocalizationIssue(
+					LocalizationIssueKind.MissingLanguage,
 					$"The language '{languageTag}' has no localization files.",
 					Language: languageTag
 				)
@@ -286,8 +286,8 @@ public sealed class Localizer : INotifyPropertyChanged
 			if (reportMissing)
 			{
 				Report(
-					new LocalizationProblem(
-						Kind: LocalizationProblemKind.MissingKey,
+					new LocalizationIssue(
+						Kind: LocalizationIssueKind.MissingKey,
 						Message: $"The key '{key}' does not name a file and a string.",
 						key,
 						Language: state?.Tag
@@ -323,15 +323,15 @@ public sealed class Localizer : INotifyPropertyChanged
 		{
 			Report(
 				anyFile
-					? new LocalizationProblem(
-						Kind: LocalizationProblemKind.MissingKey,
+					? new LocalizationIssue(
+						Kind: LocalizationIssueKind.MissingKey,
 						Message: $"The key '{key}' is missing in '{state.Tag}' and its fallbacks.",
 						key,
 						Language: state.Tag,
 						FileName: file
 					)
-					: new LocalizationProblem(
-						Kind: LocalizationProblemKind.MissingFile,
+					: new LocalizationIssue(
+						Kind: LocalizationIssueKind.MissingFile,
 						Message: $"The file '{file}' of the key '{key}' exists in no language of '{state.Tag}'.",
 						key,
 						Language: state.Tag,
@@ -358,8 +358,8 @@ public sealed class Localizer : INotifyPropertyChanged
 		catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
 		{
 			Report(
-				new LocalizationProblem(
-					Kind: LocalizationProblemKind.BrokenFile,
+				new LocalizationIssue(
+					Kind: LocalizationIssueKind.BrokenFile,
 					Message: $"The file '{file}' of '{language}' is unreadable: {exception.Message}",
 					Language: language,
 					FileName: file,
@@ -382,8 +382,8 @@ public sealed class Localizer : INotifyPropertyChanged
 			named,
 			culture,
 
-			reportProblem: message =>
-				Report(new LocalizationProblem(Kind: LocalizationProblemKind.BadPlaceholder, Message: $"{message} (key '{key}')", key, language))
+			reportIssue: message =>
+				Report(new LocalizationIssue(Kind: LocalizationIssueKind.BadPlaceholder, Message: $"{message} (key '{key}')", key, language))
 		);
 	}
 
@@ -413,23 +413,23 @@ public sealed class Localizer : INotifyPropertyChanged
 		"CA1031:Do not catch general exception types",
 		Justification = "A handler of the report must not break the lookup that met the defect."
 	)]
-	private void Report(LocalizationProblem problem)
+	private void Report(LocalizationIssue issue)
 	{
-		string identity = $"{problem.Kind}|{problem.Key}|{problem.Language}|{problem.FileName}|{problem.Message}";
+		string identity = $"{issue.Kind}|{issue.Key}|{issue.Language}|{issue.FileName}|{issue.Message}";
 
 		if (!_reported.TryAdd(identity, 0))
 			return;
 
-		EventHandler<ProblemReportedEventArgs>? handlers = ProblemReported;
+		EventHandler<IssueReportedEventArgs>? handlers = IssueReported;
 
 		if (handlers is null)
 			return;
 
-		foreach (EventHandler<ProblemReportedEventArgs> handler in handlers.GetInvocationList().Cast<EventHandler<ProblemReportedEventArgs>>())
+		foreach (EventHandler<IssueReportedEventArgs> handler in handlers.GetInvocationList().Cast<EventHandler<IssueReportedEventArgs>>())
 		{
 			try
 			{
-				handler(this, new ProblemReportedEventArgs(problem));
+				handler(this, new IssueReportedEventArgs(issue));
 			}
 			catch (Exception)
 			{
