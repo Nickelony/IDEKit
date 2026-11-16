@@ -113,7 +113,17 @@ public static class LinkedEditingControllerFactory
 			changes.Clear();
 		}
 
-		void HandleUpdateFinished(object? sender, EventArgs e) => isUpdating = false;
+		// An update that changed no text raises no text change, so the caret move that waited for it is delivered here.
+		void HandleUpdateFinished(object? sender, EventArgs e)
+		{
+			isUpdating = false;
+
+			if (!caretMovedWhileUpdating)
+				return;
+
+			caretMovedWhileUpdating = false;
+			controller?.HandleCaretMoved();
+		}
 
 		void HandleChanged(object? sender, DocumentChangeEventArgs e) =>
 			changes.Add(new TextIncrementalEdit(new TextRange(e.Offset, e.RemovalLength), e.InsertedText.Text));

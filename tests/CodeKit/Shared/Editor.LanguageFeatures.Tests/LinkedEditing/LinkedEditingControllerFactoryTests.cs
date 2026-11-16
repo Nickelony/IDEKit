@@ -151,6 +151,27 @@ public sealed class LinkedEditingControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void TheCaretLeavingTheRangesDuringAnUpdateThatChangesNoText_EndsTheLinkingWhenTheUpdateFinishes()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
+
+		using (window)
+		{
+			(LinkedEditingController controller, _, _) = CreateLinked(editor, caret: 2);
+
+			using (controller)
+			{
+				editor.Document.BeginUpdate();
+				editor.CaretOffset = 5;
+				editor.Document.EndUpdate();
+
+				// No text changed, so only the end of the update can deliver the caret move.
+				Assert.IsEmpty(controller.LinkedRanges);
+			}
+		}
+	}
+
+	[TestMethod]
 	public void IsEnabled_False_TypingEditsOnlyTheRangeTheCaretIsIn()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
