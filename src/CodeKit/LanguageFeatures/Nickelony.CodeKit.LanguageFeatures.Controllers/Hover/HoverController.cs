@@ -405,9 +405,9 @@ public sealed partial class HoverController : IDisposable
 			() =>
 				_dispatcher.Invoke(() =>
 				{
-						// The fallback is dispatched and accepted under the conditions of a completed result, so it shows nothing when a newer evaluation,
-						// a disposal, a pointer that left, or a host context change made the request stale.
-						if (TryResolveDisplayState(state, hoveredOffset, out HoverDecision displayState))
+					// The fallback is dispatched and accepted under the conditions of a completed result, so it shows nothing when a newer evaluation,
+					// a disposal, a pointer that left, or a host context change made the request stale.
+					if (TryResolveDisplayState(state, hoveredOffset, out HoverDecision displayState))
 						ShowDiagnosticFallback(displayState, state.Decision.RequestOffset);
 				}),
 
