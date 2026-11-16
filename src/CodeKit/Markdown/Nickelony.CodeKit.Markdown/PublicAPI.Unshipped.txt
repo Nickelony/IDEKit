@@ -887,6 +887,7 @@ Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.Append(string! chunk) -> void
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.ClosedBlocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlock!>!
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.Complete() -> void
+Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.HasDefinitions.get -> bool
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.IsComplete.get -> bool
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.OpenBlock.get -> Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlock?
 Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdown.OpenBlockKind.get -> Nickelony.CodeKit.Markdown.Transcripts.StreamedMarkdownBlockKind?

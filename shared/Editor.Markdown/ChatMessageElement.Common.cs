@@ -28,14 +28,16 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// The element that shows one message of a transcript: its header, its text or its Markdown blocks, and its tool calls.
 /// </summary>
 /// <remarks>
-/// The list creates the element for a message when the message scrolls into view and drops it when it scrolls away,
-/// so the element builds its children from the message when it joins the view and clears them when it leaves.
-/// While it is in view, the transcript view tells it to refresh after a change: it renders each block
-/// that closed since the last refresh once, and the block that still grows again. A code block that grows
-/// is not rendered again: the element adds the text that arrived to the text it shows. The element is a lookless
-/// control whose template draws the frame around the children, and the background follows the role
-/// of the message, which a WPF template triggers on and an Avalonia theme selects as <c>:user</c> and <c>:system</c>.
-/// The children refer to keys and hold no brush, so a switch of the theme variant restyles them with no render.
+/// The list creates the element for a message when the message scrolls into view
+/// and drops it when it scrolls away, so the element builds its children from the message when it joins the view
+/// and clears them when it leaves. While it is in view, the transcript view tells it to refresh after a change:
+/// it renders each block that closed since the last refresh once, and the block that still grows again. A code block
+/// that grows is not rendered again: the element adds the text that arrived to the text it shows. A completed message
+/// whose text defines a footnote or a link reference renders once as one document instead, because a definition
+/// resolves only in the document that holds its references. The element is a lookless control whose template draws
+/// the frame around the children, and the background follows the role of the message, which a WPF template triggers
+/// on and an Avalonia theme selects as <c>:user</c> and <c>:system</c>. The children refer to keys and hold no brush,
+/// so a switch of the theme variant restyles them with no render.
 /// </remarks>
 internal sealed partial class ChatMessageElement
 {
@@ -59,6 +61,9 @@ internal sealed partial class ChatMessageElement
 	private Element? _openElement;
 	private StreamedMarkdownBlock? _openRendered;
 	private int _closedRendered;
+
+	// Whether the completed message was rendered as one document, which a message that defines a footnote or a link reference needs.
+	private bool _wholeRendered;
 
 	// The open code block: its text, how many characters the runs hold together, and how many the last run holds.
 	private TextBlock? _openCode;
@@ -133,6 +138,7 @@ internal sealed partial class ChatMessageElement
 		_openElement = null;
 		_openRendered = null;
 		_closedRendered = 0;
+		_wholeRendered = false;
 
 		ForgetOpenCode();
 
@@ -301,6 +307,13 @@ internal sealed partial class ChatMessageElement
 	private void RefreshBlocks()
 	{
 		StreamedMarkdown markdown = Message.Markdown;
+
+		if (markdown.IsComplete && markdown.HasDefinitions)
+		{
+			ShowWholeMessage();
+			return;
+		}
+
 		bool hasNewBlocks = _closedRendered < markdown.ClosedBlocks.Count;
 
 		// The text of an open code block only grows at its end, so the element adds what arrived and the view hands the layout the new text alone.
@@ -339,6 +352,26 @@ internal sealed partial class ChatMessageElement
 
 		_openElement = CreateOpenBlock(open);
 		Blocks.Children.Add(_openElement);
+	}
+
+	// A footnote and a reference link resolve only inside one document, and the blocks of a streamed message render one by one, so the
+	// message renders again as a whole when it is complete. The code blocks of the message then lose the actions of the transcript.
+	private void ShowWholeMessage()
+	{
+		if (_wholeRendered)
+			return;
+
+		_openElement = null;
+		_openRendered = null;
+
+		ForgetOpenCode();
+		Blocks.Children.Clear();
+
+		Owner.CountWholeMessageRender();
+		Blocks.Children.Add(MarkdownRenderer.CreateContent(Message.Text, Owner.MarkdownTheme, Owner.RenderOptions));
+
+		_closedRendered = Message.Markdown.ClosedBlocks.Count;
+		_wholeRendered = true;
 	}
 
 	private Element CreateClosedBlock(StreamedMarkdownBlock block)

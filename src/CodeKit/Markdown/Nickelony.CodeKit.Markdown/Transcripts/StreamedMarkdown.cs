@@ -27,6 +27,11 @@ namespace Nickelony.CodeKit.Markdown.Transcripts;
 /// an unterminated code fence keeps the rest of the text as code until <see cref="Complete"/>. The class belongs
 /// to one thread.
 /// </para>
+/// <para>
+/// A block renders alone, so a footnote or a link reference that a later block defines does not resolve in the block
+/// that uses it. <see cref="HasDefinitions"/> says that the text defines one, and a view then renders the whole text
+/// as one document after <see cref="Complete"/>.
+/// </para>
 /// </remarks>
 public sealed class StreamedMarkdown
 {
@@ -112,6 +117,17 @@ public sealed class StreamedMarkdown
 
 	/// <summary>Whether <see cref="Complete"/> ended the text.</summary>
 	public bool IsComplete { get; private set; }
+
+	/// <summary>
+	/// Whether a line outside a code block starts a link reference definition or a footnote definition,
+	/// which only resolves when the text that uses it renders in the same document.
+	/// </summary>
+	/// <remarks>
+	/// The answer can turn <see langword="true"/> while the text arrives, and never goes back. A line that only looks
+	/// like a definition, such as an indented code line, counts too, because rendering the whole text as one document
+	/// is harmless.
+	/// </remarks>
+	public bool HasDefinitions { get; private set; }
 
 	/// <summary>
 	/// The number of characters the splitter has examined: each appended character once, and every character
@@ -281,6 +297,25 @@ public sealed class StreamedMarkdown
 		return index - indent >= length && string.IsNullOrWhiteSpace(line[index..]);
 	}
 
+	// A definition is "[label]:" or "[^label]:" after at most three spaces, and the label holds no closing bracket.
+	private static bool IsDefinition(string line)
+	{
+		int indent = CountLeadingSpaces(line);
+
+		if (indent > 3 || indent >= line.Length || line[indent] != '[')
+			return false;
+
+		int close = line.IndexOf(']', indent + 1);
+
+		if (close < 0 || close + 1 >= line.Length || line[close + 1] != ':')
+			return false;
+
+		// The label is what stands between the brackets, without the caret of a footnote.
+		int labelStart = line[indent + 1] == '^' ? indent + 2 : indent + 1;
+
+		return close > labelStart;
+	}
+
 	private static bool IsListItem(string line)
 	{
 		int indent = CountLeadingSpaces(line);
@@ -354,6 +389,9 @@ public sealed class StreamedMarkdown
 
 			return;
 		}
+
+		if (!HasDefinitions && IsDefinition(line))
+			HasDefinitions = true;
 
 		if (_state == BlockKind.Text && _heldBlankLines > 0 && !ContinuesBlock(line))
 			CloseText();

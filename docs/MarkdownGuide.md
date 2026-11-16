@@ -269,6 +269,10 @@ transcript.Complete(answer);
   block never changes. The view renders it once and renders the block that still grows again at most once for
   each turn of the dispatcher, however many chunks arrived. A code fence ends the block before it even under a
   list item, and the code loses the indentation of its fence.
+- **A definition renders the whole message once.** A footnote or a link reference resolves only in the document
+  that holds its definition, so a block that uses one while it streams shows the reference as text. When the
+  message completes and `StreamedMarkdown.HasDefinitions` is true, the view renders the whole text as one
+  document, once, and its code blocks then show no insert, propose or copy buttons.
 - **A code block streams as plain text.** While a fenced block grows, the view shows its code in a monospace
   block and adds the text that arrives to it, so a fence that never closes costs the view the length of the code
   and not its length again for every turn. The highlighted editor replaces the block when the closing fence

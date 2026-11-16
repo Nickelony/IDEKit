@@ -225,6 +225,12 @@ public sealed partial class ChatTranscriptView
 	internal int OpenBlockRenderCount { get; private set; }
 
 	/// <summary>
+	/// The number of times a completed message was rendered as one document, which a message that defines a footnote
+	/// or a link reference needs.
+	/// </summary>
+	internal int WholeMessageRenderCount { get; private set; }
+
+	/// <summary>
 	/// The number of characters of open code that the view handed to the layout:
 	/// the text of the block once, in as many parts as it grew.
 	/// </summary>
@@ -302,6 +308,8 @@ public sealed partial class ChatTranscriptView
 	}
 
 	internal void CountOpenCode(int characters) => OpenCodeCharacterCount += characters;
+
+	internal void CountWholeMessageRender() => WholeMessageRenderCount++;
 
 	internal void CountRender(bool isClosed)
 	{

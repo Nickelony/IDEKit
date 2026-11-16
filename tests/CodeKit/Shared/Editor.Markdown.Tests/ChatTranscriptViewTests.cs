@@ -126,6 +126,53 @@ public sealed class ChatTranscriptViewTests
 	}
 
 	[TestMethod]
+	[DataRow("A fact[^1].\n\n[^1]: The source.\n", DisplayName = "Footnote")]
+	[DataRow("See [the docs][d].\n\n[d]: https://example.com\n", DisplayName = "LinkReference")]
+	public void Streaming_ACompletedMessageThatDefinesAReference_RendersOnceAsOneDocument(string text)
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		(ChatTranscriptView view, HostWindow window) = Show(transcript);
+		using HostWindow _ = window;
+
+		foreach (char character in text)
+		{
+			transcript.Append(answer, character.ToString());
+			view.FlushPendingUpdates();
+		}
+
+		Assert.AreEqual(0, view.WholeMessageRenderCount, "A message that still streams renders block by block.");
+
+		transcript.Complete(answer);
+		Settle(window);
+
+		Assert.AreEqual(1, view.WholeMessageRenderCount);
+
+		view.FlushPendingUpdates();
+		Settle(window);
+
+		Assert.AreEqual(1, view.WholeMessageRenderCount, "A refresh of the completed message does not render it again.");
+	}
+
+	[TestMethod]
+	public void Streaming_ACompletedMessageThatDefinesNothing_RendersBlockByBlock()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		(ChatTranscriptView view, HostWindow window) = Show(transcript);
+		using HostWindow _ = window;
+
+		transcript.Append(answer, "First [x] paragraph.\n\nSecond paragraph.\n");
+		transcript.Complete(answer);
+		Settle(window);
+
+		Assert.AreEqual(0, view.WholeMessageRenderCount);
+		Assert.AreEqual(2, view.ClosedBlockRenderCount);
+	}
+
+	[TestMethod]
 	public void Streaming_AFenceThatNeverCloses_HandsTheLayoutEachCharacterOfTheCodeOnce_AndShowsTheWholeCode()
 	{
 		var transcript = new ChatTranscript();

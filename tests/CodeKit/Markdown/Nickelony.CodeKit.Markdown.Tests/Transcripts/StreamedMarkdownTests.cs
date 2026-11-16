@@ -24,6 +24,69 @@ public sealed class StreamedMarkdownTests
 	}
 
 	[TestMethod]
+	[DataRow("A fact[^1].\n\n[^1]: The source.\n", true, DisplayName = "FootnoteDefinition")]
+	[DataRow("See [the docs][d].\n\n[d]: https://example.com", true, DisplayName = "LinkReferenceDefinitionWithoutALineEnd")]
+	[DataRow("Text\n\n   [d]: https://example.com", true, DisplayName = "ThreeSpacesOfIndent")]
+	[DataRow("Text\n\n    [d]: https://example.com", false, DisplayName = "FourSpacesOfIndentIsCode")]
+	[DataRow("A [link](https://example.com) and [x]: no", false, DisplayName = "BracketInTheMiddleOfALine")]
+	[DataRow("[]: empty label", false, DisplayName = "EmptyLabel")]
+	[DataRow("[^]: empty footnote label", false, DisplayName = "EmptyFootnoteLabel")]
+	[DataRow("[a] b", false, DisplayName = "NoColon")]
+	[DataRow("```md\n[d]: https://example.com\n```", false, DisplayName = "InsideACodeFence")]
+	public void HasDefinitions_ByTheLinesOutsideCode_SaysWhetherTheTextDefinesAReference(string text, bool expected)
+	{
+		var markdown = new StreamedMarkdown();
+
+		markdown.Append(text);
+		markdown.Complete();
+
+		Assert.AreEqual(expected, markdown.HasDefinitions);
+	}
+
+	[TestMethod]
+	public void HasDefinitions_InAnyChunking_IsTheSame()
+	{
+		const string text = "A fact[^1].\n\n[^1]: The source.\n";
+
+		foreach (int chunkSize in new[] { 1, 2, 5, text.Length })
+		{
+			StreamedMarkdown markdown = Stream(text, chunkSize);
+			Assert.IsTrue(markdown.HasDefinitions, $"chunk size {chunkSize}");
+		}
+	}
+
+	[TestMethod]
+	public void HasDefinitions_BeforeTheLineEnds_IsFalseAndTurnsTrueWhenItDoes()
+	{
+		var markdown = new StreamedMarkdown();
+
+		markdown.Append("One.\n\n[^1]: The source.");
+
+		Assert.IsFalse(markdown.HasDefinitions);
+
+		markdown.Append("\n");
+
+		Assert.IsTrue(markdown.HasDefinitions);
+	}
+
+	[TestMethod]
+	public void ClosedBlocks_OfAFootnoteAnswer_CannotResolveTheReferenceAlone_ButTheWholeTextCan()
+	{
+		var markdown = Stream("A fact[^1].\n\n[^1]: The source.\n", 4);
+
+		markdown.Complete();
+
+		IReadOnlySet<string> schemes = new HashSet<string> { "https" };
+
+		var firstBlock = Model.MarkdownDocumentModelBuilder.Build(markdown.ClosedBlocks[0].Text, schemes);
+		var whole = Model.MarkdownDocumentModelBuilder.Build(string.Join("\n\n", markdown.ClosedBlocks.Select(block => block.Text)), schemes);
+
+		Assert.IsFalse(((Model.MarkdownParagraph)firstBlock.Blocks.Single()).Inlines.OfType<Model.MarkdownFootnoteReference>().Any());
+		Assert.IsTrue(((Model.MarkdownParagraph)whole.Blocks[0]).Inlines.OfType<Model.MarkdownFootnoteReference>().Any());
+		Assert.IsInstanceOfType<Model.MarkdownList>(whole.Blocks[^1]);
+	}
+
+	[TestMethod]
 	public void Append_NullChunk_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new StreamedMarkdown().Append(null!));
 
 	[TestMethod]
