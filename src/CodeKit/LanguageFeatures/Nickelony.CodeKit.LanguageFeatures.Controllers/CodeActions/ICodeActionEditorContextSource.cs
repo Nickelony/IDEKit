@@ -12,15 +12,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// The controller disposes the source when the controller is disposed, which can happen on any thread.
 /// </para>
 /// <para>
-/// The controller answers a notification by reading the source and updating its published state, so a source raises
-/// <see cref="IChangeNotificationSource.Changed"/> and <see cref="DocumentReplaced"/> on the thread of the controller's
-/// dispatcher and accepts reads there only. A notification raised on another thread makes the controller throw
-/// <see cref="InvalidOperationException"/> into the raising code.
+/// The controller answers a notification by reading the source and updating its published state,
+/// so a source raises <see cref="IChangeNotificationSource.Changed"/> and <see cref="DocumentReplaced"/>
+/// on the controller's dispatcher thread, and reads there only. A notification from another thread makes the controller
+/// throw <see cref="InvalidOperationException"/> into the raising code.
 /// </para>
 /// <para>
 /// <see cref="IChangeNotificationSource.Changed"/> reports a caret, selection, or document content change,
 /// which the controller answers by scheduling a refresh. <see cref="DocumentReplaced"/> reports that the editor
-/// shows another document, after the source already attached to it; the controller then clears its published state
+/// shows another document, after the source attached to it; the controller then clears its published state
 /// before it schedules the refresh.
 /// </para>
 /// </remarks>

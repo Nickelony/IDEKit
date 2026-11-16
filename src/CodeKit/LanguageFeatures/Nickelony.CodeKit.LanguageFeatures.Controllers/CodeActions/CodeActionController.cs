@@ -11,32 +11,44 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>
-/// Coordinates code-action requests for an editor: it watches the editor context that its source reports,
-/// debounces refresh requests, and publishes the available actions together with the line the indicator belongs to.
+/// Coordinates code-action requests for an editor: it watches the editor context, debounces the requests
+/// that context changes cause, and publishes the actions and the line their indicator belongs to.
 /// </summary>
 /// <remarks>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The host's request builder maps each settled <see cref="CodeActionEditorContext"/> to the range to ask about, and a
+/// <see langword="null"/> request vetoes the context.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The context reads the document text lazily, so a builder that never reads it never copies the document. A host that reads
+/// it pays one copy per settled request, which <see cref="CodeActionControllerOptions.RequestDebounceDelay"/> can reduce.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A completed result is published only when no newer request, context change, document replacement, cancellation, or
+/// invalidation happened since it was asked for, and the controller is not disposed.
+/// The indicator belongs to the line the caret was on when the result was published.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Caret, selection, and document changes schedule a debounced request by themselves. The host calls
+/// <see cref="RequestAsync"/> for state outside the editor, for example after the provider reported new diagnostics, because a diagnostic quick fix can
+/// appear without a caret move.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
-/// The controller owns the request policy and the provider answers it; the host owns
-/// the mapping from an editor context to a request. For every settled context the controller builds a <see cref="CodeActionEditorContext"/> and asks
-/// the host's request builder which range (if any) to ask about; a <see langword="null"/> request vetoes the context. The context carries a lazily
-/// materialized snapshot of the document text, so a builder that does not read the text never copies the document; a host that reads it pays the copy
-/// once per settled request, and can raise <see cref="CodeActionControllerOptions.RequestDebounceDelay"/> to reduce how often that happens.
+/// A presenter refreshes on <see cref="Changed"/>, reads <see cref="Actions"/>, <see cref="HasActions"/> and <see cref="GetMarkedLineNumbers"/>,
+/// and runs an action through <see cref="ExecuteActionAsync"/>.
 /// </para>
 /// <para>
-/// A completed result is published only when no newer
-/// context change invalidated it, and the indicator belongs to the line the caret was on when the result was published. The dispatched publication
-/// step compares a generation that every request, context change, document replacement, cancellation, and invalidation advances.
-/// It also checks that the controller is not disposed, so a stale result or failure never reaches the published state, whichever thread the provider
-/// continuation ran on. <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
-/// </para>
-/// <para>
-/// The controller presents nothing itself. A presenter refreshes when <see cref="Changed"/> is raised, reads <see cref="Actions"/>,
-/// <see cref="HasActions"/> and <see cref="GetMarkedLineNumbers"/>, and runs a chosen action through <see cref="ExecuteActionAsync"/>.
-/// </para>
-/// <para>
-/// The host calls <see cref="RequestAsync"/> when state the request depends on changed outside the editor,
-/// for example after the provider reported new diagnostics, because diagnostic-based quick fixes can become available without a caret move.
-/// Editor context changes (caret, selection, and document) schedule a debounced request on their own.
+/// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// </remarks>
 public sealed partial class CodeActionController : IDisposable, IChangeNotificationSource, ILineStatusSource
@@ -220,19 +232,36 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// The caller is not on the controller's dispatcher thread; the returned task faults.
 	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// An action without an edit that carries provider data
-	/// is resolved through <see cref="ICodeActionResolver"/> first, once and only for this action; the hook receives
-	/// the resolved action. A provider that implements <see cref="ICodeActionCommandRunner"/> runs the action's command
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// An action without an edit that carries provider data is resolved
+	/// through <see cref="ICodeActionResolver"/> first, once and only for this action, and the hook receives
+	/// the resolved action.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A provider that implements <see cref="ICodeActionCommandRunner"/> runs the action's command
 	/// after the hook returned, so the command sees the edit applied.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The controller refuses an action when the editor's text differs from its request's text, or a newer
+	/// publication replaced it, before it resolves or applies anything and again after a resolution, because the user
+	/// can type while the provider works.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A second call for an action whose first call is still running
+	/// returns <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// <para>
-	/// The controller refuses an action when the editor's
-	/// text differs from the text its request was built from, and one that a newer publication replaced,
-	/// before it resolves or applies anything and again after a resolution returned,
-	/// because the user can type while the provider computes the edit. A second call for an action whose first call
-	/// is still running returns <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>. The host's edit pipeline stays
-	/// the last guard for text that changes between the hook's start and its edit.
+	/// The host's edit pipeline stays the last guard for text that changes between the hook's start and its edit.
 	/// </para>
 	/// </remarks>
 	public async Task<CodeActionExecutionOutcome> ExecuteActionAsync(CodeAction action)
@@ -266,11 +295,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_debouncer.Cancel();
 	}
 
-	/// <summary>
-	/// Cancels the in-flight request, if any, so a cooperative host can stop early; the canceled request's result
-	/// is rejected because its cancellation token is canceled, and a result that a newer request replaced is rejected
-	/// as well.
-	/// </summary>
+	/// <summary>Cancels the in-flight request, if any, so a cooperative host can stop early.</summary>
+	/// <remarks>
+	/// The canceled request's result is rejected, and so is a result that a newer request replaced.
+	/// </remarks>
 	public void CancelInFlightRequest()
 	{
 		_lifetime.CancelInFlightRequest();
@@ -420,12 +448,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			if (!_lifetime.IsCurrent(generation))
 				return;
 
-			// The gate cancels the previous request when a newer one starts and discards its
-			// superseded results. Its publication callbacks run on the caller's captured synchronization
-			// context only when one exists, so the currency check and the publish are one step that marshals
-			// to the dispatcher explicitly: hosts that pump a dispatcher manually and tests get the same
-			// guarantee. A failure is reported through the failure callback, which the gate invokes
-			// only while this request owns the slot, so a superseded failure cannot clear the newer state.
+			// The gate cancels a request that a newer one supersedes, and discards its results. The publish marshals to the
+			// dispatcher explicitly, because the gate runs its callbacks on the captured synchronization context only when one
+			// exists, so the currency check and the publish stay one step. A failure reaches its callback only while this request
+			// owns the slot, so a superseded failure cannot clear the newer state.
 			requestAdmitted = true;
 
 			await _lifetime

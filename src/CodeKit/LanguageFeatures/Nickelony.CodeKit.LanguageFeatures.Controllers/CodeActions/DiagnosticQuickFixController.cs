@@ -10,19 +10,28 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// <summary>Finds and runs the quick fixes of one diagnostic, which need not be where the caret is.</summary>
 /// <remarks>
 /// <para>
-/// A hover over a diagnostic away from the caret has the diagnostic and no caret context, so the code-action controller
-/// of the caret cannot answer for it. This controller asks the provider for the <c>quickfix</c> actions of the range
-/// of one diagnostic, with that diagnostic in the request, and publishes them through <see cref="Controller"/>,
+/// A hover over a diagnostic away from the caret has the diagnostic and no caret context,
+/// so the caret's controller cannot answer for it. This controller asks the provider for the <c>quickfix</c> actions
+/// of the diagnostic's range, with that diagnostic in the request, and publishes them through <see cref="Controller"/>,
 /// a <see cref="CodeActionController"/> whose context is the diagnostic. A presenter shows
-/// the actions as it shows those of the caret, and the controller's guards run an action: it refuses one that is stale,
-/// resolves one that has no edit, and runs the command of one that has one.
+/// them as it shows the caret's actions, and the controller's guards refuse a stale one, resolve one without an edit,
+/// and run the command of one with an edit.
 /// </para>
-/// <para>
-/// The diagnostic stays pinned until another diagnostic replaces it or the text changes, because a range
-/// addresses the text it was reported for. The controller reports the line the diagnostic starts on as its marked line,
-/// and publishes nothing while no diagnostic is pinned. The controller and the editor must be used
-/// on the editor's thread.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The diagnostic stays pinned until another diagnostic replaces it or the text changes, because a range addresses
+/// the text it was reported for.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The controller reports the line the diagnostic starts on as its marked line,
+/// and publishes nothing while no diagnostic is pinned.
+/// </description>
+/// </item>
+/// <item><description>The controller and the editor must be used on the editor's thread.</description></item>
+/// </list>
 /// </remarks>
 public sealed class DiagnosticQuickFixController : IDisposable
 {
