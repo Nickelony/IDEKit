@@ -17,8 +17,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// A lookless picker that holds a committed color and a live one, and composes a saturation and value square, sliders,
-/// hex and numeric fields, swatches of recent colors and palettes, and the buttons that commit or cancel.
+/// A lookless picker that holds a committed color and a live one, and composes the parts that edit and show them.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -194,7 +193,7 @@ public sealed partial class ColorPicker
 	}
 
 	/// <summary>
-	/// Moves the keyboard focus to the part that a person starts with: the hex field of the compact picker,
+	/// Moves the keyboard focus to the part that the user starts with: the hex field of the compact picker,
 	/// and the square of the expanded one.
 	/// </summary>
 	/// <returns><see langword="true"/> when a part took the focus.</returns>
@@ -383,7 +382,7 @@ public sealed partial class ColorPicker
 	internal bool IsInPopup { get; set; }
 
 	/// <summary>
-	/// Whether a person changed something that Enter would commit: a live value, or the text of a field.
+	/// Whether the user changed something that Enter would commit: a live value, or the text of a field.
 	/// </summary>
 	private bool HasPendingEdit => LiveColor != Color || LiveIntensity != Intensity || _shownTexts.Any(shown => shown.Key.Text != shown.Value);
 

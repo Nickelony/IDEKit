@@ -29,15 +29,15 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// <remarks>
 /// <para>
 /// The default template names these parts: <c>PART_Track</c> (a panel)
-/// and <c>PART_Thumb</c> (an element that the control moves with its margin and aligns to the left
-/// of its parent). The control paints the background of the track from the color and the channel, so the gradient
-/// follows the other channels. A template that lacks the track logs one warning for the type, and a template that lacks
-/// the thumb loses the thumb.
+/// and <c>PART_Thumb</c> (an element that the control moves with its margin and aligns to the left of its parent).
+/// The control paints the track from the color and the channel, so the gradient follows the other channels.
+/// A template that lacks the track logs one warning for the type; one that lacks the thumb loses the thumb.
 /// </para>
 /// <para>
-/// A press or a drag on the track sets the channel from the horizontal position. With the focus, the arrow keys change
-/// the channel by 1 percent, 10 percent with Shift, the page keys by 10 percent, and Home and End set it to its ends.
-/// <see cref="IsDragging"/> is the state a template reads: WPF triggers on it and Avalonia selects <c>:dragging</c>.
+/// <see cref="IsDragging"/> is the state
+/// a template reads: WPF triggers on it and Avalonia selects <c>:dragging</c>. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md#the-parts">color picker guide</see>
+/// lists the pointer and the keys.
 /// </para>
 /// </remarks>
 public sealed partial class ColorSlider
@@ -53,7 +53,7 @@ public sealed partial class ColorSlider
 	private IDisposable? _pointerTracking;
 	private IDisposable? _sizeTracking;
 
-	/// <summary>Raised after <see cref="Color"/> changed, whether a person or the host changed it.</summary>
+	/// <summary>Raised after <see cref="Color"/> changed, whether the user or the host changed it.</summary>
 	public event EventHandler? ColorChanged;
 
 	/// <summary>The name that UI Automation announces when the host sets none, which is the channel.</summary>
@@ -61,7 +61,7 @@ public sealed partial class ColorSlider
 
 	/// <summary>
 	/// The largest value of the channel on the scale that UI Automation reports: degrees for the hue,
-	/// percent for the saturation and the value, and 0 to 255 for the others.
+	/// percent for saturation and value, and 0 to 255 for the others.
 	/// </summary>
 	internal double AutomationScaleEnd =>
 		Channel switch

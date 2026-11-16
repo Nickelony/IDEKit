@@ -34,11 +34,10 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// that lacks the thumb loses the thumb.
 /// </para>
 /// <para>
-/// A press or a drag on the surface sets the saturation from the horizontal position and the value
-/// from the vertical one, and keeps the hue. With the focus, the arrow keys change the saturation and the value
-/// by 1 percent, 10 percent with Shift, Home and End set the saturation to its ends, and the page keys change
-/// the value by 10 percent. <see cref="IsDragging"/> is the state a template reads: WPF triggers on it and Avalonia
-/// selects <c>:dragging</c>.
+/// <see cref="IsDragging"/> is the state
+/// a template reads: WPF triggers on it and Avalonia selects <c>:dragging</c>. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md#the-parts">color picker guide</see>
+/// lists the pointer and the keys.
 /// </para>
 /// </remarks>
 public sealed partial class ColorSquare
@@ -52,7 +51,7 @@ public sealed partial class ColorSquare
 	private IDisposable? _pointerTracking;
 	private IDisposable? _sizeTracking;
 
-	/// <summary>Raised after <see cref="Color"/> changed, whether a person or the host changed it.</summary>
+	/// <summary>Raised after <see cref="Color"/> changed, whether the user or the host changed it.</summary>
 	public event EventHandler? ColorChanged;
 
 	/// <summary>The name that UI Automation announces when the host sets none.</summary>

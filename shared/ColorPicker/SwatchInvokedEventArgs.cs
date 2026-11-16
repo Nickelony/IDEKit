@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Carries one gesture of a person on a swatch, which a picker above the grid turns into a change of its color.
+/// Carries one gesture of the user on a swatch, which a picker above the grid turns into a change of its color.
 /// </summary>
 public sealed class SwatchInvokedEventArgs : RoutedEventArgs
 {
@@ -30,7 +30,7 @@ public sealed class SwatchInvokedEventArgs : RoutedEventArgs
 	/// <summary>The index of the slot in <see cref="Palette"/>.</summary>
 	public int Index { get; }
 
-	/// <summary>What the person did.</summary>
+	/// <summary>What the user did.</summary>
 	public ColorSwatchActionKind Action { get; }
 
 	/// <summary>The color of the slot when the gesture was made, or <see langword="null"/> for an empty slot.</summary>

@@ -27,10 +27,11 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// one warning for the type.
 /// </para>
 /// <para>
-/// A click chooses a swatch,
-/// a double click commits it and Ctrl and a click assigns the live color to the slot. With the focus, the arrow keys,
-/// Home and End move the swatch that the keyboard is on, Space chooses it, Enter commits it, Ctrl and Enter
-/// assign to it and Delete empties it. The grid raises <see cref="SwatchInvokedEvent"/> for each gesture
+/// A click chooses a swatch, a double click commits it, and Ctrl with a click
+/// assigns the live color to the slot. The keyboard moves between the swatches,
+/// and the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md#palettes-and-recent-colors">color picker guide</see>
+/// lists each key. The grid raises <see cref="SwatchInvokedEvent"/> for each gesture
 /// and changes nothing itself: a picker above it turns the gesture into a color, and the slot of a palette changes
 /// only when the palette is editable.
 /// </para>
