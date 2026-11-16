@@ -247,5 +247,7 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 A host that finds a refusal can offer the escapes of the [spanning entry](#several-histories) on its own commands, such as
 `UndoHereOnlyAsync` and `DiscardNewest`, because the choice is the host's.
 
-The [undo history design](UndoHistoryDesign.md) records the decisions behind the model, the editor adapters
-and the bridge to the command runner, and the reasons for each.
+The [undo history design](UndoHistoryDesign.md) records the decisions behind the model and the reasons for
+each; its sibling pages, the [editor adapters design](UndoHistoryAdaptersDesign.md) and the
+[integration design](UndoHistoryIntegrationDesign.md), record those behind the editor adapters and the bridge
+to the command runner.
