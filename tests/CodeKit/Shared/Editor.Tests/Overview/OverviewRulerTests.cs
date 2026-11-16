@@ -154,6 +154,31 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
+	public void ClearTracks_StopsListeningToTheSourcesItRemoved_AndAnAddedTrackListensOnce()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(100));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor);
+		var source = new StubLineStatusSource(() => editor.Document, [10, 60]);
+
+		ruler.AddTrack(source, Brushes.Green);
+		ruler.AddTrack(source, Brushes.Red);
+
+		Assert.AreEqual(1, source.ChangedSubscriberCount, "Two tracks of one source share one subscription.");
+
+		ruler.ClearTracks();
+
+		Assert.AreEqual(0, source.ChangedSubscriberCount, "A removed source no longer reaches the ruler.");
+
+		ruler.AddTrack(source, Brushes.Green);
+
+		Assert.AreEqual(1, source.ChangedSubscriberCount, "A track that is added again listens again.");
+	}
+
+	[TestMethod]
 	public void BuildFrame_ASourceThatDoesNotNotify_IsReadOnEveryFrame()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(100));

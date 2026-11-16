@@ -57,6 +57,9 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 	/// <summary>The line number the last <see cref="ToggleBookmark"/> call resolved.</summary>
 	public int ToggledLineNumber { get; private set; }
 
+	/// <summary>The number of handlers subscribed to <see cref="Changed"/>.</summary>
+	public int ChangedSubscriberCount => Changed?.GetInvocationList().Length ?? 0;
+
 	/// <inheritdoc/>
 	public event EventHandler? Changed;
 

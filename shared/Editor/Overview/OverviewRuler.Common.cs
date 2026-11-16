@@ -93,7 +93,7 @@ public partial class OverviewRuler
 	private Brush? _caretBrush;
 
 	private readonly List<LineStatusTrack> _tracks = [];
-	private readonly HashSet<ILineStatusSource> _notifyingSources = [];
+	private readonly Dictionary<ILineStatusSource, EventHandler> _notifyingHandlers = [];
 
 	private MinimapOptions _minimapOptions = MinimapOptions.Default;
 	private MinimapSurface _surface = new(MinimapOptions.Default);
@@ -399,13 +399,16 @@ public partial class OverviewRuler
 
 		_tracks.Add(new LineStatusTrack(source, brush));
 
-		if (source is IChangeNotificationSource notifying && _notifyingSources.Add(source))
+		if (source is IChangeNotificationSource notifying && !_notifyingHandlers.ContainsKey(source))
 		{
-			notifying.Changed += (_, _) =>
+			void Handler(object? sender, EventArgs e)
 			{
 				DiscardBands();
 				PostRender();
-			};
+			}
+
+			_notifyingHandlers.Add(source, Handler);
+			notifying.Changed += Handler;
 		}
 
 		RequestRender();
@@ -413,12 +416,17 @@ public partial class OverviewRuler
 
 	/// <summary>Removes every track, so a host that changes its theme adds them again with new brushes.</summary>
 	/// <remarks>
-	/// A source that raised <see cref="IChangeNotificationSource.Changed"/> keeps its subscription, which only redraws
-	/// the ruler.
+	/// The ruler stops listening to <see cref="IChangeNotificationSource.Changed"/> of the removed sources,
+	/// so a removed source no longer keeps the ruler reachable.
 	/// </remarks>
 	public void ClearTracks()
 	{
+		foreach ((ILineStatusSource source, EventHandler handler) in _notifyingHandlers)
+			((IChangeNotificationSource)source).Changed -= handler;
+
+		_notifyingHandlers.Clear();
 		_tracks.Clear();
+
 		RequestRender();
 	}
 
