@@ -422,6 +422,55 @@ public sealed class DocumentSymbolResponseTests
 
 	private static DocumentSymbolResponse? Deserialize(string json) => JsonSerializer.Deserialize<DocumentSymbolResponse>(json);
 
+	[TestMethod]
+	public void Deserialize_ADeepTreeOnAThreadWithASmallStack_ReadsTheTopWithoutOverflowingTheStack()
+	{
+		const int depth = 240;
+		const string range = """{ "start": { "line": 1, "character": 2 }, "end": { "line": 1, "character": 5 } }""";
+
+		var json = new System.Text.StringBuilder();
+
+		for (int level = 0; level < depth; level++)
+			json.Append("[{\"name\":\"n").Append(level).Append("\",\"kind\":5,\"range\":").Append(range).Append(",\"selectionRange\":").Append(range).Append(",\"children\":");
+
+		json.Append("[]");
+
+		for (int level = 0; level < depth; level++)
+			json.Append("}]");
+
+		// A server decides the depth of its answer, and a host reads it on any thread. The tree is read on a stack that is a fraction of the
+		// one of a default thread; a level that does not fit is dropped, and the levels above it stay.
+		DocumentSymbolResponse? response = null;
+		Exception? failure = null;
+
+		var thread = new Thread(
+			() =>
+			{
+				try
+				{
+					response = WireJsonTestHelpers.Deserialize<DocumentSymbolResponse>(json.ToString());
+				}
+				catch (Exception exception)
+				{
+					failure = exception;
+				}
+			},
+
+			maxStackSize: 256 * 1024
+		);
+
+		thread.Start();
+		thread.Join();
+
+		Assert.IsNull(failure, failure?.ToString());
+		Assert.IsNotNull(response);
+
+		DocumentSymbolPayload top = Assert.ContainsSingle(response.Symbols);
+
+		Assert.AreEqual("n0", top.Name);
+		Assert.IsNotNull(top.Children);
+	}
+
 	private static DocumentSymbolResponse DeserializeRequired(string json) =>
 		Deserialize(json) ?? throw new InvalidOperationException("Failed to deserialize the document-symbols test payload.");
 

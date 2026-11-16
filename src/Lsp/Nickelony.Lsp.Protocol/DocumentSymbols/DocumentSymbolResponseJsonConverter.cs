@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -150,6 +151,14 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 				childrenElement.ValueKind
 			);
 
+			return null;
+		}
+
+		// A tree nests one level for each child, so a server can send a depth that the recursion below cannot read on the stack of the calling
+		// thread, and a stack overflow ends the process. The children that do not fit are dropped with a warning, as a malformed list is.
+		if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+		{
+			Logger.LogWarning("Ignoring the document-symbol children below a level that is too deep to read on the stack of this thread.");
 			return null;
 		}
 

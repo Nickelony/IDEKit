@@ -53,18 +53,51 @@ internal sealed class SelectionRangeChainsJsonConverter : JsonConverter<Selectio
 
 	private SelectionRangePayload ReadChain(JsonElement element, JsonSerializerOptions options)
 	{
+		if (element.ValueKind == JsonValueKind.Null)
+		{
+			_logger.LogWarning("A selection range chain is null; answering an empty chain for that position.");
+			return new SelectionRangePayload(Range: null);
+		}
+
 		try
 		{
-			if (element.Deserialize<SelectionRangePayload>(options) is { } chain)
-				return chain;
+			return ReadParents(element, options);
 		}
 		catch (Exception exception) when (exception is JsonException or InvalidOperationException)
 		{
 			_logger.LogWarning(exception, "A selection range chain is malformed; answering an empty chain for that position.");
 			return new SelectionRangePayload(Range: null);
 		}
+	}
 
-		_logger.LogWarning("A selection range chain is null; answering an empty chain for that position.");
-		return new SelectionRangePayload(Range: null);
+	// A chain has one step for each syntax ancestor, so a server can send hundreds, and reading it with a recursive deserializer would take
+	// a stack frame set for each step. The steps are read in a loop instead and linked from the outermost one inward.
+	private static SelectionRangePayload ReadParents(JsonElement innermost, JsonSerializerOptions options)
+	{
+		List<RangePayload?> ranges = [];
+
+		for (JsonElement step = innermost; ;)
+		{
+			if (step.ValueKind != JsonValueKind.Object)
+				throw new JsonException($"A selection range step is a JSON {step.ValueKind}, not an object.");
+
+			ranges.Add(
+				JsonElementReader.TryGetProperty(step, "range", out JsonElement range) && range.ValueKind != JsonValueKind.Null
+					? range.Deserialize<RangePayload>(options)
+					: null
+			);
+
+			if (!JsonElementReader.TryGetProperty(step, "parent", out JsonElement parent) || parent.ValueKind == JsonValueKind.Null)
+				break;
+
+			step = parent;
+		}
+
+		SelectionRangePayload? chain = null;
+
+		for (int index = ranges.Count - 1; index >= 0; index--)
+			chain = new SelectionRangePayload(ranges[index], chain);
+
+		return chain!;
 	}
 }
