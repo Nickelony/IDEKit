@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Diagnostics;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Rendering;
@@ -66,9 +67,13 @@ internal static class CharacterMarkSeam
 		});
 	}
 
+	// A value that a style set comes back through the style, so the restore pins only a value that the host set locally.
 	private static Action KeepValue<T>(TextView textView, StyledProperty<T> property)
 	{
 		Optional<T> local = textView.GetBaseValue(property);
-		return local.HasValue ? () => textView.SetValue(property, local.Value) : () => textView.ClearValue(property);
+
+		return local.HasValue && textView.GetDiagnostic(property).Priority == BindingPriority.LocalValue
+			? () => textView.SetValue(property, local.Value)
+			: () => textView.ClearValue(property);
 	}
 }
