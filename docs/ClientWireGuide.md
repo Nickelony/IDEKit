@@ -1,7 +1,7 @@
 # LanguageServer client wire guide
 
-The [client guide](ClientGuide.md) covers the rest of the client, and this page owns the protocol wire shapes,
-the bounds on server output, the hang report, the malformed-payload tolerance, and the client's limitations.
+The [client guide](ClientGuide.md) covers the rest of the client. This page owns the protocol wire shapes, the
+bounds on server output, the hang report, the malformed-payload tolerance, and the client's limitations.
 
 ## Protocol wire shapes
 
@@ -71,10 +71,10 @@ to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negot
 - A signature-help `activeParameter` is a `SignatureHelpActiveParameterPayload`: absent, an explicit `null` (no
   parameter is active) or an index as sent. The states stay apart because an absent value on a signature
   defers to the response's value, and `null` does not.
-- Public payload collections are `IReadOnlyList<T>`, and a few serializer DTOs keep an array member instead, such
-  as `SemanticTokensResponse.Data`. `WorkspaceConfigurationParams.Items` stays an array because its converter is
-  declared for `WorkspaceConfigurationItemPayload[]`, so retyping it as `IReadOnlyList<T>` would bypass the converter
-  that keeps each `workspace/configuration` entry at its request position.
+- Public payload collections are `IReadOnlyList<T>`, and a few serializer DTOs keep an array member instead,
+  such as `SemanticTokensResponse.Data`. `WorkspaceConfigurationParams.Items` stays an array because its
+  converter is declared for `WorkspaceConfigurationItemPayload[]`. Retyping it as `IReadOnlyList<T>` would
+  bypass the converter that keeps each `workspace/configuration` entry at its request position.
 
 ### Wire names that differ from the specification
 
@@ -119,11 +119,14 @@ A server decides how long its lines and its frames are, so `LanguageServerOutput
   the bound.
 - The client reads the header block of a frame as its bytes arrive and compares the announced size with the bound
   before it buffers the content, so a frame past the bound costs the header block and one read, not its content.
-- A frame whose `Content-Length` header cannot be compared with the bound also ends the session:
-  - A value that is not a plain run of digits, a value with too many digits after its leading zeros, a header line
-    longer than the client tracks, and a second `Content-Length` header in one frame all end it.
-  - The base protocol allows none of them, and the message handler reads some of them differently from the client,
-    so the client lets none through.
+- A frame whose `Content-Length` header the client cannot compare with the bound also ends the session:
+  - A value that is not digits, with optional spaces or tabs around them, such as a signed value, ends it.
+  - A value with too many digits after its leading zeros ends it.
+  - A `Content-Length` line longer than the client tracks ends it, and so does a second `Content-Length` line
+    in one frame.
+  - The message handler reads some of these forms differently from the client and could let a larger frame
+    through, so the client lets through only the plain form: the name in any letter case, then digits with optional
+    spaces or tabs around them.
 - A session that a bound ends fails with a message that names the option and its value. The failure reaches the
   host in the error log, as the inner exception of each request the loss fails (a
   `LanguageServerConnectionUnavailableException`), and as the `Exception` of a start it ends.
@@ -179,13 +182,16 @@ A malformed protocol payload follows a per-feature tolerance policy:
 
 ## Limitations
 
+### Identity and workspace
+
 - **Document identity follows `DocumentIdentity`.** `LanguageServerClientOptions.DocumentIdentity`, a
   `DocumentIdentityPolicy` of `Nickelony.Toolkit.LocalPaths`, decides whether two workspace roots are duplicates and
   whether two diagnostics payloads are for one document. The [local paths guide](LocalPathsGuide.md#document-identity)
   owns the rules.
-  - It defaults to the platform rule (case-insensitive on Windows and macOS, ordinal elsewhere) with no declared volume,
-    which is an assumption and not a probe of the volume, so a host on a case-sensitive volume declares the volume in
-    `Volumes` or sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`.
+  - It defaults to the platform rule (case-insensitive on Windows and macOS, ordinal elsewhere) with no
+    declared volume, which is an assumption and not a probe of the volume. A host on a case-sensitive volume
+    therefore declares the volume in `Volumes` or sets `FileDefault` to
+    `LocalPathComparisonPolicy.CaseSensitive`.
   - A provider hands the client the `DocumentIdentity` of its own options, and a host that builds the client itself
     gives the client and the provider the same `DocumentIdentityPolicy` instance.
 - **Workspace folders start as the list the constructor takes.** Each entry is validated: null, empty,
@@ -196,29 +202,20 @@ A malformed protocol payload follows a per-feature tolerance policy:
   as `null`. The client answers a `workspace/workspaceFolders` request of such a session with `null` as well.
 - **Positions are UTF-16 code units.** The client advertises `general.positionEncodings: ["utf-16"]` and fails
   the startup when a server selects another encoding.
+
+### Synchronization and registration
+
 - **Text-document synchronization is required by default.** `RequireTextDocumentSynchronization` rejects servers
   that advertise neither full nor incremental `textDocumentSync`; set it to `false` to accept such servers. A server
   that advertises no `textDocumentSync` is then sent no `didOpen` and no `didClose`.
 - **Dynamic registration is opt-in.** Without `HonorDynamicRegistration` the RPC target logs and ignores
   `client/registerCapability` and `client/unregisterCapability`, and the `initialize` payload sets
   `dynamicRegistration` to `false` (see [Dynamic registration](ClientGuide.md#dynamic-registration)).
-- **The file operations are read, not sent.** The `workspace.fileOperations` options of the server read into
-  `NegotiatedCapabilities.FileOperations`, one filter list per operation, and an empty list means the server asked for
-  nothing of that operation. `Nickelony.Lsp.Provider` sends the requests and the notifications when the host reports a
-  file operation through `IFileOperationTarget`. The client does not honor dynamic registration of file operations.
 - **The client sends no document notification itself.** The `willSave` and `willSaveWaitUntil` options of
   `textDocumentSync` read into `NegotiatedCapabilities.SupportsWillSave` and `SupportsWillSaveWaitUntil`, and
   `Nickelony.Lsp.Provider` sends the notification and the request only when the host reports a save in progress
   through `IWillSaveTarget`. It sends `didOpen`/`didClose` unless the server's `openClose` option is `false`, and
   `didSave` only for a server that asks for it through `save` or through a `textDocumentSync` number other than `0`.
-- **Child-process lifetime binding uses a Windows job object.** On other platforms the client relies on the
-  graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after
-  `exit` before forcing termination.
-- **`workspace/configuration` request items are answered from the global settings snapshot unless the host supplies
-  per-resource settings.** An item that names a `scopeUri` is answered from `ResourceSettingsFactory` when it returns
-  settings for that resource, and from the global snapshot when it returns `null`, throws, or is not set. Without a
-  settings factory the client answers from an empty snapshot and pushes an empty `workspace/didChangeConfiguration`
-  payload.
 - **Pull diagnostics is modeled at the wire level only.** The client ships the `textDocument/diagnostic` and
   `workspace/diagnostic` request payloads, the full and unchanged report shapes, and raises
   `ServerRefreshRequested` with the `Diagnostics` kind. `NegotiatedCapabilities.SupportsWorkspaceDiagnostics`
@@ -227,23 +224,46 @@ A malformed protocol payload follows a per-feature tolerance policy:
   server that advertises `diagnosticProvider` and pulls each source by its `identifier`.
 - **The `Lua` provider consumes push diagnostics only.** Its client capabilities advertise no pull support, and
   `textDocument/publishDiagnostics` is its only delivery model.
+
+### Requests and files
+
+- **The file operations are read, not sent.** The `workspace.fileOperations` options of the server read into
+  `NegotiatedCapabilities.FileOperations`, one filter list per operation, and an empty list means the server
+  asked for nothing of that operation. `Nickelony.Lsp.Provider` sends the requests and the notifications when
+  the host reports a file operation through `IFileOperationTarget`. The client does not honor dynamic
+  registration of file operations.
 - **The interface sends generically, and extension methods type it.** `ILanguageServerClient` exposes
-  `SendRequestAsync<TResult>`/`SendNotificationAsync` plus the records of `Nickelony.Lsp.Protocol`. The extension
-  methods of `LanguageServerClientExtensions`, such as `RequestHoverAsync`, pair a method name with its parameter and
-  result types and forward to `SendRequestAsync<TResult>`, so a fake or a decorator of the interface sees the same
-  call. A method is named `Request{Name}Async` for the `LspMethodNames` constant it sends, so its number is the
-  specification's (`RequestDocumentSymbolAsync`, `RequestReferencesAsync`). A request they do not model goes through
-  the generic member. A request or notification sent with `null` parameters or an empty list, such as `shutdown` and
-  `exit`, carries no `params` member, because a strict server rejects one for a method that takes none. `LspMethodNames` holds the method strings
-  those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
-  methods and handles every server-to-client method itself.
+  `SendRequestAsync<TResult>`/`SendNotificationAsync` plus the records of `Nickelony.Lsp.Protocol`. The
+  extension methods of `LanguageServerClientExtensions`, such as `RequestHoverAsync`, pair a method name with
+  its parameter and result types and forward to `SendRequestAsync<TResult>`, so a fake or a decorator of the
+  interface sees the same call.
+- **An extension method is named for the method it sends.** `Request{Name}Async` names the `LspMethodNames`
+  constant it sends, so its number is the specification's (`RequestDocumentSymbolAsync`,
+  `RequestReferencesAsync`). A request they do not model goes through the generic member.
+- **A request or notification with no parameters carries no `params` member.** One sent with `null` parameters
+  or an empty list, such as `shutdown` and `exit`, carries none, because a strict server rejects a `params`
+  member for a method that takes none.
+- **A host sends only the client-to-server methods.** `LspMethodNames` holds the method strings that the two
+  members above take. The client sends the lifecycle methods and handles every server-to-client method itself.
 - **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only
   the payloads it builds (capabilities, initialization options, settings).
-- **A restart is `EnsureStartedAsync` again, and `StopAsync` is the orderly stop.** After the connection was marked unhealthy,
-  `EnsureStartedAsync` replaces the session (the documented restart contract). `StopAsync` ends the connection with the
-  shutdown sequence and leaves the client able to start another, while disposal ends the client for good.
 - **Completion snippets stay raw.** The client forwards `insertTextFormat`, `insertTextMode` and the snippet text
   untouched, so tabstop expansion and indentation stay the consuming host's commit-time concern.
+- **`workspace/configuration` request items are answered from the global settings snapshot unless the host
+  supplies per-resource settings.** An item that names a `scopeUri` is answered from `ResourceSettingsFactory`
+  when it returns settings for that resource, and from the global snapshot when it returns `null`, throws, or
+  is not set. Without a settings factory the client answers from an empty snapshot and pushes an empty
+  `workspace/didChangeConfiguration` payload.
+
+### Lifecycle
+
+- **Child-process lifetime binding uses a Windows job object.** On other platforms the default guard is a
+  no-op, so the client relies on the graceful `shutdown`/`exit` teardown, which waits a short grace period for
+  the process to exit on its own after `exit` before forcing termination.
+- **A restart is `EnsureStartedAsync` again, and `StopAsync` is the orderly stop.** After the connection was
+  marked unhealthy, `EnsureStartedAsync` replaces the session (the documented restart contract). `StopAsync`
+  ends the connection with the shutdown sequence and leaves the client able to start another, while disposal
+  ends the client for good.
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A
   startup failure is the `Exception` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
   caller whose attempt failed. A server that exits during startup, before or after the `initialize` request, fails with
