@@ -28,14 +28,15 @@ public sealed record LinkedEditingControllerOptions
 	}
 
 	/// <summary>
-	/// The regular expression that the whole content of an edited range has to match when the provider
-	/// names no pattern, which lets a name keep its letters, digits, underscores and hyphens, and its emptiness
-	/// while a new name is typed.
+	/// The regular expression that an edited range has to match when the provider names no pattern;
+	/// defaults to <c>[\p{L}\p{N}_-]*</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is not a valid regular expression.</exception>
 	/// <remarks>
-	/// An edit that leaves content that does not match ends the linking, and the document keeps what the user typed.
+	/// The default lets a name keep its letters, digits, underscores, and hyphens, and it matches empty content,
+	/// so a name can be emptied while a new one is typed. An edit that leaves content that does not match
+	/// ends the linking, and the document keeps what the user typed.
 	/// </remarks>
 	public string DefaultWordPattern
 	{

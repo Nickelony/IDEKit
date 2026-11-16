@@ -17,14 +17,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller asks for the ranges at the caret once the caret rests, and holds them while the caret stays inside one of them. An edit inside one
-/// range is written into every other range through <see cref="LinkedEditingControllerHooks.ApplyEdits"/>, so the ranges keep one content. An edit
-/// that leaves content which does not match the word pattern, an edit that overlaps a range partly, and a change that the host cannot describe end the
-/// linking, and the document keeps what the user typed. The controller then asks again where the caret rests.
+/// The controller asks for the ranges at the caret once the caret rests, and holds them while the caret stays inside one of them.
 /// </para>
+/// <list type="bullet">
+/// <item><description>An edit inside one range is written into every other range through <see cref="LinkedEditingControllerHooks.ApplyEdits"/>, so the ranges keep one content.</description></item>
+/// <item><description>An edit that leaves content which does not match the word pattern, an edit that overlaps a range partly, and a change that the host cannot describe end the linking. The document keeps what the user typed, and the controller then asks again where the caret rests.</description></item>
+/// <item><description>An answer that arrives after a move or an edit is dropped.</description></item>
+/// <item><description>A request that fails ends the linking and logs the failure. An answer of <see langword="null"/>, one with fewer than two ranges, overlapping ranges, or no range at the caret ends it without a log entry.</description></item>
+/// </list>
 /// <para>
-/// An answer that arrives after a move or an edit is dropped. A request that fails ends the linking and logs the failure, and an answer of
-/// <see langword="null"/>, one with fewer than two ranges, overlapping ranges, or no range at the caret ends it without a log entry.
 /// <see cref="IsEnabled"/> turns the linking off and on.
 /// </para>
 /// <para>
