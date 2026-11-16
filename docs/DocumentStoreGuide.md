@@ -140,8 +140,9 @@ that the target encoding cannot hold (`WriteFailed` with the `InvalidEncoding` f
 
 Renaming a document whose expected source stamp is missing retargets the document identity
 without a file-system move, so a not-yet-saved document can be renamed and later saved at the new path.
-A folder rename does the same when the source folder does not exist on disk and tracked documents lie below
-it: it retargets them without a move and reports `DestinationExists` when anything exists at the destination.
+A folder rename does the same when the source folder does not exist on disk and every tracked document below it
+has no file: it retargets them without a move and reports `DestinationExists` when anything exists at the
+destination.
 
 A rename with `ReplaceExisting` sets the file at the destination aside under a short hidden sibling name
 (`.<8 hex>.replaced`, so a destination whose name takes the whole length of a path component can be replaced), once the
