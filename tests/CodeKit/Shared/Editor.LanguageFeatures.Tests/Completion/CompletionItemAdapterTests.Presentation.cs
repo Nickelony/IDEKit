@@ -125,6 +125,63 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
+	public void Content_WhenShowingTheKind_PutsTheKindInWordsWhereTheDescriptionGoes()
+	{
+		var data = CreateShowingKind(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember });
+
+		var row = (Grid)data.Content;
+		var description = (TextBlock)row.Children[1];
+
+		Assert.AreEqual("enum member", description.Text);
+		Assert.AreEqual(2, Grid.GetColumn(description));
+		Assert.AreSame(row, data.Content);
+		Assert.AreEqual("slot", data.Text);
+	}
+
+	[TestMethod]
+	public void Content_WhenShowingTheKind_KeepsTheDescriptionOfTheItemAndThePlainLabelOfAGenericItem()
+	{
+		var described = CreateShowingKind(
+			new CompletionItem("print")
+			{
+				Kind = CompletionItemKind.Keyword,
+				LabelDetails = new CompletionLabelDetails { Description = "game.lua" },
+			}
+		);
+
+		Assert.AreEqual("game.lua", ((TextBlock)((Grid)described.Content).Children[1]).Text);
+		Assert.AreEqual("print", CreateShowingKind(new CompletionItem("print")).Content);
+	}
+
+	[TestMethod]
+	public void Content_WithoutShowingTheKind_StaysThePlainLabelWhateverTheKind()
+	{
+		var data = new CompletionItemAdapter(new CompletionItem("print") { Kind = CompletionItemKind.Function });
+		Assert.AreEqual("print", data.Content);
+	}
+
+	[TestMethod]
+	public void AccessibleName_CarriesTheKindInWordsUnlessItIsGeneric()
+	{
+		Assert.AreEqual("greet, function", new CompletionItemAdapter(new CompletionItem("greet") { Kind = CompletionItemKind.Function }).AccessibleName);
+		Assert.AreEqual("slot, enum member", new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }).AccessibleName);
+		Assert.AreEqual("plain", new CompletionItemAdapter(new CompletionItem("plain")).AccessibleName);
+	}
+
+	[TestMethod]
+	public void AccessibleName_StartsWithTheFilterTextOfTheItem()
+	{
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print(a, b)") { FilterText = "print", Kind = CompletionItemKind.Method }
+		);
+
+		Assert.AreEqual("print, method", data.AccessibleName);
+	}
+
+	private static CompletionItemAdapter CreateShowingKind(CompletionItem item) =>
+		new(item, hooks: null, commitResolveTimeout: null, timeProvider: TimeProvider.System, isPresenterDisposed: null, showsKind: true);
+
+	[TestMethod]
 	public void Complete_DeprecatedItem_CommitsLikeAnyOtherItem()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");

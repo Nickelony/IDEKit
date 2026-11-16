@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -184,10 +185,28 @@ public sealed partial class CompletionPopup
 
 		style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
 
-		// An item is announced by its label, which is the text of the data of the item, not by the type of the data.
-		style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(ICompletionData.Text))));
+		// An item is announced by its label and its kind, which the data of the item names, not by the type of the data.
+		style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding { Converter = AccessibleNameConverter.Instance }));
 
 		return style;
+	}
+
+	// Names the row of an item for assistive technology.
+	private sealed class AccessibleNameConverter : IValueConverter
+	{
+		internal static AccessibleNameConverter Instance { get; } = new();
+
+		public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+		{
+			return value switch
+			{
+				CompletionItemAdapter adapter => adapter.AccessibleName,
+				ICompletionData data => data.Text,
+				_ => null,
+			};
+		}
+
+		public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 	}
 
 	// The tooltip animates when it closes, so its content is cleared once it has closed instead of with the close.

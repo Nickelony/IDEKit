@@ -66,6 +66,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	private const double DescriptionGap = 16;
 
 	private readonly bool _isDeprecated;
+	private readonly bool _showsKind;
+
 	private readonly CompletionItemAdapterHooks? _hooks;
 	private readonly TimeSpan _commitResolveTimeout;
 	private readonly TimeProvider _timeProvider;
@@ -98,12 +100,14 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		CompletionItemAdapterHooks? hooks,
 		TimeSpan? commitResolveTimeout,
 		TimeProvider timeProvider,
-		Func<bool>? isPresenterDisposed = null
+		Func<bool>? isPresenterDisposed = null,
+		bool showsKind = false
 	)
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
 		Item = item;
+		_showsKind = showsKind;
 
 		_hooks = hooks;
 		_timeProvider = timeProvider;
@@ -120,6 +124,21 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <summary>The shared completion item this adapter presents.</summary>
 	public CompletionItem Item { get; }
 
+	/// <summary>
+	/// The name that assistive technology announces for the row: the text of the item, and its kind in words
+	/// unless the kind is <see cref="CompletionItemKind.Generic"/>.
+	/// </summary>
+	internal string AccessibleName => Item.Kind == CompletionItemKind.Generic ? Text : $"{Text}, {DescribeKind(Item.Kind)}";
+
+	/// <summary>
+	/// The kind in words that the row shows at its right edge when the item has no description
+	/// of its own, or <see langword="null"/> when the row shows none.
+	/// </summary>
+	private string? KindLabel =>
+		_showsKind && Item.Kind != CompletionItemKind.Generic && string.IsNullOrEmpty(Item.LabelDetails?.Description)
+			? DescribeKind(Item.Kind)
+			: null;
+
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The image is what <see cref="CompletionItemAdapterHooks.ImageFor"/> returns for the item,
@@ -134,19 +153,20 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <remarks>
 	/// A deprecated item (<see cref="CompletionItemTag.Deprecated"/> in the item's <see cref="CompletionItem.Tags"/>)
 	/// renders its label struck through: the content is a <see cref="TextBlock"/>
-	/// with strikethrough text decorations, so the item stays as selectable and committable
-	/// as any other entry. An item with <see cref="CompletionItem.LabelDetails"/> renders a row: the label,
-	/// the muted detail right after it, and the muted description at the right edge, as VS Code does. Every other item
-	/// keeps the plain label string. The element is created on the first content read, on the owner thread that renders
-	/// the completion list, rather than in the constructor. An adapter built off the UI thread, for example by a host
-	/// item factory after an asynchronous request, therefore never creates an object with UI-thread affinity
-	/// on a thread-pool thread.
+	/// with strikethrough text decorations, so the item
+	/// stays as selectable and committable as any other entry. An item with <see cref="CompletionItem.LabelDetails"/>
+	/// renders a row: the label, the muted detail right after it, and the muted description at the right edge,
+	/// as VS Code does. With <see cref="CompletionPresentationOptions.ShowsKind"/>, an item with no description shows
+	/// its kind there. Every other item keeps the plain label string. The element is created on the first content read,
+	/// on the owner thread that renders the completion list, rather than in the constructor. An adapter built
+	/// off the UI thread, for example by a host item factory after an asynchronous request, therefore never creates
+	/// an object with UI-thread affinity on a thread-pool thread.
 	/// </remarks>
 	public object Content
 	{
 		get
 		{
-			if (!_isDeprecated && Item.LabelDetails is null)
+			if (!_isDeprecated && Item.LabelDetails is null && KindLabel is null)
 				return Item.Label;
 
 			// The element is created once and stored, so every content read returns the same instance,
@@ -162,13 +182,13 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		if (_isDeprecated)
 			label.TextDecorations = TextDecorations.Strikethrough;
 
-		if (Item.LabelDetails is not { } details)
+		if (Item.LabelDetails is null && KindLabel is null)
 			return label;
 
 		// The detail follows the label, and the description sits at the right edge of the row, because the completion list spans its rows across
 		// its width. The spacer column keeps the two apart when the texts fill the row.
-		var detail = new TextBlock { Text = details.Detail, Opacity = DetailOpacity };
-		var description = new TextBlock { Text = details.Description, Opacity = DescriptionOpacity };
+		var detail = new TextBlock { Text = Item.LabelDetails?.Detail, Opacity = DetailOpacity };
+		var description = new TextBlock { Text = KindLabel ?? Item.LabelDetails?.Description, Opacity = DescriptionOpacity };
 		var labelAndDetail = new StackPanel { Orientation = Orientation.Horizontal };
 
 		labelAndDetail.Children.Add(label);
@@ -378,6 +398,22 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		}
 	}
 
+	// A kind identifier is Pascal case, so the words of "EnumMember" are "enum member".
+	private static string DescribeKind(CompletionItemKind kind)
+	{
+		var words = new System.Text.StringBuilder(kind.Identifier.Length + 2);
+
+		foreach (char letter in kind.Identifier)
+		{
+			if (char.IsUpper(letter) && words.Length > 0)
+				words.Append(' ');
+
+			words.Append(char.ToLowerInvariant(letter));
+		}
+
+		return words.ToString();
+	}
+
 	private static bool ContainsDeprecatedTag(IReadOnlyList<CompletionItemTag> tags)
 	{
 		for (int index = 0; index < tags.Count; index++)
@@ -403,6 +439,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// has no owner to end with; each adapter this method creates skips a commit that waited for its resolve
 	/// once the presenter is disposed.
 	/// </param>
+	/// <param name="showsKind">
+	/// Whether each adapter this method creates shows the kind of an item with no description.
+	/// </param>
 	/// <returns>The completion data in the order of <paramref name="items"/>.</returns>
 	/// <exception cref="InvalidOperationException">
 	/// <paramref name="itemFactory"/> returned <see langword="null"/> for an item.
@@ -412,7 +451,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		Func<CompletionItem, ICompletionData>? itemFactory,
 		CompletionItemAdapterHooks? hooks,
 		TimeSpan commitResolveTimeout,
-		Func<bool>? isPresenterDisposed = null
+		Func<bool>? isPresenterDisposed = null,
+		bool showsKind = false
 	)
 	{
 		var data = new ICompletionData[items.Count];
@@ -422,7 +462,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 			// A null return violates the factory contract in a way no caller can act on as a parameter
 			// error, so it is reported as an invalid operation naming the offending item.
 			data[i] = itemFactory is null
-				? new CompletionItemAdapter(item: items[i], hooks, commitResolveTimeout, timeProvider: TimeProvider.System, isPresenterDisposed)
+				? new CompletionItemAdapter(item: items[i], hooks, commitResolveTimeout, timeProvider: TimeProvider.System, isPresenterDisposed, showsKind)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");
 		}

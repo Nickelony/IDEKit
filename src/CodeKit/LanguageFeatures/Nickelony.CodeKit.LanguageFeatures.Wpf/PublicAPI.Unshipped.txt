@@ -85,6 +85,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.AcceptOnCommitCharacters.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.AcceptOnSingleClick.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.AcceptOnSingleClick.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.ShowsKind.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.ShowsKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.CommitResolveTimeout.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.CommitResolveTimeout.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.CompletionPresentationOptions() -> void

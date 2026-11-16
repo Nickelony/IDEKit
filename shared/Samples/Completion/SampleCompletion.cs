@@ -48,10 +48,15 @@ internal sealed class SampleCompletion : IDisposable
 		_theme = theme;
 		_scopes = codeSyntax is { } syntax ? new CompletionScopeTracker(editor.Document, syntax) : null;
 
-		// A language server provider runs the command that its server attached to a committed item, after the commit applied the edits.
-		CompletionItemAdapterHooks? itemHooks = provider is ICodeActionCommandRunner runner
-			? new CompletionItemAdapterHooks { RunCommandAsync = command => runner.TryRunAsync(command) }
-			: null;
+		// Each row shows a dot in the color of its kind. A language server provider runs the command that its server attached to a committed item,
+		// after the commit applied the edits.
+		var icons = new SampleCompletionIcons();
+
+		CompletionItemAdapterHooks itemHooks = new()
+		{
+			ImageFor = icons.For,
+			RunCommandAsync = provider is ICodeActionCommandRunner runner ? command => runner.TryRunAsync(command) : null,
+		};
 
 		// The documentation of a library function and of a server's item is Markdown, so the tooltip renders it as the hover does.
 		CompletionPresenterHooks hooks = new()
@@ -63,7 +68,7 @@ internal sealed class SampleCompletion : IDisposable
 		Presenter = new CompletionPresenter(
 			textArea: editor.TextArea,
 			// The kernel keeps the items that hold the typed letters as a subsequence, which the engine's own match would hide.
-			presentation: new CompletionPresentationOptions { FiltersList = false },
+			presentation: new CompletionPresentationOptions { FiltersList = false, ShowsKind = true },
 			hooks,
 			logger
 		);

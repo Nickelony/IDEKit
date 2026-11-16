@@ -85,6 +85,8 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOpt
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.AcceptOnCommitCharacters.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.AcceptOnSingleClick.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.AcceptOnSingleClick.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.ShowsKind.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.ShowsKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CommitResolveTimeout.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CommitResolveTimeout.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CompletionPresentationOptions() -> void

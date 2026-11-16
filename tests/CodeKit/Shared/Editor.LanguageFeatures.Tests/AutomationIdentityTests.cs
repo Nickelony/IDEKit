@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
@@ -135,6 +136,44 @@ public sealed class AutomationIdentityTests
 					Assert.AreEqual("Completions", NameOf(list));
 					Assert.AreEqual("alpha|beta", string.Join("|", NamesWithRole(PeerOf(list), "ListItem")));
 					Assert.AreEqual("beta", string.Join("|", SelectedChildNames(PeerOf(list))));
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void CompletionRows_OfTheDefaultAdapter_AreNamedByLabelAndKind()
+	{
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CreateHostedController(presentation: CreatePresentation() with { ShowsKind = true });
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					CompletionItem[] items =
+					[
+						new("function") { Kind = CompletionItemKind.Snippet },
+						new("greet") { Kind = CompletionItemKind.Function },
+						new("slot") { Kind = CompletionItemKind.EnumMember },
+						new("plain"),
+					];
+
+					Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open(items, TextRange.FromBounds(0, 0))));
+
+					CompletionPopup popup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+
+					AwaitPopulatedList(popup);
+					SettleDeferredSelection();
+					RealizeItems(popup);
+
+					Assert.AreEqual(
+						"function, snippet|greet, function|slot, enum member|plain",
+						string.Join("|", NamesWithRole(PeerOf(popup.CompletionList.ListBox), "ListItem"))
+					);
 				}
 			}
 		}

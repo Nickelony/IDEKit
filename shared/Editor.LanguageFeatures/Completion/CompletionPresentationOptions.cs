@@ -112,6 +112,19 @@ public sealed record CompletionPresentationOptions
 	public bool AcceptOnCommitCharacters { get; init; } = true;
 
 	/// <summary>
+	/// Whether a row of an item with no description shows the kind of the item at its right edge,
+	/// <see langword="false"/> by default.
+	/// </summary>
+	/// <remarks>
+	/// The kind shows in words, such as "enum member",
+	/// in the place of the description that <see cref="CompletionItem.LabelDetails"/> would give, and an item
+	/// of kind <see cref="CompletionItemKind.Generic"/> shows none. The setting applies to the rows that the default
+	/// item mapping builds; an item factory of the host builds its own. The name that assistive technology announces
+	/// carries the kind whether or not the row shows it.
+	/// </remarks>
+	public bool ShowsKind { get; init; }
+
+	/// <summary>
 	/// Whether a single click on an item inserts it, <see langword="false"/> by default, where a double click
 	/// inserts it.
 	/// </summary>

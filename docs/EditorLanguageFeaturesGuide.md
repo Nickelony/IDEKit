@@ -222,6 +222,11 @@ of the list for this, so a host that replaces the item template of the list keep
 where its template also stretches the content. The language-server provider fills `LabelDetails` from the server's
 `labelDetails` and advertises `labelDetailsSupport`.
 
+`CompletionPresentationOptions.ShowsKind` puts the kind of an item in words, such as "enum member", in that place
+for an item with no description, so a snippet and a keyword that share a label tell apart. A row of the default
+adapter is announced by its text and its kind, such as "greet, function", whether or not the row shows the kind;
+an item of kind `Generic` adds no kind to either.
+
 A deprecated item's label renders struck through without changing selection or committing. On WPF the adapter implements
 `INotifyPropertyChanged` and never raises it, because without the interface the list's binding keeps an item whose
 `Content` is an element, and the popup that shows it, alive for the life of the process; a host's own `ICompletionData`

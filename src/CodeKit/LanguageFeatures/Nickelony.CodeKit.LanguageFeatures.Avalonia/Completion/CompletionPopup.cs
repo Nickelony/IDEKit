@@ -46,9 +46,9 @@ public sealed partial class CompletionPopup
 			// take the focus cannot select itself.
 			e.Container.Focusable = false;
 
-			// An item is announced by its label, which is the text of the data of the item, not by the type of the data.
+			// An item is announced by its label and its kind, which the data of the item names, not by the type of the data.
 			if (sender is ListBox items && e.Index >= 0 && e.Index < items.ItemCount && items.Items[e.Index] is ICompletionData item)
-				AutomationProperties.SetName(e.Container, item.Text);
+				AutomationProperties.SetName(e.Container, item is CompletionItemAdapter adapter ? adapter.AccessibleName : item.Text);
 		};
 
 		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list
