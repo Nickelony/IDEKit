@@ -141,8 +141,8 @@ line above or below, delete to the end of a line, convert case, and swap charact
 - **A sort or a reversal moves the text and leaves the terminators in place.** A text without a final
   terminator stays without one, and a mixed text keeps the terminator that follows each position. The
   selection becomes the lines that the command acted on.
-- **A sort compares lines in code point order.** `SortLinesAscending` and `SortLinesDescending` compare lines,
-  so a capital sorts before a lower case letter, and equal lines keep their order.
+- **A sort compares lines by UTF-16 code unit.** `SortLinesAscending` and `SortLinesDescending` compare lines
+  ordinally, so a capital sorts before a lower case letter, and equal lines keep their order.
 - **`RemoveDuplicateLines` keeps the first of each line.** It compares the whole line with its whitespace and
   removes each repeat with its terminator. A run of repeats that ends the text takes the terminator before it,
   so no empty last line remains.
