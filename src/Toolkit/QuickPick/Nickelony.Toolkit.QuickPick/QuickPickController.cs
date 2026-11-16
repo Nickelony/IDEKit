@@ -10,32 +10,56 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller
-/// presents nothing itself. A presenter, or a host window, reads <see cref="State"/> when <see cref="Changed"/>
-/// is raised and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>,
-/// <see cref="AcceptAsync"/> and <see cref="Dismiss"/> for the user's input. The controller belongs
-/// to the thread that created it, its dispatcher thread: it starts the queries, calls the providers and publishes
-/// its state there, and the continuation of a query returns there through the synchronization context of that thread.
+/// The controller presents nothing itself. A presenter or a host
+/// window reads <see cref="State"/> when <see cref="Changed"/> is raised,
+/// and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync"/>,
+/// and <see cref="Dismiss"/> for the user's input. The controller belongs
+/// to the thread that created it, its dispatcher thread. That thread starts the queries, calls the providers,
+/// and publishes the state, and a query's continuation returns to it through the synchronization context.
 /// Only <see cref="Dispose"/> may run on another thread, and it hands the teardown to the dispatcher thread.
 /// </para>
-/// <para>
-/// Typed text starts a query after <see cref="QuickPickControllerOptions.QueryDebounceDelay"/>,
-/// and the first query of a session starts at once. A provider that cancels its own query is a failed query.
-/// While the help mode is on, a text that starts with the reserved prefix <c>?</c>, or that no mode claims
-/// when no mode has an empty prefix, lists the modes instead. A query that leaves no item shows one row that holds
-/// <see cref="IQuickPickProvider.EmptyText"/> and cannot become active.
-/// </para>
-/// <para>
-/// The first selectable row is active after each answer, except that a <see cref="Refresh"/>
-/// keeps the item that is active when the answer arrives. The active item is previewed through its provider;
-/// a session that ends without an accept, a change of mode, and an answer without an active item cancel the preview.
-/// <see cref="AcceptAsync"/> records the item as recently used, then calls the provider. The accepts of the providers
-/// run one after another.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Typed text starts a query after <see cref="QuickPickControllerOptions.QueryDebounceDelay"/>, and the first query
+/// of a session starts at once. A provider that cancels its own query is a failed query.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// While the help mode is on, a text that starts with the reserved prefix <c>?</c>, or that no mode claims when no mode
+/// has an empty prefix, lists the modes instead.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A query that leaves no item shows one row that holds <see cref="IQuickPickProvider.EmptyText"/>
+/// and cannot become active.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The first selectable row is active after each answer, except that a <see cref="Refresh"/> keeps the item
+/// that is active when the answer arrives.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The active item is previewed through its provider. A session that ends without an accept, a change of mode,
+/// or an answer without an active item cancels the preview.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="AcceptAsync"/> records the item as recently used and then calls the provider.
+/// The accepts of the providers run one after another.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#drive-the-controller">guide</see>
-/// states the rest of the contract: stale answers, busy reporting, the accept-once rule,
-/// contained failures and disposal.
+/// states the rest of the contract: stale answers, busy reporting, the accept-once rule, contained failures,
+/// and disposal.
 /// </para>
 /// </remarks>
 public sealed class QuickPickController : IDisposable
@@ -111,16 +135,23 @@ public sealed class QuickPickController : IDisposable
 	/// The source of the timers behind the debounce and the busy delay, or <see langword="null"/> for the system clock.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives each failure the controller contained: a provider that threw or canceled its own query, a store,
-	/// a handler of <see cref="Changed"/>. It runs on the thread that created the controller, also for a failure
-	/// that <see cref="Dispose"/> contains. It must not throw. A <see langword="null"/> value drops the failures.
+	/// Receives each contained failure: a provider that threw or canceled
+	/// its own query, a store, or a <see cref="Changed"/> handler. It runs on the creating thread, also for a failure
+	/// that <see cref="Dispose"/> contains, and it must not throw. <see langword="null"/> drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="modes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="modes"/> holds
-	/// a <see langword="null"/> entry, a mode without a prefix, a mode with the reserved prefix
-	/// <c>?</c> while <see cref="QuickPickControllerOptions.EnableHelpMode"/> is on, two modes with the same prefix,
-	/// or one provider in two modes; or the help mode is off and no mode has the empty prefix.
+	/// <paramref name="modes"/> fails one of these checks:
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// It holds a null entry, a mode without a prefix, or a mode with the reserved prefix <c>?</c>
+	/// while <see cref="QuickPickControllerOptions.EnableHelpMode"/> is on.
+	/// </description>
+	/// </item>
+	/// <item><description>Two modes share a prefix, or one provider is in two modes.</description></item>
+	/// <item><description>The help mode is off and no mode has the empty prefix.</description></item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The creating thread has no <see cref="SynchronizationContext.Current"/>, or its context is the base
@@ -320,11 +351,9 @@ public sealed class QuickPickController : IDisposable
 	/// the item beside the current view.
 	/// </param>
 	/// <returns>
-	/// A task that completes after the provider's accept ended,
-	/// and reports <see langword="true"/> when an item was accepted. It reports <see langword="false"/>
-	/// when no session is open, another call is already accepting, no item is active, or the session ended
-	/// while the call waited. Accepting a mode in the list of modes switches to that mode, keeps the session open,
-	/// and reports <see langword="true"/>. The task does not fault: a failure of the provider is reported.
+	/// A task that completes after the provider's accept ends, with <see langword="true"/> when an item was accepted,
+	/// and <see langword="false"/> when no session is open, another call is already accepting, no item is active,
+	/// or the session ended while the call waited.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the controller's dispatcher thread; the call throws.
@@ -332,7 +361,9 @@ public sealed class QuickPickController : IDisposable
 	/// <remarks>
 	/// A session accepts at most once, because the session is closed before the provider runs. A call that waited
 	/// when its session ended accepts nothing, even in a session that opened since. The provider's accept starts
-	/// when the earlier accept of any session completed.
+	/// when the earlier accept of any session completed. Accepting a mode in the list of modes switches to that mode,
+	/// keeps the session open, and reports <see langword="true"/>. The task does not fault: a failure of the provider
+	/// is reported.
 	/// </remarks>
 	public Task<bool> AcceptAsync(bool opensToSide = false)
 	{
@@ -380,9 +411,9 @@ public sealed class QuickPickController : IDisposable
 			return;
 		}
 
-		// Another thread touches only what is thread-safe: the lifetime, which makes every member inert and cancels the work in flight. The state of
-		// the controller belongs to the dispatcher thread, so the teardown that touches it and calls the host goes there. A disposal that finds the
-		// lifetime disposed has nothing to add, and two that race both post, which the teardown absorbs.
+		// Another thread touches only the lifetime, which is thread-safe, makes every member inert, and cancels the work in flight.
+		// The state belongs to the dispatcher thread, so the teardown that touches it and calls the host goes there. A disposal that finds
+		// the lifetime disposed has nothing to add, and two that race both post, which the teardown absorbs.
 		if (_lifetime.IsDisposed)
 			return;
 
@@ -516,9 +547,9 @@ public sealed class QuickPickController : IDisposable
 				plan = plan with { RecentKeys = _recents.GetRecentKeys(plan.RecentPrefix) };
 			}
 
-			// The lifetime cancels the previous query when a newer one starts and drops its answer even if the provider ignored the token. The
-			// provider starts on this thread and the ranking runs wherever the answer arrives or on a pool thread, while the publication and the
-			// failure report resume on the synchronization context of the creating thread, which is the dispatcher thread.
+			// The lifetime cancels the previous query when a newer one starts, and drops its answer even if the provider ignored the token.
+			// The provider starts on this thread, and the ranking runs wherever the answer arrives or on a pool thread. The publication and
+			// the failure report resume on the synchronization context of the creating thread, the dispatcher thread.
 			RequestOutcome outcome = await _lifetime
 				.RunAsync(
 					state: plan,
