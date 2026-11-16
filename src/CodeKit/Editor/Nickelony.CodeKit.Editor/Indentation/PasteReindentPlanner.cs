@@ -86,7 +86,7 @@ public static class PasteReindentPlanner
 		string prefix = snapshot.GetText(firstLine.Offset, start - firstLine.Offset);
 		string tail = snapshot.GetText(end, snapshot.GetLineByOffset(end).EndOffset - end);
 
-		if (!TryFindTarget(request, firstLine, prefix, tail, endsWithLineBreak: lines[^1].IsBlank, out string target))
+		if (!TryFindTarget(request, firstLine, prefix, tail, endsWithLineTerminator: lines[^1].IsBlank, out string target))
 			return [];
 
 		bool usesTabs = unit.Length > 0 && unit[0] == '\t';
@@ -158,7 +158,7 @@ public static class PasteReindentPlanner
 		ITextLine firstLine,
 		string prefix,
 		string tail,
-		bool endsWithLineBreak,
+		bool endsWithLineTerminator,
 		out string target
 	)
 	{
@@ -211,7 +211,7 @@ public static class PasteReindentPlanner
 		}
 
 		// At the start of a line, a block that ends with a line break pushes the line under it down, and takes that line's indentation.
-		target = endsWithLineBreak && !IsBlank(tail) ? LineTextOperations.GetLeadingWhitespace(tail) : policyIndentation ?? string.Empty;
+		target = endsWithLineTerminator && !IsBlank(tail) ? LineTextOperations.GetLeadingWhitespace(tail) : policyIndentation ?? string.Empty;
 
 		return true;
 	}
