@@ -64,8 +64,9 @@ internal static class CodeEditorEditApplier
 	/// the caret by what changed, or <see langword="null"/> to leave the caret to the editor's anchors.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the plan held an edit; otherwise, <see langword="false"/>, and the document
-	/// and its undo stack are untouched.
+	/// <see langword="true"/> when the plan
+	/// held an edit that the kernel accepted; otherwise, <see langword="false"/> for a plan with no edit
+	/// and for one the kernel rejects, and the document and its undo stack are untouched.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
@@ -88,10 +89,14 @@ internal static class CodeEditorEditApplier
 		if (edits.Count == 0)
 			return false;
 
-		PreparedTextEdits prepared = TextEditKernel.Prepare(snapshot, edits).Edits;
+		TextEditPreparationResult preparation = TextEditKernel.Prepare(snapshot, edits);
 
-		ApplyPreparedEdits(editor, prepared, editTarget);
-		afterApply?.Invoke(snapshot, prepared);
+		// A rejected batch is empty, so applying it would report an edit that never happened.
+		if (!preparation.Succeeded)
+			return false;
+
+		ApplyPreparedEdits(editor, preparation.Edits, editTarget);
+		afterApply?.Invoke(snapshot, preparation.Edits);
 
 		return true;
 	}
