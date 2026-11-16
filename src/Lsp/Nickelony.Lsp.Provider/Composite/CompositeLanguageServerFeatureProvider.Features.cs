@@ -796,7 +796,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		}
 		finally
 		{
-			// The table writes the owners only while the document stays open and the composite is not disposed.
+			// The table stores the owners unless the document closed or was renamed, or the composite was disposed, while the request ran.
 			_owners.CompleteColorRequest(colorRequest, owners);
 		}
 	}

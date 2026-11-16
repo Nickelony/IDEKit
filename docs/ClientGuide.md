@@ -552,8 +552,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
   result types and forward to `SendRequestAsync<TResult>`, so a fake or a decorator of the interface sees the same
   call. A method is named `Request{Name}Async` for the `LspMethodNames` constant it sends, so its number is the
   specification's (`RequestDocumentSymbolAsync`, `RequestReferencesAsync`). A request they do not model goes through
-  the generic member. A request or notification sent with `null` parameters, such as `shutdown` and `exit`, carries no
-  `params` member, because a strict server rejects one for a method that takes none. `LspMethodNames` holds the method strings
+  the generic member. A request or notification sent with `null` parameters or an empty list, such as `shutdown` and
+  `exit`, carries no `params` member, because a strict server rejects one for a method that takes none. `LspMethodNames` holds the method strings
   those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
   methods and handles every server-to-client method itself.
 - **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only
