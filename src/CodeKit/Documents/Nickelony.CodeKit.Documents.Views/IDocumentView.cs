@@ -4,44 +4,70 @@ namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>Represents a view of a document, such as a text view, a preview, or another document model.</summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The coordinator adds the <see cref="ApplyRequested"/> subscription on the thread
 /// that resumes the attach, and event accessors must still be usable from any thread. Members must tolerate reentrant
 /// calls from <see cref="ApplyRequested"/>, because an inline dispatcher runs the apply pipeline synchronously
 /// inside a raise.
-/// </para>
-/// <para>
-/// Lifecycle: the coordinator attaches
-/// the view with <see cref="OpenAsync"/>, and a view may receive <see cref="CloseAsync"/> after a rejected attach,
-/// so closing must be safe for a view that never attached. While attached, the view receives <see cref="RefreshAsync"/>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Lifecycle: the coordinator attaches the view with <see cref="OpenAsync"/>, and a view may receive
+/// <see cref="CloseAsync"/> after a rejected attach, so closing must be safe for a view that never attached.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// While attached, the view receives <see cref="RefreshAsync"/>
 /// for unseen content or version updates, <see cref="AcknowledgeIdentityAsync"/> after an identity change,
-/// and <see cref="AcknowledgeApplyAsync"/> when a mutation published by the view or a coordinator-initiated
-/// discard becomes the document state. Delete operations and folder moves ask views that implement
-/// <see cref="IDocumentDeleteLeaseView"/> to enter and always release a delete lease.
-/// </para>
-/// <para>
-/// A call returns a task so that a view
-/// whose editor applies a snapshot asynchronously need not block, and it takes a token so that such a view
-/// learns that the coordinator stops waiting for it. The token of a call is canceled when the caller
-/// of the operation cancels its own token, where the operation can be canceled, and when the coordinator stops.
-/// A call that must finish a change the store has already made receives the stop alone, because a view that abandoned
-/// it would diverge from the document. A view that waits on anything outside the call, such as a remote editor,
-/// passes the token on and ends the call when it is canceled. The coordinator starts the call on the thread
-/// of its dispatcher, or on the dispatcher of a view that implements <see cref="IDocumentDispatcherView"/>,
-/// and awaits the task without blocking. A view that finishes inside the call returns
-/// a completed task, and the coordinator then treats the call as a synchronous one. The coordinator does not serialize
-/// the calls to one view: when operations overlap, it can start a call before an earlier call of that view completed,
+/// and <see cref="AcknowledgeApplyAsync"/> when a mutation published by the view or a coordinator-initiated discard
+/// becomes the document state.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Delete operations and folder moves ask views that implement <see cref="IDocumentDeleteLeaseView"/> to enter
+/// and always release a delete lease.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A call returns a task so that a view whose editor applies a snapshot asynchronously need not block.
+/// The token of a call is canceled when the caller of the operation cancels its own token, where the operation
+/// can be canceled, and when the coordinator stops. A call that must finish a change the store has already made
+/// receives the stop alone, because a view that abandoned it would diverge from the document. A view that waits
+/// on anything outside the call, such as a remote editor, passes the token on and ends the call when it is canceled.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The coordinator starts the call on the thread of its dispatcher, or on the dispatcher of a view
+/// that implements <see cref="IDocumentDispatcherView"/>, and awaits the task without blocking. A view that finishes
+/// inside the call returns a completed task, and the coordinator then treats the call as a synchronous one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The coordinator does not serialize
+/// the calls to one view. When operations overlap, it can start a call before an earlier call of that view completed,
 /// so a view that completes later orders its own calls and ignores a snapshot older than the one it holds. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-that-complete-later">document views guide</see>
 /// states what the coordinator keeps closed while a call is pending.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A view
 /// with <see cref="HasPendingEdits"/> or <see cref="HasConflict"/> blocks the operations that could lose that state,
 /// and the operations that only change the document identity do not block on view state. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#blocking-policy">blocking policy</see>
 /// of the document views guide lists each operation.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public interface IDocumentView
 {
@@ -67,10 +93,10 @@ public interface IDocumentView
 	/// <summary>The current logical document identity, or <see langword="null"/> when detached.</summary>
 	DocumentKey? DocumentKey { get; }
 
-	/// <summary>Indicates whether the view has edits not published to the document.</summary>
+	/// <summary>Whether the view has edits that are not published to the document.</summary>
 	bool HasPendingEdits { get; }
 
-	/// <summary>Indicates whether the view cannot currently be synchronized without conflict resolution.</summary>
+	/// <summary>Whether the view cannot currently be synchronized without conflict resolution.</summary>
 	bool HasConflict { get; }
 
 	/// <summary>Attaches the view to a document snapshot and makes that snapshot its current content.</summary>
@@ -122,7 +148,7 @@ public interface IDocumentView
 
 	/// <summary>Closes the view and detaches it from its current document.</summary>
 	/// <param name="cancellationToken">
-	/// A token that the coordinator cancels when it stops, and that no caller token cancels, because a close
+	/// A token that the coordinator cancels when it stops, and no caller token cancels, because a close
 	/// must run to its end. A view that observes the cancellation releases what it holds without waiting
 	/// for anything that can be skipped, and still completes.
 	/// </param>

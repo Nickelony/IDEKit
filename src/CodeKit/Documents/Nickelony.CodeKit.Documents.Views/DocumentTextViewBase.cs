@@ -14,17 +14,35 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// the text.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The editor holds pending edits while its text
 /// differs from the last snapshot the view acknowledged, and a derived view calls <see cref="HandleTextChanged"/>
-/// after each change of that text. A publication carries the line terminator style of its text,
-/// so converting the terminators of the editor needs no call of the host. A text without a line terminator carries
-/// the style of the file text the view last saw, so a terminator that is typed and undone leaves the document clean.
-/// The coordinator calls every member on <see cref="Dispatcher"/>, and every member returns a completed task.
-/// A call to a view on the thread of the coordinator's own step is therefore a synchronous one, and a call
-/// to a view on another dispatcher is one that completes later, which leaves the windows that the
+/// after each change of that text. The coordinator calls every member on <see cref="Dispatcher"/>,
+/// and every member returns a completed task. A call to a view on the thread of the coordinator's
+/// own step is therefore synchronous, and a call to a view on another dispatcher completes later. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-on-their-own-dispatcher">document views guide</see>
-/// describes. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable
-/// outcome of the call, with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
+/// describes the windows that this leaves.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A publication carries the line terminator style of its text, so converting the terminators of the editor needs
+/// no call of the host.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A text without a line terminator carries the style of the file text the view last saw, so a terminator that is typed
+/// and undone leaves the document clean.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable outcome
+/// of the call, with the exception attached. A <see cref="ReadText"/> that throws propagates to the caller.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, IDocumentDispatcherView, ISavedTextSource, IDisposable
 {
@@ -152,13 +170,13 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <summary>The URI of the document the view shows, or <see langword="null"/> while the view is detached.</summary>
 	public DocumentUri? DocumentUri => _synchronized?.DocumentUri;
 
-	/// <summary>Indicates whether the editor text differs from the file, typed or published.</summary>
+	/// <summary>Whether the editor text differs from the file, typed or published.</summary>
 	public bool IsDirty => HasPendingEdits || _synchronized?.IsDirty == true;
 
 	/// <summary>The text of the last snapshot the view acknowledged.</summary>
 	internal string SynchronizedText { get; private set; } = string.Empty;
 
-	/// <summary>Indicates whether the editor refuses typing.</summary>
+	/// <summary>Whether the editor refuses typing.</summary>
 	/// <remarks>
 	/// The first delete lease sets it, and the release of the last one restores the value it had.
 	/// </remarks>
@@ -553,10 +571,11 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			&& snapshot.Version > held.Version;
 	}
 
-	// Moves the base of a view that holds pending edits onto a snapshot whose text another writer changed, merging the typed change into it by
-	// line hunks (ThreeWayMerger). A merge shows the merged text and, when asked, publishes it; a conflicting region keeps the typed text pending
-	// against the snapshot and opens a conflict. An open conflict keeps its base and follows the newer store text, which its resolution merges.
-	// Returns the exception of a replacement that threw, which keeps the base the view had, so the next move merges again.
+	// Moves the base of a view that holds pending edits onto a snapshot whose text another writer changed. The typed change
+	// merges into it by line hunks (ThreeWayMerger). A merge shows the merged text and, when asked, publishes it. A
+	// conflicting region keeps the typed text pending against the snapshot and opens a conflict, which keeps its base and
+	// follows the newer store text that its resolution merges. Returns the exception of a replacement that threw, which keeps
+	// the base the view had, so the next move merges again.
 	private Exception? FollowAnotherWriter(DocumentSnapshot snapshot, bool publishes)
 	{
 		if (HasConflict)
@@ -642,9 +661,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		handler(this, new ApplyRequestedEventArgs(request));
 	}
 
-	// The line terminator style describes the text, so a publication carries the style of the text it publishes, and an edit of the terminators needs no
-	// call of the host. A text without a line terminator has no style of its own and takes the style of the file it was read from, so typing a terminator
-	// and undoing it leaves the document clean even when the file has none; a view that never saw the file text keeps the style the document recorded.
+	// The line terminator style describes the text, so a publication carries the style of the text it publishes, and an edit
+	// of the terminators needs no call of the host. A text without a line terminator has no style of its own, so it takes the
+	// style of the file it was read from. Typing a terminator and undoing it then leaves the document clean, even when the
+	// file has none. A view that never saw the file text keeps the style the document recorded.
 	private TextFileFormat WithStyleOf(string text, TextFileFormat format)
 	{
 		LineTerminatorStyle detected = LineTerminatorDetector.Detect(text);

@@ -2,21 +2,33 @@ namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>Represents a document view that can hold a delete lease for an in-flight delete or folder move.</summary>
 /// <remarks>
-/// <para>
-/// The coordinator enters the lease on every attached view that implements this interface
-/// before a file delete, a folder move, or a folder delete, and releases it afterwards. A view that implements
-/// only <see cref="IDocumentView"/> is skipped: it cannot hold state that one of those operations would lose,
-/// so it has nothing to lease.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The coordinator enters the lease on every attached view that implements this interface before a file delete,
+/// a folder move or a folder delete, and it releases the lease afterwards.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A view that implements only <see cref="IDocumentView"/> is skipped, because it cannot hold state
+/// that one of those operations would lose.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The leases of concurrent operations nest: a folder delete and a file delete inside it can each enter the lease
 /// of one view, so a view counts its entries and lifts its barrier only when the last one is released.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The coordinator reads the state of the views only after every entry completed, so the barrier must hold
-/// once the task of <see cref="EnterDeleteLeaseAsync"/> completes: typing the view accepted before that is seen
+/// once the task of <see cref="EnterDeleteLeaseAsync"/> completes. Typing the view accepted before that is seen
 /// by the check, and typing after it is refused.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public interface IDocumentDeleteLeaseView : IDocumentView
 {

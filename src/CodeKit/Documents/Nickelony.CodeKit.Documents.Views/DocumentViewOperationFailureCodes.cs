@@ -14,10 +14,13 @@ namespace Nickelony.CodeKit.Documents.Views;
 public static class DocumentViewOperationFailureCodes
 {
 	/// <summary>
-	/// Opening a document failed: the view did not accept the attachment, a view member threw while the open
-	/// path consulted it, the open raised an unexpected exception, or the store stopped tracking the document
-	/// before the view attached.
+	/// Opening a document failed: the view did not accept the attachment, a view member threw, the open raised
+	/// an unexpected exception, or the store stopped tracking the document.
 	/// </summary>
+	/// <remarks>
+	/// A view member counts when it threw while the open path consulted it, and the store counts when it stopped
+	/// tracking the document before the view attached.
+	/// </remarks>
 	public const string OpenFailed = "OpenFailed";
 
 	/// <summary>A view could not refresh from document content.</summary>
@@ -38,10 +41,12 @@ public static class DocumentViewOperationFailureCodes
 	public const string ViewCloseFailed = "ViewCloseFailed";
 
 	/// <summary>
-	/// The dispatcher of a view refused a call of the coordinator, as the dispatcher
-	/// of a closed window does, so the view was not reached and is reported as failed. The host detaches a view
-	/// before its dispatcher shuts down.
+	/// The dispatcher of a view refused a call of the coordinator, as a closed window's dispatcher does, so the view
+	/// is reported as failed.
 	/// </summary>
+	/// <remarks>
+	/// The view was not reached. The host detaches a view before its dispatcher shuts down.
+	/// </remarks>
 	public const string ViewDispatcherUnavailable = "ViewDispatcherUnavailable";
 
 	/// <summary>A view could not apply a document identity change.</summary>
