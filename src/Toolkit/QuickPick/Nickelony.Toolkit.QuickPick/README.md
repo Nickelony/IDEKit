@@ -57,7 +57,7 @@ controller.Open();
 - **The controller presents nothing.** A presenter package shows its `State`, and a host with its own window reads `State` when `Changed` is raised.
 - **One thread owns the controller.** The thread that creates it is the one that calls it, and the `SynchronizationContext.Current` of that thread carries the timers and the answers of the providers back to it.
 - **A UI thread has a context**, and a console host installs a pump first, because the constructor refuses a thread with no context or with only the base `SynchronizationContext` type.
-- **Only `Dispose` may come from another thread**, and it posts its teardown to the owner.
+- **Only `Dispose` and `RequestRefresh` may come from another thread**, and each posts its work to the owner.
 
 The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md) owns the provider contract, the filter modes, the recent items and the modes of the packages that own what they list.
 

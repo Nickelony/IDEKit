@@ -16,7 +16,8 @@ namespace Nickelony.Toolkit.QuickPick;
 /// and <see cref="Dismiss"/> for the user's input. The controller belongs
 /// to the thread that created it, its dispatcher thread. That thread starts the queries, calls the providers,
 /// and publishes the state, and a query's continuation returns to it through the synchronization context.
-/// Only <see cref="Dispose"/> may run on another thread, and it hands the teardown to the dispatcher thread.
+/// Only <see cref="Dispose"/> and <see cref="RequestRefresh"/> may run on another thread, and each hands its work
+/// to the dispatcher thread.
 /// </para>
 /// <list type="bullet">
 /// <item>
@@ -159,8 +160,8 @@ public sealed class QuickPickController : IDisposable
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The thread that creates the controller is its dispatcher thread,
-	/// and every member but <see cref="Dispose"/> throws when another thread calls it. The controller needs
+	/// The thread that creates the controller is its dispatcher thread, and every method but <see cref="Dispose"/>
+	/// and <see cref="RequestRefresh"/> throws when another thread calls it. The controller needs
 	/// a single-threaded <see cref="SynchronizationContext.Current"/> as its only route back to that thread,
 	/// because its timers, the answers of its providers and its own awaits resume through it. The UI thread
 	/// of a WPF, Avalonia or Windows Forms host has one; a console host installs a pump of its own first.
