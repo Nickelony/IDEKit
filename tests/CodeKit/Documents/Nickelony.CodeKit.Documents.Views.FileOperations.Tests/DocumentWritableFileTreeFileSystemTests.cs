@@ -144,7 +144,9 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 		FakePublishingView view = new("view");
 
 		DocumentSnapshot opened = await host.OpenAsync(source, view);
+
 		await host.MakeUnsavedAsync(source, "from a, edited");
+
 		await Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true));
 
 		Assert.IsFalse(host.IsTracked(source));
@@ -166,6 +168,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 		string destination = host.Write("b.txt", "beta");
 
 		await host.OpenAsync(source);
+
 		await host.OpenAsync(destination);
 
 		await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true)));
