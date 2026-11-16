@@ -37,10 +37,10 @@ internal sealed class LineMap
 		return (line, offset - _lineStarts[line]);
 	}
 
-	/// <summary>Gets the offset of the first character of a line.</summary>
+	/// <summary>Returns the offset of the first character of a line.</summary>
 	internal int GetLineStart(int line) => _lineStarts[line];
 
-	/// <summary>Gets the text of a line without its line terminator.</summary>
+	/// <summary>Returns the text of a line without its line terminator.</summary>
 	internal ReadOnlySpan<char> GetLineText(int line)
 	{
 		int start = _lineStarts[line];

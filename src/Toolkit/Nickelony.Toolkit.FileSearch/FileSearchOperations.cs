@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.FileSearch;
 /// The walk comes from <see cref="FileTreeWalker"/>,
 /// so it skips every link and leaves out what the exclude globs and the <c>.gitignore</c> files name.
 /// A file on disk is skipped when it is larger than <see cref="FileSearchQuery.MaxFileBytes"/>,
-/// when <see cref="TextFileCodec.LooksBinary"/> takes it for a binary file, when it cannot be read,
+/// when <see cref="TextFileCodec.LooksBinary"/> reports it as a binary file, when it cannot be read,
 /// or when no candidate encoding decodes it; the progress counts it as skipped. A file in which a match attempt exceeds
 /// the time limit of the pattern is counted as timed out instead.
 /// </remarks>

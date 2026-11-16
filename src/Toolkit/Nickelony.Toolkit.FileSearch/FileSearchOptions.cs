@@ -25,13 +25,13 @@ public sealed record FileSearchOptions
 
 	/// <summary>
 	/// The candidate encodings for a file without a byte-order mark, in order of preference;
-	/// a file that none decodes is skipped. UTF-8 alone by default.
+	/// defaults to <c>UTF-8</c> only.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The list is empty or names an encoding twice.</exception>
 	/// <remarks>
-	/// A host that opens its documents with an ANSI fallback passes the same list, so the search reads a file the way
-	/// the editor does.
+	/// A file that none of the candidates decodes is skipped. A host that opens its documents with an ANSI fallback
+	/// passes the same list, so the search reads a file the way the editor does.
 	/// </remarks>
 	public IReadOnlyList<TextEncoding> NoBomEncodings
 	{

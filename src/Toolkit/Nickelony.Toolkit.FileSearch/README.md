@@ -1,12 +1,12 @@
 # Nickelony.Toolkit.FileSearch
 
-**Find and replace in the files of a folder** for any application, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: a literal or regular-expression search with case and whole-word options, include and exclude globs and the `.gitignore` files, which skips binary and large files, reads the unsaved text of open documents in place of the disk, and streams its results with progress, a cap and cancellation.
+**Find and replace in the files of a folder** for any application in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It runs a literal or regular-expression search with case and whole-word options, include and exclude globs, and the `.gitignore` files, skips binary and large files, reads the unsaved text of open documents in place of the disk, and streams its results with progress, a cap and cancellation.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.FileSearch.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.FileSearch)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The walk and the globs come from [`Nickelony.Toolkit.FileEnumeration`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.FileEnumeration/README.md), and the decoding of a file from `Nickelony.Toolkit.TextFiles`. The regular expression of a query comes from `Nickelony.Toolkit.TextSearch`, as the one of the find bar of an editor does, so one query finds the same text in both. The package names no editor, so a host with one connects the replacement to its editing path.
+The walk and the globs come from [`Nickelony.Toolkit.FileEnumeration`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.FileEnumeration/README.md), and the decoding of a file from `Nickelony.Toolkit.TextFiles`. The regular expression of a query comes from `Nickelony.Toolkit.TextSearch`, as the find bar of an editor does, so one query finds the same text in both. The package names no editor, so a host with one connects the replacement to its editing path.
 
 ## Getting started
 

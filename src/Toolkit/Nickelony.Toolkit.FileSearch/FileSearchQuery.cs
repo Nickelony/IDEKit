@@ -16,7 +16,7 @@ public sealed record FileSearchQuery(string Text)
 	private readonly IReadOnlyList<string> _includeGlobs = [];
 	private readonly IReadOnlyList<string> _excludeGlobs = [".git"];
 
-	/// <summary>Whether upper and lower case differ; <see langword="false"/> by default.</summary>
+	/// <summary>Whether upper and lower case differ; defaults to <see langword="false"/>.</summary>
 	public bool MatchCase { get; init; }
 
 	/// <summary>Whether a match must start and end on a word boundary.</summary>
@@ -46,7 +46,7 @@ public sealed record FileSearchQuery(string Text)
 	}
 
 	/// <summary>
-	/// The globs of the files and folders that stay out of the search; the <c>.git</c> folder by default.
+	/// The globs of the files and folders that stay out of the search; defaults to the <c>.git</c> folder.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public IReadOnlyList<string> ExcludeGlobs
@@ -61,29 +61,30 @@ public sealed record FileSearchQuery(string Text)
 
 	/// <summary>
 	/// Whether the search leaves out the files and folders that the <c>.gitignore</c> files below the root list;
-	/// <see langword="true"/> by default.
+	/// defaults to <see langword="true"/>.
 	/// </summary>
 	public bool HonorGitIgnore { get; init; } = true;
 
 	/// <summary>
-	/// The comparison that decides whether casing matters in a glob and a path; the rule of the current platform
-	/// by default.
+	/// The comparison that decides whether casing matters in a glob and a path; defaults to the rule
+	/// of the current platform.
 	/// </summary>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
-	/// <summary>The size in bytes above which a file on disk is skipped; 2 MiB by default.</summary>
+	/// <summary>The size in bytes above which a file on disk is skipped; defaults to <c>2 MiB</c>.</summary>
 	/// <remarks>
 	/// The unsaved text of an open document is searched whatever its size.
 	/// </remarks>
 	public long MaxFileBytes { get; init; } = 2L * 1024 * 1024;
 
 	/// <summary>
-	/// The number of matches after which the search stops and reports itself truncated; 20,000 by default.
+	/// The number of matches after which the search stops and reports itself truncated; defaults to <c>20,000</c>.
 	/// </summary>
 	public int MaxMatches { get; init; } = 20_000;
 
 	/// <summary>
-	/// The number of files with a match after which the search stops and reports itself truncated; 5,000 by default.
+	/// The number of files with a match after which the search stops and reports itself truncated;
+	/// defaults to <c>5,000</c>.
 	/// </summary>
 	public int MaxMatchedFiles { get; init; } = 5_000;
 
