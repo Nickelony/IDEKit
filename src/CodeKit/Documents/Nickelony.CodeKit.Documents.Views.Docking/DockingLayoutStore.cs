@@ -26,22 +26,26 @@ public sealed class DockingLayoutStore
 	/// <param name="state">What an earlier store captured, or <see langword="null"/> for an empty store.</param>
 	/// <remarks>
 	/// A saved layout with no name, a second layout of the same name and an active name that no layout has are dropped,
-	/// because a file that a person edited by hand must not stop the host from starting.
+	/// because a file that a person edited by hand must not stop the host from starting. A list, layout,
+	/// editor area or panel text that the file leaves out (<see langword="null"/>) is dropped too.
 	/// </remarks>
 	public DockingLayoutStore(DockingLayoutStoreState? state = null)
 	{
 		if (state is null)
 			return;
 
-		foreach (DockingNamedLayout layout in state.Layouts)
+		foreach (DockingNamedLayout? layout in state.Layouts ?? [])
 		{
-			string name = layout.Name.Trim();
+			if (layout is null || layout.Editors is null || layout.Panels is null)
+				continue;
+
+			string name = layout.Name?.Trim() ?? string.Empty;
 
 			if (name.Length > 0 && IndexOf(name) < 0)
 				_layouts.Add(layout with { Name = name });
 		}
 
-		Default = state.Default;
+		Default = state.Default is { Editors: not null, Panels: not null } fallback ? fallback : null;
 		ActiveName = state.ActiveName is { } active && IndexOf(active.Trim()) is >= 0 and var index ? _layouts[index].Name : null;
 	}
 

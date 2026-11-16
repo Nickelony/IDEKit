@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Nickelony.CodeKit.Documents.Views.Layout;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;
@@ -193,6 +194,24 @@ public sealed class DockingLayoutStoreTests
 		Assert.AreSequenceEqual(["one"], [.. store.Layouts.Select(layout => layout.Name)]);
 		Assert.AreEqual("1", store.Find("one")!.Panels);
 		Assert.IsNull(store.ActiveName);
+	}
+
+	[TestMethod]
+	[DataRow("""{"Layouts":null}""", 0)]
+	[DataRow("""{"Layouts":[null]}""", 0)]
+	[DataRow("""{"Layouts":[{"Name":null,"Panels":"p"}]}""", 0)]
+	[DataRow("""{"Layouts":[{"Name":"one","Editors":null,"Panels":"p"}]}""", 0)]
+	[DataRow("""{"Layouts":[{"Name":"one","Panels":null}]}""", 0)]
+	[DataRow("""{"Layouts":[null,{"Name":"one","Panels":"p"}],"Default":{"Editors":null},"ActiveName":"one"}""", 1)]
+	public void AStateWithNullsFromAHandEditedFile_LoadsAndKeepsWhatItCanUse(string json, int expectedCount)
+	{
+		DockingLayoutStoreState state = JsonSerializer.Deserialize<DockingLayoutStoreState>(json)!;
+
+		var store = new DockingLayoutStore(state);
+
+		Assert.HasCount(expectedCount, store.Layouts);
+		Assert.IsNull(store.Default);
+		Assert.AreEqual(expectedCount == 1 ? "one" : null, store.ActiveName);
 	}
 
 	[TestMethod]
