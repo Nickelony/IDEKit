@@ -7,31 +7,54 @@ namespace Nickelony.CodeKit.Markdown.Transcripts;
 /// one again.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A block closes only when a later line proves it ended: a blank line followed by a line that starts a new block,
 /// the line that opens a fenced code block, or the closing fence of the code block. A closed block never changes,
-/// so a view renders it once. The open block holds the lines that arrived since, including a last line
-/// that has no terminator yet, and it changes with every chunk.
-/// </para>
-/// <para>
+/// so a view renders it once.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The open block holds the lines that arrived since, including a last line that has no terminator yet, and it changes
+/// with every chunk.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A line that is indented by two spaces or a tab continues the block before it even after a blank line,
-/// and so does a list item after a blank line in a block that is a list, so a loose list
-/// and the continuation of an item stay in one block. Appending the same text in any chunking gives the same blocks,
-/// and a line is classified once it is decided, so the cost of <see cref="Append"/> follows the length of the chunk
-/// and not the length of the text or of the line.
-/// </para>
-/// <para>
-/// A code fence ends the text block before it even inside a list item, and the list goes
-/// on in the block after the code. The code loses the indentation of its opening fence, as CommonMark says, so the code
-/// of a fence that stands under a list item starts at its own indentation. The text is not validated as Markdown:
-/// an unterminated code fence keeps the rest of the text as code until <see cref="Complete"/>. The class belongs
-/// to one thread.
-/// </para>
-/// <para>
+/// and so does a list item after a blank line in a block that is a list, so a loose list and the continuation
+/// of an item stay in one block.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Appending the same text in any chunking gives the same blocks, and a line is classified once it is decided,
+/// so the cost of <see cref="Append"/> follows the length of the chunk and not the length of the text or of the line.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A code fence ends the text block before it, even inside a list item, and the list goes on in the block
+/// after the code. The code loses the indentation of its opening fence, as CommonMark says, so the code of a fence
+/// that stands under a list item starts at its own indentation.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The text is not validated as Markdown, and an unterminated code fence keeps the rest of the text
+/// as code until <see cref="Complete"/>. The class belongs to one thread.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A block renders alone, so a footnote or a link reference that a later block defines does not resolve in the block
 /// that uses it. <see cref="HasDefinitions"/> says that the text defines one, and a view then renders the whole text
 /// as one document after <see cref="Complete"/>.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class StreamedMarkdown
 {
