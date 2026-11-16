@@ -75,8 +75,8 @@ internal sealed class OperationGate
 		bool requiresFile = false
 	)
 	{
-		// A null URI would reach the dictionary lookup, which throws an exception that names the parameter "key", a misleading
-		// name for the caller. Request URIs come from a snapshot, so a null one is a caller error.
+		// A null URI must not reach the dictionary lookup, which would throw an exception that names the parameter "key", a
+		// misleading name for the caller. Request URIs come from a snapshot, so a null one is a caller error.
 		if (identity.DocumentUri is null)
 			throw new ArgumentNullException(nameof(identity), "The identity names no document URI.");
 
@@ -117,8 +117,9 @@ internal sealed class OperationGate
 			}
 			catch
 			{
-				// A throwing setup must not leave the acquired gate held. CompleteDelete removes a reservation only when a delete holds
-				// one, so it also serves a setup that is not a delete. The original failure still propagates.
+				// A throwing setup must not leave the acquired gate held, and a delete reservation must not stay behind. CompleteDelete
+				// removes a reservation only when a delete holds one, so it also serves a setup that is not a delete. The original
+				// failure still propagates.
 				_tracker.CompleteDelete(document);
 				document.DiskOperationGate.Release();
 
