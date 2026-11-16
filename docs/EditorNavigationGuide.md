@@ -6,137 +6,160 @@ history; the [editor guide](EditorGuide.md) owns the conventions that apply to t
 ## Find and replace
 
 `FindReplaceOperations` runs a `RegexFindQuery` over a string and has no document or UI dependency.
-`RegexFindQuery.From` turns the `FindQuery` of a find box into one. The rules the signatures do not show:
+`RegexFindQuery.From` turns the `FindQuery` of a find box into one. The rules that the signatures do not show:
 
-- **An empty pattern is no search text.** The helpers report no match instead of matching at every position, and
-  `ReplaceAll` returns the text unchanged.
+- **An empty pattern is no search text.** The helpers report no match instead of matching at every position,
+  and `ReplaceAll` returns the text unchanged.
 - **The helpers own the search direction.** A non-empty pattern with `RegexOptions.RightToLeft` throws an
   `ArgumentException`.
-- **A finite `MatchTimeout` can throw.** A zero timeout means no timeout, and a match attempt that exceeds a
-  finite one throws `RegexMatchTimeoutException`; for `FindAllMatches` it surfaces while the collection is
-  enumerated.
-- **`FindPreviousMatch` rescans from the start of the text on every call**, so a host that steps through many
+- **A finite `MatchTimeout` can throw.** A zero timeout means no timeout. A match attempt that exceeds a
+  finite one throws `RegexMatchTimeoutException`, and for `FindAllMatches` the exception surfaces while the
+  collection is enumerated.
+- **`FindPreviousMatch` rescans from the start of the text on every call.** A host that steps through many
   matches enumerates `FindAllMatches` once instead.
 
-`FindController` holds the state of a find box over a text, so a host writes no navigation or counter code of its
-own:
+### Searching
+
+`FindController` holds the state of a find box over a text, so a host writes no navigation or counter code of
+its own:
 
 - **A query matches exactly.** `FindQuery` carries the text and the case, whole-word and regular-expression
-  switches, and the controller has no fuzzy matcher because a replacement must change what was matched.
-- **A CRLF is one line break.** `^` and `$` match at each line of LF and CRLF text, `\n` outside a class matches a whole
-  CRLF, and a match never starts or ends between the CR and the LF of one line break, so a replacement never leaves a
-  lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a b`. `.` and a class such as `\s` can still match a
-  CR, and a match that would end behind it gives way. `FindPatternBuilder` of `Nickelony.Toolkit.TextSearch` carries
-  the rule for a host that builds its own query, and the search of a folder in `Nickelony.Toolkit.FileSearch` builds
-  its expression with it.
+  switches. The controller has no fuzzy matcher, because a replacement must change what was matched.
+- **A CRLF is one line break.** `^` and `$` match at each line of LF and CRLF text, and `\n` outside a class
+  matches a whole CRLF. A match never starts or ends between the CR and the LF of one line break, so a
+  replacement never leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a b`.
+- **`.` and a class such as `\s` can still match a CR.** A match that would end after such a CR gives way.
+  `FindPatternBuilder` of `Nickelony.Toolkit.TextSearch` carries the rule for a host that builds its own
+  query, and the folder search of `Nickelony.Toolkit.FileSearch` builds its expression with it.
 - **A find that cannot run is reported, not thrown.** A malformed or runaway pattern sets `FailureKind` and
   `FailureMessage` and leaves `Matches` empty.
-- **A slow search continues off the UI thread.** A controller made with a dispatcher gives a search `MatchBudget` on
-  the calling thread. A search that runs past it continues on a pool thread under the cap of `MatchTimeout`, and
-  `IsSearching` is `true` and `Matches` empty until `Changed` is raised on the dispatcher. A change of the query, the
-  scope or the text ends the search that runs. A controller without a dispatcher runs the whole search under the cap.
-- **The match list is bounded.** `Matches` holds at most `MaxMatchCount` matches and `HasMoreMatches` says the text
-  holds more; `GetReplaceAllEdits` still covers every match.
-- **A replace-all has a size bound.** `GetReplaceAllEdits` refuses a result that would pass `MaxReplaceResultLength`:
-  it returns no edit and sets `FailureKind` to `ResultTooLarge` with the reason in `FailureMessage`. The refusal
-  leaves the matches, so the current match still replaces, and the next change of the query or the text clears it.
-- **`MoveToNext` and `MoveToPrevious` wrap and leave the current match behind.** They take the editor selection, so
-  repeated calls walk through the matches, and a zero-width match at the caret is skipped once it is current.
-- **A replacement is a batch of one edit per match.** `GetReplaceAllEdits` and `GetReplaceCurrentEdit` build
-  `TextIncrementalEdit` values, and the host applies them as one batch, so the replacement is one undo step and
-  anchors move per match. Both take the replacement text as an argument: in a regular-expression query it is a
-  substitution pattern, and `preserveCase` gives a replacement the case shape of its match.
-- **`Scope` limits the matches to a range**, such as the selection, and a match that crosses its end is left out.
+- **A slow search continues off the UI thread.** A controller made with a dispatcher gives a search a
+  `MatchBudget` on the calling thread. A search that runs past the budget continues on a pool thread under the
+  cap of `MatchTimeout`. A controller without a dispatcher runs the whole search under the cap.
+- **A search in progress shows no matches.** `IsSearching` is `true` and `Matches` is empty until `Changed` is
+  raised on the dispatcher. A change of the query, the scope or the text ends the search that runs.
+- **The match list is bounded.** `Matches` holds at most `MaxMatchCount` matches, and `HasMoreMatches` says
+  the text holds more. `GetReplaceAllEdits` still covers every match.
+- **`MoveToNext` and `MoveToPrevious` wrap around the text.** They take the editor selection and move past the
+  current match, so repeated calls walk through the matches. A zero-width match at the caret is skipped once
+  it is current.
+- **`Scope` limits the matches to a range**, such as the selection, and a match that crosses its end is left
+  out.
 
-Each binding ships a `FindMatchRenderer`, which paints the matches of the visible lines and marks the current one
-below the selection, and a `FindBar` over one shared body. The host places the bar over the editor; it handles
-Ctrl+F, Ctrl+H, F3 and Shift+F3 itself unless `HandlesEditorKeys` is off for a host that routes strokes through a
-key binding service. The bar is a lookless control and the renderer reads its fills through the text view, so
-the keys of `EditorResourceKeys` color both and follow a switch of the theme variant, as the
-[theming guide](ThemingGuide.md) says. The bar is a group named `Find and replace`, and each field and button has a name
-for what it does, such as `Find`, `Replace with` and `Match case`, because the control shows a glyph or a short word.
+### Replacing
+
+- **A replace-all has a size bound.** `GetReplaceAllEdits` refuses a result that would pass
+  `MaxReplaceResultLength`. It returns no edit and sets `FailureKind` to `ResultTooLarge`, with the reason in
+  `FailureMessage`. The refusal leaves the matches, so the current match still replaces, and the next change
+  of the query or the text clears it.
+- **A replacement is a batch of one edit per match.** `GetReplaceAllEdits` and `GetReplaceCurrentEdit` build
+  `TextIncrementalEdit` values. The host applies them as one batch, so the replacement is one undo step, and
+  anchors move per match.
+- **The replacement text follows the query.** Both methods take the replacement text as an argument. In a
+  regular-expression query it is a substitution pattern, and `preserveCase` gives a replacement the case shape
+  of its match.
+
+### The find bar
+
+Each binding ships a `FindMatchRenderer`, which paints the matches of the visible lines and marks the current
+one below the selection. It also ships a `FindBar` over one shared body. The host places the bar over the
+editor. The bar handles Ctrl+F, Ctrl+H, F3 and Shift+F3 itself, unless `HandlesEditorKeys` is off for a host
+that routes strokes through a key binding service.
+
+The bar is a lookless control, and the renderer reads its fills through the text view. So the keys of
+`EditorResourceKeys` color both, and they follow a switch of the theme variant, as the [theming
+guide](ThemingGuide.md) says. The bar is a group named `Find and replace`. Each field and button has a name
+for what it does, such as `Find`, `Replace with` and `Match case`, because the control shows a glyph or a
+short word.
 
 ## Overview ruler and minimap
 
-`OverviewRuler` is a control that a host places in a column beside an editor, because neither engine has a margin
-collection to the right of the text. It shows the whole document in a narrow strip and scrolls the editor on a click or a
-drag. The facts the signatures do not show:
+`OverviewRuler` is a control that a host places in a column beside an editor, because neither engine has a
+margin collection to the right of the text. It shows the whole document in a narrow strip and scrolls the
+editor on a click or a drag. The facts that the signatures do not show:
 
-- **A mark sits at the fraction of the document its line has.** The ruler reads the visual top of a line from the text
-  view, so a folded line takes the top of its fold and the folded height counts out, and a wrapped line needs no rule.
-  `OverviewRulerOperations` holds the mapping, and it merges marks that touch, so ten thousand marks draw no more bands
-  than the ruler fits.
-- **The strip has lanes.** Tracks added with `AddTrack` mark the left lane and take any `ILineStatusSource`, such as the
-  change and bookmark trackers; `FindMatches` marks the middle lane from a `FindController`; and `ApplyDiagnostics` marks
-  the right lane by severity. The caret line marks the strip across its width.
-- **A source that raises `Changed` is read again only after it did or the text changed.** The ruler keeps the bands of
-  each track, of the find matches and of each severity between renders, so a caret move or a scroll step maps no mark
-  again; a source that raises no event is read on every render.
-- **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the segments again after the
-  text changed enough to move them, as it does for a diagnostics renderer.
-- **The minimap is off until `IsMinimapShown` is set.** It paints one block for each character, one pixel wide, and its window
-  follows the scroll proportionally, so the cost follows the lines of the window and not the document.
-  `MinimapSurface` repaints only the lines that a scroll, an edit or a recolor touched, and `MinimapOptions` bounds it: a
-  document with more lines than `MaxColoredLineCount` paints in one color and never asks for colors.
-- **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor and the
-  ruler share, so it paints fewer columns of each line in a narrow editor group and hides when too few are left. The
-  ruler follows the resize of the editor and of itself, so a host places it in a column beside the editor.
-- **A color source colors the minimap.** `ILineColorSource` answers the runs of a line, and `TextMateHighlightingSession`
-  implements it over the tokens of its model, so the minimap shows the colors of every line and not only the lines on screen;
-  a line the tokenizer has not reached paints in the plain color until `LineColorsChanged` repaints it.
+- **A mark sits at the fraction of the document its line has.** The ruler reads the visual top of a line from
+  the text view. A folded line takes the top of its fold, and the folded height counts out, while a wrapped
+  line needs no rule. `OverviewRulerOperations` holds the mapping.
+- **Marks that touch merge into one band.** The ruler draws at most one band for each minimum mark height, so
+  ten thousand marks draw no more bands than the ruler fits.
+- **The strip has lanes.** Tracks added with `AddTrack` mark the left lane and take any `ILineStatusSource`,
+  such as the change and bookmark trackers. `FindMatches` marks the middle lane from a `FindController`, and
+  `ApplyDiagnostics` marks the right lane by severity. The caret line spans the full width of the strip.
+- **A source that raises `Changed` is read again only when it raises the event or the text changes.** The
+  ruler keeps the bands of each track, of the find matches and of each severity between renders, so a caret
+  move or a scroll step maps no mark again. A source that raises no event is read on every render.
+- **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the segments again
+  after the text changed enough to move them, as it does for a diagnostics renderer.
+- **The minimap is off until `IsMinimapShown` is set.** It paints one one-pixel-wide block for each character,
+  and its window follows the scroll proportionally, so its cost follows the lines of the window and not the
+  document.
+- **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
+  or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLineCount`
+  paints in one color and never asks for colors.
+- **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor
+  and the ruler share, so it paints fewer columns of each line in a narrow editor group, and it hides when too
+  few are left. The ruler follows the resize of the editor and of itself, so a host places it in a column
+  beside the editor.
+- **A color source colors the minimap.** `ILineColorSource` answers the runs of a line.
+  `TextMateHighlightingSession` implements it over the tokens of its model, so the minimap shows the colors of
+  every line and not only the lines on screen.
+- **A line that the tokenizer has not reached paints in the plain color.** It stays plain until
+  `LineColorsChanged` repaints it.
 
 ## Wheel zoom
 
-`WheelZoomAccumulator` turns the deltas of a mouse wheel into whole zoom steps, and `WheelZoomOptions` bounds the
-font size they move:
+`WheelZoomAccumulator` turns the deltas of a mouse wheel into whole zoom steps, and `WheelZoomOptions` bounds
+the font size they move:
 
-- **The accumulator takes the delta of one notch.** A wheel reports a notch as a fixed delta, 120 in WPF and 1 in
-  Avalonia, and `Add` returns a step for each whole notch. A trackpad reports many small deltas, so the rest of an
-  unfinished notch waits for the next event.
-- **A reversal acts at once.** A delta in the other direction than the waiting rest drops the rest, and a delta that
-  is not a finite number adds nothing.
-- **`WheelZoomOptions.Zoom` keeps a size between the bounds.** A size that a host set beyond them is never moved
-  further out, and a zoom toward the bounds brings it back by the step.
+- **The accumulator takes the delta of one notch.** A wheel reports a notch as a fixed delta, 120 in WPF and 1
+  in Avalonia, and `Add` returns a step for each whole notch. A trackpad reports many small deltas, so the
+  rest of an unfinished notch waits for the next event.
+- **A reversal acts at once.** A delta in the other direction than the waiting rest drops the rest, and a
+  delta that is not a finite number adds nothing.
+- **`WheelZoomOptions.Zoom` keeps a size between the bounds.** A size that a host set beyond them is never
+  moved further out, and a zoom toward the bounds brings it back by the step.
 
 ## Bookmarks
 
 `IBookmarkStore` persists the one-based line numbers of bookmarks, which a bookmark model otherwise keeps in
-memory. A bundled store keeps the bookmarks of the `file` document it receives by the path of its file and reports
-`false` for a document that has no file. Take the store that fits the host:
+memory. The two bundled stores keep the bookmarks of a `file` document by the path of its file, and they
+report `false` for a document that has no file. Take the store that fits the host:
 
-- **`BookmarkWorkspaceStore` for a host that opens a project folder.** It keeps the bookmarks of every document in one
-  state file of a `WorkspaceStateStore`, so the folders hold no file per document and the host chooses where the
-  file lives. A file that does not parse or has an unknown `version` fails every load, save and rename and stays as
-  it is, so a host that cannot read a newer file never overwrites it. The
-  [workspace state guide](WorkspaceStateGuide.md) describes the places, keys and concurrent saves.
-- **`BookmarkSidecarStore` for a host with no workspace.** It writes the numbers to a sidecar file next to each
-  document, one decimal line number per line in ascending order, and a reader skips a line that is not a whole
-  number of at least one.
+- **`BookmarkWorkspaceStore` for a host that opens a project folder.** It keeps the bookmarks of every
+  document in one state file of a `WorkspaceStateStore`, so the folders hold no file per document, and the
+  host chooses where that file lives. A file that does not parse, or that has an unknown `version`, fails
+  every load, save and rename and stays as it is, so a host that cannot read a newer file never overwrites it.
+  The [workspace state guide](WorkspaceStateGuide.md) describes the places, keys and concurrent saves.
+- **`BookmarkSidecarStore` for a host with no workspace.** It writes the numbers to a sidecar file next to
+  each document, one decimal line number per line in ascending order, and a reader skips a line that is not a
+  whole number of at least one.
 
 Both follow one contract:
 
-- **`TryLoad` separates failure from empty.** It returns `true` with an empty list when nothing was stored and
-  `false` when the load could not be performed. `TrySave` returns `false` for any save that did not persist the
-  numbers, and the reason is not part of the contract.
-- **The store holds a set, not a sequence.** The numbers are written sorted and de-duplicated, an empty set
-  removes what is stored (the sidecar file, or the entry of the document), and a non-empty set with no number at or
-  above one fails and leaves what is stored untouched.
+- **`TryLoad` separates failure from empty.** It returns `true` with an empty list when nothing was stored,
+  and `false` when the load could not be performed. `TrySave` returns `false` for any save that did not
+  persist the numbers, and the reason is not part of the contract.
+- **The store holds a set, not a sequence.** The numbers are written sorted and de-duplicated. An empty set
+  removes what is stored, the sidecar file or the entry of the document. A non-empty set with no number at or
+  above one fails, and it leaves what is stored untouched.
 - **`TryRename` leaves the new document holding exactly what the old one held.** It returns `true` when the
-  numbers of the old document now sit under the new one and not under the old one, and when nothing was stored for
-  the old document and the new document now holds nothing.
-- **A rename replaces what the new document held.** Numbers stored for the new document are replaced by the old
-  one's, or cleared when the old one had none. `TryRename` returns `false` when the move failed, and then the numbers
-  of the old document are whole.
-- **A host that deletes a document clears its entry.** `TrySave` with an empty set removes the entry, and a deleted
-  document that leaves it behind hands its bookmarks to a new document of the same name, which loads them.
-- **A restore can land on a different line.** The bookmark model matches the numbers against the document when it
-  restores them, so edits between a save and a restore can move a bookmark.
-- **The I/O is synchronous**, so keep the store off per-change handlers; the
-  [deliberate trade-offs](EditorGuide.md#deliberate-trade-offs) describe what a save guarantees.
+  numbers of the old document now sit under the new one and not under the old one. It also returns `true` when
+  nothing was stored for the old document and the new document now holds nothing.
+- **A rename replaces what the new document held.** Numbers stored for the new document are replaced by the
+  old one's, or cleared when the old one had none. `TryRename` returns `false` when the move failed, and then
+  the numbers of the old document are whole.
+- **A host that deletes a document clears its entry.** `TrySave` with an empty set removes the entry. A
+  deleted document that leaves its entry behind hands its bookmarks to a new document of the same name, which
+  loads them.
+- **A restore can land on a different line.** The bookmark model matches the numbers against the document when
+  it restores them, so edits between a save and a restore can move a bookmark.
+- **The I/O is synchronous.** Keep the store off per-change handlers. The [editor
+  guide](EditorGuide.md#deliberate-trade-offs) describes what a save guarantees.
 
-To replace the sidecar store, import once. Load from the workspace store, and when it holds nothing, load from the
-sidecar store. When that holds numbers, save them into the workspace store and then delete the sidecar by saving the
-empty set through the sidecar store:
+To replace the sidecar store with the workspace store, import once. Load from the workspace store, and when it
+holds nothing, load from the sidecar store. When the sidecar holds numbers, save them into the workspace
+store, and then delete the sidecar by saving the empty set through the sidecar store:
 
 ```csharp
 if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sidecars.TryLoad(documentUri, out var old) && old.Count > 0)
@@ -171,59 +194,80 @@ if (step is { Target: { } target } && await ShowAsync(target))
     step.Complete();
 ```
 
-- **A place is recorded when the caret leaves it.** A move of less than `MergeLineDistance` lines (10 by default)
-  from the place the caret is at takes that place along and records nothing. Any other move, to another
+### Recording places
+
+- **A place is recorded when the caret leaves it.** A move of less than `MergeLineDistance` lines (10 by
+  default) from the place the caret is at takes that place along and records nothing. Any other move, to a
   line far away or to another document, puts the place it left on the back list and empties the forward list.
   The distance counts lines, never characters, so a long line and a short one weigh alike.
-- **A jump is recorded on purpose.** A reference, a search result or a diagnostic of the host calls `BeginJump`
-  with the place it leaves, before it opens the other document, and calls `Complete` once the target is shown.
-  While a step is pending, `Observe` takes the place as the new starting point and records nothing, so the caret of
-  a document that opens leaves no place behind. The go to entry points of the language features begin their own
-  jump in the history that is attached to the editor.
+- **A jump is recorded on purpose.** A reference, a search result or a diagnostic of the host calls
+  `BeginJump` with the place it leaves, before it opens the other document, and calls `Complete` once the
+  target is shown. The go to entry points of the language features begin their own jumps in the history that
+  is attached to the editor.
+- **A pending step takes the next caret as the starting point.** While a step is pending, `Observe` takes the
+  place as the new starting point and records nothing, so the caret of a document that opens leaves no place
+  behind.
 - **A step that does not complete changes nothing.** A host that cannot open the target disposes the step, and
-  both lists are as they were. It then calls `HandleDocumentDeleted` for that document when the document is gone,
-  so the next `BeginBack` reaches the next place instead of the same one.
-- **Places move with the text.** `HandleTextChanged` takes each change of a document in order, and a place
-  before the replaced text stays, a place after it moves by the difference in length, and a place inside it or
-  at either end lands after the inserted text. A host that replaces a whole text reports the change that
-  differs, because one change that replaces everything carries every place to the end.
+  both lists are as they were. The host then calls `HandleDocumentDeleted` for a document that is gone or
+  cannot be opened, so the next `BeginBack` reaches the next place instead of the same one.
+- **Places move with the text.** `HandleTextChanged` takes each change of a document in order. A place before
+  the replaced text stays, a place after it moves by the difference in length, and a place inside it or at
+  either end lands after the inserted text.
+- **A host that replaces a whole text reports only the change that differs, because one change that replaces
+  everything carries every place to the end of the text.**
 - **Documents are keyed by `DocumentUri`.** An untitled document has places like a file. The
-  `DocumentIdentityPolicy` of `NavigationHistoryOptions` decides which spellings are one document, so a
-  case-sensitive volume keeps `File.lua` and `file.lua` apart. `HandleDocumentRenamed` covers a rename, a move
-  and a save as of an untitled document, `HandleFolderRenamed` moves the places below a folder, and
+  `DocumentIdentityPolicy` of `NavigationHistoryOptions` decides which spellings name one document, so a
+  case-sensitive volume keeps `File.lua` and `file.lua` apart.
+- **A document's places follow its renames and deletes.** `HandleDocumentRenamed` covers a rename, a move and
+  a save as of an untitled document. `HandleFolderRenamed` moves the places below a folder, and
   `HandleDocumentDeleted` and `HandleFolderDeleted` drop only the places of what is gone.
 - **Each list is bounded.** The back list, the forward list and the list of edit places keep `MaxPlaceCount`
   places (50 by default) each, and the oldest place leaves first.
-- **The last edit location has a list of its own.** `RecordEdit` takes the caret after an edit; an edit within
-  the merge distance of the last edit place replaces it. `BeginLastEdit` goes to the latest edit place away from
-  the caret and then to older ones, `BeginNextEdit` goes back toward the latest, and the next edit starts
-  again from the latest. Going to an edit place puts the place the user left on the back list.
+
+### Edit places
+
+- **The last edit location has a list of its own.** `RecordEdit` takes the caret after an edit. An edit within
+  the merge distance of the last edit place replaces that place.
+- **`BeginLastEdit` and `BeginNextEdit` step through the edit places.** `BeginLastEdit` goes to the latest
+  edit place away from the caret, and then to older ones. `BeginNextEdit` goes back toward the latest, and a
+  new edit starts the walk again from the latest. Going to an edit place puts the place the user left on the
+  back list.
 - **`AvailabilityChanged` tells a command surface** when `CanGoBack`, `CanGoForward`, `CanGoToLastEdit` or
-  `CanGoToNextEdit` changed, on the thread of the call.
+  `CanGoToNextEdit` changes, on the thread that made the call.
 
-The history follows the back and forward rules of VS Code: the same bound of 50 places, the same distance of ten
-lines, the places of a moved file kept with their selections, and the places of a deleted file or folder dropped.
-It differs where this list says:
+### Differences from VS Code
 
-- It keeps two lists and an explicit starting point where VS Code keeps one list with an index, which gives the same
-  result.
+The history follows the back and forward rules of VS Code: the same bound of 50 places, the same distance of
+ten lines, the places of a moved file kept with their selections, and the places of a deleted file or folder
+dropped. It differs in three ways:
+
+- It keeps two lists and an explicit starting point, where VS Code keeps one list with an index. The result is
+  the same.
 - It always records the place a jump leaves, where VS Code lets a similar place win.
-- It steps through the edit places in both directions and passes over the ones near the caret, where VS Code goes
-  to the last one only.
+- It steps through the edit places in both directions and passes over the ones near the caret, where VS Code
+  goes to the last one only.
 
-A host with an AvalonEdit or AvaloniaEdit control does not write that reporting. `NavigationHistoryObserver` of
-the binding reports the caret moves, the focus, the document changes and the edit places of one `TextEditor`, and
-`CreateLocation` reads the place the user is at for a step. It reports a caret only while the text area holds the
-keyboard focus, because the caret of a background editor moves when an edit shifts it, and a host calls
-`HandleActivated` when the user switches to an editor without giving it the focus, such as a click on its tab.
-Several editors of one document set `ReportsTextChanges` to `false` on all but one observer, so a change moves the
-places once.
+### Observing an editor
 
-The observer also attaches its history to the editor, so a host passes the history to no go to call. Each entry point
-of `CodeEditorDefinitionExtensions` and the Ctrl+click of `AttachPointerNavigation` begins a jump from the caret
-before it shows its target and completes it once the target is shown. A request that finds no location, a stale or
-canceled request and a cross-file callback that reports `false` leave the history as it was. A host with a
-`CodeEditor` of its own, and no observer, calls `CodeEditor.AttachNavigationHistory` once and disposes the
-attachment to detach; `CodeEditor.BeginJump(documentUri)` begins the same step for a navigation of the host.
+A host with an AvalonEdit or AvaloniaEdit control writes none of that reporting. `NavigationHistoryObserver`
+of the binding reports the caret moves, the focus, the document changes and the edit places of one
+`TextEditor`, and `CreateLocation` reads the place the user is at for a step.
+
+A caret move counts as a place the user went to only while the text area holds the keyboard focus, because the
+caret of a background editor moves when an edit shifts it. A host calls `HandleActivated` when the user
+switches to an editor without giving it the focus, such as a click on its tab.
+
+Several editors of one document set `ReportsTextChanges` to `false` on all but one observer, so a change moves
+the places once.
+
+The observer also attaches its history to the editor, so the go to calls take no history argument. Each entry
+point of `CodeEditorDefinitionExtensions` and the Ctrl+click of `AttachPointerNavigation` begins a jump from
+the caret before it shows its target, and completes the jump once the target is shown. A request that finds no
+location, a stale or canceled request, and a cross-file callback that reports `false` leave the history as it
+was.
+
+A host with a `CodeEditor` of its own and no observer calls `CodeEditor.AttachNavigationHistory` once, and
+disposes the attachment to detach. `CodeEditor.BeginJump(documentUri)` begins the same step for a navigation
+of the host.
 
 The history is not thread-safe; it belongs to the thread of the editors it observes.

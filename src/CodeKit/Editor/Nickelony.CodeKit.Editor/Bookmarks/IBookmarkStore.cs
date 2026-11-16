@@ -53,7 +53,7 @@ public interface IBookmarkStore
 	/// Two URIs
 	/// that name one document succeed and change nothing. A call that returns <see langword="false"/> leaves the stored
 	/// bookmarks of the old document as they were, so a caller can retry; the new document may then hold a copy. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorNavigationGuide.md#bookmarks">editor guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorNavigationGuide.md#bookmarks">editor navigation guide</see>
 	/// owns how a rename replaces what the new document held.
 	/// </remarks>
 	bool TryRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri);
