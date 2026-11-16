@@ -9,13 +9,16 @@ namespace Nickelony.Toolkit.KeyBindings;
 [Flags]
 public enum KeyModifiers
 {
+	/// <summary>No modifier key, which is the value of a bare key.</summary>
 	None = 0,
 
 	/// <summary>The Alt key (Option on macOS).</summary>
 	Alt = 1,
 
+	/// <summary>The Control key; the Command key of macOS is <see cref="Meta"/>.</summary>
 	Control = 2,
 
+	/// <summary>The Shift key.</summary>
 	Shift = 4,
 
 	/// <summary>The operating-system key.</summary>
