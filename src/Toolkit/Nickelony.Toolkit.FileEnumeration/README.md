@@ -49,14 +49,21 @@ foreach (string file in FileTreeWalker.List(root, root, filter, fileSystem, gitI
 
 ## Remarks
 
-- **Names and paths.** A glob without a slash matches the name of an entry at any depth. A glob with a slash before its last name, or at its start, is anchored at the root and matches segment by segment, and its `**` segment spans folders.
-- **Folders.** A folder that matches is skipped with everything below it, and `ExcludesPath` tests each folder of a path.
-- **Selecting.** `Matches` reads the same globs as a selection: it tells whether one path is chosen by a glob itself, without looking at the folders above it.
-- **Case.** The `LocalPathComparisonPolicy` decides whether casing matters, and the walk uses the same policy to place an entry below the root.
-- **Links.** The walk includes hidden files and skips every link: an entry with a link target, such as a symbolic link or a junction. A cloud-sync placeholder, such as a file that OneDrive keeps on demand, carries the reparse-point attribute without a link target, so the walk lists it whatever the placeholder compatibility mode of the process, and opens none.
-- **The `.gitignore` files.** `GitIgnoreFilter` follows the pattern format of Git: anchoring, `**`, a trailing slash for folders, `!` to include again, and a deeper file overriding a shallower one. It always excludes an entry named `.git`, as Git does, and it does not read POSIX classes such as `[[:alpha:]]`. It caches what it read, so create one for each walk.
-- **The entry filter.** `FileTreeEntryFilter` shows, dims or hides each entry after the globs and the `.gitignore` files ran. A walk skips a hidden entry and does not enter a hidden folder, and it lists only what shows at full strength, so a dimmed entry and everything below a dimmed folder stay out. The rule reads the attributes of the listing, runs on any thread and never throws, and `Invalidate` tells every tree and file list that shares the filter to read again. The [file tree filtering design](https://github.com/Nickelony/Toolkit/blob/main/docs/FileTreeFilteringDesign.md) gives the reasons.
-- **A file system of your own.** `IFileTreeFileSystem` reads the folders, the attributes and the text of a file, so a host with a virtual or remote file system lists its own files with the same walk.
+- **Names and paths.** A glob without a slash matches the name of an entry at any depth. A glob with a slash before its last name,
+  or at its start, is anchored at the root and matches segment by segment, and its `**` segment spans folders.
+- **Folders.** A matching folder is skipped with everything below it, and `ExcludesPath` tests each folder of a path.
+- **Selecting.** `Matches` tells whether one path is chosen by a glob itself, without looking at the folders above it.
+- **Case.** The `LocalPathComparisonPolicy` decides whether casing matters.
+- **Links.** The walk includes hidden files and skips every link, such as a symbolic link or a junction. A cloud-sync placeholder
+  carries the reparse-point attribute without a link target, so the walk lists it and opens none, whatever the placeholder
+  compatibility mode of the process.
+- **The `.gitignore` files.** `GitIgnoreFilter` follows the pattern format of Git and reads neither the global ignore file nor
+  `.git/info/exclude`. It caches what it reads, so create one for each walk.
+- **The entry filter.** `FileTreeEntryFilter` shows, dims or hides each entry after the globs and the `.gitignore` files ran. A walk
+  lists only what shows at full strength, so a dimmed entry and everything below a dimmed folder stay out. The
+  [file tree filtering design](https://github.com/Nickelony/Toolkit/blob/main/docs/FileTreeFilteringDesign.md) gives the reasons.
+- **A file system of your own.** `IFileTreeFileSystem` reads the folders, the attributes and the text of a file, so a host with a
+  virtual or remote file system lists its own files with the same walk.
 
 ## License
 
