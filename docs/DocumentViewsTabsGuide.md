@@ -1,13 +1,14 @@
 # Editor tabs and groups
 
-This page owns the tabs and editor groups that show the views, which an `EditorLayout` holds; the [document views guide](DocumentViewsGuide.md) covers implementing a view.
+This page owns the tabs and editor groups that show the views. An `EditorLayout` holds them, and the [document
+views guide](DocumentViewsGuide.md) covers implementing a view.
 
 ## Tabs and editor groups
 
-`EditorLayout` in the `Nickelony.CodeKit.Documents.Views.Layout` namespace holds which documents an editor area shows
-and where: the **groups**, which are strips of tabs, the tabs of each group and how the groups are arranged. It makes
-no view and touches no control, so a host draws its tab strips from the layout and keeps the view of a tab in
-`EditorTab.Tag`:
+`EditorLayout` in the `Nickelony.CodeKit.Documents.Views.Layout` namespace holds which documents an editor
+area shows and where: the **groups**, which are strips of tabs, the tabs of each group, and how the groups are
+arranged. It makes no view and touches no control, so a host draws its tab strips from the layout and keeps
+the view of a tab in `EditorTab.Tag`:
 
 ```csharp
 var layout = new EditorLayout(store.Options.DocumentIdentity);
@@ -33,45 +34,64 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   the group does not show.
 - **The pinned tabs stand first.** `Pin` and `Unpin` move a tab to the border between the pinned and the other tabs,
   `Open` and `Move` keep a tab on its side of that border, and the rules that close several tabs spare the pinned ones.
-- **A preview tab holds a document that was looked at and not chosen.** `Open` with `isPreview` gives the group a
-  preview tab and replaces the one it holds, in its place, so a group has at most one. `KeepOpen` makes a tab a
-  tab that the next preview leaves alone, and so does pinning it and opening its document again without `isPreview`.
-  The layout never sees an edit and closes the replaced tab without a question, so a host calls `KeepOpen` on the
-  first edit of a preview tab.
-- **Each group keeps its tabs in the order they were shown.** `EditorGroup.RecentTabs` lists the most recent first. A
-  close gives the group to the tab shown most recently before the closed one, and `ActivateRecent` steps along the
-  list: 1 shows the tab shown before the active one, which is what Ctrl+Tab does, and -1 shows the one shown least
-  recently. `Activate` shows a tab and makes its group the active group, whereas `Select` shows it and leaves the
-  active group and the order of use of the groups alone, as a view does for a pane that has no focus.
-- **A split holds any number of groups.** `Split` puts a new group on one of the four sides of a group
-  (`EditorSplitKind.Right`, `Down`, `Left` or `Up`). A group in a split of the same orientation gets the new group as a
-  sibling and shares its room with it, so three columns are one `EditorSplit` of three `Children`, and a group in a split
-  of the other orientation is replaced by a split of the two. `Sizes` holds the share of each child, which `SetSizes`
-  keeps when the user drags a splitter, so a redraw and a restart show them. A group that loses its last tab leaves the
-  layout and its share goes to the other children in proportion to theirs, and the only group of the main area stays,
-  even when it is empty. The new group shows the document of the tab by default, and a host that opens something else
-  beside it, such as a preview, names that document in `documentUri`.
-- **A window of groups is an area.** `MainArea` is the one the host draws in its window, and each `EditorArea` of
-  `FloatingAreas` is a window that holds a group or a split of groups, with its `Bounds` in the pixels of the virtual
-  desktop and its `IsMaximized` flag. `Float` takes a tab, or a whole group, out of its area into a new floating area and
-  keeps its pin, its preview state, its tag, and the identity of a group that floats whole. A floating area that loses
-  its last group leaves the layout. `EditorArea.Root` is the arrangement of an area, `EditorArea.Groups` lists its
-  groups and `EditorLayout.Groups` those of every area, and `ActiveGroup` may stand in a floating area. A host that
-  draws the areas with a docking library takes an adapter from the [docking guide](DockingGuide.md), which keeps
-  the library and the layout in step.
-- **A tab or a group moves whole.** `MoveToNewGroup` moves a tab itself beside a group on any side, so no tab closes and
-  nothing asks about unsaved text, and `MoveGroup` moves a group, with its tabs, its order of use and its id, beside
-  another group, into another area, or, with a `null` kind, into the strip of its target by the rule of `Move`.
-- **`Arrange` reshapes the groups and keeps every tab.** An `EditorArrangement` holds an `EditorAreaArrangement` for each
-  area, made of `EditorArrangementNode`s that name a group by `EditorGroup.Id` or split nodes. A group it omits merges its
-  tabs into the first group of the main area, which shows the tab the omitted group showed when that group was the
-  active one, a group id the layout lacks is created empty, and a floating area is matched by its id, so it keeps its
-  `Tag`. An arrangement that cannot be read throws `ArgumentException` and changes nothing.
-- **One notification per operation.** `TabClosed` names each tab that left, and `IsLastTabOfDocument` tells the host
-  that no group shows the document any more, so it can release the document. `Changed` follows once. A tab that
-  moves to another group closes nothing, and a tab that moves into a group that already shows its document closes.
-- **A rename follows.** `RenameDocument` gives the tabs of a document in every group its new URI, which the
-  [identity changes](DocumentViewsGuide.md#identity-changes) of the coordinator report.
+- **A preview tab holds a document that was looked at and not chosen.** `Open` with `isPreview` gives the
+  group a preview tab, which replaces the preview tab the group holds, so a group has at most one.
+- **`KeepOpen` makes a preview tab stay open.** The next preview leaves that tab alone, and so does pinning it
+  or opening its document again without `isPreview`. The layout never sees an edit, so a host calls `KeepOpen`
+  on the first edit of a preview tab.
+
+> [!WARNING]
+> The layout closes a replaced preview tab without asking, so a preview tab that was edited and not kept open
+> is closed by the next preview.
+
+- **Each group keeps its tabs in the order they were shown.** `EditorGroup.RecentTabs` lists the most recent
+  first, and a close gives the group to the tab shown most recently before the closed one.
+- **`ActivateRecent` steps along that order.** A step of 1 shows the tab shown before the active one, which is
+  what Ctrl+Tab does, and a step of -1 shows the tab shown least recently.
+- **`Select` shows a tab without making its group active.** It leaves the active group and the order of use of
+  the groups alone, as a view does for a pane that has no focus. `Activate` also makes the group active.
+- **A split holds any number of groups.** `Split` puts a new group on one of the four sides of a group:
+  `EditorSplitKind.Right`, `Down`, `Left` or `Up`.
+- **A split of the same orientation takes the new group as a sibling.** The new group shares the room of the
+  group it stands beside, so three columns are one `EditorSplit` of three `Children`. A group in a split of
+  the other orientation, or in none, is replaced by a split of the two.
+- **`Sizes` holds the share of each child.** `SetSizes` keeps the shares when the user drags a splitter, so a
+  redraw and a restart show them.
+- **A group that loses its last tab leaves the layout.** Its share goes to the other children in proportion to
+  theirs. The only group of the main area stays, even when it is empty.
+- **The new group shows the document of the tab by default.** A host that opens something else beside it, such
+  as a preview, names that document in `documentUri`.
+- **A window of groups is an area.** `MainArea` is the area that the host draws in its window. Each
+  `EditorArea` of `FloatingAreas` is a window that holds a group or a split of groups, with its `Bounds` in
+  the pixels of the virtual desktop and its `IsMaximized` flag.
+- **`Float` moves a tab or a whole group into a floating area.** The tab keeps its pin, its preview state and
+  its tag, and a group that floats whole keeps its identity. A floating area that loses its last group leaves
+  the layout.
+- **`EditorArea.Root` is the arrangement of an area.** `EditorArea.Groups` lists its groups, and
+  `EditorLayout.Groups` lists those of every area. `ActiveGroup` may stand in a floating area.
+- **A docking library needs an adapter.** A host that draws the areas with a docking library takes an adapter
+  from the [docking guide](DockingGuide.md), which keeps the library and the layout in step.
+- **A tab moves whole with `MoveToNewGroup`.** It moves the tab itself beside a group on any side, so no tab
+  closes and nothing asks about unsaved text.
+- **A group moves whole with `MoveGroup`.** It moves the group, with its tabs, its order of use and its id,
+  beside another group, into another area, or, with a `null` kind, into the strip of its target by the rule of
+  `Move`.
+- **`Arrange` reshapes the groups and keeps every tab.** An `EditorArrangement` holds an
+  `EditorAreaArrangement` for each area. Each area is made of `EditorArrangementNode`s that name a group by
+  its `EditorGroup.Id`, or that are splits.
+- **A group that the arrangement omits merges its tabs into the first group of the main area.** When the
+  active group is the one omitted, that first group becomes the active group and shows the tab the omitted
+  group showed. A group id that the layout lacks is created empty, and a floating area is matched by its id,
+  so it keeps its `Tag`.
+- **An arrangement that cannot be read changes nothing.** `Arrange` throws `ArgumentException`, and the layout
+  stays as it was.
+- **Each operation notifies the host once.** `TabClosed` names each tab that left, and `IsLastTabOfDocument`
+  tells the host that no group shows the document any more, so it can release the document. `Changed` follows
+  once.
+- **A move closes a tab only into a group that shows its document.** A tab that moves to another group closes
+  nothing, unless that group already shows its document, in which case the tab closes.
+- **A rename follows.** `RenameDocument` moves the tabs of a document in every group to the new URI, the
+  change that the [document views guide](DocumentViewsGuide.md#identity-changes) calls an identity change.
 - **A host stores the layout as plain records.** `Capture` writes an `EditorLayoutState` with an `EditorGroupState` for
   each group and an `EditorTabState` for each tab, which the host serializes with its own context, and `Restore` rebuilds
   the layout from it:
@@ -87,11 +107,14 @@ layout.Restore(
         : EditorTabRestoreDecision.Drop);
 ```
 
-  `Restore` keeps the ids of the groups and areas, drops a document that the restorer drops together with the groups and
-  windows that held only it, and replaces the old layout without asking about unsaved text, so every old tab closes and
-  `TabClosed` reports it. A state it cannot read throws `ArgumentException` and changes nothing. A host that makes a view
-  lazily answers `Keep()` and calls `SetTag` later, which raises `Changed`, and a floating window that was saved on a
-  screen that is gone is fitted with `WindowFitPlanner` (see the [windowing guide](WindowingGuide.md)) before it shows.
+`Restore` keeps the ids of the groups and areas, and it drops a document that the restorer drops, together
+with the groups and windows that held only it. It replaces the old layout without asking about unsaved text,
+so every old tab closes and `TabClosed` reports it. A state that the layout cannot read throws
+`ArgumentException` and changes nothing.
+
+A host that makes a view lazily answers `Keep()` and calls `SetTag` later, which raises `Changed`. The host
+fits a floating window that was saved on a screen that is gone with `WindowFitPlanner` (see the [windowing
+guide](WindowingGuide.md)) before the window shows.
 
 `EditorTabCloser` applies the close rules over the layout and the coordinator, and asks the host before the last
 tab of an unsaved document goes:
@@ -112,12 +135,13 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
 
 - **Only the last tab of an unsaved document asks.** A document is unsaved when its snapshot is dirty or a view
   holds pending edits. A tab whose document another tab still shows closes without a question.
-- **`Keep` stops the close at that tab.** The tabs closed before it stay closed, the ones after it stay open, and the
-  result is `Declined` with the `DeclinedTab`. The default answer is `Keep`, so an answer nothing set loses no text.
+- **`Keep` stops the close at that tab.** The tabs closed before it stay closed, the ones after it stay open,
+  and the result is `Declined` with the `DeclinedTab`. `Keep` is the default value of
+  `EditorTabCloseDecision`, as its zero value, so an answer that nothing set loses no text.
 - **`CloseAsync` closes any tab, pinned or not.** The other rules spare the pinned tabs, and `CloseAllAsync` and
   `CloseAreaAsync` close them only with `includePinned`.
-- **A set of tabs and a window close as one operation.** `CloseAsync` with a list of tabs and `CloseAreaAsync` ask once for
-  each unsaved document, one at a time, and a `Keep` answer stops the rest, so a host that closes a window never keeps
+- **A set of tabs and a window close as one operation.** `CloseAsync` with a list of tabs and `CloseAreaAsync`
+  ask once for each unsaved document, one at a time. A `Keep` answer stops the rest, so a window never keeps
   closing after the user kept a document.
 - **A window that left the layout closes no tab.** `CloseAreaAsync` of an area that docked back, or that belongs to
   another layout, closes nothing, because the tabs of its group stand in another area now.
