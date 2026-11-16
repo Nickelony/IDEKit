@@ -9,11 +9,11 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The provider lists a command only when a person can run it from the palette:
+/// The provider lists a command only when the user can run it from the palette:
 /// a request without arguments must bind (<see cref="CommandDescriptor.RunsWithoutArguments"/>), so a command
 /// that needs arguments stays out until a preset gives it some. Commands of kind <see cref="CommandKind.Query"/>
 /// stay out unless <see cref="CommandQuickPickOptions.IncludeQueries"/> is set. A command of kind
-/// <see cref="CommandKind.Interactive"/> is listed, because a person is present. A command whose availability check
+/// <see cref="CommandKind.Interactive"/> is listed, because the user is present. A command whose availability check
 /// names a reason is listed dimmed, with the reason as the detail line, and cannot be accepted.
 /// </para>
 /// <para>
@@ -105,7 +105,7 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The task completes once the command has started and not once it has ended, because a command
-	/// of kind <see cref="CommandKind.Interactive"/> can wait for a person, and the controller accepts
+	/// of kind <see cref="CommandKind.Interactive"/> can wait for the user, and the controller accepts
 	/// nothing until the task completes.
 	/// </remarks>
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)

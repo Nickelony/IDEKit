@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 public sealed class CommandQuickPickHooks
 {
 	/// <summary>
-	/// Gets the text a command shows as its label, or <see langword="null"/> to show the title of the descriptor.
+	/// Returns the text a command shows as its label, or <see langword="null"/> to show the title of the descriptor.
 	/// </summary>
 	/// <remarks>
 	/// A host that translates its titles passes its lookup here, and one that translates
@@ -24,7 +24,7 @@ public sealed class CommandQuickPickHooks
 	public Func<CommandDescriptor, string?>? GetTitle { get; init; }
 
 	/// <summary>
-	/// Gets the text a command shows beside its label, or <see langword="null"/> to show the category
+	/// Returns the text a command shows beside its label, or <see langword="null"/> to show the category
 	/// of the descriptor.
 	/// </summary>
 	/// <remarks>
@@ -33,7 +33,7 @@ public sealed class CommandQuickPickHooks
 	/// </remarks>
 	public Func<CommandDescriptor, string?>? GetCategory { get; init; }
 
-	/// <summary>Gets the shortcut of a command as display text, or <see langword="null"/> to show none.</summary>
+	/// <summary>Returns the shortcut of a command as display text, or <see langword="null"/> to show none.</summary>
 	/// <remarks>
 	/// A text that is <see langword="null"/> or empty shows no shortcut for that command.
 	/// </remarks>
