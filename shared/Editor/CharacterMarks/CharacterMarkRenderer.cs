@@ -283,10 +283,11 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 	/// </summary>
 	private IReadOnlyList<CharacterMark> GetMarks()
 	{
-		if (_isDisposed || _textArea.Document is not { } document || document.TextLength > _maxTextLength)
+		if (_isDisposed || _textArea.Document is not { } document)
 			return [];
 
-		IReadOnlyList<CharacterMark> marks = _marksCache.GetOrCreate(document, CreateMarks, _revision);
+		// A document over the bound is read as an empty list, so the next edit compares with the list the view was built from.
+		IReadOnlyList<CharacterMark> marks = document.TextLength > _maxTextLength ? [] : _marksCache.GetOrCreate(document, CreateMarks, _revision);
 
 		_readMarks = marks;
 		_readLength = document.TextLength;

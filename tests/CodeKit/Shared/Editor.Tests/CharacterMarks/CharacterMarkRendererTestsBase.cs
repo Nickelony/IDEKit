@@ -401,6 +401,35 @@ public abstract class CharacterMarkRendererTestsBase
 	}
 
 	[TestMethod]
+	public void HandleTextChanged_AnEditOfADocumentLongerThanTheBound_KeepsTheLinesItDidNotTouch()
+	{
+		(TextEditor editor, HostWindow window, CharacterMarkRenderer renderer) = CreateHosted("x\u200B\ny\nz\n");
+
+		using (window)
+		using (renderer)
+		{
+			TextView textView = editor.TextArea.TextView;
+
+			renderer.MaxTextLength = 40;
+			textView.EnsureVisualLines();
+
+			editor.Document.Insert(editor.Document.GetLineByNumber(3).EndOffset, new string('q', 50));
+			textView.EnsureVisualLines();
+
+			for (int keystroke = 0; keystroke < 3; keystroke++)
+			{
+				VisualLine untouched = textView.GetVisualLine(2)!;
+
+				editor.Document.Insert(editor.Document.GetLineByNumber(3).EndOffset, "w");
+
+				Assert.IsFalse(untouched.IsDisposed, "A document over the bound has no marks to rescan, so an edit redraws only the lines it touched.");
+
+				textView.EnsureVisualLines();
+			}
+		}
+	}
+
+	[TestMethod]
 	public void Draw_UsesTheColorsOfItsKeys_AndFollowsAnOverrideOnTheWindow()
 	{
 		(TextEditor editor, HostWindow window, CharacterMarkRenderer renderer) = CreateHosted("a\u200Bb");
