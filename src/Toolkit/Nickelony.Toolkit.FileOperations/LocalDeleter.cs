@@ -1,11 +1,12 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
-/// Deletes files and folders on the local disk, and clears the read-only attribute and retries once when that attribute
-/// is what refused the delete, as a file manager does.
+/// Deletes files and folders on the local disk, and clears the read-only attribute and removes the links of a folder
+/// when either is what refused the delete, as a file manager does.
 /// </summary>
 /// <remarks>
-/// A link inside a folder is never followed, so clearing the attribute cannot reach an item outside the folder.
+/// A link, such as a junction or a symbolic link, is removed itself and never followed, so a delete or the clearing
+/// of an attribute cannot reach an item outside the folder.
 /// </remarks>
 internal static class LocalDeleter
 {
@@ -26,8 +27,8 @@ internal static class LocalDeleter
 		}
 	}
 
-	/// <summary>Deletes a folder with its content.</summary>
-	/// <param name="path">The folder.</param>
+	/// <summary>Deletes a folder with its content, or a link without its target.</summary>
+	/// <param name="path">The folder, or the link.</param>
 	/// <exception cref="IOException">
 	/// An item of the folder is held by another program; the items before it are deleted.
 	/// </exception>
@@ -36,13 +37,47 @@ internal static class LocalDeleter
 	/// </exception>
 	internal static void DeleteFolder(string path)
 	{
+		if (IsLink(path))
+		{
+			DeleteLink(path);
+			return;
+		}
+
 		try
 		{
 			Directory.Delete(path, recursive: true);
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException && ClearReadOnlyBelow(path))
+		catch (Exception exception) when (exception is (IOException and not DirectoryNotFoundException) or UnauthorizedAccessException)
 		{
+			PrepareRetry(path);
 			Directory.Delete(path, recursive: true);
+		}
+	}
+
+	private static bool IsLink(string path)
+	{
+		try
+		{
+			return FileSystemLinkProbe.IsLink(path, File.GetAttributes(path));
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The delete reports a path that does not exist or cannot be read.
+			return false;
+		}
+	}
+
+	// A link is deleted as the item it is, which leaves its target alone. A recursive delete of a folder that holds a
+	// junction is refused on Windows for a process that is not elevated.
+	private static void DeleteLink(string path)
+	{
+		try
+		{
+			Directory.Delete(path, recursive: false);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException && ClearReadOnly(path))
+		{
+			Directory.Delete(path, recursive: false);
 		}
 	}
 
@@ -64,28 +99,40 @@ internal static class LocalDeleter
 		}
 	}
 
-	private static bool ClearReadOnlyBelow(string folderPath)
+	// Removes the links below a folder and clears the read-only attribute of the other items. The first attempt stops
+	// at a link or a read-only item, so the retry finishes what is left, and fails the same way for an item that
+	// another program holds.
+	private static void PrepareRetry(string folderPath)
 	{
-		bool cleared = ClearReadOnly(folderPath);
+		_ = ClearReadOnly(folderPath);
 
 		try
 		{
-			foreach (FileSystemInfo entry in new DirectoryInfo(folderPath).EnumerateFileSystemInfos())
+			foreach (FileSystemInfo entry in new DirectoryInfo(folderPath).EnumerateFileSystemInfos().ToArray())
 			{
-				if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
-					continue;
-
-				if (entry is DirectoryInfo)
-					cleared |= ClearReadOnlyBelow(entry.FullName);
+				if (FileSystemLinkProbe.IsLink(entry.FullName, entry.Attributes))
+					TryDeleteLink(entry.FullName);
+				else if (entry is DirectoryInfo)
+					PrepareRetry(entry.FullName);
 				else
-					cleared |= ClearReadOnly(entry.FullName);
+					_ = ClearReadOnly(entry.FullName);
 			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			// The retry reports the item that cannot be reached.
 		}
+	}
 
-		return cleared;
+	private static void TryDeleteLink(string path)
+	{
+		try
+		{
+			DeleteLink(path);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The retry reports the link that cannot be removed.
+		}
 	}
 }
