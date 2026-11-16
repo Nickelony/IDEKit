@@ -16,11 +16,11 @@ using FocusScope = System.Windows.FrameworkElement;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Maps strokes to the commands of the sample: one catalog and one overrides file serve two dispatchers, which a chain
-/// tries in order. The editor tier answers while an editor has the focus, and the window tier answers anywhere
-/// for the commands that act on the window.
+/// Maps the strokes of the sample to its commands through two dispatchers that share one catalog and one overrides file.
 /// </summary>
 /// <remarks>
+/// A chain tries the dispatchers in order. The editor tier answers while an editor has the focus, and the window tier
+/// answers anywhere for the commands that act on the window.
 /// The window passes every key press to <see cref="HandleKeyDown"/>, so the tabs can open
 /// and close without the bindings following them. Go Back and Go Forward also bind the places of the two bracket keys,
 /// which sit left and right of each other on every layout, so the pair stays under the same fingers where a layout
@@ -105,8 +105,8 @@ internal sealed class SampleKeyBindings
 #if AVALONIA
 	/// <summary>
 	/// The gate that ignores the repeat of a key still held, because Avalonia reports no auto-repeat flag.
-	/// The window sets it.
 	/// </summary>
+	/// <remarks>The window sets it.</remarks>
 	internal KeyRepeatGate? RepeatGate { get; set; }
 #endif
 
