@@ -7,13 +7,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Reports a call to a function that neither the library nor the document declares as an error,
-/// and a second declaration of a function as a warning that points back to the first one, after the markers
-/// and the trailing whitespace.
+/// Reports a call to a function that neither the library nor the document declares as an error, and a repeated
+/// declaration as a warning.
 /// </summary>
 /// <remarks>
 /// The provider composes <see cref="RegexDiagnosticsProvider"/>, so the settings file keeps the checks that apply
-/// to any text.
+/// to any text, such as the markers and the trailing whitespace. The warning's related location is the first
+/// declaration, so a hover can go there.
 /// </remarks>
 internal sealed partial class LuaDiagnosticsProvider : IDiagnosticsProvider
 {
