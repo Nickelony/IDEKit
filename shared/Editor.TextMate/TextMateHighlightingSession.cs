@@ -32,23 +32,46 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// of its colors.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// <see cref="Start(TextView, IGrammar, TextMateTokenTheme, ILogger)"/> creates
 /// an incremental line list over the document, the TextMateSharp <see cref="TMModel"/> bound to it, a style resolver
-/// for the theme, and a colorizer, starts tokenization with the supplied grammar, and inserts the colorizer first
-/// among the view's <see cref="TextView.LineTransformers"/>. The syntax colors are the bottom layer, so a transformer
-/// that colors over them, such as semantic tokens, keeps its colors whenever it was added.
-/// </para>
-/// <para>
+/// for the theme, and a colorizer. It starts tokenization with the supplied grammar and inserts the colorizer first
+/// among the view's <see cref="TextView.LineTransformers"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The syntax colors are the bottom layer, so a transformer that colors over them, such as semantic tokens,
+/// keeps its colors no matter when it was added.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The session is bound to the document it was started with, so following a document swap stays host policy:
 /// dispose the session and start a new one for the new document instead of rebinding.
-/// </para>
-/// <para>
-/// The session owns every part it composes and disposes them in the safe order, because a part disposed
-/// early desynchronizes the session. <see cref="Dispose"/> detaches the colorizer from the model first and disposes
-/// the model afterwards, which also disposes the line list. It removes the colorizer from the view's line transformers
-/// on the view's thread, posted there when called from another thread. <see cref="Dispose"/> is idempotent.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The session owns every part it composes and disposes them in the safe order, because a part disposed early
+/// desynchronizes the session.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="Dispose"/> detaches the colorizer from the model first and disposes the model afterwards,
+/// which also disposes the line list.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Dispose removes the colorizer from the view's line transformers on the view's thread, posted there when called
+/// from another thread. <see cref="Dispose"/> is idempotent.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource, IModelTokensChangedListener
 {
@@ -272,17 +295,33 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	/// it has not read may begin inside a string.
 	/// </returns>
 	/// <remarks>
-	/// <para>
-	/// A line begins inside a string when its first token carries a scope of a string (<c>string.*</c>),
-	/// of a fenced or raw block of Markdown, or of a Python f-string. The grammar of a language
-	/// states its verbatim, raw and heredoc strings, template literals, docstrings and long strings with those scopes,
-	/// so the lines they span are found whatever the language. The result errs towards a line kept: a plain YAML scalar
-	/// that continues on the next line, or an interpolation inside a string, counts as inside.
-	/// </para>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A line begins inside a string when its first token carries a scope of a string (<c>string.*</c>), of a fenced
+	/// or raw block of Markdown, or of a Python f-string.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The grammar of a language states its verbatim, raw and heredoc strings, template literals, docstrings and long
+	/// strings with those scopes, so the lines they span are found whatever the language.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The result errs towards a line kept: a plain YAML scalar that continues on the next line, or an interpolation
+	/// inside a string, counts as inside.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A language the grammar does not cover, or a literal it does not scope as a string, such as a preformatted
-	/// element of HTML, needs a set of the host. Call it on the thread of the view, after the tokenizer has caught up.
-	/// </para>
+	/// element of HTML, needs a set from the host.
+	/// </description>
+	/// </item>
+	/// <item><description>Call it on the thread of the view, after the tokenizer has caught up.</description></item>
+	/// </list>
 	/// </remarks>
 	public IReadOnlySet<int>? GetLinesInsideStrings()
 	{
