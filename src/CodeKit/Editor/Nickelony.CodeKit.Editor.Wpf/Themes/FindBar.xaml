@@ -120,7 +120,7 @@
 								<ToggleButton x:Name="PART_MatchCase" Style="{StaticResource FlatButton}" Content="Aa" />
 								<ToggleButton x:Name="PART_MatchWholeWord" Style="{StaticResource FlatButton}" Content="W" />
 								<ToggleButton x:Name="PART_UseRegex" Style="{StaticResource FlatButton}" Content=".*" />
-								<TextBlock x:Name="PART_Summary" MinWidth="64" Margin="6,0,6,0" VerticalAlignment="Center" />
+								<local:FindBarSummaryText x:Name="PART_Summary" MinWidth="64" Margin="6,0,6,0" VerticalAlignment="Center" />
 								<Button x:Name="PART_Previous" Style="{StaticResource FlatButton}" Content="↑" />
 								<Button x:Name="PART_Next" Style="{StaticResource FlatButton}" Content="↓" />
 								<ToggleButton x:Name="PART_SelectionScope" Style="{StaticResource FlatButton}" Content="Sel" />

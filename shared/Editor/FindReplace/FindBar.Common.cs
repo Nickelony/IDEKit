@@ -54,11 +54,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// and <c>PART_ReplaceInput</c> (text boxes), <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>,
 /// <c>PART_PreserveCase</c>, <c>PART_SelectionScope</c> and <c>PART_ReplaceToggle</c> (toggle buttons),
 /// <c>PART_Previous</c>, <c>PART_Next</c>, <c>PART_Close</c>, <c>PART_Replace</c> and <c>PART_ReplaceAll</c> (buttons)
-/// and <c>PART_Summary</c> (a text block), and a template that lacks a part leaves its behavior off. The query,
-/// the replacement text and the switches live in the bar while the template lacks their parts, and move into the parts
-/// when the template is applied. The look is a key of <see cref="EditorResourceKeys"/> or a property of the control,
-/// and the states are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>. The call members run on the thread
-/// that owns the editor.
+/// and <c>PART_Summary</c> (a text block, which the bar makes a polite live region),
+/// and a template that lacks a part leaves its behavior off. The query, the replacement text and the switches
+/// live in the bar while the template lacks their parts, and move into the parts when the template is applied.
+/// The look is a key of <see cref="EditorResourceKeys"/> or a property of the control, and the states
+/// are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>. The call members run on the thread that owns
+/// the editor.
 /// </para>
 /// </remarks>
 public partial class FindBar
@@ -273,6 +274,7 @@ public partial class FindBar
 			SummaryPart.Text = SummaryText;
 
 		SetSummaryToolTip(_summaryToolTip);
+		PublishSummaryToAutomation();
 		DescribeParts(parts);
 
 		if (_replaceToggle is not null)
@@ -357,6 +359,7 @@ public partial class FindBar
 			SummaryPart.Text = text;
 
 		SetSummaryToolTip(toolTip);
+		PublishSummaryToAutomation();
 		SetHasProblem(isProblem);
 	}
 

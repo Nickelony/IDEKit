@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.FindReplace;
 #if AVALONIA
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -8,6 +9,7 @@ using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
@@ -17,8 +19,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers what the find bar reports to assistive technology: a group with a name, and a name and a role for each field
-/// and button.
+/// Covers what the find bar reports to assistive technology: a group with a name, a name and a role for each field
+/// and button, and the match counter as live text.
 /// </summary>
 [STATestClass]
 public sealed class FindBarAutomationTests
@@ -59,6 +61,40 @@ public sealed class FindBarAutomationTests
 			}
 		}
 	}
+
+	[TestMethod]
+	public void MatchCounter_IsListedAsLiveTextNamedByItsMessageWhileItHoldsOne()
+	{
+		var bar = new FindBar(TestHost.CreateEditor("foo Foo foo"));
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+
+			Assert.IsFalse(SummaryPeerOf(bar).IsControlElement(), "An empty counter says nothing.");
+			Assert.IsFalse(SummaryPeerOf(bar).IsContentElement(), "An empty counter says nothing.");
+
+			bar.Query = new FindQuery("foo");
+
+			AutomationPeer peer = SummaryPeerOf(bar);
+
+			Assert.AreEqual("1 of 3", peer.GetName());
+			Assert.IsTrue(peer.IsControlElement());
+			Assert.IsTrue(peer.IsContentElement());
+			Assert.AreEqual(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(bar.SummaryPart!));
+
+			bar.Query = new FindQuery("absent");
+
+			Assert.AreEqual("No results", SummaryPeerOf(bar).GetName());
+		}
+	}
+
+	private static AutomationPeer SummaryPeerOf(FindBar bar) =>
+#if AVALONIA
+		ControlAutomationPeer.CreatePeerForElement(bar.SummaryPart!);
+#else
+		UIElementAutomationPeer.CreatePeerForElement(bar.SummaryPart!);
+#endif
 
 	private static Control PartOf(FindBar bar, string name) =>
 #if AVALONIA

@@ -85,6 +85,17 @@ public partial class FindBar : TemplatedControl
 
 	private void SetHasProblem(bool hasProblem) => SetAndRaise(HasProblemProperty, ref _hasProblem, hasProblem);
 
+	// The counter is a live region that a text block of a template does not list to automation by default, and an empty counter says nothing, so
+	// the block joins the content view only while it holds text.
+	private void PublishSummaryToAutomation()
+	{
+		if (SummaryPart is null)
+			return;
+
+		AutomationProperties.SetLiveSetting(SummaryPart, AutomationLiveSetting.Polite);
+		AutomationProperties.SetAccessibilityView(SummaryPart, string.IsNullOrEmpty(SummaryText) ? AccessibilityView.Raw : AccessibilityView.Content);
+	}
+
 	private void SetSummaryToolTip(string? toolTip)
 	{
 		if (SummaryPart is not null)
