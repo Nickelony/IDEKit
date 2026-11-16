@@ -474,7 +474,7 @@ canceled. `reportFault` receives each failure the provider contained, such as a 
 
 ### Open editors
 
-`OpenEditorsQuickPickProvider` in `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation` lists the tabs that `listOpenTabs` returns,
+`OpenEditorsQuickPickProvider` in `Nickelony.Toolkit.QuickPick` lists the tabs that `listOpenTabs` returns,
 in that order, so a host that orders its tabs by recent use gets the order of VS Code. A row shows the title, the
 folder of the document and the unsaved text, and a query matches the title and the folder as a path.
 
@@ -651,7 +651,7 @@ Every text that a library mode shows is an option of its `...QuickPickOptions` t
 member, so a host localizes it. Each of those types carries the `Name` and `Placeholder` of its mode, every one
 but `GoToLineQuickPickOptions` its `EmptyText`, because the go to line mode always lists a row, and beside them the
 hints, the separators and the joiners that the type documents, as
-[`OpenEditorsQuickPickOptions`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/Navigation/OpenEditorsQuickPickOptions.cs)
+[`OpenEditorsQuickPickOptions`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/OpenEditorsQuickPickOptions.cs)
 shows.
 
 The list of modes takes its hint and its empty row from `QuickPickControllerOptions.HelpModePlaceholder` and

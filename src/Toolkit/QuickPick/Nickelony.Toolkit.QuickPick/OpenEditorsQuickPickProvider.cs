@@ -1,7 +1,6 @@
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.QuickPick;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+namespace Nickelony.Toolkit.QuickPick;
 
 /// <summary>
 /// Lists the open tabs of the host in the mode that the prefix <c>edt </c> selects, and activates the tab

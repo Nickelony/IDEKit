@@ -156,10 +156,11 @@ host with no editor, such as a 3D view, takes a command palette without a `CodeK
 
 The modes that list what a `CodeKit` package owns implement the provider contract of `Toolkit.QuickPick` in that
 package. The files mode sits in `Toolkit.QuickPick.Files`, which owns the file list, the command mode sits in
-`Toolkit.QuickPick.Commands`, which lists a `Toolkit.Commands` catalog, and the go to line, open
-editors and symbol modes sit in `LanguageFeatures.Controllers`, which drives `IDocumentSymbolProvider` and
-`IWorkspaceSymbolProvider`. `Toolkit.QuickPick` cannot hold them, because it would then reference `CodeKit` and
-break the family rule.
+`Toolkit.QuickPick.Commands`, which lists a `Toolkit.Commands` catalog, and the go to line and symbol modes sit in
+`LanguageFeatures.Controllers`, which drives the editor, `IDocumentSymbolProvider` and `IWorkspaceSymbolProvider`.
+`Toolkit.QuickPick` cannot hold them, because it would then reference `CodeKit` and break the family rule. The open
+editors mode names no `CodeKit` type, because the host describes its tabs with `OpenTabDescriptor`, so it sits in
+`Toolkit.QuickPick`.
 
 `Editor.Bookmarks` holds the one file-persistence seam of `Editor` (`IBookmarkStore`, with the sidecar file system and
 the workspace state file behind it), because a bookmark set is the only `Editor` data that outlives its document session, and the document

@@ -1,6 +1,5 @@
-using Nickelony.Toolkit.QuickPick;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+namespace Nickelony.Toolkit.QuickPick;
 
 /// <summary>
 /// Carries the choices of the open editors mode: how it shows the folder of a document, how it marks

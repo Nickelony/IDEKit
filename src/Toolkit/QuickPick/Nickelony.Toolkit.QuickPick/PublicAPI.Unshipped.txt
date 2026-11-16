@@ -25,6 +25,35 @@ Nickelony.Toolkit.QuickPick.LineColumnQuery.Line.get -> int
 Nickelony.Toolkit.QuickPick.LineColumnQuery.Line.init -> void
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery() -> void
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery(int Line, int? Column) -> void
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions!
+static Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.Default.get -> Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.EmptyText.get -> string!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.EmptyText.init -> void
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.Equals(Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions? other) -> bool
+override Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.GetHashCode() -> int
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.Name.get -> string!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.Name.init -> void
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.OpenEditorsQuickPickOptions() -> void
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.Placeholder.init -> void
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.RootPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.RootPaths.init -> void
+override Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.ToString() -> string!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.UnsavedText.get -> string?
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.UnsavedText.init -> void
+static Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.operator !=(Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions? left, Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions? right) -> bool
+static Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.operator ==(Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions? left, Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions? right) -> bool
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.EmptyText.get -> string!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.Name.get -> string!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.OpenEditorsQuickPickProvider(System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>! listOpenTabs, System.Action<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>! activate, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions? options = null) -> void
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickProvider.Prefix.get -> string!
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.<Clone>$() -> Nickelony.Toolkit.QuickPick.OpenTabDescriptor!
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!

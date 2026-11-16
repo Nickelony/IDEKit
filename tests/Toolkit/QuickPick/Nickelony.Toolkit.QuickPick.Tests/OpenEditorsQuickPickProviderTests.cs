@@ -1,8 +1,6 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.QuickPick;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
+namespace Nickelony.Toolkit.QuickPick.Tests;
 
 /// <summary>
 /// Covers the open editors mode: the order of the tabs, what a row shows, the filter, and the activation of the tab

@@ -582,29 +582,6 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvi
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Placeholder.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Prefix.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Preview(Nickelony.Toolkit.QuickPick.QuickPickItem! item) -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.EmptyText.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.EmptyText.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.OpenEditorsQuickPickOptions() -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.RootPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.RootPaths.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.UnsavedText.get -> string?
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.UnsavedText.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.EmptyText.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Name.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.OpenEditorsQuickPickProvider(System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>! listOpenTabs, System.Action<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>! activate, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? options = null) -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Placeholder.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Prefix.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController
 Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.CanShrink.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.Dispose() -> void
@@ -823,9 +800,6 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOption
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.ToString() -> string!
-override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.ToString() -> string!
@@ -954,9 +928,6 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions!
-static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenMapper.TryCarry(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens, long version, Nickelony.CodeKit.Text.Editing.ChangeTracker! changes, int textLength, int maxChanges, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! carried) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.Empty.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions!

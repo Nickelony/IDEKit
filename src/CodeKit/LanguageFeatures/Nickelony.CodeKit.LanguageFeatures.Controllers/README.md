@@ -67,10 +67,11 @@ else if (directive.AllItemsFilteredOut)
   forwards each typed character and the replacement of its document.
 - **The controller owns the triggers, the debounce and the rule that the newest request wins.** An editor binding
   creates it with its `CompletionControllerFactory.Create`.
-- **The editor modes of the quick pick live here.** `GoToLineQuickPickProvider` (`:`) and `OpenEditorsQuickPickProvider`
-  (`edt `) move the caret and list the open tabs, and `DocumentSymbolQuickPickProvider` (`@`, `@:`) and
-  `WorkspaceSymbolQuickPickProvider` (`#`) drive `IDocumentSymbolProvider` and `IWorkspaceSymbolProvider`. All four
-  implement the provider contract of `Nickelony.Toolkit.QuickPick`; the [quick pick
+- **The editor modes of the quick pick live here.** `GoToLineQuickPickProvider` (`:`) moves the caret, and
+  `DocumentSymbolQuickPickProvider` (`@`, `@:`) and `WorkspaceSymbolQuickPickProvider` (`#`) drive
+  `IDocumentSymbolProvider` and `IWorkspaceSymbolProvider`. All three implement the provider contract of
+  `Nickelony.Toolkit.QuickPick`, and the open editors mode (`OpenEditorsQuickPickProvider`, `edt `) sits in that package
+  itself; the [quick pick
   guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#quick-open-open-editors-and-go-to-line)
   owns their rules.
 - **The library never rewrites snippet text on the wire.** `SnippetExpander.Default.Expand` models the tabstop syntax,
