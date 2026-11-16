@@ -110,6 +110,53 @@ public sealed class OutputLineSplitterTests
 	}
 
 	[TestMethod]
+	public void Append_ALineOfExactlyTheMaximumThenCarriageReturnLineFeed_IsDeliveredOnceWithoutAnEmptyLine()
+	{
+		var lines = new List<string>();
+		var splitter = new OutputLineSplitter(lines.Add);
+
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength) + "\r\nnext\r\n");
+
+		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineLength), "next"], lines);
+	}
+
+	[TestMethod]
+	public void Append_ACarriageReturnThatBeginsAReadAfterAFullLine_IsDroppedWithItsLineFeed()
+	{
+		var lines = new List<string>();
+		var splitter = new OutputLineSplitter(lines.Add);
+
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength));
+		splitter.Append("\r");
+		splitter.Append("\nnext\n");
+
+		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineLength), "next"], lines);
+	}
+
+	[TestMethod]
+	public void Append_ACarriageReturnAfterAFullLineThatNoLineFeedFollows_BelongsToTheNextLine()
+	{
+		var lines = new List<string>();
+		var splitter = new OutputLineSplitter(lines.Add);
+
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength) + "\rtail\n");
+
+		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineLength), "\rtail"], lines);
+	}
+
+	[TestMethod]
+	public void Complete_ACarriageReturnAfterAFullLine_DeliversNoEmptyLine()
+	{
+		var lines = new List<string>();
+		var splitter = new OutputLineSplitter(lines.Add);
+
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength) + "\r");
+		splitter.Complete();
+
+		Assert.AreEqual(OutputLineSplitter.MaxLineLength, Assert.ContainsSingle(lines).Length);
+	}
+
+	[TestMethod]
 	public void Append_AfterTheCallbackThrew_DeliversNothingMoreAndDoesNotThrow()
 	{
 		int calls = 0;

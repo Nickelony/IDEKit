@@ -7,10 +7,11 @@ namespace Nickelony.Toolkit.Subprocess;
 /// Splits the text of a redirected stream into lines and hands each line to a host callback while the process runs.
 /// </summary>
 /// <remarks>
-/// A line ends at a line feed, and the carriage return before it is dropped. A line that reaches
-/// <see cref="MaxLineLength"/> characters is delivered in pieces, so a stream without line terminators cannot grow
-/// the buffer without bound. The callback runs on the caller's thread; an exception it throws ends the callbacks,
-/// and the splitter drops the rest of the text so the stream keeps draining.
+/// A line ends at a line feed, and the carriage return before it is dropped, also when the line
+/// holds exactly <see cref="MaxLineLength"/> characters. A line that reaches <see cref="MaxLineLength"/> characters
+/// is delivered in pieces, so a stream without line terminators cannot grow the buffer without bound. The callback runs
+/// on the caller's thread; an exception it throws ends the callbacks, and the splitter drops the rest of the text
+/// so the stream keeps draining.
 /// </remarks>
 internal sealed class OutputLineSplitter
 {
@@ -21,6 +22,9 @@ internal sealed class OutputLineSplitter
 	private readonly StringBuilder _line = new();
 
 	private bool _isEnded;
+
+	// A carriage return that follows a full line may be the first half of its CRLF, so it waits for the next character.
+	private bool _holdsCarriageReturn;
 
 	internal OutputLineSplitter(Action<string> lineReceived) => _lineReceived = lineReceived;
 
@@ -64,10 +68,26 @@ internal sealed class OutputLineSplitter
 		{
 			if (_line.Length == MaxLineLength)
 			{
+				if (!_holdsCarriageReturn && piece[0] == '\r')
+				{
+					_holdsCarriageReturn = true;
+					piece = piece[1..];
+
+					continue;
+				}
+
 				Deliver(trimCarriageReturn: false);
 
 				if (_isEnded)
 					return;
+
+				if (_holdsCarriageReturn)
+				{
+					_ = _line.Append('\r');
+					_holdsCarriageReturn = false;
+				}
+
+				continue;
 			}
 
 			int count = Math.Min(MaxLineLength - _line.Length, piece.Length);
@@ -84,7 +104,9 @@ internal sealed class OutputLineSplitter
 	)]
 	private void Deliver(bool trimCarriageReturn)
 	{
-		if (trimCarriageReturn && _line.Length > 0 && _line[^1] == '\r')
+		if (trimCarriageReturn && _holdsCarriageReturn)
+			_holdsCarriageReturn = false;
+		else if (trimCarriageReturn && _line.Length > 0 && _line[^1] == '\r')
 			_line.Length--;
 
 		string line = _line.ToString();
