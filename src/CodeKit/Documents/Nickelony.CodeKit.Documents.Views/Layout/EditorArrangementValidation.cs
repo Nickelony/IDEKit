@@ -8,9 +8,13 @@ internal static class EditorArrangementValidation
 	/// <param name="mainAreaId">The id the main area keeps when the arrangement names none.</param>
 	/// <returns>The group ids, none of them repeated.</returns>
 	/// <exception cref="ArgumentException">
-	/// A node is both a group and a split or neither, a split has fewer than two children or sizes
-	/// that do not match them, a group or an area id is named twice, an id is empty, or the main area has a place
-	/// of its own.
+	/// The arrangement cannot be read, and the layout stays as it was:
+	/// <list type="bullet">
+	/// <item><description>A node is both a group and a split, or neither.</description></item>
+	/// <item><description>A split has fewer than two children, or sizes that do not match them.</description></item>
+	/// <item><description>A group id or an area id is named twice, or an id is empty.</description></item>
+	/// <item><description>The main area has a place of its own.</description></item>
+	/// </list>
 	/// </exception>
 	internal static IReadOnlyList<string> Validate(EditorArrangement arrangement, string mainAreaId)
 	{

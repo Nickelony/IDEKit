@@ -13,26 +13,49 @@ namespace Nickelony.CodeKit.Documents.Views.Layout;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A layout always holds one area, <see cref="MainArea"/>, which always holds a group that may be empty.
+/// A layout always holds one area, <see cref="MainArea"/>, which always holds a group
+/// that may be empty. <see cref="Split"/> adds a group beside another and shows the same document in it with a tab
+/// of its own, so one document can have a tab, and a view, in several groups.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A group that loses its last tab leaves the layout and its neighbors take its room, unless it is the only group
-/// of the main area, and a floating area that loses its last group leaves too. <see cref="Split"/> adds a group
-/// beside another and shows the same document in it with a tab of its own, so one document can have a tab, and a view,
-/// in several groups. A tab that is closed leaves <see cref="EditorGroup.ActiveTab"/> on the tab shown most recently
-/// before it.
-/// </para>
-/// <para>
-/// The layout is engine-free and creates no view: the host makes the view
+/// of the main area. A floating area that loses its last group leaves too.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A tab that is closed leaves <see cref="EditorGroup.ActiveTab"/> on the tab shown most recently before it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The layout is engine-free and creates no view. The host makes the view
 /// of a tab before it calls <see cref="Open"/> or <see cref="Split"/>, keeps it in <see cref="EditorTab.Tag"/>,
-/// and disposes it when <see cref="TabClosed"/> reports the tab. Documents are told apart under the identity
-/// policy of the constructor, so a tab and a store record that name one document match. A layout belongs to the thread
-/// of the editors it describes and is not thread-safe. <see cref="EditorTabCloser"/> applies the close rules and asks
-/// the host about unsaved documents.
-/// </para>
-/// <para>
+/// and disposes it when <see cref="TabClosed"/> reports the tab.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Documents are told apart under the identity policy of the constructor, so a tab and a store record that name
+/// one document match.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A layout belongs to the thread of the editors it describes and is not thread-safe.
+/// <see cref="EditorTabCloser"/> applies the close rules and asks the host about unsaved documents.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// An operation changes the layout first and raises <see cref="TabClosed"/> for each tab it closed,
 /// then <see cref="Changed"/> once, so a handler reads a layout that is whole. A handler may call
 /// the layout again, and a fault of a handler reaches the caller of the operation.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class EditorLayout
 {
@@ -150,8 +173,7 @@ public sealed class EditorLayout
 	/// </param>
 	/// <param name="index">
 	/// The place of a new tab in the strip, kept after the pinned tabs, or <see langword="null"/> for the end.
-	/// An existing tab stays where it is, and a new preview tab that replaces another takes the place
-	/// of the one it replaces.
+	/// An existing tab stays where it is, and a new preview tab that replaces another takes its place.
 	/// </param>
 	/// <param name="isPreview">
 	/// Whether the tab is a preview tab, which replaces the preview tab the group holds already and which the user
@@ -661,20 +683,36 @@ public sealed class EditorLayout
 	/// <param name="arrangement">The shape to give the groups of every area.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="arrangement"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The arrangement cannot be read: a node is both a group and a split or neither, a split has fewer than two
-	/// children or sizes that do not match them, a group or an area id is named twice, an id is empty, or the main
-	/// area has bounds. The layout stays as it was.
+	/// The arrangement cannot be read, and the layout stays as it was:
+	/// <list type="bullet">
+	/// <item><description>A node is both a group and a split, or neither.</description></item>
+	/// <item><description>A split has fewer than two children, or sizes that do not match them.</description></item>
+	/// <item><description>A group id or an area id is named twice, or an id is empty.</description></item>
+	/// <item><description>The main area has bounds.</description></item>
+	/// </list>
 	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// A group that the arrangement names keeps its tabs and takes the place the arrangement gives it, in any area.
-	/// Areas match by id, so an area keeps its <see cref="EditorArea.Tag"/>, and a floating
-	/// area that the layout lacks is created. A group that the arrangement omits merges its tabs into the first
-	/// group of the main area, by the rule of <see cref="Move"/>, and leaves, and a group id that the layout lacks
-	/// is created empty. When the active group is omitted, that first group becomes the active group and shows the tab
-	/// the omitted group showed. An arrangement may hold empty groups, which stay until a tab arrives and leaves
-	/// or the next arrangement omits them.
+	/// Areas match by id, so an area keeps its <see cref="EditorArea.Tag"/>, and a floating area that the layout lacks
+	/// is created.
 	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A group that the arrangement omits merges its tabs into the first group of the main area,
+	/// by the rule of <see cref="Move"/>, and leaves. When the active group is omitted, that first group becomes
+	/// the active group and shows the tab the omitted group showed.
+	/// </description>
+	/// </item>
+	/// <item><description>A group id that the layout lacks is created empty.</description></item>
+	/// <item>
+	/// <description>
+	/// An arrangement may hold empty groups, which stay until a tab arrives and leaves or the next arrangement
+	/// omits them.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// <para>
 	/// The result is normal: a split of the orientation of its parent joins it, and the main area keeps a group.
 	/// The call raises <see cref="Changed"/> once, and <see cref="TabClosed"/> only for a tab that merged into a group
@@ -750,9 +788,16 @@ public sealed class EditorLayout
 	/// <paramref name="state"/> or <paramref name="restorer"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The version is unknown, the arrangement cannot be read as <see cref="Arrange"/> says, a group state names
-	/// an id the arrangement lacks, two group states name one id, or a group state holds a <see langword="null"/> tab.
-	/// The layout stays as it was, the restorer is not asked, and the host opens its defaults.
+	/// The state is refused when one of these holds, and then the layout stays as it was, the restorer is not asked,
+	/// and the host opens its defaults:
+	/// <list type="bullet">
+	/// <item><description>The version is unknown.</description></item>
+	/// <item><description>The arrangement cannot be read as <see cref="Arrange"/> says.</description></item>
+	/// <item>
+	/// <description>A group state names an id the arrangement lacks, or two group states name one id.</description>
+	/// </item>
+	/// <item><description>A group state holds a <see langword="null"/> tab.</description></item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// <paramref name="restorer"/> returned <see langword="null"/>.
@@ -762,11 +807,26 @@ public sealed class EditorLayout
 	/// A restore creates the groups of the state with their ids, asks the restorer for each tab, removes the groups
 	/// that ended empty from the arrangement, and arranges the rest. The areas keep their ids, and the floating areas
 	/// open with the saved bounds, which a host fits to the screens that exist with <see cref="WindowFitPlanner"/>.
-	/// The active group falls back to the first group that holds a tab, and the main area keeps one group
-	/// even when no tab remains. It repairs what it can: missing sizes become equal shares, and sizes that do not sum
-	/// to 1 are scaled. A text that is no document URI, and a second tab of one document in a group,
-	/// are dropped without asking the restorer.
 	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The active group falls back to the first group that holds a tab, and the main area keeps one group
+	/// even when no tab remains.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The restore repairs what it can: missing sizes become equal shares, and sizes that do not sum to 1 are scaled.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A text that is no document URI, and a second tab of one document in a group, are dropped without asking
+	/// the restorer.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// <para>
 	/// A restore replaces the old layout without asking about unsaved text: every old tab
 	/// closes and <see cref="TabClosed"/> reports it, and <see cref="Changed"/> follows once. A host calls it at start

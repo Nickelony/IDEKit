@@ -11,21 +11,34 @@ namespace Nickelony.CodeKit.Documents.Views.Layout;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A rule chooses its tabs when it starts and spares the pinned tabs, except <c>CloseAsync</c>, which closes the tabs
-/// it is given, and <see cref="CloseAllAsync"/> and <see cref="CloseAreaAsync"/> with <c>includePinned</c>.
-/// The closer closes the chosen tabs one at a time in strip order, and the tabs of a set or an area as one operation.
+/// A rule chooses
+/// its tabs when it starts, and it spares the pinned tabs, except <c>CloseAsync</c>, which closes the tabs it is given,
+/// and <see cref="CloseAllAsync"/> and <see cref="CloseAreaAsync"/> with <c>includePinned</c>. The closer closes
+/// the chosen tabs one at a time in strip order, and the tabs of a set or an area as one operation.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A tab needs an answer from the host when no other tab shows its document and the document has unsaved changes,
 /// which the coordinator reports as a dirty snapshot or a view with pending edits. A tab whose document another tab
 /// still shows closes without a question, so closing one of two views of an unsaved document never asks.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The host saves or drops the changes inside its answer, because only it knows how, such as the file
-/// to give an untitled document. The answer <see cref="EditorTabCloseDecision.Close"/> closes the tab,
-/// and <see cref="EditorTabCloseDecision.Keep"/> stops the whole close at that tab. The closer calls the host
-/// on the thread of the dispatcher before the first await of the hook, and it awaits the returned task off that thread.
-/// Operations run one after another, so the host is never asked twice at once, and a tab that closed while an operation
-/// waited is skipped.
-/// </para>
+/// to give an untitled document. <see cref="EditorTabCloseDecision.Close"/> closes the tab,
+/// and <see cref="EditorTabCloseDecision.Keep"/> stops the whole close at that tab.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The closer calls the host on the thread of the dispatcher before the first await of the hook,
+/// and it awaits the returned task off that thread. Operations run one after another, so the host is never asked
+/// twice at once, and a tab that closed while an operation waited is skipped.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
 /// A host disposes
 /// the views of the closed tabs when <see cref="EditorLayout.TabClosed"/> reports them, because the closer closes a tab
@@ -49,10 +62,10 @@ public sealed class EditorTabCloser : IDisposable
 	/// <param name="layout">The layout whose tabs the closer closes.</param>
 	/// <param name="coordinator">The coordinator that says which documents have unsaved changes.</param>
 	/// <param name="confirmCloseAsync">
-	/// Asks the host what to do with the unsaved changes of the document of a tab that is about to close,
-	/// and saves or drops them. The closer calls it on the thread of <paramref name="dispatcher"/> before the first
-	/// await of the hook, and never twice at once, so its code up to the first await may show a window.
-	/// The token is canceled when the caller of the close cancels its token or the closer is disposed.
+	/// Asks the host what to do with the unsaved changes of a tab's document that is about to close:
+	/// save them or drop them. The closer calls it on the dispatcher thread before the first await,
+	/// and never twice at once, so the code before that await may show a window. The token is canceled when the close
+	/// is canceled or the closer is disposed.
 	/// </param>
 	/// <param name="dispatcher">
 	/// The dispatcher of the thread that owns the layout, on which every layout change and every call of the hook runs.
