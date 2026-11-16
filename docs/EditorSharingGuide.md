@@ -5,10 +5,10 @@ under `shared/` is compiled into each package that needs it through a `<Compile>
 two suites share lives under `tests/CodeKit/` the same way.
 
 This guide says when a piece is shared that way, how a shared file is shaped, and which pieces stay
-per-binding. The tier model and the pieces a binding reuses and writes are in the [editor binding
-guide](EditorBindingGuide.md), and the [architecture guide](ArchitectureGuide.md) owns the reasons, in its
-[one home for a rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule) and
-[internals](ArchitectureGuide.md#internals) sections.
+per-binding. The [editor binding guide](EditorBindingGuide.md) states the tier model and the pieces a binding
+reuses and writes. The [architecture guide](ArchitectureGuide.md) owns the reasons, in its
+[internals](ArchitectureGuide.md#internals) section, and the [namespaces
+guide](ArchitectureNamespacesGuide.md#one-home-for-a-rule) states the one-home rule.
 
 - [Per-binding source, tests and mirrors](EditorSharingPerBindingGuide.md) owns what stays per-binding,
   how the test source is shared, and the optional-integration mirrors.
@@ -29,21 +29,22 @@ guide](EditorBindingGuide.md), and the [architecture guide](ArchitectureGuide.md
 Prefer A, then B, then C. Lever A removes the duplicate type entirely; lever B removes the duplicate
 file; lever C leaves both files and removes only the repeated text.
 
-A type moves down a tier when it names no engine type. The [one-home
-rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule) says where a rule that two families need lives.
+A type moves down a tier when it names no engine type. The [namespaces
+guide](ArchitectureNamespacesGuide.md#one-home-for-a-rule) says where a rule that two families need lives.
 
 Lever A extends to shared helpers:
 
-- An engine-free type that needs a dependency `Editor` must not take moves to a neutral package beside `Editor` that
-  can hold it; `Nickelony.CodeKit.Markdown` is the worked example
-  ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
+- An engine-free type that needs a dependency `Editor` must not take moves to a neutral package beside
+  `Editor` that can hold it; `Nickelony.CodeKit.Markdown` is the worked example ([editor binding
+  guide](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
   with a direct test: `NumericValidation` is `CodeKit.Text.Validation` and `TextMatchProbe` is `CodeKit.Text`.
 - The helpers that `Editor` reads from the text model, such as `LineTerminatorProbe` and `TextLineEnumerator`, are
   public API of `Nickelony.CodeKit.Text` for the same reason.
-- A helper that a package outside `CodeKit` needs lives in a `Nickelony.Toolkit.*` package that both reference, with
-  its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
-  `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule)).
+- A helper that a package outside `CodeKit` needs lives in a `Nickelony.Toolkit.*` package that both
+  reference, with its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and
+  `StopGate` are in `Nickelony.Toolkit.AsyncCoordination` ([namespaces
+  guide](ArchitectureNamespacesGuide.md#one-home-for-a-rule)).
 - A helper that only the language-features bindings use, such as `CompletionPopupSizing`, is editor source of its
   slice: it sits in `shared/Editor.LanguageFeatures/Completion/` and declares the binding namespace in its `#if`
   header.
@@ -69,10 +70,9 @@ Placement rules a new binding follows:
 - The render planner and the plan nodes it builds are public API of that package as well, because the emitters of
   the bindings read them; the block-layout metrics stay internal to the package, so a visual tweak is not a
   contract.
-- `RangeReplacementRequest` names no engine type, yet it stays shared source under `shared/Editor/` as an internal
-  type of each binding, because only shared binding code reads it.
-- A neutral package would have to make `RangeReplacementRequest` public for the bindings to see it, and a type no
-  host needs does not join the surface ([internals](ArchitectureGuide.md#internals)).
+- `RangeReplacementRequest` names no engine type, and it is an internal type of `Nickelony.CodeKit.Editor`,
+  because only that package reads it. A type no host needs does not join the surface
+  ([internals](ArchitectureGuide.md#internals)).
 - The block-text normalization stays inside the model package and reaches the code-block factory through
   `MarkdownCodeBlock.NormalizedCode`.
 - The shared Markdown binding tree holds only the files that name an engine type, because each Markdown `.csproj`
@@ -152,8 +152,8 @@ The header is one of several mechanisms. Take the first of these that fits, in t
 
 1. Only the engine namespace and the product namespace differ: a header alias. The `#if AVALONIA` header
    holds the engine `using`, the aliases and the file-scoped namespace.
-2. One or two isolated differences: a body `#if`. A site is at most 8 lines, and a file holds at most 15 lines
-   of body `#if` in all; `StructureReportTests` lists the files past 15.
+2. One or two isolated differences: a body `#if`. A site is at most 8 lines, and a file aims for at most 15
+   lines of body `#if` in all; `StructureReportTests` lists the files past that aim.
 3. The engine code needs no private state of the shared type, has the same members in every engine, is called
    only from shared code, and either subscribes to an event or delegate whose type differs per engine or serves
    a divergence at three or more sites: a seam, `{Feature}Seam`.
@@ -237,10 +237,10 @@ Rules:
 - **Never** cref from one binding into the other (`Nickelony.CodeKit.Editor.Wpf...` from AvaloniaEdit, or the
   reverse). Only `Text`/`Editor`/`LanguageFeatures` members are valid `cref` targets from every binding.
 - `<inheritdoc/>` first, then a per-binding `<remarks>` for the divergence - the existing convention.
-- Measured behavior (Roslyn): `<inheritdoc/>` satisfies CS1591 but is emitted into the
-  XML **verbatim** as `<inheritdoc />`; documentation tools and the IDE expand it, the compiler does
-  not. A single edit to the contract therefore changes every binding's *rendered* docs, but not the
-  literal XML text of the binding that inherits.
+- Measured with Roslyn: `<inheritdoc/>` satisfies CS1591 but is emitted into the XML **verbatim**, as
+  `<inheritdoc />`. Documentation tools and the IDE expand it, but the compiler does not. An edit to the
+  contract therefore changes every binding's *rendered* docs, but not the literal XML of the binding that
+  inherits.
 - `<include file=... path=.../>` **is** expanded by the compiler: the fragment text lands in the emitted
   XML of every package that includes it, and the path is relative to the including file.
 - Put the fragments under `shared/docs/`, one file per mirrored type, one `<member name="...">` per doc
