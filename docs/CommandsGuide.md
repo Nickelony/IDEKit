@@ -451,10 +451,12 @@ plugin.Dispose(); // "acme.format" is gone; disposing again does nothing
 - **The list is a snapshot.** `Descriptors` never changes after a caller got it, and each change swaps in a new
   list, so a menu or an agent that reads it on another thread sees a complete list.
 - **The event comes after the change.** `CommandsChanged` is raised after the new list is visible, outside the
-  catalog's lock and on the thread that registered or disposed, so a UI-bound subscriber marshals the call. Its
-  `CommandsChangedEventArgs` carry `AddedIds`, `RemovedIds`, `ReplacedIds` and the `Contributor` that was given to
-  `Register`, which is `null` when none was. Two threads that change the catalog at once can raise their events in
-  either order, so a subscriber that needs the current state reads `Descriptors`.
+  catalog's lock and on the thread that registered or disposed, so a UI-bound subscriber marshals the call. A
+  subscriber that throws changes nothing: the later subscribers run, the change returns its handle, and the exception
+  goes to the `reportFault` callback of the constructor. The `CommandsChangedEventArgs` carry `AddedIds`,
+  `RemovedIds`, `ReplacedIds` and the `Contributor` that was given to `Register`, which is `null` when none was. Two
+  threads that change the catalog at once can raise their events in either order, so a subscriber that needs the
+  current state reads `Descriptors`.
 - **A clash throws and changes nothing.** `Register` applies the rules of `CommandCatalog`: it throws
   `ArgumentException` for an id that is in the catalog or twice in the batch, and for a former id that is the id or
   a former id of another command.
@@ -553,7 +555,9 @@ Console.WriteLine(item.IsChecked); // True
   host's key bindings, as the palette does, so `Commands` and `KeyBindings` still reference neither the other. The host
   calls `CommandSurface.Refresh` when a binding or the language changes, and `Rebuild` for the menu headers.
 - **A catalog that changes implements `INotifyingCommandCatalog`.** The surface rebuilds and raises `Rebuilt` after the
-  catalog raises `CommandsChanged`, and an emitter writes its controls again.
+  catalog raises `CommandsChanged`, and an emitter writes its controls again. The rebuild runs on the dispatcher thread
+  of the runner when it has one, whichever thread changed the catalog, and a fault of it goes to the `reportFault`
+  callback of the surface.
   [`MutableCommandCatalog`](#commands-that-come-and-go) is the implementation for a host that registers commands at
   run time.
 

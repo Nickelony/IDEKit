@@ -1,6 +1,6 @@
 #nullable enable
 Nickelony.Toolkit.Commands.Surface.CommandSurface
-Nickelony.Toolkit.Commands.Surface.CommandSurface.CommandSurface(Nickelony.Toolkit.Commands.CommandRunner! runner, Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks? hooks = null) -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurface.CommandSurface(Nickelony.Toolkit.Commands.CommandRunner! runner, Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks? hooks = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.Commands.Surface.CommandSurface.CreateContextMenu(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!>! entries) -> Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu!
 Nickelony.Toolkit.Commands.Surface.CommandSurface.Dispose() -> void
 Nickelony.Toolkit.Commands.Surface.CommandSurface.Menus.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceMenu!>!

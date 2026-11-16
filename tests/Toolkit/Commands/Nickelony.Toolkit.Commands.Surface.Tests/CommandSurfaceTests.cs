@@ -309,6 +309,80 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void Rebuilt_ARegistrationFromAnotherThread_RebuildsOnTheDispatcherThread()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		var catalog = new MutableCommandCatalog();
+		var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+
+		using var surface = new CommandSurface(runner);
+		using var rebuilt = new ManualResetEventSlim();
+
+		int rebuiltOn = 0;
+
+		surface.Rebuilt += (_, _) =>
+		{
+			rebuiltOn = Environment.CurrentManagedThreadId;
+			rebuilt.Set();
+		};
+
+		catalog.Register([TestSurfaceCatalogs.Action("acme.go", "Go").WithMenuPlacement("Acme")], "acme");
+
+		Assert.IsTrue(rebuilt.Wait(TimeSpan.FromSeconds(10)));
+		Assert.AreEqual(dispatcher.ThreadId, rebuiltOn);
+		Assert.AreSequenceEqual(["Acme"], surface.Menus.Select(menu => menu.Title));
+	}
+
+	[TestMethod]
+	public void Rebuilt_ASubscriberThatThrows_ReportsTheFaultAndLetsTheRegistrationReturnItsHandle()
+	{
+		var catalog = new MutableCommandCatalog();
+		List<Exception> faults = [];
+
+		using var surface = new CommandSurface(new CommandRunner(catalog), reportFault: faults.Add);
+
+		surface.Rebuilt += (_, _) => throw new InvalidOperationException("The emitter failed.");
+
+		IDisposable handle = catalog.Register([TestSurfaceCatalogs.Action("acme.go", "Go").WithMenuPlacement("Acme")]);
+
+		Assert.AreEqual("The emitter failed.", Assert.ContainsSingle(faults).Message);
+
+		handle.Dispose();
+
+		Assert.HasCount(2, faults);
+	}
+
+	[TestMethod]
+	public void Dispose_AfterTheChangeWasQueued_DoesNotRebuild()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		var catalog = new MutableCommandCatalog();
+		var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+		var surface = new CommandSurface(runner);
+
+		using var held = new ManualResetEventSlim();
+
+		// The dispatcher thread is busy, so the rebuild of the registration waits behind this callback.
+		_ = dispatcher.InvokeAsync(() => held.Wait(TimeSpan.FromSeconds(10)));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		catalog.Register([TestSurfaceCatalogs.Action("acme.go", "Go").WithMenuPlacement("Acme")]);
+
+		surface.Dispose();
+		held.Set();
+
+		// The queue runs in order, so this call returns after the rebuild of the registration was dropped.
+		dispatcher.InvokeAsync(() => { }).GetAwaiter().GetResult();
+
+		Assert.AreEqual(0, rebuilt);
+	}
+
+	[TestMethod]
 	public void Dispose_StopsFollowingTheRunnerAndTheCatalog()
 	{
 		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);

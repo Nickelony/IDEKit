@@ -33,10 +33,11 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 /// of its own, so the check mark follows the host.
 /// </para>
 /// <para>
-/// A menu that opens asks the surface to refresh, so a command whose availability
-/// the host changed without a notice is accurate on display. After a <see cref="CommandSurface.Rebuilt"/> the controls
-/// are written again from the new lists. The controls belong to the UI thread, and the surface refreshes on the thread
-/// that raised the notice, so a runner that raises on another thread has a dispatcher configured.
+/// A menu that opens asks the surface to refresh, so a command whose availability the host changed
+/// without a notice is accurate on display. After a <see cref="CommandSurface.Rebuilt"/> the controls are written
+/// again from the new lists. The controls belong to the UI thread, and the surface refreshes and rebuilds on the thread
+/// of the runner's dispatcher, so a runner whose host raises notices or changes the catalog on another thread
+/// has a dispatcher configured.
 /// </para>
 /// <para>
 /// A control follows the surface from its creation until it leaves its window, so a window that closes does not stay

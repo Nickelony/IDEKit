@@ -18,6 +18,7 @@
 	<ItemGroup>
 		<Compile Include="..\TestSupport\TestSurfaceCatalogs.cs" Link="TestSupport\TestSurfaceCatalogs.cs" />
 		<Compile Include="..\TestSupport\FakeNotifyingCatalog.cs" Link="TestSupport\FakeNotifyingCatalog.cs" />
+		<Compile Include="..\TestSupport\FakeThreadDispatcher.cs" Link="TestSupport\FakeThreadDispatcher.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

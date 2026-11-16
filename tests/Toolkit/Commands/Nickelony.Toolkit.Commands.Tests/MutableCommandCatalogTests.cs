@@ -17,6 +17,55 @@ public sealed class MutableCommandCatalogTests
 	}
 
 	[TestMethod]
+	public void Register_ASubscriberThatThrows_ReportsTheFaultAndStillRunsTheOthers()
+	{
+		List<Exception> faults = [];
+		var catalog = new MutableCommandCatalog(faults.Add);
+		int later = 0;
+
+		catalog.CommandsChanged += (_, _) => throw new InvalidOperationException("The surface failed.");
+		catalog.CommandsChanged += (_, _) => later++;
+
+		IDisposable handle = catalog.Register([Command("tools.first")]);
+
+		Assert.AreEqual("The surface failed.", Assert.ContainsSingle(faults).Message);
+		Assert.AreEqual(1, later);
+		Assert.AreSequenceEqual(["tools.first"], Ids(catalog));
+
+		handle.Dispose();
+
+		Assert.HasCount(2, faults);
+		Assert.AreEqual(2, later);
+		Assert.IsEmpty(catalog.Descriptors);
+	}
+
+	[TestMethod]
+	public void Register_ASubscriberThatThrowsAndNoReporter_StillReturnsTheHandle()
+	{
+		var catalog = new MutableCommandCatalog();
+
+		catalog.CommandsChanged += (_, _) => throw new InvalidOperationException("The surface failed.");
+
+		IDisposable handle = catalog.Register([Command("tools.first")]);
+
+		handle.Dispose();
+
+		Assert.IsEmpty(catalog.Descriptors);
+	}
+
+	[TestMethod]
+	public void Register_AReporterThatThrows_IsDropped()
+	{
+		var catalog = new MutableCommandCatalog(_ => throw new InvalidOperationException("The reporter failed."));
+
+		catalog.CommandsChanged += (_, _) => throw new InvalidOperationException("The surface failed.");
+
+		IDisposable handle = catalog.Register([Command("tools.first")]);
+
+		Assert.IsNotNull(handle);
+	}
+
+	[TestMethod]
 	public void Register_AddsTheCommandsAfterThoseAlreadyThere_AndFindsThemById()
 	{
 		var catalog = new MutableCommandCatalog();

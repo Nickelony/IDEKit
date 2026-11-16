@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.Commands.Surface;
 
 /// <summary>
@@ -14,7 +16,9 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// The surface refreshes the state of its commands when the runner raises <see cref="CommandRunner.StateChanged"/>,
 /// and rebuilds
 /// itself when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
-/// It works on the thread that raised the event, so a runner with a dispatcher keeps a UI-bound surface on its thread.
+/// A runner with a dispatcher keeps a UI-bound surface on its thread for both, because the surface
+/// rebuilds there even when another thread changed the catalog. A runner without one leaves the surface on the thread
+/// that raised the event.
 /// </para>
 /// </remarks>
 public sealed class CommandSurface : IDisposable
@@ -24,17 +28,24 @@ public sealed class CommandSurface : IDisposable
 	private readonly Dictionary<string, List<SurfaceCommand>> _commandsById = new(StringComparer.Ordinal);
 	private readonly List<SurfaceContextMenu> _contextMenus = [];
 
+	private readonly Action<Exception>? _reportFault;
+
 	private bool _isDisposed;
 
 	/// <param name="runner">The runner whose catalog the surface lists and whose state notices it follows.</param>
 	/// <param name="hooks">The host's translation and shortcut hooks, or <see langword="null"/> for none.</param>
+	/// <param name="reportFault">
+	/// Receives the exception of a rebuild that a change of the catalog started and that threw, such as a hook
+	/// or a <see cref="Rebuilt"/> subscriber that threw, or <see langword="null"/> to report it nowhere.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="runner"/> is <see langword="null"/>.</exception>
-	public CommandSurface(CommandRunner runner, CommandSurfaceHooks? hooks = null)
+	public CommandSurface(CommandRunner runner, CommandSurfaceHooks? hooks = null, Action<Exception>? reportFault = null)
 	{
 		ArgumentNullException.ThrowIfNull(runner);
 
 		_runner = runner;
 		_hooks = hooks ?? new CommandSurfaceHooks();
+		_reportFault = reportFault;
 
 		Build();
 
@@ -208,7 +219,39 @@ public sealed class CommandSurface : IDisposable
 		return command;
 	}
 
-	private void HandleCommandsChanged(object? sender, CommandsChangedEventArgs e) => Rebuild();
+	// The catalog raises the event on whatever thread changed it, and the rebuild writes the lists that the emitters and the state notices read, so it
+	// runs where those run: on the thread of the runner's dispatcher, or on the changing thread when the runner has none.
+	private void HandleCommandsChanged(object? sender, CommandsChangedEventArgs e)
+	{
+		Task rebuild = _runner.InvokeOnHandlerThreadAsync(() =>
+		{
+			if (!_isDisposed)
+				CallbackContainment.TryRun(Rebuild, ReportFault);
+		});
+
+		// The task faults only when a dispatcher that has shut down refuses the call, and then no surface is left to tell.
+		_ = rebuild.ContinueWith(
+			continuationAction: static task => _ = task.Exception,
+			cancellationToken: CancellationToken.None,
+			continuationOptions: TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+			scheduler: TaskScheduler.Default
+		);
+	}
+
+	private void ReportFault(Exception exception)
+	{
+		if (_reportFault is not { } reportFault)
+			return;
+
+		try
+		{
+			reportFault(exception);
+		}
+		catch (Exception)
+		{
+			// A reporter that throws has nowhere left to report to, and a fault must not reach the thread that changed the catalog.
+		}
+	}
 
 	private void Build()
 	{

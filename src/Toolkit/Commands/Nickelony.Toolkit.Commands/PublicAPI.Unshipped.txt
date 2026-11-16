@@ -131,7 +131,7 @@ Nickelony.Toolkit.Commands.INotifyingCommandCatalog.CommandsChanged -> System.Ev
 Nickelony.Toolkit.Commands.MutableCommandCatalog
 Nickelony.Toolkit.Commands.MutableCommandCatalog.CommandsChanged -> System.EventHandler<Nickelony.Toolkit.Commands.CommandsChangedEventArgs!>?
 Nickelony.Toolkit.Commands.MutableCommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
-Nickelony.Toolkit.Commands.MutableCommandCatalog.MutableCommandCatalog() -> void
+Nickelony.Toolkit.Commands.MutableCommandCatalog.MutableCommandCatalog(System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.Commands.MutableCommandCatalog.Register(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.Commands.CommandDescriptor!>! descriptors, string? contributor = null) -> System.IDisposable!
 Nickelony.Toolkit.Commands.MutableCommandCatalog.TryGetDescriptor(string! id, out Nickelony.Toolkit.Commands.CommandDescriptor? descriptor) -> bool
 Nickelony.Toolkit.Commands.RanEventArgs

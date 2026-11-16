@@ -21,12 +21,24 @@ namespace Nickelony.Toolkit.Commands;
 /// their events in either order, so a subscriber that needs the current state reads <see cref="Descriptors"/>
 /// and does not accumulate the ids.
 /// </para>
+/// <para>
+/// A subscriber that throws changes nothing: the later subscribers still run, and the change that raised the event
+/// still returns its handle. The exception goes to the fault report of the constructor.
+/// </para>
 /// </remarks>
 public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 {
 	private readonly object _gate = new();
+	private readonly Action<Exception>? _reportFault;
 
 	private volatile CommandCatalogSnapshot _snapshot = new([], "descriptors");
+
+	/// <param name="reportFault">
+	/// Receives the exception of a <see cref="CommandsChanged"/> subscriber that threw,
+	/// on the thread that made the change, or <see langword="null"/> to report it nowhere. An exception of the function
+	/// itself is dropped.
+	/// </param>
+	public MutableCommandCatalog(Action<Exception>? reportFault = null) => _reportFault = reportFault;
 
 	/// <inheritdoc/>
 	public event EventHandler<CommandsChangedEventArgs>? CommandsChanged;
@@ -90,10 +102,31 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 
 	private void RaiseCommandsChanged(IEnumerable<string> addedIds, IEnumerable<string> removedIds, string? contributor)
 	{
-		CommandsChanged?.Invoke(
-			this,
-			new CommandsChangedEventArgs(addedIds: [.. addedIds], removedIds: [.. removedIds], replacedIds: [], contributor)
-		);
+		if (CommandsChanged is not { } subscribers)
+			return;
+
+		var args = new CommandsChangedEventArgs(addedIds: [.. addedIds], removedIds: [.. removedIds], replacedIds: [], contributor);
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<CommandsChangedEventArgs>)subscriber;
+			CallbackContainment.TryRun(() => handler(this, args), ReportFault);
+		}
+	}
+
+	private void ReportFault(Exception exception)
+	{
+		if (_reportFault is not { } reportFault)
+			return;
+
+		try
+		{
+			reportFault(exception);
+		}
+		catch (Exception)
+		{
+			// A reporter that throws has nowhere left to report to, and a fault of a subscriber must not reach the thread that changed the catalog.
+		}
 	}
 
 	private sealed class Subscription(MutableCommandCatalog catalog, CommandDescriptor[] descriptors, string? contributor) : IDisposable
