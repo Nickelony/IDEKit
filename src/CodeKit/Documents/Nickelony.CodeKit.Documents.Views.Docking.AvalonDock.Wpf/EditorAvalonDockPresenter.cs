@@ -21,18 +21,38 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// with floating windows and drop overlays, and hosts the panels of an application around them.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The layout owns the editor area and the library is a view of it: a drag of a tab, a float,
-/// a dock back, a splitter drag and a close are proposals that the <see cref="DockingSynchronizer"/> turns
-/// into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab, the order of use
-/// and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window
-/// closes as one operation.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item><description>The layout owns the editor area, and the library is a view of it.</description></item>
+/// <item>
+/// <description>
+/// A drag of a tab, a float, a dock back, a splitter drag, and a close are proposals
+/// that the <see cref="DockingSynchronizer"/> turns into operations of the layout.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The layout keeps its rules for pinned tabs, the preview tab, the order of use, and the question before unsaved
+/// text goes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A tab closes through the <see cref="EditorTabCloser"/>, and a window closes as one operation.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The presenter turns the document navigator of AvalonDock off, so Ctrl+Tab stays with the key bindings of the host.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A reconcile waits while a floating window is dragged or a mouse button is held, because the move loop of the window
-/// system pumps the dispatcher while the library is half done. A presenter belongs to the UI thread.
-/// </para>
+/// system pumps the dispatcher while the library is half done.
+/// </description>
+/// </item>
+/// <item><description>A presenter belongs to the UI thread.</description></item>
+/// </list>
 /// </remarks>
 public sealed class EditorAvalonDockPresenter : IDisposable
 {
@@ -338,9 +358,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private void HandleChanged(object? sender, EventArgs e) => Request();
 
-	// The style of the pane is the one that the theme of the library gives, with the templates of the adapter in place of its own, because the panel
-	// of the tab strip of the library reorders the model and the tab of the library draws no color of the host's theme. The manager has the style from
-	// the moment its own style is applied.
+	// The pane uses the style that the library's theme gives, with the templates of the adapter in place of its own, because the panel of the library's
+	// tab strip reorders the model, and the tab of the library draws no color of the host's theme. The manager has that style once its own style is applied.
 	private void HandleManagerLoaded(object sender, RoutedEventArgs e) => ApplyPaneStyle();
 
 	// The style that this class set is a local value, so it would keep the style of the previous theme: the local value goes, and the style that the new
@@ -366,9 +385,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		style.Setters.Add(new Setter(Control.TemplateProperty, s_paneTemplate));
 
-		// The foreground is the key of the strip, because the theme of the library may give the tab item of its own a color. The padding and the margin
-		// are the ones of the generic theme, which the template of the tab expects. The header holds no text that a screen
-		// reader can read as the name of the tab, so the tab takes the title of its document as its name.
+		// The foreground is the key of the strip, because the theme of the library may color its own tab item. The padding and the margin are those of
+		// the generic theme, which the tab template expects. The header holds no text a screen reader reads as the tab's name, so the tab uses the
+		// title of its document as its name.
 		if (FindSetterValue(baseStyle, ItemsControl.ItemContainerStyleProperty) is Style containerStyle)
 		{
 			var tab = new Style(typeof(TabItem), containerStyle);
