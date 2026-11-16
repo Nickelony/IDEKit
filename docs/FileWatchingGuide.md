@@ -62,8 +62,12 @@ and before .NET 11 its own inotify instance on Linux, against a default limit of
 - Changes within the debounce delay of each other form one batch. A sustained stream still dispatches at least
   once per maximum dispatch delay. `FileWatcherOptions` sets both values, the attempt limit below and the buffer size of
   each native watcher, and a `FileWatcher` built without options uses `FileWatcherOptions.Default`.
-- One dispatch runs at a time, and the same path coalesces to one change: a delete followed by a create keeps
-  both entries in order, so a replacement is never reported as nothing.
+- One dispatch runs at a time, and the same path coalesces to one change. A delete followed by a create of the same
+  path in one batch is delivered as one `Changed`, because a program that saves through a replace shows exactly
+  that pair. A replacement that changes only the casing stays a delete and a create, and a delete and a create in
+  two batches stay two changes.
+- A change can arrive more than once: after a recovery, a change can come from the replacement watcher and again from
+  the reconciliation, so a host applies each change idempotently.
 - A failed dispatch retries with bounded exponential backoff that starts at the debounce delay. When the
   attempt limit is reached the batch is dropped, the watchers stop and the owner is told once through the failure
   callback, so it can replace the watcher.

@@ -142,7 +142,7 @@ internal sealed class FileChangeDispatcher
 				delivery = ready;
 			}
 
-			await _dispatchAsync(delivery, _lifetimeToken).ConfigureAwait(false);
+			await _dispatchAsync(delivery.FoldReplacements(), _lifetimeToken).ConfigureAwait(false);
 			Interlocked.Exchange(ref _consecutiveDispatchFailures, 0);
 		}
 		catch (Exception exception)

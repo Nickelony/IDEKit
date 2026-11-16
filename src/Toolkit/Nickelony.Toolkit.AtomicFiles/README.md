@@ -37,7 +37,8 @@ if (result.Outcome != AtomicWriteOutcome.Written)
 - **The destination holds the old content or the complete new content.** The writer flushes the staged file to the
   device before it publishes, so the guarantee holds across a power loss and across a crash. The one exception is a
   Windows replace that fails after it moved the old file away and whose recovery move also fails: the result is
-  `PublishStateUnknown` and `StagedFilePath` names the only copy of the new content.
+  `PublishStateUnknown` and `StagedFilePath` names the only copy of the new content. On Windows the destination name is
+  also absent for a moment while the replace runs, so a reader that opens it then finds no file and retries.
 - **A failure is a result and not an exception.** `WriteAsync` returns an `AtomicWriteResult` whose `Outcome` and
   `Exception` say what happened, and a write that did not reach its publish leaves the old file untouched.
 - **The directory must exist.** The writer stages a `.{guid}.tmp` file beside the destination and does not create

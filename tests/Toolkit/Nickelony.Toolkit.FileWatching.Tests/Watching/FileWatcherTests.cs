@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.FileWatching.Tests;
 public sealed class FileWatcherTests
 {
 	[TestMethod]
-	public async Task DispatchPendingChangesForTestAsync_PreservesDeleteThenCreatePairForSamePath()
+	public async Task DispatchPendingChangesForTestAsync_FoldsDeleteThenCreateForSamePathIntoOneChange()
 	{
 		using var folder = new TemporaryDirectory("FileWatcherCoalesce_");
 
@@ -35,11 +35,9 @@ public sealed class FileWatcherTests
 		await DispatchPendingChangesForTestAsync(watcher).ConfigureAwait(false);
 
 		Assert.IsNotNull(dispatchedBatch);
-		Assert.AreEqual(2, dispatchedBatch.Count);
+		Assert.AreEqual(1, dispatchedBatch.Count);
 		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].FilePath);
-		Assert.AreEqual(FileChangeKind.Deleted, dispatchedBatch.Entries[0].Kind);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[1].FilePath);
-		Assert.AreEqual(FileChangeKind.Created, dispatchedBatch.Entries[1].Kind);
+		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
 	}
 
 	[TestMethod]
@@ -80,7 +78,7 @@ public sealed class FileWatcherTests
 	}
 
 	[TestMethod]
-	public async Task DispatchPendingChangesForTestAsync_WhenDeleteCreateRetryIsNeeded_PreservesBothEntries()
+	public async Task DispatchPendingChangesForTestAsync_WhenDeleteCreateRetryIsNeeded_FoldsTheRetriedPairIntoOneChange()
 	{
 		using var folder = new TemporaryDirectory("FileWatcherRetryPair_");
 
@@ -116,9 +114,8 @@ public sealed class FileWatcherTests
 
 		Assert.AreEqual(2, dispatchAttemptCount);
 		Assert.IsNotNull(dispatchedBatch);
-		Assert.AreEqual(2, dispatchedBatch.Count);
-		Assert.AreEqual(FileChangeKind.Deleted, dispatchedBatch.Entries[0].Kind);
-		Assert.AreEqual(FileChangeKind.Created, dispatchedBatch.Entries[1].Kind);
+		Assert.AreEqual(1, dispatchedBatch.Count);
+		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
 	}
 
 	[TestMethod]

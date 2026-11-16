@@ -14,7 +14,8 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// or the complete new content. The staged file is removed on every path, except when it holds the only copy of the new
 /// content or another process keeps it open past the cleanup's retries. A Windows replace sets the old file aside
 /// beside the staged file while it runs, and the writer removes it when the write ends, or puts it back when the new
-/// content could not be moved into place. On a Unix-like system the staged file is created with the permission bits
+/// content could not be moved into place; between those two moves the destination name is absent, so a reader
+/// that opens it then finds no file. On a Unix-like system the staged file is created with the permission bits
 /// of the file it replaces, so the new content is never readable by more users than the old content was, and the bits
 /// are preserved on a best-effort basis: the process's umask can narrow the created file, and the writer
 /// re-applies the bits after the publish and ignores a failure. On Windows the staged file is created with the access

@@ -142,6 +142,45 @@ public sealed class FileChangeDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task DispatchPendingAsync_OfADeleteAndACreateOfOnePath_DeliversOneChangeAtThePlaceOfTheDelete()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Queue(s_otherPath, FileChangeKind.Created);
+		fixture.Queue(s_path, FileChangeKind.Deleted);
+		fixture.Queue(s_path, FileChangeKind.Created);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(s_otherPath, FileChangeKind.Created), new FileChange(s_path, FileChangeKind.Changed)],
+			[.. batch.Entries]
+		);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_OfAReplacementThatOnlyChangesTheCasing_KeepsTheDeleteAndTheCreate()
+	{
+		using var fixture = new TestHost();
+
+		string upper = s_path.Replace("a.ext", "A.ext", StringComparison.Ordinal);
+
+		fixture.Queue(s_path, FileChangeKind.Deleted);
+		fixture.Queue(upper, FileChangeKind.Created);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(s_path, FileChangeKind.Deleted), new FileChange(upper, FileChangeKind.Created)],
+			[.. batch.Entries]
+		);
+	}
+
+	[TestMethod]
 	public async Task DispatchPendingAsync_WithNothingPending_DeliversNothing()
 	{
 		using var fixture = new TestHost();

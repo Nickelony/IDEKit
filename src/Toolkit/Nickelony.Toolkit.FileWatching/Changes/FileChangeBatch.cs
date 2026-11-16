@@ -35,4 +35,46 @@ public sealed class FileChangeBatch
 
 	/// <summary>The number of changes in <see cref="Entries"/>.</summary>
 	public int Count => Entries.Count;
+
+	/// <summary>
+	/// Folds each delete that a create of the same path follows,
+	/// with nothing else on that path between them, into one <see cref="FileChangeKind.Changed"/> at the place
+	/// of the delete.
+	/// </summary>
+	/// <returns>
+	/// This batch when nothing folds; otherwise, a batch with the folded entries
+	/// and the same <see cref="LockedChanges"/>.
+	/// </returns>
+	/// <remarks>
+	/// A program that saves through a replace shows the file as deleted and created again, and the pair
+	/// means the file changed. Paths compare by ordinal, so a replacement that changes only the casing stays a delete
+	/// and a create.
+	/// </remarks>
+	internal FileChangeBatch FoldReplacements()
+	{
+		Dictionary<string, int>? openDeletes = null;
+		List<FileChange>? folded = null;
+
+		for (int index = 0; index < Entries.Count; index++)
+		{
+			FileChange change = Entries[index];
+
+			if (change.Kind == FileChangeKind.Deleted)
+			{
+				openDeletes ??= new Dictionary<string, int>(StringComparer.Ordinal);
+				openDeletes[change.FilePath] = folded?.Count ?? index;
+			}
+			else if (openDeletes is not null && openDeletes.Remove(change.FilePath, out int deleteIndex) && change.Kind == FileChangeKind.Created)
+			{
+				folded ??= [.. Entries.Take(index)];
+				folded[deleteIndex] = new FileChange(change.FilePath, FileChangeKind.Changed);
+
+				continue;
+			}
+
+			folded?.Add(change);
+		}
+
+		return folded is null ? this : new FileChangeBatch(folded, LockedChanges);
+	}
 }
