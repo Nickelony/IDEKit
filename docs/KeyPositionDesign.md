@@ -18,10 +18,12 @@ active layout, how each editor engine supplies the position, and what the key bi
 
 A binding by character moves with the layout. On QWERTY the characters W, A, S and D sit in the cluster that
 the left hand rests on, and on AZERTY the same cluster types Z, Q, S and D, so a binding by character breaks
-the shape that the user bound. Tomb Editor solves it in its own code: `TombEditor/KeyboardLayout.cs` maps the
-scan codes of a few keys through `MapVirtualKey`, tells QWERTY, QWERTZ and AZERTY apart, and picks a set of
-default hotkeys per layout. Every host with a spatial shortcut would write the same detector and the same
-sets, and a user override would belong to one layout.
+the shape that the user bound.
+
+Tomb Editor solves it in its own code: `TombEditor/KeyboardLayout.cs` maps the scan codes of a few keys
+through `MapVirtualKey`, tells QWERTY, QWERTZ and AZERTY apart, and picks a set of default hotkeys per layout.
+Every host with a spatial shortcut would write the same detector and the same sets, and a user override would
+belong to one layout.
 
 A shortcut is one of two things, and the model keeps both:
 
@@ -36,8 +38,8 @@ The terms of this note are fixed here:
 - **By character** is the default: the key that the active layout reports for the press.
 - **By position** names the key that US QWERTY has at the place of the key that was pressed, with the
   `KeyCode` of that key, as the `code` of a browser keyboard event does.
-- **A key press** is what an input event reports: the character key if the platform reports one, the
-  position if the key has one, and the modifiers. Each reading of a press is a stroke.
+- **A key press** is what an input event reports: the character key if the platform reports one, the position
+  if the key has one, and the modifiers. Each reading of a press is a stroke.
 - **A layout** is the map from each position to the key that the active keyboard layout gives it, and from a
   punctuation key to the label on its cap.
 
@@ -72,10 +74,10 @@ public readonly record struct KeyStroke
   `Alt+[LeftBracket]`. `ToString` writes it and `KeyTextParser` reads it.
 
 The names inside the brackets are the canonical names of `KeyCode`, so there is one vocabulary: the member
-name, or the numeral for a main-row digit as `ToString` writes it, so `[1]` and `[D1]` read as one key. The names
-of the browser and of Visual Studio Code (`KeyW`, `Digit1`, `BracketLeft`) would double every key of the set and
-differ from every other name in the package. A host that imports a keymap from that editor translates the names
-itself.
+name, or the numeral for a main-row digit as `ToString` writes it, so `[1]` and `[D1]` read as one key. The
+names of the browser and of Visual Studio Code (`KeyW`, `Digit1`, `BracketLeft`) would double every key of the
+set and differ from every other name in the package. A host that imports a keymap from that editor translates
+the names itself.
 
 The bracket grammar is closed so that a bracket never changes how a label reads:
 
@@ -107,22 +109,22 @@ public readonly struct KeyPress : IEquatable<KeyPress>
 }
 ```
 
-- **A press needs at least one reading.** The constructor refuses a press with neither a key nor a position,
-  a position outside the position set, a gesture key with a position, and the modifier rules of `KeyStroke`. The
+- **A press needs at least one reading.** The constructor refuses a press with neither a key nor a position, a
+  position outside the position set, a gesture key with a position, and the modifier rules of `KeyStroke`. The
   `default` value is uninitialized and dispatches nothing, as the `default` stroke does.
-- **The conversion from a stroke is total.** A character stroke becomes a press with that key and no
-  position, and a position stroke becomes a press with that position and no key. A gesture is a character
-  stroke, so the callers that dispatch a mouse gesture or the double tap of a modifier compile as they are.
-- **A press with no character reading is allowed.** A dead key, a key that an IME processed and a key that
-  has no `KeyCode` still have a place on the keyboard, so a binding by position can name them. The console key
-  is the example that matters: it types a dead accent on German, US International and ABNT layouts, so a press
-  of it has no character reading there.
-- **A dispatched dead key is a consumed press.** The host marks the event handled, as it does for any
-  consumed press, and a host that wants the accent leaves that position unbound. A handled dead-key event is
-  expected to start no accent, but no test shows it, because a real press needs a layout with a dead key on an
+- **The conversion from a stroke is total.** A character stroke becomes a press with that key and no position,
+  and a position stroke becomes a press with that position and no key. A gesture is a character stroke, so the
+  callers that dispatch a mouse gesture or the double tap of a modifier compile as they are.
+- **A press with no character reading is allowed.** A dead key, a key that an IME processed and a key that has
+  no `KeyCode` still have a place on the keyboard, so a binding by position can name them.
+- **The console key is the example that matters.** It types a dead accent on German, US International and ABNT
+  layouts, so a press of it has no character reading there.
+- **A dispatched dead key is a consumed press.** The host marks the event handled, as it does for any consumed
+  press, and a host that wants the accent leaves that position unbound. A handled dead-key event is expected
+  to start no accent, but no test shows it, because a real press needs a layout with a dead key on an
   unmodified key.
-- **An IME-processed press dispatches only with a modifier other than Shift held.** An unmodified key during
-  a composition belongs to the IME, and a position binding must not take letters out of the composition.
+- **An IME-processed press dispatches only with a modifier other than Shift held.** An unmodified key during a
+  composition belongs to the IME, and a position binding must not take letters out of the composition.
 - **The adapters add `ToKeyPress`.** `ToKeyStroke` stays and returns the character reading, which the code
   that reads strokes by itself uses. `ToKeyPress` returns `null` only where no reading exists: a modifier
   alone and a key that has neither a `KeyCode` nor a position.
@@ -132,8 +134,8 @@ public readonly struct KeyPress : IEquatable<KeyPress>
   binding never fires for an AltGr press, which types a character through the layout. The filter reads the key
   that the event carries, the processed key of a dead-key or IME event included.
 - **The repeat memory stores the press.** The memory that reports the outcome of a repeated press holds the
-  `KeyPress` it consumed and compares presses by value, and the Avalonia repeat gate keys a held key on the pair
-  of its physical key and its key.
+  `KeyPress` it consumed and compares presses by value, and the Avalonia repeat gate keys a held key on the
+  pair of its physical key and its key.
 
 ### 2.3 Matching
 
@@ -141,10 +143,10 @@ A press reads as up to two strokes: the character stroke and, when the key has a
 stroke. The dispatcher settles one reading per press, so a pending chord is always one chord and never a set
 of live readings that doubles with each stroke.
 
-1. The dispatcher probes in tier order: the claims of the active context first, then the always-active
-   claims. A press with no context probes the always-active tier alone.
-2. Within a tier it probes the character reading and then the position reading. Each probe appends the
-   reading to the pending strokes.
+1. The dispatcher probes in tier order: the claims of the active context first, then the always-active claims.
+   A press with no context probes the always-active tier alone.
+2. Within a tier it probes the character reading and then the position reading. Each probe appends the reading
+   to the pending strokes.
 3. A probe that completes a bound chord whose command can run dispatches it.
 4. Otherwise, a probe that is a strict prefix of a bound chord with a command that can run becomes the pending
    chord, and the call reports `Pending`.
@@ -159,8 +161,8 @@ reading is tried. These rules follow:
   as a context claim does for two claims of one kind.
 - **The character reading wins a tie inside a tier.** When both readings of one press are bound to different
   commands in one tier, the character binding runs, and the position binding stays reachable on a layout where
-  the keys differ. The rule is a tie-break, not a promise that a character binding outranks a position
-  binding in general.
+  the keys differ. The rule is a tie-break, not a promise that a character binding outranks a position binding
+  in general.
 - **A collision at dispatch is rare.** Section 2.5 refuses the pair under the active layout when a user
   proposes it, so it reaches dispatch only when a document written under one layout runs under another.
 - **`PendingChord` shows the strokes that settled.** Each stroke is in the reading that matched, so a status
@@ -168,11 +170,12 @@ reading is tried. These rules follow:
 - **A press that settles nothing clears the buffer**, as a stroke that continues no chord does.
 - **`IKeyBindingResolver` gains a tier.** The dispatcher sees only the resolver, so the resolver answers a
   question about one tier. Each member of it gets an overload with a `KeyBindingTier` parameter, `Context` or
-  `AlwaysActive`. The `Context` tier answers `false` when the context is `null`, and the `AlwaysActive` tier of
-  a prefix probe leaves out the always-active commands that the context shadows under the prefix. The members
-  that take no tier answer the context tier and then the always-active tier.
-- **Nothing skips the position probe.** A probe of a chord that no claim spells costs one dictionary lookup per
-  tier. The dispatcher has no way to ask the snapshot whether any claim is positional, because it holds a
+  `AlwaysActive`.
+- **The `Context` tier needs a context.** It answers `false` when the context is `null`, and the
+  `AlwaysActive` tier of a prefix probe leaves out the always-active commands that the context shadows under
+  the prefix. The members that take no tier answer the context tier and then the always-active tier.
+- **Nothing skips the position probe.** A probe of a chord that no claim spells costs one dictionary lookup
+  per tier. The dispatcher cannot ask the snapshot whether any claim is positional, because it holds a
   resolver and the adapters hold a dispatcher, so a flag on the snapshot would reach neither.
 
 ### 2.4 The layout
@@ -196,25 +199,27 @@ public interface IKeyLayoutSource
 }
 ```
 
-- **A layout is immutable.** The constructor copies both tables, refuses a position outside the position
-  set, and refuses an empty label. A source that learns a layout builds a new instance and swaps it, so a
-  reader on any thread holds one consistent table.
+- **A layout is immutable.** The constructor copies both tables, refuses a position outside the position set,
+  and refuses an empty label. A source that learns a layout builds a new instance and swaps it, so a reader on
+  any thread holds one consistent table.
 - **The neutral package holds the types** and each adapter supplies a source. `KeyBindingServiceOptions` takes
   one optional `LayoutSource`, and the service hands its `Current` to the validation, the detector and the
   formatter. A service with no source reads `UsQwerty`, under which a position names its own key.
-- **A source never throws.** A query that fails answers the layout it had, or `UsQwerty`, so a dispatch and a
-  validation never fail for the layout. `Changed` may be raised on any thread.
+- **A source does not fail a dispatch or a validation.** A Windows call that fails or finds no library answers
+  nothing, so a layout that cannot be read leaves each place positional, and no press fails for the layout.
+  `Changed` may be raised on any thread.
 - **The key and the label differ.** On a German layout under Windows the key at the `Backslash` position is
-  the one that the platform calls `Slash`, and its cap says `#`. Conflicts compare keys, and the display shows a label only for
-  a punctuation key, as section 2.7 says.
-- **A change rebuilds the display text and rewrites nothing.** The service subscribes when it is created.
-  The handler runs as a mutation through the mutation gate, republishes the maps with the display text of the
-  new layout, and raises `BindingsChanged` with `AffectsAllCommands` through `KeyBindingServiceOptions.Dispatcher`,
-  as every mutation does. It touches neither the overrides nor the store.
-- **The subscription holds the service weakly.** The service is not disposable, because a mutation that waits on
-  its gate must not fault, and a source normally lives as long as the process. The source holds a weak handler,
-  so a source that outlives a service does not keep it alive, and the handler removes itself on the first change
-  after the service was collected.
+  the one that the platform calls `Slash`, and its cap says `#`. Conflicts compare keys, and the display shows
+  a label only for a punctuation key, as section 2.7 says.
+- **A change rebuilds the display text and rewrites nothing.** The service subscribes when it is created. The
+  handler runs as a mutation through the mutation gate, republishes the maps with the display text of the new
+  layout, and raises `BindingsChanged` with `AffectsAllCommands` through
+  `KeyBindingServiceOptions.Dispatcher`, as every mutation does. It touches neither the overrides nor the
+  store.
+- **The subscription holds the service weakly.** The service is not disposable, because a mutation that waits
+  on its gate must not fault, and a source normally lives as long as the process. The source holds a weak
+  handler, so a source that outlives a service does not keep it alive, and the handler removes itself on the
+  first change after the service was collected.
 
 ### 2.5 Conflicts under the active layout
 
@@ -253,18 +258,18 @@ Each check applies the rules at its own level:
   QWERTZ does not fail to load under QWERTY.
 - **Validation builds an index per call and caches none.** The detector lists the published claims under the
   layout it is given, finds the candidates of a proposal by the chord with each position replaced by the
-  character its key gives, and confirms each candidate with the pairing above. The next call may run under another
-  layout, so nothing carries over.
+  character its key gives, and confirms each candidate with the pairing above. The next call may run under
+  another layout, so nothing carries over.
 - **A position that the layout does not know stays positional.** It collides only with the same position
   stroke, and the display shows its canonical text.
 - **`Replace` removes the owner's claim in the owner's own spelling.** A command that holds `Ctrl+[Z]` loses
-  that stroke, and not a character stroke it never held. A catalog default that the proposal spells another way,
-  such as `Ctrl+W` against `Ctrl+[Z]`, is no exact shadow of the proposal, so the owner gives it up through an
-  entry of its own.
-- **The service answers a read-only query.** `GetLayoutCollisions()` returns each pair of published claims that
-  collide under the current layout but are legal as spelled, as a `KeyBindingLayoutCollision` of two command
-  ids and their two chords. It changes nothing and raises nothing, and the key binding editor shows each result
-  as a warning, so a user who switches layouts sees which bindings now compete.
+  that stroke, and not a character stroke it never held. A catalog default that the proposal spells another
+  way, such as `Ctrl+W` against `Ctrl+[Z]`, is no exact shadow of the proposal, so the owner gives it up
+  through an entry of its own.
+- **The service answers a read-only query.** `GetLayoutCollisions()` returns each pair of published claims
+  that collide under the current layout but are legal as spelled, as a `KeyBindingLayoutCollision` of two
+  command ids and their two chords. It changes nothing and raises nothing, and the key binding editor shows
+  each result as a warning, so a user who switches layouts sees which bindings now compete.
 - **A layout change rewrites nothing.** A stored binding keeps its kind. A pair that a new layout makes
   collide is refused only when a user proposes it, reported as a warning by the query, and run by the dispatch
   rule until then.
@@ -280,24 +285,25 @@ document forms of `Control+[W]`, and a main-row digit stores `[D1]`, the member 
 stores as `D1`.
 
 - **The codec reads the bracketed form strictly**: a bracket, the exact member name of a key of the position
-  set, a bracket. A name that brackets any other key is skipped with the diagnostic of an invalid key name, and
-  its binding with it.
-- **The position set** holds the keys of the US main block that carry a printed character, and the extra
-  key that 102-key and 105-key keyboards add: the letters `A` to `Z`, `D0` to `D9`, `Minus`, `Equals`,
-  `LeftBracket`, `RightBracket`, `Backslash`, `Semicolon`, `Apostrophe`, `Grave`, `Comma`, `Period`, `Slash` and
-  `IntlBackslash`. The keys outside it follow one rule: a key that sits at no place of the US block has no
-  position. `Oem8`, the key that a UK layout gives the `Grave` position, is a character that layouts reach by
-  position and so is no place itself. `AbntC1` and the Japanese yen key have scan codes that no US key
-  has, and `AbntC2` is a keypad key. Each of them is a character-only press, and a position binding cannot name
-  them.
+  set, a bracket. A name that brackets any other key is skipped with the diagnostic of an invalid key name,
+  and its binding with it.
+- **The position set holds the US main-block keys with a printed character, and the extra key of 102-key and
+  105-key keyboards.** Those keys are the letters `A` to `Z`, `D0` to `D9`, `Minus`, `Equals`, `LeftBracket`,
+  `RightBracket`, `Backslash`, `Semicolon`, `Apostrophe`, `Grave`, `Comma`, `Period`, `Slash` and
+  `IntlBackslash`.
+- **A key that sits at no place of the US block has no position.** `Oem8`, the key that a UK layout gives the
+  `Grave` position, is a character that layouts reach by position, so it is no place itself. `AbntC1` and the
+  Japanese yen key have scan codes that no US key has, and `AbntC2` is a keypad key. Each of them is a
+  character-only press, and a position binding cannot name them.
 - **The schema version rises by one.** A reader of an earlier version finds no key named `[W]` and skips the
   binding. An entry whose bindings all fail to parse falls back to the catalog defaults, and a later remove or
   apply by that reader deletes or rewrites the entry, so the user's binding is lost and not only skipped.
 - **A reader refuses a document of another version whole.** `KeyBindingService.CreateAsync` throws
-  `NotSupportedException`, a reload answers `InvalidOverrides`, and `JsonKeyBindingOverrideStore` keeps the file
-  as it is. The package writes the current version and reads it and the version before it, because that document
-  holds no binding by position and so reads unchanged. The next write stamps the current version, and a version
-  two or more below the current one is refused like any other.
+  `NotSupportedException`, a reload answers `InvalidOverrides`, and `JsonKeyBindingOverrideStore` keeps the
+  file as it is.
+- **The package reads two versions.** It writes the current version and reads it and the version before it,
+  because that document holds no binding by position and so reads unchanged. The next write stamps the current
+  version, and a version two or more below the current one is refused like any other.
 - **The stores need no other change.** `JsonKeyBindingOverrideStore` persists the document as it is.
 
 ### 2.7 Display and the key binding editor
@@ -307,24 +313,26 @@ stores as `D1`.
   QWERTZ it shows `Ctrl+W`, and a menu item therefore names the key to press and not a place the user must
   translate.
 - **A letter and a main-row digit show their key name under every layout.** The text of a key is the same for
-  a character stroke and a position stroke, so `[1]` on AZERTY shows `Ctrl+1`, as `Ctrl+1` by character
-  does, and the cap that carries `&` is not named. The shortcut text of a platform menu names a key the same way.
+  a character stroke and a position stroke, so `[1]` on AZERTY shows `Ctrl+1`, as `Ctrl+1` by character does,
+  and the cap that carries `&` is not named. The shortcut text of a platform menu names a key the same way.
 - **A character stroke of a punctuation key shows the label of its cap.** The sample binding `Alt+Backslash`
-  shows `Alt+^` on German, where the key that the platform calls `Backslash` is the `^` key, and the user presses
-  the cap that reads `^`. A layout that has no label for the key leaves the profile text. The label wins over
-  the profile's glyph and loses to a host label override.
+  shows `Alt+^` on German, where the key that the platform calls `Backslash` is the `^` key, and the user
+  presses the cap that reads `^`. A layout that has no label for the key leaves the profile text. The label
+  wins over the profile's glyph and loses to a host label override.
 - **A layout the formatter cannot read shows the canonical text.** A formatter built with no layout, or a
   position that the layout does not know, shows `Control+[W]`. The canonical `KeyDisplayTextFormatter` shows
   key names and never labels, so its text for a character stroke still parses back to it.
 - **The formatter takes the layout from the service.** `IKeyDisplayTextFormatter` takes a `KeyLayout?` as a
   parameter of each method, and the service hands it the layout of the options source when it builds the
-  display text. The base class keeps the overloads with no layout, which pass `null`. A position stroke
-  never reaches a formatter hook: the base class resolves it to its character stroke first, or renders the
-  bracketed text itself, so `GetStrokeText` and `GetKeyText` receive character strokes and the layout.
+  display text.
+- **A position stroke never reaches a formatter hook.** The base class keeps the overloads with no layout,
+  which pass `null`. It resolves a position stroke to its character stroke first, or renders the bracketed
+  text itself, so `GetStrokeText` and `GetKeyText` receive character strokes and the layout.
 - **The WPF formatter reads the layout like the others.** `KeyGestureDisplayTextFormatter` resolves a position
-  stroke before it builds the gesture, uses the layout label for a punctuation key where WPF's own key text
-  would say `OemQuestion`, and adds the label to the key of its memo, because a memo keyed by key, modifiers and
-  culture would serve the text of an earlier layout.
+  stroke before it builds the gesture, and it uses the layout label for a punctuation key where WPF's own key
+  text would say `OemQuestion`.
+- **The WPF memo keys on the label too.** The formatter adds the label to the key of its memo, because a memo
+  keyed by key, modifiers and culture would serve the text of an earlier layout.
 - **The editor marks a position binding.** The label alone cannot tell `Ctrl+Z` bound by character from the
   same cap bound by position, so the editor reads `KeyStroke.Kind` and adds its own marker, such as an icon or
   the words "key position". The formatter adds none, because a menu item has no use for it.
@@ -333,7 +341,8 @@ stores as `D1`.
   holds for character strokes of letters and digits, and a position stroke round-trips through the canonical
   text and the document.
 - **Capture records the reading the user asked for.** `KeyChordRecorder` takes a `KeyPress` and has a
-  `StrokeKind` property, which the editor sets from a toggle such as "bind to the key position", and it records
-  the matching reading. A press whose key has no position, such as `F5`, records its character stroke while the
-  kind is `Position`, because no position stroke could name it. The Avalonia adapter gets a `Record` extension
-  beside the WPF one.
+  `StrokeKind` property, which the editor sets from a toggle such as "bind to the key position", and it
+  records the matching reading.
+- **A press without a position records its character stroke.** A press whose key has no position, such as
+  `F5`, records its character stroke while the kind is `Position`, because no position stroke could name it.
+  The Avalonia adapter gets a `Record` extension beside the WPF one.
