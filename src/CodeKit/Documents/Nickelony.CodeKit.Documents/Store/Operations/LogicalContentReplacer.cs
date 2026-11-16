@@ -31,10 +31,13 @@ internal sealed class LogicalContentReplacer
 	/// <param name="request">The replace request.</param>
 	/// <returns>The outcome and the snapshot of the document after the replace.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
+	/// <exception cref="ArgumentException">
+	/// The format has a byte-order mark that its encoding does not support.
+	/// </exception>
 	internal DocumentMutationResult Replace(DocumentReplaceRequest request)
 	{
-		// The shared codec validation rejects a byte-order mark that the encoding has none of here so an
-		// unencodable format never reaches the tracked document, where every later commit would fail.
+		// The shared codec validation rejects a format that the encoding cannot write, such as a byte-order mark for an encoding that
+		// has none, so a format that cannot be written never reaches the tracked document, where every later commit would fail.
 		TextFileCodec.ValidateBom(request.FileFormat.Encoding, request.FileFormat.HasBom, "request.FileFormat");
 
 		lock (_syncRoot)

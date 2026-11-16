@@ -3,7 +3,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Holds the per-document disk gates of an active document operation until it completes.</summary>
 /// <remarks>
 /// Complete releases the held gates in reverse acquisition order before it completes the waiter task, so a waiting
-/// operation sees the gates released when it resumes.
+/// operation observes the gates released after completion.
 /// </remarks>
 internal sealed class OperationLease
 {

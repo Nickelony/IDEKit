@@ -31,8 +31,8 @@ internal sealed class DocumentPersister
 	/// <summary>Writes a document's logical content to its file.</summary>
 	/// <param name="request">The commit request.</param>
 	/// <param name="forceWrite">
-	/// Whether to write even when the document is clean and its file exists, as a conflict resolved for the logical
-	/// content does.
+	/// Whether to write even when the document is clean and its file exists, as a conflict resolved in favor
+	/// of the logical content does.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
 	/// <returns>The outcome and the snapshot of the document after the commit.</returns>

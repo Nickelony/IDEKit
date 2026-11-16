@@ -15,10 +15,10 @@ namespace Nickelony.CodeKit.Documents;
 /// the caller expected, because the retarget must still complete.
 /// </para>
 /// <para>
-/// An open and the reload reads classify a failed
-/// read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A commit and a save-as classify
-/// a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and the folder operations
-/// by <see cref="DocumentOperationFailureCodes.ClassifyFolderOperationFailure"/>.
+/// An open and a reload classify
+/// a failed read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A commit and a save-as
+/// classify a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and a folder operation
+/// classifies its failure by <see cref="DocumentOperationFailureCodes.ClassifyFolderOperationFailure"/>.
 /// </para>
 /// </remarks>
 internal sealed class StampedFileWorker
@@ -74,11 +74,9 @@ internal sealed class StampedFileWorker
 		}
 	}
 
-	// Decodes a read into the content and format to adopt. A decode failure is an encoding problem, not
-	// a read problem: every operation that decodes agrees on InvalidEncoding for the same root cause,
-	// and an encoding that the process cannot resolve reports EncodingUnavailable. Bytes that look
-	// binary are refused before any candidate sees them, because most encodings would decode a zero
-	// byte as text. Returns null when the decode succeeded; otherwise, the failure to report.
+	// Decodes a read into the content and format to adopt, and returns null when the decode succeeded; otherwise, the failure
+	// to report. A decode failure is an encoding problem, not a read problem, so every operation that decodes reports
+	// InvalidEncoding for the same root cause, and an encoding that the process cannot resolve reports EncodingUnavailable.
 	internal static DocumentOperationFailure? DecodeContent(
 		FileReadResult file,
 		TextFileFormat currentFormat,
@@ -87,6 +85,8 @@ internal sealed class StampedFileWorker
 		out TextFileFormat fileFormat
 	)
 	{
+		// Bytes that look binary are refused before any candidate encoding sees them, because most encodings would decode a zero
+		// byte as text.
 		if (file.RawBytes is { } bytes && TextFileCodec.LooksBinary(bytes.Span, noBomEncodings))
 		{
 			content = string.Empty;
@@ -116,10 +116,9 @@ internal sealed class StampedFileWorker
 		}
 	}
 
-	// Encodes the content and hands it to the single conditional write, which owns the temporary file
-	// and its cleanup. Returns the replacement with its resolved stamp. The stamp and the failure are both
-	// null unless the replacement succeeded; after a success, the stamp is null exactly when the failure
-	// is present, and the callers map that to ReplacementStateUnknown, not a false baseline.
+	// Encodes the content and hands it to the single conditional write, which owns the temporary file and its cleanup. The
+	// stamp and the failure are both null unless the replacement succeeded. After a successful replacement, the stamp is null
+	// exactly when the failure is present, and the callers report that as ReplacementStateUnknown rather than as a false baseline.
 	internal async Task<(FileReplacementResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteReplacementAsync(
 		string filePath,
 		string content,
@@ -146,7 +145,7 @@ internal sealed class StampedFileWorker
 		return (replacement, resolvedStamp, stampFailure);
 	}
 
-	// A move may report no stamp (IDocumentFileSystem.MoveAsync reports it only optionally).
+	// A move may report no stamp, because IDocumentFileSystem.MoveAsync reports it only optionally.
 	// Re-capture the destination stamp so the next write does not conflict with the store's own move;
 	// a failed re-capture falls back to the expected stamp, because the retarget must still complete.
 	internal async Task<FileStamp> ResolveMovedStampAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken)
@@ -163,9 +162,8 @@ internal sealed class StampedFileWorker
 		}
 	}
 
-	// Re-captures every descendant stamp and returns the first descendant whose observed stamp differs
-	// from the stamp the store tracks, together with its file path; null when every
-	// descendant is unchanged.
+	// Re-captures the descendant stamps in order and returns the first one that differs from the stamp the store tracks,
+	// together with its file path; null when every descendant is unchanged.
 	internal async Task<(string FilePath, FileStamp Stamp)?> FindChangedDescendantStampAsync(
 		IReadOnlyList<string> filePaths,
 		IReadOnlyList<FileStamp> expectedStamps,
@@ -197,9 +195,9 @@ internal sealed class StampedFileWorker
 		);
 	}
 
-	// A replacement may report no stamp (IDocumentFileSystem.WriteFileAsync documents it as optional):
-	// re-capture it so the next write does not conflict with the store's own replacement, and treat a
-	// failed re-capture as state-unknown, the failure carried so the indeterminate state is diagnosable.
+	// A replacement may report no stamp, because IDocumentFileSystem.WriteFileAsync documents it as optional. Re-capture it so
+	// the next write does not conflict with the store's own replacement, and treat a failed re-capture as an unknown state, with
+	// the failure carried so that the state can be diagnosed.
 	private async Task<(FileStamp? Stamp, DocumentOperationFailure? StampFailure)> ResolveReplacementStampAsync(
 		FileReplacementResult replacement,
 		string path,
@@ -215,8 +213,8 @@ internal sealed class StampedFileWorker
 		}
 		catch (Exception exception)
 		{
-			// The replacement itself already completed, so a failed or canceled re-capture means the
-			// stamp is unknown - not that the write was canceled.
+			// The replacement itself already completed, so a failed or canceled re-capture means that the stamp is unknown,
+			// not that the write was canceled.
 			return (null, CreateUnknownReplacementStampFailure(exception));
 		}
 	}

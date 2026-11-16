@@ -71,10 +71,10 @@ internal sealed class FolderOperationRunner
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal async Task<DocumentFolderRenameResult> RenameAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken)
 	{
-		// Only unnormalizable paths are invalid. A destination that normalizes to the source folder
-		// is a no-op that reports NoChange, compared on the normalized paths so equivalent spellings -
-		// a trailing separator or a "." segment - are covered. A case-only difference is a real rename
-		// handed to the file system, which completes it on a case-insensitive target via an intermediate rename.
+		// Only a path that cannot be normalized is invalid. A destination that normalizes to the source folder is a no-op that
+		// reports NoChange, compared on the normalized paths, so equivalent spellings (a trailing separator or a "." segment)
+		// are covered. A case-only difference is a real rename, which the file system completes on a case-insensitive target
+		// through an intermediate rename.
 		if (
 			!LocalPath.TryNormalize(request.SourceFolderPath, out string sourceFolderId)
 			|| !LocalPath.TryNormalize(request.DestinationFolderPath, out string destinationFolderId)
@@ -160,8 +160,8 @@ internal sealed class FolderOperationRunner
 	{
 		List<DocumentUri> destinationUris = ComputeRebasedDestinations(documents, sourceFolderId, destinationFolderId);
 
-		// Two documents that a case-sensitive volume tells apart can name one document in the volume that receives them, and the move would
-		// leave the table with one of them.
+		// Two documents that a case-sensitive volume tells apart can name one document in the volume that receives them, and the move
+		// would leave the store tracking only one of them.
 		if (destinationUris.Distinct(_comparer).Count() != destinationUris.Count)
 			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationInUse, CreateSnapshots(documents));
 
@@ -285,7 +285,7 @@ internal sealed class FolderOperationRunner
 	}
 
 	// Moves the path of a collected document from the source folder onto the destination. The collection used the same containment, by the case
-	// rule of the volume that holds each document, so a path outside the source folder is a bug of the caller.
+	// rule of the volume that holds each document, so a path outside the source folder is a bug in the store.
 	private string Rebase(string documentPath, string sourceFolderId, string destinationFolder)
 	{
 		if (!_comparer.TryGetRelativePath(documentPath, sourceFolderId, out string relativePath))
@@ -433,10 +433,10 @@ internal sealed class FolderOperationRunner
 		{
 			_operationGate.ThrowIfStopping();
 
-			// While the reservation is active, an open for a path inside the subtree, or inside the destination of a rename,
-			// waits for this operation instead of loading a file whose location is about to change or appear, and a file
-			// rename or save-as treats the subtree as a busy destination. The reservations collected here are awaited
-			// below, before the physical move or delete.
+			// While the reservation is active, an open for a path inside the subtree, or inside the destination of a rename, waits
+			// for this operation instead of loading a file whose location is about to change or appear. A file rename or save-as
+			// treats the subtree as a busy destination. The reservations collected here are awaited below, before the physical move
+			// or delete.
 			_tracker.BeginFolderOperation(folderOperation, pendingReservations);
 		}
 
@@ -470,8 +470,8 @@ internal sealed class FolderOperationRunner
 
 				// The operation applies to the whole folder on disk, so every tracked document in the
 				// subtree is validated against its tracked stamp and, for a move, rebound onto the destination.
-				// The subtree is collected in URI order so failure and snapshot order stay deterministic; the
-				// folder reservation and drained subtree reservations prove no document can appear meanwhile.
+				// The subtree is collected in URI order so failure and snapshot order stay deterministic. The folder reservation and
+				// the awaited subtree reservations prove that no document can appear meanwhile.
 				List<LogicalDocument> trackedDescendants = _tracker.CollectDescendants(folderId);
 
 				foreach (LogicalDocument trackedDocument in trackedDescendants)
@@ -646,10 +646,9 @@ internal sealed class FolderOperationRunner
 					return refused;
 			}
 
-			// The normalized folder ids are handed to the file system, so a case-sensitive file
-			// system is not at the mercy of the caller's display spelling; this batch move passes both
-			// normalized folder ids, and a single rename moves to its normalized destination id the
-			// same way. The result and the rebased snapshots still echo the caller-supplied paths.
+			// The file system receives the normalized folder ids, so a case-sensitive file system does not depend on the caller's
+			// display spelling. This batch move passes both normalized ids, and a single rename passes its normalized destination
+			// the same way. The result and the rebased snapshots still echo the caller-supplied paths.
 			FileMoveResult move;
 
 			try
@@ -717,7 +716,7 @@ internal sealed class FolderOperationRunner
 		{
 			// The captured batch is complete: the folder reservation blocked new loads and writes
 			// inside the subtree for the whole operation, and in-flight subtree reservations were
-			// drained before the physical move. The rebased set is prepared before tracking is
+			// awaited before the physical move. The rebased set is prepared before tracking is
 			// touched, so the identity update cannot fail midway and leave a partial rebase.
 			Dictionary<DocumentUri, LogicalDocument> rebasedDocuments = new(_comparer);
 
@@ -748,9 +747,7 @@ internal sealed class FolderOperationRunner
 		}
 	}
 
-	// Sets the folder at the destination of a replacing rename aside, once the source proved to be a folder. A rename that only
-	// changes the case of the folder replaces nothing, a destination that holds no folder is left to the move, and one that
-	// contains the source or lies inside it is refused, because replacing it would take the source with it. Returns the result that
+	// Sets the folder at the destination of a replacing rename aside, once the source proved to be a folder. Returns the result that
 	// stops the rename, or the aside folder the move has to settle; both are null when nothing stands in the way.
 	private async Task<(DocumentFolderRenameResult? Refused, ReplacedItem? Replaced)> SetDestinationAsideAsync(
 		DocumentFolderRenameRequest request,
@@ -760,6 +757,7 @@ internal sealed class FolderOperationRunner
 		CancellationToken cancellationToken
 	)
 	{
+		// A rename that only changes the case of the folder replaces nothing.
 		if (_comparer.Equals(DocumentUri.FromLocalPath(sourceFolderId), DocumentUri.FromLocalPath(destinationFolderId)))
 			return (null, null);
 
@@ -780,9 +778,11 @@ internal sealed class FolderOperationRunner
 
 		FileStamp destinationStamp = await _fileSystem.CaptureStampAsync(destinationFolderId, cancellationToken).ConfigureAwait(false);
 
+		// A destination that holds no folder is left to the move.
 		if (!destinationStamp.IsDirectory)
 			return (null, null);
 
+		// A destination that contains the source or lies inside it is refused, because replacing it would take the source with it.
 		if (
 			_comparer.IsFolderOrDescendant(sourceFolderId, destinationFolderId) || _comparer.IsFolderOrDescendant(destinationFolderId, sourceFolderId)
 		)
@@ -852,7 +852,7 @@ internal sealed class FolderOperationRunner
 		{
 			// The captured batch is complete: the folder reservation blocked new loads and writes
 			// inside the folder for the whole operation, and in-flight subtree reservations were
-			// drained before the physical delete.
+			// awaited before the physical delete.
 			foreach (LogicalDocument document in documents)
 				_tracker.RemoveDocument(document.DocumentUri);
 

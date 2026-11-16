@@ -49,20 +49,24 @@ internal sealed class DocumentOpener
 	}
 
 	/// <summary>Opens a file as a tracked document, or reports the document that is already open.</summary>
-	/// <param name="filePath">The path of the file, in the caller's spelling.</param>
-	/// <param name="options">The format a new or encodable file is read with.</param>
+	/// <param name="filePath">
+	/// The path of the file, in the caller's spelling; a <see langword="null"/>, blank or invalid path
+	/// reports <c>InvalidPath</c>.
+	/// </param>
+	/// <param name="options">
+	/// The format of a new document, and the candidate encodings for an existing file without a byte-order mark.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the open.</param>
-	/// <returns>The outcome and the snapshot of the opened document.</returns>
+	/// <returns>The outcome and, when a document is open, its snapshot.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping before the open started.</exception>
 	internal async Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken)
 	{
 		if (!DocumentFileConversion.TryCreate(filePath, out DocumentUri? documentUri))
 			return new DocumentOpenResult(DocumentOpenOutcome.InvalidPath, null);
 
-		// An iteration after the first has already claimed or joined a reservation, so a call that
-		// observes disposal then is in flight: it reports Canceled like every other operation that
-		// disposal interrupts. The first pass has started nothing yet and keeps the
-		// ObjectDisposedException contract the entry check enforces.
+		// A pass after the first has already claimed or joined a reservation, so a call that observes disposal at that point is
+		// in flight and reports Canceled, as every operation that disposal interrupts does. The first pass has started nothing yet,
+		// so it keeps the ObjectDisposedException contract that the entry check enforces.
 		bool isInFlight = false;
 
 		while (true)
@@ -135,9 +139,9 @@ internal sealed class DocumentOpener
 		}
 	}
 
-	// Waits for a pending store operation - a delete, a destination reservation, a folder
-	// operation, or an earlier open of the same path - to resolve. Returns false when the caller's
-	// token canceled the wait; the caller reports Canceled without inspecting the other outcome.
+	// Waits for a pending store operation to resolve: a delete, a destination reservation, a folder operation, or an earlier open
+	// of the same path. Returns false when the caller's token canceled the wait, and the caller then reports Canceled without
+	// inspecting the outcome of the operation.
 	private static async Task<bool> TryWaitForResolutionAsync(Task pendingOperation, CancellationToken cancellationToken)
 	{
 		try
@@ -151,12 +155,12 @@ internal sealed class DocumentOpener
 		}
 	}
 
-	// Requires the store lock. Decides what a pass of the open loop does for a path: return a completed
-	// result, wait for a pending operation, or hold the reservation that makes this call the loader or
-	// joins it to the owner of an existing load. The pass flags disposal once it is in flight, because
-	// a later pass has already claimed or joined a reservation.
+	// Requires the store lock. Decides what one pass of the open loop does for a path: returns a completed result, waits for a
+	// pending operation, or holds the reservation that makes this call the loader or joins it to the owner of an existing load.
 	private OpenLoopDirective DecideOpenStep(DocumentUri documentUri, bool isInFlight)
 	{
+		// A pass flagged isInFlight reports Canceled once the store stops, because an earlier pass already claimed or joined a
+		// reservation. The first pass throws instead.
 		if (isInFlight && _operationGate.IsStopping)
 			return new OpenLoopDirective { Result = new DocumentOpenResult(DocumentOpenOutcome.Canceled, null) };
 
@@ -184,16 +188,16 @@ internal sealed class DocumentOpener
 		if (_tracker.TryGetOpenReservation(documentUri, out OpenReservation? existingReservation))
 			return new OpenLoopDirective { Reservation = existingReservation };
 
-		// The path is inside a folder whose rename or recursive delete is in flight: wait for it
-		// to resolve, then re-evaluate. A load that resumes reads the post-operation state - a vacated
-		// source path after a rename is created as a new empty document when the file is gone.
+		// The path is inside a folder whose rename or recursive delete is in flight: wait for it to resolve, then re-evaluate.
+		// A load that resumes reads the post-operation state, so a vacated source path after a rename is created as a new empty
+		// document when the file is gone.
 		if (_tracker.FindFolderOperationUnder(documentUri.LocalPath) is { } folderOperation)
 			return new OpenLoopDirective { PendingWait = folderOperation.Completion.Task };
 
 		OpenReservation reservation = _tracker.ReserveOpen(documentUri);
 
-		// The load is an admitted operation that holds no disk gate, so a disposal requested from inside its
-		// file-system read throws instead of waiting for the read.
+		// The load is admitted without a disk gate, so a disposal requested from inside its file-system read throws instead of
+		// waiting for the read.
 		OperationLease operation = _operationGate.Admit([]);
 
 		return new OpenLoopDirective
@@ -204,9 +208,8 @@ internal sealed class DocumentOpener
 		};
 	}
 
-	// The directive a pass of the open loop reaches under the store lock: a completed result to return, a
-	// pending signal to wait on, and the reservation this call holds, whether it owns the load, and the
-	// operation that admits the load.
+	// The directive that one pass of the open loop takes under the store lock. It holds a completed result to return, a pending
+	// signal to wait on, or the reservation this call holds, with whether this call owns the load and the operation that admits it.
 	private readonly struct OpenLoopDirective
 	{
 		internal DocumentOpenResult? Result { get; init; }
@@ -310,8 +313,8 @@ internal sealed class DocumentOpener
 			}
 			catch (Exception exception)
 			{
-				// The failure code follows the classification the reload reads use, so a permission or
-				// encoding problem reads the same from an open and from a reload.
+				// The failure code follows the classification that a reload uses, so a permission or encoding problem reads the same
+				// from an open and from a reload.
 				result = new DocumentOpenResult(
 					DocumentOpenOutcome.LoadFailed,
 					null,

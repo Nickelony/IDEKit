@@ -211,7 +211,7 @@ internal sealed class ReplacedItem
 		}
 	}
 
-	// Clears the read-only attribute of an item and of everything below it, and reports whether one was set. A link is left alone
+	// Clears the read-only attribute of an item and of everything below it, and reports whether it cleared any. A link is left alone
 	// and never followed, so the clearing cannot reach an item outside the replaced one.
 	private static bool ClearReadOnly(string path)
 	{

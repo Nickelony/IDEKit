@@ -12,8 +12,8 @@ internal static class DocumentFileConversion
 	/// Receives the URI; its <see cref="DocumentUri.LocalPath"/> is the normalized path.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the path is a valid fully qualified path
-	/// with a URI; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the path normalizes to a fully qualified path and a URI
+	/// builds from it; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal static bool TryCreate([NotNullWhen(true)] string? path, [NotNullWhen(true)] out DocumentUri? documentUri)
 	{
@@ -37,7 +37,8 @@ internal static class DocumentFileConversion
 	/// <param name="documentUri">The URI of a document the store tracks.</param>
 	/// <returns>The path of the <c>file</c> URI.</returns>
 	/// <exception cref="InvalidOperationException">
-	/// The URI is no <c>file</c> URI, so the document has no file; an operation that needs the file checks that first.
+	/// The URI is no <c>file</c> URI, so the document has no file. An operation that needs the file checks
+	/// for it first.
 	/// </exception>
 	internal static string GetFilePath(this DocumentUri documentUri) =>
 		documentUri.LocalPath ?? throw new InvalidOperationException("The document has no file.");

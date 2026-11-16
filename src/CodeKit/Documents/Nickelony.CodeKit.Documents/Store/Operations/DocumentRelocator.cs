@@ -56,9 +56,8 @@ internal sealed class DocumentRelocator
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken)
 	{
-		// The request identity is validated before the destination path so the documented
-		// ArgumentException holds even when the destination is also unnormalizable; Begin
-		// repeats the check for the shared operation preamble.
+		// The request identity is validated before the destination path, so the documented ArgumentNullException holds even when
+		// the destination cannot be normalized. Begin repeats the check for the shared operation preamble.
 		if (request.Identity.DocumentUri is null)
 			throw new ArgumentNullException(nameof(request), "The identity of the request names no document URI.");
 
@@ -145,8 +144,8 @@ internal sealed class DocumentRelocator
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal Task<DocumentSaveAsResult> SaveAsAsync(DocumentSaveAsRequest request, CancellationToken cancellationToken)
 	{
-		// See RenameAsync: the identity is validated before the destination path so the documented
-		// ArgumentException holds for every input combination.
+		// See RenameAsync: the identity is validated before the destination path, so the documented ArgumentNullException holds
+		// for every input combination.
 		if (request.Identity.DocumentUri is null)
 			throw new ArgumentNullException(nameof(request), "The identity of the request names no document URI.");
 
@@ -316,9 +315,9 @@ internal sealed class DocumentRelocator
 		return CompleteRename(request, document, destinationUri, onDiskStamp: movedStamp, leftoverPath);
 	}
 
-	// Sets the file at the destination of a replacing rename aside, once the source file proved current, so a stale request replaces
-	// nothing. A destination that is the source itself under another case, or that is no file, is left to the move. Returns the result
-	// that stops the rename, or the aside file the move has to settle; both are null when nothing stands in the way.
+	// Sets the file at the destination of a replacing rename aside once the source file proves current, so a stale request replaces
+	// nothing. Returns the result that stops the rename, or the aside file that the move has to settle; both are null when nothing
+	// stands in the way.
 	private async Task<(DocumentRenameResult? Refused, ReplacedItem? Replaced)> SetDestinationAsideAsync(
 		DocumentRenameRequest request,
 		LogicalDocument document,
@@ -326,6 +325,7 @@ internal sealed class DocumentRelocator
 		CancellationToken cancellationToken
 	)
 	{
+		// A destination that is the source itself under another case is left to the move.
 		if (_identity.Comparer.Equals(document.DocumentUri, destinationUri))
 			return (null, null);
 
@@ -350,6 +350,7 @@ internal sealed class DocumentRelocator
 
 		FileStamp destinationStamp = await _fileSystem.CaptureStampAsync(destinationUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
 
+		// A destination that is no file is left to the move.
 		if (!destinationStamp.Exists)
 			return (null, null);
 
@@ -438,11 +439,10 @@ internal sealed class DocumentRelocator
 		return CompleteRename(request, document, destinationUri, onDiskStamp: FileStamp.Missing);
 	}
 
-	// Updates the tracked identity of a document whose file already reached the destination path; a
-	// missing-source retarget arrives here with the missing stamp. The destination reservation,
-	// created under the state lock before the operation, excluded tracked documents, destination
-	// reservations, and in-flight open reservations for the destination, so the identity-path update
-	// cannot orphan the document by failing the dictionary add.
+	// Updates the tracked identity of a document whose file already reached the destination path. A missing-source retarget
+	// arrives here with the missing stamp. The destination reservation, created under the state lock before the operation,
+	// excluded tracked documents, destination reservations and in-flight open reservations for the destination, so the identity
+	// update cannot orphan the document by failing the dictionary add.
 	private DocumentRenameResult CompleteRename(
 		DocumentRenameRequest request,
 		LogicalDocument document,
@@ -568,11 +568,8 @@ internal sealed class DocumentRelocator
 		return CommitSavedAs(request, document, capturedSnapshot, destinationUri, resolvedStamp: resolvedStamp.Value);
 	}
 
-	// Retargets the document onto its save-as destination and records the written baseline under the
-	// state lock, because the write that precedes it ran outside the lock. For a save to a second path,
-	// the destination reservation and the pre-gate destination checks prove the destination is unoccupied
-	// for the whole operation, so the identity update cannot orphan the document by failing the
-	// dictionary add; a save in place reuses the tracked URI.
+	// Retargets the document onto its save-as destination and records the written baseline under the state lock, because the
+	// write that precedes it ran outside the lock.
 	private DocumentSaveAsResult CommitSavedAs(
 		DocumentSaveAsRequest request,
 		LogicalDocument document,
@@ -583,6 +580,9 @@ internal sealed class DocumentRelocator
 	{
 		lock (_syncRoot)
 		{
+			// For a save to a second path, the destination reservation and the pre-gate destination checks prove the destination is
+			// unoccupied for the whole operation, so the identity update cannot orphan the document by failing the dictionary add.
+			// A save in place reuses the tracked URI.
 			_tracker.RemoveDocument(document.DocumentUri);
 			document.Retarget(destinationUri, request.DestinationPath, resolvedStamp);
 

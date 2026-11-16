@@ -152,7 +152,7 @@ internal sealed class DocumentReloader
 		}
 
 		// The caller asked for a re-decode, which adopting the disk would need and unsaved changes forbid. Reporting the stamp
-		// comparison instead would tell the caller that the file was read with the encoding.
+		// comparison instead would tell the caller that the file was read with the requested encoding.
 		if (request.Encoding is not null)
 			return CreateReloadResult(request, outcome: DocumentReloadOutcome.UnsavedChanges, snapshot: CreateSnapshot(document));
 
@@ -211,8 +211,8 @@ internal sealed class DocumentReloader
 
 		FileReadResult file = read.File;
 
-		// A reopen decodes the file's bytes. A file system that decodes inside its read leaves nothing for the requested encoding to decode,
-		// so the reload fails instead of reporting a decode that did not happen.
+		// A requested encoding decodes the file's bytes. A file system that decodes inside its read leaves nothing for that encoding
+		// to decode, so the reload fails instead of reporting a decode that did not happen.
 		if (request.Encoding is not null && file.RawBytes is null && file.OnDiskStamp.Exists)
 		{
 			lock (_syncRoot)
@@ -301,13 +301,8 @@ internal sealed class DocumentReloader
 		}
 	}
 
-	// Requires the store lock. Returns the outcome of a read that adopts nothing (canceled, stale or unchanged), or null when the read must
-	// be adopted. A file system that does not observe the lifetime token could let the read complete after disposal, so disposal is
-	// re-checked before the document changes: the Canceled outcome must not depend on the file system. The unchanged outcome is defined by
-	// the tracked stamp, not the caller's expectation: a file whose stamp matches the store's record needs no adoption, and an expectation
-	// that matches the disk while the tracked stamp does not means the file changed since the store observed it. A requested encoding
-	// re-reads an unchanged file, so it leaves the reload a no-op only when the content it decoded (null before any decode) equals what
-	// the document already holds.
+	// Requires the store lock. Returns the outcome of a read that adopts nothing, which is canceled, stale or unchanged, or null
+	// when the read must be adopted.
 	private DocumentReloadResult? ResolveUnadoptedReload(
 		DocumentReloadRequest request,
 		LogicalDocument document,
@@ -316,6 +311,8 @@ internal sealed class DocumentReloader
 		TextFileFormat fileFormat
 	)
 	{
+		// A file system that does not observe the lifetime token could let the read complete after disposal, so disposal is
+		// re-checked here, before the document changes. The Canceled outcome must not depend on the file system.
 		if (_operationGate.IsStopping)
 		{
 			return CreateReloadResult(
@@ -336,9 +333,14 @@ internal sealed class DocumentReloader
 			);
 		}
 
+		// The unchanged outcome is defined by the tracked stamp, not by the caller's expectation. A file whose stamp matches the
+		// store's record needs no adoption, and an expectation that matches the disk while the tracked stamp does not means the
+		// file changed since the store observed it.
 		if (file.OnDiskStamp != document.OnDiskStamp)
 			return null;
 
+		// A requested encoding re-reads an unchanged file, so the reload is a no-op only when the decoded content (null before any
+		// decode) equals what the document already holds.
 		if (request.Encoding is not null && (content is null || !DecodesToDocument(document, content, fileFormat)))
 			return null;
 
@@ -352,12 +354,12 @@ internal sealed class DocumentReloader
 		);
 	}
 
-	// Requires the store lock. The encoding a reload was asked for becomes the only candidate for the document's later reloads, so a
-	// watcher reload keeps the user's choice, but only when that encoding decoded the bytes. A later decode failure fails that reload
-	// instead of trying the candidates the document was opened with, because a fallback would show the file in an encoding the user
-	// did not choose, and a save would write that text back.
+	// Requires the store lock. The encoding a reload was asked for becomes the only candidate for later reloads, but only when that
+	// encoding decoded the bytes, so a watcher reload keeps the user's choice.
 	private static void RememberRequestedEncoding(LogicalDocument document, DocumentReloadRequest request, TextFileFormat decodedFormat)
 	{
+		// A later decode failure fails that reload instead of trying the candidates the document was opened with, because a fallback
+		// would show the file in an encoding the user did not choose, and a save would write that text back.
 		if (request.Encoding is { } requestedEncoding && !decodedFormat.HasBom && decodedFormat.Encoding == requestedEncoding)
 			document.RestrictNoBomEncodings(requestedEncoding);
 	}

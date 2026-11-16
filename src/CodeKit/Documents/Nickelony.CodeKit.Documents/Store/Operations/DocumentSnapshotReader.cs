@@ -30,8 +30,10 @@ internal sealed class DocumentSnapshotReader
 	}
 
 	/// <summary>Looks up the snapshot of the document tracked for a URI.</summary>
-	/// <param name="documentUri">The document URI.</param>
-	/// <param name="snapshot">Receives the snapshot of the tracked document.</param>
+	/// <param name="documentUri">The document URI to look up; <see langword="null"/> finds no document.</param>
+	/// <param name="snapshot">
+	/// Receives the snapshot of the tracked document; <see langword="null"/> when none is tracked.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when a document is tracked for the URI; otherwise, <see langword="false"/>.
 	/// </returns>
@@ -85,7 +87,7 @@ internal sealed class DocumentSnapshotReader
 	/// <summary>Collects the snapshots of the documents at a folder path and below it.</summary>
 	/// <param name="folderPath">The folder path, in the caller's spelling.</param>
 	/// <returns>
-	/// The snapshots sorted by URI under the identity policy; empty for a blank or unnormalizable path.
+	/// The snapshots sorted by URI under the identity policy; empty for a blank path or one that cannot be normalized.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath)
@@ -100,10 +102,9 @@ internal sealed class DocumentSnapshotReader
 		if (!LocalPath.TryNormalize(folderPath, out string normalizedFolderPath))
 			return [];
 
-		// One pass under the lock avoids the LINQ buffers of a filter-order-project chain; the sort
-		// runs after the lock is released because it reads no store state. A document at the exact
-		// folder id is included - a subtree rename or delete reaches it - matching
-		// DocumentTracker.CollectDescendants and the folder reservation.
+		// One pass under the lock avoids the intermediate buffers of a LINQ chain, and the sort runs after the lock is released
+		// because it reads no store state. A document whose path is the folder path itself is included, because a subtree rename
+		// or delete reaches it, which matches DocumentTracker.CollectDescendants and the folder reservation.
 		List<DocumentSnapshot> snapshots = [];
 
 		lock (_syncRoot)
