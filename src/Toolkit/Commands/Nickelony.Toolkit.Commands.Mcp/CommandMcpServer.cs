@@ -89,11 +89,8 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// of the runner, narrowed by <paramref name="isExposed"/>.
 	/// </param>
 	/// <param name="isExposed">
-	/// Decides whether an agent reaches a command. It has no default, so reaching every command
-	/// is a visible <c>_ =&gt; true</c> in host code. A command it rejects is <c>NotFound</c> to an agent
-	/// in the list, in a description and in a run, and the server logs a warning when an agent asks for one by id.
-	/// It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state
-	/// and stays cheap. A delegate that throws ends that call as <c>Failed</c> and exposes nothing.
+	/// Decides whether an agent reaches a command. It has no default, so reaching every command is a visible
+	/// <c>_ =&gt; true</c> in host code. A delegate that throws ends that call as <c>Failed</c> and exposes nothing.
 	/// </param>
 	/// <param name="options">
 	/// The choices of the server, or <see langword="null"/> for <see cref="CommandMcpServerOptions.Default"/>.
@@ -109,6 +106,11 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.
 	/// </exception>
 	/// <exception cref="IOException">Another process of the same user serves the name.</exception>
+	/// <remarks>
+	/// A command that the rule rejects is <c>NotFound</c> to an agent in the list, in a description
+	/// and in a run, and the server logs a warning when an agent asks for one by id. The rule runs on a bridge thread,
+	/// once per listed command and once per description or run, so it reads no UI state and stays cheap.
+	/// </remarks>
 	public static CommandMcpServer Start(
 		string name,
 		CommandRunner runner,

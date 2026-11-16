@@ -58,9 +58,9 @@ internal sealed class CommandMcpToolSet(
 		+ "a query after an action to check the result. query_command runs a command of kind query and nothing else, so prefer it to read state.";
 
 	/// <summary>
-	/// Describes the approval policy to an agent, for a server whose host asks the person before a command runs.
+	/// Describes the approval policy to an agent, for a server whose host asks the user before a command runs.
 	/// </summary>
-	/// <param name="timeout">How long the bridge waits for the person.</param>
+	/// <param name="timeout">How long the bridge waits for the user.</param>
 	/// <param name="refusalCooldown">How long the bridge holds back the question after a refusal.</param>
 	internal static string ApprovalInstructions(TimeSpan timeout, TimeSpan refusalCooldown)
 	{
@@ -103,7 +103,7 @@ internal sealed class CommandMcpToolSet(
 	internal Task InvokeOnHandlerThreadAsync(Action callback) => runner.InvokeOnHandlerThreadAsync(callback);
 
 	/// <summary>
-	/// The turn that the sessions share so the person is asked one question at a time; a callback that is abandoned
+	/// The turn that the sessions share so the user is asked one question at a time; a callback that is abandoned
 	/// releases it late.
 	/// </summary>
 	internal SemaphoreSlim ApprovalTurn { get; } = new(1, 1);
@@ -322,7 +322,7 @@ internal sealed class CommandMcpToolSet(
 		return TryGetKnownKeys(arguments, tool: tool.Name, allowed, out problem);
 	}
 
-	// The question of a run, asked without the run, for a tool that keeps the wait for the person out of its own clock.
+	// The question of a run, asked without the run, for a tool that keeps the wait for the user out of its own clock.
 	private async Task<CommandMcpToolResult?> EnsureApprovedAsync(
 		string id,
 		JsonElement? commandArguments,
@@ -570,14 +570,14 @@ internal sealed class CommandMcpToolSet(
 		if (RefusalReason(descriptor) is { } reason)
 			return Refuse(descriptor, reason);
 
-		// The refusal comes before the question to the person, because an action never runs through this tool.
+		// The refusal comes before the question to the user, because an action never runs through this tool.
 		if (queriesOnly && descriptor.Kind != CommandKind.Query)
 			return Refuse(descriptor, $"changes state, so {QueryCommandName} does not run it. Use {RunCommandName} to run it.");
 
 		var request = new CommandRunRequest(descriptor.Id, commandArguments);
 
-		// The person is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
-		// A run that the person allowed once, through the question of the same tool request, needs no second question.
+		// The user is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
+		// A run that the user allowed once, through the question of the same tool request, needs no second question.
 		if (
 			approvals.IsEnabled
 			&& !allowedOnce
@@ -627,7 +627,7 @@ internal sealed class CommandMcpToolSet(
 		}
 	}
 
-	// An action can hold the turn for minutes, such as one that waits for the person to review a change, and a client that sent a progress token gives
+	// An action can hold the turn for minutes, such as one that waits for the user to review a change, and a client that sent a progress token gives
 	// up on silence, so the call that waits says so at each interval.
 	private async Task WaitForTurnAsync(string commandId, IProgress<CommandProgress>? progress, CancellationToken cancellationToken)
 	{
@@ -772,7 +772,7 @@ internal sealed class CommandMcpToolSet(
 	// The rule is asked only for a command that is not refused, and a refused command is never offered.
 	private bool IsOffered(CommandDescriptor descriptor) => !IsRefused(descriptor) && isExposed(descriptor);
 
-	// A preset hides arguments an agent can pass itself, and an interactive command needs a person who is not there.
+	// A preset hides arguments an agent can pass itself, and an interactive command needs the user, who is not there.
 	private static bool IsRefused(CommandDescriptor descriptor) => descriptor.IsPreset || descriptor.Kind == CommandKind.Interactive;
 
 	private string? RefusalReason(CommandDescriptor descriptor)
@@ -856,7 +856,7 @@ internal sealed class CommandMcpToolSet(
 	}
 
 	/// <summary>
-	/// Reduces the name a client gave itself to one short line, because the host shows it to the person and the client
+	/// Reduces the name a client gave itself to one short line, because the host shows it to the user and the client
 	/// chose it.
 	/// </summary>
 	/// <param name="name">The name from the handshake, or <see langword="null"/> when the client sent none.</param>

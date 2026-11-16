@@ -31,10 +31,11 @@ public sealed record CommandMcpServerOptions
 	private TimeSpan _refusalCooldown = s_defaultRefusalCooldown;
 	private TimeSpan _shutdownGrace = s_defaultShutdownGrace;
 
-	/// <summary>
-	/// The options with every member at its default: no text of the host for the agent, no approval of a run,
-	/// and the default bounds on an attachment, on the wait for an approval and on the stop of the server.
-	/// </summary>
+	/// <summary>The options with every member at its default.</summary>
+	/// <remarks>
+	/// The defaults add no text of the host for the agent and approve no run, and they set the default bounds
+	/// on an attachment, on the wait for an approval and on the stop of the server.
+	/// </remarks>
 	public static CommandMcpServerOptions Default { get; } = new();
 
 	/// <summary>
@@ -83,38 +84,63 @@ public sealed record CommandMcpServerOptions
 	/// exposes without a question.
 	/// </summary>
 	/// <remarks>
-	/// <para>
-	/// The bridge asks before <c>run_command</c> or <c>query_command</c>
-	/// starts a command, never for <c>list_commands</c> or <c>describe_command</c>. The callback answers
-	/// with a <see cref="CommandMcpApprovalDecision"/>: refuse the run, allow it once, or allow the command
-	/// for the session. The token is canceled when the wait ends, when every call that waits
-	/// for the answer is canceled, and when the session ends.
-	/// </para>
-	/// <para>
-	/// The bridge calls
-	/// it on the thread that runs the handlers of the runner (<see cref="CommandRunner.InvokeOnHandlerThreadAsync"/>),
-	/// before its first <see langword="await"/>, so it can show a dialog; a runner without a dispatcher
-	/// has it called on a bridge thread. It never runs twice at once: the sessions share one turn, so a second
-	/// question waits for the dialog of the first, for at most <see cref="ApprovalTimeout"/>, and then has the whole
-	/// bound for its own answer. A callback that ignores its token and returns after the bound keeps the turn
-	/// until it returns.
-	/// </para>
-	/// <para>
-	/// A command
-	/// that is allowed for the session stays allowed for the rest of it, so the person answers once for each command,
-	/// and concurrent calls for one command share one question and its answer. An answer of allow
-	/// once covers only the calls with the arguments of the request and is not remembered, so the next
-	/// call asks again. A refusal is remembered only for <see cref="RefusalCooldown"/>. An unanswered question
-	/// within <see cref="ApprovalTimeout"/> and a callback that throws are not remembered at all. In each case
-	/// the agent gets <c>Refused</c> with a reason that says when a later call asks again. The
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The bridge asks before <c>run_command</c> or <c>query_command</c> starts a command,
+	/// never for <c>list_commands</c> or <c>describe_command</c>.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The callback answers with a <see cref="CommandMcpApprovalDecision"/>: refuse the run,
+	/// allow it once, or allow the command for the session.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The token is canceled when the wait ends, when every call that waits for the answer is canceled,
+	/// and when the session ends.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The bridge calls the callback
+	/// on the thread that runs the handlers of the runner (<see cref="CommandRunner.InvokeOnHandlerThreadAsync"/>),
+	/// before its first <see langword="await"/>, so it can show a dialog. A runner without a dispatcher has it called
+	/// on a bridge thread.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The callback never runs twice at once: the sessions share one turn, so a second question waits for the dialog
+	/// of the first, for at most <see cref="ApprovalTimeout"/>, and then has the whole bound for its own answer.
+	/// A callback that ignores its token and returns after the bound keeps the turn until it returns.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A command that is allowed for the session stays allowed for the rest of it, so the user answers
+	/// once for each command. Concurrent calls for one command share one question and its answer. An allow-once answer
+	/// covers only the calls with the arguments of the request and is not remembered. A refusal is remembered
+	/// only for <see cref="RefusalCooldown"/>, and an unanswered question within <see cref="ApprovalTimeout"/>
+	/// and a callback that throws are not remembered at all. In each case, the agent gets <c>Refused</c> with a reason
+	/// that says when a later call asks again.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-person-first">guide</see>
 	/// describes the policy and what an approval does not cover.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? ApproveAsync { get; init; }
 
 	/// <summary>
-	/// How long the bridge answers <c>Refused</c> without asking again after the person refused a command in a session;
+	/// How long the bridge answers <c>Refused</c> without asking again after the user refused a command in a session;
 	/// defaults to 30 seconds, and <see cref="TimeSpan.Zero"/> asks again on every call.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative or longer than one day.</exception>
@@ -123,7 +149,7 @@ public sealed record CommandMcpServerOptions
 	/// An agent that is refused tends to call again at once, and each call raised a dialog.
 	/// Only a refusal starts the cooldown, for that command in that session: a timeout or a callback that throws
 	/// ends the call without one, and another command or another session is asked as before. The answer names
-	/// the seconds that remain, and the server instructions tell the agent to stop and tell the person what it needs.
+	/// the seconds that remain, and the server instructions tell the agent to stop and tell the user what it needs.
 	/// </para>
 	/// </remarks>
 	public TimeSpan RefusalCooldown

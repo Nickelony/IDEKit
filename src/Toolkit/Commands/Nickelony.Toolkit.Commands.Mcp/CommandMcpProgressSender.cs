@@ -8,18 +8,36 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// Sends the progress of one tool call to the client that asked for it, as MCP progress notifications.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The client asks for progress by sending a progress token with the call. The sender queues each report,
-/// so the notifications leave in the order the handler made them, and <see cref="DrainAsync"/> ends
-/// when the last one has left, so a tool call answers after its notifications. A notification that cannot be sent,
-/// because the client went away, is dropped.
-/// </para>
-/// <para>
-/// The protocol requires each notification to carry a higher progress value than the one before. A fraction goes
-/// out as a percentage of 100, clamped to the range from 0 to 100, and a report whose value does not rise,
-/// such as a status line without a fraction, goes out as the next value above the last one. A report that cannot rise
-/// within 100 raises the total with it, so a notification never carries a progress above its total.
-/// </para>
+/// <list type="bullet">
+/// <item><description>The client asks for progress by sending a progress token with the call.</description></item>
+/// <item>
+/// <description>
+/// The sender queues each report, so the notifications leave in the order
+/// the handler made them, and <see cref="DrainAsync"/> ends when the last one has left, so a tool call answers
+/// after its notifications.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A notification that cannot be sent, because the client went away, is dropped.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The protocol requires each notification to carry a higher progress value than the one before.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A fraction goes out as a percentage of 100, clamped to the range from 0 to 100; a report whose value does not rise,
+/// such as a status line without a fraction, goes out as the next value above the last one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A report that cannot rise within 100 raises the total with it, so a notification never carries a progress
+/// above its total.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken token, ILogger logger, CancellationToken cancellationToken)
 	: IProgress<CommandProgress>

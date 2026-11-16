@@ -12,15 +12,17 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 public enum CommandMcpApprovalDecision
 {
 	/// <summary>
-	/// The agent may not run the command. The bridge answers <c>Refused</c> and holds the question
+	/// The agent may not run the command, and the bridge answers <c>Refused</c> and holds the question
 	/// back for the refusal cooldown.
 	/// </summary>
 	Refuse = 0,
 
 	/// <summary>
-	/// The agent may run the command for the calls that waited for this question with the arguments the request shows,
-	/// and the next call asks again. A call with other arguments that waited for the question is asked for itself.
+	/// The agent may run the command for the calls that waited for this question with the arguments the request shows.
 	/// </summary>
+	/// <remarks>
+	/// The next call asks again. A call with other arguments that waited for the question is asked for itself.
+	/// </remarks>
 	AllowOnce = 1,
 
 	/// <summary>

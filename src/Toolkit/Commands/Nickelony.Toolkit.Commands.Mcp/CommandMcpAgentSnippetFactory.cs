@@ -18,9 +18,9 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// it in a settings page or a log shows the name the bridge really has.
 /// </para>
 /// <para>
-/// An agent may change its configuration format, so a client that rejects an entry
-/// sends the person to the documentation of the agent. The set of agents grows with the package, so a host lists
-/// what <see cref="Create"/> returns and never a fixed set.
+/// An agent may change its configuration format, so a client that rejects an entry sends the user to the documentation
+/// of the agent. The set of agents grows with the package, so a host lists what <see cref="Create"/> returns
+/// and never a fixed set.
 /// </para>
 /// </remarks>
 public static partial class CommandMcpAgentSnippetFactory

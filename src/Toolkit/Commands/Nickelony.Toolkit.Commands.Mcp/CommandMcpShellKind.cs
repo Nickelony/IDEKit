@@ -23,7 +23,9 @@ public enum CommandMcpShellKind
 
 	/// <summary>
 	/// The Windows command prompt: a word with a special character or a percent sign is double-quoted.
-	/// The prompt expands a variable such as <c>%PATH%</c> inside the quotes too, and no quoting prevents it.
 	/// </summary>
+	/// <remarks>
+	/// The prompt expands a variable such as <c>%PATH%</c> inside the quotes too, and no quoting prevents it.
+	/// </remarks>
 	CommandPrompt = 3,
 }

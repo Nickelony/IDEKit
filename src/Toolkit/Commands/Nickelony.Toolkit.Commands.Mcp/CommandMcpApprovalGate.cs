@@ -37,22 +37,35 @@ internal enum CommandMcpApprovalOutcome
 /// between concurrent calls.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// Only an allowance for the session is remembered for good. A timeout, a fault and a cancellation leave no entry,
 /// so the next call for the command asks again, and a refusal holds the question back only for the cooldown
-/// of the options. A question runs on its own token, which the session and the loss of the last waiting call cancel,
-/// so one call that gives up does not cancel the question another call still waits for.
-/// </para>
-/// <para>
+/// of the options.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A question runs on its own token, which the session and the loss of the last waiting call cancel, so one call
+/// that gives up does not cancel the question another call still waits for.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The wait is bounded by <see cref="Task.WaitAsync(TimeSpan, CancellationToken)"/> and not by the token alone,
 /// because a callback that ignores its token must not hold a call for good.
-/// </para>
-/// <para>
-/// The callback runs on the dispatcher thread of the runner when the runner has one, because it shows a dialog,
-/// and it never runs twice at once: the sessions of a server share one turn, so the person sees one question at a time.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The callback runs on the dispatcher thread of the runner when the runner has one, because it shows a dialog.
+/// It never runs twice at once: the sessions of a server share one turn, so the user sees one question at a time.
 /// The turn stays with a callback that the wait gave up on until that callback returns, so a dialog that ignored
 /// its token is not joined by a second one.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class CommandMcpApprovalGate
 {
@@ -111,12 +124,12 @@ internal sealed class CommandMcpApprovalGate
 	}
 
 	/// <summary>
-	/// How often a call that waits for the person repeats its progress notice, so a client that gives up on silence
+	/// How often a call that waits for the user repeats its progress notice, so a client that gives up on silence
 	/// keeps waiting.
 	/// </summary>
 	internal static TimeSpan DefaultNoticeInterval { get; } = TimeSpan.FromSeconds(10);
 
-	/// <summary>Indicates whether the host asked to approve runs.</summary>
+	/// <summary>Whether the host asks to approve runs.</summary>
 	internal bool IsEnabled { get; }
 
 	/// <summary>The bound on the wait for the host.</summary>
@@ -183,7 +196,7 @@ internal sealed class CommandMcpApprovalGate
 				)
 				.ConfigureAwait(false);
 
-			// An allow-once answer covers what the person saw. A call that joined the question with other arguments asks for itself.
+			// An allow-once answer covers what the user saw. A call that joined the question with other arguments asks for itself.
 			if (outcome != CommandMcpApprovalOutcome.AllowedOnce || string.Equals(askedArgumentsKey, argumentsKey, StringComparison.Ordinal))
 				return outcome;
 		}
@@ -262,7 +275,7 @@ internal sealed class CommandMcpApprovalGate
 		}
 	}
 
-	// A client that sent a progress token waits for a sign of life, and the person may take the whole bound to answer.
+	// A client that sent a progress token waits for a sign of life, and the user may take the whole bound to answer.
 	private string WaitingNotice(string commandId) =>
 		$"Waiting for the person at the application to approve the command '{commandId}', for up to {CommandMcpToolSet.Duration(Timeout)}.";
 
@@ -399,7 +412,7 @@ internal sealed class CommandMcpApprovalGate
 
 	private sealed class QuestionState(CancellationTokenSource cancellation, string argumentsKey)
 	{
-		// The arguments of the call that raised the question, which the person saw.
+		// The arguments of the call that raised the question, which the user saw.
 		internal string ArgumentsKey { get; } = argumentsKey;
 
 		internal CancellationTokenSource Cancellation { get; } = cancellation;

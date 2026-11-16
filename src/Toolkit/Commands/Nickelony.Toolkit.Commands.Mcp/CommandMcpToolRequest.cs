@@ -9,9 +9,9 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// <remarks>
 /// A command that the request runs goes through the policy of the bridge,
 /// as a <c>run_command</c> call does: the rule of the host that exposes the command, the refusal of interactive
-/// commands and presets, the approval of the person, and the turn of the actions. The runner reports
+/// commands and presets, the approval of the user, and the turn of the actions. The runner reports
 /// the run through <see cref="CommandRunner.Ran"/>. A client that sent a progress token receives the notices
-/// of a command that waits for the person or for the turn of the actions, as it does for <c>run_command</c>.
+/// of a command that waits for the user or for the turn of the actions, as it does for <c>run_command</c>.
 /// </remarks>
 public sealed class CommandMcpToolRequest
 {
@@ -61,7 +61,7 @@ public sealed class CommandMcpToolRequest
 	}
 
 	/// <summary>
-	/// Asks the person to approve a command now, without running it, so a tool that bounds its own time can leave
+	/// Asks the user to approve a command now, without running it, so a tool that bounds its own time can leave
 	/// the wait for the answer out of that time.
 	/// </summary>
 	/// <param name="id">The id of the command.</param>
@@ -70,9 +70,10 @@ public sealed class CommandMcpToolRequest
 	/// </param>
 	/// <param name="cancellationToken">A token that ends the wait.</param>
 	/// <returns>
-	/// <see langword="null"/> when the command is allowed, or when the host asks nobody; otherwise, the error the run
-	/// would have answered: <c>NotFound</c> for a command the agent cannot reach, <c>Refused</c> for a refusal,
-	/// a missing answer, an interactive command or a preset, or <c>Canceled</c>.
+	/// <see langword="null"/> when the command
+	/// is allowed or the host asks nobody; otherwise, the error the run would answer: <c>NotFound</c> for a command
+	/// the agent cannot reach, <c>Refused</c> for a refusal, a missing answer, an interactive command or a preset,
+	/// or <c>Canceled</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
 	/// <remarks>

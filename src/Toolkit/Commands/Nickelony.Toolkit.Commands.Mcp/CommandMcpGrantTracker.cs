@@ -3,11 +3,11 @@ using System.Text.Json;
 namespace Nickelony.Toolkit.Commands.Mcp;
 
 /// <summary>
-/// The allowances of allow-once that one tool request holds between its question and its run, so a tool that asks
-/// before it runs is not asked a second time for the same call.
+/// The allow-once allowances that one tool request holds between its question and its run, so a tool that asks
+/// before it runs is not asked twice.
 /// </summary>
 /// <remarks>
-/// A grant covers one run of one command with the arguments the person saw, and the call
+/// A grant covers one run of one command with the arguments the user saw, and the call
 /// of the run consumes it, whether or not the command runs. The grants die with the request, so the next request
 /// asks again.
 /// </remarks>
@@ -16,9 +16,9 @@ internal sealed class CommandMcpGrantTracker
 	private readonly object _sync = new();
 	private readonly Dictionary<(string CommandId, string Arguments), int> _grants = [];
 
-	/// <summary>Records that the person allowed one run of the command with these arguments.</summary>
+	/// <summary>Records that the user allowed one run of the command with these arguments.</summary>
 	/// <param name="commandId">The id of the command.</param>
-	/// <param name="arguments">The arguments of the call the person saw, or <see langword="null"/> for none.</param>
+	/// <param name="arguments">The arguments of the call the user saw, or <see langword="null"/> for none.</param>
 	internal void Add(string commandId, JsonElement? arguments)
 	{
 		(string, string) key = (commandId, CommandMcpApprovalGate.GetArgumentsKey(arguments));
