@@ -158,10 +158,11 @@ same process, so items keep their type with no serialization.
 
 ## Payloads from other applications
 
-- **A file or text from the file manager has no session.** It reaches a policy as `DragPayload.Files` and `Text`, and
-  a list rejects them by default. A policy that reads `Files` adds an item per path, as the shelf of the sample does.
-- **A drag out carries the file paths.** `IDragSourcePolicy.GetFilePaths` names them, so another application receives
-  the files.
+- **A file or text from the file manager has no session.** It reaches a policy as `DragPayload.Files` and
+  `Text`, and a list rejects them by default. A policy that reads `Files` adds an item per path, as the shelf
+  of the sample does.
+- **A drag out carries the file paths.** `IDragSourcePolicy.GetFilePaths` names them, so another application
+  receives the files.
 - **A descriptor of another process or of an ended session** leaves files and text, and the payload still names the
   kind of items in `ForeignSourceKind`. `IsFromOtherProcess` tells whether another process sent it.
 - **A host's own target, such as a WinForms viewport,** finds the descriptor under
