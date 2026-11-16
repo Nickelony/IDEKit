@@ -50,12 +50,12 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateDeleteAbortResult: exception!",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Operations/FolderOperationRunner.cs: FolderOperationRunner.CreateDeleteAbortResult: exception!",
 			"The catch-all arm handles AbortReason.Faulted, which the faulting path raises together with its exception."
 		),
 
 		(
-			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateRenameAbortResult: exception!",
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Operations/FolderOperationRunner.cs: FolderOperationRunner.CreateRenameAbortResult: exception!",
 			"The catch-all arm handles AbortReason.Faulted, which the faulting path raises together with its exception."
 		),
 

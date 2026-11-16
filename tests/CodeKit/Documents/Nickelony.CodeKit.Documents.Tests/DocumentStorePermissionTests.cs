@@ -102,7 +102,7 @@ public sealed class DocumentStorePermissionTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_DescendantTheUserMayNotRead_ReportsAccessDeniedAndMovesNothing()
+	public async Task RenameFolder_DescendantTheUserMayNotRead_ReportsAccessDeniedAndMovesNothing()
 	{
 		using var temp = new TemporaryDirectory();
 		string sourceDirectory = Path.Combine(temp.Path, "folder");
@@ -119,12 +119,12 @@ public sealed class DocumentStorePermissionTests
 		// The store stamps every tracked descendant before the move, which reads the file.
 		using (AccessDenial.Apply(filePath, FileSystemRights.ReadData, () => File.ReadAllBytes(filePath)))
 		{
-			DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(sourceDirectory, destinationDirectory),
+			DocumentFolderRenameResult result = await store.RenameFolderAsync(
+				new DocumentFolderRenameRequest(sourceDirectory, destinationDirectory),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, result.Outcome);
+			Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, result.Outcome);
 			Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 		}
 

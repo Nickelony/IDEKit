@@ -7,7 +7,7 @@ public sealed partial class DocumentStoreTests
 {
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_OpenDuringMove_WaitsForCompletionAndReadsTheVacatedSourcePath()
+	public async Task RenameFolder_OpenDuringMove_WaitsForCompletionAndReadsTheVacatedSourcePath()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingMove = new TaskCompletionSource<FileMoveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -17,8 +17,8 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot tracked = (await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> rename = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
@@ -34,10 +34,10 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Missing));
 		pendingMove.SetResult(new FileMoveResult(FileMoveOutcome.Moved));
 
-		DocumentDirectoryRenameResult result = await rename;
+		DocumentFolderRenameResult result = await rename;
 		DocumentOpenResult newcomer = await lateOpen;
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("moved", "tracked.lua")), out DocumentSnapshot? rebased));
 		Assert.AreEqual(tracked.DocumentKey, rebased!.DocumentKey);
@@ -48,7 +48,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_CanceledWhileDraining_ReportsCanceledWithCurrentSnapshots()
+	public async Task RenameFolder_CanceledWhileDraining_ReportsCanceledWithCurrentSnapshots()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -63,18 +63,18 @@ public sealed partial class DocumentStoreTests
 
 		using var cancellation = new CancellationTokenSource();
 
-		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> rename = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			cancellation.Token
 		);
 
 		cancellation.Cancel();
 
-		DocumentDirectoryRenameResult result = await rename;
+		DocumentFolderRenameResult result = await rename;
 
 		// Cancellation before the capture phase reports the currently tracked descendants, and the
 		// directory reservation is released so the pending load can complete.
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Canceled, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.AreEqual(tracked.DocumentKey, result.Snapshots[0].DocumentKey);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
@@ -87,7 +87,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_InFlightSubtreeOpen_DrainsBeforeTheMove()
+	public async Task RenameFolder_InFlightSubtreeOpen_DrainsBeforeTheMove()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -104,8 +104,8 @@ public sealed partial class DocumentStoreTests
 
 		// The in-flight load is drained before the physical move, so the directory move has not started
 		// while the read is pending.
-		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> rename = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
@@ -116,10 +116,10 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(lateStamp);
 		pendingRead.SetResult(FileReadResult.FromContent("late-content", s_defaultFormat, lateStamp));
 
-		DocumentDirectoryRenameResult result = await rename;
+		DocumentFolderRenameResult result = await rename;
 		DocumentOpenResult newcomer = await lateOpen;
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(1, fileSystem.MoveDirectoryCount);
 		Assert.HasCount(2, result.Snapshots);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("moved", "tracked.lua")), out _));
@@ -129,7 +129,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_FileRenameIntoTheMovingDirectory_ReportsDestinationBusy()
+	public async Task RenameFolder_FileRenameIntoTheMovingFolder_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingMove = new TaskCompletionSource<FileMoveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -142,8 +142,8 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot outside = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		Task<DocumentDirectoryRenameResult> renameDirectory = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> renameDirectory = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
@@ -167,12 +167,12 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(inside.DocumentUri, out _));
 
 		pendingMove.SetResult(new FileMoveResult(FileMoveOutcome.Moved));
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, (await renameDirectory).Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, (await renameDirectory).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_SaveAsIntoTheMovingDirectory_ReportsDestinationBusy()
+	public async Task RenameFolder_SaveAsIntoTheMovingFolder_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingMove = new TaskCompletionSource<FileMoveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -182,8 +182,8 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken);
 		DocumentSnapshot outside = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		Task<DocumentDirectoryRenameResult> renameDirectory = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> renameDirectory = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
@@ -204,12 +204,12 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(outside.DocumentUri, out _));
 
 		pendingMove.SetResult(new FileMoveResult(FileMoveOutcome.Moved));
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, (await renameDirectory).Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, (await renameDirectory).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_DestinationInsideAnInFlightDirectoryDelete_ReportsDestinationBusyAndReservesNothing()
+	public async Task RenameFolder_DestinationInsideAnInFlightFolderDelete_ReportsDestinationBusyAndReservesNothing()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -221,8 +221,8 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken);
 		await store.OpenAsync(TestPath("other", "two.lua"), s_openOptions, TestContext.CancellationToken);
 
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
@@ -231,32 +231,32 @@ public sealed partial class DocumentStoreTests
 		// The delete collected its subtree before this rename started, so a rename whose destination lies
 		// inside that subtree would reserve paths the delete never sees and then run against the same
 		// directory. It reports busy and touches nothing.
-		DocumentDirectoryRenameResult busy = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("other"), TestPath("folder", "moved")),
+		DocumentFolderRenameResult busy = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("other"), TestPath("folder", "moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationBusy, busy.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationBusy, busy.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("other", "two.lua")), out _));
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, (await delete).Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, (await delete).Outcome);
 
 		// The rejected rename left no destination reservation behind, so the same rename succeeds once the
 		// delete has finished.
-		DocumentDirectoryRenameResult retry = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("other"), TestPath("folder", "moved")),
+		DocumentFolderRenameResult retry = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("other"), TestPath("folder", "moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, retry.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, retry.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("folder", "moved", "two.lua")), out _));
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_DestinationInsideAnInFlightDirectoryRename_ReportsDestinationBusyAndReservesNothing()
+	public async Task RenameFolder_DestinationInsideAnInFlightFolderRename_ReportsDestinationBusyAndReservesNothing()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingMove = new TaskCompletionSource<FileMoveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -268,39 +268,39 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken);
 		await store.OpenAsync(TestPath("other", "two.lua"), s_openOptions, TestContext.CancellationToken);
 
-		Task<DocumentDirectoryRenameResult> first = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> first = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
 		await fileSystem.MoveDirectories.WhenReachedAsync(1);
 
-		DocumentDirectoryRenameResult busy = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("other"), TestPath("folder", "inner")),
+		DocumentFolderRenameResult busy = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("other"), TestPath("folder", "inner")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationBusy, busy.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationBusy, busy.Outcome);
 		Assert.AreEqual(1, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("other", "two.lua")), out _));
 
 		pendingMove.SetResult(new FileMoveResult(FileMoveOutcome.Moved));
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, (await first).Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, (await first).Outcome);
 
 		// The source path is free again after the first rename, and the rejected one reserved nothing.
 		fileSystem.PendingMoveDirectory = null;
 
-		DocumentDirectoryRenameResult retry = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("other"), TestPath("folder", "inner")),
+		DocumentFolderRenameResult retry = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("other"), TestPath("folder", "inner")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, retry.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, retry.Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_SourceWithNoTrackedDocumentsIntoAnInFlightDirectory_ReportsDestinationBusy()
+	public async Task RenameFolder_SourceWithNoTrackedDocumentsIntoAnInFlightFolder_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -309,29 +309,29 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(fileSystem);
 		await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken);
 
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
 		await fileSystem.DirectoryDeletes.WhenReachedAsync(1);
 
 		// No tracked document moves, so only the destination directory itself can show the overlap.
-		DocumentDirectoryRenameResult busy = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("untracked"), TestPath("folder", "inner")),
+		DocumentFolderRenameResult busy = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("untracked"), TestPath("folder", "inner")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationBusy, busy.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationBusy, busy.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, (await delete).Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, (await delete).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_RebasedPathInsideADeeperInFlightDirectoryDelete_ReportsDestinationBusy()
+	public async Task RenameFolder_RebasedPathInsideADeeperInFlightFolderDelete_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -342,29 +342,29 @@ public sealed partial class DocumentStoreTests
 
 		// The delete tracks no document, and the destination directory lies outside its subtree, so
 		// only the rebased path of the moving document shows that the rename lands inside it.
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder", "sub")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder", "sub")),
 			TestContext.CancellationToken
 		);
 
 		await fileSystem.DirectoryDeletes.WhenReachedAsync(1);
 
-		DocumentDirectoryRenameResult busy = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("other"), TestPath("folder")),
+		DocumentFolderRenameResult busy = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("other"), TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationBusy, busy.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationBusy, busy.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("other", "sub", "two.lua")), out _));
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, (await delete).Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, (await delete).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_DestinationInsideItsOwnSource_IsNotReportedBusyByItsOwnReservation()
+	public async Task RenameFolder_DestinationInsideItsOwnSource_IsNotReportedBusyByItsOwnReservation()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { MoveDirectoryResult = new(FileMoveOutcome.MoveFailed) };
 		await using var store = new DocumentStore(fileSystem);
@@ -373,18 +373,18 @@ public sealed partial class DocumentStoreTests
 
 		// The rename's own reservation covers the destination, and the file system, not the busy check,
 		// rejects a move into the directory being moved.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("folder", "inner")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("folder", "inner")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(1, fileSystem.MoveDirectoryCount);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task DeleteDirectory_OpenDuringDelete_WaitsForCompletionAndReadsTheDeletedPath()
+	public async Task DeleteFolder_OpenDuringDelete_WaitsForCompletionAndReadsTheDeletedPath()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -393,8 +393,8 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(fileSystem);
 		await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken);
 
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
@@ -409,10 +409,10 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Missing));
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 
-		DocumentDirectoryDeleteResult result = await delete;
+		DocumentFolderDeleteResult result = await delete;
 		DocumentOpenResult newcomer = await lateOpen;
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("folder", "one.lua")), out _));
 		Assert.AreEqual(DocumentOpenOutcome.Opened, newcomer.Outcome);
@@ -423,7 +423,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task DeleteDirectory_InFlightSubtreeOpen_DrainsBeforeTheDelete()
+	public async Task DeleteFolder_InFlightSubtreeOpen_DrainsBeforeTheDelete()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -440,8 +440,8 @@ public sealed partial class DocumentStoreTests
 
 		// The in-flight load is drained before the physical delete, so the directory delete has not
 		// started while the read is pending.
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
@@ -455,18 +455,18 @@ public sealed partial class DocumentStoreTests
 
 		pendingRead.SetResult(FileReadResult.FromContent("late-content", s_defaultFormat, lateStamp));
 
-		DocumentDirectoryDeleteResult result = await delete;
+		DocumentFolderDeleteResult result = await delete;
 		DocumentOpenResult newcomer = await lateOpen;
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.Outcome);
 		Assert.HasCount(2, result.Snapshots);
 		Assert.AreEqual(DocumentOpenOutcome.Opened, newcomer.Outcome);
-		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(TestPath("folder")));
+		Assert.IsEmpty(store.GetSnapshotsUnderFolder(TestPath("folder")));
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task DeleteDirectory_ThrowingPostGateSetup_ReportsFailureWithoutLeakingGatesOrReservations()
+	public async Task DeleteFolder_ThrowingPostGateSetup_ReportsFailureWithoutLeakingGatesOrReservations()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -475,19 +475,19 @@ public sealed partial class DocumentStoreTests
 
 		// The post-gate setup publishes the descendant delete reservations after every gate is acquired;
 		// make it throw so the driver's gate-release path runs with ownership still held by the operation.
-		store.TestHooks.DirectoryOperationPostGateSetup = () => throw new InvalidOperationException("setup failed");
+		store.TestHooks.FolderOperationPostGateSetup = () => throw new InvalidOperationException("setup failed");
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
 		// The failure maps to the operation's fault outcome, and neither the acquired gates nor the
 		// published delete reservations may stay behind: a gated delete on the tracked descendant must complete
 		// instead of reporting OperationInProgress for the life of the store.
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.DeleteFailed, result.Outcome);
 
-		store.TestHooks.DirectoryOperationPostGateSetup = null;
+		store.TestHooks.FolderOperationPostGateSetup = null;
 
 		DocumentDeleteResult delete = await store.DeleteAsync(
 			new DocumentDeleteRequest(new(tracked.DocumentKey, tracked.DocumentUri, tracked.Version), tracked.OnDiskStamp),
@@ -499,7 +499,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task DeleteDirectory_DisposedBeforeTheLifetimeLink_ReportsCanceled()
+	public async Task DeleteFolder_DisposedBeforeTheLifetimeLink_ReportsCanceled()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var store = new DocumentStore(fileSystem);
@@ -511,16 +511,16 @@ public sealed partial class DocumentStoreTests
 			// Disposal completes synchronously - nothing is in flight - in the window between the
 			// directory operation publishing its reservation and linking to the lifetime token, so the
 			// lifetime the link would read is already disposed.
-			store.TestHooks.DirectoryOperationBeforeLifetimeLink = () => store.DisposeAsync().AsTask().GetAwaiter().GetResult();
+			store.TestHooks.FolderOperationBeforeLifetimeLink = () => store.DisposeAsync().AsTask().GetAwaiter().GetResult();
 
-			DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-				new DocumentDirectoryDeleteRequest(TestPath("folder")),
+			DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+				new DocumentFolderDeleteRequest(TestPath("folder")),
 				TestContext.CancellationToken
 			);
 
 			// The disposed lifetime maps to the documented cancellation outcome instead of the
 			// fault an ObjectDisposedException from the link would produce.
-			Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
+			Assert.AreEqual(DocumentFolderDeleteOutcome.Canceled, result.Outcome);
 		}
 		finally
 		{

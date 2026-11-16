@@ -37,7 +37,7 @@ public sealed class DocumentSnapshotReaderTests
 	}
 
 	[TestMethod]
-	public void GetSnapshotsUnderDirectory_ReturnsTheDirectoryAndItsDescendantsInIdOrder()
+	public void GetSnapshotsUnderFolder_ReturnsTheFolderAndItsDescendantsInIdOrder()
 	{
 		var host = new StoreCollaboratorsTestHost();
 
@@ -46,7 +46,7 @@ public sealed class DocumentSnapshotReaderTests
 		host.AddDocument(PathOf("src", "a.txt"));
 		host.AddDocument(PathOf("srcother", "d.txt"));
 
-		IReadOnlyList<DocumentSnapshot> snapshots = host.Reader.GetSnapshotsUnderDirectory(PathOf("src"));
+		IReadOnlyList<DocumentSnapshot> snapshots = host.Reader.GetSnapshotsUnderFolder(PathOf("src"));
 
 		Assert.AreSequenceEqual(
 			[PathOf("src", "a.txt"), PathOf("src", "b.txt"), PathOf("src", "sub", "c.txt")],
@@ -55,7 +55,7 @@ public sealed class DocumentSnapshotReaderTests
 	}
 
 	[TestMethod]
-	public void GetSnapshotsUnderDirectory_ReadsEachDocumentByTheCaseRuleOfItsVolume()
+	public void GetSnapshotsUnderFolder_ReadsEachDocumentByTheCaseRuleOfItsVolume()
 	{
 		var identity = new DocumentIdentityPolicy
 		{
@@ -73,16 +73,16 @@ public sealed class DocumentSnapshotReaderTests
 		// The folder above the volume is read by the default rule, so its spelling in another case still holds the volume.
 		Assert.AreSequenceEqual(
 			[PathOf("src", "a.txt"), PathOf("src", "cs", "SUB", "c.txt"), PathOf("src", "cs", "Sub", "b.txt")],
-			host.Reader.GetSnapshotsUnderDirectory(PathOf("SRC")).Select(snapshot => snapshot.DocumentUri.LocalPath).Order(StringComparer.Ordinal)
+			host.Reader.GetSnapshotsUnderFolder(PathOf("SRC")).Select(snapshot => snapshot.DocumentUri.LocalPath).Order(StringComparer.Ordinal)
 		);
 
 		// Inside the volume the directory is read by the rule of the volume, which tells the two spellings of Sub apart.
 		Assert.AreEqual(
 			PathOf("src", "cs", "Sub", "b.txt"),
-			Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(PathOf("SRC", "CS", "Sub"))).DocumentUri.LocalPath
+			Assert.ContainsSingle(host.Reader.GetSnapshotsUnderFolder(PathOf("SRC", "CS", "Sub"))).DocumentUri.LocalPath
 		);
 
-		Assert.IsEmpty(host.Reader.GetSnapshotsUnderDirectory(PathOf("src", "CS", "sub")));
+		Assert.IsEmpty(host.Reader.GetSnapshotsUnderFolder(PathOf("src", "CS", "sub")));
 	}
 
 	[TestMethod]
@@ -115,8 +115,8 @@ public sealed class DocumentSnapshotReaderTests
 			host.Reader.GetSnapshots().Select(snapshot => snapshot.DocumentUri.Scheme).Order(StringComparer.Ordinal)
 		);
 
-		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(PathOf("src"))).DocumentUri.LocalPath);
-		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(s_root)).DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderFolder(PathOf("src"))).DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderFolder(s_root)).DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -140,13 +140,13 @@ public sealed class DocumentSnapshotReaderTests
 	}
 
 	[TestMethod]
-	public void GetSnapshotsUnderDirectory_ForABlankPath_ReturnsNothing()
+	public void GetSnapshotsUnderFolder_ForABlankPath_ReturnsNothing()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		host.AddDocument(PathOf("a.txt"));
 
-		Assert.IsEmpty(host.Reader.GetSnapshotsUnderDirectory(null));
-		Assert.IsEmpty(host.Reader.GetSnapshotsUnderDirectory(" "));
+		Assert.IsEmpty(host.Reader.GetSnapshotsUnderFolder(null));
+		Assert.IsEmpty(host.Reader.GetSnapshotsUnderFolder(" "));
 	}
 
 	[TestMethod]
@@ -157,6 +157,6 @@ public sealed class DocumentSnapshotReaderTests
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.TryGetSnapshot(null, out _));
 		Assert.ThrowsExactly<ObjectDisposedException>(host.Reader.GetSnapshots);
-		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.GetSnapshotsUnderDirectory(" "));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.GetSnapshotsUnderFolder(" "));
 	}
 }

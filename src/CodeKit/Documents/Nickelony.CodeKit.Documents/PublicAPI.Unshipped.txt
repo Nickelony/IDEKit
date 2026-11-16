@@ -115,75 +115,75 @@ Nickelony.CodeKit.Documents.DocumentDeleteResult.RequestedIdentity.get -> Nickel
 Nickelony.CodeKit.Documents.DocumentDeleteResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentDeleteResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentDeleteResult.Snapshot.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.DeleteFailed = 5 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Deleted = 1 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.ExternalFileConflict = 4 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.OperationInProgress = 3 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest!
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.Deconstruct(out string! DirectoryPath) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.DirectoryPath.get -> string!
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.DirectoryPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.DocumentDirectoryDeleteRequest(string! DirectoryPath) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.Equals(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest? other) -> bool
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult!
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome Outcome, out string! DirectoryPath, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.DirectoryPath.get -> string!
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.DirectoryPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.DocumentDirectoryDeleteResult(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome Outcome, string! DirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Equals(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult? other) -> bool
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Failure.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Outcome.get -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Outcome.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Snapshots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Snapshots.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Canceled = 11 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationBusy = 8 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationExists = 6 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationInUse = 7 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.ExternalFileConflict = 5 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.InvalidPath = 3 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.MoveFailed = 9 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.MoveStateUnknown = 10 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.NoChange = 2 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.OperationInProgress = 4 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Renamed = 1 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.Deconstruct(out string! SourceDirectoryPath, out string! DestinationDirectoryPath, out bool ReplaceExisting) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.DestinationDirectoryPath.get -> string!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.DestinationDirectoryPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.DocumentDirectoryRenameRequest(string! SourceDirectoryPath, string! DestinationDirectoryPath, bool ReplaceExisting = false) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.Equals(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest? other) -> bool
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.ReplaceExisting.get -> bool
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.ReplaceExisting.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.SourceDirectoryPath.get -> string!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.SourceDirectoryPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome Outcome, out string! SourceDirectoryPath, out string! DestinationDirectoryPath, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure, out string? LeftoverPath) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.DestinationDirectoryPath.get -> string!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.DestinationDirectoryPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.DocumentDirectoryRenameResult(Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome Outcome, string! SourceDirectoryPath, string! DestinationDirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null, string? LeftoverPath = null) -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Equals(Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult? other) -> bool
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Failure.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.LeftoverPath.get -> string?
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.LeftoverPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Outcome.get -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Outcome.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Snapshots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Snapshots.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.SourceDirectoryPath.get -> string!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.SourceDirectoryPath.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.DeleteFailed = 5 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.Deleted = 1 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.ExternalFileConflict = 4 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.OperationInProgress = 3 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest!
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.Deconstruct(out string! FolderPath) -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.FolderPath.get -> string!
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.FolderPath.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.DocumentFolderDeleteRequest(string! FolderPath) -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.Equals(Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? other) -> bool
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentFolderDeleteResult!
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome Outcome, out string! FolderPath, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.FolderPath.get -> string!
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.FolderPath.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.DocumentFolderDeleteResult(Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome Outcome, string! FolderPath, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Equals(Nickelony.CodeKit.Documents.DocumentFolderDeleteResult? other) -> bool
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Failure.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Outcome.get -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Snapshots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Snapshots.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.Canceled = 11 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.DestinationBusy = 8 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.DestinationExists = 6 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.DestinationInUse = 7 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.ExternalFileConflict = 5 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.InvalidPath = 3 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.MoveFailed = 9 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.MoveStateUnknown = 10 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.NoChange = 2 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.OperationInProgress = 4 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.Renamed = 1 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentFolderRenameRequest!
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.Deconstruct(out string! SourceFolderPath, out string! DestinationFolderPath, out bool ReplaceExisting) -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.DestinationFolderPath.get -> string!
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.DestinationFolderPath.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.DocumentFolderRenameRequest(string! SourceFolderPath, string! DestinationFolderPath, bool ReplaceExisting = false) -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.Equals(Nickelony.CodeKit.Documents.DocumentFolderRenameRequest? other) -> bool
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.ReplaceExisting.get -> bool
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.ReplaceExisting.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.SourceFolderPath.get -> string!
+Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.SourceFolderPath.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentFolderRenameResult!
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome Outcome, out string! SourceFolderPath, out string! DestinationFolderPath, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure, out string? LeftoverPath) -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.DestinationFolderPath.get -> string!
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.DestinationFolderPath.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.DocumentFolderRenameResult(Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome Outcome, string! SourceFolderPath, string! DestinationFolderPath, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null, string? LeftoverPath = null) -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Equals(Nickelony.CodeKit.Documents.DocumentFolderRenameResult? other) -> bool
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Failure.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.LeftoverPath.get -> string?
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.LeftoverPath.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Outcome.get -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Snapshots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Snapshots.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.SourceFolderPath.get -> string!
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.SourceFolderPath.init -> void
 Nickelony.CodeKit.Documents.DocumentDiscardRequest
 Nickelony.CodeKit.Documents.DocumentDiscardRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDiscardRequest!
 Nickelony.CodeKit.Documents.DocumentDiscardRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity) -> void
@@ -454,18 +454,18 @@ Nickelony.CodeKit.Documents.DocumentStore
 Nickelony.CodeKit.Documents.DocumentStore.CommitAsync(Nickelony.CodeKit.Documents.DocumentCommitRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentCommitResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.CreateUntitled(string! initialText = "", Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null) -> Nickelony.CodeKit.Documents.DocumentOpenResult!
 Nickelony.CodeKit.Documents.DocumentStore.DeleteAsync(Nickelony.CodeKit.Documents.DocumentDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDeleteResult!>!
-Nickelony.CodeKit.Documents.DocumentStore.DeleteDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult!>!
+Nickelony.CodeKit.Documents.DocumentStore.DeleteFolderAsync(Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentFolderDeleteResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.Discard(Nickelony.CodeKit.Documents.DocumentDiscardRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.DocumentStore.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.DocumentStore.DocumentStore(Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem! fileSystem, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> void
 Nickelony.CodeKit.Documents.DocumentStore.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
-Nickelony.CodeKit.Documents.DocumentStore.GetSnapshotsUnderDirectory(string? directoryPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.DocumentStore.GetSnapshotsUnderFolder(string? folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.DocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.Options.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
 Nickelony.CodeKit.Documents.DocumentStore.Release(Nickelony.CodeKit.Documents.DocumentReleaseRequest! request) -> Nickelony.CodeKit.Documents.DocumentReleaseResult!
 Nickelony.CodeKit.Documents.DocumentStore.ReloadAsync(Nickelony.CodeKit.Documents.DocumentReloadRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentReloadResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.RenameAsync(Nickelony.CodeKit.Documents.DocumentRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentRenameResult!>!
-Nickelony.CodeKit.Documents.DocumentStore.RenameDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult!>!
+Nickelony.CodeKit.Documents.DocumentStore.RenameFolderAsync(Nickelony.CodeKit.Documents.DocumentFolderRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentFolderRenameResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.Replace(Nickelony.CodeKit.Documents.DocumentReplaceRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.DocumentStore.ResolveExternalConflictAsync(Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentConflictResolutionResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.SaveAsAsync(Nickelony.CodeKit.Documents.DocumentSaveAsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentSaveAsResult!>!
@@ -653,20 +653,20 @@ Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.ReadAsync(string!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.WriteFileAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileReplacementResult!>!
 Nickelony.CodeKit.Documents.IDocumentReader
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
-Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshotsUnderDirectory(string? directoryPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshotsUnderFolder(string? folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.Options.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
 Nickelony.CodeKit.Documents.IDocumentReader.TryGetSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.IDocumentStore
 Nickelony.CodeKit.Documents.IDocumentStore.CommitAsync(Nickelony.CodeKit.Documents.DocumentCommitRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentCommitResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.CreateUntitled(string! initialText = "", Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null) -> Nickelony.CodeKit.Documents.DocumentOpenResult!
 Nickelony.CodeKit.Documents.IDocumentStore.DeleteAsync(Nickelony.CodeKit.Documents.DocumentDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDeleteResult!>!
-Nickelony.CodeKit.Documents.IDocumentStore.DeleteDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult!>!
+Nickelony.CodeKit.Documents.IDocumentStore.DeleteFolderAsync(Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentFolderDeleteResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.Discard(Nickelony.CodeKit.Documents.DocumentDiscardRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.IDocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.Release(Nickelony.CodeKit.Documents.DocumentReleaseRequest! request) -> Nickelony.CodeKit.Documents.DocumentReleaseResult!
 Nickelony.CodeKit.Documents.IDocumentStore.ReloadAsync(Nickelony.CodeKit.Documents.DocumentReloadRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentReloadResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.RenameAsync(Nickelony.CodeKit.Documents.DocumentRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentRenameResult!>!
-Nickelony.CodeKit.Documents.IDocumentStore.RenameDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult!>!
+Nickelony.CodeKit.Documents.IDocumentStore.RenameFolderAsync(Nickelony.CodeKit.Documents.DocumentFolderRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentFolderRenameResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.Replace(Nickelony.CodeKit.Documents.DocumentReplaceRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.IDocumentStore.ResolveExternalConflictAsync(Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentConflictResolutionResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.SaveAsAsync(Nickelony.CodeKit.Documents.DocumentSaveAsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentSaveAsResult!>!
@@ -807,18 +807,18 @@ override Nickelony.CodeKit.Documents.DocumentDeleteRequest.ToString() -> string!
 override Nickelony.CodeKit.Documents.DocumentDeleteResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.DocumentDeleteResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentDeleteResult.ToString() -> string!
-override Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.ToString() -> string!
-override Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.ToString() -> string!
-override Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.ToString() -> string!
-override Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.ToString() -> string!
+override Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.ToString() -> string!
+override Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.DocumentFolderRenameResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.DocumentFolderRenameResult.ToString() -> string!
 override Nickelony.CodeKit.Documents.DocumentDiscardRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.DocumentDiscardRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentDiscardRequest.ToString() -> string!
@@ -915,14 +915,14 @@ static Nickelony.CodeKit.Documents.DocumentDeleteRequest.operator !=(Nickelony.C
 static Nickelony.CodeKit.Documents.DocumentDeleteRequest.operator ==(Nickelony.CodeKit.Documents.DocumentDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentDeleteRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentDeleteResult.operator !=(Nickelony.CodeKit.Documents.DocumentDeleteResult? left, Nickelony.CodeKit.Documents.DocumentDeleteResult? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentDeleteResult.operator ==(Nickelony.CodeKit.Documents.DocumentDeleteResult? left, Nickelony.CodeKit.Documents.DocumentDeleteResult? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.operator !=(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.operator ==(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.operator !=(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult? left, Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.operator ==(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult? left, Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.operator !=(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest? left, Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.operator ==(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest? left, Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.operator !=(Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult? left, Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult? right) -> bool
-static Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.operator ==(Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult? left, Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.operator !=(Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.operator ==(Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.operator !=(Nickelony.CodeKit.Documents.DocumentFolderDeleteResult? left, Nickelony.CodeKit.Documents.DocumentFolderDeleteResult? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.operator ==(Nickelony.CodeKit.Documents.DocumentFolderDeleteResult? left, Nickelony.CodeKit.Documents.DocumentFolderDeleteResult? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.operator !=(Nickelony.CodeKit.Documents.DocumentFolderRenameRequest? left, Nickelony.CodeKit.Documents.DocumentFolderRenameRequest? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.operator ==(Nickelony.CodeKit.Documents.DocumentFolderRenameRequest? left, Nickelony.CodeKit.Documents.DocumentFolderRenameRequest? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderRenameResult.operator !=(Nickelony.CodeKit.Documents.DocumentFolderRenameResult? left, Nickelony.CodeKit.Documents.DocumentFolderRenameResult? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentFolderRenameResult.operator ==(Nickelony.CodeKit.Documents.DocumentFolderRenameResult? left, Nickelony.CodeKit.Documents.DocumentFolderRenameResult? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentDiscardRequest.operator !=(Nickelony.CodeKit.Documents.DocumentDiscardRequest? left, Nickelony.CodeKit.Documents.DocumentDiscardRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentDiscardRequest.operator ==(Nickelony.CodeKit.Documents.DocumentDiscardRequest? left, Nickelony.CodeKit.Documents.DocumentDiscardRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentKey.operator !=(Nickelony.CodeKit.Documents.DocumentKey left, Nickelony.CodeKit.Documents.DocumentKey right) -> bool

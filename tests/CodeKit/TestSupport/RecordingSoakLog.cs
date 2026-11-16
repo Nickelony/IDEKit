@@ -104,7 +104,7 @@ internal sealed class RecordingSoakLog
 	/// <param name="directory">The directory every soak document sits under.</param>
 	internal void CheckTrackedDocuments(IDocumentReader documents, string directory)
 	{
-		IReadOnlyList<DocumentSnapshot> tracked = documents.GetSnapshotsUnderDirectory(directory);
+		IReadOnlyList<DocumentSnapshot> tracked = documents.GetSnapshotsUnderFolder(directory);
 
 		foreach (
 			IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(

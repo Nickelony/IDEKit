@@ -71,35 +71,35 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void DocumentDirectoryDeleteOutcomeValues_AreStable()
+	public void DocumentFolderDeleteOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
-			(DocumentDirectoryDeleteOutcome.Unknown, 0),
-			(DocumentDirectoryDeleteOutcome.Deleted, 1),
-			(DocumentDirectoryDeleteOutcome.InvalidPath, 2),
-			(DocumentDirectoryDeleteOutcome.OperationInProgress, 3),
-			(DocumentDirectoryDeleteOutcome.ExternalFileConflict, 4),
-			(DocumentDirectoryDeleteOutcome.DeleteFailed, 5),
-			(DocumentDirectoryDeleteOutcome.Canceled, 6)
+			(DocumentFolderDeleteOutcome.Unknown, 0),
+			(DocumentFolderDeleteOutcome.Deleted, 1),
+			(DocumentFolderDeleteOutcome.InvalidPath, 2),
+			(DocumentFolderDeleteOutcome.OperationInProgress, 3),
+			(DocumentFolderDeleteOutcome.ExternalFileConflict, 4),
+			(DocumentFolderDeleteOutcome.DeleteFailed, 5),
+			(DocumentFolderDeleteOutcome.Canceled, 6)
 		);
 	}
 
 	[TestMethod]
-	public void DocumentDirectoryRenameOutcomeValues_AreStable()
+	public void DocumentFolderRenameOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
-			(DocumentDirectoryRenameOutcome.Unknown, 0),
-			(DocumentDirectoryRenameOutcome.Renamed, 1),
-			(DocumentDirectoryRenameOutcome.NoChange, 2),
-			(DocumentDirectoryRenameOutcome.InvalidPath, 3),
-			(DocumentDirectoryRenameOutcome.OperationInProgress, 4),
-			(DocumentDirectoryRenameOutcome.ExternalFileConflict, 5),
-			(DocumentDirectoryRenameOutcome.DestinationExists, 6),
-			(DocumentDirectoryRenameOutcome.DestinationInUse, 7),
-			(DocumentDirectoryRenameOutcome.DestinationBusy, 8),
-			(DocumentDirectoryRenameOutcome.MoveFailed, 9),
-			(DocumentDirectoryRenameOutcome.MoveStateUnknown, 10),
-			(DocumentDirectoryRenameOutcome.Canceled, 11)
+			(DocumentFolderRenameOutcome.Unknown, 0),
+			(DocumentFolderRenameOutcome.Renamed, 1),
+			(DocumentFolderRenameOutcome.NoChange, 2),
+			(DocumentFolderRenameOutcome.InvalidPath, 3),
+			(DocumentFolderRenameOutcome.OperationInProgress, 4),
+			(DocumentFolderRenameOutcome.ExternalFileConflict, 5),
+			(DocumentFolderRenameOutcome.DestinationExists, 6),
+			(DocumentFolderRenameOutcome.DestinationInUse, 7),
+			(DocumentFolderRenameOutcome.DestinationBusy, 8),
+			(DocumentFolderRenameOutcome.MoveFailed, 9),
+			(DocumentFolderRenameOutcome.MoveStateUnknown, 10),
+			(DocumentFolderRenameOutcome.Canceled, 11)
 		);
 	}
 

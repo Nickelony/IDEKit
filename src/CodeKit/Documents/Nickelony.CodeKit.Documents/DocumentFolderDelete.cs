@@ -8,13 +8,13 @@ namespace Nickelony.CodeKit.Documents;
 /// The directory operation itself can remove untracked files as part of the recursive delete. Every tracked descendant
 /// of the directory is part of the operation: each descendant's file stamp is validated against the stamp
 /// the store currently tracks, and a descendant whose file changed since the store last observed it stops
-/// the operation with <see cref="DocumentDirectoryDeleteOutcome.ExternalFileConflict"/>. Deletion follows the policy
+/// the operation with <see cref="DocumentFolderDeleteOutcome.ExternalFileConflict"/>. Deletion follows the policy
 /// on <see cref="IDocumentFileSystem.DeleteAsync"/>.
 /// </remarks>
-public sealed record DocumentDirectoryDeleteRequest(string DirectoryPath);
+public sealed record DocumentFolderDeleteRequest(string FolderPath);
 
 /// <summary>Describes the outcome of deleting a directory and its tracked documents.</summary>
-public enum DocumentDirectoryDeleteOutcome
+public enum DocumentFolderDeleteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
@@ -37,15 +37,15 @@ public enum DocumentDirectoryDeleteOutcome
 
 /// <summary>Contains the outcome of deleting a directory and its tracked documents.</summary>
 /// <param name="Outcome">The directory delete outcome.</param>
-/// <param name="DirectoryPath">The directory path supplied with the request.</param>
+/// <param name="FolderPath">The directory path supplied with the request.</param>
 /// <param name="Snapshots">
 /// The current snapshots of the affected tracked descendants; for a successful delete, built from the state immediately
 /// before removal from tracking; empty when the path is invalid.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
-public sealed record DocumentDirectoryDeleteResult(
-	DocumentDirectoryDeleteOutcome Outcome,
-	string DirectoryPath,
+public sealed record DocumentFolderDeleteResult(
+	DocumentFolderDeleteOutcome Outcome,
+	string FolderPath,
 	IReadOnlyList<DocumentSnapshot> Snapshots,
 	DocumentOperationFailure? Failure = null
 );

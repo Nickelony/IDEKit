@@ -18,10 +18,10 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 
 	public DocumentStoreOptions Options => inner.Options;
 
-	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath)
+	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath)
 	{
-		Visit(nameof(GetSnapshotsUnderDirectory));
-		return inner.GetSnapshotsUnderDirectory(directoryPath);
+		Visit(nameof(GetSnapshotsUnderFolder));
+		return inner.GetSnapshotsUnderFolder(folderPath);
 	}
 
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots()
@@ -105,22 +105,22 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 		return inner.DeleteAsync(request, cancellationToken);
 	}
 
-	public Task<DocumentDirectoryRenameResult> RenameDirectoryAsync(
-		DocumentDirectoryRenameRequest request,
+	public Task<DocumentFolderRenameResult> RenameFolderAsync(
+		DocumentFolderRenameRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
-		Visit(nameof(RenameDirectoryAsync));
-		return inner.RenameDirectoryAsync(request, cancellationToken);
+		Visit(nameof(RenameFolderAsync));
+		return inner.RenameFolderAsync(request, cancellationToken);
 	}
 
-	public Task<DocumentDirectoryDeleteResult> DeleteDirectoryAsync(
-		DocumentDirectoryDeleteRequest request,
+	public Task<DocumentFolderDeleteResult> DeleteFolderAsync(
+		DocumentFolderDeleteRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
-		Visit(nameof(DeleteDirectoryAsync));
-		return inner.DeleteDirectoryAsync(request, cancellationToken);
+		Visit(nameof(DeleteFolderAsync));
+		return inner.DeleteFolderAsync(request, cancellationToken);
 	}
 
 	public ValueTask DisposeAsync() => inner.DisposeAsync();

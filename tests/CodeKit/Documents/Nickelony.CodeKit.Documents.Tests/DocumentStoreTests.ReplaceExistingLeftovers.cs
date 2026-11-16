@@ -49,7 +49,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectoryHoldingAReadOnlyFile_DeletesTheWholeReplacedDirectory()
+	public async Task RenameFolder_ReplacingAFolderHoldingAReadOnlyFile_DeletesTheWholeReplacedFolder()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -68,12 +68,12 @@ public sealed partial class DocumentStoreTests
 
 		try
 		{
-			DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+			DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+				new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+			Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 			Assert.AreEqual("library, library\\util.txt", Listing(temp.Path));
 			Assert.IsNull(renamed.LeftoverPath);
 		}
@@ -84,7 +84,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectoryThatIsReadOnlyItself_DeletesIt()
+	public async Task RenameFolder_ReplacingAFolderThatIsReadOnlyItself_DeletesIt()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -100,12 +100,12 @@ public sealed partial class DocumentStoreTests
 
 		try
 		{
-			DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+			DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+				new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+			Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 			Assert.AreEqual("library, library\\util.txt", Listing(temp.Path));
 			Assert.IsNull(renamed.LeftoverPath);
 		}
@@ -143,7 +143,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectory_WhoseReplacedCopyCannotBeDeleted_NamesTheLeftoverOnTheResult()
+	public async Task RenameFolder_ReplacingAFolder_WhoseReplacedCopyCannotBeDeleted_NamesTheLeftoverOnTheResult()
 	{
 		using var temp = new TemporaryDirectory();
 		var fileSystem = new RecordingReplaceFileSystem { RefuseDeletes = true };
@@ -158,12 +158,12 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
 		File.WriteAllText(Path.Combine(destination, "old.txt"), "old");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.IsNotNull(renamed.LeftoverPath);
 		Assert.AreEqual(temp.Path, Path.GetDirectoryName(renamed.LeftoverPath));
 		Assert.AreEqual("old", File.ReadAllText(Path.Combine(renamed.LeftoverPath, "old.txt")), "The leftover is the replaced folder.");

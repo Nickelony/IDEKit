@@ -30,7 +30,7 @@ public interface IDocumentReader
 	IReadOnlyList<DocumentSnapshot> GetSnapshots();
 
 	/// <summary>The tracked document snapshots at or below a directory.</summary>
-	/// <param name="directoryPath">
+	/// <param name="folderPath">
 	/// The directory path to inspect; a <see langword="null"/>, blank, or unnormalizable path returns an empty list.
 	/// </param>
 	/// <returns>
@@ -42,7 +42,7 @@ public interface IDocumentReader
 	/// A document tracked at the exact directory path is included, matching the subtree operations: a directory rename
 	/// or delete reaches it too. A document that has no file, such as an untitled one, lies under no directory.
 	/// </remarks>
-	IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath);
+	IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath);
 
 	/// <param name="documentUri">
 	/// The URI to look up; a <see langword="null"/> URI, or one the store does not track,

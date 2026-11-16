@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.Documents;
 /// after it.
 /// </para>
 /// </remarks>
-internal sealed class DirectoryOperationRunner
+internal sealed class FolderOperationRunner
 {
 	private readonly object _syncRoot;
 	private readonly DocumentTracker _tracker;
@@ -42,7 +42,7 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
 	/// <param name="io">The file work that scans the descendant stamps and resolves the moved stamps.</param>
 	/// <param name="lifetime">The store lifetime, which an operation observes besides the caller's token.</param>
-	internal DirectoryOperationRunner(
+	internal FolderOperationRunner(
 		object syncRoot,
 		DocumentTracker tracker,
 		OperationGate operationGate,
@@ -69,18 +69,18 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The outcome and the snapshots of the affected documents.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal async Task<DocumentDirectoryRenameResult> RenameAsync(DocumentDirectoryRenameRequest request, CancellationToken cancellationToken)
+	internal async Task<DocumentFolderRenameResult> RenameAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken)
 	{
 		// Only unnormalizable paths are invalid. A destination that normalizes to the source directory
 		// is a no-op that reports NoChange, compared on the normalized paths so equivalent spellings -
 		// a trailing separator or a "." segment - are covered. A case-only difference is a real rename
 		// handed to the file system, which completes it on a case-insensitive target via an intermediate rename.
 		if (
-			!LocalPath.TryNormalize(request.SourceDirectoryPath, out string sourceDirectoryId)
-			|| !LocalPath.TryNormalize(request.DestinationDirectoryPath, out string destinationDirectoryId)
+			!LocalPath.TryNormalize(request.SourceFolderPath, out string sourceFolderId)
+			|| !LocalPath.TryNormalize(request.DestinationFolderPath, out string destinationFolderId)
 		)
 		{
-			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.InvalidPath, []);
+			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.InvalidPath, []);
 		}
 
 		// A destination that normalizes to the source directory is already at the requested location.
@@ -90,12 +90,12 @@ internal sealed class DirectoryOperationRunner
 		{
 			_operationGate.ThrowIfStopping();
 
-			if (string.Equals(sourceDirectoryId, destinationDirectoryId, StringComparison.Ordinal))
+			if (string.Equals(sourceFolderId, destinationFolderId, StringComparison.Ordinal))
 			{
-				return CreateDirectoryRenameResult(
+				return CreateFolderRenameResult(
 					request,
-					DocumentDirectoryRenameOutcome.NoChange,
-					CreateSnapshots(_tracker.CollectDescendants(sourceDirectoryId))
+					DocumentFolderRenameOutcome.NoChange,
+					CreateSnapshots(_tracker.CollectDescendants(sourceFolderId))
 				);
 			}
 		}
@@ -108,33 +108,33 @@ internal sealed class DirectoryOperationRunner
 			{
 				_operationGate.ThrowIfStopping();
 
-				return CreateDirectoryRenameResult(
+				return CreateFolderRenameResult(
 					request,
-					DocumentDirectoryRenameOutcome.Canceled,
-					CreateSnapshots(_tracker.CollectDescendants(sourceDirectoryId))
+					DocumentFolderRenameOutcome.Canceled,
+					CreateSnapshots(_tracker.CollectDescendants(sourceFolderId))
 				);
 			}
 		}
 
 		List<DestinationReservation> reservations = [];
 
-		Plan<DocumentDirectoryRenameResult> plan = new()
+		Plan<DocumentFolderRenameResult> plan = new()
 		{
-			Validate = (documents, ownOperation) => ValidateRename(request, documents, sourceDirectoryId, destinationDirectoryId, ownOperation),
-			PostGateSetup = documents => ReserveRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId, reservations),
+			Validate = (documents, ownOperation) => ValidateRename(request, documents, sourceFolderId, destinationFolderId, ownOperation),
+			PostGateSetup = documents => ReserveRebasedDestinations(documents, sourceFolderId, destinationFolderId, reservations),
 
 			ExecuteAsync = (documents, linkedCancellation) =>
-				ExecuteDirectoryRenameAsync(
+				ExecuteFolderRenameAsync(
 					request,
-					sourceDirectoryId,
-					destinationDirectoryId,
-					destinationUris: ComputeRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId),
+					sourceFolderId,
+					destinationFolderId,
+					destinationUris: ComputeRebasedDestinations(documents, sourceFolderId, destinationFolderId),
 					documents,
 					linkedCancellation
 				),
 
 			CreateAbortResult = (documents, reason, conflictFilePath, exception) =>
-				CreateRenameAbortResult(request, sourceDirectoryId, documents, reason, conflictFilePath, exception),
+				CreateRenameAbortResult(request, sourceFolderId, documents, reason, conflictFilePath, exception),
 
 			ReleaseReservations = () =>
 			{
@@ -145,25 +145,25 @@ internal sealed class DirectoryOperationRunner
 			},
 		};
 
-		return await RunAsync(directoryId: sourceDirectoryId, destinationDirectoryId, plan, cancellationToken).ConfigureAwait(false);
+		return await RunAsync(folderId: sourceFolderId, destinationFolderId, plan, cancellationToken).ConfigureAwait(false);
 	}
 
 	// Requires the store lock. Rejects a rename whose destination collides with a tracked document or another active operation, before any
 	// gate is acquired, so every document stays untouched; returns null to proceed.
-	private DocumentDirectoryRenameResult? ValidateRename(
-		DocumentDirectoryRenameRequest request,
+	private DocumentFolderRenameResult? ValidateRename(
+		DocumentFolderRenameRequest request,
 		List<LogicalDocument> documents,
-		string sourceDirectoryId,
-		string destinationDirectoryId,
-		DirectoryOperationReservation ownOperation
+		string sourceFolderId,
+		string destinationFolderId,
+		FolderOperationReservation ownOperation
 	)
 	{
-		List<DocumentUri> destinationUris = ComputeRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId);
+		List<DocumentUri> destinationUris = ComputeRebasedDestinations(documents, sourceFolderId, destinationFolderId);
 
 		// Two documents that a case-sensitive volume tells apart can name one document in the volume that receives them, and the move would
 		// leave the table with one of them.
 		if (destinationUris.Distinct(_comparer).Count() != destinationUris.Count)
-			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
+			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationInUse, CreateSnapshots(documents));
 
 		// The move relocates the whole subtree, so the destination is scoped as a subtree, not
 		// per rebased document: any tracked document outside the moving set at or below the destination
@@ -175,10 +175,10 @@ internal sealed class DirectoryOperationRunner
 			if (
 				!movingDocuments.Contains(tracked)
 				&& tracked.DocumentUri.LocalPath is { } trackedPath
-				&& _comparer.IsDirectoryOrDescendant(trackedPath, destinationDirectoryId)
+				&& _comparer.IsDirectoryOrDescendant(trackedPath, destinationFolderId)
 			)
 			{
-				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
+				return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationInUse, CreateSnapshots(documents));
 			}
 		}
 
@@ -186,20 +186,20 @@ internal sealed class DirectoryOperationRunner
 		// path, collected its subtree before this rename reserved anything, so both operations
 		// would run against the same subtree. Only this rename's own reservation is excluded: it
 		// covers the destination when the destination lies inside the source directory.
-		if (_tracker.FindDirectoryOperationUnder(destinationDirectoryId, except: ownOperation) is not null)
-			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
+		if (_tracker.FindFolderOperationUnder(destinationFolderId, except: ownOperation) is not null)
+			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 
 		// A load or a write that is in flight below the destination would land while the move brings files there, and the loads that start
 		// from now on wait behind this operation's reservation of the destination subtree.
-		if (_tracker.HasOpenOrDestinationReservationUnder(destinationDirectoryId))
-			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
+		if (_tracker.HasOpenOrDestinationReservationUnder(destinationFolderId))
+			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 
 		foreach (DocumentUri destinationUri in destinationUris)
 		{
 			// A reserved destination, and an open that already holds a reservation for a destination descendant, would add a document while the
 			// directory move runs; the reservations created below exclude later opens.
 			if (_tracker.IsDestinationUnavailable(destinationUri, except: ownOperation))
-				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
+				return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 		}
 
 		return null;
@@ -208,21 +208,21 @@ internal sealed class DirectoryOperationRunner
 	// Requires the store lock. Reserves each distinct rebased destination, so a later open of one waits for the move.
 	private void ReserveRebasedDestinations(
 		List<LogicalDocument> documents,
-		string sourceDirectoryId,
-		string destinationDirectoryId,
+		string sourceFolderId,
+		string destinationFolderId,
 		List<DestinationReservation> reservations
 	)
 	{
-		foreach (DocumentUri destinationUri in ComputeRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId).Distinct(_comparer))
+		foreach (DocumentUri destinationUri in ComputeRebasedDestinations(documents, sourceFolderId, destinationFolderId).Distinct(_comparer))
 		{
 			DestinationReservation reservation = _tracker.ReserveDestination(destinationUri);
 			reservations.Add(reservation);
 		}
 	}
 
-	private DocumentDirectoryRenameResult CreateRenameAbortResult(
-		DocumentDirectoryRenameRequest request,
-		string sourceDirectoryId,
+	private DocumentFolderRenameResult CreateRenameAbortResult(
+		DocumentFolderRenameRequest request,
+		string sourceFolderId,
 		List<LogicalDocument> documents,
 		AbortReason reason,
 		string? conflictFilePath,
@@ -231,23 +231,23 @@ internal sealed class DirectoryOperationRunner
 	{
 		return reason switch
 		{
-			AbortReason.Disposed => CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Canceled, []),
+			AbortReason.Disposed => CreateFolderRenameResult(request, DocumentFolderRenameOutcome.Canceled, []),
 
-			AbortReason.Canceled => CreateDirectoryRenameResult(
+			AbortReason.Canceled => CreateFolderRenameResult(
 				request,
-				DocumentDirectoryRenameOutcome.Canceled,
-				CreateCancellationSnapshots(documents, sourceDirectoryId)
+				DocumentFolderRenameOutcome.Canceled,
+				CreateCancellationSnapshots(documents, sourceFolderId)
 			),
 
-			AbortReason.OperationInProgress => CreateDirectoryRenameResult(
+			AbortReason.OperationInProgress => CreateFolderRenameResult(
 				request,
-				DocumentDirectoryRenameOutcome.OperationInProgress,
+				DocumentFolderRenameOutcome.OperationInProgress,
 				CreateSnapshots(documents)
 			),
 
-			AbortReason.ExternalFileConflict => CreateDirectoryRenameResult(
+			AbortReason.ExternalFileConflict => CreateFolderRenameResult(
 				request,
-				outcome: DocumentDirectoryRenameOutcome.ExternalFileConflict,
+				outcome: DocumentFolderRenameOutcome.ExternalFileConflict,
 				snapshots: CreateSnapshotsUnderLock(documents),
 
 				failure: new DocumentOperationFailure(
@@ -256,13 +256,13 @@ internal sealed class DirectoryOperationRunner
 				)
 			),
 
-			_ => CreateDirectoryRenameResult(
+			_ => CreateFolderRenameResult(
 				request,
-				outcome: DocumentDirectoryRenameOutcome.MoveFailed,
+				outcome: DocumentFolderRenameOutcome.MoveFailed,
 				snapshots: CreateSnapshotsUnderLock(documents),
 
 				failure: new DocumentOperationFailure(
-					DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.MoveFailed),
+					DocumentOperationFailureCodes.ClassifyFolderOperationFailure(exception!, DocumentOperationFailureCodes.MoveFailed),
 					exception!.Message,
 					exception
 				)
@@ -274,24 +274,24 @@ internal sealed class DirectoryOperationRunner
 	// up reservations, and executes with the same document list, so each step computes the targets from
 	// its own list instead of sharing a mutated capture; the computation is pure, so a repeated
 	// validation produces the same list instead of accumulating duplicates.
-	private List<DocumentUri> ComputeRebasedDestinations(List<LogicalDocument> documents, string sourceDirectoryId, string destinationDirectoryId)
+	private List<DocumentUri> ComputeRebasedDestinations(List<LogicalDocument> documents, string sourceFolderId, string destinationFolderId)
 	{
 		List<DocumentUri> destinationUris = new(documents.Count);
 
 		foreach (LogicalDocument document in documents)
-			destinationUris.Add(DocumentUri.FromLocalPath(Rebase(document.DocumentUri.GetFilePath(), sourceDirectoryId, destinationDirectoryId)));
+			destinationUris.Add(DocumentUri.FromLocalPath(Rebase(document.DocumentUri.GetFilePath(), sourceFolderId, destinationFolderId)));
 
 		return destinationUris;
 	}
 
 	// Moves the path of a collected document from the source directory onto the destination. The collection used the same containment, by the case
 	// rule of the volume that holds each document, so a path outside the source directory is a bug of the caller.
-	private string Rebase(string documentPath, string sourceDirectoryId, string destinationDirectory)
+	private string Rebase(string documentPath, string sourceFolderId, string destinationFolder)
 	{
-		if (!_comparer.TryGetRelativePath(documentPath, sourceDirectoryId, out string relativePath))
-			throw new InvalidOperationException($"The document '{documentPath}' is neither '{sourceDirectoryId}' nor beneath it.");
+		if (!_comparer.TryGetRelativePath(documentPath, sourceFolderId, out string relativePath))
+			throw new InvalidOperationException($"The document '{documentPath}' is neither '{sourceFolderId}' nor beneath it.");
 
-		return Path.Combine(destinationDirectory, relativePath);
+		return Path.Combine(destinationFolder, relativePath);
 	}
 
 	/// <summary>Deletes a directory recursively and stops tracking every document under it.</summary>
@@ -299,10 +299,10 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The outcome and the snapshots of the removed documents.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal async Task<DocumentDirectoryDeleteResult> DeleteAsync(DocumentDirectoryDeleteRequest request, CancellationToken cancellationToken)
+	internal async Task<DocumentFolderDeleteResult> DeleteAsync(DocumentFolderDeleteRequest request, CancellationToken cancellationToken)
 	{
-		if (!LocalPath.TryNormalize(request.DirectoryPath, out string directoryId))
-			return CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.InvalidPath, []);
+		if (!LocalPath.TryNormalize(request.FolderPath, out string folderId))
+			return CreateFolderDeleteResult(request, DocumentFolderDeleteOutcome.InvalidPath, []);
 
 		// A canceled call returns before it publishes a reservation; the result carries the current
 		// descendant snapshots like the in-progress cancellation paths below.
@@ -312,17 +312,17 @@ internal sealed class DirectoryOperationRunner
 			{
 				_operationGate.ThrowIfStopping();
 
-				return CreateDirectoryDeleteResult(
+				return CreateFolderDeleteResult(
 					request,
-					DocumentDirectoryDeleteOutcome.Canceled,
-					CreateSnapshots(_tracker.CollectDescendants(directoryId))
+					DocumentFolderDeleteOutcome.Canceled,
+					CreateSnapshots(_tracker.CollectDescendants(folderId))
 				);
 			}
 		}
 
 		List<LogicalDocument> reservedDocuments = [];
 
-		Plan<DocumentDirectoryDeleteResult> plan = new()
+		Plan<DocumentFolderDeleteResult> plan = new()
 		{
 			Validate = (_, _) => null,
 
@@ -338,10 +338,10 @@ internal sealed class DirectoryOperationRunner
 				}
 			},
 
-			ExecuteAsync = (documents, linkedCancellation) => ExecuteDirectoryDeleteAsync(request, directoryId, documents, linkedCancellation),
+			ExecuteAsync = (documents, linkedCancellation) => ExecuteFolderDeleteAsync(request, folderId, documents, linkedCancellation),
 
 			CreateAbortResult = (documents, reason, conflictFilePath, exception) =>
-				CreateDeleteAbortResult(request, directoryId, documents, reason, conflictFilePath, exception),
+				CreateDeleteAbortResult(request, folderId, documents, reason, conflictFilePath, exception),
 
 			ReleaseReservations = () =>
 			{
@@ -358,12 +358,12 @@ internal sealed class DirectoryOperationRunner
 			},
 		};
 
-		return await RunAsync(directoryId, destinationDirectoryId: null, plan, cancellationToken).ConfigureAwait(false);
+		return await RunAsync(folderId, destinationFolderId: null, plan, cancellationToken).ConfigureAwait(false);
 	}
 
-	private DocumentDirectoryDeleteResult CreateDeleteAbortResult(
-		DocumentDirectoryDeleteRequest request,
-		string directoryId,
+	private DocumentFolderDeleteResult CreateDeleteAbortResult(
+		DocumentFolderDeleteRequest request,
+		string folderId,
 		List<LogicalDocument> documents,
 		AbortReason reason,
 		string? conflictFilePath,
@@ -372,23 +372,23 @@ internal sealed class DirectoryOperationRunner
 	{
 		return reason switch
 		{
-			AbortReason.Disposed => CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.Canceled, []),
+			AbortReason.Disposed => CreateFolderDeleteResult(request, DocumentFolderDeleteOutcome.Canceled, []),
 
-			AbortReason.Canceled => CreateDirectoryDeleteResult(
+			AbortReason.Canceled => CreateFolderDeleteResult(
 				request,
-				DocumentDirectoryDeleteOutcome.Canceled,
-				CreateCancellationSnapshots(documents, directoryId)
+				DocumentFolderDeleteOutcome.Canceled,
+				CreateCancellationSnapshots(documents, folderId)
 			),
 
-			AbortReason.OperationInProgress => CreateDirectoryDeleteResult(
+			AbortReason.OperationInProgress => CreateFolderDeleteResult(
 				request,
-				DocumentDirectoryDeleteOutcome.OperationInProgress,
+				DocumentFolderDeleteOutcome.OperationInProgress,
 				CreateSnapshots(documents)
 			),
 
-			AbortReason.ExternalFileConflict => CreateDirectoryDeleteResult(
+			AbortReason.ExternalFileConflict => CreateFolderDeleteResult(
 				request,
-				outcome: DocumentDirectoryDeleteOutcome.ExternalFileConflict,
+				outcome: DocumentFolderDeleteOutcome.ExternalFileConflict,
 				snapshots: CreateSnapshotsUnderLock(documents),
 
 				failure: new DocumentOperationFailure(
@@ -397,13 +397,13 @@ internal sealed class DirectoryOperationRunner
 				)
 			),
 
-			_ => CreateDirectoryDeleteResult(
+			_ => CreateFolderDeleteResult(
 				request,
-				outcome: DocumentDirectoryDeleteOutcome.DeleteFailed,
+				outcome: DocumentFolderDeleteOutcome.DeleteFailed,
 				snapshots: CreateSnapshotsUnderLock(documents),
 
 				failure: new DocumentOperationFailure(
-					DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.DeleteFailed),
+					DocumentOperationFailureCodes.ClassifyFolderOperationFailure(exception!, DocumentOperationFailureCodes.DeleteFailed),
 					exception!.Message,
 					exception
 				)
@@ -415,14 +415,14 @@ internal sealed class DirectoryOperationRunner
 	// operations. Each stop reason (cancellation, disposal, a held gate, a changed descendant, a
 	// faulted step) maps through the plan, so no operation-specific result shape appears here.
 	private async Task<TResult> RunAsync<TResult>(
-		string directoryId,
-		string? destinationDirectoryId,
+		string folderId,
+		string? destinationFolderId,
 		Plan<TResult> plan,
 		CancellationToken cancellationToken
 	)
 		where TResult : class
 	{
-		DirectoryOperationReservation directoryOperation = new(directoryId, destinationDirectoryId);
+		FolderOperationReservation folderOperation = new(folderId, destinationFolderId);
 		List<LogicalDocument> documents = [];
 		List<FileStamp> expectedStamps = [];
 		List<Task> pendingReservations = [];
@@ -437,12 +437,12 @@ internal sealed class DirectoryOperationRunner
 			// waits for this operation instead of loading a file whose location is about to change or appear, and a file
 			// rename or save-as treats the subtree as a busy destination. The reservations collected here are awaited
 			// below, before the physical move or delete.
-			_tracker.BeginDirectoryOperation(directoryOperation, pendingReservations);
+			_tracker.BeginFolderOperation(folderOperation, pendingReservations);
 		}
 
 		try
 		{
-			_testHooks.DirectoryOperationBeforeLifetimeLink?.Invoke();
+			_testHooks.FolderOperationBeforeLifetimeLink?.Invoke();
 
 			// The operation is not registered until after its post-gate setup, so disposal can dispose
 			// the lifetime while this branch starts. Linking it throws ObjectDisposedException,
@@ -472,7 +472,7 @@ internal sealed class DirectoryOperationRunner
 				// subtree is validated against its tracked stamp and, for a move, rebound onto the destination.
 				// The subtree is collected in URI order so failure and snapshot order stay deterministic; the
 				// directory reservation and drained subtree reservations prove no document can appear meanwhile.
-				List<LogicalDocument> trackedDescendants = _tracker.CollectDescendants(directoryId);
+				List<LogicalDocument> trackedDescendants = _tracker.CollectDescendants(folderId);
 
 				foreach (LogicalDocument trackedDocument in trackedDescendants)
 				{
@@ -480,7 +480,7 @@ internal sealed class DirectoryOperationRunner
 					expectedStamps.Add(trackedDocument.OnDiskStamp);
 				}
 
-				if (plan.Validate(documents, directoryOperation) is { } validationResult)
+				if (plan.Validate(documents, folderOperation) is { } validationResult)
 					return validationResult;
 
 				if (!TryAcquireGates(documents, acquiredGates))
@@ -491,7 +491,7 @@ internal sealed class DirectoryOperationRunner
 
 				try
 				{
-					_testHooks.DirectoryOperationPostGateSetup?.Invoke();
+					_testHooks.FolderOperationPostGateSetup?.Invoke();
 					plan.PostGateSetup?.Invoke(documents);
 				}
 				catch
@@ -549,7 +549,7 @@ internal sealed class DirectoryOperationRunner
 				}
 				finally
 				{
-					_operationGate.CompleteDirectoryOperation(directoryOperation);
+					_operationGate.CompleteFolderOperation(folderOperation);
 				}
 			}
 		}
@@ -569,7 +569,7 @@ internal sealed class DirectoryOperationRunner
 		/// against the other active directory operations excludes. Returns the result that stops the operation,
 		/// or <see langword="null"/> to proceed.
 		/// </remarks>
-		internal required Func<List<LogicalDocument>, DirectoryOperationReservation, TResult?> Validate { get; init; }
+		internal required Func<List<LogicalDocument>, FolderOperationReservation, TResult?> Validate { get; init; }
 
 		/// <summary>
 		/// Runs under the state lock after the disk gates are acquired, to publish the operation's reservations.
@@ -602,10 +602,10 @@ internal sealed class DirectoryOperationRunner
 		Faulted,
 	}
 
-	private async Task<DocumentDirectoryRenameResult> ExecuteDirectoryRenameAsync(
-		DocumentDirectoryRenameRequest request,
-		string sourceDirectoryId,
-		string destinationDirectoryId,
+	private async Task<DocumentFolderRenameResult> ExecuteFolderRenameAsync(
+		DocumentFolderRenameRequest request,
+		string sourceFolderId,
+		string destinationFolderId,
 		List<DocumentUri> destinationUris,
 		List<LogicalDocument> documents,
 		CancellationTokenSource linkedCancellation
@@ -619,11 +619,11 @@ internal sealed class DirectoryOperationRunner
 		if (
 			documents.Count > 0
 			&& documents.TrueForAll(static document => !document.OnDiskStamp.Exists)
-			&& await IsMissingAsync(sourceDirectoryId, linkedCancellation.Token).ConfigureAwait(false)
+			&& await IsMissingAsync(sourceFolderId, linkedCancellation.Token).ConfigureAwait(false)
 		)
 		{
-			if (!await IsMissingAsync(destinationDirectoryId, linkedCancellation.Token).ConfigureAwait(false))
-				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationExists, CreateSnapshotsUnderLock(documents));
+			if (!await IsMissingAsync(destinationFolderId, linkedCancellation.Token).ConfigureAwait(false))
+				return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationExists, CreateSnapshotsUnderLock(documents));
 
 			Array.Fill(movedStamps, FileStamp.Missing);
 		}
@@ -633,11 +633,11 @@ internal sealed class DirectoryOperationRunner
 
 			if (request.ReplaceExisting)
 			{
-				(DocumentDirectoryRenameResult? refused, replaced) = await SetDestinationAsideAsync(
+				(DocumentFolderRenameResult? refused, replaced) = await SetDestinationAsideAsync(
 						request,
 						documents,
-						sourceDirectoryId,
-						destinationDirectoryId,
+						sourceFolderId,
+						destinationFolderId,
 						cancellationToken: linkedCancellation.Token
 					)
 					.ConfigureAwait(false);
@@ -656,8 +656,8 @@ internal sealed class DirectoryOperationRunner
 			{
 				move = await _fileSystem
 					.MoveDirectoryAsync(
-						sourcePath: sourceDirectoryId,
-						destinationPath: destinationDirectoryId,
+						sourcePath: sourceFolderId,
+						destinationPath: destinationFolderId,
 						identity: _identity,
 						cancellationToken: linkedCancellation.Token
 					)
@@ -671,9 +671,9 @@ internal sealed class DirectoryOperationRunner
 				if (putBackFailure is null)
 					throw;
 
-				return CreateDirectoryRenameResult(
+				return CreateFolderRenameResult(
 					request,
-					outcome: DocumentDirectoryRenameOutcome.MoveStateUnknown,
+					outcome: DocumentFolderRenameOutcome.MoveStateUnknown,
 					snapshots: CreateSnapshotsUnderLock(documents),
 					failure: putBackFailure
 				);
@@ -683,9 +683,9 @@ internal sealed class DirectoryOperationRunner
 			{
 				DocumentOperationFailure? asideFailure = replaced is null ? null : await replaced.SettleAfterFailedMoveAsync(move).ConfigureAwait(false);
 
-				return CreateDirectoryRenameResult(
+				return CreateFolderRenameResult(
 					request,
-					outcome: asideFailure is null ? DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome) : DocumentDirectoryRenameOutcome.MoveStateUnknown,
+					outcome: asideFailure is null ? DocumentOutcomeConversion.ToFolderRenameOutcome(move.Outcome) : DocumentFolderRenameOutcome.MoveStateUnknown,
 					snapshots: CreateSnapshotsUnderLock(documents),
 					failure: asideFailure ?? move.Failure
 				);
@@ -725,7 +725,7 @@ internal sealed class DirectoryOperationRunner
 			{
 				LogicalDocument document = documents[index];
 
-				string destinationPath = Rebase(document.DocumentUri.GetFilePath(), sourceDirectoryId, request.DestinationDirectoryPath);
+				string destinationPath = Rebase(document.DocumentUri.GetFilePath(), sourceFolderId, request.DestinationFolderPath);
 
 				document.Retarget(destinationUris[index], destinationPath, movedStamps[index]);
 				rebasedDocuments[document.DocumentUri] = document;
@@ -733,9 +733,9 @@ internal sealed class DirectoryOperationRunner
 
 			_tracker.ReplaceDocuments(rebasedDocuments);
 
-			return CreateDirectoryRenameResult(
+			return CreateFolderRenameResult(
 				request,
-				outcome: DocumentDirectoryRenameOutcome.Renamed,
+				outcome: DocumentFolderRenameOutcome.Renamed,
 				snapshots: CreateSnapshots(documents),
 				leftoverPath: leftoverPath
 			);
@@ -746,25 +746,25 @@ internal sealed class DirectoryOperationRunner
 	// changes the case of the directory replaces nothing, a destination that holds no directory is left to the move, and one that
 	// contains the source or lies inside it is refused, because replacing it would take the source with it. Returns the result that
 	// stops the rename, or the aside directory the move has to settle; both are null when nothing stands in the way.
-	private async Task<(DocumentDirectoryRenameResult? Refused, ReplacedItem? Replaced)> SetDestinationAsideAsync(
-		DocumentDirectoryRenameRequest request,
+	private async Task<(DocumentFolderRenameResult? Refused, ReplacedItem? Replaced)> SetDestinationAsideAsync(
+		DocumentFolderRenameRequest request,
 		List<LogicalDocument> documents,
-		string sourceDirectoryId,
-		string destinationDirectoryId,
+		string sourceFolderId,
+		string destinationFolderId,
 		CancellationToken cancellationToken
 	)
 	{
-		if (_comparer.Equals(DocumentUri.FromLocalPath(sourceDirectoryId), DocumentUri.FromLocalPath(destinationDirectoryId)))
+		if (_comparer.Equals(DocumentUri.FromLocalPath(sourceFolderId), DocumentUri.FromLocalPath(destinationFolderId)))
 			return (null, null);
 
 		// A source that is no directory is refused before the destination is touched, as the move would refuse it.
-		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(sourceDirectoryId, cancellationToken).ConfigureAwait(false);
+		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(sourceFolderId, cancellationToken).ConfigureAwait(false);
 
 		if (!sourceStamp.IsDirectory)
 		{
-			DocumentDirectoryRenameResult missing = CreateDirectoryRenameResult(
+			DocumentFolderRenameResult missing = CreateFolderRenameResult(
 				request,
-				outcome: DocumentDirectoryRenameOutcome.MoveFailed,
+				outcome: DocumentFolderRenameOutcome.MoveFailed,
 				snapshots: CreateSnapshotsUnderLock(documents),
 				failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, "The source directory does not exist.")
 			);
@@ -772,19 +772,19 @@ internal sealed class DirectoryOperationRunner
 			return (missing, null);
 		}
 
-		FileStamp destinationStamp = await _fileSystem.CaptureStampAsync(destinationDirectoryId, cancellationToken).ConfigureAwait(false);
+		FileStamp destinationStamp = await _fileSystem.CaptureStampAsync(destinationFolderId, cancellationToken).ConfigureAwait(false);
 
 		if (!destinationStamp.IsDirectory)
 			return (null, null);
 
 		if (
-			_comparer.IsDirectoryOrDescendant(sourceDirectoryId, destinationDirectoryId)
-			|| _comparer.IsDirectoryOrDescendant(destinationDirectoryId, sourceDirectoryId)
+			_comparer.IsDirectoryOrDescendant(sourceFolderId, destinationFolderId)
+			|| _comparer.IsDirectoryOrDescendant(destinationFolderId, sourceFolderId)
 		)
 		{
-			DocumentDirectoryRenameResult nested = CreateDirectoryRenameResult(
+			DocumentFolderRenameResult nested = CreateFolderRenameResult(
 				request,
-				DocumentDirectoryRenameOutcome.DestinationExists,
+				DocumentFolderRenameOutcome.DestinationExists,
 				CreateSnapshotsUnderLock(documents)
 			);
 
@@ -792,21 +792,21 @@ internal sealed class DirectoryOperationRunner
 		}
 
 		(ReplacedItem? replaced, FileMoveResult? failed) = await ReplacedItem
-			.SetDirectoryAsideAsync(fileSystem: _fileSystem, identity: _identity, path: destinationDirectoryId, cancellationToken)
+			.SetFolderAsideAsync(fileSystem: _fileSystem, identity: _identity, path: destinationFolderId, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (failed is null)
 			return (null, replaced);
 
-		DocumentDirectoryRenameResult refused = CreateDirectoryRenameResult(
+		DocumentFolderRenameResult refused = CreateFolderRenameResult(
 			request,
 
 			outcome: failed.Outcome switch
 			{
-				FileMoveOutcome.ExternalFileConflict or FileMoveOutcome.DestinationExists => DocumentDirectoryRenameOutcome.DestinationExists,
-				FileMoveOutcome.Canceled => DocumentDirectoryRenameOutcome.Canceled,
-				FileMoveOutcome.MoveStateUnknown => DocumentDirectoryRenameOutcome.MoveStateUnknown,
-				_ => DocumentDirectoryRenameOutcome.MoveFailed,
+				FileMoveOutcome.ExternalFileConflict or FileMoveOutcome.DestinationExists => DocumentFolderRenameOutcome.DestinationExists,
+				FileMoveOutcome.Canceled => DocumentFolderRenameOutcome.Canceled,
+				FileMoveOutcome.MoveStateUnknown => DocumentFolderRenameOutcome.MoveStateUnknown,
+				_ => DocumentFolderRenameOutcome.MoveFailed,
 			},
 
 			snapshots: CreateSnapshotsUnderLock(documents),
@@ -823,21 +823,21 @@ internal sealed class DirectoryOperationRunner
 		return !stamp.Exists && !stamp.IsDirectory;
 	}
 
-	private async Task<DocumentDirectoryDeleteResult> ExecuteDirectoryDeleteAsync(
-		DocumentDirectoryDeleteRequest request,
-		string directoryId,
+	private async Task<DocumentFolderDeleteResult> ExecuteFolderDeleteAsync(
+		DocumentFolderDeleteRequest request,
+		string folderId,
 		List<LogicalDocument> documents,
 		CancellationTokenSource linkedCancellation
 	)
 	{
 		// The normalized directory id is handed to the file system, matching the file delete path.
-		FileDeleteResult deletion = await _fileSystem.DeleteDirectoryAsync(directoryId, linkedCancellation.Token).ConfigureAwait(false);
+		FileDeleteResult deletion = await _fileSystem.DeleteDirectoryAsync(folderId, linkedCancellation.Token).ConfigureAwait(false);
 
 		if (deletion.Outcome != FileDeleteOutcome.Deleted)
 		{
-			return CreateDirectoryDeleteResult(
+			return CreateFolderDeleteResult(
 				request,
-				outcome: DocumentOutcomeConversion.ToDirectoryDeleteOutcome(deletion.Outcome),
+				outcome: DocumentOutcomeConversion.ToFolderDeleteOutcome(deletion.Outcome),
 				snapshots: CreateSnapshotsUnderLock(documents),
 				failure: deletion.Failure
 			);
@@ -851,7 +851,7 @@ internal sealed class DirectoryOperationRunner
 			foreach (LogicalDocument document in documents)
 				_tracker.RemoveDocument(document.DocumentUri);
 
-			return CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.Deleted, CreateSnapshots(documents));
+			return CreateFolderDeleteResult(request, DocumentFolderDeleteOutcome.Deleted, CreateSnapshots(documents));
 		}
 	}
 
@@ -885,9 +885,9 @@ internal sealed class DirectoryOperationRunner
 	// A cancellation that arrived before the descendant capture reports the currently tracked
 	// descendants, matching the pre-canceled path; a cancellation after the capture reports the
 	// captured batch like the operation's own failure paths.
-	private IReadOnlyList<DocumentSnapshot> CreateCancellationSnapshots(List<LogicalDocument> documents, string directoryId)
+	private IReadOnlyList<DocumentSnapshot> CreateCancellationSnapshots(List<LogicalDocument> documents, string folderId)
 	{
 		lock (_syncRoot)
-			return documents.Count > 0 ? CreateSnapshots(documents) : CreateSnapshots(_tracker.CollectDescendants(directoryId));
+			return documents.Count > 0 ? CreateSnapshots(documents) : CreateSnapshots(_tracker.CollectDescendants(folderId));
 	}
 }

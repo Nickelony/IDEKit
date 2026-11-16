@@ -108,8 +108,8 @@ public sealed partial class DocumentTextViewBaseTests
 		typist = view;
 
 		bool deleted = deletesTheDirectory
-			? (await coordinator.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(folder), TestContext.CancellationToken)).StoreResult?.Outcome
-				== DocumentDirectoryDeleteOutcome.Deleted
+			? (await coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(folder), TestContext.CancellationToken)).StoreResult?.Outcome
+				== DocumentFolderDeleteOutcome.Deleted
 			: (await coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), TestContext.CancellationToken))
 				.StoreResult
 				?.Outcome == DocumentDeleteOutcome.Deleted;

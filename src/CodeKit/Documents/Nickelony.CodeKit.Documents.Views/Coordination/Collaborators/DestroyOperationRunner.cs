@@ -301,21 +301,21 @@ internal sealed class DestroyOperationRunner
 		});
 	}
 
-	internal Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>> DeleteDirectoryAsync(
-		DocumentDirectoryDeleteRequest request,
+	internal Task<DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>> DeleteFolderAsync(
+		DocumentFolderDeleteRequest request,
 		CancellationToken cancellationToken
 	)
 	{
 		return _operations.RunAsync(async () =>
 		{
-			DocumentSnapshot[] sourceSnapshots = [.. _store.GetSnapshotsUnderDirectory(request.DirectoryPath)];
+			DocumentSnapshot[] sourceSnapshots = [.. _store.GetSnapshotsUnderFolder(request.FolderPath)];
 			List<ViewSnapshotPair> pairs = _synchronizer.GetSnapshotPairs(sourceSnapshots);
 
 			return await _deleteLeases
 				.RunAsync(
 					new LeasedOperationDescriptor<
-						DocumentDirectoryDeleteResult,
-						DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>
+						DocumentFolderDeleteResult,
+						DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>
 					>
 					{
 						// A captured view detached since is not leased or checked.
@@ -331,8 +331,8 @@ internal sealed class DestroyOperationRunner
 								blockingIssues: issues
 							),
 
-						ExecuteStoreAsync = () => _store.DeleteDirectoryAsync(request, cancellationToken),
-						IsApplied = result => result.Outcome == DocumentDirectoryDeleteOutcome.Deleted,
+						ExecuteStoreAsync = () => _store.DeleteFolderAsync(request, cancellationToken),
+						IsApplied = result => result.Outcome == DocumentFolderDeleteOutcome.Deleted,
 
 						UpdateViews = (section, result, failedViewIssues) =>
 						{
@@ -363,10 +363,10 @@ internal sealed class DestroyOperationRunner
 						Release = DeleteLeaseReleaseMode.BeforeViewUpdates,
 
 						CreateBlocked = issues =>
-							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.Blocked(sourceSnapshots, Blocked(issues)),
+							DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.Blocked(sourceSnapshots, Blocked(issues)),
 
 						CreateResult = (result, issues) =>
-							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore(result, ComposeSynchronization(issues)),
+							DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.FromStore(result, ComposeSynchronization(issues)),
 					}
 				)
 				.ConfigureAwait(false);

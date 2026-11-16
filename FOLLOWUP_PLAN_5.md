@@ -558,7 +558,7 @@ pins the new value.
       KEYS-41. Change `LineColumnQuery.TryParse` to read the forms of CORE-25, with no second parse entry. Done
       as each entry says, with those forms.
 - [x] **7A.14 REPO-36.** A throwing cancellation callback stops `LanguageServerFeatureProvider.DisposeCore`
-      before its later steps, and a release that throws skips the completion in `DirectoryOperationRunner`.
+      before its later steps, and a release that throws skips the completion in `FolderOperationRunner`.
       Done as the entry says, with PROVIDER-57's test of the throwing callback.
 - [x] **7A.15 REPO-27.** Reproduce both tests under load, as item 4.9 did with the soak test, which turned out to
       be a defect of the coordinator and not of the test. Fix what the reproduction shows in the product or

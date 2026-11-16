@@ -36,7 +36,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 				(host, snapshot) =>
 					host.Coordinator.RenameAsync(
-						new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
+						new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.FolderPath, "renamed.txt")),
 						cancellationToken
 					)
 			),
@@ -46,7 +46,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 				(host, snapshot) =>
 					host.Coordinator.SaveAsAsync(
-						new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "saved.txt")),
+						new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.FolderPath, "saved.txt")),
 						cancellationToken
 					)
 			),
@@ -59,13 +59,13 @@ public sealed partial class DocumentViewCoordinatorTests
 			),
 
 			(
-				"RenameDirectoryAsync",
+				"RenameFolderAsync",
 
 				(host, _) =>
-					host.Coordinator.RenameDirectoryAsync(
-						new DocumentDirectoryRenameRequest(
-							Path.Combine(host.DirectoryPath, missingDirectory),
-							Path.Combine(host.DirectoryPath, "moved")
+					host.Coordinator.RenameFolderAsync(
+						new DocumentFolderRenameRequest(
+							Path.Combine(host.FolderPath, missingDirectory),
+							Path.Combine(host.FolderPath, "moved")
 						),
 
 						cancellationToken
@@ -73,11 +73,11 @@ public sealed partial class DocumentViewCoordinatorTests
 			),
 
 			(
-				"DeleteDirectoryAsync",
+				"DeleteFolderAsync",
 
 				(host, _) =>
-					host.Coordinator.DeleteDirectoryAsync(
-						new DocumentDirectoryDeleteRequest(Path.Combine(host.DirectoryPath, missingDirectory)),
+					host.Coordinator.DeleteFolderAsync(
+						new DocumentFolderDeleteRequest(Path.Combine(host.FolderPath, missingDirectory)),
 						cancellationToken
 					)
 			),

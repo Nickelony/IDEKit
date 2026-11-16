@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Documents;
 /// An open and the reload reads classify a failed
 /// read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A commit and a save-as classify
 /// a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and the directory operations
-/// by <see cref="DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure"/>.
+/// by <see cref="DocumentOperationFailureCodes.ClassifyFolderOperationFailure"/>.
 /// </para>
 /// </remarks>
 internal sealed class StampedFileWorker

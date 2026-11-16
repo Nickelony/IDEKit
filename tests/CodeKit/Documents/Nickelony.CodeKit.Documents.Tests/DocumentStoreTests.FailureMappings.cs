@@ -35,7 +35,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_GateContention_ReportsOperationInProgressAndReleasesAcquiredGates()
+	public async Task RenameFolder_GateContention_ReportsOperationInProgressAndReleasesAcquiredGates()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -65,12 +65,12 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
-		DocumentDirectoryRenameResult rename = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult rename = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.OperationInProgress, rename.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.OperationInProgress, rename.Outcome);
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -91,7 +91,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_StampMismatch_ReportsExternalFileConflictAndKeepsTracking()
+	public async Task DeleteFolder_StampMismatch_ReportsExternalFileConflictAndKeepsTracking()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -102,19 +102,19 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.CapturedStamps.Enqueue(changedStamp);
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ExternalFileConflict, result.Failure!.Code);
 		Assert.AreEqual(0, fileSystem.DirectoryDeletes.Count);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_PreCanceledToken_ReportsCanceledWithoutDeleting()
+	public async Task DeleteFolder_PreCanceledToken_ReportsCanceledWithoutDeleting()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -123,12 +123,12 @@ public sealed partial class DocumentStoreTests
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			cancellation.Token
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(0, fileSystem.DirectoryDeletes.Count);
 	}
 
@@ -292,7 +292,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_PermissionFailureWhileCapturingDescendantStamps_ReportsAccessDenied()
+	public async Task RenameFolder_PermissionFailureWhileCapturingDescendantStamps_ReportsAccessDenied()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -303,19 +303,19 @@ public sealed partial class DocumentStoreTests
 
 		// The pre-move descendant capture is a read the store performs itself: a permission failure
 		// there reports AccessDenied like the other read paths instead of the generic move failure.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_PermissionFailureWhileCapturingDescendantStamps_ReportsAccessDenied()
+	public async Task DeleteFolder_PermissionFailureWhileCapturingDescendantStamps_ReportsAccessDenied()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -324,12 +324,12 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(new UnauthorizedAccessException("The file could not be read.")));
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 		Assert.AreEqual(0, fileSystem.DirectoryDeletes.Count);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));

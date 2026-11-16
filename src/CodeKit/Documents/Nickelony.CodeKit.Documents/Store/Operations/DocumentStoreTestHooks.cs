@@ -17,14 +17,14 @@ internal sealed class DocumentStoreTestHooks
 	/// a test sets it to throw so the runner's gate-release path runs, or to observe the gates held before the setup
 	/// publishes any reservation. <see langword="null"/> in production.
 	/// </summary>
-	internal Action? DirectoryOperationPostGateSetup { get; set; }
+	internal Action? FolderOperationPostGateSetup { get; set; }
 
 	/// <summary>
 	/// The hook invoked after a directory operation publishes its reservation and before it links
 	/// to the lifetime token; a test sets it to dispose the store, cancel the call or observe the published reservation
 	/// in that window. <see langword="null"/> in production.
 	/// </summary>
-	internal Action? DirectoryOperationBeforeLifetimeLink { get; set; }
+	internal Action? FolderOperationBeforeLifetimeLink { get; set; }
 
 	/// <summary>
 	/// The hook invoked when an open that waited for another open's load resumes with that load's document,

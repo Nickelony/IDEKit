@@ -21,7 +21,7 @@ public sealed class DocumentStoreSoakTests
 {
 	private const int TaskCount = 6;
 	private const int SharedPathCount = 4;
-	private const int DirectoryCount = 5;
+	private const int FolderCount = 5;
 	private const int StepsPerTask = 5000;
 
 	private static readonly TimeSpan s_stepBudget = TimeSpan.FromSeconds(3);
@@ -90,14 +90,14 @@ public sealed class DocumentStoreSoakTests
 
 	[TestMethod]
 	[Timeout(90000, CooperativeCancellation = true)]
-	public Task Soak_DirectoryOperationsOverTrackedFiles_LeaveEveryTrackedDocumentAgreeingWithItsFile() =>
-		RunDirectorySoakAsync(favorFreeDestinations: false);
+	public Task Soak_FolderOperationsOverTrackedFiles_LeaveEveryTrackedDocumentAgreeingWithItsFile() =>
+		RunFolderSoakAsync(favorFreeDestinations: false);
 
 	[TestMethod]
 	[Timeout(90000, CooperativeCancellation = true)]
-	public async Task Soak_DirectoryRenamesOntoFreeNames_LeaveEveryTrackedDocumentAgreeingWithItsFile()
+	public async Task Soak_FolderRenamesOntoFreeNames_LeaveEveryTrackedDocumentAgreeingWithItsFile()
 	{
-		int renamed = await RunDirectorySoakAsync(favorFreeDestinations: true);
+		int renamed = await RunFolderSoakAsync(favorFreeDestinations: true);
 
 		// The shape moves existing folders onto absent names, so the renames that succeed are the common case instead of a handful.
 		Assert.IsGreaterThan(100, renamed, "The soak must exercise successful directory renames.");
@@ -105,16 +105,16 @@ public sealed class DocumentStoreSoakTests
 
 	// Returns the number of directory renames that succeeded. A soak that favors free destinations renames an existing directory onto a name that
 	// does not exist, which most renames of the plain soak are not, because most names exist or hold a tracked document.
-	private async Task<int> RunDirectorySoakAsync(bool favorFreeDestinations)
+	private async Task<int> RunFolderSoakAsync(bool favorFreeDestinations)
 	{
 		int seed = TestSoak.ReadSeed(TestContext);
 
 		using var temp = new TemporaryDirectory("store-directory-soak-");
 
-		string[] directories = [.. Enumerable.Range(0, DirectoryCount).Select(index => Path.Combine(temp.Path, $"d{index}"))];
+		string[] directories = [.. Enumerable.Range(0, FolderCount).Select(index => Path.Combine(temp.Path, $"d{index}"))];
 		string[] names = ["a.txt", "b.txt", "c.txt"];
 
-		foreach (string directory in directories.Take(DirectoryCount - 2))
+		foreach (string directory in directories.Take(FolderCount - 2))
 		{
 			Directory.CreateDirectory(directory);
 
@@ -139,11 +139,11 @@ public sealed class DocumentStoreSoakTests
 
 				string AnyPath() => Path.Combine(directories[random.Next(directories.Length)], names[random.Next(names.Length)]);
 
-				string AnyDirectory() => directories[random.Next(directories.Length)];
+				string AnyFolder() => directories[random.Next(directories.Length)];
 
-				string? ExistingDirectory() => directories.OrderBy(_ => random.Next()).FirstOrDefault(Directory.Exists);
+				string? ExistingFolder() => directories.OrderBy(_ => random.Next()).FirstOrDefault(Directory.Exists);
 
-				string? FreeDirectory() => directories.OrderBy(_ => random.Next()).FirstOrDefault(directory => !Directory.Exists(directory));
+				string? FreeFolder() => directories.OrderBy(_ => random.Next()).FirstOrDefault(directory => !Directory.Exists(directory));
 
 				DocumentSnapshot? AnyTracked()
 				{
@@ -212,11 +212,11 @@ public sealed class DocumentStoreSoakTests
 
 						case 9:
 						case 10:
-							string from = favorFreeDestinations ? ExistingDirectory() ?? AnyDirectory() : AnyDirectory();
-							string onto = favorFreeDestinations ? FreeDirectory() ?? AnyDirectory() : AnyDirectory();
+							string from = favorFreeDestinations ? ExistingFolder() ?? AnyFolder() : AnyFolder();
+							string onto = favorFreeDestinations ? FreeFolder() ?? AnyFolder() : AnyFolder();
 
-							DocumentDirectoryRenameResult directoryRenamed = await store.RenameDirectoryAsync(
-								new DocumentDirectoryRenameRequest(from, onto, ReplaceExisting: random.Next(3) == 0)
+							DocumentFolderRenameResult directoryRenamed = await store.RenameFolderAsync(
+								new DocumentFolderRenameRequest(from, onto, ReplaceExisting: random.Next(3) == 0)
 							);
 
 							foreach (DocumentSnapshot moved in directoryRenamed.Snapshots)
@@ -228,11 +228,11 @@ public sealed class DocumentStoreSoakTests
 						case 11:
 						case 12:
 							// A directory that holds no file is no writer of a tracked file, so recreating it leaves the at-rest agreement alone.
-							Directory.CreateDirectory(AnyDirectory());
+							Directory.CreateDirectory(AnyFolder());
 							break;
 
 						case 13 when random.Next(6) == 0:
-							DocumentDirectoryDeleteResult directoryDeleted = await store.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(AnyDirectory()));
+							DocumentFolderDeleteResult directoryDeleted = await store.DeleteFolderAsync(new DocumentFolderDeleteRequest(AnyFolder()));
 
 							Count("DeleteDirectory", directoryDeleted.Outcome);
 							break;
@@ -265,7 +265,7 @@ public sealed class DocumentStoreSoakTests
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => store.OpenAsync(Path.Combine(directories[0], names[0]), s_openOptions));
 
-		return outcomes.GetValueOrDefault($"RenameDirectory.{DocumentDirectoryRenameOutcome.Renamed}");
+		return outcomes.GetValueOrDefault($"RenameDirectory.{DocumentFolderRenameOutcome.Renamed}");
 	}
 
 	private static async Task RunOwnStepAsync(DocumentStore store, RecordingSoakLog log, OwnDocument own, Random random, string token)

@@ -132,7 +132,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			overwrite
 			&& (
 				_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(destinationPath), out _)
-				|| _coordinator.Documents.GetSnapshotsUnderDirectory(destinationPath).Count > 0
+				|| _coordinator.Documents.GetSnapshotsUnderFolder(destinationPath).Count > 0
 			)
 		)
 		{
@@ -144,7 +144,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 	private void MoveFolder(string sourcePath, string destinationPath, bool overwrite)
 	{
-		if (_coordinator.Documents.GetSnapshotsUnderDirectory(sourcePath).Count == 0)
+		if (_coordinator.Documents.GetSnapshotsUnderFolder(sourcePath).Count == 0)
 		{
 			ThrowWhenItReplacesADocument(sourcePath, destinationPath, overwrite);
 			_inner.Move(sourcePath, destinationPath, overwrite);
@@ -152,15 +152,15 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			return;
 		}
 
-		DocumentDirectoryRenameResult? result =
+		DocumentFolderRenameResult? result =
 			_coordinator
-				.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(sourcePath, destinationPath, ReplaceExisting: overwrite))
+				.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath, ReplaceExisting: overwrite))
 				.GetAwaiter()
 				.GetResult()
 				.StoreResult
 			?? throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: a view below it could not enter its lease for the move.");
 
-		if (result.Outcome is not (DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange))
+		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange))
 			throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: {result.Failure?.Message ?? result.Outcome.ToString()}.");
 	}
 
@@ -186,17 +186,17 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	private void DeleteFolder(string path, bool onlyIfEmpty)
 	{
 		// A folder that holds nothing holds no document, and a folder with no document below it needs no coordinator.
-		if (onlyIfEmpty || _coordinator.Documents.GetSnapshotsUnderDirectory(path).Count == 0)
+		if (onlyIfEmpty || _coordinator.Documents.GetSnapshotsUnderFolder(path).Count == 0)
 		{
 			_inner.Delete(path, onlyIfEmpty);
 			return;
 		}
 
-		DocumentDirectoryDeleteResult? result =
-			_coordinator.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
+		DocumentFolderDeleteResult? result =
+			_coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
 			?? throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: a view below it holds edits that it has not published.");
 
-		if (result.Outcome != DocumentDirectoryDeleteOutcome.Deleted)
+		if (result.Outcome != DocumentFolderDeleteOutcome.Deleted)
 			throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: {result.Failure?.Message ?? result.Outcome.ToString()}.");
 	}
 }

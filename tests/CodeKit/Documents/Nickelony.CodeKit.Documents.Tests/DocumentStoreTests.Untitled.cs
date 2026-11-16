@@ -264,7 +264,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Untitled_DirectoryQueriesAndOperations_LeaveTheDocumentAlone()
+	public async Task Untitled_FolderQueriesAndOperations_LeaveTheDocumentAlone()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -273,25 +273,25 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot untitled = CreateUntitledSnapshot(store, "initial");
 
 		Assert.HasCount(2, store.GetSnapshots());
-		Assert.AreEqual(file.DocumentKey, Assert.ContainsSingle(store.GetSnapshotsUnderDirectory(TestPath("src"))).DocumentKey);
-		Assert.AreEqual(file.DocumentKey, Assert.ContainsSingle(store.GetSnapshotsUnderDirectory(s_testRoot)).DocumentKey);
+		Assert.AreEqual(file.DocumentKey, Assert.ContainsSingle(store.GetSnapshotsUnderFolder(TestPath("src"))).DocumentKey);
+		Assert.AreEqual(file.DocumentKey, Assert.ContainsSingle(store.GetSnapshotsUnderFolder(s_testRoot)).DocumentKey);
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("src"), TestPath("lib")),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("src"), TestPath("lib")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.AreEqual(file.DocumentKey, Assert.ContainsSingle(renamed.Snapshots).DocumentKey);
 		Assert.IsTrue(store.TryGetSnapshot(untitled.DocumentUri, out DocumentSnapshot? stillUntitled));
 		Assert.AreEqual(untitled.Version, stillUntitled.Version);
 
-		DocumentDirectoryDeleteResult deleted = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("lib")),
+		DocumentFolderDeleteResult deleted = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("lib")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, deleted.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, deleted.Outcome);
 		Assert.AreEqual(file.DocumentKey, Assert.ContainsSingle(deleted.Snapshots).DocumentKey);
 		Assert.AreEqual(untitled.DocumentKey, Assert.ContainsSingle(store.GetSnapshots()).DocumentKey);
 	}

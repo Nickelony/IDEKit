@@ -19,10 +19,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 	"CA1000:Do not declare static members on generic types",
 	Justification = "The factories are the named constructors of a result that has no public constructor, and Blocked has no argument to infer the type from."
 )]
-public sealed class DocumentViewCoordinatorDirectoryResult<TStoreResult> : DocumentViewCoordinatorResult<TStoreResult>
+public sealed class DocumentViewCoordinatorFolderResult<TStoreResult> : DocumentViewCoordinatorResult<TStoreResult>
 	where TStoreResult : class
 {
-	private DocumentViewCoordinatorDirectoryResult(
+	private DocumentViewCoordinatorFolderResult(
 		TStoreResult? storeResult,
 		DocumentViewSynchronizationResult viewSynchronization,
 		IReadOnlyList<DocumentSnapshot> blockedSnapshots
@@ -50,7 +50,7 @@ public sealed class DocumentViewCoordinatorDirectoryResult<TStoreResult> : Docum
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="storeResult"/> or <paramref name="viewSynchronization"/> is <see langword="null"/>.
 	/// </exception>
-	public static DocumentViewCoordinatorDirectoryResult<TStoreResult> FromStore(
+	public static DocumentViewCoordinatorFolderResult<TStoreResult> FromStore(
 		TStoreResult storeResult,
 		DocumentViewSynchronizationResult viewSynchronization
 	)
@@ -70,7 +70,7 @@ public sealed class DocumentViewCoordinatorDirectoryResult<TStoreResult> : Docum
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sourceSnapshots"/> or <paramref name="viewSynchronization"/> is <see langword="null"/>.
 	/// </exception>
-	public static DocumentViewCoordinatorDirectoryResult<TStoreResult> Blocked(
+	public static DocumentViewCoordinatorFolderResult<TStoreResult> Blocked(
 		IReadOnlyList<DocumentSnapshot> sourceSnapshots,
 		DocumentViewSynchronizationResult viewSynchronization
 	)

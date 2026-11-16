@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 public sealed partial class DocumentViewCoordinatorTests
 {
 	[TestMethod]
-	public async Task RenameDirectory_AViewDetachedAndClosedAfterTheCapture_DoesNotStopTheRename()
+	public async Task RenameFolder_AViewDetachedAndClosedAfterTheCapture_DoesNotStopTheRename()
 	{
 		ProbeTextView? view = null;
 		CoordinatorTestHost? host = null;
@@ -43,29 +43,29 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 
-		string destination = fixture.DirectoryPath + "-moved";
+		string destination = fixture.FolderPath + "-moved";
 		armed = true;
 
 		try
 		{
-			DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> renamed = await fixture.Coordinator.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destination),
+			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> renamed = await fixture.Coordinator.RenameFolderAsync(
+				new DocumentFolderRenameRequest(fixture.FolderPath, destination),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
 			Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, renamed.ViewSynchronization.Outcome);
 			Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
 		}
 		finally
 		{
 			if (Directory.Exists(destination))
-				Directory.Move(destination, fixture.DirectoryPath);
+				Directory.Move(destination, fixture.FolderPath);
 		}
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_AViewShowingAnotherDocumentAfterTheCapture_KeepsShowingIt()
+	public async Task RenameFolder_AViewShowingAnotherDocumentAfterTheCapture_KeepsShowingIt()
 	{
 		ProbeTextView? view = null;
 		CoordinatorTestHost? host = null;
@@ -109,19 +109,19 @@ public sealed partial class DocumentViewCoordinatorTests
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		string destination = fixture.DirectoryPath + "-moved";
+		string destination = fixture.FolderPath + "-moved";
 
 		// The first dispatched action of the rename enters the leases, and the second updates the views after the store call.
 		countdown = 1;
 
 		try
 		{
-			DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> renamed = await fixture.Coordinator.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destination),
+			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> renamed = await fixture.Coordinator.RenameFolderAsync(
+				new DocumentFolderRenameRequest(fixture.FolderPath, destination),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
 			Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, renamed.ViewSynchronization.Outcome);
 			Assert.AreEqual("the other document", view.Text);
 			Assert.AreEqual(other.Snapshot!.DocumentUri, view.DocumentUri);
@@ -131,7 +131,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		finally
 		{
 			if (Directory.Exists(destination))
-				Directory.Move(destination, fixture.DirectoryPath);
+				Directory.Move(destination, fixture.FolderPath);
 		}
 	}
 
@@ -162,7 +162,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using CoordinatorTestHost fixture = host;
 		opened = await fixture.OpenViewAsync();
 
-		string destination = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destination = Path.Combine(fixture.FolderPath, "renamed.txt");
 		countdown = 0;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(

@@ -187,8 +187,8 @@ internal sealed class DocumentOpener
 		// The path is inside a directory whose rename or recursive delete is in flight: wait for it
 		// to resolve, then re-evaluate. A load that resumes reads the post-operation state - a vacated
 		// source path after a rename is created as a new empty document when the file is gone.
-		if (_tracker.FindDirectoryOperationUnder(documentUri.LocalPath) is { } directoryOperation)
-			return new OpenLoopDirective { PendingWait = directoryOperation.Completion.Task };
+		if (_tracker.FindFolderOperationUnder(documentUri.LocalPath) is { } folderOperation)
+			return new OpenLoopDirective { PendingWait = folderOperation.Completion.Task };
 
 		OpenReservation reservation = _tracker.ReserveOpen(documentUri);
 

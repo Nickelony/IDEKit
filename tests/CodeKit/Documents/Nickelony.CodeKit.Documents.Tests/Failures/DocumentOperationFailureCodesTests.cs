@@ -37,7 +37,7 @@ public sealed class DocumentOperationFailureCodesTests
 	}
 
 	[TestMethod]
-	public void ClassifyDirectoryOperationFailure_MapsAPermissionFailureToAccessDeniedAndEverythingElseToTheOperationCode()
+	public void ClassifyFolderOperationFailure_MapsAPermissionFailureToAccessDeniedAndEverythingElseToTheOperationCode()
 	{
 		(Exception Exception, string Expected)[] cases =
 		[
@@ -50,7 +50,7 @@ public sealed class DocumentOperationFailureCodesTests
 		{
 			Assert.AreEqual(
 				expected,
-				DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception, "OperationCode"),
+				DocumentOperationFailureCodes.ClassifyFolderOperationFailure(exception, "OperationCode"),
 				exception.GetType().Name
 			);
 		}

@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed partial class DocumentStoreTests
 {
 	[TestMethod]
-	public async Task RenameDirectory_OfDocumentsThatWereNeverSaved_RetargetsThemAsAFileRenameDoes()
+	public async Task RenameFolder_OfDocumentsThatWereNeverSaved_RetargetsThemAsAFileRenameDoes()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -23,12 +23,12 @@ public sealed partial class DocumentStoreTests
 			await store.OpenAsync(Path.Combine(source, "sub", "two.txt"), s_openOptions with { CreateIfMissing = true }, TestContext.CancellationToken)
 		).Snapshot!;
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.AreEqual(2, renamed.Snapshots.Count);
 
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(Path.Combine(destination, "draft.txt")), out DocumentSnapshot? movedFirst));
@@ -44,7 +44,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_OfDocumentsThatWereNeverSaved_ToADirectoryThatExists_ReportsTheDestinationAndChangesNothing()
+	public async Task RenameFolder_OfDocumentsThatWereNeverSaved_ToAFolderThatExists_ReportsTheDestinationAndChangesNothing()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -58,27 +58,27 @@ public sealed partial class DocumentStoreTests
 			await store.OpenAsync(Path.Combine(source, "draft.txt"), s_openOptions with { CreateIfMissing = true }, TestContext.CancellationToken)
 		).Snapshot!;
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationExists, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationExists, renamed.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(draft.DocumentUri, out DocumentSnapshot? kept));
 		Assert.AreEqual(draft.DocumentKey, kept.DocumentKey);
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_OfAMissingDirectoryWithoutTrackedDocuments_StillFailsToMove()
+	public async Task RenameFolder_OfAMissingFolderWithoutTrackedDocuments_StillFailsToMove()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(Path.Combine(temp.Path, "missing"), Path.Combine(temp.Path, "other")),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(Path.Combine(temp.Path, "missing"), Path.Combine(temp.Path, "other")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, renamed.Outcome);
 	}
 }

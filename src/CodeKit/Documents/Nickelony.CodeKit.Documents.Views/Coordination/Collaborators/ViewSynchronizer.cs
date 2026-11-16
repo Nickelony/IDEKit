@@ -539,7 +539,7 @@ internal sealed class ViewSynchronizer
 	// Acknowledges the identity change of every view of a renamed directory: the views captured before the
 	// rename by the snapshot they were paired with, and the views that attached while the store call was in
 	// flight by the document key they report. Runs inside a dispatched action.
-	internal void AcknowledgeDirectoryRename(
+	internal void AcknowledgeFolderRename(
 		ViewSection section,
 		IEnumerable<ViewSnapshotPair> pairs,
 		IReadOnlyList<DocumentSnapshot> renamedSnapshots,

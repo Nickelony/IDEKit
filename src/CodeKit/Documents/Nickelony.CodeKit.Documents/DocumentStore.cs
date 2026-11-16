@@ -29,7 +29,7 @@ public sealed class DocumentStore : IDocumentStore
 	private readonly DocumentReloader _reloader;
 	private readonly DocumentRelocator _relocator;
 	private readonly DocumentDeleter _deleter;
-	private readonly DirectoryOperationRunner _directories;
+	private readonly FolderOperationRunner _folders;
 	private readonly LogicalContentReplacer _replacer;
 	private readonly DocumentReleaser _releaser;
 	private readonly DocumentSnapshotReader _reader;
@@ -75,7 +75,7 @@ public sealed class DocumentStore : IDocumentStore
 
 		_deleter = new DocumentDeleter(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem);
 
-		_directories = new DirectoryOperationRunner(
+		_folders = new FolderOperationRunner(
 			syncRoot: _stateLock,
 			tracker,
 			operationGate: _operationGate,
@@ -188,8 +188,8 @@ public sealed class DocumentStore : IDocumentStore
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentDirectoryRenameResult> RenameDirectoryAsync(
-		DocumentDirectoryRenameRequest request,
+	public async Task<DocumentFolderRenameResult> RenameFolderAsync(
+		DocumentFolderRenameRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -197,12 +197,12 @@ public sealed class DocumentStore : IDocumentStore
 
 		_operationGate.EnsureNotStopping();
 
-		return await _directories.RenameAsync(request, cancellationToken).ConfigureAwait(false);
+		return await _folders.RenameAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentDirectoryDeleteResult> DeleteDirectoryAsync(
-		DocumentDirectoryDeleteRequest request,
+	public async Task<DocumentFolderDeleteResult> DeleteFolderAsync(
+		DocumentFolderDeleteRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -210,7 +210,7 @@ public sealed class DocumentStore : IDocumentStore
 
 		_operationGate.EnsureNotStopping();
 
-		return await _directories.DeleteAsync(request, cancellationToken).ConfigureAwait(false);
+		return await _folders.DeleteAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
@@ -256,7 +256,7 @@ public sealed class DocumentStore : IDocumentStore
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => _reader.GetSnapshots();
 
 	/// <inheritdoc/>
-	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => _reader.GetSnapshotsUnderDirectory(directoryPath);
+	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath) => _reader.GetSnapshotsUnderFolder(folderPath);
 
 	/// <summary>
 	/// Releases all document resources after tracked open reservations and registered disk operations complete.

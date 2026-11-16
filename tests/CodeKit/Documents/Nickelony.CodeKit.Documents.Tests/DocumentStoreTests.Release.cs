@@ -234,7 +234,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileADirectoryDeleteCoversTheDocument_ReportsOperationInProgressAndKeepsTheOthers()
+	public async Task Release_WhileAFolderDeleteCoversTheDocument_ReportsOperationInProgressAndKeepsTheOthers()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -246,8 +246,8 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot inside = await OpenSnapshotAsync(store, TestPath("folder", "one.lua"));
 		DocumentSnapshot outside = await OpenSnapshotAsync(store, TestPath("other", "two.lua"));
 
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
@@ -259,13 +259,13 @@ public sealed partial class DocumentStoreTests
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, (await delete).Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, (await delete).Outcome);
 		Assert.IsEmpty(store.GetSnapshots());
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileADirectoryRenameCoversTheDocument_ReportsOperationInProgress()
+	public async Task Release_WhileAFolderRenameCoversTheDocument_ReportsOperationInProgress()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		var pendingMove = new TaskCompletionSource<FileMoveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -276,8 +276,8 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot inside = await OpenSnapshotAsync(store, TestPath("folder", "one.lua"));
 
-		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> rename = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
@@ -287,9 +287,9 @@ public sealed partial class DocumentStoreTests
 
 		pendingMove.SetResult(new FileMoveResult(FileMoveOutcome.Moved));
 
-		DocumentDirectoryRenameResult renamed = await rename;
+		DocumentFolderRenameResult renamed = await rename;
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.AreEqual(DocumentReleaseOutcome.Released, store.Release(ReleaseOf(renamed.Snapshots[0])).Outcome);
 	}
 

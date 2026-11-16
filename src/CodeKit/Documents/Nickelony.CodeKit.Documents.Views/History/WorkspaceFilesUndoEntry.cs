@@ -420,11 +420,11 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	{
 		if (isFolder)
 		{
-			DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> movedFolder = await _coordinator
-				.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(from, to), cancellationToken)
+			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> movedFolder = await _coordinator
+				.RenameFolderAsync(new DocumentFolderRenameRequest(from, to), cancellationToken)
 				.ConfigureAwait(false);
 
-			return movedFolder.StoreResult is { Outcome: DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange }
+			return movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange }
 				? null
 				: movedFolder.StoreResult?.Failure ?? Failure($"The folder '{Path.GetFileName(from)}' could not be moved.");
 		}

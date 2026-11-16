@@ -64,7 +64,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	// Tracks a second document in the directory of the fixture without attaching a view to it.
 	private async Task<DocumentSnapshot> OpenOtherDocumentAsync(CoordinatorTestHost fixture, string fileName)
 	{
-		string path = Path.Combine(fixture.DirectoryPath, fileName);
+		string path = Path.Combine(fixture.FolderPath, fileName);
 
 		await File.WriteAllTextAsync(path, "other", TestContext.CancellationToken);
 
@@ -589,11 +589,11 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectoryAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseEntryIsPending_LeavesThatViewOpen()
+	public async Task DeleteFolderAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseEntryIsPending_LeavesThatViewOpen()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		string directory = Path.Combine(fixture.DirectoryPath, "removed");
+		string directory = Path.Combine(fixture.FolderPath, "removed");
 
 		Directory.CreateDirectory(directory);
 
@@ -616,8 +616,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentSnapshot other = await OpenOtherDocumentAsync(fixture, "kept.txt");
 
-		Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>> delete = fixture.Coordinator.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(directory),
+		Task<DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>> delete = fixture.Coordinator.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(directory),
 			TestContext.CancellationToken
 		);
 
@@ -625,9 +625,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		await MoveViewAsync(fixture, view, other);
 
 		view.Resume(EnterLease);
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.StoreResult?.Outcome);
 		Assert.IsFalse(Directory.Exists(directory));
 		Assert.AreEqual(1, view.CloseCount, "Only the host closed the view.");
 		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
@@ -915,7 +915,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcknowledgeIdentity);
 
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> rename = fixture.Coordinator.RenameAsync(
 			new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, destinationPath),
@@ -950,8 +950,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcknowledgeIdentity);
 
-		string firstPath = Path.Combine(fixture.DirectoryPath, "first.txt");
-		string secondPath = Path.Combine(fixture.DirectoryPath, "second.txt");
+		string firstPath = Path.Combine(fixture.FolderPath, "first.txt");
+		string secondPath = Path.Combine(fixture.FolderPath, "second.txt");
 
 		Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> first = fixture.Coordinator.RenameAsync(
 			new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, firstPath),

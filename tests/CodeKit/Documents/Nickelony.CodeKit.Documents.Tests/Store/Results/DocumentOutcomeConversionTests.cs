@@ -23,24 +23,24 @@ public sealed class DocumentOutcomeConversionTests
 		Assert.AreEqual(expected, DocumentOutcomeConversion.ToRenameOutcome(move));
 
 	[TestMethod]
-	[DataRow(FileMoveOutcome.Unknown, DocumentDirectoryRenameOutcome.MoveFailed)]
-	[DataRow(FileMoveOutcome.Moved, DocumentDirectoryRenameOutcome.MoveFailed)]
-	[DataRow(FileMoveOutcome.DestinationExists, DocumentDirectoryRenameOutcome.DestinationExists)]
-	[DataRow(FileMoveOutcome.ExternalFileConflict, DocumentDirectoryRenameOutcome.ExternalFileConflict)]
-	[DataRow(FileMoveOutcome.MoveFailed, DocumentDirectoryRenameOutcome.MoveFailed)]
-	[DataRow(FileMoveOutcome.MoveStateUnknown, DocumentDirectoryRenameOutcome.MoveStateUnknown)]
-	[DataRow(FileMoveOutcome.Canceled, DocumentDirectoryRenameOutcome.Canceled)]
-	public void ToDirectoryRenameOutcome_ConvertsEachDefinedOutcome(FileMoveOutcome move, DocumentDirectoryRenameOutcome expected) =>
-		Assert.AreEqual(expected, DocumentOutcomeConversion.ToDirectoryRenameOutcome(move));
+	[DataRow(FileMoveOutcome.Unknown, DocumentFolderRenameOutcome.MoveFailed)]
+	[DataRow(FileMoveOutcome.Moved, DocumentFolderRenameOutcome.MoveFailed)]
+	[DataRow(FileMoveOutcome.DestinationExists, DocumentFolderRenameOutcome.DestinationExists)]
+	[DataRow(FileMoveOutcome.ExternalFileConflict, DocumentFolderRenameOutcome.ExternalFileConflict)]
+	[DataRow(FileMoveOutcome.MoveFailed, DocumentFolderRenameOutcome.MoveFailed)]
+	[DataRow(FileMoveOutcome.MoveStateUnknown, DocumentFolderRenameOutcome.MoveStateUnknown)]
+	[DataRow(FileMoveOutcome.Canceled, DocumentFolderRenameOutcome.Canceled)]
+	public void ToFolderRenameOutcome_ConvertsEachDefinedOutcome(FileMoveOutcome move, DocumentFolderRenameOutcome expected) =>
+		Assert.AreEqual(expected, DocumentOutcomeConversion.ToFolderRenameOutcome(move));
 
 	[TestMethod]
-	[DataRow(FileDeleteOutcome.Unknown, DocumentDirectoryDeleteOutcome.DeleteFailed)]
-	[DataRow(FileDeleteOutcome.Deleted, DocumentDirectoryDeleteOutcome.DeleteFailed)]
-	[DataRow(FileDeleteOutcome.ExternalFileConflict, DocumentDirectoryDeleteOutcome.ExternalFileConflict)]
-	[DataRow(FileDeleteOutcome.DeleteFailed, DocumentDirectoryDeleteOutcome.DeleteFailed)]
-	[DataRow(FileDeleteOutcome.Canceled, DocumentDirectoryDeleteOutcome.Canceled)]
-	public void ToDirectoryDeleteOutcome_ConvertsEachDefinedOutcome(FileDeleteOutcome delete, DocumentDirectoryDeleteOutcome expected) =>
-		Assert.AreEqual(expected, DocumentOutcomeConversion.ToDirectoryDeleteOutcome(delete));
+	[DataRow(FileDeleteOutcome.Unknown, DocumentFolderDeleteOutcome.DeleteFailed)]
+	[DataRow(FileDeleteOutcome.Deleted, DocumentFolderDeleteOutcome.DeleteFailed)]
+	[DataRow(FileDeleteOutcome.ExternalFileConflict, DocumentFolderDeleteOutcome.ExternalFileConflict)]
+	[DataRow(FileDeleteOutcome.DeleteFailed, DocumentFolderDeleteOutcome.DeleteFailed)]
+	[DataRow(FileDeleteOutcome.Canceled, DocumentFolderDeleteOutcome.Canceled)]
+	public void ToFolderDeleteOutcome_ConvertsEachDefinedOutcome(FileDeleteOutcome delete, DocumentFolderDeleteOutcome expected) =>
+		Assert.AreEqual(expected, DocumentOutcomeConversion.ToFolderDeleteOutcome(delete));
 
 	[TestMethod]
 	public void TheFileOutcomeTables_NameEveryDefinedFileSystemOutcome()

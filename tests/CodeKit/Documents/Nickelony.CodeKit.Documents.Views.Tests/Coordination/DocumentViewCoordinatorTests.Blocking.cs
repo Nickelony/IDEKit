@@ -13,7 +13,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		// View state cannot be lost by a rename, so pending edits and a conflict do not block it; the
 		// view is rekeyed to the new identity afterwards.
@@ -34,7 +34,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DirectoryRename_ProceedsWhileAViewIsUnsynchronized()
+	public async Task FolderRename_ProceedsWhileAViewIsUnsynchronized()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
@@ -45,29 +45,29 @@ public sealed partial class DocumentViewCoordinatorTests
 		// and the identity acknowledgment gives the view a chance to re-synchronize.
 		await fixture.MarkViewUnsynchronizedAsync(snapshot);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> result = await fixture.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destinationPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> result = await fixture.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(fixture.FolderPath, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.IsNotNull(result.StoreResult);
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
 		Assert.IsTrue(Directory.Exists(destinationPath));
-		Assert.IsFalse(Directory.Exists(fixture.DirectoryPath));
+		Assert.IsFalse(Directory.Exists(fixture.FolderPath));
 		Assert.AreEqual(result.StoreResult!.Snapshots[0].DocumentUri, fixture.View.DocumentUri);
 	}
 
 	[TestMethod]
-	public async Task DirectoryDelete_BlockedByUnsynchronizedView()
+	public async Task FolderDelete_BlockedByUnsynchronizedView()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
 		await fixture.MarkViewUnsynchronizedAsync(snapshot);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> result = await fixture.Coordinator.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(fixture.DirectoryPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> result = await fixture.Coordinator.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(fixture.FolderPath),
 			TestContext.CancellationToken
 		);
 
@@ -126,7 +126,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DirectoryRename_LeaseRejectionBlocksAndNothingMoves()
+	public async Task FolderRename_LeaseRejectionBlocksAndNothingMoves()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
@@ -136,8 +136,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// A view that rejects the delete lease blocks the directory rename before the store call; the
 		// rejected lease was never applied, so the rollback has nothing to release.
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> result = await fixture.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destinationPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> result = await fixture.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(fixture.FolderPath, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -145,12 +145,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
 		Assert.Contains(fixture.View.ViewId, ViewIdsOf(result.ViewSynchronization));
 		Assert.AreEqual(0, fixture.View.DeleteLeaseReleaseCount);
-		Assert.IsTrue(Directory.Exists(fixture.DirectoryPath));
+		Assert.IsTrue(Directory.Exists(fixture.FolderPath));
 		Assert.IsFalse(Directory.Exists(destinationPath));
 	}
 
 	[TestMethod]
-	public async Task DirectoryRename_IdentityAckFailureReportsUnsynchronizedView()
+	public async Task FolderRename_IdentityAckFailureReportsUnsynchronizedView()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
@@ -158,23 +158,23 @@ public sealed partial class DocumentViewCoordinatorTests
 		string destinationPath = Path.Combine(destination.Path, "moved");
 		fixture.View.FailIdentityAck = true;
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> result = await fixture.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destinationPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> result = await fixture.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(fixture.FolderPath, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		// The move succeeded, but the view rejected the identity change, so it stays attached to the
 		// vacated id and is reported as unsynchronized.
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization.Outcome);
 		Assert.Contains(fixture.View.ViewId, ViewIdsOf(result.ViewSynchronization));
 		Assert.AreEqual(snapshot.DocumentUri, fixture.View.DocumentUri);
 		Assert.IsTrue(Directory.Exists(destinationPath));
-		Assert.IsFalse(Directory.Exists(fixture.DirectoryPath));
+		Assert.IsFalse(Directory.Exists(fixture.FolderPath));
 	}
 
 	[TestMethod]
-	public async Task DirectoryRename_LateViewIsAcknowledgedAndRekeyed()
+	public async Task FolderRename_LateViewIsAcknowledgedAndRekeyed()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
@@ -183,13 +183,13 @@ public sealed partial class DocumentViewCoordinatorTests
 		var lateView = new FakeCoordinatorView(fixture, "late-view");
 		Task<DocumentViewCoordinatorOpenResult> attachTask = fixture.AttachViewDuringDeleteLease(lateView);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> result = await fixture.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destinationPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> result = await fixture.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(fixture.FolderPath, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, (await attachTask).Outcome);
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
 		Assert.AreEqual(0, lateView.CloseCount, "A view attached during the move must not be closed by it.");
 
@@ -218,22 +218,22 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_LeaseReleaseFailureIsReportedAsUnsynchronizedView()
+	public async Task DeleteFolder_LeaseReleaseFailureIsReportedAsUnsynchronizedView()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
 		fixture.View.FailDeleteLeaseRelease = true;
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> result = await fixture.Coordinator.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(fixture.DirectoryPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> result = await fixture.Coordinator.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(fixture.FolderPath),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization.Outcome);
 		Assert.Contains(fixture.View.ViewId, ViewIdsOf(result.ViewSynchronization));
 		Assert.AreEqual(1, fixture.View.CloseCount);
-		Assert.IsFalse(Directory.Exists(fixture.DirectoryPath));
+		Assert.IsFalse(Directory.Exists(fixture.FolderPath));
 	}
 
 	[TestMethod]
@@ -287,20 +287,20 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_LateAttachedViewIsClosedWithTheRemovedDescendant()
+	public async Task DeleteFolder_LateAttachedViewIsClosedWithTheRemovedDescendant()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 		var lateView = new FakeCoordinatorView(fixture, "late-view");
 		Task<DocumentViewCoordinatorOpenResult> attachTask = fixture.AttachViewDuringDeleteLease(lateView);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> result = await fixture.Coordinator.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(fixture.DirectoryPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> result = await fixture.Coordinator.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(fixture.FolderPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, (await attachTask).Outcome);
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.StoreResult?.Outcome);
 		Assert.AreEqual(1, fixture.View.CloseCount);
 		Assert.AreEqual(1, lateView.CloseCount, "A view registered during the directory delete must be closed with the removed descendant.");
 	}
@@ -524,7 +524,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_StoreFailureStillReleasesEnteredLeases()
+	public async Task DeleteFolder_StoreFailureStillReleasesEnteredLeases()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
@@ -535,19 +535,19 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.OnDeleteLeaseEntered = () => fixture.Store.DisposeAsync().AsTask().GetAwaiter().GetResult();
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
-			fixture.Coordinator.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(fixture.DirectoryPath), TestContext.CancellationToken)
+			fixture.Coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(fixture.FolderPath), TestContext.CancellationToken)
 		);
 
 		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "Entered leases must be released when the store call throws.");
-		Assert.IsTrue(Directory.Exists(fixture.DirectoryPath));
+		Assert.IsTrue(Directory.Exists(fixture.FolderPath));
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_ClosesEveryRemovedDescendant()
+	public async Task DeleteFolder_ClosesEveryRemovedDescendant()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
-		string secondPath = Path.Combine(fixture.DirectoryPath, "second.txt");
+		string secondPath = Path.Combine(fixture.FolderPath, "second.txt");
 		File.WriteAllText(secondPath, "second");
 		var secondView = new FakeCoordinatorView(fixture, "second-view");
 
@@ -560,17 +560,17 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, second.Outcome);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> result = await fixture.Coordinator.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(fixture.DirectoryPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> result = await fixture.Coordinator.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(fixture.FolderPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.IsNotNull(result.StoreResult);
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.StoreResult.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.StoreResult.Outcome);
 		Assert.HasCount(2, result.StoreResult.Snapshots);
 		Assert.AreEqual(1, fixture.View.CloseCount);
 		Assert.AreEqual(1, secondView.CloseCount);
-		Assert.IsFalse(Directory.Exists(fixture.DirectoryPath));
+		Assert.IsFalse(Directory.Exists(fixture.FolderPath));
 	}
 
 	[TestMethod]

@@ -77,7 +77,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 	/// </remarks>
 	private static async Task<DocumentSnapshot?> RunStepAsync(DocumentStore store, Random random, string[] paths, string root)
 	{
-		IReadOnlyList<DocumentSnapshot> tracked = store.GetSnapshotsUnderDirectory(root);
+		IReadOnlyList<DocumentSnapshot> tracked = store.GetSnapshotsUnderFolder(root);
 		string path = paths[random.Next(paths.Length)];
 
 		// With nothing tracked, opening is the only operation that can make progress.
@@ -158,7 +158,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 	/// <summary>Asserts that the store's own view of its tracked documents is internally consistent.</summary>
 	private static void AssertStoreInvariants(DocumentStore store, string root)
 	{
-		IReadOnlyList<DocumentSnapshot> snapshots = store.GetSnapshotsUnderDirectory(root);
+		IReadOnlyList<DocumentSnapshot> snapshots = store.GetSnapshotsUnderFolder(root);
 		var identities = new HashSet<string>(StringComparer.Ordinal);
 
 		foreach (DocumentSnapshot snapshot in snapshots)

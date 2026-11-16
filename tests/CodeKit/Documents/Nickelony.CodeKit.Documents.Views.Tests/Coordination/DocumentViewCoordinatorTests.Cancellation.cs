@@ -61,7 +61,7 @@ public sealed partial class DocumentViewCoordinatorTests
 				async (host, snapshot) =>
 					(
 						await host.Coordinator.RenameAsync(
-							new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
+							new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.FolderPath, "renamed.txt")),
 							canceled
 						)
 					)
@@ -75,7 +75,7 @@ public sealed partial class DocumentViewCoordinatorTests
 				async (host, snapshot) =>
 					(
 						await host.Coordinator.SaveAsAsync(
-							new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "saved.txt")),
+							new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.FolderPath, "saved.txt")),
 							canceled
 						)
 					)
@@ -93,35 +93,35 @@ public sealed partial class DocumentViewCoordinatorTests
 			),
 
 			(
-				"RenameDirectoryAsync",
+				"RenameFolderAsync",
 
 				async (host, _) =>
 					(
-						await host.Coordinator.RenameDirectoryAsync(
-							new DocumentDirectoryRenameRequest(
-								Path.Combine(host.DirectoryPath, missingDirectory),
-								Path.Combine(host.DirectoryPath, "moved")
+						await host.Coordinator.RenameFolderAsync(
+							new DocumentFolderRenameRequest(
+								Path.Combine(host.FolderPath, missingDirectory),
+								Path.Combine(host.FolderPath, "moved")
 							),
 
 							canceled
 						)
 					)
 						.StoreResult
-						?.Outcome == DocumentDirectoryRenameOutcome.Canceled
+						?.Outcome == DocumentFolderRenameOutcome.Canceled
 			),
 
 			(
-				"DeleteDirectoryAsync",
+				"DeleteFolderAsync",
 
 				async (host, _) =>
 					(
-						await host.Coordinator.DeleteDirectoryAsync(
-							new DocumentDirectoryDeleteRequest(Path.Combine(host.DirectoryPath, missingDirectory)),
+						await host.Coordinator.DeleteFolderAsync(
+							new DocumentFolderDeleteRequest(Path.Combine(host.FolderPath, missingDirectory)),
 							canceled
 						)
 					)
 						.StoreResult
-						?.Outcome == DocumentDirectoryDeleteOutcome.Canceled
+						?.Outcome == DocumentFolderDeleteOutcome.Canceled
 			),
 
 			(
@@ -189,7 +189,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	// A document the store tracks opens again without reading its file, so an open that a canceled token ends needs a path that no document tracks.
 	private async Task<string> UntrackedFileAsync(CoordinatorTestHost host)
 	{
-		string path = Path.Combine(host.DirectoryPath, "untracked.txt");
+		string path = Path.Combine(host.FolderPath, "untracked.txt");
 		await File.WriteAllTextAsync(path, "untracked", TestContext.CancellationToken);
 
 		return path;

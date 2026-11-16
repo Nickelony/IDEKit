@@ -256,7 +256,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		string missingPath = Path.Combine(fixture.DirectoryPath, "missing.txt");
+		string missingPath = Path.Combine(fixture.FolderPath, "missing.txt");
 
 		DocumentOpenOptions options = new()
 		{
@@ -301,7 +301,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task OpenWithView_LoadFailurePropagatesFailureCode()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		string invalidPath = Path.Combine(fixture.DirectoryPath, "invalid.lua");
+		string invalidPath = Path.Combine(fixture.FolderPath, "invalid.lua");
 		File.WriteAllBytes(invalidPath, [0xC3, 0x28]);
 
 		DocumentViewCoordinatorOpenResult result = await fixture.Coordinator.OpenWithViewAsync(
@@ -578,7 +578,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentViewCoordinatorOpenResult invalidPath = await fixture.Coordinator.OpenAsync("   ", s_openOptions, TestContext.CancellationToken);
 		observed.Add((DocumentOpenOutcome.InvalidPath, invalidPath.Outcome));
 
-		string missingPath = Path.Combine(fixture.DirectoryPath, "missing.txt");
+		string missingPath = Path.Combine(fixture.FolderPath, "missing.txt");
 
 		DocumentOpenOptions withoutCreate = new()
 		{
@@ -591,7 +591,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		observed.Add((DocumentOpenOutcome.NotFound, notFound.Outcome));
 
-		string directoryPath = Path.Combine(fixture.DirectoryPath, "subdirectory");
+		string directoryPath = Path.Combine(fixture.FolderPath, "subdirectory");
 		Directory.CreateDirectory(directoryPath);
 
 		DocumentViewCoordinatorOpenResult isDirectory = await fixture.Coordinator.OpenAsync(
@@ -602,7 +602,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		observed.Add((DocumentOpenOutcome.IsDirectory, isDirectory.Outcome));
 
-		string undecodablePath = Path.Combine(fixture.DirectoryPath, "invalid.lua");
+		string undecodablePath = Path.Combine(fixture.FolderPath, "invalid.lua");
 		File.WriteAllBytes(undecodablePath, [0xC3, 0x28]);
 
 		DocumentViewCoordinatorOpenResult loadFailed = await fixture.Coordinator.OpenAsync(
@@ -613,7 +613,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		observed.Add((DocumentOpenOutcome.LoadFailed, loadFailed.Outcome));
 
-		string canceledPath = Path.Combine(fixture.DirectoryPath, "canceled.txt");
+		string canceledPath = Path.Combine(fixture.FolderPath, "canceled.txt");
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
 		DocumentViewCoordinatorOpenResult canceled = await fixture.Coordinator.OpenAsync(canceledPath, s_openOptions, cancellation.Token);
@@ -639,7 +639,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			options: new DocumentStoreOptions { OpenDefaults = DocumentOpenOptions.Default with { CreateIfMissing = false } }
 		);
 
-		string missingPath = Path.Combine(fixture.DirectoryPath, "missing.txt");
+		string missingPath = Path.Combine(fixture.FolderPath, "missing.txt");
 
 		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenAsync(missingPath, cancellationToken: TestContext.CancellationToken);
 
@@ -697,7 +697,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		string freshPath = Path.Combine(fixture.DirectoryPath, "fresh.txt");
+		string freshPath = Path.Combine(fixture.FolderPath, "fresh.txt");
 
 		// A fresh open carries the store outcome; an already-open document that merely receives the
 		// view keeps that distinction visible through the store outcome.
@@ -735,7 +735,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task OpenWithView_DirectoryPathReportsIsDirectory()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		string directoryPath = Path.Combine(fixture.DirectoryPath, "subdirectory");
+		string directoryPath = Path.Combine(fixture.FolderPath, "subdirectory");
 		Directory.CreateDirectory(directoryPath);
 
 		DocumentViewCoordinatorOpenResult result = await fixture.Coordinator.OpenWithViewAsync(

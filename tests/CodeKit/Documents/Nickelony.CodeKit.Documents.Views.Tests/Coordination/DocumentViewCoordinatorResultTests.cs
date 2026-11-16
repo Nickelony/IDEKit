@@ -52,17 +52,17 @@ public sealed class DocumentViewCoordinatorResultTests
 			Failure: s_failure
 		);
 
-	private static DocumentDirectoryRenameResult DirectoryRenameStore =>
+	private static DocumentFolderRenameResult FolderRenameStore =>
 		new(
-			Outcome: DocumentDirectoryRenameOutcome.Renamed,
-			SourceDirectoryPath: "src",
-			DestinationDirectoryPath: "dest",
+			Outcome: DocumentFolderRenameOutcome.Renamed,
+			SourceFolderPath: "src",
+			DestinationFolderPath: "dest",
 			Snapshots: [s_snapshot],
 			Failure: s_failure
 		);
 
-	private static DocumentDirectoryDeleteResult DirectoryDeleteStore =>
-		new(Outcome: DocumentDirectoryDeleteOutcome.Deleted, DirectoryPath: "src", Snapshots: [s_snapshot], Failure: s_failure);
+	private static DocumentFolderDeleteResult FolderDeleteStore =>
+		new(Outcome: DocumentFolderDeleteOutcome.Deleted, FolderPath: "src", Snapshots: [s_snapshot], Failure: s_failure);
 
 	private static void AssertReachedStoreContract<TStore, TResult>(TStore store, Func<TStore, DocumentViewSynchronizationResult, TResult> fromStore)
 		where TStore : class
@@ -116,8 +116,8 @@ public sealed class DocumentViewCoordinatorResultTests
 
 		AssertReachedStoreContract(ConflictResolutionStore, DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore);
 
-		AssertReachedStoreContract(DirectoryRenameStore, DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore);
-		AssertReachedStoreContract(DirectoryDeleteStore, DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore);
+		AssertReachedStoreContract(FolderRenameStore, DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.FromStore);
+		AssertReachedStoreContract(FolderDeleteStore, DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.FromStore);
 	}
 
 	[TestMethod]
@@ -143,14 +143,14 @@ public sealed class DocumentViewCoordinatorResultTests
 			DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.Blocked
 		);
 
-		AssertBlockedContract<DocumentDirectoryRenameResult, IReadOnlyList<DocumentSnapshot>>(
+		AssertBlockedContract<DocumentFolderRenameResult, IReadOnlyList<DocumentSnapshot>>(
 			[s_blockedSnapshot],
-			DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked
+			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.Blocked
 		);
 
-		AssertBlockedContract<DocumentDirectoryDeleteResult, IReadOnlyList<DocumentSnapshot>>(
+		AssertBlockedContract<DocumentFolderDeleteResult, IReadOnlyList<DocumentSnapshot>>(
 			[s_blockedSnapshot],
-			DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.Blocked
+			DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.Blocked
 		);
 	}
 
@@ -158,11 +158,11 @@ public sealed class DocumentViewCoordinatorResultTests
 	public void Blocked_WithoutSourceSnapshots_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked(null!, s_blocked)
+			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.Blocked(null!, s_blocked)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.Blocked(null!, s_blocked)
+			DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.Blocked(null!, s_blocked)
 		);
 	}
 
@@ -201,8 +201,8 @@ public sealed class DocumentViewCoordinatorResultTests
 			typeof(DocumentViewCoordinatorDocumentResult<DocumentCommitResult>),
 			typeof(DocumentViewCoordinatorDocumentResult<DocumentReloadResult>),
 			typeof(DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>),
-			typeof(DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>),
-			typeof(DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>),
+			typeof(DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>),
+			typeof(DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>),
 		];
 
 		foreach (Type type in neverBlocked)
@@ -260,22 +260,22 @@ public sealed class DocumentViewCoordinatorResultTests
 	}
 
 	[TestMethod]
-	public void ADirectoryResult_ReportsTheStoreSnapshotsWhenTheStoreWasReachedAndTheSourceSnapshotsWhenBlocked()
+	public void AFolderResult_ReportsTheStoreSnapshotsWhenTheStoreWasReachedAndTheSourceSnapshotsWhenBlocked()
 	{
-		var renamed = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore(DirectoryRenameStore, s_unsynchronized);
+		var renamed = DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.FromStore(FolderRenameStore, s_unsynchronized);
 
-		var deleted = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore(DirectoryDeleteStore, s_unsynchronized);
+		var deleted = DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.FromStore(FolderDeleteStore, s_unsynchronized);
 
-		var blockedRename = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked([s_blockedSnapshot], s_blocked);
-		var blockedDelete = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.Blocked([s_blockedSnapshot], s_blocked);
+		var blockedRename = DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.Blocked([s_blockedSnapshot], s_blocked);
+		var blockedDelete = DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.Blocked([s_blockedSnapshot], s_blocked);
 
 		Assert.IsNotNull(renamed.StoreResult);
 		Assert.IsNotNull(deleted.StoreResult);
 		Assert.AreSame(s_snapshot, Assert.ContainsSingle(renamed.StoreResult.Snapshots));
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.StoreResult.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.StoreResult.Outcome);
 		Assert.IsEmpty(renamed.BlockedSnapshots);
 		Assert.AreSame(s_snapshot, Assert.ContainsSingle(deleted.StoreResult.Snapshots));
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, deleted.StoreResult.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, deleted.StoreResult.Outcome);
 		Assert.IsEmpty(deleted.BlockedSnapshots);
 		Assert.AreSame(s_blockedSnapshot, Assert.ContainsSingle(blockedRename.BlockedSnapshots));
 		Assert.IsNull(blockedRename.StoreResult);

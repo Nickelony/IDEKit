@@ -220,7 +220,7 @@ public sealed class DocumentDraftSynchronizerTests
 		DocumentSnapshot clean = Current(host);
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await host.Coordinator.RenameAsync(
-			new DocumentRenameRequest(clean.Identity, clean.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
+			new DocumentRenameRequest(clean.Identity, clean.OnDiskStamp, Path.Combine(host.FolderPath, "renamed.txt")),
 			TestContext.CancellationToken
 		);
 
@@ -260,7 +260,7 @@ public sealed class DocumentDraftSynchronizerTests
 		DocumentSnapshot clean = Current(host);
 
 		await host.Coordinator.RenameAsync(
-			new DocumentRenameRequest(clean.Identity, clean.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
+			new DocumentRenameRequest(clean.Identity, clean.OnDiskStamp, Path.Combine(host.FolderPath, "renamed.txt")),
 			TestContext.CancellationToken
 		);
 

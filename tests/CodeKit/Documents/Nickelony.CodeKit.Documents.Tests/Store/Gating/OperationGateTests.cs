@@ -458,15 +458,15 @@ public sealed class OperationGateTests
 	}
 
 	[TestMethod]
-	public void CompleteDirectoryOperation_ReleasesTheReservationAndItsWaiters()
+	public void CompleteFolderOperation_ReleasesTheReservationAndItsWaiters()
 	{
 		var fixture = new TestHost();
-		var reservation = new DirectoryOperationReservation("directory");
+		var reservation = new FolderOperationReservation("directory");
 
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(reservation, []));
-		fixture.OperationGate.CompleteDirectoryOperation(reservation);
+		fixture.Locked(tracker => tracker.BeginFolderOperation(reservation, []));
+		fixture.OperationGate.CompleteFolderOperation(reservation);
 
-		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder("directory")));
+		Assert.IsNull(fixture.Locked(tracker => tracker.FindFolderOperationUnder("directory")));
 		Assert.IsTrue(reservation.Completion.Task.IsCompletedSuccessfully);
 	}
 

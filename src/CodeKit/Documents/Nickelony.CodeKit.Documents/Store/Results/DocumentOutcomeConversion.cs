@@ -31,34 +31,34 @@ internal static class DocumentOutcomeConversion
 	/// <summary>Converts the outcome of a directory move onto the outcome of a directory rename.</summary>
 	/// <param name="outcome">The outcome the file system reported.</param>
 	/// <returns>
-	/// The matching directory rename outcome; <see cref="DocumentDirectoryRenameOutcome.MoveFailed"/> for a failure
+	/// The matching directory rename outcome; <see cref="DocumentFolderRenameOutcome.MoveFailed"/> for a failure
 	/// the rename does not name.
 	/// </returns>
-	internal static DocumentDirectoryRenameOutcome ToDirectoryRenameOutcome(FileMoveOutcome outcome)
+	internal static DocumentFolderRenameOutcome ToFolderRenameOutcome(FileMoveOutcome outcome)
 	{
 		return outcome switch
 		{
-			FileMoveOutcome.DestinationExists => DocumentDirectoryRenameOutcome.DestinationExists,
-			FileMoveOutcome.ExternalFileConflict => DocumentDirectoryRenameOutcome.ExternalFileConflict,
-			FileMoveOutcome.Canceled => DocumentDirectoryRenameOutcome.Canceled,
-			FileMoveOutcome.MoveStateUnknown => DocumentDirectoryRenameOutcome.MoveStateUnknown,
-			_ => DocumentDirectoryRenameOutcome.MoveFailed,
+			FileMoveOutcome.DestinationExists => DocumentFolderRenameOutcome.DestinationExists,
+			FileMoveOutcome.ExternalFileConflict => DocumentFolderRenameOutcome.ExternalFileConflict,
+			FileMoveOutcome.Canceled => DocumentFolderRenameOutcome.Canceled,
+			FileMoveOutcome.MoveStateUnknown => DocumentFolderRenameOutcome.MoveStateUnknown,
+			_ => DocumentFolderRenameOutcome.MoveFailed,
 		};
 	}
 
 	/// <summary>Converts the outcome of a directory delete onto the outcome of a recursive document delete.</summary>
 	/// <param name="outcome">The outcome the file system reported.</param>
 	/// <returns>
-	/// The matching directory delete outcome; <see cref="DocumentDirectoryDeleteOutcome.DeleteFailed"/> for a failure
+	/// The matching directory delete outcome; <see cref="DocumentFolderDeleteOutcome.DeleteFailed"/> for a failure
 	/// the delete does not name.
 	/// </returns>
-	internal static DocumentDirectoryDeleteOutcome ToDirectoryDeleteOutcome(FileDeleteOutcome outcome)
+	internal static DocumentFolderDeleteOutcome ToFolderDeleteOutcome(FileDeleteOutcome outcome)
 	{
 		return outcome switch
 		{
-			FileDeleteOutcome.ExternalFileConflict => DocumentDirectoryDeleteOutcome.ExternalFileConflict,
-			FileDeleteOutcome.Canceled => DocumentDirectoryDeleteOutcome.Canceled,
-			_ => DocumentDirectoryDeleteOutcome.DeleteFailed,
+			FileDeleteOutcome.ExternalFileConflict => DocumentFolderDeleteOutcome.ExternalFileConflict,
+			FileDeleteOutcome.Canceled => DocumentFolderDeleteOutcome.Canceled,
+			_ => DocumentFolderDeleteOutcome.DeleteFailed,
 		};
 	}
 

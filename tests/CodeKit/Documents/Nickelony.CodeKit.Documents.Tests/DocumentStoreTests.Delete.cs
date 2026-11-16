@@ -81,33 +81,33 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_WithoutTrackedDescendants_StillDeletesTheDirectory()
+	public async Task DeleteFolder_WithoutTrackedDescendants_StillDeletesTheFolder()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("empty")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("empty")),
 			TestContext.CancellationToken
 		);
 
 		// A folder without tracked documents is still a recursive file-system delete; only the
 		// tracking cleanup has nothing to do.
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.Outcome);
 		Assert.IsEmpty(result.Snapshots);
 		Assert.AreEqual(TestPath("empty"), fileSystem.LastDirectoryDeletePath);
 	}
 
 	[TestMethod]
-	public async Task GetSnapshotsUnderDirectory_TrailingSeparator_ReturnsTheSameSnapshots()
+	public async Task GetSnapshotsUnderFolder_TrailingSeparator_ReturnsTheSameSnapshots()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken);
 
-		IReadOnlyList<DocumentSnapshot> plain = store.GetSnapshotsUnderDirectory(TestPath("folder"));
-		IReadOnlyList<DocumentSnapshot> trailing = store.GetSnapshotsUnderDirectory(TestPath("folder") + Path.DirectorySeparatorChar);
+		IReadOnlyList<DocumentSnapshot> plain = store.GetSnapshotsUnderFolder(TestPath("folder"));
+		IReadOnlyList<DocumentSnapshot> trailing = store.GetSnapshotsUnderFolder(TestPath("folder") + Path.DirectorySeparatorChar);
 
 		// A trailing separator normalizes to the same directory identity, so both spellings list the
 		// same tracked descendants.
@@ -117,7 +117,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAndDirectoryDelete_Failures_MapToOutcomes()
+	public async Task DeleteAndFolderDelete_Failures_MapToOutcomes()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -141,35 +141,35 @@ public sealed partial class DocumentStoreTests
 			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
 		).Snapshot!;
 
-		DocumentDirectoryDeleteResult directoryDelete = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult directoryDelete = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, directoryDelete.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.DeleteFailed, directoryDelete.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(directoryFile.DocumentUri, out _));
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_PassesNormalizedDirectoryIdToTheFileSystem()
+	public async Task DeleteFolder_PassesNormalizedFolderIdToTheFileSystem()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder", ".")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder", ".")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.Outcome);
 		Assert.AreEqual(TestPath("folder"), fileSystem.LastDirectoryDeletePath);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task DeleteDirectory_GateContention_LeavesEarlierDocumentsReplaceable()
+	public async Task DeleteFolder_GateContention_LeavesEarlierDocumentsReplaceable()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -199,12 +199,12 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
-		DocumentDirectoryDeleteResult delete = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult delete = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.OperationInProgress, delete.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.OperationInProgress, delete.Outcome);
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -226,7 +226,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task DeleteDirectory_ContentionWithAFileDelete_DoesNotCompleteTheFileDeleteReservation()
+	public async Task DeleteFolder_ContentionWithAFileDelete_DoesNotCompleteTheFileDeleteReservation()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -246,12 +246,12 @@ public sealed partial class DocumentStoreTests
 
 		// The directory delete collects the same descendant, fails to acquire its gate, and must not
 		// complete the file delete's reservation.
-		DocumentDirectoryDeleteResult directoryDelete = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult directoryDelete = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.OperationInProgress, directoryDelete.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.OperationInProgress, directoryDelete.Outcome);
 
 		// The descendant still reports the in-flight file delete instead of accepting the edit.
 		DocumentMutationResult replaced = store.Replace(
@@ -269,7 +269,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task GetSnapshotsUnderDirectory_DoesNotMatchSiblingWithSharedPrefix()
+	public async Task GetSnapshotsUnderFolder_DoesNotMatchSiblingWithSharedPrefix()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -277,14 +277,14 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(TestPath("a", "one.lua"), s_openOptions, TestContext.CancellationToken);
 		await store.OpenAsync(TestPath("ab", "two.lua"), s_openOptions, TestContext.CancellationToken);
 
-		IReadOnlyList<DocumentSnapshot> underA = store.GetSnapshotsUnderDirectory(TestPath("a"));
+		IReadOnlyList<DocumentSnapshot> underA = store.GetSnapshotsUnderFolder(TestPath("a"));
 
 		Assert.HasCount(1, underA);
 		Assert.AreEqual(Path.GetFullPath(TestPath("a", "one.lua")), underA[0].DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
-	public async Task GetSnapshotsUnderDirectory_IncludesADocumentTrackedAtTheDirectoryId()
+	public async Task GetSnapshotsUnderFolder_IncludesADocumentTrackedAtTheFolderId()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -293,7 +293,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot descendant = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		IReadOnlyList<DocumentSnapshot> snapshots = store.GetSnapshotsUnderDirectory(TestPath("folder"));
+		IReadOnlyList<DocumentSnapshot> snapshots = store.GetSnapshotsUnderFolder(TestPath("folder"));
 
 		// A document tracked at the exact directory id is included, matching the subtree operations that
 		// reach it too.
@@ -303,7 +303,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_AllTrackedDescendants_AreRemovedFromTracking()
+	public async Task DeleteFolder_AllTrackedDescendants_AreRemovedFromTracking()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -314,16 +314,16 @@ public sealed partial class DocumentStoreTests
 
 		// Every tracked descendant is part of the recursive delete because it applies to the whole
 		// directory on disk.
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.Outcome);
 		Assert.HasCount(2, result.Snapshots);
 		Assert.IsFalse(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.IsFalse(store.TryGetSnapshot(second.DocumentUri, out _));
-		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(TestPath("folder")));
+		Assert.IsEmpty(store.GetSnapshotsUnderFolder(TestPath("folder")));
 	}
 
 	[TestMethod]
@@ -382,36 +382,36 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_CanceledFileSystemDelete_ReportsCanceledAndKeepsTracking()
+	public async Task DeleteFolder_CanceledFileSystemDelete_ReportsCanceledAndKeepsTracking()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { DirectoryDeleteOutcome = FileDeleteOutcome.Canceled };
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_ThrowingFileSystem_ReportsDeleteFailedAndKeepsTracking()
+	public async Task DeleteFolder_ThrowingFileSystem_ReportsDeleteFailedAndKeepsTracking()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ThrowOnDirectoryDelete = true };
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult result = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.DeleteFailed, result.Failure?.Code);
 		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
@@ -439,7 +439,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_InFlight_BlocksLogicalReplacementOfEveryDescendantUntilItCompletes()
+	public async Task DeleteFolder_InFlight_BlocksLogicalReplacementOfEveryDescendantUntilItCompletes()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -451,8 +451,8 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
@@ -468,15 +468,15 @@ public sealed partial class DocumentStoreTests
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 
-		DocumentDirectoryDeleteResult deleted = await delete;
+		DocumentFolderDeleteResult deleted = await delete;
 
 		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, firstReplacement.Outcome);
 		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, secondReplacement.Outcome);
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, deleted.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, deleted.Outcome);
 	}
 
 	[TestMethod]
-	public async Task DeleteDirectory_FailedDelete_ReleasesTheDeleteReservationsSoTheDescendantsAreEditableAgain()
+	public async Task DeleteFolder_FailedDelete_ReleasesTheDeleteReservationsSoTheDescendantsAreEditableAgain()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ThrowOnDirectoryDelete = true };
 		await using var store = new DocumentStore(fileSystem);
@@ -485,8 +485,8 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryDeleteResult deleted = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		DocumentFolderDeleteResult deleted = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
@@ -498,7 +498,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "later", second.FileFormat)
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, deleted.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.DeleteFailed, deleted.Outcome);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, firstReplacement.Outcome);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, secondReplacement.Outcome);
 	}

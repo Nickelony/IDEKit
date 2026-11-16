@@ -369,23 +369,23 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
-	public Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>> RenameDirectoryAsync(
-		DocumentDirectoryRenameRequest request,
+	public Task<DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>> RenameFolderAsync(
+		DocumentFolderRenameRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		return _follow.RenameDirectoryAsync(request, cancellationToken);
+		return _follow.RenameFolderAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>
-	public Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>> DeleteDirectoryAsync(
-		DocumentDirectoryDeleteRequest request,
+	public Task<DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>> DeleteFolderAsync(
+		DocumentFolderDeleteRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		return _destroy.DeleteDirectoryAsync(request, cancellationToken);
+		return _destroy.DeleteFolderAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

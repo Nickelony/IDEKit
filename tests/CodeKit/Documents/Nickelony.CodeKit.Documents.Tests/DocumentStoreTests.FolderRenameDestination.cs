@@ -9,7 +9,7 @@ public sealed partial class DocumentStoreTests
 {
 	[TestMethod]
 	[Timeout(20000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_WhileAnOpenOfADestinationPathLoads_NeverLeavesAMissingDocumentWhereTheMoveBroughtAFile()
+	public async Task RenameFolder_WhileAnOpenOfADestinationPathLoads_NeverLeavesAMissingDocumentWhereTheMoveBroughtAFile()
 	{
 		using var temp = new TemporaryDirectory();
 
@@ -32,8 +32,8 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.ReadGateReached.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 
-		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination),
+		Task<DocumentFolderRenameResult> rename = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination),
 			TestContext.CancellationToken
 		);
 
@@ -50,7 +50,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(20000, CooperativeCancellation = true)]
-	public async Task RenameDirectory_AnOpenOfADestinationPathThatStartsDuringTheMove_ReadsTheFileTheMoveBrought()
+	public async Task RenameFolder_AnOpenOfADestinationPathThatStartsDuringTheMove_ReadsTheFileTheMoveBrought()
 	{
 		using var temp = new TemporaryDirectory();
 
@@ -67,8 +67,8 @@ public sealed partial class DocumentStoreTests
 
 		await store.OpenAsync(Path.Combine(source, "tracked.txt"), s_openOptions, TestContext.CancellationToken);
 
-		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination),
+		Task<DocumentFolderRenameResult> rename = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination),
 			TestContext.CancellationToken
 		);
 
@@ -81,7 +81,7 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.MoveGate.SetResult();
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, (await rename.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, (await rename.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken)).Outcome);
 
 		DocumentOpenResult opened = await open.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 

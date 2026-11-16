@@ -123,6 +123,6 @@ public static class DocumentOperationFailureCodes
 
 	// A faulted directory operation reports an UnauthorizedAccessException as AccessDenied, like the
 	// read paths; any other exception keeps the operation's own failure code.
-	internal static string ClassifyDirectoryOperationFailure(Exception exception, string operationCode) =>
+	internal static string ClassifyFolderOperationFailure(Exception exception, string operationCode) =>
 		exception is UnauthorizedAccessException ? DocumentOperationFailureCodes.AccessDenied : operationCode;
 }

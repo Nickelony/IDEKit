@@ -123,8 +123,8 @@ internal sealed class FollowOperationRunner
 		});
 	}
 
-	internal Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>> RenameDirectoryAsync(
-		DocumentDirectoryRenameRequest request,
+	internal Task<DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>> RenameFolderAsync(
+		DocumentFolderRenameRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -133,36 +133,36 @@ internal sealed class FollowOperationRunner
 		// afterwards.
 		return _operations.RunAsync(async () =>
 		{
-			DocumentSnapshot[] sourceSnapshots = [.. _store.GetSnapshotsUnderDirectory(request.SourceDirectoryPath)];
+			DocumentSnapshot[] sourceSnapshots = [.. _store.GetSnapshotsUnderFolder(request.SourceFolderPath)];
 			List<ViewSnapshotPair> pairs = _synchronizer.GetSnapshotPairs(sourceSnapshots);
 
 			return await _deleteLeases
 				.RunAsync(
 					new LeasedOperationDescriptor<
-						DocumentDirectoryRenameResult,
-						DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>
+						DocumentFolderRenameResult,
+						DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>
 					>
 					{
 						// A captured view that was detached or attached to another document since is not leased or acknowledged.
 						Views = _synchronizer.GetStillRegisteredViews(pairs),
-						ExecuteStoreAsync = () => _store.RenameDirectoryAsync(request, cancellationToken),
-						IsApplied = result => result.Outcome == DocumentDirectoryRenameOutcome.Renamed,
+						ExecuteStoreAsync = () => _store.RenameFolderAsync(request, cancellationToken),
+						IsApplied = result => result.Outcome == DocumentFolderRenameOutcome.Renamed,
 
 						UpdateViews = (section, result, failedViewIssues) =>
 						{
 							foreach (DocumentSnapshot movedSnapshot in result.Snapshots)
 								_views.ObserveSnapshot(movedSnapshot);
 
-							_synchronizer.AcknowledgeDirectoryRename(section, pairs, renamedSnapshots: result.Snapshots, failedViewIssues);
+							_synchronizer.AcknowledgeFolderRename(section, pairs, renamedSnapshots: result.Snapshots, failedViewIssues);
 						},
 
 						Release = DeleteLeaseReleaseMode.AfterViewUpdates,
 
 						CreateBlocked = issues =>
-							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked(sourceSnapshots, Blocked(issues)),
+							DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.Blocked(sourceSnapshots, Blocked(issues)),
 
 						CreateResult = (result, issues) =>
-							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore(result, ComposeSynchronization(issues)),
+							DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.FromStore(result, ComposeSynchronization(issues)),
 					}
 				)
 				.ConfigureAwait(false);

@@ -28,7 +28,7 @@ internal sealed class DocumentTracker
 	private readonly Dictionary<DocumentUri, OpenReservation> _openReservations;
 	private readonly Dictionary<DocumentUri, DestinationReservation> _destinationReservations;
 	private readonly Dictionary<LogicalDocument, DeleteReservation> _deleteReservations = [];
-	private readonly List<DirectoryOperationReservation> _directoryOperations = [];
+	private readonly List<FolderOperationReservation> _folderOperations = [];
 
 	/// <param name="syncRoot">The store's lock, held by the caller of every member.</param>
 	/// <param name="options">
@@ -99,13 +99,13 @@ internal sealed class DocumentTracker
 	}
 
 	/// <summary>Collects the tracked documents inside a directory subtree in deterministic URI order.</summary>
-	/// <param name="directoryId">The normalized directory path.</param>
+	/// <param name="folderId">The normalized directory path.</param>
 	/// <returns>The documents at the directory path and below it, sorted by URI under the identity policy.</returns>
 	/// <remarks>
 	/// The directory path itself and its descendants are included, matching the coverage the directory
 	/// reservation provides.
 	/// </remarks>
-	internal List<LogicalDocument> CollectDescendants(string directoryId)
+	internal List<LogicalDocument> CollectDescendants(string folderId)
 	{
 		AssertLockHeld();
 
@@ -113,7 +113,7 @@ internal sealed class DocumentTracker
 
 		foreach (LogicalDocument document in _documents.Values)
 		{
-			if (document.DocumentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
+			if (document.DocumentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
 				descendants.Add(document);
 		}
 
@@ -237,10 +237,10 @@ internal sealed class DocumentTracker
 	/// <remarks>
 	/// A tracked document at the URI is a different outcome, so the caller checks the document table itself.
 	/// </remarks>
-	internal bool IsDestinationUnavailable(DocumentUri destinationUri, DirectoryOperationReservation? except = null)
+	internal bool IsDestinationUnavailable(DocumentUri destinationUri, FolderOperationReservation? except = null)
 	{
 		AssertLockHeld();
-		return HasOpenOrDestinationReservation(destinationUri) || FindDirectoryOperationUnder(destinationUri.LocalPath, except) is not null;
+		return HasOpenOrDestinationReservation(destinationUri) || FindFolderOperationUnder(destinationUri.LocalPath, except) is not null;
 	}
 
 	/// <summary>Returns the active directory operation whose source subtree contains a path.</summary>
@@ -257,20 +257,20 @@ internal sealed class DocumentTracker
 	/// The directory path and its descendants are covered, so an open or a move that targets the exact directory path
 	/// is parked behind the in-flight operation instead of proceeding against a location about to change.
 	/// </remarks>
-	internal DirectoryOperationReservation? FindDirectoryOperationUnder(string? normalizedPath, DirectoryOperationReservation? except = null)
+	internal FolderOperationReservation? FindFolderOperationUnder(string? normalizedPath, FolderOperationReservation? except = null)
 	{
 		AssertLockHeld();
 
 		if (normalizedPath is null)
 			return null;
 
-		foreach (DirectoryOperationReservation directoryOperation in _directoryOperations)
+		foreach (FolderOperationReservation folderOperation in _folderOperations)
 		{
-			if (ReferenceEquals(directoryOperation, except))
+			if (ReferenceEquals(folderOperation, except))
 				continue;
 
-			if (Covers(directoryOperation, normalizedPath))
-				return directoryOperation;
+			if (Covers(folderOperation, normalizedPath))
+				return folderOperation;
 		}
 
 		return null;
@@ -288,23 +288,23 @@ internal sealed class DocumentTracker
 	/// Publishing and collecting are one step: an open that arrives afterwards is parked behind the operation,
 	/// and a file rename or save-as into the subtree is rejected as busy, so neither needs collecting.
 	/// </remarks>
-	internal void BeginDirectoryOperation(DirectoryOperationReservation reservation, List<Task> pendingReservations)
+	internal void BeginFolderOperation(FolderOperationReservation reservation, List<Task> pendingReservations)
 	{
 		AssertLockHeld();
 
-		_directoryOperations.Add(reservation);
+		_folderOperations.Add(reservation);
 
-		string directoryId = reservation.DirectoryId;
+		string folderId = reservation.FolderId;
 
 		foreach (KeyValuePair<DocumentUri, OpenReservation> entry in _openReservations)
 		{
-			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
+			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 
 		foreach (KeyValuePair<DocumentUri, DestinationReservation> entry in _destinationReservations)
 		{
-			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
+			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 	}
@@ -312,7 +312,7 @@ internal sealed class DocumentTracker
 	/// <summary>
 	/// Reports whether an open loads a path or a move or save-as targets one inside a directory subtree.
 	/// </summary>
-	/// <param name="directoryId">The normalized directory path.</param>
+	/// <param name="folderId">The normalized directory path.</param>
 	/// <returns>
 	/// <see langword="true"/> when a reservation holds the directory path
 	/// or a path below it; otherwise, <see langword="false"/>.
@@ -321,13 +321,13 @@ internal sealed class DocumentTracker
 	/// A directory rename refuses a destination subtree that holds one, because the load or the write would land
 	/// while the move brings files there.
 	/// </remarks>
-	internal bool HasOpenOrDestinationReservationUnder(string directoryId)
+	internal bool HasOpenOrDestinationReservationUnder(string folderId)
 	{
 		AssertLockHeld();
 
 		foreach (DocumentUri documentUri in _openReservations.Keys.Concat(_destinationReservations.Keys))
 		{
-			if (documentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
+			if (documentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
 				return true;
 		}
 
@@ -391,11 +391,11 @@ internal sealed class DocumentTracker
 	/// The reservation is removed before its completion task is released, so a resumed waiter re-evaluates the state
 	/// after the operation.
 	/// </remarks>
-	internal void CompleteDirectoryOperation(DirectoryOperationReservation reservation)
+	internal void CompleteFolderOperation(FolderOperationReservation reservation)
 	{
 		AssertLockHeld();
 
-		_directoryOperations.Remove(reservation);
+		_folderOperations.Remove(reservation);
 		reservation.Completion.TrySetResult();
 	}
 
@@ -439,13 +439,13 @@ internal sealed class DocumentTracker
 
 	// A rename covers its destination subtree as well, because a load of a path there that finishes after the move would track a missing
 	// file where the move brought one.
-	private bool Covers(DirectoryOperationReservation directoryOperation, string normalizedPath)
+	private bool Covers(FolderOperationReservation folderOperation, string normalizedPath)
 	{
-		if (_comparer.IsDirectoryOrDescendant(normalizedPath, directoryOperation.DirectoryId))
+		if (_comparer.IsDirectoryOrDescendant(normalizedPath, folderOperation.FolderId))
 			return true;
 
-		return directoryOperation.DestinationDirectoryId is { } destinationDirectoryId
-			&& _comparer.IsDirectoryOrDescendant(normalizedPath, destinationDirectoryId);
+		return folderOperation.DestinationFolderId is { } destinationFolderId
+			&& _comparer.IsDirectoryOrDescendant(normalizedPath, destinationFolderId);
 	}
 
 	[Conditional("DEBUG")]

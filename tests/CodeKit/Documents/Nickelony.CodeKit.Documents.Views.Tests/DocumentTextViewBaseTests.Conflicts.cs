@@ -513,7 +513,7 @@ public sealed partial class DocumentTextViewBaseTests
 		{
 			case IdentityChange.Rename:
 			{
-				string newPath = Path.Combine(host.DirectoryPath, "renamed.txt");
+				string newPath = Path.Combine(host.FolderPath, "renamed.txt");
 
 				DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await host.Coordinator.RenameAsync(
 					new DocumentRenameRequest(current.Identity, current.OnDiskStamp, newPath),
@@ -526,7 +526,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 			case IdentityChange.SaveAs:
 			{
-				string newPath = Path.Combine(host.DirectoryPath, "copy.txt");
+				string newPath = Path.Combine(host.FolderPath, "copy.txt");
 
 				DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await host.Coordinator.SaveAsAsync(
 					new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath),
@@ -541,12 +541,12 @@ public sealed partial class DocumentTextViewBaseTests
 			{
 				string newDirectory = Path.Combine(destinationDirectory, "moved");
 
-				DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> moved = await host.Coordinator.RenameDirectoryAsync(
-					new DocumentDirectoryRenameRequest(host.DirectoryPath, newDirectory),
+				DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> moved = await host.Coordinator.RenameFolderAsync(
+					new DocumentFolderRenameRequest(host.FolderPath, newDirectory),
 					TestContext.CancellationToken
 				);
 
-				Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, moved.StoreResult?.Outcome);
+				Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, moved.StoreResult?.Outcome);
 				return moved.StoreResult!.Snapshots.Single().DocumentUri.LocalPath!;
 			}
 		}

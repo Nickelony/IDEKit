@@ -60,7 +60,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_MoveFailures_MapToOutcomesAndKeepTracking()
+	public async Task RenameFolder_MoveFailures_MapToOutcomesAndKeepTracking()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -68,30 +68,30 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		foreach (
-			(FileMoveOutcome moveOutcome, DocumentDirectoryRenameOutcome expectedOutcome) in new[]
+			(FileMoveOutcome moveOutcome, DocumentFolderRenameOutcome expectedOutcome) in new[]
 			{
-				(FileMoveOutcome.DestinationExists, DocumentDirectoryRenameOutcome.DestinationExists),
-				(FileMoveOutcome.MoveFailed, DocumentDirectoryRenameOutcome.MoveFailed),
-				(FileMoveOutcome.MoveStateUnknown, DocumentDirectoryRenameOutcome.MoveStateUnknown),
-				(FileMoveOutcome.Canceled, DocumentDirectoryRenameOutcome.Canceled),
+				(FileMoveOutcome.DestinationExists, DocumentFolderRenameOutcome.DestinationExists),
+				(FileMoveOutcome.MoveFailed, DocumentFolderRenameOutcome.MoveFailed),
+				(FileMoveOutcome.MoveStateUnknown, DocumentFolderRenameOutcome.MoveStateUnknown),
+				(FileMoveOutcome.Canceled, DocumentFolderRenameOutcome.Canceled),
 			}
 		)
 		{
 			fileSystem.MoveDirectoryResult = new FileMoveResult(moveOutcome);
 
-			DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+			DocumentFolderRenameResult result = await store.RenameFolderAsync(
+				new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 				TestContext.CancellationToken
 			);
 
 			Assert.AreEqual(expectedOutcome, result.Outcome);
 			Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
-			Assert.IsEmpty(store.GetSnapshotsUnderDirectory(TestPath("moved")));
+			Assert.IsEmpty(store.GetSnapshotsUnderFolder(TestPath("moved")));
 		}
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_TrackedDestinationCollision_ReportsDestinationInUse()
+	public async Task RenameFolder_TrackedDestinationCollision_ReportsDestinationInUse()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -102,19 +102,19 @@ public sealed partial class DocumentStoreTests
 
 		// The rebased destination "moved/one.lua" is already tracked by an unrelated document, so the
 		// directory rename must fail without touching that document or the source descendants.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentUri, out _));
-		Assert.HasCount(1, store.GetSnapshotsUnderDirectory(TestPath("moved")));
+		Assert.HasCount(1, store.GetSnapshotsUnderFolder(TestPath("moved")));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_TrackedDocumentAtTheDestinationDirectory_ReportsDestinationInUse()
+	public async Task RenameFolder_TrackedDocumentAtTheDestinationFolder_ReportsDestinationInUse()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -127,19 +127,19 @@ public sealed partial class DocumentStoreTests
 		// into a directory while the tracked file identity still points at it. No rebased descendant
 		// targets that exact path, so the collision is only visible when the destination is scoped as a
 		// subtree; the rename is rejected without touching the file system.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(occupant.DocumentUri, out _));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_TrackedDocumentBelowTheDestinationSubtree_ReportsDestinationInUse()
+	public async Task RenameFolder_TrackedDocumentBelowTheDestinationSubtree_ReportsDestinationInUse()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -153,19 +153,19 @@ public sealed partial class DocumentStoreTests
 		// A tracked document anywhere inside the destination subtree collides with the incoming subtree
 		// even though the rebase never targets its exact path: the store already tracks a location inside
 		// the destination, so the move cannot prove the destination empty and is rejected before any gate.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(deeper.DocumentUri, out _));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReservedDestination_ReportsDestinationBusy()
+	public async Task RenameFolder_ReservedDestination_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -190,12 +190,12 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationBusy, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationBusy, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
@@ -247,7 +247,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_RebasesAllTrackedDescendantsAnd_PreservesKeys()
+	public async Task RenameFolder_RebasesAllTrackedDescendantsAnd_PreservesKeys()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -256,12 +256,12 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.HasCount(2, result.Snapshots);
 		Assert.AreEqual(first.DocumentKey, result.Snapshots[0].DocumentKey);
 		Assert.AreEqual(second.DocumentKey, result.Snapshots[1].DocumentKey);
@@ -269,11 +269,11 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(Path.GetFullPath(TestPath("moved", "two.lua")), result.Snapshots[1].DocumentUri.LocalPath);
 		Assert.IsFalse(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.IsFalse(store.TryGetSnapshot(second.DocumentUri, out _));
-		Assert.HasCount(2, store.GetSnapshotsUnderDirectory(TestPath("moved")));
+		Assert.HasCount(2, store.GetSnapshotsUnderFolder(TestPath("moved")));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ExactSameSpelling_ReportsNoChange()
+	public async Task RenameFolder_ExactSameSpelling_ReportsNoChange()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -283,12 +283,12 @@ public sealed partial class DocumentStoreTests
 		// A destination that normalizes to the source directory is a no-op: the directory already is
 		// where the caller wants it, so the result mirrors the file rename NoChange outcome instead of
 		// reporting InvalidPath.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("folder")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("folder")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.AreEqual(first.DocumentKey, result.Snapshots[0].DocumentKey);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
@@ -296,7 +296,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_EquivalentSpelling_ReportsNoChangeWithoutReachingTheFileSystem()
+	public async Task RenameFolder_EquivalentSpelling_ReportsNoChangeWithoutReachingTheFileSystem()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -305,28 +305,28 @@ public sealed partial class DocumentStoreTests
 
 		// A trailing separator or a "." segment normalizes to the same directory identity, so the
 		// request is the same no-op as an exactly repeated spelling.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("folder", ".")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("folder", ".")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 
-		DocumentDirectoryRenameResult trailingSeparator = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("folder") + Path.DirectorySeparatorChar),
+		DocumentFolderRenameResult trailingSeparator = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("folder") + Path.DirectorySeparatorChar),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.NoChange, trailingSeparator.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, trailingSeparator.Outcome);
 		Assert.HasCount(1, trailingSeparator.Snapshots);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_PassesNormalizedDirectoryIdsToTheFileSystem()
+	public async Task RenameFolder_PassesNormalizedFolderIdsToTheFileSystem()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -335,12 +335,12 @@ public sealed partial class DocumentStoreTests
 
 		// The caller brings an absolute spelling with a redundant segment; the file system must receive
 		// the normalized ids so a case-sensitive file system is not at the mercy of that spelling.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder", "."), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder", "."), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(TestPath("folder"), fileSystem.LastMoveDirectorySource);
 		Assert.AreEqual(TestPath("moved"), fileSystem.LastMoveDirectoryDestination);
 	}
@@ -418,25 +418,25 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_WithoutTrackedDescendants_StillMovesTheDirectory()
+	public async Task RenameFolder_WithoutTrackedDescendants_StillMovesTheFolder()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("empty"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("empty"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
 		// A folder without tracked documents is still a file-system rename; only the identity rebase has
 		// nothing to do.
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.IsEmpty(result.Snapshots);
 		Assert.AreEqual(1, fileSystem.MoveDirectoryCount);
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_StampMismatch_ReportsExternalFileConflict()
+	public async Task RenameFolder_StampMismatch_ReportsExternalFileConflict()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -447,12 +447,12 @@ public sealed partial class DocumentStoreTests
 			new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "changed")
 		);
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 	}
@@ -477,19 +477,19 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_BlankDestination_ReportsInvalidPath()
+	public async Task RenameFolder_BlankDestination_ReportsInvalidPath()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), "   "),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), "   "),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.InvalidPath, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.InvalidPath, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
@@ -582,7 +582,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_EquivalentSpellingWithFullPaths_ReportsNoChange()
+	public async Task RenameFolder_EquivalentSpellingWithFullPaths_ReportsNoChange()
 	{
 		using var temp = new TemporaryDirectory();
 
@@ -597,12 +597,12 @@ public sealed partial class DocumentStoreTests
 
 		// A "." segment normalizes to the same directory identity, so the request is a no-op that
 		// never reaches the file system.
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(sourcePath, Path.Combine(sourcePath, ".")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(sourcePath, Path.Combine(sourcePath, ".")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.IsTrue(Directory.Exists(sourcePath));
 		Assert.IsTrue(File.Exists(filePath));
@@ -682,7 +682,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_PreCanceledMove_ReportsCanceledAndKeepsTracking()
+	public async Task RenameFolder_PreCanceledMove_ReportsCanceledAndKeepsTracking()
 	{
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
@@ -692,30 +692,30 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			cancellation.Token
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
-		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(TestPath("moved")));
+		Assert.IsEmpty(store.GetSnapshotsUnderFolder(TestPath("moved")));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ThrowingFileSystem_ReportsMoveFailedAndKeepsTracking()
+	public async Task RenameFolder_ThrowingFileSystem_ReportsMoveFailedAndKeepsTracking()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat) { ThrowOnMoveDirectory = true };
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.MoveFailed, result.Failure?.Code);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
@@ -1055,7 +1055,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_FileSystemThatDoesNotReportAStamp_RefreshesDescendantStamps()
+	public async Task RenameFolder_FileSystemThatDoesNotReportAStamp_RefreshesDescendantStamps()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -1070,12 +1070,12 @@ public sealed partial class DocumentStoreTests
 		FileStamp movedStamp = initial.OnDiskStamp with { LastWriteTimeUtc = initial.OnDiskStamp.LastWriteTimeUtc!.Value.AddMinutes(5) };
 		fileSystem.CapturedStamps.Enqueue(movedStamp);
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		DocumentSnapshot rebased = result.Snapshots.Single();
 		Assert.AreEqual(movedStamp, rebased.OnDiskStamp, "The descendant's resulting stamp is installed, not the pre-move stamp.");
 	}

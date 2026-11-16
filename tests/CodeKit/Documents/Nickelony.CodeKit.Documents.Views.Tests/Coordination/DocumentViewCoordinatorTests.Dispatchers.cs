@@ -380,7 +380,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		a.GateOn(AcknowledgeIdentity);
 
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> rename = fixture.Coordinator.RenameAsync(
 			new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, destinationPath),

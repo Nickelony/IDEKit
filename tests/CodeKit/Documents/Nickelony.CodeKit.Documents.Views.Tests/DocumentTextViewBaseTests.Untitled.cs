@@ -53,7 +53,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		var view = new TestTextView();
 
-		string path = Path.Combine(host.DirectoryPath, "saved.txt");
+		string path = Path.Combine(host.FolderPath, "saved.txt");
 		int renamed = 0;
 
 		view.DocumentRenamed += (_, _) => renamed++;

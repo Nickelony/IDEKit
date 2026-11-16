@@ -140,7 +140,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		// A reopen of another document does not hold this one.
-		string other = Path.Combine(fixture.DirectoryPath, "other.txt");
+		string other = Path.Combine(fixture.FolderPath, "other.txt");
 
 		File.WriteAllText(other, "other");
 

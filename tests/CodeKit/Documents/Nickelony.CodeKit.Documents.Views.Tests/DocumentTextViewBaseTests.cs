@@ -157,7 +157,7 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ThroughTheCoordinator_MovesTheViewAndRaisesDocumentRenamed()
+	public async Task RenameFolder_ThroughTheCoordinator_MovesTheViewAndRaisesDocumentRenamed()
 	{
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
@@ -169,12 +169,12 @@ public sealed partial class DocumentTextViewBaseTests
 		int renamed = 0;
 		view.DocumentRenamed += (_, _) => renamed++;
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> result = await host.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(host.DirectoryPath, destinationPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> result = await host.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(host.FolderPath, destinationPath),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
 		Assert.AreEqual(result.StoreResult?.Snapshots[0].DocumentUri, view.DocumentUri);
 		Assert.AreEqual(1, renamed);
@@ -578,8 +578,8 @@ public sealed partial class DocumentTextViewBaseTests
 		{
 			_queue = queue;
 
-			DirectoryPath = _directory.Path;
-			DocumentPath = Path.Combine(DirectoryPath, "document.txt");
+			FolderPath = _directory.Path;
+			DocumentPath = Path.Combine(FolderPath, "document.txt");
 
 			File.WriteAllText(DocumentPath, "initial");
 			Store = new DocumentStore(new LocalDocumentFileSystem());
@@ -587,7 +587,7 @@ public sealed partial class DocumentTextViewBaseTests
 			Coordinator = new DocumentViewCoordinator(Store, queue is null ? new FakeUiDispatcher() : new ScriptedUiDispatcher(queue.Dispatch));
 		}
 
-		public string DirectoryPath { get; }
+		public string FolderPath { get; }
 
 		public string DocumentPath { get; }
 

@@ -68,7 +68,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
 		view.Type("edited");
 
-		string otherSpelling = Path.Combine(fixture.DirectoryPath, ".", Path.GetFileName(fixture.DocumentPath));
+		string otherSpelling = Path.Combine(fixture.FolderPath, ".", Path.GetFileName(fixture.DocumentPath));
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
 			TestDocumentUris.Of(otherSpelling),

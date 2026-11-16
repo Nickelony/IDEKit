@@ -65,7 +65,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectory_WhenTheMoveThrowsAndThePutBackThrows_NamesWhereTheReplacedDirectoryRemains()
+	public async Task RenameFolder_ReplacingAFolder_WhenTheMoveThrowsAndThePutBackThrows_NamesWhereTheReplacedFolderRemains()
 	{
 		using var temp = new TemporaryDirectory();
 		var fileSystem = new ScriptedMoveFileSystem { ThrowOnMoves = [2, 3] };
@@ -80,20 +80,20 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
 		string aside = FindAside(temp.Path);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveStateUnknown, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveStateUnknown, renamed.Outcome);
 		Assert.Contains(aside, renamed.Failure!.Message);
 		Assert.AreEqual("the only copy", File.ReadAllText(Path.Combine(aside, "keep.txt")));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectory_WhenTheMoveThrowsAndThePutBackWorks_FailsTheMoveAndKeepsTheDestination()
+	public async Task RenameFolder_ReplacingAFolder_WhenTheMoveThrowsAndThePutBackWorks_FailsTheMoveAndKeepsTheDestination()
 	{
 		using var temp = new TemporaryDirectory();
 		var fileSystem = new ScriptedMoveFileSystem { ThrowOnMoves = [2] };
@@ -108,12 +108,12 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, renamed.Outcome);
 		Assert.AreEqual("the only copy", File.ReadAllText(Path.Combine(destination, "keep.txt")));
 	}
 
@@ -146,7 +146,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectory_WhenTheMoveLeavesItsStateUnknown_NamesTheAsideCopy()
+	public async Task RenameFolder_ReplacingAFolder_WhenTheMoveLeavesItsStateUnknown_NamesTheAsideCopy()
 	{
 		using var temp = new TemporaryDirectory();
 		var fileSystem = new ScriptedMoveFileSystem { UnknownOnMove = 2 };
@@ -161,14 +161,14 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
 		string aside = FindAside(temp.Path);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveStateUnknown, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveStateUnknown, renamed.Outcome);
 		Assert.Contains("scripted: unknown", renamed.Failure!.Message);
 		Assert.Contains(aside, renamed.Failure.Message);
 		Assert.AreEqual("the only copy", File.ReadAllText(Path.Combine(aside, "keep.txt")));
@@ -199,7 +199,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectoryWithALongName_SetsItAsideAndReplacesIt()
+	public async Task RenameFolder_ReplacingAFolderWithALongName_SetsItAsideAndReplacesIt()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -213,12 +213,12 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
 		File.WriteAllText(Path.Combine(destination, "old.txt"), "old");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.AreEqual("util", File.ReadAllText(Path.Combine(destination, "util.txt")));
 		Assert.AreEqual(1, Directory.GetFileSystemEntries(temp.Path).Length, "No set-aside copy stays behind.");
 		Assert.IsFalse(File.Exists(Path.Combine(destination, "old.txt")));

@@ -122,7 +122,7 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void CollectDescendants_ReturnsTheDirectoryItselfAndEveryDocumentBelowItInIdOrder()
+	public void CollectDescendants_ReturnsTheFolderItselfAndEveryDocumentBelowItInIdOrder()
 	{
 		var fixture = new TestHost();
 
@@ -158,7 +158,7 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void CollectDescendants_OfADirectoryAboveANestedVolume_HoldsTheDocumentsOfBothVolumes()
+	public void CollectDescendants_OfAFolderAboveANestedVolume_HoldsTheDocumentsOfBothVolumes()
 	{
 		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
 
@@ -187,7 +187,7 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void CollectDescendants_OfADirectoryInsideACaseSensitiveVolume_LeavesTheCaseVariantAlone()
+	public void CollectDescendants_OfAFolderInsideACaseSensitiveVolume_LeavesTheCaseVariantAlone()
 	{
 		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
 
@@ -209,7 +209,7 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void CollectDescendants_OfADirectoryInsideACaseInsensitiveVolume_HoldsTheCaseVariantSpellings()
+	public void CollectDescendants_OfAFolderInsideACaseInsensitiveVolume_HoldsTheCaseVariantSpellings()
 	{
 		var fixture = new TestHost(InsensitiveVolumeBelowSensitiveDefault());
 
@@ -253,27 +253,27 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void FindDirectoryOperationUnder_ReadsEachPathByTheCaseRuleOfItsVolume()
+	public void FindFolderOperationUnder_ReadsEachPathByTheCaseRuleOfItsVolume()
 	{
 		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
-		DirectoryOperationReservation operation = CreateDirectoryOperation("Tree");
+		FolderOperationReservation operation = CreateFolderOperation("Tree");
 
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(operation, []));
+		fixture.Locked(tracker => tracker.BeginFolderOperation(operation, []));
 
-		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("tree", "OTHER", "a.lua"))));
-		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("tree", "CS", "a.lua"))));
+		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("tree", "OTHER", "a.lua"))));
+		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("tree", "CS", "a.lua"))));
 
 		var inside = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
-		DirectoryOperationReservation insideOperation = new(PathOf("Tree", "cs", "Src"));
+		FolderOperationReservation insideOperation = new(PathOf("Tree", "cs", "Src"));
 
-		inside.Locked(tracker => tracker.BeginDirectoryOperation(insideOperation, []));
+		inside.Locked(tracker => tracker.BeginFolderOperation(insideOperation, []));
 
-		Assert.AreSame(insideOperation, inside.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("TREE", "CS", "Src", "a.lua"))));
-		Assert.IsNull(inside.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("Tree", "cs", "SRC", "a.lua"))));
+		Assert.AreSame(insideOperation, inside.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("TREE", "CS", "Src", "a.lua"))));
+		Assert.IsNull(inside.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("Tree", "cs", "SRC", "a.lua"))));
 	}
 
 	[TestMethod]
-	public void BeginDirectoryOperation_CollectsTheReservationsOfEachVolumeByItsOwnRule()
+	public void BeginFolderOperation_CollectsTheReservationsOfEachVolumeByItsOwnRule()
 	{
 		var fixture = new TestHost(SensitiveVolumeBelowInsensitiveDefault());
 
@@ -291,7 +291,7 @@ public sealed class DocumentTrackerTests
 
 		var pending = new List<Task>();
 
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(new DirectoryOperationReservation(PathOf("Tree", "cs", "Src")), pending));
+		fixture.Locked(tracker => tracker.BeginFolderOperation(new FolderOperationReservation(PathOf("Tree", "cs", "Src")), pending));
 
 		Assert.HasCount(2, pending);
 		Assert.Contains(inside.Completion.Task, pending);
@@ -301,7 +301,7 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void CollectDescendants_OfADirectoryWithoutDocuments_ReturnsNothing()
+	public void CollectDescendants_OfAFolderWithoutDocuments_ReturnsNothing()
 	{
 		var fixture = new TestHost();
 
@@ -417,40 +417,40 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void IsDestinationUnavailable_ReadsTheReservationsAndTheDirectoryOperationsTogether()
+	public void IsDestinationUnavailable_ReadsTheReservationsAndTheFolderOperationsTogether()
 	{
 		var fixture = new TestHost();
 
 		string freeId = PathOf("free", "a.lua");
 		string openId = PathOf("open.lua");
-		string insideDirectoryId = PathOf("moving", "inner", "b.lua");
+		string insideFolderId = PathOf("moving", "inner", "b.lua");
 
 		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(freeId))));
 
 		fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(openId)));
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(CreateDirectoryOperation("moving"), []));
+		fixture.Locked(tracker => tracker.BeginFolderOperation(CreateFolderOperation("moving"), []));
 
 		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(openId))));
-		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(insideDirectoryId))));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(insideFolderId))));
 		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(freeId))));
 	}
 
 	[TestMethod]
-	public void FindDirectoryOperationUnder_CoversTheDirectoryAndItsDescendantsOnly()
+	public void FindFolderOperationUnder_CoversTheFolderAndItsDescendantsOnly()
 	{
 		var fixture = new TestHost();
-		DirectoryOperationReservation operation = CreateDirectoryOperation("dir");
+		FolderOperationReservation operation = CreateFolderOperation("dir");
 
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(operation, []));
+		fixture.Locked(tracker => tracker.BeginFolderOperation(operation, []));
 
-		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("dir"))));
-		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("dir", "nested", "a.lua"))));
-		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("dir2", "a.lua"))));
-		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("other", "dir", "a.lua"))));
+		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("dir"))));
+		Assert.AreSame(operation, fixture.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("dir", "nested", "a.lua"))));
+		Assert.IsNull(fixture.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("dir2", "a.lua"))));
+		Assert.IsNull(fixture.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("other", "dir", "a.lua"))));
 	}
 
 	[TestMethod]
-	public void BeginDirectoryOperation_CollectsTheReservationsInsideTheSubtreeInOneStep()
+	public void BeginFolderOperation_CollectsTheReservationsInsideTheSubtreeInOneStep()
 	{
 		var fixture = new TestHost();
 
@@ -468,7 +468,7 @@ public sealed class DocumentTrackerTests
 
 		var pending = new List<Task>();
 
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(CreateDirectoryOperation("dir"), pending));
+		fixture.Locked(tracker => tracker.BeginFolderOperation(CreateFolderOperation("dir"), pending));
 
 		Assert.HasCount(2, pending);
 		Assert.Contains(openInside.Completion.Task, pending);
@@ -478,16 +478,16 @@ public sealed class DocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void CompleteDirectoryOperation_RemovesTheOperationAndReleasesItsWaiters()
+	public void CompleteFolderOperation_RemovesTheOperationAndReleasesItsWaiters()
 	{
 		var fixture = new TestHost();
 
-		DirectoryOperationReservation operation = CreateDirectoryOperation("dir");
+		FolderOperationReservation operation = CreateFolderOperation("dir");
 
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(operation, []));
-		fixture.Locked(tracker => tracker.CompleteDirectoryOperation(operation));
+		fixture.Locked(tracker => tracker.BeginFolderOperation(operation, []));
+		fixture.Locked(tracker => tracker.CompleteFolderOperation(operation));
 
-		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("dir", "a.lua"))));
+		Assert.IsNull(fixture.Locked(tracker => tracker.FindFolderOperationUnder(PathOf("dir", "a.lua"))));
 		Assert.IsTrue(operation.Completion.Task.IsCompletedSuccessfully);
 	}
 
@@ -615,13 +615,13 @@ public sealed class DocumentTrackerTests
 
 		LogicalDocument document = CreateDocument(PathOf("a.lua"));
 
-		var directory = new DirectoryOperationReservation(PathOf("dir"));
+		var directory = new FolderOperationReservation(PathOf("dir"));
 
 		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("open.lua"))));
 		DestinationReservation destination = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("destination.lua"))));
 		DeleteReservation delete = fixture.Locked(tracker => tracker.ReserveDelete(document));
 
-		fixture.Locked(tracker => tracker.BeginDirectoryOperation(directory, []));
+		fixture.Locked(tracker => tracker.BeginFolderOperation(directory, []));
 
 		Task<bool>[] resumedUnderLock =
 		[
@@ -636,7 +636,7 @@ public sealed class DocumentTrackerTests
 			tracker.CompleteOpenReservation(TestDocumentUris.Of(PathOf("open.lua")), open, Opened());
 			tracker.CompleteDestinationReservation(destination);
 			tracker.CompleteDelete(document);
-			tracker.CompleteDirectoryOperation(directory);
+			tracker.CompleteFolderOperation(directory);
 		});
 
 		bool[] results = await Task.WhenAll(resumedUnderLock).WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -668,7 +668,7 @@ public sealed class DocumentTrackerTests
 		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDeleteActive(document)));
 	}
 
-	private static DirectoryOperationReservation CreateDirectoryOperation(string directoryName) => new(PathOf(directoryName));
+	private static FolderOperationReservation CreateFolderOperation(string directoryName) => new(PathOf(directoryName));
 
 	// A case-insensitive default over a tree that holds a case-sensitive volume.
 	private static DocumentIdentityPolicy SensitiveVolumeBelowInsensitiveDefault()

@@ -23,7 +23,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		int seed = TestSoak.ReadSeed(TestContext);
 
 		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
-		string[] shared = [.. Enumerable.Range(0, SoakSharedPathCount).Select(index => Path.Combine(fixture.DirectoryPath, $"shared{index}.txt"))];
+		string[] shared = [.. Enumerable.Range(0, SoakSharedPathCount).Select(index => Path.Combine(fixture.FolderPath, $"shared{index}.txt"))];
 
 		var log = new RecordingSoakLog();
 		var owned = new SoakOwnDocument[SoakTaskCount];
@@ -39,8 +39,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 				var own = new SoakOwnDocument(
 					new FakeCoordinatorView(fixture, $"own-{index}"),
-					Path.Combine(fixture.DirectoryPath, $"own{index}-a.txt"),
-					Path.Combine(fixture.DirectoryPath, $"own{index}-b.txt")
+					Path.Combine(fixture.FolderPath, $"own{index}-a.txt"),
+					Path.Combine(fixture.FolderPath, $"own{index}-b.txt")
 				);
 
 				FakeCoordinatorView[] views = [new(fixture, $"shared-{index}-a"), new(fixture, $"shared-{index}-b")];
@@ -68,7 +68,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		foreach (SoakOwnDocument own in owned)
 			VerifySoakOwnDocument(fixture, log, own);
 
-		log.CheckTrackedDocuments(fixture.Coordinator.Documents, fixture.DirectoryPath);
+		log.CheckTrackedDocuments(fixture.Coordinator.Documents, fixture.FolderPath);
 		VerifySoakViews(fixture, log, [.. sharedViews.SelectMany(views => views), .. owned.Select(own => own.View)]);
 
 		await fixture.Coordinator.StopAsync().WaitAsync(s_soakHangBound, TestContext.CancellationToken);

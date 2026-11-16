@@ -577,7 +577,7 @@ public sealed partial class FileReloadCoordinatorTests
 
 		public IReadOnlyList<DocumentSnapshot> GetSnapshots() => [];
 
-		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => [];
+		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath) => [];
 
 		public bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 		{

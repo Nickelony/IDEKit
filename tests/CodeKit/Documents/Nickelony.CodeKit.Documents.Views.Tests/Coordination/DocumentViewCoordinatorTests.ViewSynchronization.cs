@@ -29,7 +29,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		fixture.View.HasPendingEdits = true;
 
@@ -193,7 +193,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "saved-as.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "saved-as.txt");
 
 		// View state cannot be lost by a save-as, so a conflict does not block it; the view is
 		// rekeyed to the new identity afterwards.
@@ -410,7 +410,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "saved-as.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "saved-as.txt");
 
 		fixture.View.FailIdentityAck = true;
 
@@ -431,7 +431,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "saved-as.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "saved-as.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> result = await fixture.Coordinator.SaveAsAsync(
 			new DocumentSaveAsRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
@@ -550,7 +550,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 		await fixture.MarkViewUnsynchronizedAsync(snapshot);
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
 			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
@@ -682,7 +682,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 		fixture.View.ThrowOnIdentityAck = true;
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
 			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
@@ -734,7 +734,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
 			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
@@ -774,7 +774,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
 		var lateView = new FakeCoordinatorView(fixture, "late-view");
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		// Hold the rename's identity acknowledgment so the vacated path can be reopened after the store
 		// has completed the rename but before the acknowledgment runs.

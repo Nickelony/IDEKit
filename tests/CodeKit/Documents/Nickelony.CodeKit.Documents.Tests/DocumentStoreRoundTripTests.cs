@@ -51,7 +51,7 @@ public sealed class DocumentStoreRoundTripTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_MovesFilesAndRebasesTrackedDocuments()
+	public async Task RenameFolder_MovesFilesAndRebasesTrackedDocuments()
 	{
 		using var temp = new TemporaryDirectory();
 		string sourceDirectory = Path.Combine(temp.Path, "folder");
@@ -72,13 +72,13 @@ public sealed class DocumentStoreRoundTripTests
 		DocumentSnapshot first = (await store.OpenAsync(firstPath, options, TestContext.CancellationToken)).Snapshot!;
 		DocumentSnapshot second = (await store.OpenAsync(secondPath, options, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(sourceDirectory, destinationDirectory),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(sourceDirectory, destinationDirectory),
 			TestContext.CancellationToken
 		);
 
 		// The files really moved and every tracked descendant was rebased onto the destination.
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.IsFalse(File.Exists(firstPath));
 		Assert.AreEqual("one", File.ReadAllText(Path.Combine(destinationDirectory, "one.lua")));
 		Assert.AreEqual("two", File.ReadAllText(Path.Combine(destinationDirectory, "two.lua")));

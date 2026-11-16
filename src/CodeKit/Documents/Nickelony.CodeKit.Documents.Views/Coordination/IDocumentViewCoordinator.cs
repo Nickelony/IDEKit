@@ -307,8 +307,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// their state does not block the move, but a view that cannot enter its delete lease does. A view that attached
 	/// while the move was in flight is acknowledged as well, matched to its moved document by its document key.
 	/// </remarks>
-	Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>> RenameDirectoryAsync(
-		DocumentDirectoryRenameRequest request,
+	Task<DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>> RenameFolderAsync(
+		DocumentFolderRenameRequest request,
 		CancellationToken cancellationToken = default
 	);
 
@@ -322,8 +322,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// A view with pending edits, a conflict, or an unsynchronized failure blocks the delete. Attached views are leased
 	/// before recursive deletion and closed afterward.
 	/// </remarks>
-	Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>> DeleteDirectoryAsync(
-		DocumentDirectoryDeleteRequest request,
+	Task<DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>> DeleteFolderAsync(
+		DocumentFolderDeleteRequest request,
 		CancellationToken cancellationToken = default
 	);
 

@@ -25,5 +25,5 @@ internal sealed class StubDocumentReader : IDocumentReader
 
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => [.. Snapshots.Values];
 
-	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => throw new NotSupportedException();
+	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath) => throw new NotSupportedException();
 }

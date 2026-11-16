@@ -642,8 +642,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Renames a folder, and every view of a document inside it follows.</summary>
 	internal async Task<string> RenameFolderAsync(string path, string newPath)
 	{
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> renamed = await _coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(path, newPath)
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> renamed = await _coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(path, newPath)
 		);
 
 		return renamed.StoreResult?.Outcome.ToString() ?? $"Blocked by {Describe(renamed.ViewSynchronization)}";
@@ -670,8 +670,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Moves a folder into the trash; a view with unpublished edits inside it blocks it.</summary>
 	internal async Task<string> DeleteFolderAsync(string path)
 	{
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> deleted = await _coordinator.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(path)
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await _coordinator.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(path)
 		);
 
 		return deleted.StoreResult?.Outcome.ToString() ?? $"Blocked by {Describe(deleted.ViewSynchronization)}";

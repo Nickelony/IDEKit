@@ -215,7 +215,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		string otherPath = Path.Combine(fixture.DirectoryPath, "other.txt");
+		string otherPath = Path.Combine(fixture.FolderPath, "other.txt");
 
 		File.WriteAllText(otherPath, "other initial");
 

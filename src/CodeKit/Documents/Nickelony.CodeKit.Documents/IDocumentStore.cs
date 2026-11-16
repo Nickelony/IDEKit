@@ -255,13 +255,13 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// Every tracked descendant is validated against the tracked stamp before the move
 	/// and rebased onto the destination afterwards. When the source directory does not exist and every tracked
 	/// descendant is unsaved, the documents are retargeted without a move, as a file rename of an unsaved document
-	/// is, and anything at the destination reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>.
+	/// is, and anything at the destination reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>.
 	/// While the move runs, the source and destination subtrees are reserved,
 	/// as the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#directory-operations">document store guide</see>
 	/// describes.
 	/// </remarks>
-	Task<DocumentDirectoryRenameResult> RenameDirectoryAsync(DocumentDirectoryRenameRequest request, CancellationToken cancellationToken = default);
+	Task<DocumentFolderRenameResult> RenameFolderAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken = default);
 
 	/// <summary>Recursively deletes a directory and removes the tracked documents below it after success.</summary>
 	/// <param name="request">The directory-delete request.</param>
@@ -277,5 +277,5 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#directory-operations">document store guide</see>
 	/// describes.
 	/// </remarks>
-	Task<DocumentDirectoryDeleteResult> DeleteDirectoryAsync(DocumentDirectoryDeleteRequest request, CancellationToken cancellationToken = default);
+	Task<DocumentFolderDeleteResult> DeleteFolderAsync(DocumentFolderDeleteRequest request, CancellationToken cancellationToken = default);
 }

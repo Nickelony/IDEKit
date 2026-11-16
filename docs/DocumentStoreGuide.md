@@ -119,7 +119,7 @@ nested volume with another rule contains the documents of that volume, each read
   the document takes the new spelling as its display name.
 - **A directory rename that gathers two documents into one identity is refused.** A case-sensitive volume can hold
   two documents that differ only by case, and the case-insensitive volume that receives them would name them as one.
-  The store then reports `DocumentDirectoryRenameOutcome.DestinationInUse` and moves nothing.
+  The store then reports `DocumentFolderRenameOutcome.DestinationInUse` and moves nothing.
 
 ### Document scope
 
@@ -227,7 +227,7 @@ rename report `DestinationBusy` instead, because the move would bring files ther
 The operation validates every tracked descendant against the stamp the store currently tracks; a
 descendant whose file changed stops the operation with `ExternalFileConflict`.
 
-`DirectoryOperationRunner` runs a rename and a delete in one order: it publishes the directory reservation,
+`FolderOperationRunner` runs a rename and a delete in one order: it publishes the directory reservation,
 waits for the loads and writes already in flight, checks the destination (a rename only), takes every
 descendant's disk gate without waiting, validates the stamps, and then moves or deletes the tree. A gate that
 is held stops the operation with `OperationInProgress` before anything changes.
@@ -372,7 +372,7 @@ one of a file that another operation of the store is replacing.
 depend on a smaller contract than the full store. The store composes the reader with its logical-mutation and
 disk-persistence members; they stay together because they share the store's version, disk gate, and
 conflict state. The reader lists every tracked document with `GetSnapshots`, the documents under one directory with
-`GetSnapshotsUnderDirectory`, and one document with `TryGetSnapshot`, which takes the `DocumentUri` of the document. The store is the public facade: it checks its arguments and disposal and hands each member to an
+`GetSnapshotsUnderFolder`, and one document with `TryGetSnapshot`, which takes the `DocumentUri` of the document. The store is the public facade: it checks its arguments and disposal and hands each member to an
 internal collaborator, described under [Store collaborators](#store-collaborators).
 
 ### Deletion policy
@@ -396,7 +396,7 @@ documents and the reservations, and `Results/` the helpers that build and map th
   has unsaved changes.
 - **`DocumentRelocator`** renames a document and saves it to another path.
 - **`DocumentDeleter`** deletes a document's file and stops tracking the document.
-- **`DirectoryOperationRunner`** renames or deletes a directory with every tracked document under it.
+- **`FolderOperationRunner`** renames or deletes a directory with every tracked document under it.
 - **`LogicalContentReplacer`** replaces or discards the logical content without touching the disk.
 - **`DocumentReleaser`** stops tracking a document that has no unsaved changes and that no operation holds.
 - **`DocumentSnapshotReader`** answers the read-only questions about the tracked documents.

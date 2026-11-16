@@ -217,7 +217,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await fixture.OpenViewAsync();
 		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, secondView);
 
-		string otherSpelling = Path.Combine(path1: fixture.DirectoryPath, path2: "sub", path3: "..", path4: "document.txt");
+		string otherSpelling = Path.Combine(path1: fixture.FolderPath, path2: "sub", path3: "..", path4: "document.txt");
 
 		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
 		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(otherSpelling)));
@@ -230,7 +230,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await fixture.OpenViewAsync();
 
-		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(Path.Combine(fixture.DirectoryPath, "other.txt"))));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(Path.Combine(fixture.FolderPath, "other.txt"))));
 		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(null));
 		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.NonFile));
 	}
@@ -270,7 +270,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 
-		string renamedPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string renamedPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		await fixture.Coordinator.RenameAsync(new DocumentRenameRequest(opened.Identity, opened.OnDiskStamp, renamedPath));
 

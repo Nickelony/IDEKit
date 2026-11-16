@@ -83,21 +83,21 @@ internal sealed class DocumentSnapshotReader
 	}
 
 	/// <summary>Collects the snapshots of the documents at a directory path and below it.</summary>
-	/// <param name="directoryPath">The directory path, in the caller's spelling.</param>
+	/// <param name="folderPath">The directory path, in the caller's spelling.</param>
 	/// <returns>
 	/// The snapshots sorted by URI under the identity policy; empty for a blank or unnormalizable path.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath)
+	internal IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath)
 	{
 		_operationGate.EnsureNotStopping();
 
 		// Null and blank directory paths follow the same convention as the other path-accepting
 		// members: they are treated as invalid input and return no snapshots instead of throwing.
-		if (string.IsNullOrWhiteSpace(directoryPath))
+		if (string.IsNullOrWhiteSpace(folderPath))
 			return [];
 
-		if (!LocalPath.TryNormalize(directoryPath, out string normalizedDirectoryPath))
+		if (!LocalPath.TryNormalize(folderPath, out string normalizedFolderPath))
 			return [];
 
 		// One pass under the lock avoids the LINQ buffers of a filter-order-project chain; the sort
@@ -112,7 +112,7 @@ internal sealed class DocumentSnapshotReader
 
 			foreach (LogicalDocument document in _tracker.Documents)
 			{
-				if (document.DocumentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, normalizedDirectoryPath))
+				if (document.DocumentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, normalizedFolderPath))
 					snapshots.Add(CreateSnapshot(document));
 			}
 		}

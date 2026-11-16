@@ -151,7 +151,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectoryWhoseSourceHoldsAFileAnotherProgramHolds_KeepsBothFolders()
+	public async Task RenameFolder_ReplacingAFolderWhoseSourceHoldsAFileAnotherProgramHolds_KeepsBothFolders()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -171,17 +171,17 @@ public sealed partial class DocumentStoreTests
 
 		await store.OpenAsync(Path.Combine(source, "util.txt"), s_openOptions, TestContext.CancellationToken);
 
-		DocumentDirectoryRenameResult renamed;
+		DocumentFolderRenameResult renamed;
 
 		using (Hold(held))
 		{
-			renamed = await store.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+			renamed = await store.RenameFolderAsync(
+				new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 				TestContext.CancellationToken
 			);
 		}
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, renamed.Outcome);
 		Assert.AreEqual("the only copy", File.ReadAllText(Path.Combine(destination, "deep", "keep.txt")));
 		Assert.AreEqual("old", File.ReadAllText(Path.Combine(destination, "old.txt")));
 		Assert.AreEqual("held.bin, util.txt", Listing(source));
@@ -190,7 +190,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectoryWhoseDestinationHoldsAFileAnotherProgramHolds_KeepsBothFolders()
+	public async Task RenameFolder_ReplacingAFolderWhoseDestinationHoldsAFileAnotherProgramHolds_KeepsBothFolders()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -211,23 +211,23 @@ public sealed partial class DocumentStoreTests
 
 		await store.OpenAsync(Path.Combine(source, "util.txt"), s_openOptions, TestContext.CancellationToken);
 
-		DocumentDirectoryRenameResult renamed;
+		DocumentFolderRenameResult renamed;
 
 		using (Hold(held))
 		{
-			renamed = await store.RenameDirectoryAsync(
-				new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+			renamed = await store.RenameFolderAsync(
+				new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 				TestContext.CancellationToken
 			);
 		}
 
-		Assert.AreNotEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreNotEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.AreEqual("old0.txt, old1.txt, old2.txt, old3.txt, old4.txt, zz, zz\\held.bin", Listing(destination), "No file of the destination was deleted.");
 		Assert.AreEqual("util.txt", Listing(source));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingADirectory_LeavesNoTemporaryItemBehind()
+	public async Task RenameFolder_ReplacingAFolder_LeavesNoTemporaryItemBehind()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -241,17 +241,17 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
 		File.WriteAllText(Path.Combine(destination, "old.txt"), "old");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.AreEqual("library, library\\util.txt", Listing(temp.Path));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingFromASourceThatDoesNotExist_KeepsTheDestination()
+	public async Task RenameFolder_ReplacingFromASourceThatDoesNotExist_KeepsTheDestination()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -261,17 +261,17 @@ public sealed partial class DocumentStoreTests
 		Directory.CreateDirectory(destination);
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(Path.Combine(temp.Path, "no-such-folder"), destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(Path.Combine(temp.Path, "no-such-folder"), destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, renamed.Outcome);
 		Assert.AreEqual("the only copy", File.ReadAllText(Path.Combine(destination, "keep.txt")));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingFromASourceThatIsAFile_KeepsTheDestination()
+	public async Task RenameFolder_ReplacingFromASourceThatIsAFile_KeepsTheDestination()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -284,18 +284,18 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 		File.WriteAllText(source, "file");
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.MoveFailed, renamed.Outcome);
 		Assert.AreEqual("the only copy", File.ReadAllText(Path.Combine(destination, "keep.txt")));
 		Assert.AreEqual("file", File.ReadAllText(source));
 	}
 
 	[TestMethod]
-	public async Task RenameDirectory_ReplacingWithACaseOnlyChange_RenamesInPlace()
+	public async Task RenameFolder_ReplacingWithACaseOnlyChange_RenamesInPlace()
 	{
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -308,12 +308,12 @@ public sealed partial class DocumentStoreTests
 
 		await store.OpenAsync(Path.Combine(source, "a.txt"), s_openOptions, TestContext.CancellationToken);
 
-		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
 		Assert.AreEqual("SRC, SRC\\a.txt", Listing(temp.Path));
 	}
 

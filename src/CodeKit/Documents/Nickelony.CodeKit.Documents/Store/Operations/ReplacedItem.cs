@@ -77,7 +77,7 @@ internal sealed class ReplacedItem
 	/// <param name="path">The directory to set aside.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>The aside item, or the failed move when the directory could not be set aside.</returns>
-	internal static async Task<(ReplacedItem? Item, FileMoveResult? Failed)> SetDirectoryAsideAsync(
+	internal static async Task<(ReplacedItem? Item, FileMoveResult? Failed)> SetFolderAsideAsync(
 		IDocumentFileSystem fileSystem,
 		DocumentIdentityPolicy identity,
 		string path,

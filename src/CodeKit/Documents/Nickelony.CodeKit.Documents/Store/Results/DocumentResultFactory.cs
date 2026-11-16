@@ -170,32 +170,32 @@ internal static class DocumentResultFactory
 		return new DocumentReleaseResult(outcome, RequestedIdentity: request.Identity, snapshot);
 	}
 
-	internal static DocumentDirectoryRenameResult CreateDirectoryRenameResult(
-		DocumentDirectoryRenameRequest request,
-		DocumentDirectoryRenameOutcome outcome,
+	internal static DocumentFolderRenameResult CreateFolderRenameResult(
+		DocumentFolderRenameRequest request,
+		DocumentFolderRenameOutcome outcome,
 		IReadOnlyList<DocumentSnapshot> snapshots,
 		DocumentOperationFailure? failure = null,
 		string? leftoverPath = null
 	)
 	{
-		return new DocumentDirectoryRenameResult(
+		return new DocumentFolderRenameResult(
 			outcome,
-			SourceDirectoryPath: request.SourceDirectoryPath,
-			DestinationDirectoryPath: request.DestinationDirectoryPath,
+			SourceFolderPath: request.SourceFolderPath,
+			DestinationFolderPath: request.DestinationFolderPath,
 			snapshots,
 			failure,
 			leftoverPath
 		);
 	}
 
-	internal static DocumentDirectoryDeleteResult CreateDirectoryDeleteResult(
-		DocumentDirectoryDeleteRequest request,
-		DocumentDirectoryDeleteOutcome outcome,
+	internal static DocumentFolderDeleteResult CreateFolderDeleteResult(
+		DocumentFolderDeleteRequest request,
+		DocumentFolderDeleteOutcome outcome,
 		IReadOnlyList<DocumentSnapshot> snapshots,
 		DocumentOperationFailure? failure = null
 	)
 	{
-		return new DocumentDirectoryDeleteResult(outcome, DirectoryPath: request.DirectoryPath, snapshots, failure);
+		return new DocumentFolderDeleteResult(outcome, FolderPath: request.FolderPath, snapshots, failure);
 	}
 
 	internal static DocumentMutationResult CreateMutationResult(

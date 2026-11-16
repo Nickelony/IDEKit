@@ -177,7 +177,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost(customDispatch: dispatcher.Dispatch);
 
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		// The store moves the document, and the acknowledgment of the new identity waits.
 		dispatcher.ParkAfter(0);

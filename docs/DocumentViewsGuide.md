@@ -232,7 +232,7 @@ is created. These sealed results cover the operations:
 - **`DocumentViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, release, commit,
   reload, conflict resolution and delete, which views can block. A blocked result carries the current snapshot as
   `BlockedSnapshot`.
-- **`DocumentViewCoordinatorDirectoryResult<TStoreResult>`** is the result of a directory rename and a directory
+- **`DocumentViewCoordinatorFolderResult<TStoreResult>`** is the result of a directory rename and a directory
   delete. A blocked result carries the source snapshots as `BlockedSnapshots`.
 - **`DocumentViewCoordinatorUnblockedResult<TStoreResult>`** is the result of a discard, a rename and a save-as,
   which views never block, so its `StoreResult` is never `null`.

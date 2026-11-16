@@ -309,7 +309,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		List<string> changes = RecordChangeUris(fixture.Coordinator);
-		string path = Path.Combine(fixture.DirectoryPath, "saved.txt");
+		string path = Path.Combine(fixture.FolderPath, "saved.txt");
 
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
@@ -383,7 +383,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var second = new FakeCoordinatorView(fixture, "second-view");
 
-		string path = Path.Combine(fixture.DirectoryPath, "saved.txt");
+		string path = Path.Combine(fixture.FolderPath, "saved.txt");
 
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
@@ -425,7 +425,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var second = new FakeCoordinatorView(fixture, "second-view");
 
-		string path = Path.Combine(fixture.DirectoryPath, "existing.txt");
+		string path = Path.Combine(fixture.FolderPath, "existing.txt");
 
 		await File.WriteAllTextAsync(path, "on disk", TestContext.CancellationToken);
 

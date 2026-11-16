@@ -185,10 +185,10 @@ internal sealed class OperationGate
 
 	/// <summary>Releases a directory operation's reservation and the opens that wait on it.</summary>
 	/// <param name="reservation">The reservation the directory operation held.</param>
-	internal void CompleteDirectoryOperation(DirectoryOperationReservation reservation)
+	internal void CompleteFolderOperation(FolderOperationReservation reservation)
 	{
 		lock (_syncRoot)
-			_tracker.CompleteDirectoryOperation(reservation);
+			_tracker.CompleteFolderOperation(reservation);
 	}
 
 	/// <summary>Releases the delete reservation of a document and the opens that wait on it.</summary>

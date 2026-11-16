@@ -110,8 +110,8 @@ public sealed partial class DocumentStoreTests
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.RenameAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.SaveAsAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.DeleteAsync(null!, TestContext.CancellationToken));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.RenameDirectoryAsync(null!, TestContext.CancellationToken));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.DeleteDirectoryAsync(null!, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.RenameFolderAsync(null!, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.DeleteFolderAsync(null!, TestContext.CancellationToken));
 	}
 
 	[TestMethod]
@@ -133,7 +133,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task GetSnapshotsUnderDirectory_NullOrBlankPathOnALiveStore_ReturnsEmpty()
+	public async Task GetSnapshotsUnderFolder_NullOrBlankPathOnALiveStore_ReturnsEmpty()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -142,12 +142,12 @@ public sealed partial class DocumentStoreTests
 
 		// Null and blank directory paths are invalid input and return no snapshots instead of throwing,
 		// even with a tracked document present.
-		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(null));
-		Assert.IsEmpty(store.GetSnapshotsUnderDirectory("   "));
+		Assert.IsEmpty(store.GetSnapshotsUnderFolder(null));
+		Assert.IsEmpty(store.GetSnapshotsUnderFolder("   "));
 	}
 
 	[TestMethod]
-	public async Task GetSnapshotsUnderDirectory_ReturnsSnapshotsSortedByDocumentId()
+	public async Task GetSnapshotsUnderFolder_ReturnsSnapshotsSortedByDocumentId()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 
@@ -160,7 +160,7 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken);
 		await store.OpenAsync(TestPath("folder", "C.lua"), s_openOptions, TestContext.CancellationToken);
 
-		IReadOnlyList<DocumentSnapshot> snapshots = store.GetSnapshotsUnderDirectory(TestPath("folder"));
+		IReadOnlyList<DocumentSnapshot> snapshots = store.GetSnapshotsUnderFolder(TestPath("folder"));
 
 		// Case-sensitive ordinal order: an uppercase 'C' sorts before the lowercase names.
 		Assert.AreSequenceEqual(
@@ -207,7 +207,7 @@ public sealed partial class DocumentStoreTests
 		// Every reader member follows the disposed contract regardless of the supplied path.
 		Assert.ThrowsExactly<ObjectDisposedException>(store.GetSnapshots);
 		Assert.ThrowsExactly<ObjectDisposedException>(() => store.TryGetSnapshot(null, out _));
-		Assert.ThrowsExactly<ObjectDisposedException>(() => store.GetSnapshotsUnderDirectory("   "));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => store.GetSnapshotsUnderFolder("   "));
 	}
 
 	[TestMethod]
@@ -224,7 +224,7 @@ public sealed partial class DocumentStoreTests
 		DocumentOpenResult opened = await store.OpenAsync(invalidPath, s_openOptions, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentOpenOutcome.InvalidPath, opened.Outcome);
-		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(invalidPath));
+		Assert.IsEmpty(store.GetSnapshotsUnderFolder(invalidPath));
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
@@ -241,18 +241,18 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentRenameOutcome.InvalidPath, renamed.Outcome);
 		Assert.AreEqual(DocumentSaveAsOutcome.InvalidPath, savedAs.Outcome);
 
-		DocumentDirectoryRenameResult directoryRenamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(invalidPath, "destination"),
+		DocumentFolderRenameResult directoryRenamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(invalidPath, "destination"),
 			TestContext.CancellationToken
 		);
 
-		DocumentDirectoryDeleteResult directoryDeleted = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(invalidPath),
+		DocumentFolderDeleteResult directoryDeleted = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(invalidPath),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.InvalidPath, directoryRenamed.Outcome);
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.InvalidPath, directoryDeleted.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.InvalidPath, directoryRenamed.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.InvalidPath, directoryDeleted.Outcome);
 	}
 
 	[TestMethod]
@@ -285,18 +285,18 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(1, fileSystem.ReadCount);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 
-		DocumentDirectoryRenameResult directoryRenamed = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest("folder", TestPath("moved")),
+		DocumentFolderRenameResult directoryRenamed = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest("folder", TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
-		DocumentDirectoryDeleteResult directoryDeleted = await store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest("folder"),
+		DocumentFolderDeleteResult directoryDeleted = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest("folder"),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.InvalidPath, directoryRenamed.Outcome);
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.InvalidPath, directoryDeleted.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.InvalidPath, directoryRenamed.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.InvalidPath, directoryDeleted.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 	}
 

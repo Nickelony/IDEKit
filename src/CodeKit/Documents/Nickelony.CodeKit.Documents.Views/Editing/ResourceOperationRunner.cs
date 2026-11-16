@@ -267,8 +267,8 @@ internal sealed class ResourceOperationRunner
 		if (EnsureFolderAbove(destinationPath) is { } notCreated)
 			return Failed(rename, notCreated);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> moved = await _coordinator
-			.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(sourcePath, destinationPath), cancellationToken)
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> moved = await _coordinator
+			.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (moved.StoreResult is not { } result)
@@ -276,18 +276,18 @@ internal sealed class ResourceOperationRunner
 
 		return result.Outcome switch
 		{
-			DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange => new ResourceOperationResult(
+			DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange => new ResourceOperationResult(
 				rename,
 				ResourceOperationOutcome.Applied
 			),
 
-			DocumentDirectoryRenameOutcome.DestinationExists
-			or DocumentDirectoryRenameOutcome.DestinationInUse when rename.IgnoreIfExists && !rename.Overwrite => new ResourceOperationResult(
+			DocumentFolderRenameOutcome.DestinationExists
+			or DocumentFolderRenameOutcome.DestinationInUse when rename.IgnoreIfExists && !rename.Overwrite => new ResourceOperationResult(
 				rename,
 				ResourceOperationOutcome.Ignored
 			),
 
-			DocumentDirectoryRenameOutcome.DestinationExists or DocumentDirectoryRenameOutcome.DestinationInUse => Failed(
+			DocumentFolderRenameOutcome.DestinationExists or DocumentFolderRenameOutcome.DestinationInUse => Failed(
 				rename,
 				DocumentViewOperationFailureCodes.ResourceExists,
 				$"'{destinationPath}' exists, and a folder rename does not overwrite."
@@ -333,14 +333,14 @@ internal sealed class ResourceOperationRunner
 		if (!delete.Recursive)
 			return Failed(delete, DocumentViewOperationFailureCodes.ResourceIsFolder, $"'{path}' is a folder, and the delete is not recursive.");
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> deleted = await _coordinator
-			.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(path), cancellationToken)
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await _coordinator
+			.DeleteFolderAsync(new DocumentFolderDeleteRequest(path), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (deleted.StoreResult is not { } result)
 			return Failed(delete, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"A view below '{path}' blocked the delete.");
 
-		return result.Outcome == DocumentDirectoryDeleteOutcome.Deleted
+		return result.Outcome == DocumentFolderDeleteOutcome.Deleted
 			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied)
 			: Failed(delete, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{path}' was not deleted."));
 	}

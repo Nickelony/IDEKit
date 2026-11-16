@@ -30,8 +30,8 @@ public sealed partial class DocumentViewCoordinatorTests
 			("RenameAsync", () => _ = fixture.Coordinator.RenameAsync(null!, TestContext.CancellationToken)),
 			("SaveAsAsync", () => _ = fixture.Coordinator.SaveAsAsync(null!, TestContext.CancellationToken)),
 			("DeleteAsync", () => _ = fixture.Coordinator.DeleteAsync(null!, TestContext.CancellationToken)),
-			("RenameDirectoryAsync", () => _ = fixture.Coordinator.RenameDirectoryAsync(null!, TestContext.CancellationToken)),
-			("DeleteDirectoryAsync", () => _ = fixture.Coordinator.DeleteDirectoryAsync(null!, TestContext.CancellationToken)),
+			("RenameFolderAsync", () => _ = fixture.Coordinator.RenameFolderAsync(null!, TestContext.CancellationToken)),
+			("DeleteFolderAsync", () => _ = fixture.Coordinator.DeleteFolderAsync(null!, TestContext.CancellationToken)),
 			("ReleaseAsync", () => _ = fixture.Coordinator.ReleaseAsync(null!, TestContext.CancellationToken)),
 			("CommitAsync", () => _ = fixture.Coordinator.CommitAsync(null!, TestContext.CancellationToken)),
 			("ReloadAsync", () => _ = fixture.Coordinator.ReloadAsync(null!, TestContext.CancellationToken)),
@@ -136,7 +136,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
-		IReadOnlyList<DocumentSnapshot> snapshots = fixture.Coordinator.Documents.GetSnapshotsUnderDirectory(fixture.DirectoryPath);
+		IReadOnlyList<DocumentSnapshot> snapshots = fixture.Coordinator.Documents.GetSnapshotsUnderFolder(fixture.FolderPath);
 
 		Assert.HasCount(1, snapshots);
 		Assert.AreEqual(snapshot.DocumentUri, snapshots[0].DocumentUri);
@@ -154,7 +154,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		);
 
 		DocumentSnapshot first = await fixture.OpenViewAsync();
-		string caseVariantPath = Path.Combine(fixture.DirectoryPath, "DOCUMENT.txt");
+		string caseVariantPath = Path.Combine(fixture.FolderPath, "DOCUMENT.txt");
 
 		var secondView = new FakeCoordinatorView(fixture, "second-view");
 
@@ -220,7 +220,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string destinationPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
 			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
@@ -250,19 +250,19 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DirectoryRename_SucceedsAndRekeysSynchronizedView()
+	public async Task FolderRename_SucceedsAndRekeysSynchronizedView()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 		using var destination = new TemporaryDirectory();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> result = await fixture.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destinationPath),
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> result = await fixture.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(fixture.FolderPath, destinationPath),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.StoreResult?.Outcome);
 		Assert.IsNotNull(result.StoreResult);
 		Assert.HasCount(1, result.StoreResult.Snapshots);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);

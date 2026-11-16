@@ -86,7 +86,7 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 	{
 		List<string> unsaved = [];
 
-		foreach (DocumentSnapshot tracked in _coordinator.Documents.GetSnapshotsUnderDirectory(path))
+		foreach (DocumentSnapshot tracked in _coordinator.Documents.GetSnapshotsUnderFolder(path))
 		{
 			// A view holds edits it has not handed to the store, which the delete would lose as well.
 			_ = await _coordinator.PublishPendingEditsAsync(tracked.DocumentUri, cancellationToken).ConfigureAwait(false);

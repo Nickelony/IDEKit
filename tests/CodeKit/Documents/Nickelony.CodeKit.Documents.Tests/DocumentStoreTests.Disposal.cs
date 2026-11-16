@@ -211,8 +211,8 @@ public sealed partial class DocumentStoreTests
 		fileSystem.MoveDirectoryCancellationObserver = token =>
 			token.Register(() => lockHeldDuringCancellation = store.IsStateLockHeldByCurrentThread, useSynchronizationContext: false);
 
-		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		Task<DocumentFolderRenameResult> rename = store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
@@ -225,7 +225,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.IsFalse(lockHeldDuringCancellation);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, (await rename).Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Canceled, (await rename).Outcome);
 		await disposal;
 	}
 
@@ -243,14 +243,14 @@ public sealed partial class DocumentStoreTests
 		// Disposal waits for the directory rename, which waits for this callback, so the call could never complete.
 		fileSystem.MoveDirectoryCancellationObserver = _ => thrown = Assert.ThrowsExactly<InvalidOperationException>(() => store.DisposeAsync());
 
-		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
+		DocumentFolderRenameResult result = await store.RenameFolderAsync(
+			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")),
 			TestContext.CancellationToken
 		);
 
 		// The refused call began no disposal: the rename completed against a live store, which disposes normally afterwards.
 		Assert.IsNotNull(thrown);
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("moved", "tracked.lua")), out _));
 	}
 
@@ -408,7 +408,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Dispose_WhileDirectoryDeleteWaitsForPendingDelete_CompletesWithCanceled()
+	public async Task Dispose_WhileFolderDeleteWaitsForPendingDelete_CompletesWithCanceled()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -418,8 +418,8 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken);
 
 		// A directory delete registers itself as an active operation like a document delete.
-		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(TestPath("folder")),
+		Task<DocumentFolderDeleteResult> delete = store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")),
 			CancellationToken.None
 		);
 
@@ -428,9 +428,9 @@ public sealed partial class DocumentStoreTests
 		// Disposal cancels the in-flight recursive delete through the lifetime token, because the call's own token never cancels,
 		// and waits for the registered operation.
 		ValueTask disposal = store.DisposeAsync();
-		DocumentDirectoryDeleteResult result = await delete.WaitAsync(TestContext.CancellationToken);
+		DocumentFolderDeleteResult result = await delete.WaitAsync(TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Canceled, result.Outcome);
 		await disposal;
 	}
 

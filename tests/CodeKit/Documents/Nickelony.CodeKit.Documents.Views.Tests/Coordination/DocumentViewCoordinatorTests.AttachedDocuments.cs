@@ -35,7 +35,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		List<string> changes = RecordChanges(fixture.Coordinator);
-		string renamedPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+		string renamedPath = Path.Combine(fixture.FolderPath, "renamed.txt");
 
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 
@@ -226,7 +226,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_ADirectoryRename_MovesTheAttachedDocument()
+	public async Task AttachedDocumentChanged_AFolderRename_MovesTheAttachedDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		using var destination = new TemporaryDirectory();
@@ -237,11 +237,11 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<AttachedDocumentChangedEventArgs> changes = [];
 		fixture.Coordinator.AttachedDocumentChanged += (_, change) => changes.Add(change);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> renamed = await fixture.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(fixture.DirectoryPath, destinationPath)
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> renamed = await fixture.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(fixture.FolderPath, destinationPath)
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
 		Assert.HasCount(1, changes);
 		Assert.AreEqual(AttachedDocumentChangeKind.Renamed, changes[0].Kind);
 		Assert.AreEqual(fixture.DocumentPath, changes[0].OldDocumentUri?.LocalPath, ignoreCase: true);
@@ -401,7 +401,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task AttachedDocumentChanged_AThrowDuringTheStop_CompletesTheStopAndRaisesEveryClose()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		string secondPath = Path.Combine(fixture.DirectoryPath, "second.txt");
+		string secondPath = Path.Combine(fixture.FolderPath, "second.txt");
 		File.WriteAllText(secondPath, "second");
 
 		await fixture.OpenViewAsync();
@@ -432,7 +432,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await fixture.Coordinator.SaveAsAsync(
-			new DocumentSaveAsRequest(opened.Identity, opened.OnDiskStamp, Path.Combine(fixture.DirectoryPath, "copy.txt"))
+			new DocumentSaveAsRequest(opened.Identity, opened.OnDiskStamp, Path.Combine(fixture.FolderPath, "copy.txt"))
 		);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.StoreResult.Outcome);
@@ -462,17 +462,17 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_ADirectoryDelete_ClosesTheDocument()
+	public async Task AttachedDocumentChanged_AFolderDelete_ClosesTheDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> deleted = await fixture.Coordinator.DeleteDirectoryAsync(
-			new DocumentDirectoryDeleteRequest(fixture.DirectoryPath)
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await fixture.Coordinator.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(fixture.FolderPath)
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, deleted.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, deleted.StoreResult?.Outcome);
 		Assert.AreSequenceEqual(["Closed document.txt"], changes);
 	}
 

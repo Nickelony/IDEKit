@@ -38,8 +38,8 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	{
 		_tempDirectory = new TemporaryDirectory();
 
-		DirectoryPath = _tempDirectory.Path;
-		DocumentPath = Path.Combine(DirectoryPath, "document.txt");
+		FolderPath = _tempDirectory.Path;
+		DocumentPath = Path.Combine(FolderPath, "document.txt");
 
 		File.WriteAllText(DocumentPath, "initial");
 		Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem(), options);
@@ -79,7 +79,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	/// <summary>The dispatcher the coordinator was constructed with.</summary>
 	public IUiDispatcher Dispatcher { get; }
 
-	public string DirectoryPath { get; }
+	public string FolderPath { get; }
 
 	public string DocumentPath { get; }
 

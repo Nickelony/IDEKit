@@ -119,19 +119,19 @@ public sealed partial class DocumentTextViewBaseTests
 		string first = Path.Combine(destination.Path, "first");
 		string second = Path.Combine(destination.Path, "second");
 
-		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult> moved = await host.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(host.DirectoryPath, first),
+		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> moved = await host.Coordinator.RenameFolderAsync(
+			new DocumentFolderRenameRequest(host.FolderPath, first),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, moved.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, moved.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, moved.ViewSynchronization.Issues.Single().Failure?.Code);
 		Assert.IsTrue(view.ReadOnly);
 
 		// The coordinator never retries a release, so the next lease of the view retries the restore.
-		moved = await host.Coordinator.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(first, second), TestContext.CancellationToken);
+		moved = await host.Coordinator.RenameFolderAsync(new DocumentFolderRenameRequest(first, second), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, moved.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, moved.StoreResult?.Outcome);
 		Assert.IsFalse(view.ReadOnly);
 		Assert.AreSequenceEqual([true, false], view.ReadOnlyWrites);
 	}

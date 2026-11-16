@@ -195,7 +195,7 @@ public sealed class DocumentHistoryTrackerTests
 		);
 
 		DocumentSnapshot dirty = typed.StoreResult!.Snapshot!;
-		string target = Path.Combine(host.DirectoryPath, "saved.txt");
+		string target = Path.Combine(host.FolderPath, "saved.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await host.Coordinator.SaveAsAsync(
 			new DocumentSaveAsRequest(dirty.Identity, dirty.OnDiskStamp, target),
@@ -228,7 +228,7 @@ public sealed class DocumentHistoryTrackerTests
 		DocumentSnapshot dirty = typed.StoreResult!.Snapshot!;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await host.Coordinator.SaveAsAsync(
-			new DocumentSaveAsRequest(dirty.Identity, dirty.OnDiskStamp, Path.Combine(host.DirectoryPath, "copy.txt")),
+			new DocumentSaveAsRequest(dirty.Identity, dirty.OnDiskStamp, Path.Combine(host.FolderPath, "copy.txt")),
 			TestContext.CancellationToken
 		);
 
@@ -295,7 +295,7 @@ public sealed class DocumentHistoryTrackerTests
 
 		history.Record(Entry("Typing"));
 
-		string renamedPath = Path.Combine(host.DirectoryPath, "renamed.txt");
+		string renamedPath = Path.Combine(host.FolderPath, "renamed.txt");
 
 		_ = await host.Coordinator.RenameAsync(
 			new DocumentRenameRequest(opened.Identity, opened.OnDiskStamp, renamedPath),
@@ -404,7 +404,7 @@ public sealed class DocumentHistoryTrackerTests
 		await using var host = new CoordinatorTestHost();
 		using var histories = new DocumentHistoryTracker(host.Coordinator);
 
-		var missing = DocumentUri.FromLocalPath(Path.Combine(host.DirectoryPath, "missing.txt"));
+		var missing = DocumentUri.FromLocalPath(Path.Combine(host.FolderPath, "missing.txt"));
 		UndoHistory history = histories.GetHistory(missing);
 
 		history.Record(histories.CreateTextEntry(documentUri: missing, description: "Edit", textBefore: "a", textAfter: "b"));
