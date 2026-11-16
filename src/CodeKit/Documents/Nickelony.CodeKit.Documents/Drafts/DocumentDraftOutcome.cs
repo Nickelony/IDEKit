@@ -14,7 +14,7 @@ public enum DocumentDraftOutcome
 	/// <summary>No draft file remains for the document, whether or not one existed.</summary>
 	Deleted = 2,
 
-	/// <summary>The token was canceled, and the draft file is as it was.</summary>
+	/// <summary>The token was canceled before the operation changed the draft file, so the file is as it was.</summary>
 	Canceled = 3,
 
 	/// <summary>The operation failed, and <see cref="DocumentDraftResult.Failure"/> says why.</summary>

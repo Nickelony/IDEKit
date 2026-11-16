@@ -13,21 +13,33 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 /// Keeps the unsaved text of documents in a folder the host names, one file per document, so a crash loses no typing.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Each draft is written atomically beside its final name, so a crash leaves the previous
-/// draft or the complete new one, never a partial file. The folder belongs to the host, which places it in the data
-/// of the user and, for a host with several workspaces, apart for each, because the store lists every draft
-/// in the folder. The store creates the folder when it writes the first draft.
-/// </para>
-/// <para>
-/// The file of a draft
-/// is named for a hash of its document URI, so one document has one file, and a write replaces the earlier draft. The
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Each write is atomic: it stages the file beside its final name, so a crash leaves the previous draft
+/// or the complete new one, never a partial file.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The host owns the folder, which it places in the user's data, with one folder per workspace
+/// when the host has several, because the store lists every draft in it.
+/// </description>
+/// </item>
+/// <item><description>The store creates the folder when it writes the first draft.</description></item>
+/// <item>
+/// <description>
+/// A draft is named for a hash of its document URI, so each document has one file, and a write replaces
+/// its earlier draft.
+/// </description>
+/// </item>
+/// </list>
+/// The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#drafts">document store guide</see>
-/// owns the rules of the files,
+/// owns the file rules,
 /// and the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#autosave-and-drafts">document views guide</see>
-/// describes the synchronizer that keeps drafts current and the restore that offers them back.
-/// </para>
+/// covers the synchronizer that keeps drafts current and the restore that offers them back.
 /// </remarks>
 public sealed class DocumentDraftStore
 {
@@ -36,7 +48,9 @@ public sealed class DocumentDraftStore
 	private readonly string _folderPath;
 	private readonly AtomicFileWriter _writer;
 
+	/// <summary>Creates a store that keeps the drafts in the folder at <paramref name="folderPath"/>.</summary>
 	/// <param name="folderPath">The absolute path of the folder that holds the drafts.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="folderPath"/> is blank or not an absolute path.</exception>
 	public DocumentDraftStore(string folderPath)
 		: this(folderPath, new AtomicFileWriter()) { }
@@ -206,7 +220,8 @@ public sealed class DocumentDraftStore
 		}
 		catch (Exception)
 		{
-			// A file that does not parse, names an encoding the process cannot resolve or cannot be opened is reported by its path, which the caller acts on.
+			// A file that does not parse, holds a document URI that is not valid, names an encoding the process cannot resolve, or cannot
+			// be opened is reported by its path, so the caller can act on it.
 			return null;
 		}
 	}
