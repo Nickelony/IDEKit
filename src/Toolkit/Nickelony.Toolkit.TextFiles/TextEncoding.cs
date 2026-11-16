@@ -7,24 +7,37 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <summary>Identifies the text encoding that decodes or persists a text file, by code page.</summary>
 /// <remarks>
 /// <para>
-/// Two values are equal when their code pages are, and the default value is UTF-8, so a default value reads
-/// and writes UTF-8. UTF-32 and UTF-7 are not text-file encodings, and <see cref="FromCodePage"/> does not accept them.
+/// Two values are equal when their code pages are, and the default value is UTF-8, which reads and writes UTF-8.
+/// UTF-32 and UTF-7 are not text-file encodings, and <see cref="FromCodePage"/> does not accept them.
 /// </para>
-/// <para>
-/// An encoding
-/// that the runtime does not build in, such as Windows-1252 or Shift-JIS, needs the host to register a code-page
-/// provider once at startup, and the library never registers one. <see cref="FromCodePage"/> throws when the process
-/// cannot resolve the encoding, whereas a preset resolves at its first decode or encode,
-/// where the failure is an <see cref="EncodingUnavailableException"/>, so a host can name <see cref="Windows1252"/>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// An encoding that the runtime does not build in, such as Windows-1252 or Shift-JIS, needs the host to register
+/// a code-page provider once at startup, because the library never registers one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="FromCodePage"/> throws when the process cannot resolve the encoding, while a preset fails at its first
+/// decode or encode with an <see cref="EncodingUnavailableException"/>, so a host can name <see cref="Windows1252"/>
 /// before it registers the provider. Nothing is cached for a failure, so the operation succeeds once the provider
 /// is registered.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// For the Windows single-byte code pages (874 and 1250 to 1258), both directions refuse the bytes
 /// in 0x80 to 0x9F that decode to themselves and the bytes that decode to U+E000 to U+F8FF, because the runtime
-/// would otherwise round-trip them as control or private-use characters. The DOS, Mac and ISO code pages,
-/// and the multi-byte code pages, keep the runtime's own behavior.
-/// </para>
+/// would otherwise round-trip them as control or private-use characters.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The DOS, Mac and ISO code pages, and the multi-byte code pages, keep the runtime's own behavior.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public readonly struct TextEncoding : IEquatable<TextEncoding>
 {

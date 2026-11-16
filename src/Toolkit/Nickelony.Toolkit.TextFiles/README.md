@@ -11,8 +11,8 @@ of an `.editorconfig`.
 
 `StreamReader` detects a byte-order mark and reports the encoding it chose in `CurrentEncoding`, but it does not say
 whether a mark was present, and `File.WriteAllText` writes UTF-8 whatever the file held. A script, a map description or
-a log in Windows-1252 needs the encoding it had, with or without its mark, and an application with no editor can use this
-package as it is, because it references nothing.
+a log in Windows-1252 needs the encoding it had, with or without its mark. The package references nothing, so an
+application with no editor can use it as it is.
 
 ## Getting started
 
@@ -62,36 +62,14 @@ EditorConfigSettings settings = EditorConfigReader.Read(path);
 // TrimTrailingWhitespace are null where no file sets them.
 ```
 
-The reader walks up from the folder of the file to the first file with `root = true`, applies the files from the
-farthest to the nearest and the sections of each file from top to bottom, and honors `unset`. A section glob follows the
-specification: `*`, `**`, `?`, `[set]`, `[!set]`, `{a,b}`, `{1..9}` and the backslash escape. A glob without a `/`
-matches a name at any depth, a glob with one is relative to the file that holds it, and the match is case-sensitive.
-The reader caches nothing, skips a file it cannot read, applies a section with a malformed set such as `[z-a]` to no
-file, and leaves a setting unset when its value is not one the specification defines.
+The reader walks up from the folder of the file to the first file with `root = true`, and it applies the files from the
+farthest to the nearest, so a nearer file wins. The rules of the glob syntax and of the lookup are in the remarks of
+`EditorConfigReader` and `EditorConfigGlob`.
 
 ## Remarks
 
-- **A byte-order mark decides first.** UTF-8 and UTF-16 marks win over the candidates, and a UTF-32 mark fails the
-  decode.
-- **Bytes without a mark decode with the first candidate that accepts them strictly**, so list UTF-8 before a code
-  page, and expect a single-byte code page to end the search because it accepts nearly every sequence.
-- **`LooksBinary` tells a binary file from text.** A zero byte within the first 8,000 bytes marks a file as binary,
-  unless a UTF-16 or UTF-32 mark starts it or a candidate encoding is UTF-16, because UTF-16 text holds zero bytes
-  by design. `Decode` does not apply it, since a zero byte is valid UTF-8, so a caller that must not show a binary file
-  as text asks first.
-- **Both directions are strict.** An invalid sequence throws `DecoderFallbackException`, and a character the encoding
-  cannot represent throws `EncoderFallbackException`, so a write never turns a character into `?`.
-- **A Windows single-byte code page refuses its undefined bytes.** The runtime would decode such a byte to a control or
-  private-use character and encode it back, so the codec refuses it in both directions and a file that decoded always
-  encodes again.
-- **The package never registers a code-page provider**, because that is process-wide state. `TextEncoding.FromCodePage`
-  throws, and a decode or an encode with a preset such as `Windows1252` throws `EncodingUnavailableException` (a
-  `NotSupportedException`), when the process cannot resolve the code page. Registering the provider recovers.
-- **A stateful encoding can write other bytes than it read.** ISO-2022-JP has several byte sequences for one text, so
-  `Encode` writes the shortest one, so a file that held a redundant escape sequence is written without it.
-- **`TextEncoding.SupportsBom` says whether a mark exists.** `Encode` and `TextFileCodec.ValidateBom` reject
-  `hasBom: true` for any other encoding.
-- **The codec leaves line terminators untouched.** The text keeps the terminators it had.
+The decoding rules are in the remarks of `TextFileCodec` and `TextEncoding`. One rule the types do not state: `TextFileCodec.Decode` does not apply `LooksBinary`, because a zero byte is valid UTF-8, so a caller
+that must not show a binary file as text checks it first.
 
 ## License
 
