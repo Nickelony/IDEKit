@@ -15,7 +15,7 @@ and the shared source holds the attacher that they drive.
 | `Hub` | `DragHub?`, inherited | Where drags are held. An element with no hub in its ancestors uses one hub of its own, so a list reorders itself with no setup. A host sets one hub on its window so that its controls exchange items. |
 | `SourcePolicy` | `IDragSourcePolicy?` | What the element drags. An items control with none uses a `ListDragSourcePolicy` over its items. |
 | `DropPolicy` | `IDropPolicy?` | What the element accepts. An items control with none uses a `ListDropPolicy` over its items when they are an `IList`. |
-| `Options` | `DragOptions?` | The copy and link keys, the hover delay and the texts of a refusal. The default is `DragOptions.Default`, which uses the Option key to copy on macOS. |
+| `Options` | `DragOptions?` | The copy and link keys, the hover delay, and the texts of a refusal. The default is `DragOptions.Default`, which uses the Option key to copy on macOS. |
 | `AutoScroll` | `bool`, default `true` | The nearest scroll viewer scrolls while the pointer is near its edge. |
 | `Orientation` | `Orientation?` | Overrides the axis of an items control, which the handler reads from the panel of the control. |
 | `PreviewTemplate` | `DataTemplate?` (`IDataTemplate?` in Avalonia) | The content template of the preview, which receives a `DragPreviewModel`. |
@@ -55,7 +55,7 @@ and no target item.
 ### 6.2 The press
 
 - **A press on a selected row of a multi-selection waits.** The handler marks the press handled in the preview
-  (WPF) or tunnel (Avalonia) phase when the row is selected, several rows are selected and Shift is not held,
+  (WPF) or tunnel (Avalonia) phase when the row is selected, several rows are selected, and Shift is not held,
   because the engines change the selection on the press (section 2). Control waits too, because it is the copy
   key, and an extended list toggles the pressed row off at the press. So a Control-drag of a selection would
   lose the row the pointer is on. The release that started no drag then applies the press as the engine would
@@ -63,62 +63,66 @@ and no target item.
   all the selected items.
 - **A press on an unselected row selects it as usual**, and the drag then carries the selection.
 - **The threshold is the engine's, not an option.** WPF uses the system's minimum drag distance, and Avalonia
-  uses a fixed value of 4.
+  uses a fixed value of 4 device-independent pixels.
 - **The items are in visual order.** A source never uses the order of the selection.
 - **The nearest source takes the press.** An outer source leaves the press to a source nested inside it.
-- **The primary button only.** A drag with the right button is not offered, because that button opens a
-  context menu.
+- **Only the primary button starts a drag.** A drag with the right button is not offered, because that button
+  opens a context menu.
 
 ### 6.3 The target of an items control
 
-The handler finds the item under the pointer by walking up from the event source to the first element that the
-control reports an index for. That is `ItemsControl.ContainerFromElement` and the container generator in WPF,
-and `IndexFromContainer` in Avalonia. Only realized containers can be hit, so a virtualized list is safe.
+The handler finds the item under the pointer by hit-testing the bounds of the realized containers, which it
+reads from the items panel of the control. A container is matched to its index by the container generator in
+WPF and by `IndexFromContainer` in Avalonia. Only realized containers can be hit, so a virtualized list is
+safe.
 
-- **Orientation.** A `StackPanel`, `VirtualizingStackPanel` or `WrapPanel` reports its orientation, and the
-  `Orientation` property overrides it. A horizontal list splits an item at half its width and honors the
-  right-to-left flow of the control.
-- **Zones.** `DropZoneCalculator` with the `Reorderable` policy splits a leaf at half its extent, and a node
-  of a tree at a quarter and three quarters. The upper zone is `Before`, the lower is `After` and the middle
-  of a node is `Inside`. An expanded node turns its lower zone into `FirstChild`. The `Sorted` policy is the
-  tree list's default, and the handler does not use it.
-- **Empty space.** A pointer over the control but over no container drops after the nearest item in the layout
-  axis, or at the end of an empty list.
-- **Index.** The request carries the list that receives the items and the index to insert at. The handler
-  finds the index as `IndexOf(targetItem)` in the list that receives the items, moved by the placement. It
-  never takes the index of the container, because in WPF the container index is the order of the view, while
-  the policy changes the `ItemsSource`. `DropIndexOperations` gives the index after the moved items are
-  removed. A drop that leaves the list as it is gets a rejection.
-- **Sorted, filtered, and grouped views.** A filter changes which items are shown and not where they sit in
-  the source, so a drop beside a shown item lands correctly. A view that sorts (`SortDescriptions`) or groups
-  (`IsGrouping`) has a visual order that the source does not keep. So the handler rejects a reorder there with
-  a reason, and a host with such a view drops into its source with a policy of its own.
+- **The orientation comes from the panel.** A `StackPanel`, `VirtualizingStackPanel`, or `WrapPanel` reports
+  its orientation, and the `Orientation` property overrides it. A horizontal list splits an item at half its
+  width and honors the right-to-left flow of the control.
+- **The zones come from `DropZoneCalculator`.** The calculator with the `Reorderable` policy splits a leaf at
+  half its extent, and a node of a tree at a quarter and three quarters. The upper zone is `Before`, the lower
+  is `After`, and the middle of a node is `Inside`. An expanded node turns its lower zone into `FirstChild`.
+  The `Sorted` policy is the tree list's default, and the handler does not use it.
+- **Empty space drops beside the nearest item.** A pointer over the control but over no container is placed by
+  the nearest item along the layout axis: before the first item when the pointer is ahead of it, and after an
+  item when the pointer is past it. An empty list takes the drop at its end, with the `Target` indicator.
+- **The request carries the index to insert at.** It also carries the list that receives the items. The
+  handler takes the index of the container, moved by the placement, only while that list holds the target item
+  at that index, because a filtered view numbers its containers apart from the list. Otherwise, it uses
+  `IndexOf(targetItem)` in that list. `DropIndexOperations` gives the index after the moved items are removed.
+  A drop that leaves the list as it is gets a rejection.
+- **A filtered view works, and a sorted or grouped one refuses a reorder.** A filter changes which items are
+  shown and not where they sit in the source, so a drop beside a shown item lands correctly. A WPF view that
+  sorts (`SortDescriptions`) or groups (`GroupDescriptions`) has a visual order that the source does not keep.
+  So the handler rejects a reorder there with a reason, and a host with such a view drops into its source with
+  a policy of its own. Avalonia has no sorted or grouped view of a plain list, so it has no such rejection.
 - **The key of a position is an index.** The key of a position over a list is the zero-based index of the item
   in the control, boxed. `DropRequest.TargetItem` and `InsertIndex` carry the item and the place in the list.
-- **A tree.** The rows of a `TreeView` are the nodes it shows, in drawing order. A node is the header of its
-  container, because the container also holds its children. The zones are the `Reorderable` zones of
-  `DropZoneCalculator`, as in the zones bullet above. A leaf splits at half its height, and a node that holds
-  items takes the middle half inside, the upper quarter before and the lower quarter after, or it takes the
-  first child when it is expanded. A pointer left of the node under it lands beside the nearest ancestor that
-  the node ends, at the level of the pointer.
-- **The list of a drop.** A drop beside a node lands in the list that holds the node. That is the
-  `ItemsSource` that the template of its parent gave the parent's container, or the list of the control for a
-  top-level node. A drop inside lands at the end of the list of the node, and a drop as its first child lands
-  at its start. A node that the template gave no list takes no drop inside, and a tree built of `TreeViewItem`
-  objects uses their own `Items`.
+- **A tree lists its nodes as rows.** The rows of a `TreeView` are the nodes it shows, in drawing order. A
+  node is the header of its container, because the container also holds its children. The zones are the
+  `Reorderable` zones of `DropZoneCalculator`, as in the zones bullet above. A leaf splits at half its height,
+  and a node that holds items takes the middle half inside, the upper quarter before, and the lower quarter
+  after, or it takes the first child when it is expanded. A drop after the last item of a nested node lands at
+  the level under the pointer: at the depth of the node, or beside the nearest ancestor that the node closes
+  whose depth the pointer reaches.
+- **A drop lands in the list that holds its target.** A drop beside a node lands in the list that holds the
+  node. That is the `ItemsSource` that the template of its parent gave the parent's container, or the list of
+  the control for a top-level node. A drop inside lands at the end of the list of the node, and a drop as its
+  first child lands at its start. A node that the template gave no list takes no drop inside, and a tree built
+  of `TreeViewItem` objects uses their own `Items`.
 - **A move leaves the list that held the node.** The session names the list of the pressed node as its origin,
   and the items of a selection that another parent holds stay out of the drag. A move between two lists of one
   runtime type removes the node from its old list after it arrived in the new one. `ListDropPolicy<T>` serves
   lists of different types.
 - **A node cannot go into its own subtree.** The coordinator refuses a drop on a dragged node and on any node
   under one, through the ancestry that the layout reports.
-- **Hover expansion.** A decision with `ExpandsTarget` expands the hovered node after the delay of the
-  options, from the frame timer that also scrolls. The list policies set it for every drop inside a node, so a
-  collapsed node that holds children opens under a pointer that rests on it.
+- **A hovered node expands after a delay.** A decision with `ExpandsTarget` expands the hovered node after the
+  delay of the options, from the frame timer that also scrolls. The list policies set it for every drop inside
+  a node, so a collapsed node that holds children opens under a pointer that rests on it.
 
-### 6.4 The insertion line, the highlight and the scroll
+### 6.4 The insertion line, the highlight, and the scroll
 
-The handler shows the `DropLine` for `Before`, `After` and `FirstChild`, and the `DropHighlight` for `Inside`
+The handler shows the `DropLine` for `Before`, `After`, and `FirstChild`, and the `DropHighlight` for `Inside`
 (section 8.2). A frame timer runs while a drag is over the target. On each tick it advances the hover timer
 and scrolls the scroll viewer along the layout axis by the step of `AutoScrollCalculator`. That step grows
 with the depth of the pointer into the edge band. `DropState` holds that one step, and
@@ -178,7 +182,7 @@ testable without a window.
   same runtime type. So the item type is the same without a look at `IList<T>`. A pair of lists of different
   types, such as a `List<Trigger>` and an `ObservableCollection<Trigger>`, takes `ListDropPolicy<T>`, which
   accepts every item that is a `T`. Neither policy uses reflection, so trim analysis has nothing to report.
-- **The hooks that change a list.** `ListDropOptions` carries `Insert`, `Remove` and `Move`. `Insert` and
+- **The hooks that change a list.** `ListDropOptions` carries `Insert`, `Remove`, and `Move`. `Insert` and
   `Remove` default to the calls of `IList`. `Move` defaults to `null`, so the policy removes and inserts
   instead. The policy calls `Move` for the reorder of one item only, because the indexes of several moves
   shift each other. A host that wraps an `ObservableCollection<T>` sets `Move` to its `Move`, which raises one
@@ -198,7 +202,7 @@ The look is the one the lookless note decides: templated controls whose keys bel
 | Control | Shows | States |
 | --- | --- | --- |
 | `DropLine` | The insertion line between two items. | |
-| `DropHighlight` | The highlight of the item, subtree or control that a drop goes inside. | |
+| `DropHighlight` | The highlight of the item, subtree, or control that a drop goes inside. | |
 | `DropHint` | The text beside the pointer: the hint of the policy or the reason a drop is refused. | `DropEffect`: `None`, `Move`, `Copy`, `Link` |
 | `DragPreview` | The preview that follows the pointer. Its content is a `DragPreviewModel`. | |
 
@@ -214,14 +218,14 @@ The look is the one the lookless note decides: templated controls whose keys bel
 - **`DropHint.DropEffect` replaces gong's template for each effect.** The property is not named `Effect`,
   because `UIElement.Effect` is the bitmap effect of WPF. The default themes draw the same hint for every
   effect. A host that wants a copy hint of its own sets a trigger or a pseudo-class on one control.
-- **`DragPreviewModel` holds the items.** It carries the dragged items, their count and the label of the
+- **`DragPreviewModel` holds the items.** It carries the dragged items, their count, and the label of the
   source policy. The default template shows the label with the count. A host's `PreviewTemplate` draws the
-  items as it likes, and it replaces gong's preview templates, its multi-item panel and its count limit.
+  items as it likes, and it replaces gong's preview templates, its multi-item panel, and its count limit.
 
 ### 8.2 The indicator host
 
-An items control shows the line, the highlight and the hint in the `AdornerLayer` of its window, in every
-engine. The adorner holds the line, the highlight and the hint, and it arranges them from the item bounds in
+An items control shows the line, the highlight, and the hint in the `AdornerLayer` of its window, in every
+engine. The adorner holds the line, the highlight, and the hint, and it arranges them from the item bounds in
 the target. It clips to the bounds of the target, so that an item scrolled half out of view does not show a
 line outside the control. It is created when a drag enters the target, removed on leave or drop, and invisible
 to hit tests.
@@ -243,14 +247,14 @@ theme files, as the lookless note decides.
 | Key | Styles |
 | --- | --- |
 | `DropLineBackground`, `DropLineThickness` | the insertion line |
-| `DropHighlightBackground`, `DropHighlightBorderBrush`, `DropHighlightBorderThickness`, `DropHighlightCornerRadius` | the highlight of an item, a subtree or a control |
+| `DropHighlightBackground`, `DropHighlightBorderBrush`, `DropHighlightBorderThickness`, `DropHighlightCornerRadius` | the highlight of an item, a subtree, or a control |
 | `DropHintBackground`, `DropHintForeground`, `DropHintPadding`, `DropHintCornerRadius` | the text beside the pointer |
 | `DragPreviewBackground`, `DragPreviewForeground`, `DragPreviewBorderBrush`, `DragPreviewBorderThickness`, `DragPreviewPadding`, `DragPreviewCornerRadius`, `DragPreviewOpacity` | the preview that follows the pointer |
 
-Each key is defined in Light, Dark and HighContrast, and the parity guard compares the key sets.
+Each key is defined in Light, Dark, and HighContrast, and the parity guard compares the key sets.
 
 - **A key that is the same in every variant is defined once in the file of its control.** They are the
-  thickness of the line, the border thickness of the highlight, the radius of the highlight, the hint and the
+  thickness of the line, the border thickness of the highlight, the radius of the highlight, the hint, and the
   preview, the padding of the hint and the preview, and the opacity of the preview.
 - **High contrast keeps the line and the highlight visible, and the preview apart.** The line and the outline
   of the highlight take the hot-track color. The fill of the highlight is a translucent hot-track color, so
