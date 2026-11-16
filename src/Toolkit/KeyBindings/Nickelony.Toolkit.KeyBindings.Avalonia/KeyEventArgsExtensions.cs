@@ -86,7 +86,7 @@ public static class KeyEventArgsExtensions
 	/// <remarks>
 	/// Windows reports AltGr as left Control plus right Alt,
 	/// the report of a genuine Ctrl+Alt chord, so the method reads what the platform adds to tell them apart. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat">guide</see>
 	/// owns the detection rules and what they do on Linux and macOS.
 	/// </remarks>
 	public static bool IsAltGr(this KeyEventArgs e)

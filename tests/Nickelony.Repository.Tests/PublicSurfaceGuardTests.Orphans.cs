@@ -136,12 +136,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.KeyBindings: KeyBindingValidationResult",
-			"scenario: A shortcut editor names the command that owns a colliding chord before it asks to take the chord over (KeyBindingsGuide)."
+			"scenario: A shortcut editor names the command that owns a colliding chord before it asks to take the chord over (KeyBindingsCustomizationGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings: KeyBindingServiceExtensions",
-			"extension: A shortcut editor calls AddBindingAsync and RemoveBindingAsync on the service to edit one binding at a time (KeyBindingsGuide)."
+			"extension: A shortcut editor calls AddBindingAsync and RemoveBindingAsync on the service to edit one binding at a time (KeyBindingsCustomizationGuide)."
 		),
 
 		(
@@ -1141,7 +1141,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.KeyBindings.Avalonia: KeyDownHandlingOptions",
-			"scenario: A host passes it to HandleKeyDown to dispatch AltGr strokes on Windows (KeyBindingsGuide)."
+			"scenario: A host passes it to HandleKeyDown to dispatch AltGr strokes on Windows (KeyBindingsHostingGuide)."
 		),
 
 		(
@@ -1151,49 +1151,49 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.KeyBindings.Wpf: KeyDownHandlingOptions",
-			"scenario: A host passes it to HandleKeyDown to dispatch auto-repeat or AltGr strokes (KeyBindingsGuide)."
+			"scenario: A host passes it to HandleKeyDown to dispatch auto-repeat or AltGr strokes (KeyBindingsHostingGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings.Wpf: KeyGestureDisplayTextFormatter",
-			"scenario: A WPF host whose menus show the text of WPF's own KeyGesture assigns it, so the two texts match (KeyBindingsGuide)."
+			"scenario: A WPF host whose menus show the text of WPF's own KeyGesture assigns it, so the two texts match (KeyBindingsCustomizationGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings: IKeyBindingResolver",
-			"scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsGuide)."
+			"scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsHostingGuide)."
 		),
 
 		("Toolkit.KeyBindings: IKeyBindingService", "adopter: tomb-gate4 MenuService and the studio lifecycle coordinator take it."),
 
 		(
 			"Toolkit.KeyBindings: IKeyDisplayTextFormatter",
-			"scenario: KeyBindingServiceOptions takes it, the adapters implement it, and a host with its own display format implements it too (KeyBindingsGuide)."
+			"scenario: KeyBindingServiceOptions takes it, the adapters implement it, and a host with its own display format implements it too (KeyBindingsCustomizationGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings: KeyBindingLayoutCollision",
-			"scenario: A key binding editor reads each collision that GetLayoutCollisions returns and shows it as a warning (KeyBindingsGuide)."
+			"scenario: A key binding editor reads each collision that GetLayoutCollisions returns and shows it as a warning (KeyBindingsHostingGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings: KeyBindingOverrideChord",
-			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
+			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsCustomizationGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings: KeyBindingOverrideEntry",
-			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
+			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsCustomizationGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings: KeyBindingOverrideStroke",
-			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
+			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsCustomizationGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings: KeyBindingTier",
-			"scenario: A host that implements IKeyBindingResolver answers about the tier that each call names (KeyBindingsGuide)."
+			"scenario: A host that implements IKeyBindingResolver answers about the tier that each call names (KeyBindingsHostingGuide)."
 		),
 
 		("Lsp.Client: ILanguageServerConnection", "scenario: A host with its own transport or connection uses the seam (ClientGuide)."),

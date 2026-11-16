@@ -84,7 +84,7 @@ public static class KeyBindingDispatcherExtensions
 	/// <item><description>The AltGr filter acts on Windows only.</description></item>
 	/// </list>
 	/// <para>
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see> owns
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat">guide</see> owns
 	/// the repeat and AltGr rules.
 	/// </para>
 	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled']/*"/>

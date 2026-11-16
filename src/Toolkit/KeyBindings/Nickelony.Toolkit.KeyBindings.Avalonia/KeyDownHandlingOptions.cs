@@ -32,7 +32,7 @@ public sealed record KeyDownHandlingOptions
 	/// a repeat that the <see cref="KeyRepeatGate"/> ignores reports the outcome of the press it repeats,
 	/// so a host that marks the event handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/>
 	/// keeps the repeat from a focused control that binds the same gesture. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat">guide</see>
 	/// lists the cases.
 	/// </remarks>
 	public bool ConsumeRepeatOfConsumedPress { get; init; } = true;

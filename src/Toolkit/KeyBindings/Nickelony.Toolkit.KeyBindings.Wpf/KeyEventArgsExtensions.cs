@@ -92,7 +92,7 @@ public static class KeyEventArgsExtensions
 	/// Windows reports AltGr as left Control plus right Alt, the report of a genuine Ctrl+Alt chord.
 	/// <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> drops
 	/// an AltGr stroke by default, and <see cref="KeyDownHandlingOptions.IgnoreAltGr"/> turns the filter off. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat">guide</see>
 	/// owns the detection rules.
 	/// </remarks>
 	public static bool IsAltGr(this KeyEventArgs e)

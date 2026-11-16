@@ -59,11 +59,11 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 - **Key positions.** The place comes from the scan code of the keyboard message that WPF routes, and
   `KeyLayoutSource` reads the layout of the UI thread, so a stroke by position shows the key that the user presses.
   `KeyChordRecorderExtensions.Record` captures a shortcut by character or by position. The
-  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#reading-a-press-in-an-adapter) owns the rules.
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#reading-a-press-in-an-adapter) owns the rules.
 - **Handled events.** An event another handler already marked handled is never dispatched.
 - **Dropped strokes.** Auto-repeat and AltGr strokes are dropped unless `KeyDownHandlingOptions` opts them back in, as
   `new KeyDownHandlingOptions { IgnoreAutoRepeat = false }` does for a command meant to repeat while the key is held. The
-  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat) owns the AltGr detection and the repeat rules.
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat) owns the AltGr detection and the repeat rules.
 - **Display text.** `KeyGestureDisplayTextFormatter` renders the text WPF's converter produces: `Meta` as
   `Windows+`, letters and main-row digits as characters, WPF's key text for the rest (so `Slash` renders as
   `OemQuestion`), and a chord's strokes joined with a comma.

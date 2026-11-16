@@ -135,7 +135,7 @@ because that chord resolves to the command of the context.
 
 ## 5. How this composes with the priority chain
 
-The [guide](KeyBindingsGuide.md#dispatch-and-hosting) says which mechanism serves modes and which serves panes.
+The [guide](KeyBindingsHostingGuide.md#dispatch-and-hosting) says which mechanism serves modes and which serves panes.
 The two compose without interference. Every pane's dispatcher receives the one active token, so a mode-scoped
 binding resolves only while its mode is active, and the chain still routes a chord continuation to the dispatcher
 that owns it.
@@ -153,7 +153,7 @@ that owns it.
   resolves to at most one command per active context" is the invariant behind the lookup, the bindings of a
   command, the display text and every conflict outcome. Relaxing it makes dispatch order-sensitive and turns
   `Conflict` into advice. A tier of a `KeyBindingDispatcherChain` gives the same behavior with a catalog per
-  condition, and the [guide](KeyBindingsGuide.md#two-commands-on-one-chord) shows it.
+  condition, and the [guide](KeyBindingsHostingGuide.md#two-commands-on-one-chord) shows it.
 - **An ordered rule list in which the last matching rule wins**, as VS Code answers that question. Rejected: it
   makes dispatch order-sensitive.
 - **Per-binding conditions stored in the user override file.** Rejected: predicates are application structure,
