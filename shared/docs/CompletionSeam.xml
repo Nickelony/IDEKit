@@ -57,10 +57,13 @@
 
 		<member name="MeasureRequiredWidth">
 			<summary>
-			  Measures the width that the completion popup needs
-			  to show the items without clipping them, under the item template, the chrome and the font that the popup's
-			  list carries now, which a host sets on the list and which is not read from the editor.
+			  Measures the width that the completion popup needs to show its items without clipping them, under the item
+			  template, the chrome, and the font of the popup's list.
 			</summary>
+			<remarks>
+			  The host sets the item template and the font on the list, and the measurement does not read them from the
+			  editor.
+			</remarks>
 			<param name="popup">
 			  The completion popup whose item template, item container style and font the measurement reproduces.
 			</param>
