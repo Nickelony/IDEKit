@@ -107,7 +107,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A clean document whose file is missing keeps its text
+	/// A clean document whose file is missing keeps its text, records the missing stamp,
 	/// and reports <see cref="DocumentReloadOutcome.FileMissing"/>.
 	/// </description>
 	/// </item>
