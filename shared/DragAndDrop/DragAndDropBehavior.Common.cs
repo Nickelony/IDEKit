@@ -15,18 +15,32 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// items controls.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Set <c>IsDragSource</c> and <c>IsDropTarget</c> on a list box and it reorders its items by drag, with no code
-/// and no policy. Two lists exchange items by move, and by copy with the copy key, when a window sets one <c>Hub</c>
-/// that both find. A tree list takes its hub in its constructor, so the same hub reaches a list box and a tree list,
-/// and a row of one drops on the other under the policies of both.
-/// </para>
-/// <para>
-/// The properties bind, so a view model supplies the policies. A policy decides what is dragged and what is accepted,
-/// and the behavior never changes a list itself, so a host with a model or an undo stack sets the hooks
-/// of <see cref="ListDropOptions"/> or writes its own <see cref="IDropPolicy"/>. A list that has the keyboard focus
-/// also reorders its selected items with Alt+Up and Alt+Down through the same policy.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Set <c>IsDragSource</c> and <c>IsDropTarget</c> on a list box, and it reorders its items by drag, with no code
+/// and no policy.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Two lists exchange items by move, or by copy with the copy key, when a window sets one <c>Hub</c> that both find.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A tree list takes its hub in its constructor, so one hub reaches both kinds of list, and a row of either drops
+/// on the other under both policies.
+/// </description>
+/// </item>
+/// <item><description>The properties bind, so a view model supplies the policies.</description></item>
+/// <item>
+/// <description>
+/// A policy decides what is dragged and accepted, and the behavior never changes a list itself, so a host with a model
+/// or an undo stack sets the hooks of <see cref="ListDropOptions"/> or writes its own <see cref="IDropPolicy"/>.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static partial class DragAndDropBehavior
 {

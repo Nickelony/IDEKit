@@ -12,24 +12,44 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// The layout of the rows of a tree view, which turns a pointer position into the place
-/// a drop lands before, after or inside a node.
+/// The layout of the rows of a tree view, which turns a pointer position into the place a drop lands before, after
+/// or inside a node.
 /// </summary>
 /// <param name="element">The tree view whose rows the layout measures.</param>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The rows are the shown nodes in the order the tree draws them, and the key of a position is the index
-/// of a row, boxed. A node holds its children in the list that its parent names, which is the <c>ItemsSource</c>
-/// that a hierarchical template gives its container, so a drop beside a node lands in the list of its parent and a drop
-/// inside a node lands in the list of the node. A node whose container has no such list takes no drop inside.
-/// </para>
-/// <para>
-/// The zones are the ones of the tree list, from <see cref="DropZoneCalculator"/>: a leaf splits at half its height,
-/// and a node that holds items takes the middle half inside. A pointer left of the item under it lands
-/// beside the nearest ancestor whose last row that item is. The rows are measured once for each pointer event,
-/// because measuring a row reads its template, and <see cref="Invalidate"/> starts the next event. The members belong
-/// to the UI thread.
-/// </para>
+/// of a row, boxed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A node holds its children in the <c>ItemsSource</c> that a hierarchical template gives its container. A drop
+/// beside a node lands in the list of its parent, a drop inside lands in the list of the node, and a node
+/// whose container has no such list takes no drop inside.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The zones are those of the tree list in <see cref="DropZoneCalculator"/>: a leaf splits at half its height,
+/// and a node that holds items takes the middle half inside.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A pointer left of the item under it lands beside the nearest ancestor whose last row that item is.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The rows are measured once for each pointer event, because measuring a row reads its template,
+/// and <see cref="Invalidate"/> starts the next event.
+/// </description>
+/// </item>
+/// <item><description>The members belong to the UI thread.</description></item>
+/// </list>
 /// </remarks>
 internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 {
