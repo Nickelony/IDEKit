@@ -5,12 +5,12 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host uses it on a thread that has a pump but no WPF
-/// or Avalonia dispatcher, such as a Windows Forms form, a console host with a pump, or a test. The dispatcher thread
-/// is the creating thread. Its <see cref="SynchronizationContext.Current"/> carries the work to it, so a continuation
-/// that an <see langword="await"/> on that thread resumes returns through the same context,
-/// which must run what it receives on the creating thread. A context that runs posted work on another thread,
-/// such as a pool-backed subclass, makes <see cref="CheckAccess"/> report the wrong thread.
+/// A host uses it on a thread that has a pump but no WPF or Avalonia dispatcher,
+/// such as a Windows Forms form, a console host with a pump, or a test. The dispatcher thread is the creating thread.
+/// Its <see cref="SynchronizationContext.Current"/> carries the work to it, so when an <see langword="await"/>
+/// on that thread resumes, its continuation returns through the same context, which must run what it receives
+/// on the creating thread. A context that runs posted work on another thread, such as a pool-backed subclass,
+/// makes <see cref="CheckAccess"/> report the wrong thread.
 /// </para>
 /// <para>
 /// A context has one queue, so the priority of <see cref="Post"/> changes nothing. A context that rejects
