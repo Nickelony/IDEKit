@@ -31,20 +31,20 @@ using PlacementTarget = System.Windows.UIElement;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Drives the quick pick of the sample: the files, the commands, the open editors, the go to line and the symbol modes,
-/// in a popup near the top of the main window.
+/// Drives the quick pick of the sample, a popup with its files, commands, open editors, go to line and symbol modes, near the
+/// top of the main window.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The files mode has no prefix, so it opens with Ctrl+P; the other modes are picked by typing their prefix,
-/// and <c>?</c> lists them. The icon of a command is a dot in the color of its category, and an unsaved document shows
-/// an orange dot, which shows how the popup asks the host for the image of an icon key. A file name followed by a colon
+/// and <c>?</c> lists them. A command's icon is a dot in the color of its category, and an unsaved document shows
+/// an orange dot, which shows how the popup asks the host for an image. A file name followed by a colon
 /// and a line, as in <c>sample.lua:12</c>, opens the file at that line.
 /// </para>
 /// <para>
 /// Ctrl+Shift+O opens the symbols of the active document (<c>@</c>, and <c>@:</c> grouped by kind), and Ctrl+T searches
-/// the symbols of the workspace (<c>#</c>) in the language servers that run. The icon of a symbol is a dot in the color
-/// of the group its kind belongs to.
+/// workspace symbols (<c>#</c>) in running language servers. A symbol's icon is a dot in the color
+/// of the group of its kind.
 /// </para>
 /// </remarks>
 internal sealed partial class SampleQuickPick : IDisposable
@@ -266,8 +266,10 @@ internal sealed partial class SampleQuickPick : IDisposable
 	private string[] GetClosedPaths() => [.. _closed];
 
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
-	// A negative line counts from the end of the file. Ctrl+Enter opens the file in the group beside the active one, in the view that group
-	// shows already or else in a new one, and in a new group to the right when no group stands beside.
+	// A negative line counts from the end of the file.
+
+	// Ctrl+Enter opens the file in the group beside the active one, in the view that group shows or in a new one, and in a new group to the
+	// right when no group stands beside.
 	private static async Task OpenFileAsync(Func<string, Task> openFileAsync, SampleTabs tabs, FileOpenRequest request)
 	{
 		await openFileAsync(request.FilePath);
