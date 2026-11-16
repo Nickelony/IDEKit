@@ -34,9 +34,8 @@ public static class PngCodec
 	/// <summary>Reads the pixels of a PNG file whose image has at most the given number of pixels.</summary>
 	/// <param name="pngBytes">The complete content of the file.</param>
 	/// <param name="maxPixels">
-	/// The most pixels, as width times height, that the image may have. The decoder reads the size from the header
-	/// and refuses a larger image before it allocates any pixel, so a few kilobytes of compressed data cannot make
-	/// it allocate hundreds of megabytes.
+	/// The most pixels, as width times height, that the image may have. The decoder reads the header and refuses
+	/// a larger image before it allocates any pixel, so a few kilobytes of data cannot allocate hundreds of megabytes.
 	/// </param>
 	/// <returns>The image, with 8 bits per channel and straight alpha.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxPixels"/> is less than 1.</exception>

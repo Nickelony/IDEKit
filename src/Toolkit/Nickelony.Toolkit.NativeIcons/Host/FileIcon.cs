@@ -75,13 +75,15 @@ public sealed record FileIconRequest
 	public FileIconSizeKind Size { get; init; } = FileIconSizeKind.Large;
 
 	/// <summary>
-	/// The edge in pixels to ask for instead of <see cref="Size"/>,
-	/// or <see langword="null"/> to use it. Windows takes the nearest of its four sizes, and macOS renders
-	/// the size asked for. Linux takes the nearest size of the icon theme.
+	/// The edge in pixels to ask for instead of <see cref="Size"/>, or <see langword="null"/> to use it.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The value is outside the range from 1 to <see cref="RasterImage.MaxSize"/>.
 	/// </exception>
+	/// <remarks>
+	/// Windows takes the nearest of its four sizes, macOS renders the size asked for, and Linux takes the nearest size
+	/// of the icon theme.
+	/// </remarks>
 	public int? PixelSize
 	{
 		get => _pixelSize;
@@ -98,10 +100,12 @@ public sealed record FileIconRequest
 	}
 
 	/// <summary>
-	/// Whether the lookup may answer with an SVG file of the icon theme; the default is <see langword="true"/>.
+	/// Whether the lookup may answer with an SVG file of the icon theme; defaults to <see langword="true"/>.
+	/// </summary>
+	/// <remarks>
 	/// A host that cannot draw SVG sets <see langword="false"/>, and the lookup then looks for raster images
 	/// only and goes on to the next icon name. Windows and macOS always answer with a raster image.
-	/// </summary>
+	/// </remarks>
 	public bool AllowVector { get; init; } = true;
 }
 

@@ -44,14 +44,16 @@ public sealed record ApplicationIconRequest
 
 	/// <summary>
 	/// The edges in pixels of the images in the executable and the <c>.ico</c> file;
-	/// the default is 16, 20, 24, 32, 40, 48, 64 and 256, which cover the display scales of Windows.
-	/// The sizes below 256 are stored as bitmaps and 256 as PNG.
+	/// defaults to 16, 20, 24, 32, 40, 48, 64 and 256.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is empty.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// A size is outside the range from 1 to <see cref="IconFileCodec.MaxImageSize"/>.
 	/// </exception>
+	/// <remarks>
+	/// The defaults cover the display scales of Windows. The sizes below 256 are stored as bitmaps and 256 as PNG.
+	/// </remarks>
 	public IReadOnlyList<int> WindowsSizes
 	{
 		get => _windowsSizes;

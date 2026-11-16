@@ -94,11 +94,11 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 		}
 	}
 
-	/// <summary>
-	/// Cuts the extra large image out of a jumbo image that holds nothing else. The jumbo list
-	/// always has the full edge, and for a file whose icon has no image that large the shell draws the extra large
-	/// image into the top-left corner of an empty canvas.
-	/// </summary>
+	/// <summary>Cuts the extra large image out of a jumbo image that holds nothing else.</summary>
+	/// <remarks>
+	/// The jumbo list always has the full edge, and for a file whose icon has no image that large the shell draws
+	/// the extra large image into the top-left corner of an empty canvas.
+	/// </remarks>
 	private static RasterImage CropToExtraLarge(RasterImage jumbo, int index)
 	{
 		if (ShellIconInterop.GetImageList(ListOf(FileIconSizeKind.ExtraLarge)) is not { } list)

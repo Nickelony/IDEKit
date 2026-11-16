@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// of the file unless <see cref="ExecutableIconWriteOptions.GroupId"/> names another, and keeps every other resource,
 /// such as the manifest and the version. It leaves the virtual address of every other section
 /// as it is, so the executable runs as before. The new resource section stays where it was when it still fits
-/// before the next section, and otherwise, moves behind the last section and leaves its old range as an empty
+/// before the next section; otherwise, it moves behind the last section and leaves its old range as an empty
 /// section named <c>.gap</c>, because the loader maps sections without a gap. An executable with no resource section
 /// is refused with a <see cref="NotSupportedException"/>.
 /// </para>

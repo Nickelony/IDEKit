@@ -70,11 +70,12 @@ public sealed record IconThemeOptions
 	}
 
 	/// <summary>
-	/// The bytes of an SVG file to write to the <c>scalable</c> folder,
-	/// or <see langword="null"/> to write none; the writer does not draw it, so the PNG files still come
-	/// from the source images.
+	/// The bytes of an SVG file to write to the <c>scalable</c> folder, or <see langword="null"/> to write none.
 	/// </summary>
 	/// <exception cref="ArgumentException">The value holds no <c>&lt;svg</c> element.</exception>
+	/// <remarks>
+	/// The writer does not draw the SVG file, so the PNG files still come from the source images.
+	/// </remarks>
 	public ReadOnlyMemory<byte>? Svg
 	{
 		get => _svg;

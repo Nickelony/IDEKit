@@ -7,24 +7,41 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <c>Info.plist</c> at it, on any platform.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The writer scales the source to the sizes of <see cref="AppBundleIconOptions.Sizes"/>,
 /// writes <c>Contents/Resources/{name}.icns</c> and sets <c>CFBundleIconFile</c> in <c>Contents/Info.plist</c>
-/// to the name. It edits the XML text of the property list in place, so the other keys, the comments,
-/// the indentation and the line terminators stay as they are. It writes the icon file first, so the property list
-/// never names a file that is missing.
-/// </para>
-/// <para>
+/// to the name. It writes the icon file first, so the property list never names a file that is missing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It edits the XML text of the property list in place, so the other keys, the comments, the indentation and the line
+/// terminators stay as they are.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A binary property list, an <c>Info.plist</c> with no dictionary at its root, and one that is not UTF-8
 /// are not edited, and the outcome says so. A file is UTF-8 when its bytes are valid and its XML declaration,
-/// if it has one, names no other encoding. An <c>Info.plist</c> that names <c>CFBundleIconName</c> points
-/// at an icon of an asset catalog, which macOS prefers to the icon file, and the writer does not build a catalog:
-/// it leaves that key alone and reports it in <see cref="IconTargetResult.Detail"/>.
-/// </para>
-/// <para>
+/// if it has one, names no other encoding.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An <c>Info.plist</c> that names <c>CFBundleIconName</c> points at an icon of an asset catalog,
+/// which macOS prefers to the icon file. The writer does not build a catalog, so it leaves that key alone and reports
+/// it in <see cref="IconTargetResult.Detail"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A change to the files of a bundle invalidates its code signature. The host signs the bundle
 /// after it writes the icon, and touches the bundle so Finder shows the new icon.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class AppBundleIconWriter
 {

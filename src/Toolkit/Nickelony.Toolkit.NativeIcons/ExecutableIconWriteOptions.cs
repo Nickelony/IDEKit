@@ -4,18 +4,37 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// Chooses the resource ids that <see cref="ExecutableIconWriter"/> gives the icon group and its images.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A Windows executable names each icon image by a number and each group icon by a number or by a name
-/// such as <c>MAINICON</c>, which Delphi, Lazarus, Visual Basic 6 and MFC builds use. The shell shows the first group
-/// icon of the file: a named one if the file has any, and otherwise the one with the lowest number, so a group written
-/// under a lower id than the existing ones becomes the application icon.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A Windows executable names each icon image by a number, and each group icon by a number or by a name
+/// such as <c>MAINICON</c>, which Delphi, Lazarus, Visual Basic 6 and MFC builds use.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The shell shows the first group icon of the file:
+/// a named one if the file has any, and otherwise the one with the lowest number. So a group written under a lower id
+/// than the existing ones becomes the application icon.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A group that already has the chosen id is replaced together with its images, and the other groups stay.
-/// The default keeps the group and the ids of the file's own first icon, or uses the id 1 in a file
-/// that has none. A new numbered group cannot sort before a named one, so in a file whose first group is named
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default keeps the group and the ids of the file's own first icon, or uses the id 1 in a file that has none.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A new numbered group cannot sort before a named one. So in a file whose first group is named,
 /// a <see cref="GroupId"/> that no group has replaces the named group and keeps its name.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed record ExecutableIconWriteOptions
 {
@@ -28,10 +47,12 @@ public sealed record ExecutableIconWriteOptions
 	public static ExecutableIconWriteOptions Default { get; } = new();
 
 	/// <summary>
-	/// The id of the group icon to write, or <see langword="null"/> to replace the first group icon of the file;
-	/// an id that the file lacks replaces the named first group instead when there is one.
+	/// The id of the group icon to write, or <see langword="null"/> to replace the first group icon of the file.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is outside the range from 1 to 65535.</exception>
+	/// <remarks>
+	/// An id that the file lacks replaces the named first group instead, when the file has one.
+	/// </remarks>
 	public int? GroupId
 	{
 		get => _groupId;
