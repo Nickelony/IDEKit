@@ -241,7 +241,7 @@ public sealed class UndoSpanningTests
 		UndoResult result = await a.UndoHereOnlyAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.Contains("a.lua is busy.", result.Message);
+		Assert.Contains("a.lua is busy.", result.Message!);
 
 		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoDescriptions]);
 		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. b.UndoDescriptions]);

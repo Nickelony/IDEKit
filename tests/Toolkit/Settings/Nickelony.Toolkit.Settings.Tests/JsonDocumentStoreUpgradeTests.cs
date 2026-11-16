@@ -150,7 +150,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 		JsonDocumentLoadResult<FakeEvolvingSettings> load = await store.LoadAsync(Token);
 
 		Assert.AreEqual(JsonDocumentLoadOutcome.Rejected, load.Outcome);
-		Assert.Contains("not a whole number", load.RejectionReason);
+		Assert.Contains("not a whole number", load.RejectionReason!);
 
 		Assert.AreEqual(JsonDocumentSaveOutcome.Rejected, (await store.SaveAsync(new FakeEvolvingSettings(), Token)).Outcome);
 		Assert.AreEqual(json, await File.ReadAllTextAsync(path, Token));
@@ -169,8 +169,8 @@ public sealed class JsonDocumentStoreUpgradeTests
 
 		Assert.AreEqual(JsonDocumentLoadOutcome.Rejected, load.Outcome);
 
-		Assert.Contains("from version 0 failed", load.RejectionReason);
-		Assert.Contains("no Width", load.RejectionReason);
+		Assert.Contains("from version 0 failed", load.RejectionReason!);
+		Assert.Contains("no Width", load.RejectionReason!);
 
 		Assert.IsInstanceOfType<InvalidOperationException>(load.Exception);
 	}
@@ -190,7 +190,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 		JsonDocumentSaveResult saved = await store.SaveAsync(new FakeEvolvingSettings(), Token);
 
 		Assert.AreEqual(JsonDocumentLoadOutcome.Rejected, load.Outcome);
-		Assert.Contains("newer version", load.RejectionReason);
+		Assert.Contains("newer version", load.RejectionReason!);
 		Assert.AreEqual(JsonDocumentSaveOutcome.Rejected, saved.Outcome);
 		Assert.AreSequenceEqual(original, await File.ReadAllBytesAsync(path, Token));
 	}

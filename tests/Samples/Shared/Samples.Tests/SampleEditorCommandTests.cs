@@ -220,7 +220,7 @@ public sealed class SampleEditorCommandTests
 				CommandRunResult result = await RunAsync(workbench, "editor.goTo", Json(new { line = 9 }));
 
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
-				Assert.Contains("lines 0 to 2", result.Message);
+				Assert.Contains("lines 0 to 2", result.Message!);
 				Assert.AreEqual(2, pane.Editor.CaretOffset);
 			}
 		);
@@ -264,7 +264,7 @@ public sealed class SampleEditorCommandTests
 				CommandRunResult outsideResult = await RunAsync(workbench, "editor.openDocument", Json(new { path = outside }));
 
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, outsideResult.Outcome);
-				Assert.Contains("outside the workspace folders", outsideResult.Message);
+				Assert.Contains("outside the workspace folders", outsideResult.Message!);
 
 				CommandRunResult missing = await RunAsync(
 					workbench,
@@ -387,7 +387,7 @@ public sealed class SampleEditorCommandTests
 					CommandRunResult refused = await RunAsync(workbench, "editor.runCommand", Json(new { id }));
 
 					Assert.AreEqual(CommandRunOutcome.InvalidArguments, refused.Outcome, id);
-					Assert.Contains($"No editor command has the id '{id}'", refused.Message);
+					Assert.Contains($"No editor command has the id '{id}'", refused.Message!);
 				}
 
 				Assert.AreEqual("local unsaved = 1\nprint(unsaved)\n", pane.Editor.Text.Replace("\r\n", "\n", StringComparison.Ordinal));

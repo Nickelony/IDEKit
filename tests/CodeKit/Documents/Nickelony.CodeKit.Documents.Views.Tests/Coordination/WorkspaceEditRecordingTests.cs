@@ -174,7 +174,7 @@ public sealed class WorkspaceEditRecordingTests
 		UndoResult refused = await host.Histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
-		Assert.Contains("first.lua", refused.Message);
+		Assert.Contains("first.lua", refused.Message!);
 
 		Assert.IsTrue(history.CanUndo);
 		Assert.AreEqual("changed by someone else", File.ReadAllText(host.First));
@@ -234,7 +234,7 @@ public sealed class WorkspaceEditRecordingTests
 		UndoResult result = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.NothingToApply, result.Outcome);
-		Assert.Contains("a file that the edit deleted", result.Message);
+		Assert.Contains("a file that the edit deleted", result.Message!);
 		Assert.IsFalse(File.Exists(host.Second));
 	}
 

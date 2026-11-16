@@ -84,7 +84,7 @@ public sealed class EditorUndoWorkspaceEditTests
 		UndoResult here = await historyB.UndoHereOnlyAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, here.Outcome);
-		Assert.Contains("cannot be cut", here.Message);
+		Assert.Contains("cannot be cut", here.Message!);
 
 		Assert.AreEqual("-- beta", File.ReadAllText(pathB));
 		Assert.AreEqual("-- gamma", File.ReadAllText(pathC));

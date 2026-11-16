@@ -164,7 +164,7 @@ public sealed class LoginShellEnvironmentReaderTests
 		Assert.AreEqual(LoginShellEnvironmentOutcome.Failed, result.Outcome);
 		Assert.IsEmpty(result.Variables);
 
-		Assert.Contains("command not found: nvm", result.StandardError);
+		Assert.Contains("command not found: nvm", result.StandardError!);
 	}
 
 	[TestMethod]

@@ -48,7 +48,7 @@ public sealed class FileOperationRunnerTests
 		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
 		Assert.HasCount(2, result.CompletedSteps);
 
-		Assert.Contains("create-file failed", result.Message);
+		Assert.Contains("create-file failed", result.Message!);
 		Assert.IsEmpty(result.ResultPaths);
 	}
 

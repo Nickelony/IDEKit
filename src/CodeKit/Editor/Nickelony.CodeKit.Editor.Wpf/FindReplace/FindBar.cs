@@ -94,10 +94,10 @@ public partial class FindBar : Control
 
 	private void SetHasProblem(bool hasProblem) => SetValue(s_hasProblemPropertyKey, hasProblem);
 
-	private static void SetSummaryToolTip(string? toolTip)
+	private void SetSummaryToolTip(string? toolTip)
 	{
-		if (_summary is not null)
-			_summary.ToolTip = toolTip;
+		if (SummaryPart is not null)
+			SummaryPart.ToolTip = toolTip;
 	}
 
 	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
@@ -105,9 +105,9 @@ public partial class FindBar : Control
 	{
 		(Control? Part, string Name, string ToolTip)[] described =
 		[
-			(_findBox, "Find", "Find"),
-			(_replaceBox, "Replace with", "Replace"),
-			(_matchCase, "Match case", "Match case (Alt+C)"),
+			(FindBoxPart, "Find", "Find"),
+			(ReplaceBoxPart, "Replace with", "Replace"),
+			(MatchCasePart, "Match case", "Match case (Alt+C)"),
 			(_matchWholeWord, "Match whole word", "Match whole word (Alt+W)"),
 			(_useRegex, "Use regular expression", "Use regular expression (Alt+R)"),
 			(_preserveCase, "Preserve case", "Preserve case (Alt+P)"),
@@ -136,7 +136,7 @@ public partial class FindBar : Control
 		if (box is null)
 			return;
 
-		void handler(object _1, TextChangedEventArgs _2) => edited();
+		TextChangedEventHandler handler = (_, _) => edited();
 
 		box.TextChanged += handler;
 		_partSubscriptions.Add(new ActionSubscription(() => box.TextChanged -= handler));
@@ -147,7 +147,7 @@ public partial class FindBar : Control
 		if (part is not ButtonBase button)
 			return;
 
-		void handler(object _1, RoutedEventArgs _2) => clicked();
+		RoutedEventHandler handler = (_, _) => clicked();
 
 		button.Click += handler;
 		_partSubscriptions.Add(new ActionSubscription(() => button.Click -= handler));
@@ -167,7 +167,7 @@ public partial class FindBar : Control
 	private void AttachKeyHandlers()
 	{
 		PreviewKeyDown += (_, e) =>
-			e.Handled |= HandleKeyEvent(e, _replaceBox?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox);
+			e.Handled |= HandleKeyEvent(e, ReplaceBoxPart?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox);
 
 		_editor.TextArea.PreviewKeyDown += (_, e) => e.Handled |= HandleKeyEvent(e, KeySourceKind.Editor);
 	}

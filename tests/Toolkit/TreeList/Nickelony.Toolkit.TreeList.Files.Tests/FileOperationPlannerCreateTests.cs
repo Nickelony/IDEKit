@@ -91,7 +91,7 @@ public sealed class FileOperationPlannerCreateTests
 		FileOperationPlan plan = CreatePlanner().PlanCreate(_tree.Root, "src/new.cs", isFolder: false);
 
 		Assert.IsTrue(plan.IsRefused);
-		Assert.Contains("is a file", plan.Issue?.Message);
+		Assert.Contains("is a file", plan.Issue?.Message!);
 	}
 
 	[TestMethod]

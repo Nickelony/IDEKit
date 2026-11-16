@@ -297,6 +297,6 @@ public sealed class FileTreeSourceNestingTests
 		);
 
 		Assert.AreEqual(TransferEffects.Copy, effect);
-		Assert.Contains("Copy a.txt to", host.Coordinator.State.Hint);
+		Assert.Contains("Copy a.txt to", host.Coordinator.State.Hint!);
 	}
 }

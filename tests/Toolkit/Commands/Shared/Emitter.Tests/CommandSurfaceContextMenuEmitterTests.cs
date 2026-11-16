@@ -107,7 +107,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 
 		Assert.IsEmpty(ItemsOf(menu), "The menu is written when it is about to open.");
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 		Open(menu, owner);
 
 		IReadOnlyList<object?> items = ItemsOf(menu);
@@ -141,7 +141,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 
 		Button owner = CreateOwner(menu);
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 
 		Open(menu, owner);
 		Assert.HasCount(1, ItemsOf(menu));
@@ -166,7 +166,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		ContextMenu menu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["file.save"]);
 		Button owner = CreateOwner(menu);
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 		Open(menu, owner);
 
 		var save = (MenuItem)ItemsOf(menu)[0]!;
@@ -193,7 +193,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		ContextMenu menu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["file.save"]);
 		Button owner = CreateOwner(menu);
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 		Open(menu, owner);
 
 		var save = (MenuItem)ItemsOf(menu)[0]!;
@@ -217,7 +217,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		ContextMenu menu = CommandSurfaceEmitter.CreateContextMenu(surface, () => []);
 		Button owner = CreateOwner(menu);
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 		Open(menu, owner);
 		Flush();
 
@@ -236,7 +236,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 
 		Button owner = CreateOwner(menu);
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 		Open(menu, owner);
 
 		var more = (MenuItem)ItemsOf(menu)[1]!;
@@ -255,7 +255,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		ContextMenu menu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["file.new"], createIcon: key => $"icon:{key}");
 		Button owner = CreateOwner(menu);
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 		Open(menu, owner);
 
 		Assert.AreEqual("icon:new", ((MenuItem)ItemsOf(menu)[0]!).Icon);
@@ -294,7 +294,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		ContextMenu menu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["file.new", "file.save"]);
 		Button owner = CreateOwner(menu);
 
-		using HostWindow window = Host.ShowInHostWindow(owner);
+		using var window = Host.ShowInHostWindow(owner);
 
 		owner.Focus();
 		Flush();

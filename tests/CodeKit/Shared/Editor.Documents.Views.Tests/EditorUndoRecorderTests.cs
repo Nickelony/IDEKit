@@ -295,7 +295,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.UndoStack.Undo();
 
 		Assert.IsFalse(pane.History.CanUndo);
-		Assert.Contains("undo outside the history", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message);
+		Assert.Contains("undo outside the history", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message!);
 	}
 
 	[TestMethod]
@@ -308,7 +308,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.UndoStack.ClearAll();
 
 		Assert.IsFalse(pane.History.CanUndo);
-		Assert.Contains("cleared its undo stack", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message);
+		Assert.Contains("cleared its undo stack", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message!);
 	}
 
 	[TestMethod]
@@ -400,7 +400,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.UndoStack = new UndoStack();
 
 		Assert.IsFalse(pane.History.CanUndo);
-		Assert.Contains("cleared its undo stack", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message);
+		Assert.Contains("cleared its undo stack", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message!);
 
 		pane.Editor.Document.Replace(0, 3, "six");
 

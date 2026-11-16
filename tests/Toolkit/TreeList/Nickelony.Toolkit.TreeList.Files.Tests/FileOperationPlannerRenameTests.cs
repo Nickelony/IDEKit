@@ -82,7 +82,7 @@ public sealed class FileOperationPlannerRenameTests
 	public void PlanRename_WithASeparator_ExplainsThatAMoveChangesTheFolder()
 	{
 		string file = _tree.AddFile("a.txt");
-		Assert.Contains("Move the item", CreatePlanner().PlanRename(file, "x/y").Issue?.Message);
+		Assert.Contains("Move the item", CreatePlanner().PlanRename(file, "x/y").Issue?.Message!);
 	}
 
 	[TestMethod]

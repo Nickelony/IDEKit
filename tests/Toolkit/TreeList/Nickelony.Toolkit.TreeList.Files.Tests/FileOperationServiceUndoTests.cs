@@ -35,7 +35,7 @@ public sealed class FileOperationServiceUndoTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		Assert.Contains("delete failed", undo.Message);
+		Assert.Contains("delete failed", undo.Message!);
 		Assert.IsTrue(service.History.CanUndo);
 
 		_tree.FailWhen = null;
@@ -64,7 +64,7 @@ public sealed class FileOperationServiceUndoTests
 		UndoResult next = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.NothingToApply, next.Outcome);
-		Assert.Contains("failed undo of \"Create b.txt\"", next.Message);
+		Assert.Contains("failed undo of \"Create b.txt\"", next.Message!);
 	}
 
 	[TestMethod]

@@ -9,7 +9,7 @@ public sealed class ClientRpcTargetHooksTests
 {
 	private const long Generation = 3;
 
-	public TestContext? TestContext { get; set; }
+	public TestContext TestContext { get; set; }
 
 	private static readonly ApplyWorkspaceEditParams s_edit = new("Fix", new WorkspaceEditPayload(changes: null, documentChanges: null));
 

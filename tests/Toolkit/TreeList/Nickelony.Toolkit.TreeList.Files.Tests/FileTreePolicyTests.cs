@@ -105,7 +105,7 @@ public sealed class FileTreePolicyTests
 		);
 
 		Assert.AreEqual(TreeListEditSeverity.Error, issue?.Severity);
-		Assert.Contains("already exists", issue?.Message);
+		Assert.Contains("already exists", issue?.Message!);
 	}
 
 	[TestMethod]
@@ -134,7 +134,7 @@ public sealed class FileTreePolicyTests
 		}
 
 		Assert.AreEqual(1, host.Tree.ReadCount - before);
-		Assert.Contains("already exists", issue?.Message);
+		Assert.Contains("already exists", issue?.Message!);
 	}
 
 	[TestMethod]
@@ -147,7 +147,7 @@ public sealed class FileTreePolicyTests
 
 		_ = await host.Policy.CommitAsync(create, CancellationToken.None);
 
-		Assert.Contains("already exists", host.Policy.Validate(create)?.Message);
+		Assert.Contains("already exists", host.Policy.Validate(create)?.Message!);
 	}
 
 	[TestMethod]
@@ -205,7 +205,7 @@ public sealed class FileTreePolicyTests
 		);
 
 		Assert.AreEqual(TreeListEditOutcome.Rejected, result.Outcome);
-		Assert.Contains("already exists", result.Issue?.Message);
+		Assert.Contains("already exists", result.Issue?.Message!);
 	}
 
 	[TestMethod]
@@ -277,7 +277,7 @@ public sealed class FileTreePolicyTests
 		Assert.AreEqual(TransferEffects.Copy, effect);
 		Assert.AreEqual(DropIndicatorKind.Item, host.Coordinator.State.Indicator);
 
-		Assert.Contains("Copy a.txt to target", host.Coordinator.State.Hint);
+		Assert.Contains("Copy a.txt to target", host.Coordinator.State.Hint!);
 	}
 
 	[TestMethod]
@@ -398,7 +398,7 @@ public sealed class FileTreePolicyTests
 		);
 
 		Assert.AreEqual(TransferEffects.None, effect);
-		Assert.Contains("already", host.Coordinator.State.Hint);
+		Assert.Contains("already", host.Coordinator.State.Hint!);
 	}
 
 	[TestMethod]

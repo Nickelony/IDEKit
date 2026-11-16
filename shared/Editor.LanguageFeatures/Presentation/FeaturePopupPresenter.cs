@@ -85,8 +85,8 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		Chrome.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 		Chrome.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 #else
-		_chrome.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
-		_chrome.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		Chrome.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		Chrome.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 #endif // AVALONIA
 	}
 
@@ -103,7 +103,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 #if AVALONIA
 	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? Chrome.IsPointerOver;
 #else
-	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsMouseOver;
+	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? Chrome.IsMouseOver;
 #endif // AVALONIA
 
 	/// <summary>

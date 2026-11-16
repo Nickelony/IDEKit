@@ -156,8 +156,8 @@ public sealed class FileOperationPlannerNestingTests
 		Assert.IsFalse(plan.IsRefused);
 		Assert.AreEqual(TreeListEditSeverity.Warning, plan.Issue?.Severity);
 
-		Assert.Contains("Counter.razor.cs", plan.Issue?.Message);
-		Assert.Contains("Clicker.razor.cs", plan.Issue?.Message);
+		Assert.Contains("Counter.razor.cs", plan.Issue?.Message!);
+		Assert.Contains("Clicker.razor.cs", plan.Issue?.Message!);
 	}
 
 	[TestMethod]
@@ -173,7 +173,7 @@ public sealed class FileOperationPlannerNestingTests
 		Assert.IsFalse(plan.IsRefused);
 		Assert.AreEqual(TreeListEditSeverity.Warning, plan.Issue?.Severity);
 
-		Assert.Contains("Counter.razor.cs", plan.Issue?.Message);
+		Assert.Contains("Counter.razor.cs", plan.Issue?.Message!);
 	}
 
 	[TestMethod]

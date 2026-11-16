@@ -216,7 +216,7 @@ public sealed class CommandSurfaceEmitterTests
 
 		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
 
-		using HostWindow window = Host.ShowInHostWindow(menu);
+		using var window = Host.ShowInHostWindow(menu);
 
 		catalog.Replace([
 			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"),
@@ -254,7 +254,7 @@ public sealed class CommandSurfaceEmitterTests
 
 		Toolbar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main");
 
-		using HostWindow window = Host.ShowInHostWindow(toolbar);
+		using var window = Host.ShowInHostWindow(toolbar);
 
 		catalog.Replace([
 			TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main"),
@@ -287,7 +287,7 @@ public sealed class CommandSurfaceEmitterTests
 		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
 		var wrap = (MenuItem)ChildrenOf((MenuItem)menu.Items[1]!).Last()!;
 
-		using HostWindow window = Host.ShowInHostWindow(menu);
+		using var window = Host.ShowInHostWindow(menu);
 
 		window.Content = null;
 		Flush();

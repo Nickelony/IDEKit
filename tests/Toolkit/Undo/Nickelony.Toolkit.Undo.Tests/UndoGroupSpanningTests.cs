@@ -62,8 +62,8 @@ public sealed class UndoGroupSpanningTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 
-		Assert.Contains("'b.lua'", result.Message);
-		Assert.Contains("'c.lua'", result.Message);
+		Assert.Contains("'b.lua'", result.Message!);
+		Assert.Contains("'c.lua'", result.Message!);
 
 		Assert.IsEmpty(log);
 

@@ -122,7 +122,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult noPath = await host.RunAsync("editor.goTo {\"line\":0}");
 
 		Assert.AreEqual(CommandRunOutcome.Unavailable, noPath.Outcome);
-		Assert.Contains("outside the workspace folders", noPath.Message);
+		Assert.Contains("outside the workspace folders", noPath.Message!);
 		Assert.IsEmpty(host.Opened);
 	}
 
@@ -271,7 +271,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = s_secondPath })}");
 
 		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
-		Assert.Contains(s_secondPath, result.Message);
+		Assert.Contains(s_secondPath, result.Message!);
 	}
 
 	[TestMethod]
@@ -318,7 +318,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult result = await host.RunAsync("editor.goTo {\"line\":0}");
 
 		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
-		Assert.Contains("Open a document first", result.Message);
+		Assert.Contains("Open a document first", result.Message!);
 		Assert.IsEmpty(host.Opened);
 	}
 
@@ -344,7 +344,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult result = await host.RunAsync($"editor.goTo {arguments}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
-		Assert.Contains(expectedMessage, result.Message);
+		Assert.Contains(expectedMessage, result.Message!);
 		Assert.IsEmpty(editor.Log);
 	}
 
@@ -391,7 +391,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult reversedResult = await host.RunAsync($"editor.select {reversed}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, reversedResult.Outcome);
-		Assert.Contains("ends before it starts", reversedResult.Message);
+		Assert.Contains("ends before it starts", reversedResult.Message!);
 
 		string beyond = JsonSerializer.Serialize(
 			new
@@ -407,7 +407,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult beyondResult = await host.RunAsync($"editor.select {beyond}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, beyondResult.Outcome);
-		Assert.Contains("end of the range", beyondResult.Message);
+		Assert.Contains("end of the range", beyondResult.Message!);
 		Assert.IsEmpty(editor.Log);
 	}
 
@@ -450,7 +450,7 @@ public sealed class EditorCommandFactoryTests
 			CommandRunResult result = await host.RunAsync($"{id} {arguments}");
 
 			Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, id);
-			Assert.Contains("outside the workspace folders", result.Message);
+			Assert.Contains("outside the workspace folders", result.Message!);
 		}
 
 		Assert.IsEmpty(host.Opened);
@@ -518,7 +518,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = "first.lua" })}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
-		Assert.Contains("full path", result.Message);
+		Assert.Contains("full path", result.Message!);
 	}
 
 	[TestMethod]
@@ -565,7 +565,7 @@ public sealed class EditorCommandFactoryTests
 		if (OperatingSystem.IsWindows())
 		{
 			Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, result.Message);
-			Assert.Contains("outside the workspace folders", result.Message);
+			Assert.Contains("outside the workspace folders", result.Message!);
 			Assert.IsEmpty(host.Opened);
 		}
 	}
@@ -582,8 +582,8 @@ public sealed class EditorCommandFactoryTests
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
 
-		Assert.Contains("is not served", result.Message);
-		Assert.Contains("file, untitled", result.Message);
+		Assert.Contains("is not served", result.Message!);
+		Assert.Contains("file, untitled", result.Message!);
 
 		Assert.IsEmpty(host.Opened);
 	}
@@ -640,7 +640,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult unknown = await host.RunAsync("editor.runCommand {\"id\":\"unknown\"}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, unknown.Outcome);
-		Assert.Contains("No editor command has the id 'unknown'", unknown.Message);
+		Assert.Contains("No editor command has the id 'unknown'", unknown.Message!);
 
 		CommandRunResult blank = await host.RunAsync("editor.runCommand {\"id\":\" \"}");
 

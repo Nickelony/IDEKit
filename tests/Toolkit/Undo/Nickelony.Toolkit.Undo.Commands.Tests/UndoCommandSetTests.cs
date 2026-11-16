@@ -115,8 +115,8 @@ public sealed class UndoCommandSetTests
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
 
-		Assert.Contains("refused", result.Value?.GetRawText());
-		Assert.Contains("Typing", result.Value?.GetRawText());
+		Assert.Contains("refused", result.Value?.GetRawText()!);
+		Assert.Contains("Typing", result.Value?.GetRawText()!);
 
 		Assert.IsTrue(first.CanUndo);
 	}
@@ -137,7 +137,7 @@ public sealed class UndoCommandSetTests
 		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
 
 		Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
-		Assert.Contains("disk gone", result.Message);
+		Assert.Contains("disk gone", result.Message!);
 	}
 
 	[TestMethod]
@@ -330,7 +330,7 @@ public sealed class UndoCommandSetTests
 		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("audio.mute"), TestContext.CancellationToken);
 
 		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
-		Assert.Contains("muted", ran.Value?.GetRawText());
+		Assert.Contains("muted", ran.Value?.GetRawText()!);
 		Assert.AreSequenceEqual(["Mute"], [.. history.UndoDescriptions]);
 	}
 

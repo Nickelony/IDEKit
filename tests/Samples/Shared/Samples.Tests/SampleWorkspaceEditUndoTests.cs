@@ -165,7 +165,7 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				CommandRunResult blocked = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
-				Assert.Contains("refused", blocked.Value?.GetRawText());
+				Assert.Contains("refused", blocked.Value?.GetRawText()!);
 
 				CommandRunResult here = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoHereOnly));
 

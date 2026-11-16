@@ -97,7 +97,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		Assert.Contains("already exists", undo.Message);
+		Assert.Contains("already exists", undo.Message!);
 		Assert.IsTrue(service.History.CanUndo);
 
 		Assert.AreEqual(9, _tree.GetFileLength(file));
@@ -115,7 +115,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		Assert.Contains("gone from the trash", undo.Message);
+		Assert.Contains("gone from the trash", undo.Message!);
 		Assert.IsFalse(service.History.CanUndo);
 	}
 
@@ -132,7 +132,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		Assert.Contains("src", undo.Message);
+		Assert.Contains("src", undo.Message!);
 		Assert.IsTrue(service.History.CanUndo);
 	}
 
