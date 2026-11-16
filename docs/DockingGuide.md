@@ -28,12 +28,14 @@ turns each edit of the library into operations of the layout, and it makes the l
 
 A change of the layout reaches the library through `Realize` without a reconcile. A library edit that arrives
 while a reconcile is pending or held waits for that reconcile, because the reconcile reads the library first
-and repairs it afterward. A library that shows what the synchronizer last made it show has proposed nothing. A
-reconcile that finds the library in that state applies no proposal, so a change that the host made to the
-layout meanwhile reaches the library instead of being undone. A `Realize` that a hold refuses asks for the
-reconcile that runs when the last hold ends. A group or a floating area that the layout gained after the
-library last drew, and a group that the layout moved, keep their place in the layout through the reconcile,
-because the library shows no pane or window for them yet, or because they keep the place they had before.
+and repairs it afterward.
+
+A library that shows what the synchronizer last made it show has proposed nothing. A reconcile that finds the
+library in that state applies no proposal, so a change that the host made to the layout meanwhile reaches the
+library instead of being undone. A `Realize` that a hold refuses asks for the reconcile that runs when the
+last hold ends. A group or a floating area that the layout gained after the library last drew, and a group
+that the layout moved, keep their place in the layout through the reconcile, because the library shows no pane
+or window for them yet, or because they keep the place they had before.
 
 ## The surface of an engine package
 
@@ -204,18 +206,24 @@ window.Content = dock.Root;
   AvalonDock owns its size, auto-hide, and floating. `CapturePanels` returns the text that the serializer of
   AvalonDock writes, and that text holds the document panes as well. `RestorePanels` loads it, so the host
   saves the text beside the `EditorLayoutState` of `EditorLayout.Capture`.
-- **A restore is robust.** `RestorePanels` reattaches each panel to its content by its id. It drops a saved
-  panel that the application does not offer, and it adds a panel that the saved text lacks on its own side. It
-  sets the minimum size of each pane from the panels it holds, and it ignores every document of the text. It
-  throws for text that AvalonDock cannot read, and the layout stays as it was. The editor area is shown again
-  in the new root of the library through a cleared map, so a floating window of the layout opens again.
+- **A restore reattaches the panels.** `RestorePanels` reattaches each panel to its content by its id. It
+  drops a saved panel that the application does not offer, and it adds a panel that the saved text lacks on
+  its own side. It sets the minimum size of each pane from the panels it holds, and it ignores every document
+  of the text.
+- **A restore that fails leaves the layout as it was.** It throws for text that AvalonDock cannot read.
+- **A restore shows the editor area again.** The editor area is shown again in the new root of the library
+  through a cleared map, so a floating window of the layout opens again.
 - **Named layouts stay with the host.** `DockingLayoutStore` keeps a `DockingNamedLayout` for each name, and
-  each one holds the `EditorLayoutState` of the editor area and the text of the panels. `Save` adds or
-  replaces a layout and makes it the one in force. `SaveActive` keeps what the user arranged in the layout in
-  force before the host switches. `TrySwitch` returns the layout for the host to apply, with
-  `EditorLayout.Restore` or the host's own arrangement of the open tabs, and with `RestorePanels`. `Delete`
-  removes one. A name is unique ignoring case. The store captures to plain records that the host saves, and
-  the menu that lists the names is the host's.
+  each one holds the `EditorLayoutState` of the editor area and the text of the panels. A name is unique
+  ignoring case. The store captures to plain records that the host saves, and the menu that lists the names is
+  the host's.
+- **`Save` makes a layout the one in force.** It adds or replaces the layout under its name.
+- **`SaveActive` keeps what the user arranged.** It saves the layout in force before the host switches, so the
+  arrangement made after the last switch is kept.
+- **`TrySwitch` returns a layout for the host to apply.** The host applies it with `EditorLayout.Restore` or
+  its own arrangement of the open tabs, and with `RestorePanels`.
+- **`Delete` removes a layout.** It makes the default layout the one in force when the deleted layout was in
+  force.
 
 ### The theme of the manager
 
