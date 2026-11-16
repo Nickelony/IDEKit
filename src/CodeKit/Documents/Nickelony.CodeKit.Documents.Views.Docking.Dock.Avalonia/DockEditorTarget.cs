@@ -184,9 +184,9 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		}
 	}
 
-	// The document dock of the editor area that has the focus, or null while a panel, a dock with no document or nothing has it. A dock with no
-	// document stands for an empty group, which no tab can activate, and the focus that the library keeps on it while the active group stands in
-	// another window would otherwise differ from the layout after every realize.
+	// The document dock of the editor area with the focus, or null while a panel, a dock with no document, or nothing has it. A dock with no
+	// document stands for an empty group no tab can activate, so the focus on it would otherwise differ from the layout after every realize
+	// while the active group stands in another window.
 	private IDocumentDock? FocusedPane()
 	{
 		IDockable? focused = root.FocusedDockable;
@@ -402,9 +402,9 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 			host.WindowState = state;
 	}
 
-	// Gives the focus to the document of the active group. A panel that took the focus keeps it while the editor area shows the pane and the document
-	// it showed then, so a change that moves no focus, such as a window that the user resized, leaves the panel as it is. A dock with no document
-	// takes no focus, and stands as the pane that last had it, so the next describe agrees with the layout.
+	// Gives the focus to the active group's document. A panel that took the focus keeps it while the editor area shows the same pane and document,
+	// so a change that moves no focus leaves it there. A dock with no document takes no focus and stands as the last focused pane, so the next
+	// describe agrees with the layout.
 	private void Focus(DockingSnapshot wanted, DockingMap map)
 	{
 		object? key = wanted.ActiveGroup is { } group ? map.KeyOf(group) : wanted.ActivePaneKey;

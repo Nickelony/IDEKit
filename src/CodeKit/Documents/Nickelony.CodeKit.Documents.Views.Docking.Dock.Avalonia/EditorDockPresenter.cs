@@ -15,19 +15,39 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 /// and drop overlays, and hosts the panels of an application beside them.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The layout owns the editor area and the library is a view of it: a drag of a tab, a float,
-/// a dock back, a splitter drag and a close are proposals that the <see cref="DockingSynchronizer"/> turns
-/// into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab, the order of use
-/// and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window
-/// closes as one operation.
-/// </para>
-/// <para>
-/// The application adds <c>DockFluentTheme</c> to its styles. The presenter turns
-/// the document selector of Dock off, so Ctrl+Tab stays with the key bindings of the host, and restores the value
-/// it found when it is disposed. The switch is the static <c>DockSettings.SelectorEnabled</c>, so it holds
-/// for the whole process meanwhile. A presenter belongs to the UI thread.
-/// </para>
+/// <list type="bullet">
+/// <item><description>The layout owns the editor area, and the library is a view of it.</description></item>
+/// <item>
+/// <description>
+/// A drag of a tab, a float, a dock back, a splitter drag, and a close are proposals
+/// that the <see cref="DockingSynchronizer"/> turns into operations of the layout.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The layout keeps its rules for pinned tabs, the preview tab, the order of use, and the question before unsaved
+/// text goes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A tab closes through the <see cref="EditorTabCloser"/>, and a window closes as one operation.
+/// </description>
+/// </item>
+/// <item><description>The host adds <c>DockFluentTheme</c> to its styles.</description></item>
+/// <item>
+/// <description>
+/// The presenter turns the document selector of Dock off, so Ctrl+Tab stays with the key bindings of the host,
+/// and restores the value it found when it is disposed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The switch is the static <c>DockSettings.SelectorEnabled</c>, so it holds for the whole process meanwhile.
+/// </description>
+/// </item>
+/// <item><description>A presenter belongs to the UI thread.</description></item>
+/// </list>
 /// </remarks>
 public sealed class EditorDockPresenter : IDisposable
 {
@@ -278,8 +298,7 @@ public sealed class EditorDockPresenter : IDisposable
 
 	// A window that opens gets the attachments of the host. A window that closes because its owner does belongs to the closing of the application,
 	// which keeps the layout and asks the user once, so the window closes with no question and no tab closes. The window remembers the reason for
-	// the length of one dispatcher turn. A window that the user resizes or moves by the window system raises no event of the library, so its own
-	// events ask for the reconcile that reads the new bounds, which the next change of the layout would otherwise undo.
+	// the length of one dispatcher turn.
 	private void HandleWindowOpened(object? sender, global::Dock.Model.Core.Events.WindowOpenedEventArgs e)
 	{
 		if (e.Window is not { Host: Window host } window)
@@ -294,6 +313,8 @@ public sealed class EditorDockPresenter : IDisposable
 			}
 		}
 
+		// A window that the user resizes or moves by the window system raises no event of the library, so its own events ask for the reconcile that
+		// reads the new bounds, which the next change of the layout would otherwise undo.
 		void HandleBoundsChanged(object? source, EventArgs changed) => _synchronizer.RequestReconcile();
 
 		host.Closing += HandleClosing;

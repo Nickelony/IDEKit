@@ -28,10 +28,8 @@ internal sealed class EditorDockFactory : Factory, IDockOperationObserver, IDock
 	// Keeps the layout when a window closes because its owner does, so the tabs of the window stay open and the layout saves as it was.
 	bool IDockWindowClosePolicy.PreserveLayoutOnHostClose(IDockWindow window) => OwnerClosing.Contains(window);
 
-	// Lets a document drop only on a document dock or a document, which is the editor area, and a panel only reorder inside its own tool dock. The
-	// targets at the edges of the whole layout and the tool docks are the library's, and a document dropped there would leave the editor area, which
-	// the layout owns, while a panel that moved would leave the side that the host gave it. The library models a tool as a document too, so the tool
-	// is tested first.
+	// Lets a document drop only on a document dock or a document, which is the editor area, and a panel only reorders inside its own tool dock. The
+	// library models a tool as a document too, so the tool is tested first, and a panel that moved would leave the side that the host gave it.
 	bool IDockDropPolicy.CanDrop(IDockable source, IDockable target, DockOperation operation)
 	{
 		if (source is ITool)
@@ -41,6 +39,8 @@ internal sealed class EditorDockFactory : Factory, IDockOperationObserver, IDock
 				&& (ReferenceEquals(target, owner) || ReferenceEquals(target.Owner, owner));
 		}
 
+		// The targets at the edges of the whole layout and the tool docks are the library's, and a document dropped there would leave the editor area,
+		// which the layout owns.
 		return source is not IDocument || target is IDocumentDock || target is IDocument and not ITool;
 	}
 
