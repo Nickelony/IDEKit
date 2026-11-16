@@ -70,9 +70,9 @@ the server does not start.
 `dotnet_show_completion_items_from_unimported_namespaces` setting. `OfferNestedAndFixAllCodeActions` is not sent to the
 server: it makes the profile offer the [nested and fix-all actions](#nested-and-fix-all-actions).
 
-The initialization options carry `MaxAutoLoadProjects` as the `autoLoadProjects` value, and are empty
-while it is `null`. The same maximum caps the [project loading](#project-loading). The [launch arguments](#launch-arguments) record that
-the server measured ignores that value.
+The initialization options carry `MaxAutoLoadProjects` as the `autoLoadProjects` value, and are empty while it
+is `null`. The same maximum caps the [project loading](#project-loading). The measured server ignores that
+value, as the [launch arguments](#launch-arguments) section records.
 
 ## Launch arguments
 
@@ -373,8 +373,9 @@ error and report nothing for it.
   - The sample writes such a project into its starter folder.
 - The settings document models only the options whose `workspace/configuration` section name is fixed by the
   server; the remaining options keep the server's defaults.
-- The profile keeps `DocumentSchemes` at `file`, so a call about a document that is no file, such as an untitled one,
-  is a no-op or answers its fallback: the package has not verified the server against another scheme.
+- The profile keeps `DocumentSchemes` at `file`, so a call about a document that is not a file, such as an
+  untitled one, is a no-op or answers its fallback: the package has not verified the server against another
+  scheme.
 - The profile probes an unresponsive server with `ResponsivenessProbe.UnknownRequest`, because the Roslyn server has no
   request that only answers. When requests keep timing out, the provider restarts the server, and a server that
   answers the probe gets the graceful shutdown while one that does not is terminated.
