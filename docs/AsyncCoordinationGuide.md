@@ -26,10 +26,10 @@ A console host or a test with no thread that pumps takes `DedicatedThreadDispatc
 starts a background thread that runs the queued work one item at a time in order, and an `await` that resumes there
 returns to that thread. `Dispose` runs the work queued before the call, ends the thread and waits for it for up to five
 seconds; called from a callback on the thread, it ends the thread without waiting for itself. An `await` that completes
-after `Dispose` drops its continuation, so the rest of that method never runs. A callback that throws ends the thread
-and the process, as on a UI thread.
+after `Dispose` drops its continuation, so the rest of that method never runs. A `Post` or `Schedule` callback that throws
+ends the thread and the process, as on a UI thread; an `Invoke` callback's exception reaches its caller instead.
 
-The adapters, `SynchronizationContextDispatcher` and `DedicatedThreadDispatcher` follow the shutdown rule of
+`SynchronizationContextDispatcher` and `DedicatedThreadDispatcher` follow the shutdown rule of
 [`IUiDispatcher`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Threading/IUiDispatcher.cs).
 
 ## Request coordination
@@ -194,7 +194,7 @@ _ = TaskFaultObserver.ObserveAsync(
 ### Listing the errors nobody handled
 
 `ErrorTracker` lists the exceptions that ended without a handler and counts the repeats of one error as one entry, so a
-loop that fails a hundred times a second fills one line and not the list.
+loop that fails a hundred times a second fills one entry and not the list.
 
 ```csharp
 var errors = new ErrorTracker(dispatcher: uiDispatcher);
@@ -211,7 +211,8 @@ CallbackContainment.TryRun(() => hostCallback(), errors.Report);
 - **The same exception instance reported twice counts once.** An exception that a dispatcher caught and that then
   faults its task reaches the tracker from two places.
 - **The list holds a bounded number of different errors.** `ErrorTracker.DefaultMaxEntries` is the default, and an error
-  past the bound only raises `UnlistedCount`; a host that logs every report keeps the rest in its log.
+  past the bound counts in `UnlistedCount` and reports with `IsListed` set to `false`; a host that logs every report keeps
+  the rest in its log.
 - **`Report` is an `Action<Exception>`.** It fits the `reportFault` parameter of `CallbackContainment` and
   `TaskFaultObserver`, and `ObserveAsync` reports the fault of a task and never a cancellation.
 - **`ErrorReported` is raised outside the lock of the tracker.** It runs on the reporting thread, or on the dispatcher
