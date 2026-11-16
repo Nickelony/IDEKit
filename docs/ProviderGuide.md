@@ -1,137 +1,153 @@
 # Provider framework guide
 
 This guide is the reference for the public surface and conventions of `Nickelony.Lsp.Provider`, the
-language-neutral framework of the `Nickelony.Lsp` family. It owns the option type, the host hooks, the behavior
-that every provider shares, and the framework's limitations.
+language-neutral framework of the `Nickelony.Lsp` family. It owns the option type, the host hooks, the
+behavior that every provider shares, and the framework's limitations.
 
-The recipe for implementing a provider is in the [provider authoring guide](ProviderAuthoring.md); the
-machinery behind the provider is in the [provider internals guide](ProviderInternals.md); the
-host-facing lifecycle, threading, and disposal contract is in the
-[consumer integration guide](ConsumerIntegration.md).
+The recipe for implementing a provider is in the [provider authoring guide](ProviderAuthoring.md). The
+machinery behind the provider is in the [provider internals guide](ProviderInternals.md). The host-facing
+lifecycle, threading, and disposal contract is in the [consumer integration guide](ConsumerIntegration.md).
 
 ## Position
 
 The framework supplies the lifecycle, document synchronization, workspace watching, semantic-token, and
-pull-diagnostics machinery a language package builds on, so a language package ships only its profile
-instead of re-implementing the orchestration.
+pull-diagnostics machinery that a language package builds on. A language package therefore ships only its
+profile instead of re-implementing the orchestration.
 
-It sits on `Nickelony.Lsp.Provider.Abstractions` (the editor-facing contracts) and
-`Nickelony.Lsp.Client` (the LSP client and shared primitives), and references the
-`Nickelony.CodeKit.LanguageFeatures` model the language packages implement against.
+The package sits on `Nickelony.Lsp.Provider.Abstractions`, which holds the editor-facing contracts, and on
+`Nickelony.Lsp.Client`, which holds the LSP client and the shared primitives. It also references the
+`Nickelony.CodeKit.LanguageFeatures` model that the language packages implement against.
 
-`Nickelony.CodeKit.Text` is referenced directly for the text primitives the document machinery needs: the
+`Nickelony.CodeKit.Text` is referenced directly for the text primitives that the document machinery needs. The
 document tracker computes incremental edits through `TextIncrementalEditCalculator` and converts their ranges
-with `TextLineMap.GetPositionRange`, and the semantic-token decoder resolves line and character coordinates
-through the line map. The client package carries no editor dependency, so the code that converts protocol
-payloads into editor models lives in this package, in the response parsers beside the internal feature
-providers. Its rules are in the [internals guide](ProviderInternals.md#response-mapping).
+with `TextLineMap.GetPositionRange`. The semantic-token decoder resolves line and character coordinates
+through the same line map.
+
+The client package carries no editor dependency, so the code that converts protocol payloads into editor
+models lives in this package, in the response parsers beside the internal feature providers. The [internals
+guide](ProviderInternals.md#response-mapping) owns its rules.
 
 ## Options
 
 `LanguageServerFeatureProviderOptions` carries the framework tunables, and each member documents its default
 and its supported range. A host starts from `LanguageServerFeatureProviderOptions.Default` and overrides with
-a `with` expression; each property validates its value when it is assigned and throws
-`ArgumentOutOfRangeException` for one outside its supported range.
+a `with` expression. A property with a supported range validates its value when it is assigned, and it throws
+`ArgumentOutOfRangeException` for a value outside that range.
 
-`DocumentIdentity` is the one `DocumentIdentityPolicy` under which the provider decides that two spellings of a
-document URI are one document: the tracked documents, the per-document lanes and request keys, the pending
-closes and the held refreshes all take its `Comparer`, and the workspace watchers and change buffers take its
-`FileDefault`. A host with a case-sensitive store sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`,
-or declares the volume in `Volumes`, because the platform default is an operating-system assumption, not a probe
+`DocumentIdentity` is the one `DocumentIdentityPolicy` under which the provider decides that two spellings of
+a document URI are one document. The tracked documents, the per-document lanes and request keys, the pending
+closes, and the held refreshes all take its `Comparer`. The workspace watchers and change buffers take its
+`FileDefault`.
+
+A host with a case-sensitive store sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`, or
+declares the volume in `Volumes`, because the platform default is an operating-system assumption, not a probe
 of the volume. A case-only rename is a rename exactly where the volume that holds the file is case-sensitive.
-The provider hands the same instance to the client it creates, and the client rejects duplicate workspace roots
-and coalesces its diagnostics payloads under it. A host that builds the client itself sets
+
+The provider hands the same instance to the client it creates, and the client rejects duplicate workspace
+roots and coalesces its diagnostics payloads under it. A host that builds the client itself sets
 `LanguageServerClientOptions.DocumentIdentity` to that instance.
 
-`FileUriAuthority` decides what a server's `file://server/share/...` URI becomes. The default `LocalOnly` drops the
-definition, reference, workspace symbol or edit target that names it, so a host never receives a path on another
-machine, and a host whose workspace sits on a network share sets `AllowRemote`, which turns the URI into a UNC path
-on Windows. The [threat model](ConsumerIntegration.md#threat-model-of-the-language-server-side) says why `LocalOnly`
-is the default.
+`FileUriAuthority` decides what a server's `file://server/share/...` URI becomes. The default `LocalOnly`
+drops the definition, reference, workspace symbol, or edit target that names it, so a host never receives a
+path on another machine. A host whose workspace sits on a network share sets `AllowRemote`, which turns the
+URI into a UNC path on Windows. The [threat
+model](ConsumerIntegration.md#threat-model-of-the-language-server-side) says why `LocalOnly` is the default.
 
-`ServerOutput` holds the bounds on the lines, frames and log text that the server of the client can make it buffer
-or log. The provider hands it to the client it creates, cuts the server text that its own log lines carry, such as
-the title of a code action, at the same log-text bound, and the
-[client guide](ClientGuide.md#bounds-on-server-output) owns the rules.
+`ServerOutput` holds the bounds on the lines, frames, and log text that the language server can make the
+client buffer or log. The provider hands it to the client it creates. It also cuts the server text that its
+own log lines carry, such as the title of a code action, at the same log-text bound. The [client
+guide](ClientGuide.md#bounds-on-server-output) owns the rules.
 
-`HangReport` tunes the report that the client logs when a request waits for the server's answer, and the provider
-hands it to the client it creates. The provider restarts a server after consecutive request timeouts, which is
-usually sooner than the 30 seconds of the report's default bound, so the client also logs the waiting requests when
-it ends such a session. The [client guide](ClientGuide.md#hang-report) owns the rules.
+`HangReport` tunes the report that the client logs when a request waits for the server's answer, and the
+provider hands it to the client it creates. The provider restarts a server after consecutive request timeouts,
+which is usually sooner than the 30 seconds of the report's default bound, so the client also logs the waiting
+requests when it ends such a session. The [client guide](ClientGuide.md#hang-report) owns the rules.
 
-`Locale` and `HostApplication` name the language of the user interface and the host application in
-the `initialize` request, and the provider hands both to the client it creates. A server may localize its
-messages by the locale and log the name of the application, and a host that sets neither sends neither.
+`Locale` and `HostApplication` name the language of the user interface and the host application in the
+`initialize` request, and the provider hands both to the client it creates. A server may localize its messages
+by the locale and log the name of the application. A host that sets neither sends neither.
 
-`Trace` is the trace level the server starts with, and the provider hands it to the client it creates. The server's
-trace messages reach `LanguageServerFeatureProviderHooks.LogTrace`, `SetTraceAsync` changes the level of a running
-server, and a restart starts the new session with the level set last.
+`Trace` is the trace level the server starts with, and the provider hands it to the client it creates. The
+server's trace messages reach `LanguageServerFeatureProviderHooks.LogTrace`. `SetTraceAsync` changes the level
+of a running server, and a restart starts the new session with the level set last.
 
-`ReportWorkspaceDiagnostics` makes the provider report the diagnostics of documents the host never opened, such as the
-other files of the workspace, whether the server publishes them or answers `workspace/diagnostic`. The default drops
-them. They arrive through
-`WorkspaceDiagnosticsUpdated` and `GetWorkspaceDiagnostics` of `IWorkspaceDiagnosticsSource`, keyed by the `DocumentUri`
-the server sent, with the line and character it gave, because the provider reads no file. A document the host opens
-leaves that set and reports through `IDiagnosticsSource`. The [internals guide](ProviderInternals.md#diagnostics-for-documents-nothing-tracks)
-owns the rules.
+`ReportWorkspaceDiagnostics` makes the provider report the diagnostics of documents the host never opened,
+such as the other files of the workspace, whether the server publishes them or answers `workspace/diagnostic`.
+The default drops them. The reports arrive through `WorkspaceDiagnosticsUpdated` and `GetWorkspaceDiagnostics`
+of `IWorkspaceDiagnosticsSource`. They are keyed by the `DocumentUri` the server sent, with the line and
+character it gave, because the provider reads no file. A document that the host opens leaves that set and
+reports through `IDiagnosticsSource`. The [internals
+guide](ProviderInternals.md#diagnostics-for-documents-nothing-tracks) owns the rules.
 
-`ApplyResourceOperations` tells the server that the host creates, renames and deletes files as part of an edit. Without it a
-rename or code action whose edit holds a file operation yields no edit, and with it the edit lists the operations in
-`WorkspaceEdit.Changes` beside the text edits, in the order to apply them. A host that sets it applies the edit with
-`WorkspaceEditApplier`, which the [document views guide](DocumentViewsGuide.md#file-operations-in-an-edit) describes.
+`ApplyResourceOperations` tells the server that the host creates, renames, and deletes files as part of an
+edit. Without it, an edit that holds a file operation is dropped whole, so a rename or code action yields no
+edit. With it, the edit lists the operations in `WorkspaceEdit.Changes` beside the text edits, in the order to
+apply them. A host that sets it applies the edit with `WorkspaceEditApplier`, as the [document views
+guide](DocumentViewsGuide.md#file-operations-in-an-edit) describes.
 
-`ConfirmAnnotatedEdits` tells the server that the host asks the user before it applies an edit whose change annotations
-ask for that. With it the provider advertises `changeAnnotationSupport`, grouped on the label, and the edits it returns keep each
-annotation in `TextEdit.Annotation` and `ResourceOperation.Annotation`. A host that sets it also sets
-`WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync`, because an applier with no such hook refuses an edit that needs
-confirmation, as the [document views guide](DocumentViewsGuide.md#edits-that-need-confirmation) describes.
+`ConfirmAnnotatedEdits` tells the server that the host asks the user before it applies an edit whose change
+annotations ask for that. With it, the provider advertises `changeAnnotationSupport`, grouped on the label,
+and the edits it returns keep each annotation in `TextEdit.Annotation` and `ResourceOperation.Annotation`. A
+host that sets it also sets `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync`, because an applier with
+no such hook refuses an edit that needs confirmation. The [document views
+guide](DocumentViewsGuide.md#edits-that-need-confirmation) describes that path.
 
-`FileWatching` (a `FileWatcherOptions`) sets the debounce, the retry limit and the buffer size of the watcher that follows each
-workspace root, as the [file-watching guide](FileWatchingGuide.md) describes. `WorkspaceFolderName` names the folder of a root in
-the workspace folders that the client advertises, where the default is the last segment of the path, and `InitialDocumentVersion`
-is the version a document gets when the provider first mirrors it to the server, where the default is 1.
+`FileWatching`, a `FileWatcherOptions`, sets the debounce, the retry limit, and the buffer size of the watcher
+that follows each workspace root, as the [file-watching guide](FileWatchingGuide.md) describes.
+`WorkspaceFolderName` names the folder of a root in the workspace folders that the client advertises. The
+default is the last segment of the path. `InitialDocumentVersion` is the version a document gets when the
+provider first mirrors it to the server.
 
-`RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the
-semantic tokens and pulls the diagnostics of that document. A burst of edits then starts one request per feature,
-where each request in the middle of the burst would be superseded by the next edit before the server answered it.
-An open, a restart replay, a rename and a refresh request from the server start at once, and `didChange` never
-waits. A host that wants a request at every change sets the delay to zero, and
-[the debouncer](ProviderInternals.md#documentrefreshdebouncer) owns the rules.
+`RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests
+the semantic tokens and pulls that document's diagnostics. A burst of edits then starts one request per
+feature, not one per edit, because each request in the middle of the burst would be superseded by the next
+edit before the server answered it. An open, a restart replay, a rename, and a refresh request from the server
+start at once, and `didChange` never waits. A host that wants a request at every change sets the delay to
+zero. The [debouncer](ProviderInternals.md#documentrefreshdebouncer) owns the rules.
+
+The lifecycle limits are options too. After `HardStartupFailureThreshold` consecutive startup failures, or
+`MaxServerRestarts` restarts in `ServerRestartWindow`, the provider stays failed until `RestartServerAsync`
+starts the server again or the provider is recreated.
 
 ## Host hooks
 
-`LanguageServerFeatureProviderHooks` carries the delegates for the messages a server sends besides the answers to
-requests: a message to show, a question with actions, work-done progress and an edit that the server asks the host
-to apply. The provider constructor takes them before the options, and they apply to the client the provider
-creates. The provider hands the host the shared models (`WindowMessage`, `WorkDoneProgress`, `WorkspaceEdit`)
-instead of the wire payloads, and a hook that the host leaves unset keeps the client's default and does not
-advertise the capability. `ServerMessages` is the exception: an extension message has no shared model, so its handlers
-take the raw parameters, as the [client guide](ClientGuide.md#host-hooks) describes. The
-[consumer integration guide](ConsumerIntegration.md#server-messages) shows the host side.
+`LanguageServerFeatureProviderHooks` carries the delegates for the messages that a server sends besides the
+answers to requests: a message to show, a question with actions, work-done progress, and an edit that the
+server asks the host to apply. The provider constructor takes the hooks before the options, and they apply to
+the client that the provider creates.
+
+The provider hands the host the shared models (`WindowMessage`, `WorkDoneProgress`, and `WorkspaceEdit`)
+instead of the wire payloads. A hook that the host leaves unset keeps the client's default, and it does not
+advertise the capability.
+
+`ServerMessages` is the exception. An extension message has no shared model, so its handlers take the raw
+parameters, as the [client guide](ClientGuide.md#host-hooks) describes. The [consumer integration
+guide](ConsumerIntegration.md#server-messages) shows the host side.
 
 ## Document synchronization
 
 `LanguageServerFeatureProvider` is the `IDocumentSynchronizationTarget` of its server, so its document members
-mirror a document to the server, and a host pairs every open with one close because an open holds a lease. The
-[lease semantics](ProviderAuthoring.md#document-lease-semantics) of the authoring guide own the rules.
+mirror a document to the server. A host pairs every open with one close, because an open holds a lease. The
+[authoring guide](ProviderAuthoring.md#document-lease-semantics) owns the lease rules.
 
 The provider serves the documents whose URI scheme `LanguageServerProfile.DocumentSchemes` lists, `file` by
-default, and a call about any other document is a no-op or answers its fallback. A document that is no file,
-such as an untitled one, reaches the server under its own URI, and a rename is a close of the old URI and an
-open of the new one. The [internals guide](ProviderInternals.md#schemes-and-the-server-selector) owns the
-rules.
+default. A call about any other document is a no-op or answers its fallback. A document that is no file, such
+as an untitled one, reaches the server under its own URI. A rename is a close of the old URI and an open of
+the new one. The [internals guide](ProviderInternals.md#schemes-and-the-server-selector) owns the rules.
 
-A host that creates, renames or deletes a file wraps the operation in `RunFileOperationAsync` of `IFileOperationTarget`, which asks
-the server for its edit, applies it through the host, runs the operation and tells the server, as the
-[provider authoring guide](ProviderAuthoring.md) describes.
+A host that creates, renames, or deletes a file wraps the operation in the `RunFileOperationAsync` extension
+of `IFileOperationTarget`. That call asks the server for its edit, applies the edit through the host, runs the
+operation, and tells the server, as the [provider authoring guide](ProviderAuthoring.md) describes.
 
-A host that writes a file calls `WillSaveDocumentAsync` of `IWillSaveTarget` before the write, applies the edit it
-returns, and calls `SaveDocument` after the write, so a server that asked for `textDocument/willSaveWaitUntil` and one
-that asked for `textDocument/didSave` learn of the save. An editor host that keeps its documents in a
-`DocumentViewCoordinator` hands the provider to a `DocumentSynchronizer`, which opens each document once however many
-views show it and reports each commit as a save, as the
-[document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes. The synchronizer
-sends no will-save, so that host calls `WillSaveDocumentAsync` itself before it writes the file.
+A host that writes a file calls `WillSaveDocumentAsync` of `IWillSaveTarget` before the write, and it applies
+the edit that the call returns. It calls `SaveDocument` after the write, so a server that asked for
+`textDocument/willSaveWaitUntil` and one that asked for `textDocument/didSave` learn of the save.
+
+An editor host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a
+`DocumentSynchronizer`. The synchronizer opens each document once, however many views show it, and it reports
+each commit as a save. The [document views
+guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes it. The synchronizer sends no
+will-save, so that host calls `WillSaveDocumentAsync` itself before it writes the file.
 
 ## Several servers on one document
 
@@ -150,28 +166,30 @@ contract per feature, and the composite is that contract, so merging the answers
 controller change and no second copy of the merge rules in each binding. A host that gives each feature its
 own provider, as the
 [sample](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguageFeatures.cs)
-does, passes the composite wherever it passed the provider.
+does, passes the composite wherever it passed that provider.
 
 Other shapes were weighed and left out. A controller that takes a list of providers changes the contract of
 every controller and repeats the merge rules in each binding. One `LanguageServerFeatureProvider` over several
 clients breaks what the provider holds per server: the startup state, the restart budget, the capability
-snapshot and the request timeouts.
+snapshot, and the request timeouts.
 
 ### Routing
 
 A member answers a request when it serves the document and offers the feature:
 
 - **It serves the document** when the `Serves` rule of `CompositeLanguageServerFeatureProviderOptions` says so
-  for the member and the document's URI. Without the rule every member serves every document, which suits two
-  servers of one file. A workspace that holds several languages passes a rule such as the file extension, so a
-  server never receives a document of another one. A member that serves a document sees its whole text.
-- **It offers the feature** unless it is available and its capabilities list no support for it. A request that
-  a typed character caused, for completion, signature help or on-type formatting, goes only to the members
-  whose capabilities list the character. A member that is not available yet is asked, because the request
-  starts it, and a member answers the fallback of a feature it does not advertise, so a server that leaves a
-  feature unanswered hides nothing of the other's. A single provider attempts hover, definition, completion
-  and signature help whatever its server advertises, and the composite does not ask an available member for a
-  feature it does not advertise.
+  for the member and the document's URI. Without the rule, every member serves every document, which suits two
+  servers of one file.
+- **A rule can filter by language.** A workspace that holds several languages passes a rule such as the file
+  extension, so a server never receives a document of another one. A member that serves a document sees its
+  whole text.
+- **It offers the feature** unless it is available and its capabilities list no support for it. A member that
+  is not available yet is asked, because the request starts it.
+- **A typed character** causes a request for completion, signature help, or on-type formatting. Such a request
+  goes only to the members whose capabilities list the character, and to a member that is not available yet.
+- **A member answers the fallback** of a feature that its server does not advertise, so a server that leaves a
+  feature unanswered hides nothing of the other's. A single provider attempts hover, definition, completion,
+  and signature help whatever its server advertises.
 - **A member that throws** is logged through the optional logger and counts as its fallback. Only the
   cancellation of the caller's token ends the call, as it ends the call of one provider.
 
@@ -195,68 +213,76 @@ A member answers a request when it serves the document and offers the feature:
 | Capabilities | The union of the members, and the provider is available when a member is. |
 
 - **An item keeps its owner.** A completion item resolves through its own callback. A code action and its
-  command belong to the member that offered them, and the composite resolves and runs them through that
-  member, and asks the members in order for a command it did not offer. An inlay hint, a code lens, a document
-  link and a workspace symbol resolve through the member that listed them, and a hierarchy item belongs to the
-  member that listed it, and the composite expands it through that member. The composite remembers the member of
-  each color range of a document until the document closes, so a presentation comes from the member that listed
-  the color; a color request that ends after the document closed remembers nothing. A request about an item or a
-  range that no member listed goes to the members in order.
+  command belong to the member that offered them. The composite resolves and runs them through that member,
+  and asks the members in order for a command it did not offer.
+- **A hint, lens, link, or symbol resolves through its owner.** An inlay hint, a code lens, a document link,
+  and a workspace symbol resolve through the member that listed them. A hierarchy item belongs to the member
+  that listed it, and the composite expands it through that member.
+- **A color keeps its member.** The composite remembers the member of each color range of a document until the
+  document closes, so a presentation comes from the member that listed the color. A color request that ends
+  after the document closed remembers nothing.
+- **A request about an unlisted item** goes to the members in order.
 - **The edits of one document address the same text.** Each member computes its edit against the text it was
-  given, and the host that applies the merged edit checks the edits of one document together, so edits that
+  given. The host that applies the merged edit checks the edits of one document together, so edits that
   overlap fail there and never apply half.
 - **The events are the members' events** with the composite as sender. `DiagnosticsUpdated` carries the
-  diagnostics of every member for the document, not the list of the member that raised it, so a handler needs
-  no second read, and the oldest version that the members state, because the merged set describes the oldest
-  text. `WorkspaceDiagnosticsUpdated` carries the lists of every member that serves the document the same way.
+  diagnostics of every member for the document, not only those of the member that raised it, so a handler
+  needs no second read.
+- **A merged diagnostics set states the oldest version.** `DiagnosticsUpdated` states the oldest version that
+  the members state, because the merged set describes the oldest text.
+- **`WorkspaceDiagnosticsUpdated` works the same way.** It carries the lists of every member that serves the
+  document.
 - **The composite owns its members** and disposes them with itself.
-- **The composite implements every resolver of its items.** A code action, an inlay hint, a code lens, a document
-  link and a workspace symbol resolve through the member that listed them, and an item that no member listed
-  goes to the members in order until one resolves it, so a host passes the composite to the controller and never
-  picks a member.
+- **The composite implements every resolver of its items.** A host passes the composite to the controller and
+  never picks a member. An item that no member listed goes to the members in order until one resolves it.
 
 ### Embedded languages
 
 A file that mixes languages, such as Razor markup with script and VB.NET regions, needs a server per language
-that sees only its own regions. The composite does not map regions: a member that serves a document sees all
-of its text, and the composite translates no position. A rule that picks members by position inside a document
-and maps positions in and out plugs into the composite without a change to any public member that exists:
+that sees only its own regions. The composite does not map regions. A member that serves a document sees all
+of its text, and the composite translates no position.
+
+This package ships no router. A rule that picks members by position inside a document, and maps positions in
+and out, can plug into the composite without a change to any public member that exists. Its shape is this:
 
 - **The members stay plain providers.** The server of a region serves a virtual document, which is the file
   with the other regions blanked and has a URI of its own. A member holds it as it holds any document, so the
   provider contract needs no change.
-- **The rule is a new options member.** A router interface takes the URI and a position or range of the file
-  and answers the members that see it, each with its virtual document and the mapping of positions between
-  that document and the file. It joins `CompositeLanguageServerFeatureProviderOptions` as an init-only
-  property beside `Serves`, so a host that sets none compiles and behaves as before, and `Serves` still
+- **The rule is a router.** A router interface takes the URI and a position or range of the file, and it
+  answers the members that see it. Each answer carries its virtual document and the mapping of positions
+  between that document and the file.
+- **The options gain a property.** The router joins `CompositeLanguageServerFeatureProviderOptions` as an
+  init-only property beside `Serves`, so a host that sets none compiles and behaves as before. `Serves` still
   narrows the documents first.
 - **Routing is one step.** The composite picks the members of every request in one place, from the document
-  and the feature, and the router adds the position to that step. A request about a position goes to the
-  members whose region holds it, so the merge rules above hold per region.
+  and the feature, and the router adds the position. A request about a position goes to the members whose
+  region holds it, so the merge rules above hold per region.
 - **The mapping stays at the edge of the composite.** The composite sends each member the synchronization
-  calls of its virtual document, rewrites a request to the member's document and position, and maps what comes
-  back to the file: diagnostic ranges, locations, edits, completion replace ranges and semantic tokens, which
-  join by position. `GetDiagnostics` and `DiagnosticsUpdated` already answer for the file and not for a
-  member, so a host sees the diagnostics of the file whatever the members raise.
+  calls of its virtual document, and it rewrites each request to the member's document and position.
+- **The answers map back to the file.** The composite maps diagnostic ranges, locations, edits, completion
+  replace ranges, and semantic tokens, which join by position.
+- **The file's diagnostics come from the composite.** `GetDiagnostics` and `DiagnosticsUpdated` already answer
+  for the file and not for a member, so a host sees the diagnostics of the file whatever the members raise.
 - **The controllers see the same contract.** The composite stays the one provider of each feature, so no
   controller or binding changes.
 
-The region map, the virtual documents and the position mapping belong to the router, which a host or a
+The region map, the virtual documents, and the position mapping belong to the router, which a host or a
 language package supplies.
 
 ## Feature behavior
 
 These rules hold for every language package, whichever server answers.
 
-- **A diagnostic without a severity reads as an error and an unknown severity as a warning**, because the
+- **A diagnostic without a severity reads as an error.** An unknown severity reads as a warning, because the
   protocol defines no default. A diagnostic message is trimmed, and a blank one becomes the profile's
   `DiagnosticMappingPolicy.UnknownMessage`.
-- **A diagnostic carries the tags, the related locations and the documentation link the server sent.** The client
-  advertises `tagSupport` for both tags, `relatedInformation` and `codeDescriptionSupport` for push and pull
-  diagnostics alike. A related location that names the diagnostic's own document takes that document's URI, one that
-  cannot be read is dropped alone, and a `codeDescription.href` that is no absolute URI leaves no link. A profile
-  lists in `DiagnosticMappingPolicy.DeprecatedCodes` the codes of a server that reports a deprecated symbol without the
-  deprecated tag, and the provider adds the tag for them.
+- **A diagnostic carries the tags, the related locations, and the documentation link that the server sent.**
+  The client advertises `tagSupport` for both tags, `relatedInformation`, and `codeDescriptionSupport` for
+  push and pull diagnostics alike.
+- **A related location takes its document's URI when it names the diagnostic's own document.** One that cannot
+  be read is dropped alone, and a `codeDescription.href` that is no absolute URI leaves no link.
+- **A profile can mark deprecated codes.** `DiagnosticMappingPolicy.DeprecatedCodes` lists the codes of a
+  server that reports a deprecated symbol without the deprecated tag, and the provider adds the tag for them.
 - **A rename with a blank new name returns `null` without a request.**
 - **Formatting returns the server's edits as one `WorkspaceEdit`, or `null` when the server returns none.**
 - **A code-action request sends the diagnostics it names in `CodeActionRequest.Diagnostics`, whatever the
@@ -267,16 +293,16 @@ These rules hold for every language package, whichever server answers.
 
 ## Limitations
 
-- The watching limits belong to the engine: the [file watching guide](FileWatchingGuide.md) owns the filter
-  grammar, the `FileSystemWatcher` buffers, the retry policy and what a watcher can lose.
+- The watching limits belong to the engine. The [file watching guide](FileWatchingGuide.md) owns the filter
+  grammar, the `FileSystemWatcher` buffers, the retry policy, and what a watcher can lose.
 - A recoverable forwarding failure replays the whole batch, so a settings push that reached the server before
   the failure is sent again. The repeat is safe because `workspace/didChangeConfiguration` and
   `workspace/didChangeWatchedFiles` are idempotent, and per-notification progress would need a new forwarding
   callback surface.
 - An `IOException` thrown by `ILanguageServerClient.EnsureStartedAsync` marks the connection unavailable
-  without a generation check. `LanguageServerClient` reports a startup failure by returning a result that is not
-  ready and never throws one, so only a custom client reaches that path.
+  without a generation check. `LanguageServerClient` reports a startup failure by returning a result that is
+  not ready and never throws one, so only a custom client reaches that path.
 - Hover reads its response through the tolerant `HoverResponseJsonConverter`, but rename reads
-  `WorkspaceEditPayload` without a root converter, so a workspace-edit shape that the strict payload type
-  rejects yields the fallback `null`. A tolerant root converter waits for a real server that sends such a
+  `WorkspaceEditPayload` without a root converter. A workspace-edit shape that the strict payload type rejects
+  therefore yields the fallback `null`. A tolerant root converter waits for a real server that sends such a
   shape.
