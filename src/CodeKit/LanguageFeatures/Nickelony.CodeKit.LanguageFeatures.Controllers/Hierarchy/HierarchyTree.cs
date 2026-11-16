@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 
@@ -31,6 +32,11 @@ public sealed class HierarchyTree
 	}
 
 	/// <summary>Raised after the roots, the loading state or the expansion of a node changed.</summary>
+	/// <remarks>
+	/// An exception of a handler reaches the caller of <see cref="ExpandAsync"/> or <see cref="Collapse"/>,
+	/// except when a request that throws ends the load, where the exception of the request is the one that reaches
+	/// the caller.
+	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>Which side of an item the tree lists below it.</summary>
@@ -196,6 +202,7 @@ public sealed class HierarchyTree
 		Changed?.Invoke(this, EventArgs.Empty);
 
 		bool loaded = false;
+		bool isFailing = false;
 
 		try
 		{
@@ -205,15 +212,23 @@ public sealed class HierarchyTree
 				loaded = true;
 			}
 		}
+		catch
+		{
+			isFailing = true;
+			throw;
+		}
 		finally
 		{
 			node.PendingLoad = null;
 			source.SetResult(loaded);
 
 			// A load that ends without children, because the provider answered nothing or the request was canceled or failed, still ends the
-			// loading state that the first notification announced.
-			if (!loaded)
+			// loading state that the first notification announced. A handler that throws while the request's own exception is on its way out
+			// must not replace it, so that exception is the one the caller sees.
+			if (!loaded && !isFailing)
 				Changed?.Invoke(this, EventArgs.Empty);
+			else if (!loaded)
+				_ = CallbackContainment.TryRun(() => Changed?.Invoke(this, EventArgs.Empty), static _ => { });
 		}
 
 		return loaded;

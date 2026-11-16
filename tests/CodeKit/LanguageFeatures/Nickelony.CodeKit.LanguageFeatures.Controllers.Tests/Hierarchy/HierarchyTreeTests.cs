@@ -260,6 +260,39 @@ public sealed class HierarchyTreeTests
 	}
 
 	[TestMethod]
+	public async Task ExpandAsync_AFailedRequestAndAThrowingChangedHandler_ThrowsTheFailureOfTheRequest()
+	{
+		var provider = new FakeProvider { Gate = new TaskCompletionSource() };
+		provider.Prepared.Add(Item("root"));
+
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		HierarchyNode root = tree.Roots[0];
+		int raised = 0;
+
+		// The first notification announces the load, and the second ends it.
+		tree.Changed += (_, _) =>
+		{
+			if (++raised == 2)
+				throw new FormatException("The handler failed.");
+		};
+
+		Task<bool> expansion = tree.ExpandAsync(root, TestContext.CancellationToken);
+		provider.Gate.SetException(new InvalidOperationException("The server failed."));
+
+		InvalidOperationException failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => expansion);
+
+		Assert.AreEqual("The server failed.", failure.Message);
+		Assert.AreEqual(2, raised);
+		Assert.IsFalse(root.IsLoading);
+	}
+
+	[TestMethod]
 	public async Task OpenTypesAsync_ListsTheSupertypesOrTheSubtypesBelowEachItem()
 	{
 		var provider = new FakeProvider();

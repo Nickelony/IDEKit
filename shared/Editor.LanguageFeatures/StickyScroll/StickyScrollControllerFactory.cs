@@ -94,8 +94,8 @@ public static class StickyScrollControllerFactory
 		bool isDetached = false;
 		int revealCount = 0;
 
-		// The document whose visual lines the text view has built. A swap of the document raises ScrollOffsetChanged and VisualLinesChanged
-		// while the view holds the new document but has not built its visual lines for it, and a read of a line by visual top throws then.
+		// The document whose height tree the text view has built. A swap of the document raises ScrollOffsetChanged and VisualLinesChanged
+		// while the view holds the new document but has not built its height tree for it, and a read of a line by visual top throws then.
 		TextDocument? readyDocument = textView.Document;
 
 		// Each step scrolls up past the rows the offset showed, and the rows at the new offset can be more, so the steps are bounded by the most rows.
@@ -124,7 +124,7 @@ public static class StickyScrollControllerFactory
 				controller?.HandleViewportChanged(line.LineNumber - 1);
 		}
 
-		// The view raises this once its visual lines are built for the new document, so the headers are read for the document the view shows.
+		// The view raises this once its height tree is built for the new document, so the headers are read for the document the view shows.
 		void HandleViewDocumentChanged(object? sender, EventArgs e)
 		{
 			readyDocument = textView.Document;
