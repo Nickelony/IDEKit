@@ -17,6 +17,7 @@ public enum FileDeleteOutcome
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
 	DeleteFailed = 3,
 
+	/// <summary>The token was canceled before the delete changed the file.</summary>
 	Canceled = 4,
 }
 

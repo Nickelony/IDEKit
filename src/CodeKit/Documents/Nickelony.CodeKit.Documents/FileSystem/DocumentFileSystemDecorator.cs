@@ -7,13 +7,16 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// only the operations that need host policy.
 /// </summary>
 /// <remarks>
-/// Derive and override the members that implement host behavior - routing a delete through a trash store,
-/// for example - while the rest keep forwarding to <see cref="Inner"/>. An override preserves the member's contract:
+/// Derive and override the members that implement host behavior, such as routing a delete through a trash store,
+/// while the rest keep forwarding to <see cref="Inner"/>. An override preserves the member's contract:
 /// expected environmental failures are reported through the result, only an unexpected exception is thrown,
 /// and an expected stamp is validated before a mutation.
 /// </remarks>
 public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 {
+	/// <summary>
+	/// Creates a decorator that forwards each operation to <paramref name="inner"/>, unless a subclass overrides it.
+	/// </summary>
 	/// <param name="inner">The file system that receives the forwarded operations.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
 	protected DocumentFileSystemDecorator(IDocumentFileSystem inner)

@@ -36,8 +36,8 @@ internal static class FileStampReader
 		}
 		catch (FileNotFoundException)
 		{
-			// The file vanished between the existence probe and the open. The requested end state - no
-			// file - still holds, so a missing file is reported instead of a load failure.
+			// The file vanished between the existence probe and the open. The requested end state, no
+			// file, still holds, so a missing file is reported instead of a load failure.
 			return FileReadResult.Missing;
 		}
 		catch (DirectoryNotFoundException)
@@ -66,7 +66,7 @@ internal static class FileStampReader
 	}
 
 	// Captures the stamp of a path that an existence probe found. The file can vanish between the probe and the open; the requested
-	// end state - no file - still holds, so a missing stamp is reported instead of a failure.
+	// end state, no file, still holds, so a missing stamp is reported instead of a failure.
 	internal static async Task<FileStamp> CaptureProbedFileAsync(string path, CancellationToken cancellationToken)
 	{
 		try
@@ -83,11 +83,9 @@ internal static class FileStampReader
 		}
 	}
 
-	// A cheap metadata probe that only ever proves a mismatch: when the kind, length, or last-write time of the
-	// path already differs from the expected stamp, the full stamps cannot be equal. An agreement proves nothing,
-	// because the content hash is not part of the probe, so a write still re-checks after staging. Reading metadata
-	// costs a few stat calls instead of a full read and hash of the file, and it succeeds while another process
-	// holds the file open without read sharing.
+	// A cheap metadata probe that only proves a mismatch: when the kind, the existence, the length or the last-write time
+	// of the path differs from the expected stamp, the full stamps cannot be equal. An agreement proves nothing, because the
+	// content hash is not part of the probe, so a write still checks again after staging.
 	internal static bool ShapeDiffers(string path, FileStamp expectedStamp)
 	{
 		if (Directory.Exists(path) != expectedStamp.IsDirectory)
@@ -104,6 +102,8 @@ internal static class FileStampReader
 		if (!fileExists)
 			return false;
 
+		// The probe reads only metadata, so it costs a few stat calls instead of a full read and hash, and it succeeds while
+		// another process holds the file open without read sharing.
 		try
 		{
 			return GetLength(path) != expectedStamp.Length || GetLastWriteTimeUtc(path) != expectedStamp.LastWriteTimeUtc;
@@ -116,9 +116,9 @@ internal static class FileStampReader
 		}
 	}
 
-	// The length and the last-write time of a path that is a symbolic link are those of the file the link finally points at, because a
-	// stamp describes the bytes a read returns and Windows reports the length of the link itself, zero, for a link. The resolution
-	// is SymbolicLinkResolver, which AtomicFileWriter also uses to pick the file it replaces.
+	// A symbolic link reports the length and the last-write time of the file it finally points at, because a stamp describes
+	// the bytes a read returns, and Windows reports the length of the link itself, zero. SymbolicLinkResolver resolves the path,
+	// as AtomicFileWriter does to pick the file it replaces.
 	internal static long GetLength(string path) => new FileInfo(SymbolicLinkResolver.Resolve(path)).Length;
 
 	internal static DateTime GetLastWriteTimeUtc(string path) => File.GetLastWriteTimeUtc(SymbolicLinkResolver.Resolve(path));

@@ -54,11 +54,11 @@ public interface IDocumentFileSystem
 	/// </exception>
 	/// <remarks>
 	/// The implementation owns the atomic write: it stages the bytes in a temporary file beside the destination
-	/// and removes that file on every path, so the caller supplies content, never a temporary path.
+	/// and removes that file unless the result keeps it, so the caller supplies content, never a temporary path.
 	/// The default <see cref="LocalDocumentFileSystem"/> keeps the file only when it holds the only copy
 	/// of the new content, which the failure names, or when another process holds it open past the cleanup's retries.
 	/// The staging file is visible to a watcher on the destination folder; the default names it <c>.{guid}.tmp</c>,
-	/// which a host watcher ignores.
+	/// so a host watcher can filter it out by that name.
 	/// </remarks>
 	Task<FileReplacementResult> WriteFileAsync(
 		string destinationPath,

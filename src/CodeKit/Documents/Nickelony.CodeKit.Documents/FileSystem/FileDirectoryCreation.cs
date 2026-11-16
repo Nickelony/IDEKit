@@ -19,6 +19,7 @@ public enum FileDirectoryCreationOutcome
 	/// </summary>
 	CreateFailed = 3,
 
+	/// <summary>The token was canceled before the folder was created.</summary>
 	Canceled = 4,
 }
 

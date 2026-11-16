@@ -27,8 +27,8 @@ internal sealed class StampedFileWriter
 		CancellationToken cancellationToken
 	)
 	{
-		// The hash of the bytes that are about to be staged is computed up front: the success stamp and the post-failure classification
-		// both compare it against the destination's re-captured stamp.
+		// The hash of the bytes about to be staged is computed up front, because the success stamp records it and the
+		// post-failure classification compares it with the destination's re-captured stamp.
 		string contentHash = Convert.ToHexString(SHA256.HashData(content.Span));
 
 		FileReplacementResult? rejection = null;
@@ -37,10 +37,9 @@ internal sealed class StampedFileWriter
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			// Reject a destination whose cheap metadata shape already disagrees with the expected stamp before staging. The full stamps
-			// cannot be equal when the kind, length, or last-write time differs, so the common stale-expectation path never writes and
-			// durably flushes a temporary file that it would immediately discard. The same probe is re-run after staging: a shape that
-			// still agrees reuses the expected stamp, and only a metadata difference captures the content hash that decides the conflict.
+			// Rejects a destination whose cheap metadata shape already disagrees with the expected stamp, before staging. The full stamps
+			// cannot be equal when the kind, length, or last-write time differs, so a stale expectation never writes and flushes a
+			// temporary file that it would immediately discard.
 			if (FileStampReader.ShapeDiffers(destinationPath, expectedStamp))
 				return await RejectStaleDestinationAsync(destinationPath, expectedStamp, cancellationToken).ConfigureAwait(false);
 
@@ -144,14 +143,13 @@ internal sealed class StampedFileWriter
 
 		if (exception is FileNotFoundException or DirectoryNotFoundException)
 		{
-			// A FileNotFoundException means the file the caller expected at the destination was removed between the stamp check and the
-			// publish; a write that expected the destination to be free instead has no free path once a file occupies it. Both are
-			// destination changes the host re-baselines against, so they are reported as an external conflict with the re-captured
-			// destination stamp. A missing destination folder is a genuine write failure - nothing was published and no tracked
-			// destination changed - so it keeps the WriteFailed code.
+			// A FileNotFoundException means the destination file was removed after the stamp check, and a write that expected a
+			// free destination finds a file there. Both are destination changes that the host re-baselines against, so both report
+			// an external conflict with the re-captured stamp.
 			if (exception is FileNotFoundException || (!expectedStamp.Exists && observedOnDiskStamp is { Exists: true }))
 				return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
 
+			// A missing destination folder is a genuine write failure: nothing was published and no tracked destination changed.
 			return new FileReplacementResult(
 				FileReplacementOutcome.Failed,
 				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception)
@@ -180,10 +178,9 @@ internal sealed class StampedFileWriter
 		);
 	}
 
-	// Checks the destination once the temporary file is staged, and again before each retry of the publish. A shape that still agrees with
-	// the expected stamp means the destination was not written, so the successful write never reads and hashes the file it is replacing. A
-	// metadata difference - the only kind of change a metadata probe can witness - falls back to the full capture that decides the conflict.
-	// A null return means the publish may run.
+	// Checks the destination once the temporary file is staged, and again before each retry of the publish. A shape that still
+	// agrees means the destination was not written, so a successful write never hashes the file it replaces. A metadata
+	// difference, the only change a probe sees, falls back to the full capture. A null return means the publish may run.
 	private static async Task<FileReplacementResult?> CheckStagedDestinationAsync(
 		string destinationPath,
 		FileStamp expectedStamp,
@@ -245,11 +242,8 @@ internal sealed class StampedFileWriter
 		);
 	}
 
-	// Resolves the result of a failed or partially applied replacement from the re-captured destination stamp, which is the only evidence
-	// available after the exception. A folder that occupies the expected free destination is a deterministic conflict; a destination that
-	// appeared after the stamp check reported it missing is a deterministic conflict; an unchanged destination means the failed operation did
-	// not alter it; a destination that already carries the intended content means the replacement completed. Only a failed capture or an
-	// unrecognized state stays indeterminate.
+	// Resolves the result of a failed or partially applied replacement from the re-captured destination stamp, which is the only
+	// evidence left after the exception.
 	private static FileReplacementResult ResolveFailedReplacement(
 		long temporaryLength,
 		string temporaryContentHash,
@@ -259,14 +253,17 @@ internal sealed class StampedFileWriter
 		Exception exception
 	)
 	{
+		// A folder that occupies the expected free destination is a deterministic conflict.
 		if (!expectedStamp.Exists && Directory.Exists(destinationPath))
 			return CreateDestinationDirectoryResult();
 
+		// A destination that appeared after the stamp check reported it missing is a deterministic conflict.
 		if (!expectedStamp.Exists && observedOnDiskStamp is { Exists: true })
 			return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
 
 		if (observedOnDiskStamp is { } stamp)
 		{
+			// An unchanged destination means the failed operation did not alter it.
 			if (stamp == expectedStamp)
 			{
 				return new FileReplacementResult(
@@ -276,10 +273,12 @@ internal sealed class StampedFileWriter
 				);
 			}
 
+			// A destination that already carries the intended content means the replacement completed.
 			if (stamp.Length == temporaryLength && string.Equals(stamp.ContentHash, temporaryContentHash, StringComparison.Ordinal))
 				return new FileReplacementResult(FileReplacementOutcome.Replaced, observedOnDiskStamp);
 		}
 
+		// Only a failed capture or an unrecognized state stays indeterminate.
 		return new FileReplacementResult(
 			FileReplacementOutcome.ReplacementStateUnknown,
 			observedOnDiskStamp,

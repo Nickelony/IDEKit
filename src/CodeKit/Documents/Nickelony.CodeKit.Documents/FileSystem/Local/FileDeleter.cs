@@ -62,7 +62,7 @@ internal sealed class FileDeleter
 
 	// Checks a file delete before it runs, and again before each retry: the path must not be a folder, and the
 	// file must still match its expected stamp. A retry reads the hash only when the metadata changed, for the
-	// reason the move check gives. A null return means the delete may run.
+	// reason FileMover gives. A null return means the delete may run.
 	private static async Task<FileDeleteResult?> CheckFileDeletePreconditionsAsync(
 		string path,
 		FileStamp expectedStamp,

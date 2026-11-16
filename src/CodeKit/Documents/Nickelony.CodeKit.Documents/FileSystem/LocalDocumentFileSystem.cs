@@ -22,7 +22,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	private readonly FileMover _mover;
 	private readonly FileDeleter _deleter;
 
-	/// <summary>Initializes the file system of the local disk.</summary>
+	/// <summary>Creates a file system for the local disk.</summary>
 	/// <remarks>
 	/// The file system holds no identity policy. The store passes its own to each move, so the case rule that decides
 	/// how a case-only move (for example <c>document.txt</c> to <c>Document.txt</c>) runs is the one that decides

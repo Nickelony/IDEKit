@@ -74,11 +74,10 @@ internal sealed class FileMover
 			if (rejectedOnRetry is not null)
 				return rejectedOnRetry;
 
-			// The moved file keeps its bytes, so its content hash is the source stamp's, which the precondition
-			// check proved current; only the length and last-write time are read back from the destination.
-			// Reporting the resulting stamp lets the store install the true baseline instead of echoing the
-			// pre-move stamp, which a cross-volume move's new write time would turn into a spurious conflict on
-			// the next write.
+			// The moved file keeps its bytes, so the source's content hash still holds, as the precondition check proved.
+			// Only the length and last-write time are read back from the destination. Reporting the resulting stamp lets
+			// the store install the true baseline; the pre-move stamp would turn a cross-volume move's new write time into
+			// a spurious conflict on the next write.
 			FileStamp movedStamp = expectedSourceStamp with
 			{
 				Length = FileStampReader.GetLength(destinationPath),
@@ -94,10 +93,8 @@ internal sealed class FileMover
 	}
 
 	// Checks a file move before it runs, and again before each retry: the source must still match its expected
-	// stamp, and a destination other than the source's own case variant must be free. A retry reads the hash of
-	// the source only when its metadata changed, because the holder whose sharing violation the retry waits out
-	// may deny reading the file as well. A change that keeps the length and the last-write time goes unseen on a
-	// retry, as it does for the staged check of a write. A null return means the move may run.
+	// stamp, and a destination other than the source's own case variant must be free. A null return means the
+	// move may run.
 	private static async Task<FileMoveResult?> CheckFileMovePreconditionsAsync(
 		string sourcePath,
 		string destinationPath,
@@ -107,6 +104,9 @@ internal sealed class FileMover
 		CancellationToken cancellationToken
 	)
 	{
+		// A retry reads the hash of the source only when its metadata changed, because the holder whose sharing violation
+		// the retry waits out may deny reading the file as well. A change that keeps the length and the last-write time
+		// goes unseen on a retry, as it does for the staged check of a write.
 		if (!isRetry || FileStampReader.ShapeDiffers(sourcePath, expectedSourceStamp))
 		{
 			FileStamp actualSourceStamp = await FileStampReader.CaptureAsync(sourcePath, cancellationToken).ConfigureAwait(false);
@@ -177,10 +177,9 @@ internal sealed class FileMover
 		return null;
 	}
 
-	// Maps a move failure onto the shared move result. An I/O failure is a destination conflict only
-	// for a move that verified the destination absent: a case-only move resolves to the source
-	// itself, so an I/O failure there - or any failure with no destination present - is a real move
-	// failure.
+	// Maps a move failure onto the shared result. An I/O failure is a destination conflict only for a move that is not case-only
+	// and finds the destination present, since the precondition check found it absent. A case-only move resolves to the source
+	// itself, so its I/O failure, like any failure with no destination present, is a real move failure.
 	private static FileMoveResult MapMoveFailure(Exception exception, bool isCaseOnlyMove, Func<bool> destinationExists)
 	{
 		if (exception is OperationCanceledException)
@@ -220,10 +219,9 @@ internal sealed class FileMover
 	// case-insensitive volume the destination resolves to the source file, so the move needs the
 	// intermediate-path strategy instead of being rejected as an existing destination; on a
 	// case-sensitive volume it is an ordinary move and an existing variant is a real collision.
-	// The comparer decides by the volume that holds the path, and the paths are normalized first so the same
-	// move is detected even when the caller spelled the two paths differently.
 	private static bool IsCaseOnlyMove(string sourcePath, string destinationPath, DocumentUriComparer comparer)
 	{
+		// The paths are normalized first, so the same move is detected even when the caller spelled the two paths differently.
 		if (
 			!LocalPath.TryNormalize(sourcePath, out string normalizedSource)
 			|| !LocalPath.TryNormalize(destinationPath, out string normalizedDestination)
@@ -232,16 +230,14 @@ internal sealed class FileMover
 			return false;
 		}
 
+		// The comparer decides by the volume that holds the path.
 		return !string.Equals(normalizedSource, normalizedDestination, StringComparison.Ordinal)
 			&& comparer.Equals(DocumentUri.FromLocalPath(normalizedSource), DocumentUri.FromLocalPath(normalizedDestination));
 	}
 
-	// Moves a file or folder, routing a case-only move on a case-insensitive target through a temporary intermediate path
-	// so the destination can be recreated with its new spelling. The move and exists delegates keep the file and folder
-	// variants on the same implementation. The first move runs under the precondition check and the token, and returns the
-	// check's result when it rejects a retry. Once the file sits at the intermediate path, the move to the destination and the
-	// rollback each retry a sharing or lock violation in place without observing the token, because a cancellation there
-	// would strand the file under the intermediate name.
+	// Moves a file or folder. A case-only move on a case-insensitive target goes through a temporary intermediate path, so the
+	// destination can take the new spelling. The delegates keep the file and folder variants on one implementation.
+	// The first move runs under the precondition check and the token, and returns the check's result when it rejects a retry.
 	private static async Task<TResult?> MoveWithCaseOnlyHandlingAsync<TResult>(
 		string sourcePath,
 		string destinationPath,
@@ -269,6 +265,8 @@ internal sealed class FileMover
 		if (rejected is not null)
 			return rejected;
 
+		// The file sits at the intermediate path now. The move to the destination and the rollback each retry a sharing or lock
+		// violation in place without observing the token, because a cancellation there would strand the file under the intermediate name.
 		try
 		{
 			await SharingViolationRetry.RunAsync(() => move(intermediatePath, destinationPath), CancellationToken.None).ConfigureAwait(false);
@@ -289,8 +287,7 @@ internal sealed class FileMover
 			}
 			catch (Exception rollbackException)
 			{
-				// The rollback failure must not replace the original move failure: the aggregate keeps
-				// both causes, and a caller that wants the classification reads the move exception.
+				// The rollback failure must not replace the original move failure, so the aggregate keeps both causes, the move failure first.
 				throw new AggregateException(
 					"The case-only move failed and the source path could not be restored.",
 					moveException,

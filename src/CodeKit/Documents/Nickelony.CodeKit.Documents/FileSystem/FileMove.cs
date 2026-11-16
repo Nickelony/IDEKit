@@ -8,8 +8,10 @@ public enum FileMoveOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
+	/// <summary>The file or folder is at the destination, and the source path no longer holds it.</summary>
 	Moved = 1,
 
+	/// <summary>A file or folder occupies the destination, so the source was not moved.</summary>
 	DestinationExists = 2,
 
 	/// <summary>The source stamp did not match the expected stamp.</summary>
@@ -24,6 +26,7 @@ public enum FileMoveOutcome
 	/// </summary>
 	MoveStateUnknown = 5,
 
+	/// <summary>The token was canceled before the move changed the file or folder.</summary>
 	Canceled = 6,
 }
 
