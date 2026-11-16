@@ -108,8 +108,8 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
 - **A file has a place when the output names one.** The scanner reads `File.cs(12,5)`, `File.cs(12)` and the
   range forms that MSBuild prints. It also reads a .NET stack frame such as `in /path/File.cs:line 12`, and
   `path:line` or `path:line:column` as a compiler, a linter or an interpreter prints it.
-- **A path alone is a link when it is rooted or has a folder and an extension.** A path that holds a folder
-  separator and a file extension counts too.
+- **A path alone is a link in two cases.** The path is rooted, or it holds a folder separator and a file
+  extension.
 - **`OutputFileTarget.Position` is zero-based.** The tool printed it from one, and the position is `null` when
   the output names no line.
 - **A path is a link only to a file that exists.** A rooted path is tried as written, and a relative one below
@@ -168,8 +168,8 @@ panel.Layout = DiffLayoutMode.Inline;
   `Handled` performs the action itself, and the panel leaves its texts alone. The [undo, review and autosave
   guide](DocumentViewsHistoryGuide.md#reviewing-a-change) shows a change review that applies a hunk to a
   document this way.
-- **`StageHunk` and `RevertHunk` raise nothing.** When `IsModifiedReadOnly` is set, a revert icon only raises
-  the event, so the panel never rewrites text that the user cannot edit.
+- **`StageHunk` and `RevertHunk` raise no `HunkActionRequested`.** When `IsModifiedReadOnly` is set, a revert icon
+  only raises the event, so the panel never rewrites text that the user cannot edit.
 - **The editors scroll together.** A scroll of one editor moves the other to the line that faces its first
   visible line, by the line mapping of the diff. Lines that one side added do not push the other side out of
   step.
