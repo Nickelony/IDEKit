@@ -24,26 +24,46 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 /// Reports each character typed into a text area once its input applied, whichever input handler applied it.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The subscription watches the text area's preview stage of text input, handled input included,
-/// and its <c>TextEntering</c> stage, which programmatic input reaches without the preview stage. The first stage
-/// of an input captures the document version and the caret, and the report is posted to the dispatcher, so it runs
-/// after every handler of that input: the completion popup's commit, an auto-closing insert and an overtype skip
-/// apply first.
-/// </para>
-/// <para>
-/// The report runs only when the input changed the document
-/// or moved the caret, and the character before the caret is the typed one, so input that a handler consumed
-/// or replaced reports nothing, and so does a wrap of a selection, which leaves the caret after the wrapped text.
-/// Input of more than one character, such as a composition result, reports nothing. Inputs that arrive before the post
-/// runs report once, for the last character. The subscription must be created and disposed on the text area's thread.
-/// </para>
-/// <para>
-/// Programmatic input, such as <c>PerformTextInput</c>, reaches no preview stage,
-/// so its baseline is taken on <c>TextEntering</c>. A <c>TextEntering</c> handler subscribed before the subscription
-/// that applies the input, as an auto-closing service does, changes the document before that capture,
-/// so such input reports nothing; neither engine raises an earlier stage for it.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The subscription watches the preview stage of text input, which includes handled input,
+/// and the <c>TextEntering</c> stage, which programmatic input reaches without the preview stage.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The first stage of an input captures the document version and the caret. The report is posted to the dispatcher,
+/// so it runs after every handler of that input, such as the completion popup's commit, an auto-closing insert
+/// and an overtype skip.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A report needs the input to change the document or move the caret, and the character before the caret
+/// to be the typed one. Input that a handler consumed or replaced reports nothing, and so does a wrap of a selection,
+/// which leaves the caret after the wrapped text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>Input of more than one character, such as a composition result, reports nothing.</description>
+/// </item>
+/// <item><description>Inputs that arrive before the post runs report once, for the last character.</description></item>
+/// <item>
+/// <description>
+/// Programmatic input, such as <c>PerformTextInput</c>, reaches no preview stage, so its baseline is taken
+/// on <c>TextEntering</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A <c>TextEntering</c> handler that is subscribed before the subscription
+/// and applies the input, as an auto-closing service does, changes the document before that capture,
+/// so such input reports nothing. Neither engine raises an earlier stage for it.
+/// </description>
+/// </item>
+/// <item><description>The subscription must be created and disposed on the text area's thread.</description></item>
+/// </list>
 /// </remarks>
 internal sealed class TypedTextSubscription : IDisposable
 {
