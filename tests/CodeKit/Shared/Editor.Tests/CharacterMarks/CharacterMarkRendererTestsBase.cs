@@ -109,6 +109,12 @@ public abstract class CharacterMarkRendererTestsBase
 		);
 	}
 
+	private static bool HasMarkElement(TextView textView, int lineNumber)
+	{
+		VisualLine visualLine = textView.GetVisualLine(lineNumber) ?? throw new InvalidOperationException($"Visual line {lineNumber} is not available.");
+		return visualLine.Elements.Any(static element => element is FormattedTextElement);
+	}
+
 	[TestMethod]
 	public void ANewRenderer_JoinsTheTextViewAndLeavesTheDocumentAlone()
 	{
@@ -341,6 +347,37 @@ public abstract class CharacterMarkRendererTestsBase
 			section.IsFolded = false;
 
 			Assert.HasCount(2, DrawBoxes(renderer, textView));
+		}
+	}
+
+	[TestMethod]
+	public void Draw_AnEditThatOpensACommentAboveAMark_LeavesNoElementOnTheLinesItDidNotTouch_AndAnEditThatClosesItBringsTheMarkBack()
+	{
+		const string text = "a\nb\nc​d\n*/\n";
+
+		(TextEditor editor, HostWindow window, CharacterMarkRenderer renderer) = CreateHosted(text);
+
+		using (window)
+		using (renderer)
+		{
+			TextView textView = editor.TextArea.TextView;
+
+			renderer.Comments = s_cStyle;
+			renderer.Options = CharacterMarkOptions.Default with { MarkInComments = false };
+
+			Assert.HasCount(1, DrawBoxes(renderer, textView));
+			Assert.IsTrue(HasMarkElement(textView, lineNumber: 3));
+
+			// The comment opens at the end of line 1, so line 3 sits inside it and its mark is left out.
+			editor.Document.Insert(1, "/*");
+
+			Assert.IsEmpty(DrawBoxes(renderer, textView));
+			Assert.IsFalse(HasMarkElement(textView, lineNumber: 3));
+
+			editor.Document.Remove(1, 2);
+
+			Assert.HasCount(1, DrawBoxes(renderer, textView));
+			Assert.IsTrue(HasMarkElement(textView, lineNumber: 3));
 		}
 	}
 

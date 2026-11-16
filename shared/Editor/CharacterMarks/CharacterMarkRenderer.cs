@@ -59,8 +59,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 /// Set <see cref="Comments"/> to leave out the comments or the strings of a language.
 /// </para>
 /// <para>
-/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextLength"/> shows
-/// no marks.
+/// The scan covers the whole document once per version, right after each edit, and a document longer
+/// than <see cref="MaxTextLength"/> shows no marks. An edit that changes the marks redraws the view.
 /// </para>
 /// <para>
 /// Use the renderer on the thread of its text view.
@@ -91,6 +91,12 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 
 	private CharacterMarkOptions _options = CharacterMarkOptions.Default;
 	private CommentSyntax _comments;
+
+	// The marks of the version that the renderer last read, and the length of that version, so an edit shows what it changed.
+	private IReadOnlyList<CharacterMark>? _readMarks;
+	private int _readLength;
+
+	private TextDocument? _document;
 
 	private int _maxTextLength = 1_000_000;
 	private long _revision;
@@ -123,6 +129,9 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 
 		_textView.ElementGenerators.Add(this);
 		_textView.BackgroundRenderers.Add(this);
+
+		_textView.DocumentChanged += HandleDocumentChanged;
+		AttachDocument(textArea.Document);
 	}
 
 	/// <summary>
@@ -263,6 +272,9 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 		_textView.ElementGenerators.Remove(this);
 		_textView.BackgroundRenderers.Remove(this);
 
+		_textView.DocumentChanged -= HandleDocumentChanged;
+		AttachDocument(null);
+
 		_textView.Redraw();
 	}
 
@@ -274,7 +286,12 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 		if (_isDisposed || _textArea.Document is not { } document || document.TextLength > _maxTextLength)
 			return [];
 
-		return _marksCache.GetOrCreate(document, CreateMarks, _revision);
+		IReadOnlyList<CharacterMark> marks = _marksCache.GetOrCreate(document, CreateMarks, _revision);
+
+		_readMarks = marks;
+		_readLength = document.TextLength;
+
+		return marks;
 	}
 
 	private IReadOnlyList<CharacterMark> CreateMarks(TextDocument document) => CharacterMarkOperations.Scan(document.Text, _options, _comments);
@@ -285,9 +302,68 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 	private void Invalidate()
 	{
 		_revision++;
+		_readMarks = null;
+
 		_tooltip.Hide();
 
 		Redraw();
+	}
+
+	private void HandleDocumentChanged(object? sender, EventArgs e)
+	{
+		AttachDocument(_textArea.Document);
+		_readMarks = null;
+	}
+
+	private void AttachDocument(TextDocument? document)
+	{
+		if (_document is not null)
+			_document.TextChanged -= HandleTextChanged;
+
+		_document = document;
+
+		if (document is not null)
+			document.TextChanged += HandleTextChanged;
+	}
+
+	private void HandleTextChanged(object? sender, EventArgs e)
+	{
+		IReadOnlyList<CharacterMark>? before = _readMarks;
+		int beforeLength = _readLength;
+
+		IReadOnlyList<CharacterMark> after = GetMarks();
+
+		// The text view redraws the lines that an edit touched, and keeps the other lines with the mark elements they were built with. An edit
+		// that opens a comment or a string above a mark leaves it on a line that the view keeps, so a change of the marks redraws the view.
+		if (before is not null && !HasSameMarks(before, beforeLength, after, afterLength: _readLength))
+			Redraw();
+	}
+
+	// The marks agree when what an edit leaves of the earlier list, the marks before it and the marks after it moved by the edit's change of
+	// length, is the whole of the later list.
+	private static bool HasSameMarks(IReadOnlyList<CharacterMark> before, int beforeLength, IReadOnlyList<CharacterMark> after, int afterLength)
+	{
+		int shift = afterLength - beforeLength;
+		int limit = Math.Min(before.Count, after.Count);
+
+		int head = 0;
+
+		while (head < limit && before[head] == after[head])
+			head++;
+
+		int tail = 0;
+
+		while (tail < limit - head)
+		{
+			CharacterMark earlier = before[before.Count - 1 - tail];
+
+			if (earlier with { Offset = earlier.Offset + shift } != after[after.Count - 1 - tail])
+				break;
+
+			tail++;
+		}
+
+		return head + tail == before.Count && head + tail == after.Count;
 	}
 
 	private void Redraw()

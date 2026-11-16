@@ -544,7 +544,9 @@ var renderer = new CharacterMarkRenderer(editor.TextArea)
   leave out a scope that the [comment syntax](EditorGuide.md#character-marks) in `Comments` finds.
 - The colors are the keys `CharacterMarkRendererForeground`, `CharacterMarkRendererBackground` and
   `CharacterMarkRendererBorderBrush`, which the text view resolves, so a theme switch repaints the boxes.
-- The scan runs once per document version, and a document longer than `MaxTextLength` shows no marks.
+- The scan runs once per document version, right after each edit, and a document longer than `MaxTextLength` shows no
+  marks. An edit that changes which characters are marked redraws the view, so a mark follows a comment that opens
+  above it.
 - Use the renderer on the thread of its text view.
 
 ## Line commands
