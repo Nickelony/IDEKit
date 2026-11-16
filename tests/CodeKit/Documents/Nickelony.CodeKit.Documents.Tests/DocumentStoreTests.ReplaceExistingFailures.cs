@@ -92,7 +92,8 @@ public sealed partial class DocumentStoreTests
 
 		string deleted = Assert.ContainsSingle(fileSystem.DeletedPaths);
 
-		Assert.StartsWith("b.txt.", Path.GetFileName(deleted), "The deleted copy carries the replaced name, so a recoverable policy can show it.");
+		Assert.AreEqual(temp.Path, Path.GetDirectoryName(deleted), "The aside copy sits beside the destination.");
+		Assert.IsTrue(Path.GetFileName(deleted).StartsWith('.') && Path.GetFileName(deleted).EndsWith(".replaced", StringComparison.Ordinal));
 	}
 
 	[TestMethod]
@@ -142,7 +143,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentRenameOutcome.MoveStateUnknown, renamed.Outcome);
 
-		string aside = Directory.GetFiles(temp.Path, "b.txt.*.replaced").Single();
+		string aside = Directory.GetFiles(temp.Path, ".*.replaced").Single();
 
 		Assert.AreEqual("the only copy", File.ReadAllText(aside));
 		Assert.Contains(aside, renamed.Failure!.Message);

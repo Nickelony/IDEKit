@@ -21,11 +21,10 @@ namespace Nickelony.CodeKit.Documents;
 /// even with <paramref name="ReplaceExisting"/>.
 /// </para>
 /// <para>
-/// A replacing rename
-/// sets the destination file aside only after the source file proved current, moves the source, and deletes the aside
-/// copy after the move succeeded, clearing the read-only attribute first when that is what refuses the delete.
-/// A copy that cannot be deleted stays beside the destination under a temporary name,
-/// the rename still succeeds, and <see cref="DocumentRenameResult.LeftoverPath"/> names the copy.
+/// A replacing rename sets the destination file aside only after the source
+/// file proved current, moves the source, and deletes the aside copy after the move succeeded, clearing the read-only
+/// attribute first when that is what refuses the delete. A copy that cannot be deleted stays beside the destination
+/// under a hidden name, the rename still succeeds, and <see cref="DocumentRenameResult.LeftoverPath"/> names the copy.
 /// A failed move puts the destination back, so it survives; when that fails too, or the move
 /// leaves its own state unknown, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/>
 /// and the failure names the path that holds the replaced file. A destination that a tracked

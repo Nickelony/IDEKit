@@ -175,7 +175,15 @@ internal sealed class ReplacedItem
 		);
 	}
 
-	private static string CreateAsidePath(string path) => path + "." + Guid.NewGuid().ToString("N") + ".replaced";
+	// The aside name is short and hidden, whatever the name of the item is, so an item whose name takes the whole limit of a
+	// path component can still be set aside beside itself.
+	private static string CreateAsidePath(string path)
+	{
+		string trimmed = Path.TrimEndingDirectorySeparator(path);
+		string name = "." + Guid.NewGuid().ToString("N")[..8] + ".replaced";
+
+		return Path.GetDirectoryName(trimmed) is { Length: > 0 } directory ? Path.Combine(directory, name) : trimmed + name;
+	}
 
 	private Task<FileDeleteResult> DeleteOnceAsync()
 	{

@@ -143,23 +143,25 @@ without a file-system move, so a not-yet-saved document can be renamed and later
 A directory rename does the same when the source directory does not exist on disk and tracked documents lie below
 it: it retargets them without a move and reports `DestinationExists` when anything exists at the destination.
 
-A rename with `ReplaceExisting` sets the file at the destination aside under a temporary sibling name, once the
+A rename with `ReplaceExisting` sets the file at the destination aside under a short hidden sibling name
+(`.<8 hex>.replaced`, so a destination whose name takes the whole length of a path component can be replaced), once the
 source file proved current, moves the document's file onto the freed path, and deletes the aside copy only after the
 move succeeded, so a document follows its file onto a path that an overwrite replaces. A failed move puts the
 replaced file back, so the destination survives it. When the put-back fails too, or the move answers
 `MoveStateUnknown`, the rename reports `MoveStateUnknown` and its failure names the path that still holds the
-replaced file; a file system that throws is handled the same way. A delete of the aside copy
-that the file system refuses clears the read-only attribute of the copy, and of everything below it for a folder,
-and runs once more. A delete that still fails leaves the copy at that path and does not fail the rename, because the
-move took the path: the result reports `Renamed` and its `LeftoverPath` names the copy, so a host can tell the user
-to remove it. The delete goes through the file system's `DeleteAsync`, so a recoverable deletion policy applies to it.
+replaced file; a file system that throws is handled the same way.
+
+The delete of the aside copy goes through the file system's `DeleteAsync`, so a recoverable deletion policy applies to
+it. A delete that the file system refuses clears the read-only attribute of the copy, and of everything below it for a
+folder, and runs once more. A delete that still fails does not fail the rename, because the move took the path:
+the result reports `Renamed` and its `LeftoverPath` names the copy, so a host can tell the user to remove it.
 A destination that another tracked document shows reports `DestinationInUse`, a destination directory reports
 `DestinationExists`, and a rename of an unsaved document never replaces anything.
 
 A directory rename accepts `ReplaceExisting` too, with the same set-aside order, put-back and `LeftoverPath` for the
 destination directory and everything below it. It requires the source to be an existing directory before it touches
-the destination, and reports `MoveFailed` otherwise. A destination that is an ancestor of the source or a directory
-inside it reports `DestinationExists`, and a rename that only changes the case of the directory replaces nothing.
+the destination, and reports `MoveFailed` otherwise. A destination that is an ancestor of the source or a directory inside it reports
+`DestinationExists`, and a rename that only changes the case of the directory replaces nothing.
 
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.

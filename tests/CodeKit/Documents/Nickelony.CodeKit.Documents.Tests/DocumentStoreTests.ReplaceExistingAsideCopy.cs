@@ -5,7 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-// A replacing rename names the copy it set aside when a failed move leaves it there.
+// A replacing rename names the copy it set aside when a failed move leaves it there, and sets aside an item whose name
+// takes the whole length of a path component.
 public sealed partial class DocumentStoreTests
 {
 	private static string FindAside(string root) => Directory.EnumerateFileSystemEntries(root, "*.replaced").Single();
@@ -171,6 +172,56 @@ public sealed partial class DocumentStoreTests
 		Assert.Contains("scripted: unknown", renamed.Failure!.Message);
 		Assert.Contains(aside, renamed.Failure.Message);
 		Assert.AreEqual("the only copy", File.ReadAllText(Path.Combine(aside, "keep.txt")));
+	}
+
+	[TestMethod]
+	public async Task Rename_ReplacingAFileWithALongName_SetsItAsideAndReplacesIt()
+	{
+		using var temp = new TemporaryDirectory();
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		string source = Path.Combine(temp.Path, "a.txt");
+		string destination = Path.Combine(temp.Path, new string('b', 230) + ".txt");
+
+		File.WriteAllText(source, "from a");
+		File.WriteAllText(destination, "from b");
+
+		DocumentSnapshot opened = (await store.OpenAsync(source, s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentRenameResult renamed = await store.RenameAsync(
+			request: new DocumentRenameRequest(Identity: opened.Identity, ExpectedOnDiskStamp: opened.OnDiskStamp, DestinationPath: destination, ReplaceExisting: true),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual("from a", File.ReadAllText(destination));
+		Assert.AreEqual(1, Directory.GetFileSystemEntries(temp.Path).Length, "No set-aside copy stays behind.");
+	}
+
+	[TestMethod]
+	public async Task RenameDirectory_ReplacingADirectoryWithALongName_SetsItAsideAndReplacesIt()
+	{
+		using var temp = new TemporaryDirectory();
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		string source = Path.Combine(temp.Path, "lib");
+		string destination = Path.Combine(temp.Path, new string('d', 235));
+
+		Directory.CreateDirectory(source);
+		Directory.CreateDirectory(destination);
+
+		File.WriteAllText(Path.Combine(source, "util.txt"), "util");
+		File.WriteAllText(Path.Combine(destination, "old.txt"), "old");
+
+		DocumentDirectoryRenameResult renamed = await store.RenameDirectoryAsync(
+			new DocumentDirectoryRenameRequest(source, destination, ReplaceExisting: true),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.Outcome);
+		Assert.AreEqual("util", File.ReadAllText(Path.Combine(destination, "util.txt")));
+		Assert.AreEqual(1, Directory.GetFileSystemEntries(temp.Path).Length, "No set-aside copy stays behind.");
+		Assert.IsFalse(File.Exists(Path.Combine(destination, "old.txt")));
 	}
 
 	// Throws on, or answers an unknown state for, chosen moves of a replacing rename, counted from one: the move that sets the
