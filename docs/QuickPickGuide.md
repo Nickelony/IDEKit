@@ -89,7 +89,8 @@ commands, call `controller.Open(">")` on one controller or use two controllers, 
 recent items of a mode are kept under the prefix it was offered under.
 
 The list of modes is a mode of the controller, and a host localizes its hint and its empty row with
-`HelpModePlaceholder` and `HelpModeEmptyText`, which state their defaults on the members.
+`HelpModePlaceholder` and `HelpModeEmptyText` of `QuickPickControllerOptions`, which state their defaults
+on the members.
 
 ## Implement a provider
 
