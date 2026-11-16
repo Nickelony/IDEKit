@@ -1,0 +1,160 @@
+using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.Documents;
+
+/// <summary>
+/// The file or directory that a replacing rename sets aside beside its destination, so the move that follows can fail
+/// without losing it.
+/// </summary>
+/// <remarks>
+/// A replacing rename
+/// sets the item aside under a sibling temporary name, moves the source onto the freed path, and deletes the aside
+/// copy only after the move succeeded. A failed move moves the aside copy back; when that also fails,
+/// the copy stays at <see cref="AsidePath"/> and the failure names it. The delete of a settled replacement goes
+/// through <see cref="IDocumentFileSystem.DeleteAsync"/> or <see cref="IDocumentFileSystem.DeleteDirectoryAsync"/>,
+/// so a recoverable deletion policy applies to it.
+/// </remarks>
+internal sealed class ReplacedItem
+{
+	private readonly IDocumentFileSystem _fileSystem;
+	private readonly DocumentIdentityPolicy _identity;
+	private readonly string _originalPath;
+	private readonly FileStamp? _fileStamp;
+
+	private ReplacedItem(
+		IDocumentFileSystem fileSystem,
+		DocumentIdentityPolicy identity,
+		string originalPath,
+		string asidePath,
+		FileStamp? fileStamp
+	)
+	{
+		_fileSystem = fileSystem;
+		_identity = identity;
+		_originalPath = originalPath;
+
+		AsidePath = asidePath;
+		_fileStamp = fileStamp;
+	}
+
+	/// <summary>The sibling path that holds the replaced item until the replacement settles.</summary>
+	internal string AsidePath { get; }
+
+	/// <summary>Moves a file out of the way of a replacing rename.</summary>
+	/// <param name="fileSystem">The file system that moves and deletes the file.</param>
+	/// <param name="identity">The identity policy of the store, which the move applies.</param>
+	/// <param name="path">The file to set aside.</param>
+	/// <param name="stamp">The stamp the file had when the caller captured it; the move refuses a changed file.</param>
+	/// <param name="cancellationToken">A token that can cancel the move.</param>
+	/// <returns>The aside item, or the failed move when the file could not be set aside.</returns>
+	internal static async Task<(ReplacedItem? Item, FileMoveResult? Failed)> SetFileAsideAsync(
+		IDocumentFileSystem fileSystem,
+		DocumentIdentityPolicy identity,
+		string path,
+		FileStamp stamp,
+		CancellationToken cancellationToken
+	)
+	{
+		string asidePath = CreateAsidePath(path);
+
+		FileMoveResult moved = await fileSystem
+			.MoveAsync(sourcePath: path, destinationPath: asidePath, expectedSourceStamp: stamp, identity, cancellationToken)
+			.ConfigureAwait(false);
+
+		if (moved.Outcome != FileMoveOutcome.Moved)
+			return (null, moved);
+
+		ReplacedItem item = new(fileSystem, identity, originalPath: path, asidePath, fileStamp: moved.ObservedOnDiskStamp ?? stamp);
+
+		return (item, null);
+	}
+
+	/// <summary>Moves a directory out of the way of a replacing rename.</summary>
+	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
+	/// <param name="identity">The identity policy of the store, which the move applies.</param>
+	/// <param name="path">The directory to set aside.</param>
+	/// <param name="cancellationToken">A token that can cancel the move.</param>
+	/// <returns>The aside item, or the failed move when the directory could not be set aside.</returns>
+	internal static async Task<(ReplacedItem? Item, FileMoveResult? Failed)> SetDirectoryAsideAsync(
+		IDocumentFileSystem fileSystem,
+		DocumentIdentityPolicy identity,
+		string path,
+		CancellationToken cancellationToken
+	)
+	{
+		string asidePath = CreateAsidePath(path);
+
+		FileMoveResult moved = await fileSystem
+			.MoveDirectoryAsync(sourcePath: path, destinationPath: asidePath, identity, cancellationToken)
+			.ConfigureAwait(false);
+
+		if (moved.Outcome != FileMoveOutcome.Moved)
+			return (null, moved);
+
+		ReplacedItem item = new(fileSystem, identity, originalPath: path, asidePath, fileStamp: null);
+
+		return (item, null);
+	}
+
+	/// <summary>Moves the item back to its path after the replacing move failed.</summary>
+	/// <returns>
+	/// <see langword="null"/> when the item is back, otherwise, the failure that leaves it at <see cref="AsidePath"/>.
+	/// </returns>
+	internal async Task<DocumentOperationFailure?> RestoreAsync()
+	{
+		FileMoveResult restored;
+
+		try
+		{
+			restored = _fileStamp is { } stamp
+				? await _fileSystem
+					.MoveAsync(sourcePath: AsidePath, destinationPath: _originalPath, expectedSourceStamp: stamp, identity: _identity, cancellationToken: CancellationToken.None)
+					.ConfigureAwait(false)
+				: await _fileSystem
+					.MoveDirectoryAsync(sourcePath: AsidePath, destinationPath: _originalPath, identity: _identity, cancellationToken: CancellationToken.None)
+					.ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			return CreateRestoreFailure(exception.Message, exception);
+		}
+
+		if (restored.Outcome == FileMoveOutcome.Moved)
+			return null;
+
+		return CreateRestoreFailure(restored.Failure?.Message ?? $"The move answered {restored.Outcome}.", restored.Failure?.Exception);
+	}
+
+	/// <summary>Deletes the replaced item after the replacing move succeeded.</summary>
+	/// <remarks>
+	/// A delete that fails leaves the item at <see cref="AsidePath"/>, because the move already took the path
+	/// and the rename has to report it.
+	/// </remarks>
+	internal async Task DiscardAsync()
+	{
+		try
+		{
+			if (_fileStamp is { } stamp)
+				await _fileSystem.DeleteAsync(AsidePath, expectedStamp: stamp, CancellationToken.None).ConfigureAwait(false);
+			else
+				await _fileSystem.DeleteDirectoryAsync(AsidePath, CancellationToken.None).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			// The replacement itself succeeded, so the leftover is not a failure of the rename.
+		}
+	}
+
+	private static string CreateAsidePath(string path) => path + "." + Guid.NewGuid().ToString("N") + ".replaced";
+
+	private DocumentOperationFailure CreateRestoreFailure(string reason, Exception? exception)
+	{
+		return new DocumentOperationFailure(
+			Code: DocumentOperationFailureCodes.MoveStateUnknown,
+			Message: $"The move failed and the replaced item could not be put back; it remains at '{AsidePath}': {reason}",
+			exception
+		);
+	}
+}

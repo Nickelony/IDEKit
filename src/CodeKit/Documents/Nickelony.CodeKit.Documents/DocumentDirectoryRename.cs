@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="SourceDirectoryPath">The directory path that is moved.</param>
 /// <param name="DestinationDirectoryPath">The path that receives the moved directory.</param>
 /// <param name="ReplaceExisting">
-/// Whether a directory that exists at the destination is deleted with everything below it before the move,
+/// Whether a directory that exists at the destination is replaced with everything below it by the move,
 /// so the documents follow the folder onto a path that an overwrite replaces; defaults to <see langword="false"/>.
 /// </param>
 /// <remarks>
@@ -18,11 +18,13 @@ namespace Nickelony.CodeKit.Documents;
 /// with <see cref="DocumentDirectoryRenameOutcome.ExternalFileConflict"/>.
 /// </para>
 /// <para>
-/// A replacing rename deletes the destination directory before the move, and the delete
-/// and the move are two steps, so a failure of the move leaves the destination deleted. A tracked document
-/// at or below the destination reports <see cref="DocumentDirectoryRenameOutcome.DestinationInUse"/>, and a destination
-/// that contains the source or lies inside it reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>,
-/// because deleting it would delete the source.
+/// A replacing rename requires the source to be an existing directory, sets the destination directory aside, moves
+/// the source, and deletes the aside copy after the move succeeded. A failed move puts the destination back, so it
+/// survives; when that fails too, the outcome is <see cref="DocumentDirectoryRenameOutcome.MoveStateUnknown"/> and the
+/// failure names the path that holds the replaced directory. A tracked document at or below the destination
+/// reports <see cref="DocumentDirectoryRenameOutcome.DestinationInUse"/>, and a destination that contains the source
+/// or lies inside it reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>, because replacing it
+/// would take the source with it. A rename that only changes the case of the directory replaces nothing.
 /// </para>
 /// </remarks>
 public sealed record DocumentDirectoryRenameRequest(string SourceDirectoryPath, string DestinationDirectoryPath, bool ReplaceExisting = false);
@@ -57,8 +59,8 @@ public enum DocumentDirectoryRenameOutcome
 	DestinationInUse = 7,
 
 	/// <summary>
-	/// Another operation reserves one of the destination identity paths, or an in-flight directory rename or recursive
-	/// delete covers the destination.
+	/// Another operation reserves one of the destination identity paths, an in-flight directory rename or recursive
+	/// delete covers the destination, or a load or write is in flight below it.
 	/// </summary>
 	DestinationBusy = 8,
 
@@ -66,8 +68,8 @@ public enum DocumentDirectoryRenameOutcome
 	MoveFailed = 9,
 
 	/// <summary>
-	/// The move failed and its final state could not be established; the tracked descendants keep
-	/// their previous identities.
+	/// The move failed and its final state could not be established, or a replaced directory could not be put back;
+	/// the tracked descendants keep their previous identities.
 	/// </summary>
 	MoveStateUnknown = 10,
 

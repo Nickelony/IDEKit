@@ -143,13 +143,20 @@ without a file-system move, so a not-yet-saved document can be renamed and later
 A directory rename does the same when the source directory does not exist on disk and tracked documents lie below
 it: it retargets them without a move and reports `DestinationExists` when anything exists at the destination.
 
-A rename with `ReplaceExisting` deletes the file at the destination first, once the source file proved current, and
-then moves the document's file there, so a document follows its file onto a path that an overwrite replaces. The
-delete and the move are two steps, so a failed move leaves the destination deleted. A destination that another
-tracked document shows reports `DestinationInUse`, a destination directory reports `DestinationExists`, and a
-rename of an unsaved document never replaces anything. A directory rename accepts `ReplaceExisting` too and deletes
-the destination directory with everything below it, except an ancestor of the source or a directory inside it,
-which report `DestinationExists`.
+A rename with `ReplaceExisting` sets the file at the destination aside under a temporary sibling name, once the
+source file proved current, moves the document's file onto the freed path, and deletes the aside copy only after the
+move succeeded, so a document follows its file onto a path that an overwrite replaces. A failed move puts the
+replaced file back, so the destination survives it. When the put-back fails too, the rename reports
+`MoveStateUnknown` and its failure names the path that still holds the replaced file. A delete of the aside copy
+that fails after the move leaves it at that path and does not fail the rename. The delete goes through the file
+system's `DeleteAsync`, so a recoverable deletion policy applies to it. A destination that another tracked document
+shows reports `DestinationInUse`, a destination directory reports `DestinationExists`, and a rename of an unsaved
+document never replaces anything.
+
+A directory rename accepts `ReplaceExisting` too, with the same set-aside order for the destination directory and
+everything below it. It requires the source to be an existing directory before it touches the destination, and
+reports `MoveFailed` otherwise. A destination that is an ancestor of the source or a directory inside it reports
+`DestinationExists`, and a rename that only changes the case of the directory replaces nothing.
 
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.
@@ -208,8 +215,9 @@ while it runs, and a rename reserves its destination subtree too, because the mo
 
 An open for a path in either subtree waits for the operation and then reads the post-operation state (the
 vacated path after a rename, the moved file at the destination). A file rename, save-as, or directory rename into
-either subtree reports a busy destination. In-flight loads and writes inside the subtrees are awaited before the
-physical move or delete.
+either subtree reports a busy destination. The operation awaits the in-flight loads and writes inside the source
+subtree before the physical move or delete. A load or write already in flight below the destination makes a
+rename report `DestinationBusy` instead, because the move would bring files there while it lands.
 
 The operation validates every tracked descendant against the stamp the store currently tracks; a
 descendant whose file changed stops the operation with `ExternalFileConflict`.

@@ -628,31 +628,62 @@ internal sealed class DirectoryOperationRunner
 		}
 		else
 		{
-			if (request.ReplaceExisting && await ClearDestinationAsync(request, documents, destinationDirectoryId, cancellationToken: linkedCancellation.Token).ConfigureAwait(false) is { } refused)
-				return refused;
+			ReplacedItem? replaced = null;
+
+			if (request.ReplaceExisting)
+			{
+				(DocumentDirectoryRenameResult? refused, replaced) = await SetDestinationAsideAsync(
+						request,
+						documents,
+						sourceDirectoryId,
+						destinationDirectoryId,
+						cancellationToken: linkedCancellation.Token
+					)
+					.ConfigureAwait(false);
+
+				if (refused is not null)
+					return refused;
+			}
 
 			// The normalized directory ids are handed to the file system, so a case-sensitive file
 			// system is not at the mercy of the caller's display spelling; this batch move passes both
 			// normalized directory ids, and a single rename moves to its normalized destination id the
 			// same way. The result and the rebased snapshots still echo the caller-supplied paths.
-			FileMoveResult move = await _fileSystem
-				.MoveDirectoryAsync(
-					sourcePath: sourceDirectoryId,
-					destinationPath: destinationDirectoryId,
-					identity: _identity,
-					cancellationToken: linkedCancellation.Token
-				)
-				.ConfigureAwait(false);
+			FileMoveResult move;
+
+			try
+			{
+				move = await _fileSystem
+					.MoveDirectoryAsync(
+						sourcePath: sourceDirectoryId,
+						destinationPath: destinationDirectoryId,
+						identity: _identity,
+						cancellationToken: linkedCancellation.Token
+					)
+					.ConfigureAwait(false);
+			}
+			catch when (replaced is not null)
+			{
+				await replaced.RestoreAsync().ConfigureAwait(false);
+				throw;
+			}
 
 			if (move.Outcome != FileMoveOutcome.Moved)
 			{
+				// A move whose final state is unknown may have taken the destination path, so the replaced directory stays aside.
+				DocumentOperationFailure? restoreFailure =
+					replaced is not null && move.Outcome != FileMoveOutcome.MoveStateUnknown ? await replaced.RestoreAsync().ConfigureAwait(false) : null;
+
 				return CreateDirectoryRenameResult(
 					request,
-					outcome: DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome),
+					outcome: restoreFailure is null ? DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome) : DocumentDirectoryRenameOutcome.MoveStateUnknown,
 					snapshots: CreateSnapshotsUnderLock(documents),
-					failure: move.Failure
+					failure: restoreFailure ?? move.Failure
 				);
 			}
+
+			if (replaced is not null)
+				await replaced.DiscardAsync().ConfigureAwait(false);
 
 			// A cross-volume move may rewrite each file, so the destination stamps are re-captured before the
 			// rebase; keeping the pre-move stamp would make the next write of a descendant conflict against
@@ -698,50 +729,78 @@ internal sealed class DirectoryOperationRunner
 		}
 	}
 
-	// Deletes the directory at the destination of a replacing rename, once the tracked descendants proved current. A destination that
-	// holds no directory is left to the move, and one that contains the source or lies inside it is refused, because deleting it would
-	// delete the source. Returns the result that stops the rename, or null to proceed.
-	private async Task<DocumentDirectoryRenameResult?> ClearDestinationAsync(
+	// Sets the directory at the destination of a replacing rename aside, once the source proved to be a directory. A rename that only
+	// changes the case of the directory replaces nothing, a destination that holds no directory is left to the move, and one that
+	// contains the source or lies inside it is refused, because replacing it would take the source with it. Returns the result that
+	// stops the rename, or the aside directory the move has to settle; both are null when nothing stands in the way.
+	private async Task<(DocumentDirectoryRenameResult? Refused, ReplacedItem? Replaced)> SetDestinationAsideAsync(
 		DocumentDirectoryRenameRequest request,
 		List<LogicalDocument> documents,
+		string sourceDirectoryId,
 		string destinationDirectoryId,
 		CancellationToken cancellationToken
 	)
 	{
+		if (_comparer.Equals(DocumentUri.FromLocalPath(sourceDirectoryId), DocumentUri.FromLocalPath(destinationDirectoryId)))
+			return (null, null);
+
+		// A source that is no directory is refused before the destination is touched, as the move would refuse it.
+		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(sourceDirectoryId, cancellationToken).ConfigureAwait(false);
+
+		if (!sourceStamp.IsDirectory)
+		{
+			DocumentDirectoryRenameResult missing = CreateDirectoryRenameResult(
+				request,
+				outcome: DocumentDirectoryRenameOutcome.MoveFailed,
+				snapshots: CreateSnapshotsUnderLock(documents),
+				failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, "The source directory does not exist.")
+			);
+
+			return (missing, null);
+		}
+
 		FileStamp destinationStamp = await _fileSystem.CaptureStampAsync(destinationDirectoryId, cancellationToken).ConfigureAwait(false);
 
 		if (!destinationStamp.IsDirectory)
-			return null;
+			return (null, null);
 
 		if (
-			LocalPath.TryNormalize(request.SourceDirectoryPath, out string sourceDirectoryId)
-			&& (
-				_comparer.IsDirectoryOrDescendant(sourceDirectoryId, destinationDirectoryId)
-				|| _comparer.IsDirectoryOrDescendant(destinationDirectoryId, sourceDirectoryId)
-			)
+			_comparer.IsDirectoryOrDescendant(sourceDirectoryId, destinationDirectoryId)
+			|| _comparer.IsDirectoryOrDescendant(destinationDirectoryId, sourceDirectoryId)
 		)
 		{
-			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationExists, CreateSnapshotsUnderLock(documents));
+			DocumentDirectoryRenameResult nested = CreateDirectoryRenameResult(
+				request,
+				DocumentDirectoryRenameOutcome.DestinationExists,
+				CreateSnapshotsUnderLock(documents)
+			);
+
+			return (nested, null);
 		}
 
-		FileDeleteResult deleted = await _fileSystem.DeleteDirectoryAsync(destinationDirectoryId, cancellationToken).ConfigureAwait(false);
+		(ReplacedItem? replaced, FileMoveResult? failed) = await ReplacedItem
+			.SetDirectoryAsideAsync(fileSystem: _fileSystem, identity: _identity, path: destinationDirectoryId, cancellationToken)
+			.ConfigureAwait(false);
 
-		if (deleted.Outcome == FileDeleteOutcome.Deleted)
-			return null;
+		if (failed is null)
+			return (null, replaced);
 
-		return CreateDirectoryRenameResult(
+		DocumentDirectoryRenameResult refused = CreateDirectoryRenameResult(
 			request,
 
-			outcome: deleted.Outcome switch
+			outcome: failed.Outcome switch
 			{
-				FileDeleteOutcome.Canceled => DocumentDirectoryRenameOutcome.Canceled,
-				FileDeleteOutcome.ExternalFileConflict => DocumentDirectoryRenameOutcome.DestinationExists,
+				FileMoveOutcome.ExternalFileConflict or FileMoveOutcome.DestinationExists => DocumentDirectoryRenameOutcome.DestinationExists,
+				FileMoveOutcome.Canceled => DocumentDirectoryRenameOutcome.Canceled,
+				FileMoveOutcome.MoveStateUnknown => DocumentDirectoryRenameOutcome.MoveStateUnknown,
 				_ => DocumentDirectoryRenameOutcome.MoveFailed,
 			},
 
 			snapshots: CreateSnapshotsUnderLock(documents),
-			failure: deleted.Failure
+			failure: failed.Failure
 		);
+
+		return (refused, null);
 	}
 
 	// Whether nothing exists at the path, neither a file nor a directory.
