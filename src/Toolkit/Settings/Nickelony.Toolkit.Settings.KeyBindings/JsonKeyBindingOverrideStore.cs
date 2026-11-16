@@ -17,11 +17,11 @@ namespace Nickelony.Toolkit.Settings.KeyBindings;
 /// reads the file, so the edit stays until the user fixes or removes it.
 /// </para>
 /// <para>
-/// A host calls <see cref="Reject"/> after the service refused a document, or to start the service over a file
+/// A host calls <see cref="Reject"/> after the service refused a document, or to start over a file
 /// it cannot read, so the file stays unchanged and a load returns no overrides without reading it. The rejection lasts
 /// for the life of the store: the host creates the service again over the same store,
 /// with <see cref="KeyBindingService.Create"/> over an empty document, to start with the catalog defaults,
-/// and creates a new store once the user has fixed the file.
+/// and creates a new store once the user fixes the file.
 /// </para>
 /// </remarks>
 public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
