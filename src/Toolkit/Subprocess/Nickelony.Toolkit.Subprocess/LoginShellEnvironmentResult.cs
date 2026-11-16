@@ -9,10 +9,11 @@ public enum LoginShellEnvironmentOutcome
 	/// <summary>The shell answered, and the result holds its variables.</summary>
 	Read = 1,
 
-	/// <summary>
-	/// The read did nothing, because the host runs on Windows, where a program starts with the whole environment
-	/// of the user, or was started from a terminal, whose environment is the shell's already.
-	/// </summary>
+	/// <summary>The read did nothing, because the host already has the environment that a read would give.</summary>
+	/// <remarks>
+	/// On Windows a program starts with the whole environment of the user, and a host started from a terminal
+	/// has the environment of that shell.
+	/// </remarks>
 	NotNeeded = 2,
 
 	/// <summary>

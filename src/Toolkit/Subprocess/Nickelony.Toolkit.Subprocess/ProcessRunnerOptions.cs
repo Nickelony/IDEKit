@@ -1,12 +1,12 @@
 namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>
-/// Configures the bounded waits of <see cref="ProcessRunner"/> - how long a terminated process may take to exit
-/// and how long the redirected pipes may take to close - and how much of each redirected stream a run captures.
+/// Configures the bounded waits of <see cref="ProcessRunner"/>, and how much of each redirected stream a run captures.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host can shorten a grace period to keep a tool integration responsive; the run then reports
+/// The waits are how long a terminated process may take to exit and how long the redirected pipes
+/// may take to close. A host can shorten a grace period to keep a tool integration responsive; the run then reports
 /// more exits as unobserved and more output as unavailable, because the runner never waits past the configured period.
 /// The capture is bounded by default so a flooding tool cannot exhaust memory while it runs, and a host raises
 /// the bound or removes it.

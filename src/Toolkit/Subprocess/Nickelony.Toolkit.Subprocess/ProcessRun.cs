@@ -560,17 +560,18 @@ public enum ProcessRunOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>
-	/// No process handle was produced, so there was nothing to wait for. Shell execution can launch the target
-	/// through the operating system without returning a process; the target may still have started.
-	/// </summary>
+	/// <summary>No process handle was produced, so there was nothing to wait for.</summary>
+	/// <remarks>
+	/// Shell execution can launch the target through the operating system without returning a process;
+	/// the target may still have started.
+	/// </remarks>
 	NoProcessHandle = 1,
 
-	/// <summary>
-	/// The token was canceled before the run produced a process handle: it was already canceled
-	/// when the run was requested, so nothing was launched, or it was canceled by the time a launch that returned
-	/// no handle completed, so the target may still have started.
-	/// </summary>
+	/// <summary>The token was canceled before the run produced a process handle.</summary>
+	/// <remarks>
+	/// It was already canceled when the run was requested, so nothing was launched, or it was canceled by the time
+	/// a launch that returned no handle completed, so the target may still have started.
+	/// </remarks>
 	CanceledBeforeStart = 2,
 
 	/// <summary>
@@ -592,8 +593,11 @@ public enum ProcessRunOutcome
 
 	/// <summary>
 	/// The operating system refused to start the process, such as when the executable or the working directory
-	/// does not exist or access is denied. Nothing was launched, and <see cref="ProcessRunResult.Exception"/> holds
-	/// the <see cref="System.ComponentModel.Win32Exception"/>.
+	/// does not exist or access is denied.
 	/// </summary>
+	/// <remarks>
+	/// Nothing was launched, and <see cref="ProcessRunResult.Exception"/> holds
+	/// the <see cref="System.ComponentModel.Win32Exception"/>.
+	/// </remarks>
 	StartFailed = 6,
 }

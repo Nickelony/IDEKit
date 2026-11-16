@@ -98,12 +98,13 @@ internal sealed class DisposalGate
 	/// <exception cref="ObjectDisposedException">Disposal has been claimed.</exception>
 	internal void ThrowIfDisposed(object instance) => ObjectDisposedException.ThrowIf(IsDisposed, instance);
 
-	// A failure an operation raises after disposal is the adapter's inner reaction to released resources,
-	// not a real failure of the caller's call, so it is reported as the documented disposal result. Only the
-	// shape a released resource raises while it tears down is translated - an InvalidOperationException from
-	// the disposed Process - because only it is indistinguishable from "the adapter is gone". Every other
-	// failure keeps its type: an ObjectDisposedException already matches the contract, and an IOException,
-	// Win32Exception, or caller's OperationCanceledException must not be masked by the disposal.
+	// A failure an operation raises after disposal is the adapter's inner reaction to released resources, not a real failure of the
+	// caller's call, so it is reported as the documented disposal result.
+
+	// Only the shape a released resource raises while it tears down is translated, an InvalidOperationException from the disposed
+	// Process, because only it is indistinguishable from "the adapter is gone". Every other failure keeps its type: an
+	// ObjectDisposedException already matches the contract, and an IOException, Win32Exception or caller's OperationCanceledException
+	// must not be masked by the disposal.
 	private bool ShouldTranslate(Exception exception) => IsDisposed && exception is InvalidOperationException and not ObjectDisposedException;
 
 	// ObjectDisposedException has no constructor that accepts an inner exception, so the original failure's

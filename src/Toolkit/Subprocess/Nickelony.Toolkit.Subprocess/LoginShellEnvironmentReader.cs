@@ -45,8 +45,8 @@ public sealed class LoginShellEnvironmentReader
 	}
 
 	/// <summary>
-	/// Whether the host has a login shell to read: it runs on macOS, Linux or FreeBSD, and it was not started
-	/// from a terminal, which is the case when the <c>TERM</c> variable is not set.
+	/// Whether the host has a login shell to read: it runs on macOS, Linux or FreeBSD, and <c>TERM</c> is not set,
+	/// so it was not started from a terminal.
 	/// </summary>
 	public static bool IsNeeded => LoginShellProfile.Current.IsNeeded;
 

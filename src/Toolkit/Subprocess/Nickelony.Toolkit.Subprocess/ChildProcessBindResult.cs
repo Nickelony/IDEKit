@@ -41,8 +41,8 @@ public enum ChildProcessBindOutcome
 	Bound = 1,
 
 	/// <summary>
-	/// The guard applied nothing. The platform has no guard, the guard was released, or its mechanism failed
-	/// on an earlier call, which reported that failure; the process is not guarded, and there is nothing new to report.
+	/// The guard applied nothing, because the platform has no guard, the guard was released, or an earlier call failed
+	/// and reported that failure; the process stays unguarded.
 	/// </summary>
 	NotGuarded = 2,
 

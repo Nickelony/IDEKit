@@ -27,9 +27,9 @@ internal sealed class WindowsChildProcessGuard : IChildProcessLifetimeGuard, IDi
 	/// <summary>Assigns the process to the kill-on-close job.</summary>
 	/// <param name="process">The process to bind.</param>
 	/// <returns>
-	/// <see cref="ChildProcessBindResult.Bound"/> after the assignment. A failure is in the result
-	/// of the call that met it: the call that could not create the job reports that, and every later call reports
-	/// <see cref="ChildProcessBindResult.NotGuarded"/> without repeating it, as it does after the guard was disposed.
+	/// <see cref="ChildProcessBindResult.Bound"/> after the assignment. The call that meets
+	/// a failure reports it, and every later call reports <see cref="ChildProcessBindResult.NotGuarded"/>
+	/// without repeating it, as it does after the guard was disposed.
 	/// </returns>
 	public ChildProcessBindResult Bind(Process process)
 	{

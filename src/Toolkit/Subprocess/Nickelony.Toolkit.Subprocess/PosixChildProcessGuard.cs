@@ -49,11 +49,14 @@ internal sealed class PosixChildProcessGuard : IChildProcessLifetimeGuard
 		"}"
 	);
 
-	// The script closes the standard streams it inherited first, so the watchdog never holds a pipe of the host open, and then ignores the
-	// signals that a terminal or a process group sends, which the sleep inherits. The arguments are the process IDs of the host and the child.
-	// The start time of the child is compared before every check and before the tree is ended, so a process that reuses its ID is never ended.
-	// A stopped process cannot start new descendants while the tree is walked. The lines are joined with a line feed, because a raw string
-	// literal takes the line endings of the source file and a carriage return would end up in the names the shell reads.
+	// The script closes the standard streams it inherited first, so the watchdog never holds a pipe of the host open. It then ignores
+	// the signals that a terminal or a process group sends, which the sleep inherits.
+
+	// The arguments are the process IDs of the host and the child. The start time of the child is compared before every check and
+	// before the tree is ended, so a process that reuses its ID is never ended.
+
+	// A stopped process cannot start new descendants while the tree is walked. The lines are joined with a line feed, because a raw
+	// string literal takes the line endings of the source file and a carriage return would end up in the names the shell reads.
 	internal static readonly string WatchdogScript = BuildWatchdogScript(StartTimeFunction);
 
 	/// <summary>The guard that every caller shares, which keeps no state of its own.</summary>
@@ -91,10 +94,10 @@ internal sealed class PosixChildProcessGuard : IChildProcessLifetimeGuard
 	/// </summary>
 	/// <param name="process">The child process to bind.</param>
 	/// <returns>
-	/// <see cref="ChildProcessBindResult.Bound"/> once the watchdog has started.
-	/// <see cref="ChildProcessBindResult.NotGuarded"/> on a platform
-	/// other than Linux and macOS. A failure to read the process ID of the child or to start the watchdog
-	/// is in a result with <see cref="ChildProcessBindOutcome.Failed"/>, and the child is not guarded.
+	/// <see cref="ChildProcessBindResult.Bound"/> once the watchdog has started,
+	/// and <see cref="ChildProcessBindResult.NotGuarded"/>
+	/// on a platform other than Linux and macOS. A failure to read the child's process ID or to start the watchdog
+	/// is in a result with <see cref="ChildProcessBindOutcome.Failed"/>, and the child stays unguarded.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="process"/> is <see langword="null"/>.</exception>
 	public ChildProcessBindResult Bind(Process process)
