@@ -16,10 +16,11 @@ materialization because toggling is a user-rate command. Copy both the shape and
 
 ### 6.2 Edit target over the editor document
 
-The adapter creates a `TextEditorEditTarget`, which implements `ITextEditTarget` and its version contract, and hands it out as
-`CodeEditor.EditTarget`. The editing operations of `Editor` accept an optional host target and apply through that target over the
-document when none is supplied. The [edit-target contract](EditorUsageGuide.md#programmatic-edits-and-the-edit-target-contract)
-states what a host target must guarantee.
+The adapter creates a `TextEditorEditTarget`, which implements `ITextEditTarget` and its version contract, and
+hands it out as `CodeEditor.EditTarget`. The editing operations of `Editor` accept an optional host target and
+apply through that target over the document when none is supplied. The [editor usage
+guide](EditorUsageGuide.md#programmatic-edits-and-the-edit-target-contract) section on the edit-target
+contract states what a host target must guarantee.
 
 ### 6.3 The resolve/apply split
 
@@ -53,11 +54,12 @@ awaits the work, and applies the result only while the controller is still alive
 then runs on its dispatcher and checks the generation that `RequestLifetime` counts, so a result that a newer
 request, a cancellation, an invalidation or a context change made stale is dropped.
 
-A host that completes a request itself, outside a controller, admits it with the gate's `Begin` and
-validates it with `CanPublish`, using the `RequestHandle` that admission returns; `IsCurrent` alone also accepts a
-canceled request. The [request coordination semantics](EditorLanguageFeaturesGuide.md#request-coordination-semantics) section
-defines how each controller cancels and rejects requests, and the [async coordination guide](AsyncCoordinationGuide.md#request-coordination)
-defines the continuation context and cancellation-source ownership of `RunAsync`.
+A host that completes a request itself, outside a controller, admits it with the gate's `Begin` and validates
+it with `CanPublish`, using the `RequestHandle` that admission returns; `IsCurrent` alone also accepts a
+canceled request. The [language-features guide](EditorLanguageFeaturesGuide.md#request-coordination-semantics)
+section on request coordination semantics defines how each controller cancels and rejects requests, and the
+[async coordination guide](AsyncCoordinationGuide.md#request-coordination) defines the continuation context
+and cancellation-source ownership of `RunAsync`.
 
 Debounce input through `DispatcherDebouncer` (`Nickelony.Toolkit.AsyncCoordination.Threading`), marshal results to the UI thread explicitly
 through the `IUiDispatcher` (`Invoke`/`InvokeAsync`), and expose state through the controller's state records
@@ -82,8 +84,8 @@ than matching it at position zero.
 
 ### 6.7 Log event ids
 
-A binding package that logs through `LoggerMessage` takes its event ids from the block that the [log event
-ids](ArchitectureGuide.md#log-event-ids) registry lists for it.
+A binding package that logs through `LoggerMessage` takes its event ids from the block that the log event ids
+registry of the [architecture guide](ArchitectureGuide.md#log-event-ids) lists for it.
 
 ### 6.8 Factory over a neutral controller
 
@@ -119,9 +121,9 @@ Dependency-respecting order (each step builds on the previous):
    the factories of the neutral controllers (section 6.8), the diagnostics factory among them, with the hover and
    signature-help presenters, the code-action presenter, definition navigation, and the semantic-token colorizer.
    - The hover and signature-help presenters own how their popups anchor and close.
-   - The completion controller and the presenter overload of the signature-help factory open on typed characters by
-     default, through one internal typed-text observer that evaluates a character after its input applied
-     ([typing triggers](EditorLanguageFeaturesCompletionGuide.md#typing-triggers)).
+   - The completion controller and the presenter overload of the signature-help factory open on typed
+     characters by default, through the internal `TypedTextSubscription`, which reports a character after its
+     input applied (see [typing triggers](EditorLanguageFeaturesCompletionGuide.md#typing-triggers)).
 8. Host wiring: key gestures, and which popup wins when two compete, stay host policy - the
    repository's `Nickelony.Toolkit.KeyBindings` package (with
    `Nickelony.Toolkit.KeyBindings.Wpf` for WPF hosts and `Nickelony.Toolkit.KeyBindings.Avalonia` for
@@ -143,12 +145,12 @@ steps:
 4. Add the engine to the lists the guards read, `ProjectGraph.Engines` and the families of `EngineParityGuardTests`.
 5. Follow the bring-up order and the test layering of this section.
 
-**Files that would fork first.** A third binding forks the files whose bodies carry engine-shaped structure rather
-than a type-name alias or a localized call shape, and forking one is an expected porting step. The drawing and
-measurement margins and the
-window and tooltip access pairs are listed under
-[what stays per-binding](EditorSharingPerBindingGuide.md#4-what-stays-per-binding-and-why),
-and the Markdown facade, scroller, and emitter under [the optional-integration mirrors](EditorSharingPerBindingGuide.md#6-the-optional-integration-mirrors).
+**Files that would fork first.** A third binding forks the files whose bodies carry engine-shaped structure
+rather than a type-name alias or a localized call shape, and forking one is an expected porting step. The
+drawing and measurement margins and the window and tooltip access pairs are listed in section 4 of the
+[per-binding source, tests and mirrors](EditorSharingPerBindingGuide.md#4-what-stays-per-binding-and-why)
+page, and the Markdown facade, scroller, and emitter in its [section
+6](EditorSharingPerBindingGuide.md#6-the-optional-integration-mirrors).
 
 Only the engine-shaped body forks; the neutral decision logic it drives stays in `Text`/`Editor`/`LanguageFeatures`.
 
