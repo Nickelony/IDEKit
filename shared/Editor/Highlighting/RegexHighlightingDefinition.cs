@@ -15,36 +15,60 @@ namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 
 /// <summary>Provides a highlighting definition from regex-based rules.</summary>
 /// <remarks>
-/// <para>
-/// The main rule set is built lazily and is safe
-/// for concurrent access; <see cref="RuleSetCache{TRuleSet}"/> owns the build, the cache version and the change event.
-/// A definition over static data (no cache version) builds once; a definition over live data is rebuilt when its cache
-/// version changes.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The main rule set is built lazily and is safe for concurrent access,
+/// and <see cref="RuleSetCache{TRuleSet}"/> owns the build, the cache version and the change event.
+/// A definition over static data (no cache version) builds once, and a definition over live data is rebuilt
+/// when its cache version changes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A definition is created either from providers through the
 /// <see cref="Create(string, Func{IEnumerable{RegexHighlightingRule}}, Func{IEnumerable{RegexHighlightingSpan}}, RegexHighlightingDefinitionOptions?)"/>
-/// factories, or by subclassing and supplying the rules
-/// and spans through <see cref="BuildRules"/> and <see cref="BuildSpans"/>; either shape feeds the same lazily built,
-/// version-aware rule set.
-/// </para>
-/// <para>
-/// A rule style without a color leaves the foreground unset so the editor's theme color is used, and font styles
-/// are overridden only when the style requests them. While a span is open, the rule set of the innermost open span
-/// applies instead of this definition's per-line rules; see <see cref="RegexHighlightingSpan"/> for how a span's rules
-/// and its nesting behave.
-/// </para>
-/// <para>
-/// Rules and spans are evaluated during rendering,
-/// so hosts should supply regexes with a bounded match timeout; see <see cref="RegexHighlightingRule"/>.
+/// factories, or by subclassing and supplying the rules and spans
+/// through <see cref="BuildRules"/> and <see cref="BuildSpans"/>. Either shape feeds the same version-aware rule set.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A rule style without a color leaves the foreground unset, so the editor's theme color is used, and font styles
+/// are overridden only when the style requests them.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// While a span is open, the rule set of the innermost open span applies instead of this definition's per-line rules;
+/// see <see cref="RegexHighlightingSpan"/> for how a span's rules and its nesting behave.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Rules and spans are evaluated during rendering, so hosts should supply regexes with a bounded match timeout;
+/// see <see cref="RegexHighlightingRule"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A pattern that uses <see cref="RegexOptions.RightToLeft"/>, or that matches empty text on a probe string,
 /// is rejected when the rule set is built; see <see cref="RegexHighlightingRuleSet.Create"/>.
-/// </para>
-/// <para>
-/// The first matching rule wins: when two rules match at the same position, the rule returned
-/// first by <see cref="BuildRules"/> is used. A rule match spans only the current line; delimiter-based spans that stay
-/// highlighted across lines, such as block comments and long strings, belong to <see cref="BuildSpans"/>.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The first matching rule wins: when two rules match at the same position, the rule returned first
+/// by <see cref="BuildRules"/> is used.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A rule match spans only the current line; delimiter-based spans that stay highlighted across lines, such as block
+/// comments and long strings, belong to <see cref="BuildSpans"/>.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 {
