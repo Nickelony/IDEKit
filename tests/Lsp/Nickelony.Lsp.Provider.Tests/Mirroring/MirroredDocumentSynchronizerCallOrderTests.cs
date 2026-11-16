@@ -57,7 +57,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 	}
 
 	[TestMethod]
-	public async Task Close_AfterAnUpdateThatWaitsForTheStartup_LeavesTheDocumentUntracked()
+	public async Task Close_AfterAnUpdateThatWaitsForTheStartup_RunsTheUpdateBeforeTheClose()
 	{
 		var startup = new GatedStartup();
 
@@ -73,8 +73,9 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 		await WaitForFinishedCallsAsync(fixture);
 		await WaitForTheLaneAsync(fixture, s_filePath);
 
-		// The close superseded the update that still waited for the connection, so the update cannot recreate the record the close removed.
-		Assert.IsEmpty(client.GetSentMethodNames());
+		// The close does not supersede the update that still waited for the connection: the update tracks the document, and the close
+		// that follows it in the call order removes the record.
+		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didClose"], client.GetSentMethodNames());
 		Assert.IsFalse(fixture.Documents.IsTracked(s_filePath));
 	}
 

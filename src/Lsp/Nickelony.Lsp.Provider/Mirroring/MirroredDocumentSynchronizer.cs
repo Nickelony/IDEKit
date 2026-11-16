@@ -77,18 +77,17 @@ internal sealed class MirroredDocumentSynchronizer
 		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentUri, hostVersion, content), $"Document change '{documentUri}'");
 	}
 
-	/// <summary>
-	/// Closes a document: cancels its pending update, then releases one open lease, or all of them, in the background.
-	/// </summary>
+	/// <summary>Closes a document: releases one open lease, or all of them, in the background.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="releaseAllOpenLeases">
 	/// <see langword="true"/> to release every open lease, for a document that leaves the schemes
 	/// the provider serves; otherwise, one lease.
 	/// </param>
+	/// <remarks>
+	/// The close cancels no update, so every update the host made before it reaches the server first.
+	/// </remarks>
 	internal void Close(DocumentUri documentUri, bool releaseAllOpenLeases = false)
 	{
-		_scheduler.CancelLatestUpdate(documentUri);
-
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
 		_context.ObserveBackgroundTask(CloseDocumentAsync(reservation, documentUri, releaseAllOpenLeases), $"Document close '{documentUri}'");
 	}
@@ -623,7 +622,7 @@ internal sealed class MirroredDocumentSynchronizer
 		catch (OperationCanceledException)
 		{
 			// The content and version were committed before the send, so a cancellation that aborts the send (an open or
-			// close cancels a running update, or the caller cancels a request) leaves the tracked record claiming a server
+			// rename cancels a running update, or the caller cancels a request) leaves the tracked record claiming a server
 			// state that may not have been delivered. The client had already handed the notification to the connection unless
 			// the token fired before its check, so the server's copy holds unknown content: mark the text unknown instead of
 			// closing the record. The next synchronization sends the whole text, which is right whether or not the canceled

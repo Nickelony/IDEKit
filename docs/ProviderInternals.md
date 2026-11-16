@@ -408,7 +408,8 @@ its lane only after every reservation made before it on its documents is complet
   it before it starts. An open, a close and a rename complete theirs when they have finished, and an open
   keeps its reservation through the retries that follow a skipped attempt.
 - `CancelLatestUpdate` supersedes the updates that reserved a place and still wait for the connection, as it
-  cancels the queued and the running ones, so an open, a close or a completed rename drops them.
+  cancels the queued and the running ones, so an open or a completed rename drops them. A close does not,
+  so every update the host made before it reaches the server first.
 - The check that skips a superseded update and the update's join of the lane are one critical section of the
   scheduler's lock.
 - A reservation blocks only the calls on its own documents, a rename holds both of its documents, and disposal ends

@@ -455,17 +455,20 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 	}
 
 	[TestMethod]
-	public async Task CloseOfTheLastLease_WhileAnUpdateIsRunning_SendsTheCloseAfterTheCanceledChange()
+	public async Task CloseOfTheLastLease_WhileAnUpdateIsRunning_SendsTheCloseAfterTheChange()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using var host = new LanguageServerFeatureProviderTestHost([s_workspaceRoot], client);
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		await OpenAndStartARunningUpdateAsync(provider, client).ConfigureAwait(false);
+		var releaseChange = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		// The close cancels the running update. The canceled change leaves the server copy open, so the close reaches it.
+		await OpenAndStartARunningUpdateAsync(provider, client, releaseChange.Task).ConfigureAwait(false);
+
+		// The close does not cancel the running update: it waits in the document's lane until the change is sent.
 		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
+		releaseChange.SetResult();
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout).ConfigureAwait(false));
 
@@ -476,7 +479,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didClose"], client.GetSentMethodNames());
+		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didChange", "textDocument/didClose"], client.GetSentMethodNames());
 	}
 
 	[TestMethod]
@@ -1010,16 +1013,21 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 	}
 
 	/// <summary>
-	/// Opens the document, then holds the first change the client is asked to send until a cancellation aborts it.
+	/// Opens the document, then holds the first change the client is asked to send until a cancellation aborts it or
+	/// <paramref name="release"/> completes.
 	/// </summary>
-	private static async Task OpenAndStartARunningUpdateAsync(LanguageServerFeatureProvider provider, FakeLanguageServerClient client)
+	private static async Task OpenAndStartARunningUpdateAsync(
+		LanguageServerFeatureProvider provider,
+		FakeLanguageServerClient client,
+		Task? release = null
+	)
 	{
 		int changeAttempts = 0;
 
 		client.SendNotificationHandler = async (method, _, cancellationToken) =>
 		{
 			if (string.Equals(method, "textDocument/didChange", StringComparison.Ordinal) && Interlocked.Increment(ref changeAttempts) == 1)
-				await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);
+				await (release ?? Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken)).WaitAsync(cancellationToken).ConfigureAwait(false);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
