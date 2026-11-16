@@ -71,8 +71,9 @@ internal sealed class PartialResultTracker
 		{
 			result = value.Deserialize<TResult>(_serializerOptions);
 		}
-		catch (JsonException exception)
+		catch (Exception exception)
 		{
+			// The value is read on the loop that reads the connection, so a type the serializer cannot build must not end the connection.
 			_logger.LogWarning(
 				exception,
 				"Dropping a partial result of token '{Token}' because it does not read as {Type}.",

@@ -35,6 +35,23 @@ public sealed class PartialResultTrackerTests
 	}
 
 	[TestMethod]
+	public void TryDeliver_ForATypeTheSerializerCannotBuild_LogsAndDropsTheValueInsteadOfThrowing()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		var subscribers = new PartialResultTracker(logger.CreateLogger<PartialResultTrackerTests>());
+		int calls = 0;
+
+		// The deserializer throws NotSupportedException for an interface, and the value is read on the loop that reads the connection.
+		using IDisposable subscription = subscribers.Subscribe<IDisposable>("t", _ => calls++);
+
+		Assert.IsTrue(subscribers.TryDeliver("t", Parse("{}")));
+		Assert.AreEqual(0, calls);
+
+		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("does not read as"), logger.Logs);
+	}
+
+	[TestMethod]
 	public void TryDeliver_ForATokenWithoutASubscriber_ReturnsFalse()
 	{
 		var subscribers = new PartialResultTracker(NullLogger.Instance);
