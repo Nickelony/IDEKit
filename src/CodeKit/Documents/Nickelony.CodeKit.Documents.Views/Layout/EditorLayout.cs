@@ -793,7 +793,7 @@ public sealed class EditorLayout
 				throw new ArgumentException("A group state names a group that the arrangement lacks.", nameof(state));
 
 			// The tabs are checked before the restorer is asked about any of them, so a state that cannot be read leaves no view the layout does not own.
-			if (groupState.Tabs?.Contains(null!) == true)
+			if (groupState.Tabs?.Any(static tab => tab is null) == true)
 				throw new ArgumentException("A group state holds a null tab.", nameof(state));
 
 			if (!states.TryAdd(groupState.Id, groupState))
