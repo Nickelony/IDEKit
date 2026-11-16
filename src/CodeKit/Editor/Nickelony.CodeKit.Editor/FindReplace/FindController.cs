@@ -446,6 +446,9 @@ public sealed class FindController
 		_background = source;
 		IsSearching = true;
 
+		// The token is read here because the source is disposed when the search ends, which can happen before the pool thread starts.
+		CancellationToken token = source.Token;
+
 		int generation = _generation;
 		string text = _text;
 		TextRange? scope = _scope;
@@ -458,7 +461,7 @@ public sealed class FindController
 
 			try
 			{
-				outcome = Search(text, scope, query, attemptTimeout: cap, budget: cap, expiresSoftly: false, cancellationToken: source.Token);
+				outcome = Search(text, scope, query, attemptTimeout: cap, budget: cap, expiresSoftly: false, cancellationToken: token);
 			}
 			catch (OperationCanceledException)
 			{
@@ -486,6 +489,7 @@ public sealed class FindController
 		if (generation != _generation)
 			return;
 
+		_background?.Dispose();
 		_background = null;
 		IsSearching = false;
 
@@ -499,6 +503,7 @@ public sealed class FindController
 	{
 		_generation++;
 		_background?.Cancel();
+		_background?.Dispose();
 		_background = null;
 
 		IsSearching = false;
