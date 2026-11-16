@@ -13,19 +13,35 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// <remarks>
 /// <para>
 /// The histories live in <see cref="Tracker"/>, so the typing of an editor, a replacement of the store and a command
-/// sit in one order, and a host adds the histories of its other contexts, such as an explorer, to the same tracker.
-/// The class listens to the coordinator: a history follows the rename of its document, marks its saved
-/// point when the document is committed, saved as, reloaded from disk or discarded, and drops the entries
-/// that sit on it alone when the last view of the document closes, because typing history belongs to the open document.
-/// An entry that spans several histories stays, as a text entry that restores the text through the store,
-/// and the history stays with it.
+/// sit in one order. A host adds the histories of its other contexts, such as an explorer, to the same tracker.
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The class listens to the coordinator. A history follows the rename of its document, and it marks its saved point
+/// when the document is committed, saved as, reloaded from disk or discarded.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// When the last view of the document closes, the history drops the entries that sit on it alone,
+/// because typing history belongs to the open document. An entry that spans several histories stays, as a text entry
+/// that restores the text through the store, and the history stays with it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A history keeps the text its document had when the last view closed. A document that opens again with other text,
-/// because the file changed meanwhile, ends the history with a barrier that says so. At most one recorder at a time
-/// owns the recording of a history, so a document with several views is recorded once, by the view whose recorder
-/// joined first.
-/// </para>
+/// because the file changed meanwhile, ends the history with a barrier that says so.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// At most one recorder at a time owns the recording of a history, so a document with several views
+/// is recorded once, by the view whose recorder joined first.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DocumentHistoryTracker : IDisposable
 {
@@ -164,10 +180,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>
 	/// <param name="documentUri">The URI of the document that the editor shows.</param>
 	/// <param name="granted">
-	/// Called with the text that the entries of the history left in the document when the recording
-	/// comes to the recorder from another one, on the thread that calls <see cref="DocumentRecordingLease.Release"/>
-	/// and outside the lock of the tracker; an exception that it throws is reported to the fault callback
-	/// of the tracker and never reaches that call.
+	/// Called with the text that the history entries left in the document when the recording comes
+	/// to the recorder from another one. It runs on the thread that calls <see cref="DocumentRecordingLease.Release"/>,
+	/// outside the lock of the tracker. An exception that it throws goes to the fault callback of the tracker
+	/// and never reaches that call.
 	/// </param>
 	/// <returns>The place in the line, which holds the recording when no other recorder does.</returns>
 	/// <exception cref="ArgumentNullException">
@@ -356,6 +372,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// </summary>
 	internal void NoteText(DocumentUri documentUri, string text) => Remember(documentUri, text);
 
+	/// <inheritdoc/>
 	public void Dispose()
 	{
 		if (_isDisposed)
@@ -497,9 +514,11 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 	private sealed class DocumentKeyComparer(IEqualityComparer<DocumentUri> documents) : IEqualityComparer<object>
 	{
+		/// <inheritdoc/>
 		public new bool Equals(object? x, object? y) =>
 			x is DocumentUri first && y is DocumentUri second ? documents.Equals(first, second) : EqualityComparer<object>.Default.Equals(x, y);
 
+		/// <inheritdoc/>
 		public int GetHashCode(object obj) => obj is DocumentUri uri ? documents.GetHashCode(uri) : EqualityComparer<object>.Default.GetHashCode(obj);
 	}
 }

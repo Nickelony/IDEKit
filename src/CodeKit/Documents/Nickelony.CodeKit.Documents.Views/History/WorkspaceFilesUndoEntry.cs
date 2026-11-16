@@ -55,8 +55,10 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		Description = description;
 	}
 
+	/// <inheritdoc/>
 	public string Description { get; }
 
+	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
 	{
 		List<DocumentUri> opened = [];
@@ -73,6 +75,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 	}
 
+	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
 	{
 		List<DocumentUri> opened = [];
@@ -89,6 +92,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 	}
 
+	/// <inheritdoc/>
 	public async ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
 		// The token ends the run before the first change only, because files that a canceled run left half changed match no step.
@@ -145,6 +149,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 	}
 
+	/// <inheritdoc/>
 	public async ValueTask RedoAsync(CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();

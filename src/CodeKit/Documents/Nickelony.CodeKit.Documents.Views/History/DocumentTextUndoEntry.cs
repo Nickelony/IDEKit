@@ -28,23 +28,28 @@ internal sealed class DocumentTextUndoEntry(
 {
 	private IUndoEntry? _fileEntry;
 
+	/// <inheritdoc/>
 	public string Description { get; } = description;
 
+	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
 	{
 		return await CheckFileAsync(redo: false, cancellationToken).ConfigureAwait(false)
 			?? await CheckAsync(expected: textAfter, cancellationToken).ConfigureAwait(false);
 	}
 
+	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
 	{
 		return await CheckFileAsync(redo: true, cancellationToken).ConfigureAwait(false)
 			?? await CheckAsync(expected: textBefore, cancellationToken).ConfigureAwait(false);
 	}
 
+	/// <inheritdoc/>
 	public ValueTask UndoAsync(CancellationToken cancellationToken) =>
 		FindFileEntry() is { } file ? file.UndoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, textBefore, cancellationToken);
 
+	/// <inheritdoc/>
 	public ValueTask RedoAsync(CancellationToken cancellationToken) =>
 		FindFileEntry() is { } file ? file.RedoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, textAfter, cancellationToken);
 
