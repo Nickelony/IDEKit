@@ -1,13 +1,12 @@
 # TextMate guide
 
-`Nickelony.CodeKit.TextMate.Wpf` (WPF) and `Nickelony.CodeKit.TextMate.Avalonia` (Avalonia) add
-TextMate syntax highlighting to an editor for a host. Both are a thin layer over TextMateSharp: the package
-ships no tokenizer, no grammar data, and no host-specific concepts - a host supplies the token theme and the
-grammar.
+`Nickelony.CodeKit.TextMate.Wpf` (WPF) and `Nickelony.CodeKit.TextMate.Avalonia` (Avalonia) add TextMate
+syntax highlighting to an editor for a host. Both are a thin layer over TextMateSharp: the package ships no
+tokenizer, no grammar data, and no host-specific concepts. A host supplies the token theme and the grammar.
 
 The wiring is the same in either binding; the engine-specific lines sit behind `#if AVALONIA` in the
 shared sources. The tier model is in the [editor binding guide](EditorBindingGuide.md), and the shared-source
-rules are in the [editor sharing guide](EditorSharingGuide.md). A running version of the session wiring is
+rules are in the [editor sharing guide](EditorSharingGuide.md). A runnable sample of the session wiring is
 [`TextMateHighlighter`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Highlighting/TextMateHighlighter.cs).
 
 ## The pieces
@@ -25,7 +24,7 @@ Each binding declares its own types in the one namespace that names it.
 - A theme style resolver wraps the neutral scope resolver and converts its result to `TextRunStyle` values
   (a brush and text decorations) from the base binding's `Rendering` namespace.
 
-A host that has a theme as a Visual Studio Code theme file reads it with `ColorThemeReader` of
+A host with a Visual Studio Code theme file reads it with `ColorThemeReader` of
 `Nickelony.CodeKit.Themes`, which returns the `TextMateTokenTheme` and the other colors of the theme. The
 [theming guide](ThemingGuide.md#import-a-visual-studio-code-theme) owns the import.
 
@@ -50,18 +49,19 @@ var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, gramma
 
 - **A grammar is read once.** It is immutable, so a host shares one between the editors of its language.
 - **A grammar that includes another file colors only its own scopes.** The reader resolves no included scope.
-- **A missing file throws `FileNotFoundException`.** A file that holds no grammar throws `InvalidDataException`.
+- **A missing file throws `FileNotFoundException`.** A file that holds no grammar, or that the loader cannot read, throws
+  `InvalidDataException`; a loader failure is its inner exception.
 
 ## Session lifecycle
 
 `TextMateHighlightingSession.Start(view, grammar, theme)` creates the line list, model, resolver, and
 colorizer for one view and the document it renders, starts tokenization, and inserts the colorizer first
 among the view's `LineTransformers`. The syntax colors are the bottom layer, so semantic tokens or any other
-transformer paints over them, whichever was added first. The optional logger reaches the style resolver.
+transformer paints over them no matter when it was added. The optional logger reaches the style resolver.
 
 Setting `session.Theme` recolors the view without tokenizing the document again. The session does not
 follow a document swap, so a host starts a new session for a new document. The session keeps the
-TextMateSharp model and line list it composes internal, and disposing the session tears them down in the safe
+TextMateSharp model and the line list internal, and disposing the session tears them down in the safe
 order and removes the colorizer from the view.
 
 ```csharp
