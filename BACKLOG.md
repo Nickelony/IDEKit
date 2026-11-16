@@ -535,10 +535,10 @@ Done when no signature of the note can differ from the code without a test faili
 The WPF head saves the layout under a name, switches to it and deletes it through `DockingLayoutStore`, and the Avalonia
 head restores only its one remembered arrangement. The head gets the same **Layout** menu over the store, and the
 state file keeps the store beside the editor layout and the panel records, as the WPF head does, so a host that reads
-either sample sees the same use of the store in both engines.
+either sample sees the same use of the store.
 
 Done when the Avalonia head saves a layout under a name, switches to the default layout and back, deletes the name,
-and keeps the names across a restart, and the sample guide lists the feature for both heads.
+and keeps the names across a restart, and the sample guide lists the feature for the Avalonia head as it does for the WPF head.
 
 ### EDITOR-251 - Attach the auto-closing service to an editor in one call
 **Value 25 · S · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
