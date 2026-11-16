@@ -54,12 +54,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
-		// A host reads the source with a type test, so the provider must answer as the interface.
-		var source = provider as IWorkspaceDiagnosticsSource;
-		Assert.IsNotNull(source);
-
 		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		source.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
 
 		client.PublishDiagnostics(Publish(UnopenedUri, (4, 2, "Second."), (1, 0, "First.")));
 
@@ -70,7 +66,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 3)), update.Diagnostics[0].Range);
 		Assert.AreEqual("test", update.Diagnostics[0].Source);
 
-		KeyValuePair<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> listed = Assert.ContainsSingle(source.GetWorkspaceDiagnostics());
+		KeyValuePair<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> listed = Assert.ContainsSingle(provider.GetWorkspaceDiagnostics());
 
 		Assert.AreEqual(update.DocumentUri.ToString(), listed.Key.ToString());
 		Assert.AreSequenceEqual(update.Diagnostics, listed.Value);

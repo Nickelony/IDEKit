@@ -467,6 +467,52 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	}
 
 	[TestMethod]
+	public void WorkspaceDiagnosticsUpdated_FromAMemberThatDoesNotServeTheDocument_LeavesItsListOut()
+	{
+		StubFeatureProvider raising = Member();
+		StubFeatureProvider serving = Member().Return("GetWorkspaceDiagnostics", Diagnostics((s_document, [WorkspaceWarning("serving")])));
+
+		using var composite = new CompositeLanguageServerFeatureProvider(
+			[raising, serving],
+			new CompositeLanguageServerFeatureProviderOptions { Serves = (member, _) => !ReferenceEquals(member, raising) }
+		);
+
+		var received = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
+
+		composite.WorkspaceDiagnosticsUpdated += (_, eventArgs) => received.Add(eventArgs);
+
+		raising.RaiseWorkspaceDiagnosticsUpdated(raising, new WorkspaceDiagnosticsUpdatedEventArgs(s_document, [WorkspaceWarning("raised")]));
+
+		Assert.AreSequenceEqual(["serving"], Assert.ContainsSingle(received).Diagnostics.Select(diagnostic => diagnostic.Message));
+	}
+
+	[TestMethod]
+	public void DiagnosticsUpdated_FromAMemberThatDoesNotServeTheDocument_LeavesItsSetOut()
+	{
+		StubFeatureProvider raising = Member();
+		StubFeatureProvider serving = Member().Return("GetDiagnostics", new DiagnosticsSnapshot([new Diagnostic(DiagnosticSeverity.Warning, "serving", s_range)], 3));
+
+		using var composite = new CompositeLanguageServerFeatureProvider(
+			[raising, serving],
+			new CompositeLanguageServerFeatureProviderOptions { Serves = (member, _) => !ReferenceEquals(member, raising) }
+		);
+
+		var received = new List<DiagnosticsUpdatedEventArgs>();
+
+		composite.DiagnosticsUpdated += (_, eventArgs) => received.Add(eventArgs);
+
+		raising.RaiseDiagnosticsUpdated(
+			raising,
+			new DiagnosticsUpdatedEventArgs(s_document, [new Diagnostic(DiagnosticSeverity.Error, "raised", s_range)], version: 9)
+		);
+
+		DiagnosticsUpdatedEventArgs eventArgs = Assert.ContainsSingle(received);
+
+		Assert.AreSequenceEqual(["serving"], eventArgs.Diagnostics.Select(diagnostic => diagnostic.Message));
+		Assert.AreEqual(3, eventArgs.Version);
+	}
+
+	[TestMethod]
 	public void FeatureRefreshRequested_IsForwardedWithTheCompositeAsSender_UntilItIsDisposed()
 	{
 		StubFeatureProvider member = Member();
@@ -494,7 +540,158 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	}
 
 	[TestMethod]
-	public async Task EveryCapabilityFlagTheMergerReports_HasARoutedFeatureThatReachesTheMember()
+	public async Task GetColorPresentationsAsync_AfterTheDocumentRenamed_ForgetsTheOwnerOfTheOldName()
+	{
+		StubFeatureProvider first = Member()
+			.Answer<IReadOnlyList<DocumentColor>?>("GetDocumentColorsAsync", [new DocumentColor(s_range, default)])
+			.Answer<IReadOnlyList<ColorPresentation>>("GetColorPresentationsAsync", []);
+
+		StubFeatureProvider second = Member().Answer<IReadOnlyList<ColorPresentation>>("GetColorPresentationsAsync", [Presentation("second")]);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
+
+		await composite.GetDocumentColorsAsync(new DocumentColorRequest(s_document, "abc"), TestContext.CancellationToken);
+		composite.RenameDocument(s_document, s_otherDocument, "abc");
+
+		IReadOnlyList<ColorPresentation> presentations = await composite.GetColorPresentationsAsync(
+			new ColorPresentationRequest(documentUri: s_document, documentText: "abc", range: s_range, color: default),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual("second", Assert.ContainsSingle(presentations).Label);
+	}
+
+	[TestMethod]
+	public async Task GetDocumentColorsAsync_ACallThatFinishesAfterDisposal_StillAnswersItsColors()
+	{
+		var release = new TaskCompletionSource<IReadOnlyList<DocumentColor>?>();
+
+		StubFeatureProvider member = Member().Handle("GetDocumentColorsAsync", _ => release.Task);
+
+		var composite = new CompositeLanguageServerFeatureProvider([member]);
+
+		Task<IReadOnlyList<DocumentColor>?> colors = composite.GetDocumentColorsAsync(
+			new DocumentColorRequest(s_document, "abc"),
+			TestContext.CancellationToken
+		);
+
+		composite.Dispose();
+		release.SetResult([new DocumentColor(s_range, default)]);
+
+		Assert.AreEqual(s_range, Assert.ContainsSingle((await colors)!).Range);
+
+		IReadOnlyList<ColorPresentation> presentations = await composite.GetColorPresentationsAsync(
+			new ColorPresentationRequest(documentUri: s_document, documentText: "abc", range: s_range, color: default),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsEmpty(presentations);
+	}
+
+	[TestMethod]
+	public async Task WaitUntilLoadedAsync_ACanceledCaller_Throws()
+	{
+		StubFeatureProvider loading = Member().Handle("WaitUntilLoadedAsync", arguments => Task.Delay(Timeout.Infinite, (CancellationToken)arguments[0]!));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([loading]);
+		using var cancellation = new CancellationTokenSource();
+
+		Task wait = composite.WaitUntilLoadedAsync(cancellation.Token);
+
+		Assert.IsFalse(wait.IsCompleted);
+
+		await cancellation.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => wait);
+	}
+
+	[TestMethod]
+	public async Task StreamWorkspaceSymbolsAsync_MembersThatReportAtTheSameTime_ReachTheCallerOneBatchAtATime()
+	{
+		const int Batches = 200;
+
+		WorkspaceSymbol symbol = Symbol("sample");
+
+		using var composite = new CompositeLanguageServerFeatureProvider(
+			[ReportingMember(symbol, Batches), ReportingMember(symbol, Batches), ReportingMember(symbol, Batches)]
+		);
+
+		int running = 0;
+		int overlapped = 0;
+		int received = 0;
+
+		var progress = new SynchronousProgress(_ =>
+		{
+			if (Interlocked.Increment(ref running) > 1)
+				Interlocked.Increment(ref overlapped);
+
+			Thread.SpinWait(200);
+			received++;
+			Interlocked.Decrement(ref running);
+		});
+
+		await composite.StreamWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("s"), progress, TestContext.CancellationToken);
+
+		Assert.AreEqual(0, overlapped);
+		Assert.AreEqual(3 * Batches, received);
+	}
+
+	[TestMethod]
+	public void EveryCapabilityFlag_IsRoutedHereOrNamedAsAFlagOfTheFirstClassFeatures()
+	{
+		string[] siblingFlags =
+		[
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsInlayHints),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsInlineCompletion),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsCodeLenses),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentColors),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsLinkedEditing),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsInlineValues),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsCallHierarchy),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsTypeHierarchy),
+		];
+
+		string[] firstClassFlags =
+		[
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsHover),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsDefinition),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsTypeDefinition),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsDeclaration),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsImplementation),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsSignatureHelp),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsReferences),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentHighlight),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsSelectionRange),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentLinks),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsRename),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsPrepareRename),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsCompletion),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsCodeActions),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentSymbols),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsWorkspaceSymbols),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsFormatting),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsRangeFormatting),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsOnTypeFormatting),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsFoldingRanges),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsSemanticTokensFull),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsSemanticTokensRange),
+		];
+
+		string[] declared =
+		[
+			.. typeof(LanguageServerFeatureProviderCapabilities)
+				.GetProperties()
+				.Where(property => property.PropertyType == typeof(bool))
+				.Select(property => property.Name)
+				.Order(StringComparer.Ordinal),
+		];
+
+		// A flag that is new fails here until the composite routes its feature and a test names it above.
+		Assert.AreSequenceEqual([.. siblingFlags.Concat(firstClassFlags).Order(StringComparer.Ordinal)], declared);
+	}
+
+	[TestMethod]
+	public async Task EveryCapabilityFlagOfTheSiblingFeatures_HasARoutedFeatureThatReachesTheMember()
 	{
 		var request = new HierarchyRequest(s_document, "abc", 0);
 
@@ -553,6 +750,24 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 
 	private static StubFeatureProvider Member(bool isAvailable = false, LanguageServerFeatureProviderCapabilities? capabilities = null) =>
 		new() { IsAvailable = isAvailable, Capabilities = capabilities ?? LanguageServerFeatureProviderCapabilities.None };
+
+	private static StubFeatureProvider ReportingMember(WorkspaceSymbol symbol, int batches) =>
+		Member().Handle("StreamWorkspaceSymbolsAsync", arguments => ReportOnAnotherThread((IProgress<IReadOnlyList<WorkspaceSymbol>>)arguments[1]!, symbol, batches));
+
+	private static Task<IReadOnlyList<WorkspaceSymbol>> ReportOnAnotherThread(
+		IProgress<IReadOnlyList<WorkspaceSymbol>> progress,
+		WorkspaceSymbol symbol,
+		int batches
+	)
+	{
+		return Task.Run<IReadOnlyList<WorkspaceSymbol>>(() =>
+		{
+			for (int index = 0; index < batches; index++)
+				progress.Report([symbol]);
+
+			return [];
+		});
+	}
 
 	private static ColorPresentation Presentation(string label) => new(label, new TextIncrementalEdit(s_range, label));
 

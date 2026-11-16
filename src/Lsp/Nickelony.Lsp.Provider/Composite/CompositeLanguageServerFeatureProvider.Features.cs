@@ -833,9 +833,18 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				owners.TryAdd(color.Range, member);
 		}
 
+		IReadOnlyList<DocumentColor>? joined = JoinAnswered([.. answers.Select(static answer => answer.Colors)], distinct: false);
+
+		if (_set.IsClosed)
+			return joined;
+
 		_colorOwners[request.DocumentUri] = owners;
 
-		return JoinAnswered([.. answers.Select(static answer => answer.Colors)], distinct: false);
+		// A dispose that runs between the check and the write has cleared the table already, so the entry is dropped here.
+		if (_set.IsClosed)
+			_colorOwners.Clear();
+
+		return joined;
 	}
 
 	/// <inheritdoc/>

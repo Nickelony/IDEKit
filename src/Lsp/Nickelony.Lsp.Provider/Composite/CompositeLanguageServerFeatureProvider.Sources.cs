@@ -184,9 +184,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		foreach (ILanguageServerFeatureProvider member in _set.Members)
 		{
+			if (!_set.Serves(member, eventArgs.DocumentUri))
+				continue;
+
 			if (ReferenceEquals(member, sender))
 				merged.AddRange(eventArgs.Diagnostics);
-			else if (_set.Serves(member, eventArgs.DocumentUri) && member.GetWorkspaceDiagnostics().TryGetValue(eventArgs.DocumentUri, out IReadOnlyList<WorkspaceDiagnostic>? held))
+			else if (member.GetWorkspaceDiagnostics().TryGetValue(eventArgs.DocumentUri, out IReadOnlyList<WorkspaceDiagnostic>? held))
 				merged.AddRange(held);
 		}
 
@@ -204,12 +207,15 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		foreach (ILanguageServerFeatureProvider member in _set.Members)
 		{
+			if (!_set.Serves(member, eventArgs.DocumentUri))
+				continue;
+
 			if (ReferenceEquals(member, sender))
 			{
 				merged.AddRange(eventArgs.Diagnostics);
 				snapshots.Add(new DiagnosticsSnapshot(eventArgs.Diagnostics, eventArgs.Version));
 			}
-			else if (_set.Serves(member, eventArgs.DocumentUri))
+			else
 			{
 				DiagnosticsSnapshot snapshot = member.GetDiagnostics(eventArgs.DocumentUri);
 

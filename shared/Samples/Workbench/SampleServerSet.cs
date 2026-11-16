@@ -90,7 +90,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			List<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> files = [];
 
 			foreach (
-				IWorkspaceDiagnosticsSource source in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceDiagnosticsSource>()
+				ILanguageServerFeatureProvider source in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<ILanguageServerFeatureProvider>()
 			)
 			{
 				foreach ((DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in source.GetWorkspaceDiagnostics())
@@ -373,8 +373,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	// The event arrives on a connection thread, and the window reads the diagnostics on the UI thread.
 	private void WatchWorkspaceDiagnostics(ILanguageServerFeatureProvider? server)
 	{
-		if (server is IWorkspaceDiagnosticsSource source)
-			source.WorkspaceDiagnosticsUpdated += (_, _) => _dispatcher.Post(() => WorkspaceDiagnosticsChanged?.Invoke(this, EventArgs.Empty));
+		if (server is not null)
+			server.WorkspaceDiagnosticsUpdated += (_, _) => _dispatcher.Post(() => WorkspaceDiagnosticsChanged?.Invoke(this, EventArgs.Empty));
 	}
 
 	private async Task ReplaceFeaturesAsync(SampleDocumentKind kind, ILanguageServerFeatureProvider? previous)
