@@ -3,12 +3,10 @@ using Avalonia.Automation.Provider;
 
 namespace Nickelony.Toolkit.ColorPicker.Avalonia;
 
-/// <summary>
-/// Exposes a swatch grid as a list whose items are its swatches, each named by its hex color or as empty, so a screen
-/// reader reads the swatch the arrow keys move to and a client chooses or commits one.
-/// </summary>
+/// <summary>Exposes a swatch grid as a list of its swatches, each named by its hex color or as empty.</summary>
 /// <remarks>
-/// The grid draws its swatches in a template that a host replaces, so the items are peers
+/// A screen reader reads the swatch that the arrow keys move to, and a client
+/// chooses or commits one. The grid draws its swatches in a template that a host replaces, so the items are peers
 /// of the models of the grid and not of the elements that draw them. The list takes the name that the host sets
 /// with <c>AutomationProperties.Name</c>.
 /// </remarks>

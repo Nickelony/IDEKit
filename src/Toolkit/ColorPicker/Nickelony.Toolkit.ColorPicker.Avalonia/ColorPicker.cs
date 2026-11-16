@@ -139,12 +139,10 @@ public sealed partial class ColorPicker : TemplatedControl
 		InitializeState();
 	}
 
-	/// <summary>
-	/// The committed color, in the range of the picker; defaults to opaque black. A host sets it to open the picker
-	/// on a color.
-	/// </summary>
+	/// <summary>The committed color, in the range of the picker; defaults to opaque black.</summary>
 	/// <remarks>
-	/// Only <see cref="Commit"/> changes it from the inside, and an assignment resets <see cref="LiveColor"/> to it.
+	/// A host sets it to open the picker on a color. Only <see cref="Commit"/> changes
+	/// it from the inside, and an assignment resets <see cref="LiveColor"/> to it.
 	/// </remarks>
 	public ArgbColor Color
 	{
@@ -163,7 +161,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	}
 
 	/// <summary>
-	/// The largest intensity that a person can set; above <c>1</c> the picker shows the intensity parts,
+	/// The largest intensity that the user can set; above <c>1</c> the picker shows the intensity parts,
 	/// and the default of <c>1</c> hides them and keeps the intensity at <c>1</c>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
@@ -173,10 +171,11 @@ public sealed partial class ColorPicker : TemplatedControl
 		set => SetValue(MaxIntensityProperty, value);
 	}
 
-	/// <summary>
-	/// Whether the color has an alpha channel; defaults to <see langword="true"/>. Without it the picker keeps
-	/// the alpha opaque, formats the hex text as <c>#RRGGBB</c> and the default template hides the alpha parts.
-	/// </summary>
+	/// <summary>Whether the color has an alpha channel; defaults to <see langword="true"/>.</summary>
+	/// <remarks>
+	/// Without it the picker keeps the alpha opaque, formats the hex text as <c>#RRGGBB</c>, and the default template
+	/// hides the alpha parts.
+	/// </remarks>
 	public bool HasAlpha
 	{
 		get => GetValue(HasAlphaProperty);
@@ -230,8 +229,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <summary>Whether <see cref="Recent"/> holds a color, so its swatches show.</summary>
 	public bool HasRecent => _hasRecent;
 
-	/// <summary>Gets whether the text of a field is no value of its channel.</summary>
-	/// <param name="element">The field.</param>
+	/// <summary>Returns whether the text of a field is no value of its channel.</summary>
+	/// <param name="element">The field whose text is checked.</param>
 	public static bool GetIsInvalid(TextBox element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
