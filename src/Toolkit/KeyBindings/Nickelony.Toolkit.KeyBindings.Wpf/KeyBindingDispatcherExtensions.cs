@@ -132,10 +132,10 @@ public static class KeyBindingDispatcherExtensions
 	/// passes <see langword="null"/>.
 	/// </param>
 	/// <returns>
-	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a gesture was recognized, the command can run,
-	/// and the command was handed to the run callback. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>,
-	/// for events that are already handled, presses that are no mouse presses, and gestures no command that can run
-	/// is bound to.
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a gesture was recognized,
+	/// the command can run, and the command
+	/// was handed to the run callback; otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/> for an event
+	/// that is already handled, a press that is no mouse press, or a gesture that no runnable command is bound to.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.

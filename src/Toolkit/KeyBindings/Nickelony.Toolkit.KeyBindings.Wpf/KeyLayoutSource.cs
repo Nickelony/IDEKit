@@ -8,18 +8,33 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// at its place.
 /// </summary>
 /// <remarks>
-/// <para>
-/// WPF reports the virtual key of a press under the layout that produced it, and no call lists the key
-/// that a layout gives a place the user has not pressed. The source asks Windows for the layout of the UI thread
-/// that created it, reading the virtual key of each place of the position set and the label of each punctuation cap.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// WPF reports the virtual key of a press under the layout that produced it, and no call lists the key a layout gives
+/// a place the user has not pressed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The source asks Windows for the layout of the UI thread that created it, reading the virtual key of each place
+/// of the position set and the label of each punctuation cap.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// It reads the layout again when <see cref="InputLanguageManager"/> reports a switch, and when the handle
 /// of the layout differs on a read of <see cref="Current"/> or on a key press of its scope, because a switch
 /// within one input language may raise no event.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Create the source on the UI thread and pass it as <see cref="KeyBindingServiceOptions.LayoutSource"/>.
 /// It holds the scope and the language manager until <see cref="Dispose"/>.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class KeyLayoutSource : IKeyLayoutSource, IDisposable
 {

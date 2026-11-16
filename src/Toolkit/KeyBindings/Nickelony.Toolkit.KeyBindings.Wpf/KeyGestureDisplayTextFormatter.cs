@@ -6,26 +6,40 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 /// <summary>Renders key strokes with the display strings WPF's <see cref="KeyGesture"/> converter produces.</summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The text comes from WPF's gesture converter: letters and main-row digits render as characters,
 /// and the remaining keys render as WPF's key text, so <see cref="KeyCode.Slash"/> renders as <c>OemQuestion</c>
-/// rather than the US glyph. A chord is written as its strokes separated by commas, such as <c>Ctrl+K, Ctrl+S</c>
-/// for two strokes.
-/// </para>
-/// <para>
+/// rather than the US glyph.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A chord is written as its strokes separated by commas, such as <c>Ctrl+K, Ctrl+S</c> for two strokes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The configured culture is passed to WPF's converter, but WPF's key and modifier converters return
 /// the same text for en-US, de-DE, ja-JP, and fr-FR, the cultures checked.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// WPF rejects a letter or main-row digit without Ctrl, Alt, or the Windows key as a gesture
 /// (Shift alone is not sufficient). Those strokes, which the key model still allows, render as the modifier-and-key
 /// text WPF's own converters produce, such as <c>Shift+S</c>, instead of throwing.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A stroke by position renders as the stroke by character of the key that the layout gives its place,
-/// and a punctuation key shows the label of its cap where WPF's own key text would say <c>OemQuestion</c>;
-/// both read the <see cref="KeyLayout"/> that the service passes.
-/// </para>
+/// and a punctuation key shows the label of its cap where WPF's own key text would say <c>OemQuestion</c>.
+/// Both read the <see cref="KeyLayout"/> that the service passes.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 {
@@ -34,9 +48,10 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 	private static readonly DesktopKeyDisplayTextFormatter s_gestureFormatter = new(KeyDisplayProfile.Windows);
 
 	// The rendered text of a gesture, keyed by key, modifiers, culture, and the label of the cap. Formatting allocates a
-	// KeyGesture and, for a stroke WPF rejects, costs an exception, so the memo keeps one render per
-	// key/modifier/culture/label. The label belongs to the key, because a memo keyed by the key alone would serve the text of an earlier layout.
-	// The key space is bounded, so the cache needs no eviction; equal-named cultures dedup by value.
+	// KeyGesture and, for a stroke WPF rejects, costs an exception, so the memo keeps one render per key/modifier/culture/label.
+
+	// The label belongs to the key, because a memo keyed by the key alone would serve the text of an earlier layout. The key space
+	// is bounded, so the cache needs no eviction; equal-named cultures dedup by value.
 	private readonly ConcurrentDictionary<(Key Key, ModifierKeys Modifiers, CultureInfo Culture, string? Label), string> _displayTextCache = new();
 
 	private readonly CultureInfo? _culture;
