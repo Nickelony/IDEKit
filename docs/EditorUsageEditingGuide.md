@@ -1,0 +1,226 @@
+# Editor usage editing behaviors
+
+This page of the [editor usage guide](EditorUsageGuide.md) owns the behaviors that the user triggers while
+editing: indentation, line commands, line terminators, pasted blocks, wheel zoom, and the save pass.
+
+## Indentation
+
+`PolicyIndentationStrategy` bridges an `IIndentationPolicy` of `Editor` onto the engine's indentation strategy:
+
+```csharp
+editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(editor.Options, myPolicy);
+```
+
+The policy answers each new line with an `EnterAction`, which is relative to the line above:
+
+```csharp
+public EnterAction GetEnterAction(in IndentationRequest request) =>
+	request.PreviousLineText.TrimEnd().EndsWith('{') ? EnterAction.Indent : EnterAction.None;
+```
+
+`DetectIndentation` guesses what the document indents with and sets the options of the editor to it, and the
+conversions change the text and the options together:
+
+```csharp
+IndentationDetection detection = codeEditor.DetectIndentation(defaultInsertSpaces: true, defaultSize: 4);
+
+codeEditor.ConvertIndentationToTabs();
+```
+
+- `ConvertIndentationToSpaces` and `ConvertIndentationToTabs` read the tab size from `CodeEditor.IndentationSize`, and
+  `ResizeIndentation` takes the current and the new size. Each one sets `InsertSpaces` to match the text,
+  even when no line changes, and `ResizeIndentation` also sets `IndentationSize` to the new size.
+- A conversion replaces only the leading whitespace of the lines that change, as one batch in one undo step, so
+  the scroll position stays and the engine's anchors keep the caret and the selection, a rectangle included, on
+  their text.
+- A caret or a selection end inside a replaced indentation lands at an end of the new indentation, where the
+  engine's anchors put it. Pass `IndentationCaretMode.VisualColumn` to `ConvertIndentationToSpaces` or
+  `ConvertIndentationToTabs` to keep its visual column instead, clamped to the new width:
+  `codeEditor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null)`. A column that falls inside
+  a tab puts the position before that tab, and a rectangular selection stays as the anchors leave it.
+- The options are not part of the undo step, so an undo restores the text and keeps the options.
+- A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
+  `false`.
+- `DetectIndentation` copies the lines that the detector reads and no more, and returns what the text showed, so a
+  host can show a detected value differently from a default.
+- An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
+  editor.
+
+The text inside a multi-line string must keep its tabs and spaces. Pass the lines to leave alone, which the grammar of
+a TextMate session names, and read the plan to see what the conversion did:
+
+```csharp
+IReadOnlySet<int>? lines = session.GetLinesInsideStrings();
+
+IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
+	new IndentationConversionOptions { LiteralLineNumbers = lines ?? new HashSet<int>() },
+	IndentationCaretMode.Anchored);
+```
+
+- `GetLinesInsideStrings` returns `null` until the tokenizer has read every line, so a host converts later or after the
+  user waits. The numbers are one-based, and the lines are those that begin inside a string.
+- The plan's `KeptLineCount` tells how many lines kept their whitespace, for a status message.
+- A language whose blocks are its indentation sets `BlockWords` to the words that open a block. A conversion that could
+  change a block then changes nothing, not even the options of the editor, and the plan's `BlockAtRiskLineNumber` names
+  the line.
+- The overloads with options take the caret mode and no edit target. A host that routes edits through an
+  `ITextEditTarget` plans with `IndentationPlanner` and applies the edits itself.
+
+`IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
+
+```csharp
+var guides = new IndentationGuideRenderer(editor.TextArea);
+editor.TextArea.TextView.BackgroundRenderers.Add(guides);
+```
+
+- The text view shows no guides until the host adds the renderer to its background renderers.
+- A guide sits at each indentation level that a line's leading whitespace reaches, so a tab advances to the
+  next level. `Options.IndentationSize` sets the columns of one level.
+- A renderer made with a text area marks the guide of the caret's scope with `ActivePen`: the block that the caret
+  line opens when the next line goes deeper, or else the block the line sits in. The mark spans the lines around the
+  caret that stay deeper than that guide, and the view redraws when the caret changes line. A renderer made without
+  a text area marks nothing. `Dispose` stops the redraws; remove the renderer from the background renderers as well.
+- A whitespace-only line takes its guides from the content lines nearest to it. When those lines reach the
+  same level, it takes that level's guides. When they differ, it takes one guide for each whole level that the
+  shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
+  lines without guides, because the search for content lines is bounded.
+- The pens are the keys `IndentationGuideRendererBrush` and `IndentationGuideRendererThickness`, and the keys that end in
+  `Active` for the active guide. A pen assigned to `Pen` or `ActivePen` outranks them, and the host invalidates the view
+  afterwards, for example with `TextView.InvalidateLayer(KnownLayer.Background)`, because a new pen does not redraw by itself.
+- The guides draw in the background layer, so the text and the selection cover them.
+
+## Line commands
+
+`ApplyLineEdit` duplicates, moves, joins, deletes, starts, sorts, reverses, deduplicates or trims the lines of the editor's
+selection, deletes to the end of a line, converts case, or swaps characters and words:
+
+```csharp
+codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
+```
+
+- The command is one undo step, and it returns `false`, with the document and the undo stack untouched, when it
+  changes nothing, for example a move above the first line.
+- A collapsed fold of the editor's `FoldingManager` counts as one line, so a move steps over it and a delete takes
+  it whole.
+- The caret and the selection come back as the [planner](EditorGuide.md#line-commands) placed them, and the view
+  scrolls to the caret. Bind the commands to keys through the host's key bindings; the samples use Alt+Up and
+  Alt+Down to move, Shift+Alt+Up and Shift+Alt+Down to duplicate, Ctrl+J to join and Ctrl+Shift+K to delete.
+- An optional `ITextEditTarget` routes the edit through a host-owned target that holds the same content as the editor
+  and applies the edit before it returns.
+- `InsertLineBelow` and `InsertLineAbove` start a line and put the caret on it. They take the indentation from the
+  `IIndentationPolicy` passed as `indentationPolicy`, with the editor's indentation settings as the unit, and
+  without a policy the new line copies the indentation of the line beside it. The samples bind Ctrl+Enter and
+  Ctrl+Shift+Enter.
+- `DeleteToLineEnd` removes the text from the caret to the end of the line, or the line break at the end of a line,
+  and `ToggleCase` turns the selected text, or the word at the caret, into upper case, or into lower case when it is
+  upper case already. The samples bind Ctrl+Shift+Delete and Ctrl+Shift+U, and cut the text to the clipboard first.
+- The transforms run the same way. `SortLinesAscending`, `SortLinesDescending`, `ReverseLines`, `RemoveDuplicateLines`
+  and `TrimTrailingWhitespace` act on the lines the selection touches. `ConvertToTitleCase`, `ConvertToCamelCase`,
+  `ConvertToSnakeCase` and `ConvertToKebabCase` act on the selected text, or on the word at the caret. `SwapCharacters`
+  and `SwapWords` act from the caret. The samples list them in the Transform menu.
+- `LineEditKind` can grow, so a host `switch` over it keeps a default branch, and a new command arrives as a new
+  member:
+
+```csharp
+string Describe(LineEditKind kind) => kind switch
+{
+    LineEditKind.DuplicateUp or LineEditKind.DuplicateDown => "Duplicate",
+    LineEditKind.MoveUp or LineEditKind.MoveDown => "Move",
+    LineEditKind.Join => "Join",
+    LineEditKind.Delete => "Delete",
+    _ => kind.ToString(),
+};
+```
+
+## Line terminators
+
+`ConvertLineTerminators` gives every line terminator of the document one style:
+
+```csharp
+codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
+```
+
+- It replaces only the terminators, as one batch in one undo step, so the scroll position stays and the engine's
+  anchors keep the caret and the selection, a rectangle included, on their text.
+- A caret at the end of a line stays there, and a caret at the start of the next line stays on it.
+- A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
+  `false`. `Mixed` and `None` name no single terminator, so they throw an `ArgumentException`.
+- The engine inserts the terminator of the caret's line when the user presses Enter, or of the line before it on the
+  last line, so a converted document gets the new style for its new lines.
+- A document without any line terminator has nothing to convert, so the engine inserts `Environment.NewLine` for its
+  first new line, whichever style the host recorded for it. `UseLineTerminator` chooses that style instead:
+
+  ```csharp
+  using IDisposable choice = codeEditor.UseLineTerminator(LineTerminatorStyle.Lf);
+  ```
+
+  The Enter key and a paste that bring line breaks into a text with no terminator then insert the chosen style, and
+  the replacement runs inside the undo step of the input. The choice lasts as long as the editor, until the handle is
+  disposed or another call for the editor replaces it, and it leaves a text that has a terminator alone.
+- The conversion changes the text only. A host with a [document view](DocumentViewsGuide.md#an-editor-view) needs
+  no other call, because the view publishes the style of the text it holds; `GetDisplayName` of
+  `LineTerminatorStyle` gives the label for a status bar.
+- An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
+  editor.
+
+## Pasted blocks
+
+`PasteReindentSubscription` moves a block of lines that is pasted into an editor to the indentation of the place it was
+pasted at. Create it with the policy that the editor's indentation strategy uses:
+
+```csharp
+using var reindent = new PasteReindentSubscription(editor, policy);
+```
+
+- The re-indentation runs right after the paste of the engine, inside its undo step, so one undo takes back both. The
+  [editor guide](EditorGuide.md#indentation) states the rules of the target indentation.
+- The engines raise no event with the range that a paste inserted. The handler therefore re-indents only when the
+  last change of the document inserted the text of the paste, and leaves a paste that the engine turned into other
+  text as it is.
+- `IsEnabled` turns the re-indentation off and on, and `IndentationPolicy` takes the policy of another language. A
+  policy that answers `Keep` for the line keeps the paste.
+- A host with its own paste command inserts the text and then calls `codeEditor.ReindentPastedText(range, policy)`,
+  which takes the range that the paste inserted and is one edit batch.
+
+## Wheel zoom
+
+`WheelZoomSubscription`, in the `Zoom` namespace of each editor binding, changes the font size of an editor with the
+mouse wheel while Ctrl is held, and the editor does not scroll:
+
+```csharp
+using var zoom = new WheelZoomSubscription(editor, new WheelZoomOptions { MaxFontSize = 40.0 });
+
+zoom.FontSizeChanged += (_, _) => settings.FontSize = editor.FontSize;
+```
+
+- One notch changes the size by `FontSizeStep` within the bounds of the options, and a trackpad adds its small steps
+  up to whole notches.
+- The handler listens before the editor does, and a host that keeps several editors at one size follows
+  `FontSizeChanged`. `ZoomBy` applies a wheel delta that a host with its own gesture produced.
+- The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset.
+
+## Save pass
+
+`ApplySavePass` brings the document to the form a save should write, as one undo step. Call it right before the
+host reads the text to save:
+
+```csharp
+EditorConfigSettings settings = EditorConfigReader.Read(path);
+
+codeEditor.ApplySavePass(
+    new SavePassOptions
+    {
+        InsertFinalNewline = settings.InsertFinalNewline ?? false,
+        TrimTrailingWhitespace = settings.TrimTrailingWhitespace ?? hostTrimSetting,
+        LineTerminator = settings.EndOfLine,
+    }
+);
+```
+
+- The options mirror the `.editorconfig` settings of `Nickelony.Toolkit.TextFiles`, and both use its
+  `LineTerminatorStyle`, so `settings.EndOfLine` goes in as it is. A host without `.editorconfig` fills the options
+  from its own settings.
+- The call returns `false`, with the document and the undo stack untouched, when the text already has the form.
+- The caret and the selection stay on their text, also when the final newline lands behind the caret, and a line
+  that holds the caret or an end of the selection keeps its trailing whitespace.
+- The [editor guide](EditorGuide.md#save-pass) states the rules of the three changes.

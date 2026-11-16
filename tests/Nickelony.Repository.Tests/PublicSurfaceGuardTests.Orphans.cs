@@ -44,22 +44,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor.Wpf: EditorGutterOptions",
-			"scenario: A host sets the space around the line numbers and before the text, or keeps the dotted line of the engine, where the sample takes the defaults (EditorUsageGuide)."
+			"scenario: A host sets the space around the line numbers and before the text, or keeps the dotted line of the engine, where the sample takes the defaults (EditorUsageVisualsGuide)."
 		),
 
 		(
 			"CodeKit.Editor.Avalonia: EditorGutterOptions",
-			"scenario: A host sets the space around the line numbers and before the text, or keeps the dotted line of the engine, where the sample takes the defaults (EditorUsageGuide)."
+			"scenario: A host sets the space around the line numbers and before the text, or keeps the dotted line of the engine, where the sample takes the defaults (EditorUsageVisualsGuide)."
 		),
 
 		(
 			"CodeKit.Editor.Wpf: FoldingChevronMode",
-			"scenario: A host that wants the chevrons of expanded folds on at all times or never sets ExpandedChevrons on the margin (EditorUsageGuide)."
+			"scenario: A host that wants the chevrons of expanded folds on at all times or never sets ExpandedChevrons on the margin (EditorUsageVisualsGuide)."
 		),
 
 		(
 			"CodeKit.Editor.Avalonia: FoldingChevronMode",
-			"scenario: A host that wants the chevrons of expanded folds on at all times or never sets ExpandedChevrons on the margin (EditorUsageGuide)."
+			"scenario: A host that wants the chevrons of expanded folds on at all times or never sets ExpandedChevrons on the margin (EditorUsageVisualsGuide)."
 		),
 
 		(

@@ -112,7 +112,7 @@ A host that wants the encoding, the line ending, the indentation and the final n
 `EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle`, a `LineTerminatorStyle`
 and a `CharsetKind`, and leaves a setting `null` where no `.editorconfig` file sets it. The store applies none of them: a host maps them onto
 `DocumentOpenOptions` itself, and a host with an editor applies the final newline, the trailing whitespace and
-the line ending to the text before a save with the [save pass](EditorUsageGuide.md#save-pass).
+the line ending to the text before a save with the [save pass](EditorUsageEditingGuide.md#save-pass).
 
 The stateless `TextFileCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
 character the encoding cannot represent fails a save, both with the `InvalidEncoding` failure code. A Windows

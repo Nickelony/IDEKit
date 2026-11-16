@@ -33,7 +33,7 @@ using FoldingController folding = FoldingControllerFactory.Create(
   margin shows one chevron per line and nests folds only fully.
 - The margin fades in a chevron on the first line of each fold while the pointer rests anywhere on the gutter,
   and a collapsed fold keeps its chevron so it can be expanded. A fold that starts above or below the view draws
-  no chevron. [The folding margin](EditorUsageGuide.md#folding-margin) describes how to change the fade.
+  no chevron. [The folding margin](EditorUsageVisualsGuide.md#folding-margin) describes how to change the fade.
 - The shown folds follow the edits made after an answer arrived, because the manager anchors them to the document. A
   fold that the user collapsed stays collapsed when the next answer holds a fold that starts at the same offset, and
   a fold that the next answer omits is removed. An empty answer removes every fold.

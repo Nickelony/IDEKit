@@ -70,7 +70,7 @@ since, and `ChangesVersionOf` translates the number a source gives a text into a
 `DiagnosticsControllerFactory.Create` underlines the diagnostics of one document. It installs a
 `DiagnosticsRenderer` in the text view, asks an `IDiagnosticsProvider` once the edits settle, and shows what an
 `IDiagnosticsSource` pushes, such as the diagnostics of a language server. Disposing the controller removes the
-renderer, whose colors are theme keys (see the [editor usage guide](EditorUsageGuide.md#theming-the-visuals)).
+renderer, whose colors are theme keys (see the [editor usage guide](EditorUsageVisualsGuide.md#theming-the-visuals)).
 
 ```csharp
 using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
