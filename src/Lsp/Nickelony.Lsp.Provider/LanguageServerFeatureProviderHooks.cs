@@ -38,12 +38,12 @@ public sealed class LanguageServerFeatureProviderHooks
 	public Action<WindowMessage>? ShowMessage { get; init; }
 
 	/// <summary>
-	/// Answers a message that offers actions with the title of the action the user chose,
-	/// or <see langword="null"/> when the user chose none; a <see langword="null"/> hook logs the message and answers
-	/// that the user chose none.
+	/// Answers a message that offers actions with the title of the chosen action,
+	/// or <see langword="null"/> when the user chose none.
 	/// </summary>
 	/// <remarks>
-	/// A title that names none of the message's actions counts as no choice.
+	/// A <see langword="null"/> hook logs the message and answers that the user chose none. A title that names
+	/// none of the message's actions counts as no choice.
 	/// </remarks>
 	public Func<WindowMessage, CancellationToken, Task<string?>>? ShowMessageRequest { get; init; }
 
@@ -63,18 +63,42 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// to answer that it did not.
 	/// </summary>
 	/// <remarks>
-	/// The edit names
-	/// its documents by URI: a file, or a document that is no file only when the provider tracks it. A host that tracks
-	/// its documents applies the edit with <c>WorkspaceEditApplier</c>. The edit states no version of its documents,
-	/// so the applier plans it against the text they hold. An edit that the shared model cannot represent
-	/// is answered as not applied without reaching the hook, and that includes an edit that creates, renames or deletes
-	/// a file unless <see cref="LanguageServerFeatureProviderOptions.ApplyResourceOperations"/> is set.
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The edit names its documents by URI: a file,
+	/// or a document that is no file only when the provider tracks it. A host that tracks its documents applies
+	/// the edit with <c>WorkspaceEditApplier</c>. The edit states no version of its documents, so the applier plans
+	/// it against the text they hold.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An edit that the shared model cannot represent is answered
+	/// as not applied without reaching the hook. That includes an edit that creates, renames or deletes a file
+	/// unless <see cref="LanguageServerFeatureProviderOptions.ApplyResourceOperations"/> is set.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The edit can name any file the user can write, whatever the workspace roots are, so a host that confines
-	/// the server to its workspace refuses an edit outside it. A hook that throws is logged, and the server is told
-	/// only what an unset hook tells it: that the host did not apply the edit. The hook runs while later edits wait,
-	/// so it must not wait on a server request whose answer needs another <c>workspace/applyEdit</c>,
-	/// such as <c>workspace/executeCommand</c> sent from the hook; such a wait holds until the server
-	/// cancels the request, the connection ends or the provider is disposed.
+	/// the server to its workspace refuses an edit outside it.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A hook that throws is logged, and the server is told only what an unset hook tells it: that the host
+	/// did not apply the edit.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The hook runs while later edits wait, so it must not wait on a server request whose answer
+	/// needs another <c>workspace/applyEdit</c>, such as <c>workspace/executeCommand</c> sent from the hook.
+	/// Such a wait holds until the server cancels the request, the connection ends or the provider is disposed.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Func<WorkspaceEdit, CancellationToken, Task<bool>>? ApplyWorkspaceEdit { get; init; }
 

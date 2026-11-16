@@ -31,6 +31,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private TimeSpan _missingRootRetryInterval = TimeSpan.FromSeconds(5);
 	private int _initialDocumentVersion = 1;
 
+	/// <summary>The default options, which a provider uses when the host passes none.</summary>
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
 
 	/// <summary>The per-request timeout applied to language-server requests; defaults to 10 seconds.</summary>
@@ -131,13 +132,13 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The number of consecutive startup failures after which the provider enters the failed state and stops attempting
-	/// to start until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
+	/// The number of consecutive startup failures after which the provider stops starting the server; defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
-	/// A failed restart replay (a start that succeeds but cannot reopen its tracked documents) also counts as a failed
-	/// startup attempt.
+	/// The provider stays in the failed state until <c>RestartServerAsync</c>
+	/// clears the count or the provider is recreated. A failed restart replay (a start that succeeds but cannot reopen
+	/// its tracked documents) also counts as a failed startup attempt.
 	/// </remarks>
 	public int HardStartupFailureThreshold
 	{
@@ -152,12 +153,13 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The number of times the provider restarts a server that started and then died
-	/// within <see cref="ServerRestartWindow"/> before it enters the failed state and stops starting the server
-	/// until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
+	/// The number of restarts of a server that started and then died, allowed within <see cref="ServerRestartWindow"/>;
+	/// defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
+	/// The provider restarts such a server this many times within the window before it enters the failed state,
+	/// and it stops starting the server until <c>RestartServerAsync</c> clears the count or the provider is recreated.
 	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server
 	/// that starts and then crashes never reaches it. This limit counts the starts that succeeded after the previous
 	/// session exited or lost its connection, and not the first start or a replay that resumes on a ready client.
@@ -400,13 +402,13 @@ public sealed record LanguageServerFeatureProviderOptions
 	public bool ReportWorkspaceDiagnostics { get; init; }
 
 	/// <summary>
-	/// Whether the host carries out the file operations of a workspace edit, so a server may create, rename and delete
-	/// files in the edits it returns and in the edits it asks the host to apply; defaults to <see langword="false"/>,
+	/// Whether the host carries out the file operations of a workspace edit; defaults to <see langword="false"/>,
 	/// which drops such an edit whole.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The setting is what the provider tells a server it supports:
+	/// A server may create, rename and delete files in the edits it returns
+	/// and in the edits it asks the host to apply. The setting is what the provider tells a server it supports:
 	/// it advertises <c>workspace.workspaceEdit.documentChanges</c>, <c>resourceOperations</c> for create,
 	/// rename and delete, and the <c>abort</c> failure handling, under which the host stops at the first step
 	/// that fails and keeps the steps before it. Without it the provider advertises none of them, and drops an edit
@@ -424,14 +426,14 @@ public sealed record LanguageServerFeatureProviderOptions
 	public bool ApplyResourceOperations { get; init; }
 
 	/// <summary>
-	/// Whether the host asks the person before it applies an edit whose change annotations
-	/// ask for confirmation, so a server may annotate the changes of the edits it returns and asks the host to apply;
+	/// Whether the host asks the user before it applies an edit whose change annotations ask for confirmation;
 	/// defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The setting
-	/// is what the provider tells a server it supports: it advertises <c>workspace.workspaceEdit.documentChanges</c>
+	/// A server
+	/// may annotate the changes of the edits it returns and asks the host to apply. The setting is what the provider
+	/// tells a server it supports: it advertises <c>workspace.workspaceEdit.documentChanges</c>
 	/// and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>. Without it the provider advertises
 	/// no change annotation, so a server sends none.
 	/// </para>

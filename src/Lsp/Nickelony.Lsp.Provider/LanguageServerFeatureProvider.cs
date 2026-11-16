@@ -34,13 +34,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 {
 	private readonly ILanguageServerClient? _client;
 
+	/// <summary>
+	/// Creates a provider that builds its own language-server client from the profile and the executable path.
+	/// </summary>
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootFolderPaths">
-	/// The root folders of the current workspace; every entry is watched for external changes. Entries may be nested,
-	/// but a duplicate is rejected when <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> treats two
-	/// normalized entries as one folder, by the case rule of the volume that holds them. Every entry must be a fully
-	/// qualified local folder path, and the first is the primary root of the session. An empty list models
-	/// a folderless provider: no root is watched, so external-change discovery is the host's responsibility.
+	/// The root folders of the current workspace, which every entry watches for external changes;
+	/// the first is the primary root. An empty list models a folderless provider, so the host discovers external
+	/// changes itself.
 	/// </param>
 	/// <param name="serverExecutablePath">
 	/// The language server executable path. A <see langword="null"/> or whitespace-only path leaves the language
@@ -69,6 +70,12 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <exception cref="NotSupportedException">
 	/// A workspace root folder path contains a colon that is not part of a volume identifier.
 	/// </exception>
+	/// <remarks>
+	/// Entries may be nested, but a duplicate is rejected
+	/// when <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> treats two normalized entries
+	/// as one folder, by the case rule of the volume that holds them. Every entry must be a fully qualified local
+	/// folder path.
+	/// </remarks>
 	public LanguageServerFeatureProvider(
 		LanguageServerProfile profile,
 		IReadOnlyList<string> workspaceRootFolderPaths,
@@ -586,41 +593,62 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// <para>
-	/// A case-only rename refers to the same document under this provider's document identity when the volume
-	/// that holds the file is case-insensitive (by default on Windows and macOS). It sends nothing to the server
-	/// and keeps the tracked text, and only the events of the document carry the new spelling from then on, so a folder
-	/// rename that only changes casing cannot be expressed through this member there. On a volume
-	/// that the identity declares case-sensitive, a case-only rename is a rename like any other.
-	/// </para>
-	/// <para>
-	/// The specification has no rename of an open document, so a rename between two served
-	/// schemes reaches the server as <c>textDocument/didClose</c> of the old URI and then <c>textDocument/didOpen</c>
-	/// of the new one with the full text, never as a change under a new URI. A rename from a scheme
-	/// that <see cref="LanguageServerProfile.DocumentSchemes"/> does not name into one it names is an open
-	/// of the new document, which takes one open lease as <see cref="OpenDocument"/> does. A rename out of the named
-	/// schemes is a close of the old one that releases every open lease it holds, because the host's later closes name
-	/// the new URI, which the provider ignores.
-	/// </para>
-	/// <para>
-	/// The rename is evaluated asynchronously against the tracked state its exclusive operation observes:
-	/// a rename whose source is not tracked is a no-op that leaves every pending update in place.
-	/// Only a completed rename cancels a stale update queued for the vacated old URI; updates for the destination URI
-	/// stay queued because they were requested after this call and carry newer content for the document's new identity.
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A case-only rename refers to the same document under this provider's document
+	/// identity when the volume that holds the file is case-insensitive, which is the default on Windows and macOS.
+	/// It sends nothing to the server and keeps the tracked text, and only the events of the document
+	/// carry the new spelling from then on, so a folder rename that only changes casing cannot be expressed
+	/// through this member there. On a volume that the identity declares case-sensitive, a case-only rename is a rename
+	/// like any other.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The specification has no rename of an open document. A rename between two served schemes
+	/// therefore reaches the server as <c>textDocument/didClose</c> of the old URI and then <c>textDocument/didOpen</c>
+	/// of the new one, with the full text, never as a change under a new URI.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A rename from a scheme that <see cref="LanguageServerProfile.DocumentSchemes"/>
+	/// does not name into one it names is an open of the new document, which takes one open
+	/// lease as <see cref="OpenDocument"/> does. A rename out of the named schemes closes the old document and releases
+	/// every open lease it holds, because the host's later closes name the new URI, which the provider ignores.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The rename is evaluated asynchronously against the tracked state that its exclusive operation observes.
+	/// A rename whose source is not tracked is a no-op that leaves every pending update in place. Only a completed
+	/// rename cancels a stale update queued for the vacated old URI, and updates for the destination URI stay queued,
+	/// because they were requested after this call and carry newer content.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A completed rename keeps the open leases and the supplied content, and it keeps cached results valid
-	/// for unchanged content; a content change invalidates them.
-	/// </para>
-	/// <para>
+	/// for unchanged content. A content change invalidates them.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A destination the provider already tracks does not refuse the rename. A destination that no host holds
 	/// open is closed on the server and replaced. A destination that a host holds open keeps its record, takes the open
 	/// leases of the old document, and the host closes it once per open it made.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The rename applies
 	/// after every earlier call on either document, also while one of them waits for the connection to start. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#document-lease-semantics">document lease semantics</see>
 	/// own these ordering rules.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public void RenameDocument(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, string documentText, long? documentVersion = null)
 	{
