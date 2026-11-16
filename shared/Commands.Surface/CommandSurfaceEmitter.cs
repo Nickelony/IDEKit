@@ -266,6 +266,9 @@ public static class CommandSurfaceEmitter
 		// A click toggles a checkable item by itself, so the state of the command is written back once the click is done.
 		item.Click += (_, _) => Dispatcher.UIThread.Post(Show);
 #else
+		// A checkable item has a toggle state for automation, which an item that no command checks has none of.
+		item.IsCheckable = command.IsCheckable;
+
 		void Show()
 		{
 			item.Header = command.HeaderText;
@@ -276,6 +279,10 @@ public static class CommandSurfaceEmitter
 			item.IsEnabled = command.IsEnabled;
 			item.ToolTip = command.IsEnabled ? null : command.DisabledReason;
 		}
+
+		// A click toggles a checkable item by itself, so the state of the command is written back once the click is done.
+		if (command.IsCheckable)
+			item.Click += (_, _) => item.Dispatcher.BeginInvoke(Show, DispatcherPriority.Background);
 #endif // AVALONIA
 
 		Show();

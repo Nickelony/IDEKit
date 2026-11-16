@@ -564,8 +564,9 @@ Console.WriteLine(item.IsChecked); // True
 `Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia` write the model as controls from
 one shared source: `CommandSurfaceEmitter.CreateMenu(surface)` returns the menu bar and
 `CreateToolbar(surface, "Main")` a toolbar. A menu item binds to the `ICommand` of its command, which starts the
-command on the runner and follows its availability. A checked item shows the state of the command and does not toggle
-by itself, so the check mark follows the host.
+command on the runner and follows its availability. A checked item shows the state of the command and reports it to
+automation as its toggle state, in both engines. The control toggles itself on a click, and the surface writes the state
+of the command back, so the check mark follows the host.
 
 ### Context menus
 

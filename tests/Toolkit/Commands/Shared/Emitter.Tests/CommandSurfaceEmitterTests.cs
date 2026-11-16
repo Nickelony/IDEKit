@@ -1,4 +1,7 @@
 #if AVALONIA
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
@@ -8,6 +11,8 @@ using Toolbar = Avalonia.Controls.StackPanel;
 namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
 
 #else
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Host = Nickelony.Testing.WpfToolkitTestHost;
@@ -24,6 +29,18 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf.Tests;
 [STATestClass]
 public sealed class CommandSurfaceEmitterTests
 {
+#if AVALONIA
+	private static ToggleState? ToggleStateOrNull(MenuItem item) =>
+		ControlAutomationPeer.CreatePeerForElement(item) is IToggleProvider toggle ? toggle.ToggleState : null;
+#else
+	private static ToggleState? ToggleStateOrNull(MenuItem item) =>
+		UIElementAutomationPeer.CreatePeerForElement(item).GetPattern(PatternInterface.Toggle) is System.Windows.Automation.Provider.IToggleProvider toggle
+			? toggle.ToggleState
+			: null;
+#endif // AVALONIA
+
+	private static ToggleState ToggleStateOf(MenuItem item) => ToggleStateOrNull(item) ?? throw new InvalidOperationException("The item has no toggle state.");
+
 	private static string ShortcutOf(MenuItem item)
 	{
 #if AVALONIA
@@ -157,6 +174,30 @@ public sealed class CommandSurfaceEmitterTests
 		runner.RaiseStateChanged("view.wordWrap");
 
 		Assert.IsTrue(wrap.IsChecked);
+	}
+
+	[TestMethod]
+	public void CreateMenu_ACheckedItemExposesItsToggleStateToAutomation()
+	{
+		bool wrapped = false;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], wordWrap: () => wrapped));
+		using var surface = new CommandSurface(runner);
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+		var wrap = (MenuItem)ChildrenOf((MenuItem)menu.Items[1]!).Last()!;
+		var save = (MenuItem)ChildrenOf((MenuItem)menu.Items[0]!).Last()!;
+
+		Assert.AreEqual(ToggleState.Off, ToggleStateOf(wrap));
+
+		wrapped = true;
+		runner.RaiseStateChanged("view.wordWrap");
+
+		Assert.AreEqual(ToggleState.On, ToggleStateOf(wrap));
+#if !AVALONIA
+		// An Avalonia menu item reports a toggle state of its own kind for any item, and a WPF item does only while it is checkable.
+		Assert.IsNull(ToggleStateOrNull(save), "An item that no command checks has no toggle state.");
+#endif // !AVALONIA
 	}
 
 	[TestMethod]

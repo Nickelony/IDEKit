@@ -140,6 +140,7 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
 - **A group puts items under a separator.** Items with one `QuickPickGroup.Id` form a run. Runs are listed by
   `QuickPickGroup.Order`, lowest first, and runs of equal order by the position of their first item. A group
   without a `Label` draws no separator, and `ShowsCount` appends the number of items the run shows.
+  A WPF list exposes a separator and a message to automation as text and not as an item that a client can select.
 - **`AcceptAsync` runs after the session closed.** The action may open the next session, such as a dialog or
   another quick pick.
 - **`Preview` and `CancelPreview` work as a pair.** The controller calls `Preview` when the active item changes.

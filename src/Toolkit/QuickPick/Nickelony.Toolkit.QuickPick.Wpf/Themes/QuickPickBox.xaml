@@ -161,7 +161,7 @@
 								IsIndeterminate="True"
 								Visibility="Collapsed"
 							/>
-							<ListBox
+							<local:QuickPickRowList
 								x:Name="PART_List"
 								Background="Transparent"
 								BorderThickness="0"
@@ -202,7 +202,7 @@
 										</Setter>
 									</Style>
 								</ListBox.ItemContainerStyle>
-							</ListBox>
+							</local:QuickPickRowList>
 						</StackPanel>
 					</Border>
 					<ControlTemplate.Triggers>

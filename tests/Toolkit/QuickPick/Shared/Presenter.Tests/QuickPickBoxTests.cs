@@ -11,6 +11,8 @@ namespace Nickelony.Toolkit.QuickPick.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
@@ -320,6 +322,38 @@ public sealed class QuickPickBoxTests
 		Assert.AreSequenceEqual(["Ctrl+S", "Save File", "File", "Writes the document"], TestQuickPickInput.TextsOf(itemRow));
 		Assert.AreSequenceEqual(["Save"], TestQuickPickInput.BoldTextsOf(itemRow));
 	}
+
+#if !AVALONIA
+	// An Avalonia list exposes its rows as raw containers and not as items, so the heading has no selection to hide there.
+	[TestMethod]
+	public void AGroupHeadingAndAMessage_AreNoSelectableItemsToAutomation_WhileAnItemIs()
+	{
+		var item = new QuickPickItem("save", "Save File");
+
+		var box = new QuickPickBox
+		{
+			Rows =
+			[
+				Model(QuickPickRow.ForSeparator("Files")),
+				Model(QuickPickRow.ForItem(item)),
+				Model(QuickPickRow.ForMessage("No matching results")),
+			],
+		};
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		TestQuickPickInput.LayOut(box);
+
+		AutomationPeer[] rows = [.. UIElementAutomationPeer.CreatePeerForElement(box.List!).GetChildren()];
+
+		Assert.HasCount(3, rows);
+		Assert.IsNull(rows[0].GetPattern(PatternInterface.SelectionItem));
+		Assert.IsNotNull(rows[1].GetPattern(PatternInterface.SelectionItem));
+		Assert.IsNull(rows[2].GetPattern(PatternInterface.SelectionItem));
+		Assert.AreEqual("Files", rows[0].GetName());
+		Assert.AreEqual(AutomationControlType.Text, rows[0].GetAutomationControlType());
+	}
+#endif // !AVALONIA
 
 	private static QuickPickRowModel Model(QuickPickRow row) => new(row, resolveIcon: null);
 
