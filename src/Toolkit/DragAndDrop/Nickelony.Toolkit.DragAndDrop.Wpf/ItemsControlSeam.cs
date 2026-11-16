@@ -50,7 +50,8 @@ internal static class ItemsControlSeam
 		{
 			Key key = e.Key == Key.System ? e.SystemKey : e.Key;
 
-			if (Keyboard.Modifiers != ModifierKeys.Alt || key is not (Key.Up or Key.Down))
+			// Alt+Up and Alt+Down belong to a control inside an item that uses them, such as a combo box, which opens its drop-down with them.
+			if (Keyboard.Modifiers != ModifierKeys.Alt || key is not (Key.Up or Key.Down) || IsInteractive(e.OriginalSource, element))
 				return;
 
 			if (reordered(key == Key.Up ? -1 : 1))
@@ -351,12 +352,12 @@ internal static class ItemsControlSeam
 	internal static (double X, double Y) GetDragThreshold() =>
 		(SystemParameters.MinimumHorizontalDragDistance, SystemParameters.MinimumVerticalDragDistance);
 
-	// A press on a control that handles the pointer itself belongs to that control.
+	// A press or a key on a control that handles the input itself belongs to that control.
 	internal static bool IsInteractive(object? source, Element boundary)
 	{
 		for (var node = source as DependencyObject; node is not null && !ReferenceEquals(node, boundary); node = GetParent(node))
 		{
-			if (node is ScrollBar or Thumb or TextBoxBase or Slider or ComboBox or ButtonBase or MenuBase or MenuItem)
+			if (node is ScrollBar or Thumb or TextBoxBase or Slider or ComboBox or DatePicker or ButtonBase or MenuBase or MenuItem)
 				return true;
 		}
 

@@ -83,7 +83,8 @@ whose policy supplies the items, and a target whose request carries the pointer 
 - **The keys reorder through the policy.** Alt+Up and Alt+Down build the request of a drop beside the neighbor,
   `DropRequest.CreateMove`, and hand it to the drop policy of the control. A policy that refuses a drop refuses the key,
   and one that writes through an undo stack records the key like a drag. A host with a key map of its own turns the
-  property off and calls `ListDropPolicy.MoveAsync`.
+  property off and calls `ListDropPolicy.MoveAsync`. The keys leave a control inside an item that uses them, such as a
+  combo box that opens its drop-down with Alt+Down.
 - **A source under another hub is named.** A drag from this process that the hub of the target does not hold shows
   "The source belongs to another drag hub" beside the pointer and goes to `ReportFault` once for each drag.
 

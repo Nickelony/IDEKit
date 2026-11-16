@@ -9,6 +9,18 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 public sealed class DragAndDropSeamTests
 {
 	[TestMethod]
+	public void IsInteractive_NamesTheControlsThatUseTheKeysOfTheReorder()
+	{
+		Border boundary = new();
+
+		Assert.IsTrue(ItemsControlSeam.IsInteractive(new ComboBox(), boundary));
+		Assert.IsTrue(ItemsControlSeam.IsInteractive(new DatePicker(), boundary));
+		Assert.IsTrue(ItemsControlSeam.IsInteractive(new TextBox(), boundary));
+		Assert.IsFalse(ItemsControlSeam.IsInteractive(new ListBoxItem(), boundary));
+		Assert.IsFalse(ItemsControlSeam.IsInteractive(new TextBlock(), boundary));
+	}
+
+	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void MovePreview_OpensAWindowThatTakesNoFocusAndNoPointerEvent_AtTheFirstPositionAndFollowsFromThere()
 	{

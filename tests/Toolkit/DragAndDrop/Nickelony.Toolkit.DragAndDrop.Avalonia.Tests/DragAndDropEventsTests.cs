@@ -59,6 +59,53 @@ public sealed class DragAndDropEventsTests
 	}
 
 	[TestMethod]
+	public void AltDownOnAComboBoxInsideAnItem_OpensTheDropDown_AndReordersNothing()
+	{
+		ObservableCollection<string> items = ["a", "b", "c"];
+
+		ListBox list = new() { ItemsSource = items, Height = 200.0 };
+
+		list.ItemTemplate = new FuncDataTemplate<string>((item, _) => new ComboBox { ItemsSource = new[] { "x", "y" }, Tag = item, Width = 80.0 });
+
+		DragAndDropBehavior.SetIsDragSource(list, true);
+		DragAndDropBehavior.SetIsDropTarget(list, true);
+
+		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(list);
+
+		list.SelectedIndex = 0;
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		ComboBox combo = list.GetVisualDescendants().OfType<ComboBox>().First(box => (string?)box.Tag == "a");
+
+		Assert.IsTrue(combo.Focus());
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		window.KeyPress(key: Key.Down, modifiers: RawInputModifiers.Alt, physicalKey: PhysicalKey.ArrowDown, keySymbol: null);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(combo.IsDropDownOpen, "Alt+Down on the focused combo box opens it.");
+		Assert.AreSequenceEqual(["a", "b", "c"], items.ToArray());
+	}
+
+	[TestMethod]
+	public void AltDownOnTheListItself_StillReordersTheSelectedItem()
+	{
+		DragHub hub = new();
+		ListBox list = CreateList(out ObservableCollection<string> items, hub);
+
+		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(list);
+
+		list.SelectedIndex = 0;
+		Assert.IsTrue(list.ContainerFromIndex(0)!.Focus());
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		window.KeyPress(key: Key.Down, modifiers: RawInputModifiers.Alt, physicalKey: PhysicalKey.ArrowDown, keySymbol: null);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreSequenceEqual(["b", "a", "c", "d"], items.ToArray());
+	}
+
+	[TestMethod]
 	public void TheEventsOfTheDragDevice_ReorderTheList_AndAHandOverBetweenTwoItemsEndsNoHover()
 	{
 		DragHub hub = new();
