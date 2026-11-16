@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Markdown.Transcripts;
 #if AVALONIA
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -8,6 +9,7 @@ using Avalonia.Threading;
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
 #else
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
@@ -79,6 +81,35 @@ public sealed class ChatTranscriptViewTests
 		Settle(window);
 
 		Assert.AreEqual(0, view.RealizedElements.Count);
+	}
+
+	[TestMethod]
+	public void AMessageElement_IsNamedByItsRoleAndState_NotByTheTypeOfItsMessage()
+	{
+		var transcript = new ChatTranscript();
+
+		ChatMessage user = transcript.AddMessage(ChatRole.User, "Hello");
+		ChatMessage answer = transcript.BeginAnswer();
+
+		(ChatTranscriptView view, HostWindow window) = Show(transcript);
+		using HostWindow _ = window;
+
+		Assert.AreEqual(ChatTranscriptLabels.Default.User, NameOf(view.RealizedElements[user]));
+		Assert.AreEqual($"{ChatTranscriptLabels.Default.Assistant} ({ChatTranscriptLabels.Default.Streaming})", NameOf(view.RealizedElements[answer]));
+
+		transcript.Complete(answer);
+		Settle(window);
+
+		Assert.AreEqual(ChatTranscriptLabels.Default.Assistant, NameOf(view.RealizedElements[answer]));
+	}
+
+	private static string NameOf(ChatMessageElement element)
+	{
+#if AVALONIA
+		return ControlAutomationPeer.CreatePeerForElement(element).GetName();
+#else
+		return UIElementAutomationPeer.CreatePeerForElement(element).GetName();
+#endif // AVALONIA
 	}
 
 	[TestMethod]

@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Transcripts;
 #if AVALONIA
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -14,6 +15,7 @@ namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -292,6 +294,9 @@ internal sealed partial class ChatMessageElement
 		{
 			Header.Text = signature;
 			_headerSignature = signature;
+
+			// An item of the list is named by its element, and an element with no name falls back to the type of its message.
+			AutomationProperties.SetName(this, signature);
 		}
 
 		if (_stop is null)
