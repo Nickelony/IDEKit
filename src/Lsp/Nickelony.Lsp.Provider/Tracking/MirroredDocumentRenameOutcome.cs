@@ -21,8 +21,8 @@ internal enum MirroredDocumentRenameOutcome
 	Renamed = 3,
 
 	/// <summary>
-	/// The destination was tracked with an open lease, so it keeps its record, takes the open leases of the source
-	/// and the content of the rename, and the source record is gone.
+	/// The destination, tracked with an open lease, keeps its record and takes the open leases and the content
+	/// of the rename; the source record is gone.
 	/// </summary>
 	DestinationMerged = 4,
 }

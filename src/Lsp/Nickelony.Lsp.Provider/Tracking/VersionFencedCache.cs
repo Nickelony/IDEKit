@@ -4,24 +4,32 @@ namespace Nickelony.Lsp.Provider;
 /// Caches the latest version-fenced payload of a tracked document, such as its diagnostics or semantic tokens.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// Items are stored as a read-only snapshot detached from the source collection.
 /// Version acceptance follows <see cref="DocumentVersionPolicy.TryAccept"/>; an unversioned payload (version <c>0</c>,
 /// or no comparable version) is stored only while no version fence is in force, because it cannot be shown
 /// to be newer and must not replace content already cached for a known version. The cache enforces
 /// the fence itself rather than trusting its callers, so a stale payload that slips past a caller-side pre-check
 /// is still rejected here.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="SourceContent"/> carries the content snapshot the items' offsets refer to when the producer supplies
 /// one (the diagnostics path does, so its offsets can be mapped back to positions later).
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The cache is safe for concurrent readers with a single writer:
 /// a write publishes one immutable (version, items, source content) snapshot in a single assignment, and every property
 /// read observes one such snapshot. The properties read independently, so a caller that needs a consistent version,
 /// item list and source content must read them under the owning tracker's lock.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class VersionFencedCache<TItem> : IPayloadCache
 {
@@ -78,10 +86,11 @@ internal sealed class VersionFencedCache<TItem> : IPayloadCache
 		if (!DocumentVersionPolicy.TryAccept(current.Version, version, out int acceptedVersion))
 			return false;
 
-		// An unversioned payload does not advance the stamp, so it must not replace content already cached for a
-		// known version: without a comparable version it cannot be shown to be newer. It is stored only while no
-		// version fence is in force (the fresh cache, a cleared cache, or a cache whose stamp was reset), which
-		// preserves the reset contract that the next payload is accepted regardless of the version it reports.
+		// An unversioned payload does not advance the stamp, so it must not replace content already cached for a known
+		// version: without a comparable version it cannot be shown to be newer.
+
+		// It is stored only while no version fence is in force (the fresh cache, a cleared cache, or a cache whose stamp was
+		// reset), which preserves the reset contract that the next payload is accepted regardless of the version it reports.
 		if (version <= 0 && current.Version > 0)
 			return false;
 

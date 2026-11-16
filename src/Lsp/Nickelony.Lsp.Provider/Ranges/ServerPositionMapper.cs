@@ -10,19 +10,28 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="textOf">
 /// Returns the text the server holds for a document, or <see langword="null"/> when the provider has none.
 /// </param>
-/// <remarks>
-/// <para>
-/// The host counts lines by LF, CRLF and a lone CR. A server that also ends a line at other characters
-/// sends a position whose line differs from the host's after the first such character, so the mapper turns
-/// the position into an offset of the server's text and reads that offset back as a host position. A server that counts
-/// like the host needs no conversion, and neither does an edit of a document whose text the provider does not hold,
-/// which keeps its positions because they cannot be converted without the text.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item><description>The host counts lines by LF, CRLF and a lone CR.</description></item>
+/// <item>
+/// <description>
+/// A server that also ends a line at other characters sends a position whose line differs from the host's
+/// after the first such character, so the mapper turns the position into an offset of the server's text and reads
+/// that offset back as a host position.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A server that counts like the host needs no conversion, and neither does an edit of a document whose text
+/// the provider does not hold, which keeps its positions because they cannot be converted without the text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A mapper is shared and keeps no state; <see cref="Begin()"/> returns the short-lived
 /// <see cref="ServerLineMapCache"/> that converts the ranges of one response and caches the line maps of each document.
-/// </para>
-/// </remarks>
+/// </description>
+/// </item>
+/// </list>
 internal sealed class ServerPositionMapper(LineTerminatorMode serverLineTerminators, Func<DocumentUri, string?> textOf)
 {
 	/// <summary>The mapper of a server that counts lines like the host.</summary>

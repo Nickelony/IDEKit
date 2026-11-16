@@ -6,24 +6,43 @@ namespace Nickelony.Lsp.Provider;
 /// Keeps the order of the host's calls on a document while they wait for the connection, until each call joins
 /// the document's lane.
 /// </summary>
-/// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A call reserves its place when the host makes it, before the call waits for the connection, so the reservations
-/// of a document are the order of the host's calls. A call joins the lane only after every reservation
-/// made before it is complete, and completes its own once the lane keeps the order the call needs. An update completes
-/// when it has joined the lane, so a later update can still supersede it, and any other call completes
-/// when its operation has finished.
-/// </para>
-/// <para>
+/// of a document are the order of the host's calls.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A call joins the lane only after every reservation made before it is complete, and completes its own once the lane
+/// keeps the order the call needs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An update completes when it has joined the lane, so a later update can still supersede it, and any other call
+/// completes when its operation has finished.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A reservation is complete for the calls behind it only when the reservations before it are complete too, so a call
-/// that ends early never lets a later call overtake an earlier one. A document has an entry while it holds
-/// an incomplete reservation, so an idle tracker holds nothing.
-/// </para>
-/// <para>
+/// that ends early never lets a later call overtake an earlier one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A document has an entry while it holds an incomplete reservation, so an idle tracker holds nothing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The members that change the table require the caller to hold
 /// the scheduler's lock, except <see cref="CallReservation.Complete"/>, which takes it itself.
-/// </para>
-/// </remarks>
+/// </description>
+/// </item>
+/// </list>
 internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy identity)
 {
 	private readonly Dictionary<DocumentUri, DocumentCalls> _calls = new(identity.Comparer);

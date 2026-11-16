@@ -2,7 +2,7 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>
 /// Serializes per-document operations, coalesces pending latest-only updates, runs exclusive operations
-/// on one or two documents, and keeps the order of the calls that wait for the connection before they join a lane.
+/// on one or two documents, and orders the calls that wait for the connection before they join a lane.
 /// </summary>
 /// <remarks>
 /// The scheduler queues each operation

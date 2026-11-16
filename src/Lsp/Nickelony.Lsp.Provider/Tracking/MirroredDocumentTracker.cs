@@ -146,10 +146,13 @@ internal sealed class MirroredDocumentTracker
 	/// The tracked version, which is the version the server states for the text it computed an answer for.
 	/// </param>
 	/// <returns>
-	/// The version the host stated for that text; <see langword="null"/> when the document is not tracked or the host
-	/// never stated a version for it; otherwise, <see cref="TrackedDocumentState.UnmappedHostVersion"/> when the host
-	/// stated none for that text or the version is older than the tracker remembers.
+	/// The version the host stated for that text, or <see langword="null"/> when the document is not tracked
+	/// or the host never stated a version for it.
 	/// </returns>
+	/// <remarks>
+	/// The result is <see cref="TrackedDocumentState.UnmappedHostVersion"/> when the host stated none for that text
+	/// or the version is older than the tracker remembers.
+	/// </remarks>
 	internal long? GetHostVersion(DocumentUri documentUri, int version) =>
 		WithTrackedDocument(documentUri, state => state.GetHostVersion(version), fallbackValue: (long?)null);
 
@@ -212,17 +215,31 @@ internal sealed class MirroredDocumentTracker
 	/// the provider serves; otherwise, one lease.
 	/// </param>
 	/// <returns>
-	/// <see cref="DocumentCloseOutcome.Closed"/> when the tracked
-	/// record was removed; <see cref="DocumentCloseOutcome.StillOpen"/> when other host-open leases remain;
-	/// <see cref="DocumentCloseOutcome.BusyWithRequests"/> when only temporary request leases remain and the close
-	/// is therefore deferred; otherwise, <see cref="DocumentCloseOutcome.Untracked"/>. The closing snapshot is present
-	/// only for a <see cref="DocumentCloseOutcome.Closed"/> outcome whose server copy is open.
+	/// The outcome of the close:
+	/// <list type="bullet">
+	/// <item>
+	/// <description><see cref="DocumentCloseOutcome.Closed"/> when the tracked record was removed.</description>
+	/// </item>
+	/// <item>
+	/// <description><see cref="DocumentCloseOutcome.StillOpen"/> when other host-open leases remain.</description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="DocumentCloseOutcome.BusyWithRequests"/> when only temporary request leases remain, so the close
+	/// is deferred.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description><see cref="DocumentCloseOutcome.Untracked"/> when none of the other outcomes applies.</description>
+	/// </item>
+	/// </list>
 	/// </returns>
 	/// <remarks>
-	/// A call made after the state has already been removed is a no-op. Any existing idle record is treated as explicit
-	/// cleanup even when it has no open lease, so this method is also the explicit close path for an idle record.
-	/// A <see cref="DocumentCloseOutcome.BusyWithRequests"/> outcome means the caller should retry the close
-	/// once the request leases are released.
+	/// The closing snapshot is present only for a <see cref="DocumentCloseOutcome.Closed"/> outcome whose server
+	/// copy is open. A call made after the state has already been removed is a no-op. Any existing idle record
+	/// is treated as explicit cleanup even when it has no open lease, so this method is also the explicit close path
+	/// for an idle record. A <see cref="DocumentCloseOutcome.BusyWithRequests"/> outcome means the caller should retry
+	/// the close once the request leases are released.
 	/// </remarks>
 	internal DocumentCloseResult Close(DocumentUri documentUri, bool releaseAllOpenLeases = false)
 	{
@@ -257,24 +274,32 @@ internal sealed class MirroredDocumentTracker
 	/// untouched and carry no request.
 	/// </returns>
 	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// A destination that is already tracked never refuses the rename. A destination that no host
 	/// holds open loses its record, which the request carries as the replaced document when the server holds it open.
 	/// A destination that a host holds open keeps its record, takes the open leases of the source and the content
 	/// of the rename, and the source record goes.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// When the old and new URIs identify the same document (for example a case-only
 	/// rename on a case-insensitive host), the call leaves the tracked record in place and takes
 	/// <paramref name="newDocumentUri"/> as its host URI, which the provider's events carry. The server still holds
 	/// the document under the same URI, and no request could carry the change. Deliver content changes
 	/// through <see cref="Synchronize"/> instead, so the tracked content stays equal to what the server received
 	/// and incremental change ranges remain valid.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The renamed record takes the latest host content, <paramref name="newDocumentUri"/> as its URI,
 	/// and <paramref name="hostVersion"/> as the host's version of the content.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	internal MirroredDocumentRenameResult Rename(
 		DocumentUri oldDocumentUri,
@@ -347,10 +372,10 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>
-	/// Folds a renamed document into a destination that a host holds open: the destination takes the open leases
-	/// of the source and the content of the rename, and the source record goes.
+	/// Folds a renamed document into a destination that a host holds open, and removes the source record.
 	/// </summary>
 	/// <remarks>
+	/// The destination takes the open leases of the source and the content of the rename.
 	/// The caller must hold the tracker lock. The server closes the source, and it closes and reopens the destination
 	/// only when the content differs, so a destination whose text the rename keeps is not reopened.
 	/// </remarks>

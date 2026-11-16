@@ -64,8 +64,7 @@ internal sealed class DocumentSynchronizationCommitter(
 	/// <returns>
 	/// A commit whose directive is set when the server copy
 	/// must be updated. Otherwise, the directive is <see langword="null"/>, which still records the requested leases
-	/// and refreshes the access stamp, and the commit names the document when this synchronization took its first
-	/// open lease.
+	/// and refreshes the access stamp.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="requestLease"/> is supplied without <see cref="DocumentLeaseKinds.Request"/>,
@@ -75,8 +74,9 @@ internal sealed class DocumentSynchronizationCommitter(
 	/// <paramref name="requestLease"/> was already bound or released.
 	/// </exception>
 	/// <remarks>
-	/// Synchronization can create an idle server-open record when neither lease option is selected.
-	/// The record is retained until explicitly closed or removed by trimming.
+	/// The commit names the document when this synchronization took its first open lease. Synchronization can create
+	/// an idle server-open record when neither lease option is selected. The record is retained until explicitly closed
+	/// or removed by trimming.
 	/// </remarks>
 	internal DocumentSynchronizationCommitResult Synchronize(
 		DocumentUri documentUri,

@@ -19,10 +19,11 @@ internal sealed class TrackedDocumentState
 	// The number of tracked versions back from the current one that keep the host's number for their text.
 	private const int HostVersionHistoryLength = 64;
 
-	/// <summary>
-	/// The host version that stands for a text whose host version is lost. The provider rejects the lowest
-	/// <see langword="long"/> as a host version, so an edit that states it matches no version of any document.
-	/// </summary>
+	/// <summary>The host version that stands for a text whose host version is lost.</summary>
+	/// <remarks>
+	/// The provider rejects the lowest <see langword="long"/> as a host version, so an edit that states it matches
+	/// no version of any document.
+	/// </remarks>
 	internal const long UnmappedHostVersion = long.MinValue;
 
 	private readonly object _stateSyncRoot = new();
