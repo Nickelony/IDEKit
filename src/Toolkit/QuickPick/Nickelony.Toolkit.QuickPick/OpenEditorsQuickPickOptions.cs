@@ -56,9 +56,9 @@ public sealed record OpenEditorsQuickPickOptions
 	/// The assigned list, or an entry of it, is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A document below a root shows its folder below that root, written with slashes, with the name
-	/// of the root in front when there are several roots. A document outside every root, and a document without a file,
-	/// shows the folder of its id.
+	/// A document below a root shows its folder below that root, written with slashes, with the name of the root
+	/// in front when there are several roots. A document outside every root shows its normalized folder path,
+	/// and a document without a file shows no folder.
 	/// </remarks>
 	public IReadOnlyList<string> RootPaths
 	{
