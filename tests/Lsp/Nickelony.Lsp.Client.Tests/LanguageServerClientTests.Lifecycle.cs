@@ -874,8 +874,28 @@ public sealed partial class LanguageServerClientTests
 	[TestCategory(TestCategories.Performance)]
 	public async Task Dispose_UsesOneOverallDisposeBudgetAcrossTeardownStages()
 	{
+		// The teardown measures its budget with a stopwatch, not the clock of the client, so a fake clock cannot drive it. Two stages
+		// block for the budget when each one gets its own, the loops of the session and the startup gate, and one when they share it.
+		// The bound sits between one and two budgets, and a budget of a second keeps the load the sample picks up small beside the gap.
+		// A breach is sampled once more, because a burst of load can delay one run but not two in a row.
+		var budget = TimeSpan.FromSeconds(1);
+		TimeSpan elapsed = TimeSpan.Zero;
+
+		for (int attempt = 0; attempt < 2; attempt++)
+		{
+			elapsed = await DisposeWithBlockedStagesAsync(budget).ConfigureAwait(false);
+
+			if (elapsed < budget * 1.8)
+				return;
+		}
+
+		Assert.Fail($"Dispose should honor a single overall budget ({budget.TotalMilliseconds:F0} ms), but took {elapsed.TotalMilliseconds:F0} ms.");
+	}
+
+	private async Task<TimeSpan> DisposeWithBlockedStagesAsync(TimeSpan budget)
+	{
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(LanguageServerClientOptions.Default with { DisposeWaitTimeout = TimeSpan.FromMilliseconds(100) })
+			.StartAsync(LanguageServerClientOptions.Default with { DisposeWaitTimeout = budget })
 			.ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
@@ -908,13 +928,7 @@ public sealed partial class LanguageServerClientTests
 			catch (SemaphoreFullException) { }
 		}
 
-		// Wall-clock bound: a generous multiple of the 100 ms budget, so it only fails red when teardown ignores
-		// the shared budget entirely instead of measuring accurate timing.
-		Assert.IsLessThan(
-			TimeSpan.FromMilliseconds(1000),
-			stopwatch.Elapsed,
-			$"Dispose should honor a single overall budget (100 ms), but took {stopwatch.Elapsed.TotalMilliseconds:F0} ms."
-		);
+		return stopwatch.Elapsed;
 	}
 
 	[TestMethod]
