@@ -186,7 +186,7 @@ public static class StickyScrollControllerFactory
 		}
 
 		// The strip covers the first rows, so a caret on a row is typed where the user cannot see it. The view scrolls up until the caret line
-		// is the first line below the rows, in several steps as the rows change with the offset. A caret above the view is left alone, because the
+		// is the first line below the rows, in several steps because the rows change with the offset. A caret above the view is left alone, because the
 		// user scrolled away from it.
 		void RevealCaret()
 		{
