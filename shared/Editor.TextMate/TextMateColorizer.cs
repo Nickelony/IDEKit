@@ -24,25 +24,45 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// document lines as they are rendered.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// Colorizing runs on the UI thread and never tokenizes from the paint path. A line that the model has not tokenized
 /// renders with the base style until the model's background tokenizer completes it.
-/// </para>
-/// <para>
-/// Coloring follows the background pass in document order, so a region scrolled into view can keep the base style
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Coloring follows the background pass in document order. A region scrolled into view can keep the base style
 /// until the pass reaches it, because the transformer does not prioritize the visible viewport.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Token-change notifications can arrive from the model's tokenizer thread. They coalesce into one queued
-/// redraw of the changed line range through the text view's dispatcher, and the transformer skips
-/// the redraw when it is disposed or the dispatcher has shut down. Add and remove the transformer on the UI thread
-/// that owns the view, because mutating <see cref="TextView.LineTransformers"/> requires it.
-/// </para>
-/// <para>
+/// redraw of the changed line range through the text view's dispatcher, and the transformer skips the redraw
+/// when it is disposed or the dispatcher has shut down.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Add and remove the transformer on the UI thread that owns the view,
+/// because mutating <see cref="TextView.LineTransformers"/> requires it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Text decorations union with the decorations already on an element, as <c>SetTextDecorations</c> does, so a host
-/// that stacks transformers should account for that. Disposing removes the token-change listener but does not remove
+/// that stacks transformers should account for that.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Disposing removes the token-change listener but does not remove
 /// the transformer from <see cref="TextView.LineTransformers"/>; the session that owns the colorizer removes it.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDisposable, IModelTokensChangedListener
 {
