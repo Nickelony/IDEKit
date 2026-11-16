@@ -29,26 +29,63 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// of that document.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The editor keeps its text, its caret and its undo history. The lines of a hunk that the editor holds are tinted,
-/// the lines that it does not hold stand above them as a read-only block, and a gutter shows an accept
-/// icon and a reject icon at the first line of each hunk. For an applied change, such as a write of another program,
-/// the editor holds the lines the change added, and the block shows the lines it removed. For a proposal,
-/// the editor holds the lines the change would replace, and the block shows the lines it would add after them.
-/// </para>
-/// <para>
-/// Accepting or rejecting a hunk runs through the session, so the document changes in one undo
-/// step of every view and the presenter shows the hunks that remain. A typed or undone edit hides the marks,
-/// and the presenter asks the session to diff the new text once typing pauses, which publishes the edit of a view
-/// that publishes only on request. The presenter finds its document again by the identity that a rename keeps,
-/// so the marks stay when the document is renamed. A second presenter over another editor of the same document
-/// follows the session too. The presenter belongs to the thread that owns the editor. The host disposes the presenter
-/// before the editor and the session.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item><description>The editor keeps its text, its caret and its undo history.</description></item>
+/// <item>
+/// <description>
+/// The lines of a hunk that the editor holds are tinted, and the lines that it does not hold stand
+/// above them as a read-only block.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A gutter shows an accept icon and a reject icon at the first line of each hunk.</description>
+/// </item>
+/// <item>
+/// <description>
+/// For an applied change, such as a write of another program, the editor holds the lines the change added,
+/// and the block shows the lines it removed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// For a proposal, the editor holds the lines the change would replace, and the block shows the lines it would add
+/// after them.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Accepting or rejecting a hunk runs through the session, so the document changes in one undo step of every view,
+/// and the presenter shows the hunks that remain.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A typed or undone edit hides the marks. The presenter then asks the session to diff the new text once typing pauses,
+/// which publishes the edit of a view that publishes only on request.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The presenter finds its document again by the identity that a rename keeps, so the marks stay when the document
+/// is renamed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A second presenter over another editor of the same document follows the session too.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The presenter belongs to the thread that owns the editor. The host disposes the presenter before the editor
+/// and the session.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The tints and the icons take the keys of <see cref="EditorResourceKeys"/> that start with <c>DiffPanel</c>,
-/// the keys of the diff panel, so a switch of the theme variant restyles the marks of an open review.
-/// </para>
+/// so a switch of the theme variant restyles the marks of an open review.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class InlineReviewPresenter : IDisposable
 {

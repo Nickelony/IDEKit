@@ -25,24 +25,49 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// of the editor to the history.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The engine keeps recording typing and restoring the caret
-/// and the selection. The recorder pushes a marker into the group of every update, records one entry for the update
-/// in the history, and plays the engine groups back when the history undoes or redoes the entry, so typing,
-/// a replacement from the store and a command sit in one order. A run of single characters joins into one step
-/// within <see cref="EditorUndoRecorderOptions.TypingMergeWindow"/>.
-/// </para>
-/// <para>
-/// A document with several views is recorded by one recorder, the one that joined its line first,
-/// so the typing in another view is recorded when the store refreshes the recording view with it. The other recorders
-/// only route the gestures, and the next in line takes the recording over when the first recorder is disposed.
-/// An entry whose group the engine cannot play, because the stack was replaced or cleared, the recorder was disposed,
-/// or the group of an entry that left the history stands above it, degrades to a text entry that puts the text
-/// back through the store.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item><description>The engine keeps recording typing and restoring the caret and the selection.</description></item>
+/// <item>
+/// <description>
+/// The recorder pushes a marker into the group of every update and records one entry for the update in the history.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The recorder plays the engine groups back when the history undoes or redoes the entry, so typing,
+/// a replacement from the store, and a command sit in one order.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A run of single characters joins into one step within <see cref="EditorUndoRecorderOptions.TypingMergeWindow"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A document with several views is recorded by one recorder, the one that joined its line first.
+/// The typing in another view is recorded when the store refreshes the recording view with it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The other recorders only route the gestures, and the next in line takes the recording over when the first recorder
+/// is disposed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An entry whose group the engine cannot play degrades to a text entry that puts the text back through the store.
+/// That holds when the stack was replaced or cleared, when the recorder was disposed, or when the group of an entry
+/// that left the history stands above it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Call every member on the thread that owns the editor, and dispose the recorder when the view closes.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class EditorUndoRecorder : IDisposable
 {
@@ -179,8 +204,8 @@ public sealed class EditorUndoRecorder : IDisposable
 	/// </summary>
 	/// <returns>
 	/// <see langword="true"/> when the engine played the groups, or the entry has none left to play;
-	/// <see langword="false"/> when the engine stack was out of step with the history, which the call put
-	/// back and degraded the entries for, so the caller runs the text entry instead.
+	/// <see langword="false"/> when the engine stack and the history disagree. The call puts the stack
+	/// back and degrades the entries, so the caller runs the text entry.
 	/// </returns>
 	/// <exception cref="UndoRefusedException">The editor changed since the check, or has no document.</exception>
 	internal async ValueTask<bool> PlayAsync(EditorUndoMirrorEntry entry, bool undo, CancellationToken cancellationToken)
@@ -437,9 +462,8 @@ public sealed class EditorUndoRecorder : IDisposable
 			return;
 		}
 
-		// The engine cannot play the group in halves. When the history keeps the owner apart from the continuation, because a save, a later step or
-		// a spanning step stands between them, the owner degrades to a text entry, and so does every earlier entry of this recorder, because the epoch
-		// that ends the playback of the owner ends it for all of them. When no owner is left, its group is gone from the history and nothing degrades.
+		// The engine cannot play a group in halves, so a save, a later step or a spanning step between the owner and the continuation degrades the owner,
+		// and the epoch degrades every earlier entry of this recorder with it. When no owner is left, its group is gone from the history and nothing degrades.
 		if (owner is not null)
 			BumpEpoch();
 

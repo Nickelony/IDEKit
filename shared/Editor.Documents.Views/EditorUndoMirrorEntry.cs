@@ -17,19 +17,43 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
 /// <summary>The entry that mirrors one step of the undo stack of an editor into the history of its document.</summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// While the recorder that made the entry still serves the same stack, an undo and a redo play the engine groups
-/// that hold the markers of the entry, so the engine restores the caret and the selection. Once the stack was replaced,
-/// cleared or outgrown by a change that the history did not make, or the recorder was disposed, the entry degrades
-/// to a text entry that puts the text before or after back through the store.
-/// </para>
-/// <para>
-/// One engine group has one owner. A run of typing joins into one entry that owns several markers,
-/// and so does a group that the engine continued: the recorder hands the marker of the continuation
-/// to the entry that owns the group before it, and the history amends that entry instead of adding a step.
-/// A continuation that no entry can take, because the history cannot amend its entry, is a text entry. The merge runs
-/// under the lock of the tracker, so it reads its two entries and calls nothing else.
-/// </para>
+/// that hold the markers of the entry, so the engine restores the caret and the selection.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Once the stack was replaced, cleared or outgrown by a change
+/// that the history did not make, or the recorder was disposed, the entry degrades to a text entry that puts the text
+/// before or after back through the store.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// One engine group has one owner. A run of typing joins into one entry that owns several markers, and so does a group
+/// that the engine continued.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The recorder hands the marker of a continuation to the entry that owns the group before it, and the history amends
+/// that entry instead of adding a step.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A continuation that no entry can take, because the history cannot amend its entry, is a text entry.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The merge runs under the lock of the tracker, so it reads its two entries and calls nothing else.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 {

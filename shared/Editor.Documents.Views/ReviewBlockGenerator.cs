@@ -45,19 +45,40 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// without changing the text.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A line that carries a block grows by the height of its rows, and the rows sit above the text of the line,
-/// or below it for a block that follows the last line. The rows belong to the visual line, so a line number keeps
-/// standing next to the text of its line and no line is added to the document. The caret, the selection and the text
-/// of the document never see the rows.
-/// </para>
-/// <para>
-/// A row is tinted with the brush of its kind over the background
-/// of the editor, so the tint of a highlighted line beneath it does not show through. The tints are the keys
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A line that carries a block grows by the height of its rows. The rows sit above the text of the line,
+/// or below it for a block that follows the last line.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The rows belong to the visual line, so a line number keeps standing next to the text of its line, and no line
+/// is added to the document.
+/// </description>
+/// </item>
+/// <item><description>The caret, the selection and the text of the document never see the rows.</description></item>
+/// <item>
+/// <description>
+/// A row is tinted with the brush of its kind over the background of the editor, so the tint of a highlighted line
+/// beneath it does not show through.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The tints are the keys
 /// <see cref="EditorResourceKeys.DiffPanelAddedLineBrush"/> and <see cref="EditorResourceKeys.DiffPanelRemovedLineBrush"/>,
-/// which the text view resolves, and a switch of the theme variant builds the rows again. The owner assigns the blocks
-/// for the text the view shows now and clears them when the text changes, because a block names a line number.
-/// </para>
+/// which the text view resolves, and a switch of the theme variant builds the rows again.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The owner assigns the blocks for the text the view shows now, and clears them when the text changes, because a block
+/// names a line number.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 {
@@ -99,7 +120,10 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	/// <summary>The tint of the rows that show removed lines, as the text view resolves it now.</summary>
 	internal Brush RemovedTint => _removedTint.Value;
 
-	/// <summary>Replaces the blocks on show and redraws the view. A second block of one line is left out.</summary>
+	/// <summary>Replaces the blocks on show and redraws the view.</summary>
+	/// <remarks>
+	/// A second block of one line is left out.
+	/// </remarks>
 	internal void SetBlocks(IReadOnlyList<ReviewBlock> blocks)
 	{
 		var byLine = new Dictionary<int, ReviewBlock>(blocks.Count);
@@ -162,8 +186,8 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		return new BlockElement(canvas, stacksAbove: !block.Below, textBaseline: textView.DefaultBaseline - halfGap);
 	}
 
-	// The block is as tall as its rows plus the line it belongs to, and it sits on the baseline of that line's text, so the rows fill the part above
-	// the text, or below it for a block that follows the last line. The gap that the engine adds to the line is taken out, half of it above the row.
+	// The block is as tall as its rows and the line it belongs to, and it sits on that line's baseline, so the rows fill the space above the text,
+	// or below it for a block after the last line. The engine adds a gap to the line, and half of it is taken out above the row.
 	private Canvas CreateBlock(ReviewBlock block, double halfGap)
 	{
 		TextView textView = _editor.TextArea.TextView;

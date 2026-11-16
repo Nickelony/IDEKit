@@ -24,28 +24,67 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// or all of them.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The panel lists the reviewed documents beside a diff of the selected one, with the text
-/// before the change on the original side and the text after it on the modified side. The stage icon of a hunk accepts
-/// it and the revert icon rejects it; the document changes in one undo step with whichever of the two its change needs.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The panel lists the reviewed documents beside a diff of the selected one, with the text before the change
+/// on the original side and the text after it on the modified side.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The stage icon of a hunk accepts it, and the revert icon rejects it. The document changes in one undo step
+/// with whichever of the two its change needs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A change that someone else makes to a reviewed document diffs the review again, and the panel says so.
-/// </para>
-/// <para>
-/// Every action runs through the session, so the panel keeps no state of its own besides the selected
-/// document and the texts it shows. The panel follows a decision that was made elsewhere, such as in an inline
-/// presenter or by a command, and it awaits on the context of the thread that owns it. A click on a hunk of texts
-/// that the session has left behind decides nothing and shows the review again.
-/// </para>
-/// <para>
-/// The panel is a lookless control.
-/// It creates its <see cref="DiffPanel"/> itself, so a test or a host configures the editors without a template,
-/// and the default template names these parts: <c>PART_DiffHost</c> (a content presenter that shows the diff panel),
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Every action runs through the session, so the panel keeps no state of its own besides the selected document
+/// and the texts it shows.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The panel follows a decision that was made elsewhere, such as in an inline presenter or by a command, and it awaits
+/// on the context of the thread that owns it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A click on a hunk of texts that the session has left behind decides nothing and shows the review again.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The panel is a lookless control that creates its <see cref="DiffPanel"/> itself, so a test or a host configures
+/// the editors without a template.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template names these parts: <c>PART_DiffHost</c> (a content presenter that shows the diff panel),
 /// <c>PART_DocumentList</c> (a list box), and <c>PART_AcceptAll</c>, <c>PART_RejectAll</c>, <c>PART_Restore</c>,
-/// <c>PART_Previous</c> and <c>PART_Next</c> (buttons). A template that lacks a part leaves
-/// its behavior off. The state is <see cref="HasSeveralDocuments"/>: a WPF template triggers on it, and an Avalonia
-/// theme selects <c>:has-several-documents</c>, and a template shows <see cref="StatusText"/>
-/// by binding it. The look is a key of <see cref="DocumentViewsResourceKeys"/> or a standard property of the control.
-/// </para>
+/// <c>PART_Previous</c> and <c>PART_Next</c> (buttons). A template that lacks a part leaves its behavior off.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The state is <see cref="HasSeveralDocuments"/>:
+/// a WPF template triggers on it, an Avalonia theme selects <c>:has-several-documents</c>, and a template shows
+/// <see cref="StatusText"/> by binding it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The look is a key of <see cref="DocumentViewsResourceKeys"/> or a standard property of the control.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class ChangeReviewPanel
 {
