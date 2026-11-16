@@ -62,8 +62,8 @@ public static class LineTerminatorOperations
 		character is '\r' or '\n' || (mode == LineTerminatorMode.Unicode && character is '\u0085' or '\u2028' or '\u2029');
 
 	/// <summary>
-	/// Returns the length of the line terminator of a mode that starts at the supplied index: 2 for CRLF,
-	/// 1 for another terminator character, and 0 when no terminator starts there.
+	/// Returns the length of the line terminator of a mode that starts at an index: 2 for CRLF,
+	/// 1 for another terminator character, and 0 when none starts there.
 	/// </summary>
 	/// <param name="text">The text to inspect.</param>
 	/// <param name="index">The zero-based index to inspect.</param>

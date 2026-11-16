@@ -15,7 +15,7 @@ public sealed record EditorConfigSettings
 	/// <summary>The settings of a file that no <c>.editorconfig</c> file mentions.</summary>
 	public static EditorConfigSettings Empty { get; } = new();
 
-	/// <summary>Whether a level of indentation is a tab or spaces, from <c>indent_style</c>.</summary>
+	/// <summary>The kind of a level of indentation, tabs or spaces, from <c>indent_style</c>.</summary>
 	public IndentStyle? IndentStyle { get; init; }
 
 	/// <summary>The number of columns of a level of indentation, from <c>indent_size</c>.</summary>
@@ -33,8 +33,12 @@ public sealed record EditorConfigSettings
 
 	/// <summary>The line terminator of the file, from <c>end_of_line</c>.</summary>
 	/// <exception cref="ArgumentException">
-	/// The value is <see cref="LineTerminatorStyle.Mixed"/>,
-	/// <see cref="LineTerminatorStyle.None"/> or not a defined style, because <c>end_of_line</c> names one terminator.
+	/// The value names no single terminator, because <c>end_of_line</c> names one terminator:
+	/// <list type="bullet">
+	/// <item><description><see cref="LineTerminatorStyle.Mixed"/>.</description></item>
+	/// <item><description><see cref="LineTerminatorStyle.None"/>.</description></item>
+	/// <item><description>A value that is not a defined style.</description></item>
+	/// </list>
 	/// </exception>
 	public LineTerminatorStyle? EndOfLine
 	{

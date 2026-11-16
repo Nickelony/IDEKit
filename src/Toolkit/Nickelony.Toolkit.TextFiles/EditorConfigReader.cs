@@ -9,17 +9,32 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <remarks>
 /// <para>
 /// The reader looks for <c>.editorconfig</c> in the folder of the file and in each folder above it, up to the first
-/// file that sets <c>root = true</c> or the root of the file system. It applies the files
-/// from the farthest to the nearest, and the sections of a file from top to bottom, so a nearer file
-/// and a later section win. A property that a section sets to <c>unset</c> removes the value that an earlier section
-/// or file gave it. A key and a value are case-insensitive, and the glob of a section is case-sensitive.
+/// file that sets <c>root = true</c> or the root of the file system. It applies the files from the farthest
+/// to the nearest, and the sections of a file from top to bottom, so a nearer file and a later section win.
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A property that a section sets to <c>unset</c> removes the value that an earlier section or file gave it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A key and a value are case-insensitive, and the glob of a section is case-sensitive.</description>
+/// </item>
+/// <item>
+/// <description>
 /// The reader opens a file when it is called and caches nothing, so a host that reads many files of one tree keeps
-/// the result per folder itself. A file that cannot be read is skipped as if it were absent, a section whose glob holds
-/// a set that the specification leaves undefined (<c>[z-a]</c>) applies to no file, and a value that the specification
-/// does not define leaves its setting unset.
-/// </para>
+/// the result per folder itself.
+/// </description>
+/// </item>
+/// <item><description>A file that cannot be read is skipped as if it were absent.</description></item>
+/// <item>
+/// <description>
+/// A section whose glob holds a set that the specification leaves undefined, such as <c>[z-a]</c>, applies to no file.
+/// </description>
+/// </item>
+/// <item><description>A value that the specification does not define leaves its setting unset.</description></item>
+/// </list>
 /// </remarks>
 public static class EditorConfigReader
 {

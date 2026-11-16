@@ -11,7 +11,7 @@ of an `.editorconfig`.
 
 `StreamReader` detects a byte-order mark and reports the encoding it chose in `CurrentEncoding`, but it does not say
 whether a mark was present, and `File.WriteAllText` writes UTF-8 whatever the file held. A script, a map description or
-a log in Windows-1252 needs the encoding it had, with or without its mark, and an application with no editor takes this
+a log in Windows-1252 needs the encoding it had, with or without its mark, and an application with no editor can use this
 package as it is, because it references nothing.
 
 ## Getting started
