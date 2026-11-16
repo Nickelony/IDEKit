@@ -40,6 +40,27 @@ public sealed class FormattingPlannerTests
 	}
 
 	[TestMethod]
+	public void TryPlan_SeveralEntriesForTheDocument_BecomeOneBatch()
+	{
+		var response = new WorkspaceEdit([
+			new TextDocumentEdit(DocumentUri, [Edit(startLine: 0, startCharacter: 11, endLine: 0, endCharacter: 14, newText: string.Empty)]),
+			new TextDocumentEdit(DocumentUri, [Edit(startLine: 1, startCharacter: 11, endLine: 1, endCharacter: 13, newText: string.Empty)]),
+		]);
+
+		bool planned = FormattingPlanner.TryPlan(
+			documentText: "local a = 1   \nlocal b = 2  \nlocal c = 3",
+			DocumentUri,
+			response,
+			out PreparedTextEdits edits,
+			failure: out _
+		);
+
+		// The second entry is not dropped for the first one.
+		Assert.IsTrue(planned);
+		Assert.HasCount(2, edits.Operations);
+	}
+
+	[TestMethod]
 	public void TryPlan_DeclinedAnswer_HasNothingToApply()
 	{
 		Assert.IsFalse(FormattingPlanner.TryPlan(documentText: "print(1)", DocumentUri, response: null, edits: out _, out FormattingOutcome failure));

@@ -37,14 +37,21 @@ internal static class FormattingPlanner
 		edits = TextEditKernel.Prepare([]).Edits;
 		failure = FormattingOutcome.NothingToApply;
 
-		TextDocumentEdit? documentEdit = response?.DocumentEdits.FirstOrDefault(edit =>
-			string.Equals(edit.DocumentUri.ToString(), documentUri.ToString(), StringComparison.Ordinal)
-		);
-
-		if (documentEdit is not { TextEdits.Count: > 0 })
+		// An answer can list the document in several entries, and the edits of all of them form one batch.
+		if (response is null)
 			return false;
 
-		if (TextEditConversion.Convert(documentText, documentEdit.TextEdits, out PreparedTextEdits prepared) != TextEditConversionOutcome.Converted)
+		TextEdit[] documentEdits =
+		[
+			.. response
+				.DocumentEdits.Where(edit => string.Equals(edit.DocumentUri.ToString(), documentUri.ToString(), StringComparison.Ordinal))
+				.SelectMany(edit => edit.TextEdits),
+		];
+
+		if (documentEdits.Length == 0)
+			return false;
+
+		if (TextEditConversion.Convert(documentText, documentEdits, out PreparedTextEdits prepared) != TextEditConversionOutcome.Converted)
 		{
 			failure = FormattingOutcome.Rejected;
 			return false;
