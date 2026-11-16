@@ -1,8 +1,8 @@
 # LanguageServer client guide
 
 `Nickelony.Lsp.Client` hosts a language server process and runs LSP JSON-RPC over it, as the protocol client
-of the `Nickelony.Lsp` family. This guide is its host-facing reference: it owns the transport seam,
-capability negotiation, dynamic registration, workspace folders, document synchronization, server events, and host hooks.
+of the `Nickelony.Lsp` family. This guide is its host-facing reference: it owns the transport seam, capability
+negotiation, dynamic registration, workspace folders, document synchronization, server events, and host hooks.
 
 The lifecycle, threading, restart, failure-classification, and disposal contract is in the [consumer
 integration guide](ConsumerIntegration.md). The machinery behind those contracts is in the [client internals
@@ -41,13 +41,13 @@ standard streams. Its `LanguageServerLaunchOptions` hold the launch settings: th
 directory (the executable's folder unless set), the environment variables, and the child-process lifetime
 guard.
 
-The guard is an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess` that `ChildProcessLifetimeGuardFactory`
-returns once per connect. On Windows the default joins the child to a shared kill-on-close job object and every other
-platform uses a no-op, so a host that owns a container or job of its own supplies a factory that binds the child to it.
-A host on Linux or macOS returns `PlatformChildProcessGuard.WithWatchdog`, whose watchdog ends the server about a second
-after the host is gone.
-A guard reports a failure to bind in its `ChildProcessBindResult`, and the transport logs it at the debug level and
-keeps the connection.
+The guard is an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess` that
+`ChildProcessLifetimeGuardFactory` returns once per connect. On Windows the default joins the child to a
+shared kill-on-close job object, and every other platform uses a no-op, so a host that owns a container or job
+of its own supplies a factory that binds the child to it. On Linux or macOS, a host can return
+`PlatformChildProcessGuard.WithWatchdog`, whose watchdog ends the server about a second after the host is
+gone. A guard reports a failure to bind in its `ChildProcessBindResult`, and the transport logs it at the
+debug level and keeps the connection.
 
 `TcpLanguageServerTransport` runs the protocol over a TCP socket. It comes in two forms:
 
@@ -75,16 +75,20 @@ a failed or canceled `ConnectAsync` must release it itself.
 `TryMarkConnectionUnhealthy`, paired with the `ConnectionUnavailable` event, is the generation-safe way for a host
 to invalidate a connection it observed failing.
 
-`TryMarkConnectionUnresponsive` invalidates the same way and also records that the server stopped answering. The
-restart that follows skips the `shutdown` request, the `exit` notification and their waits, and terminates the process
-at once, so a hung server does not hold every caller queued behind the restart for the whole
-`ShutdownRequestTimeout`. A host that cannot tell a hung server from a slow one sets
-`LanguageServerClientOptions.ResponsivenessProbe`, a request that its server answers at once: the restart sends the
-probe first, and a server that answers it within the probe's timeout still gets the graceful sequence. The
-provider marks a connection unresponsive after consecutive request timeouts, and a profile supplies the probe through
-`LanguageServerProfile.ResponsivenessProbe`. The probe, the `initialize`, `shutdown` and `exit` waits and the
-age of the requests in the hang report run on `LanguageServerClientOptions.TimeProvider`, so a test with a fake clock
-lets a timeout elapse without waiting; the disposal budget of the whole client runs on the system clock.
+`TryMarkConnectionUnresponsive` invalidates the same way and also records that the server stopped answering.
+The restart that follows skips the `shutdown` request, the `exit` notification and their waits, and terminates
+the process at once, so a hung server does not hold every caller queued behind the restart for the whole
+`ShutdownRequestTimeout`.
+
+A host that cannot tell a hung server from a slow one sets `LanguageServerClientOptions.ResponsivenessProbe`,
+a request that its server answers at once: the restart sends the probe first, and a server that answers it
+within the probe's timeout still gets the graceful sequence. The provider marks a connection unresponsive
+after consecutive request timeouts, and a profile supplies the probe through
+`LanguageServerProfile.ResponsivenessProbe`.
+
+The probe, the `initialize`, `shutdown` and `exit` waits and the age of the requests in the hang report run on
+`LanguageServerClientOptions.TimeProvider`, so a test with a fake clock lets a timeout elapse without waiting.
+The disposal budget of the whole client runs on the system clock.
 
 These terms name the parts of that picture:
 
@@ -104,8 +108,8 @@ await using var client = new LanguageServerClient([workspaceRootFolderPath], std
 await using var attached = new LanguageServerClient([workspaceRootFolderPath], new MyExistingProcessTransport());
 ```
 
-The client's startup-failure log names the transport through its `ToString`, which for the stdio transport
-includes the executable path and for the TCP transport the address.
+The client's startup-failure log names the transport through its `ToString`: the stdio transport's includes
+the executable path, and the TCP transport's includes the host and port.
 
 ## Capability negotiation
 
@@ -118,8 +122,9 @@ through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
   - It is `false` when the server asked for no `textDocument/didOpen` and `didClose`. That includes an options object
     that leaves the member out, the number `0`, and a server that advertises no `textDocumentSync`, because the
     specification's default is `None` and vscode-languageclient registers neither notification then either.
-  - It is `null` only for a snapshot that states nothing, which is `NegotiatedServerCapabilities.None` and a snapshot
-    that a host or a test double builds without setting the member, and the provider sends both then.
+  - It is `null` only for a snapshot that states nothing: `NegotiatedServerCapabilities.None`, or a snapshot
+    that a host or a test double builds without setting the member. The provider sends both notifications
+    then.
 - `SupportsDidSave` and `DidSaveIncludesText`, which read the `save` option of `textDocumentSync`: the server asks for
   `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`. A
   `textDocumentSync` that is the number `1` or `2` asks for `didSave` without the text, as vscode-languageclient reads
@@ -144,15 +149,18 @@ The `initialize` payload is normalized to the capabilities the client services:
 - `general.positionEncodings` is pinned to UTF-16.
 - `multilineTokenSupport` and `overlappingTokenSupport` are forced to `false` when advertised.
 
-A `ClientCapabilitiesFactory` that returns `null` yields an empty capabilities object, and a payload that does not
-serialize to a JSON object is replaced by an empty one with a logged warning.
+A `ClientCapabilitiesFactory` that returns `null` starts from an empty capabilities object, and the
+normalization above still fills it. A payload that does not serialize to a JSON object is replaced by an empty
+one with a logged warning.
 
-`Locale` and `ClientInfo` of `LanguageServerClientOptions` fill the `locale` and `clientInfo` members of `initialize`,
-and the wire omits each when it is unset. `InitializeParametersFactory` receives the workspace roots and the built
-parameters, and returns the parameters to send. A `with` expression changes a modeled member, such as setting
-`ProcessId` to `null` for a server that runs behind a container or a remote host and cannot see the client's process,
-and the `ExtensionData` dictionary adds a member of the specification that no property names. The client normalizes the
-capabilities object that the factory returns, whether the factory replaced it or edited it in place.
+`Locale` and `ClientInfo` of `LanguageServerClientOptions` fill the `locale` and `clientInfo` members of
+`initialize`, and the wire omits each when it is unset. `InitializeParametersFactory` receives the workspace
+roots and the built parameters, and returns the parameters to send.
+
+A `with` expression changes a modeled member, such as setting `ProcessId` to `null` for a server that runs
+behind a container or a remote host and cannot see the client's process. The `ExtensionData` dictionary adds a
+member of the specification that no property names. The client normalizes the capabilities object that the
+factory returns, whether the factory replaced it or edited it in place.
 
 ## Dynamic registration
 
@@ -165,21 +173,24 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   connection changes nothing.
 - **Registrations end with the connection.** A restarted server registers again, and the first snapshot of the new
   connection holds only what its `initialize` response stated.
-- **The client advertises `dynamicRegistration` only for what it merges.** `HonoredDynamicCapability` lists those
-  capabilities, and each one is advertised only where the host's capabilities declare it. The client forwards no file
-  change, so a host that wants watchers registered declares `workspace.didChangeWatchedFiles` and sends the changes
-  itself; the provider's capability builder declares it, with `relativePatternSupport`, because the provider does.
+- **The client advertises `dynamicRegistration` only for what it merges.** `HonoredDynamicCapability` lists
+  those capabilities, and each one is advertised only where the host's capabilities declare it. The client
+  forwards no file change, so a host that wants watchers registered declares `workspace.didChangeWatchedFiles`
+  and sends the changes itself. The provider's capability builder declares it, with `relativePatternSupport`,
+  because the provider does, unless its profile names no watch specifications.
 - **A registration of another method is ignored and logged at debug level.** So is one without an identifier or
   a method.
 - **The document selector of a registration is not applied.** The provider sends a request only for a document of its
   own language.
-- **The registrations of one method combine.** A server that registers a method once for each language gets the union
-  of the trigger characters and the OR of the flags, and the later registration decides the rest. The legend of the
-  semantic tokens is the exception, because token data indexes into one legend, so the later legend stands. A
-  capability the server also stated at `initialize` counts as the first registration, so a registration adds to it and
-  its unregistration restores it. A request that repeats an identifier keeps the last registration of it.
-- **A registration of a pull-diagnostic source or of the semantic-token provider raises the matching refresh event**,
-  so the host asks for the new source at once.
+- **The registrations of one method combine.** A server that registers a method once for each language gets
+  the union of the trigger characters and the OR of the flags, and the later registration decides the rest.
+  The legend of the semantic tokens is the exception, because token data indexes into one legend, so the later
+  legend stands.
+- **A capability from `initialize` counts as the first registration.** A registration adds to it, and its
+  unregistration restores it. A request that repeats an identifier keeps the last registration of it.
+- **A registration of a pull-diagnostic source, the semantic-token provider, inlay hints, code lenses or
+  inline values raises the matching refresh event when it changes the snapshot**, so the host asks for the new
+  source at once.
 - **`NegotiatedCapabilitiesChanged` follows every change.** A registration or an unregistration that changed the
   snapshot raises it once the change is published, and a handler reads `NegotiatedCapabilities` for the set that
   stands then. A new connection raises nothing for what its `initialize` response states.
@@ -194,9 +205,10 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
 ## Workspace folders
 
 `ILanguageServerClient.WorkspaceFolders` holds the folders as one immutable snapshot with a version, and
-`AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` change it at run time. Each folder is named after the last
-segment of its path unless `LanguageServerClientOptions.WorkspaceFolderName` names it, which a host uses to show a server the
-name of a project; a blank name falls back to the path.
+`AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` change it at run time. Each folder is named after
+the last segment of its path unless `LanguageServerClientOptions.WorkspaceFolderName` names it, which a host
+uses to show a server the name of a project. A blank name counts as no name, so the folder keeps the last
+segment of its path.
 
 - **A change publishes a new snapshot.** The version starts at `0` and grows by one for every folder that joins or
   leaves. A call for a folder the client already holds, or does not hold, returns `false` and changes nothing.
@@ -217,9 +229,9 @@ name of a project; a blank name falls back to the path.
 
 ## Document synchronization
 
-The wire shapes for `textDocument/didOpen`, `didChange`, and `didClose` live in the `Synchronization` folder of `Nickelony.Lsp.Protocol`. The
-stateful tracker of the documents, with its request leases and close outcomes, is internal to
-`Nickelony.Lsp.Provider`.
+The wire shapes for `textDocument/didOpen`, `didChange`, and `didClose` live in the `Synchronization` folder
+of `Nickelony.Lsp.Protocol`. The stateful tracker of the documents, with its request leases and close
+outcomes, is internal to `Nickelony.Lsp.Provider`.
 
 ## Server events
 
@@ -231,8 +243,9 @@ host's settings change. `SettingsFactory` returns a `JsonNode`, so the server re
 the document spells it.
 
 Diagnostics coalesce per document URI: a file URI by its normalized local path under the case rule that
-`LanguageServerClientOptions.DocumentIdentity` gives its volume, and any other URI by its exact text. Every handler receives its own one-level-deep copy of the diagnostics sequence, while the diagnostic
-entries and their nested values stay shared and read-only.
+`LanguageServerClientOptions.DocumentIdentity` gives its volume, and any other URI by its exact text. Every
+handler receives its own one-level-deep copy of the diagnostics sequence, while the diagnostic entries and
+their nested values stay shared and read-only.
 
 The threading, marshaling, and disposal rules for event delivery are in the
 [consumer integration guide](ConsumerIntegration.md#using-the-client-directly).
@@ -273,19 +286,19 @@ await using var client = new LanguageServerClient(
 
 | Hook | Server message | Without the hook |
 | --- | --- | --- |
-| `ShowMessage` | `window/showMessage` | the logger receives the message at the level of its type |
+| `ShowMessage` | `window/showMessage` | the logger receives the message at a level that matches its type, and a blank message is not logged |
 | `ShowMessageRequest` | `window/showMessageRequest` | the logger receives the message, and the client answers `null` |
 | `LogTrace` | `$/logTrace` | the logger receives the message at debug level |
 | `Progress` | `$/progress` with a work-done report | the client drops the notification |
 | `ApplyWorkspaceEdit` | `workspace/applyEdit` | the client answers that it did not apply the edit |
 | `ShowDocument` | `window/showDocument` | the client advertises no support and answers a request as not shown |
-| `TelemetryEvent` | `telemetry/event` | the logger receives the event at debug level |
+| `TelemetryEvent` | `telemetry/event` | the logger records at debug level that the event was ignored, and never its payload |
 | `ServerMessages` | a request or notification under a method name the host registers | a request is answered with `MethodNotFound`, and a notification is ignored |
 
 - A set `Progress` hook advertises `window.workDoneProgress`, a set `ApplyWorkspaceEdit` hook advertises
-  `workspace.applyEdit`, and a set `ShowDocument` hook advertises `window.showDocument`; without the hook the client
-  advertises none of them, whatever the host's capabilities payload says, so a server sends progress, edits and
-  show-document requests only to a client that handles them.
+  `workspace.applyEdit`, and a set `ShowDocument` hook advertises `window.showDocument`. Without the hook the
+  client advertises none of them, whatever the host's capabilities payload says, so a server sends progress,
+  edits and show-document requests only to a client that handles them.
 - A server sends `$/logTrace` only while its trace level is above `off`. `LanguageServerClientOptions.Trace` sets the
   level that `initialize` carries, and `SetTraceAsync` changes it later with a `$/setTrace` notification. The client
   keeps the last level, so a restarted session starts with it, and a level set while a session starts, after its
@@ -293,16 +306,18 @@ await using var client = new LanguageServerClient(
 - `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly: a later server message waits for them, while the answers to the host's own
   requests do not. A host that touches its UI posts to it.
-- `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for them, and they may
-  take as long as the answer needs. Their token is canceled when the server cancels the request, the client is
-  disposed or the session that sent the request ends, such as at a stop, a restart or a lost connection, so a hook that
-  waits on the user ends with its server and a request of the next session does not queue behind it.
-- `ShowMessageRequest` is reentrant, because a host shows each message on its own. `ApplyWorkspaceEdit` calls run one
-  at a time in the order the server sent the requests, because two edits applied at once can interleave on one
-  document, and a call that waits for the one before it is canceled with its token. The hook runs while later edits
-  wait, so it must not wait on a server request whose answer needs another `workspace/applyEdit`, such as a
-  `workspace/executeCommand` sent from the hook; such a wait holds until the server cancels the request, the connection
-  ends or the client is disposed.
+- `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for
+  them, and they may take as long as the answer needs. Their token is canceled when the server cancels the
+  request, the client is disposed, or the session that sent the request ends, such as at a stop, a restart or
+  a lost connection. A hook that waits on the user therefore ends with its server, and a request of the next
+  session does not queue behind it.
+- `ShowMessageRequest` is reentrant, because a host shows each message on its own.
+- `ApplyWorkspaceEdit` calls run one at a time in the order the server sent the requests, because two edits
+  applied at once can interleave on one document, and a call that waits for the one before it is canceled with
+  its token.
+- The `ApplyWorkspaceEdit` hook runs while later edits wait, so it must not wait on a server request whose
+  answer needs another `workspace/applyEdit`, such as a `workspace/executeCommand` sent from the hook. Such a
+  wait holds until the server cancels the request, the connection ends or the client is disposed.
 - A `ShowMessageRequest` answer that names none of the offered actions counts as no choice.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
