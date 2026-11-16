@@ -76,14 +76,18 @@ public sealed record WorkspaceEditApplyResult(
 	public IReadOnlyList<DocumentSnapshot> CommittedDocuments { get; init; } = [];
 
 	/// <summary>
-	/// The changed documents that no view showed and that the apply left unsaved without trying a commit,
-	/// because the replacement did not complete or the token was canceled first; empty when the option
-	/// is off or every such document was committed or failed its commit.
+	/// The changed documents that no view showed and that the apply left unsaved without trying a commit.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// They stay unsaved because the replacement did not complete or the token was canceled first. The list is empty
+	/// when the option is off or every such document was committed or failed its commit.
+	/// </para>
+	/// <para>
 	/// Each is the snapshot of the document with its replacement, so the host
 	/// saves it through <see cref="IDocumentViewCoordinator.CommitAsync"/> or discards the change, and the files hold
 	/// the text from before the apply meanwhile.
+	/// </para>
 	/// </remarks>
 	public IReadOnlyList<DocumentSnapshot> UncommittedDocuments { get; init; } = [];
 

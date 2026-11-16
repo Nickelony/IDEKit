@@ -14,25 +14,34 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A language server addresses a document by line and character, and the store replaces whole
-/// content against a document version. The planner converts each document's edits against the snapshot the store holds
-/// now and records that snapshot's identity, so applying a target after the document changed reports a stale document
-/// instead of overwriting the newer text. <see cref="WorkspaceEditApplier"/> is its one caller, so the views publish
-/// before every plan.
+/// A language server addresses a document
+/// by line and character, and the store replaces whole content against a document version. The planner converts
+/// each document's edits against the snapshot the store holds now, and it records that snapshot's identity,
+/// so applying a target after the document changed reports a stale document instead of overwriting the newer text.
+/// <see cref="WorkspaceEditApplier"/> is its one caller, so the views publish before every plan.
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// Several entries for one document are validated together, because their edits address the same text.
-/// A document whose edits change nothing yields no target. An entry that states the version of its document,
-/// as <see cref="TextDocumentEdit.Version"/> says, plans only while the store holds that version, because the language
-/// server computed the entry against that text.
-/// </para>
+/// </description>
+/// </item>
+/// <item><description>A document whose edits change nothing yields no target.</description></item>
+/// <item>
+/// <description>
+/// An entry that states the version of its document, as <see cref="TextDocumentEdit.Version"/> says,
+/// plans only while the store holds that version, because the language server computed the entry against that text.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal static class WorkspaceEditPlanner
 {
-	// Plans the replacements that apply a language-server edit to the documents the store tracks. A document with an issue the applier found while
-	// it opened and published the documents keeps that issue instead of a plan, and a tracked document whose version moved past the one its
-	// publication left is DocumentChanged, because the edit would address text the language server did not see. With checksDocumentVersions, an
-	// edit that states the version of its document is DocumentChanged too unless the document still has that version.
+	// Plans the replacements that apply a language-server edit to the documents the store tracks. A document with an issue
+	// that the applier found while it opened and published the documents keeps that issue instead of a plan. A tracked
+	// document whose version moved past the one its publication left is DocumentChanged, because the edit would address text
+	// the language server did not see. With checksDocumentVersions, an edit that states the version of its document is
+	// DocumentChanged too, unless the document still has that version.
 	internal static WorkspaceEditPlan Plan(
 		WorkspaceEdit edit,
 		IDocumentReader documents,

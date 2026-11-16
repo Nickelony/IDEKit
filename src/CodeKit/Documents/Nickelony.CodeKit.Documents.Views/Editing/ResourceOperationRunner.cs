@@ -11,16 +11,19 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The store changes files only through documents, so an operation opens its file first:
-/// a create writes the new document, a rename moves the document and rebases the identity its views hold, and a delete
-/// removes the document and closes its views. A file the store cannot load as text therefore fails its operation.
-/// A folder is told from a file by the failed open, and a folder rename or delete moves every tracked
-/// document below it with it. A document that the operation opened because the store did not track it is released
-/// when the operation ends and the document is clean and unviewed, because the file already holds its text.
+/// The store changes files only through documents, so an operation opens its file first. A file that the store
+/// cannot load as text therefore fails its operation, and a folder is told from a file by the failed open.
 /// </para>
+/// <list type="bullet">
+/// <item><description>A create writes the new document.</description></item>
+/// <item><description>A rename moves the document and rebases the identity its views hold.</description></item>
+/// <item><description>A delete removes the document and closes its views.</description></item>
+/// <item><description>A folder rename or delete moves every tracked document below it with it.</description></item>
+/// </list>
 /// <para>
-/// Each operation reports how it ended and never throws for a refusal; a canceled token ends the operation as a failure
-/// with the canceled code.
+/// A document that the operation opened because the store did not track it is released when the operation ends
+/// and the document is clean and unviewed, because the file already holds its text. Each operation reports how it ended
+/// and never throws for a refusal; a canceled token ends the operation as a failure with the canceled code.
 /// </para>
 /// </remarks>
 internal sealed class ResourceOperationRunner
@@ -75,9 +78,9 @@ internal sealed class ResourceOperationRunner
 		}
 	}
 
-	// A file operation leaves its files written or moved, so a document it opened holds nothing the store must keep. Left tracked, it would answer a later
-	// open of the file with its old text and the host would never learn it was opened, because no result lists it. The document of a rename is found by its
-	// key, which the rename keeps.
+	// A file operation leaves its files written or moved, so a document it opened holds nothing the store must keep. Left
+	// tracked, the document would answer a later open of the file with its old text, and the host would never learn it was
+	// opened, because no result lists it. The document of a rename is found by its key, which the rename keeps.
 	private async Task ReleaseOpenedAsync()
 	{
 		if (_opened.Count == 0)

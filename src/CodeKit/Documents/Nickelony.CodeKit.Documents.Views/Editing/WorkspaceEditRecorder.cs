@@ -16,8 +16,8 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// <para>
 /// A document that a recording view shows is recorded by the recorder of that view
 /// as the replacement refreshes the view, so only the text of the other documents is kept here. The kept changes
-/// form one entry that checks and runs them together, and it spans the histories of the files that it changes,
-/// so typing in any of those files blocks the undo of the edit and the step of those files cannot be cut apart.
+/// form one entry that checks and runs them together. The entry spans the histories of the files that it changes,
+/// so typing in any of those files blocks the undo of the edit, and the step of those files cannot be cut apart.
 /// </para>
 /// <para>
 /// A change that cannot be taken back, such as a deleted folder or a file that a rename replaced, records a barrier
@@ -35,6 +35,7 @@ internal sealed class WorkspaceEditRecorder(
 	private readonly List<DocumentUri> _touched = [];
 	private readonly DocumentUriComparer _comparer = coordinator.Documents.Options.DocumentIdentity.Comparer;
 
+	/// <inheritdoc/>
 	public void TextEditsApplied(WorkspaceEditApplyResult result)
 	{
 		if (result.Replacement is not { } replacement)
@@ -67,6 +68,7 @@ internal sealed class WorkspaceEditRecorder(
 		}
 	}
 
+	/// <inheritdoc/>
 	public void ResourceOperationRan(ResourceOperationResult result)
 	{
 		if (result.Outcome != ResourceOperationOutcome.Applied)

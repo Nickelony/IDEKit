@@ -46,10 +46,12 @@ public sealed record WorkspaceEditApplierOptions
 
 	/// <summary>
 	/// Whether the apply commits each document that no view shows and that the replacement changed, so the change
-	/// reaches the file; <see langword="false"/> by default, which leaves such a document changed in the store
-	/// and unsaved.
+	/// reaches the file; <see langword="false"/> by default.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// When the apply does not commit such a document, it stays changed in the store and unsaved.
+	/// </para>
 	/// <para>
 	/// The apply commits only after a replacement that completed, so a partial or canceled replacement never writes
 	/// half an edit: the result lists those documents as <see cref="WorkspaceEditApplyResult.UncommittedDocuments"/>
