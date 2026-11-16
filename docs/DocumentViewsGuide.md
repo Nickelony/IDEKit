@@ -43,7 +43,8 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
   (`IDocumentReader.Options`), so the coordinator and the store agree on which URIs are the same document.
 - **Attach and detach** - `OpenWithViewAsync` opens the document when it is not tracked yet and attaches the view to
   it, which creates the registration, and `CreateUntitledWithViewAsync` does the same for a new untitled document.
-  Both release the document they loaded or created again when the view does not end up attached.
+  Both release the document they loaded or created again when the view does not end up attached, unless a view
+  shows it or a caller without a view opened it meanwhile.
   `AttachViewAsync` attaches a further view to a document the store already tracks, named by its `DocumentUri`, which
   is how a split view or a preview joins an untitled document. `DetachView` removes the registration and the event
   subscription, and it does not close the view.
@@ -454,9 +455,12 @@ overlap from leaving a view on older text or on a document the store stopped tra
 
 - A view that attaches while a replacement runs opens on the newest snapshot of the document, and
   `OpenWithViewAsync` returns that snapshot instead of the one the open loaded.
-- A view whose document a release, a delete or a move removed from the store after the open is refused:
-  `OpenWithViewAsync` returns `OpenFailed` without a snapshot, the view is neither opened nor registered, and the
-  host opens the path again to load the document anew.
+- A view whose document a release, a delete or a move removed from the store after the open is not opened on it.
+  When the store had answered `AlreadyOpen`, because another caller loaded the document and then released it after
+  its own view refused it, `OpenWithViewAsync` opens the path once more and attaches the view to the document that
+  open loads. When the call loaded the document itself, it returns `OpenFailed` without a snapshot, the view is
+  neither opened nor registered, and the host opens the path again. `AttachViewAsync` returns `NotFound` for a
+  document the store no longer tracks.
 - A discard whose acknowledgment arrives after a newer snapshot reached a view leaves that view alone, so the
   restore cannot move it back.
 - A view that acknowledges a rename, a save-as or a directory rename follows the newest snapshot of the moved
@@ -500,7 +504,7 @@ Each step that checks a state and then acts on it stays closed while a call is p
 
 | Step | While a call is pending | Kept closed by |
 | --- | --- | --- |
-| Attach | The view is opening and is not registered. | The attach holds a claim on the view instance, so a second attach of it waits. It reports `AlreadyOpen` when the first registered the view, and opens the view itself when the first failed. The registration action looks at the store again after the open. A document that was released, deleted or moved fails the attach with `OpenFailed` and closes the view, and a document that changed meanwhile refreshes the view once it is registered, so later changes reach it. A token canceled while the view opens, or while the attach waits for another attach of the view, ends the call with `Canceled` at once. The call closes a view it was opening, and leaves alone a view that another attach is opening. |
+| Attach | The view is opening and is not registered. | The attach holds a claim on the view instance, so a second attach of it waits. It reports `AlreadyOpen` when the first registered the view, and opens the view itself when the first failed. The registration action looks at the store again after the open. A document that was released, deleted or moved fails the attach with `OpenFailed` and closes the view, after one more open of the path when the store had answered `AlreadyOpen`, and a document that changed meanwhile refreshes the view once it is registered, so later changes reach it. A token canceled while the view opens, or while the attach waits for another attach of the view, ends the call with `Canceled` at once. The call closes a view it was opening, and leaves alone a view that another attach is opening. |
 | Release | An attach is opening a view, so no view is registered and the release is not blocked. | The attach refuses a view whose document is gone, as above. A release checks the registrations and releases in one action that calls no view, so a registered view always blocks it. |
 | Delete lease | A view is entering or releasing its lease. | The check of the views runs after every entry completed, so typing that landed before an entry completed blocks the delete, and the lease of the view refuses typing after it. A view that rejects the lease, or a check that blocks, rolls the entered leases back after the other entries completed. Each entry is released once, and a delete closes its views after the releases completed. |
 | Publication | A view is publishing. | The call waits for every `PublishPendingEditsAsync` task, then for the applies in flight, and reads the snapshot in the action of the final check. A token canceled meanwhile ends the wait with `Canceled`. |

@@ -106,9 +106,9 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// <remarks>
 	/// Only <see cref="IDocumentViewCoordinator.OpenWithViewAsync"/> produces this outcome:
 	/// <see cref="IDocumentViewCoordinator.OpenAsync"/> lets an unexpected store exception fault its task,
-	/// and missing options are argument errors that throw instead. A document that a release, a delete or a move
-	/// removed between the store open and the attach leaves the view unopened and unregistered, and a new open
-	/// of the path loads the document again.
+	/// and missing options are argument errors that throw instead. A document that this call loaded and that a release,
+	/// a delete or a move removed between the store open and the attach leaves the view unopened and unregistered,
+	/// and a new open of the path loads the document again.
 	/// </remarks>
 	OpenFailed = 10,
 

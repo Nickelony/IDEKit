@@ -194,20 +194,24 @@ internal sealed class DestroyOperationRunner
 	/// nothing tracked.
 	/// </summary>
 	/// <param name="created">The snapshot the create returned.</param>
+	/// <param name="isHeldElsewhere">
+	/// Reports whether a caller without a view holds the document; the dispatched action asks it with the check
+	/// of the views.
+	/// </param>
 	/// <remarks>
 	/// The operation that created the document calls this member, so it does not admit a second operation.
 	/// The check of the views and the store release run in one dispatched action. A document that a view shows,
-	/// or that has unsaved changes, stays tracked. A fault is contained, because the operation reports the failure
-	/// that ended the create.
+	/// that a caller without a view holds, or that has unsaved changes, stays tracked. A fault is contained,
+	/// because the operation reports the failure that ended the create.
 	/// </remarks>
-	internal async Task ReleaseUnattachedAsync(DocumentSnapshot created)
+	internal async Task ReleaseUnattachedAsync(DocumentSnapshot created, Func<bool> isHeldElsewhere)
 	{
 		try
 		{
 			await _dispatch
 				.InvokeAsync(() =>
 				{
-					if (_views.GetPeersByDocumentKey(created.DocumentKey).Length > 0)
+					if (_views.GetPeersByDocumentKey(created.DocumentKey).Length > 0 || isHeldElsewhere())
 						return;
 
 					if (_store.TryGetSnapshot(created.DocumentUri, out DocumentSnapshot? current) && current.DocumentKey == created.DocumentKey)

@@ -278,7 +278,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		late.Resume(Open);
 		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
 
-		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, result.Outcome);
+		// The retry of the open finds no document at the URI, which an attach to a URI reports as not found.
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, result.Outcome);
 		Assert.AreEqual(1, late.CloseCount);
 		Assert.IsFalse(fixture.Coordinator.IsViewAttached(late));
 

@@ -18,6 +18,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewAttacher _attacher;
+	private readonly ReopenLog _reopens = new();
 	private readonly AttachedDocumentChangeForwarder _attachedChanges;
 	private readonly CoordinatorOperationRunner _operations;
 	private readonly CoordinatorTeardown _teardown;
@@ -143,7 +144,16 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	)
 	{
 		DocumentOpenResult openResult = await _operations
-			.RunAsync(() => _store.OpenAsync(filePath, options, cancellationToken))
+			.RunAsync(async () =>
+			{
+				DocumentOpenResult opened = await _store.OpenAsync(filePath, options, cancellationToken).ConfigureAwait(false);
+
+				// A call that is loading this document for a view must not release it now, because this caller holds it.
+				if (opened is { Outcome: DocumentOpenOutcome.AlreadyOpen, Snapshot: { } snapshot })
+					_reopens.NoteReopened(snapshot.DocumentKey);
+
+				return opened;
+			})
 			.ConfigureAwait(false);
 
 		return DocumentViewOutcomeConversion.ToOpenResult(openResult);
@@ -249,8 +259,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		}
 	}
 
-	// Opens a document and attaches the view to it. The document that this call opened stays tracked only when a view shows it, because no one
-	// else holds it to release it.
+	// Opens a document and attaches the view to it. The document that this call opened stays tracked only when a view shows it, or when a
+	// caller without a view opened it meanwhile, because no one else holds it to release it.
 	private async Task<DocumentViewCoordinatorOpenResult> OpenAndReleaseUnattachedAsync(
 		IDocumentView view,
 		Func<Task<DocumentOpenResult>> openAsync,
@@ -260,39 +270,53 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		DocumentSnapshot? opened = null;
 		DocumentViewCoordinatorOpenResult result;
 
+		// The log watches until the release has decided, because a caller without a view can open the document until then.
+		int position = _reopens.Watch();
+
 		try
 		{
-			result = await _attacher
-				.OpenWithViewAsync(
-					view,
+			try
+			{
+				result = await _attacher
+					.OpenWithViewAsync(
+						view,
 
-					async () =>
-					{
-						DocumentOpenResult openResult = await openAsync().ConfigureAwait(false);
+						async () =>
+						{
+							DocumentOpenResult openResult = await openAsync().ConfigureAwait(false);
 
-						if (openResult.Outcome == DocumentOpenOutcome.Opened)
-							opened = openResult.Snapshot;
+							if (openResult.Outcome == DocumentOpenOutcome.Opened)
+								opened = openResult.Snapshot;
 
-						return openResult;
-					},
+							return openResult;
+						},
 
-					cancellationToken
-				)
-				.ConfigureAwait(false);
+						cancellationToken
+					)
+					.ConfigureAwait(false);
+			}
+			catch
+			{
+				if (opened is not null)
+					await ReleaseUnattachedAsync(opened, position).ConfigureAwait(false);
+
+				throw;
+			}
+
+			if (result.Outcome != DocumentViewCoordinatorOpenOutcome.Opened && opened is not null)
+				await ReleaseUnattachedAsync(opened, position).ConfigureAwait(false);
+
+			return result;
 		}
-		catch
+		finally
 		{
-			if (opened is not null)
-				await _destroy.ReleaseUnattachedAsync(opened).ConfigureAwait(false);
-
-			throw;
+			_reopens.Unwatch();
 		}
-
-		if (result.Outcome != DocumentViewCoordinatorOpenOutcome.Opened && opened is not null)
-			await _destroy.ReleaseUnattachedAsync(opened).ConfigureAwait(false);
-
-		return result;
 	}
+
+	// Releases a document this call loaded when no view shows it and no caller without a view opened it since.
+	private Task ReleaseUnattachedAsync(DocumentSnapshot loaded, int position) =>
+		_destroy.ReleaseUnattachedAsync(loaded, isHeldElsewhere: () => _reopens.HasReopened(loaded.DocumentKey, position));
 
 	/// <inheritdoc/>
 	public Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> DiscardAsync(

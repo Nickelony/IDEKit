@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
@@ -169,7 +170,17 @@ internal sealed class ViewAttacher
 
 		try
 		{
-			return await AttachAsync(view, openResult, cancellationToken).ConfigureAwait(false);
+			StrongBox<bool> untracked = new();
+			DocumentViewCoordinatorOpenResult attached = await AttachAsync(view, openResult, untracked, cancellationToken).ConfigureAwait(false);
+
+			// A document the store reported as open can be released before the view registers, by the caller that loaded it when its own
+			// view refused it. One more store open then decides whether the document is still there, and loads it again when it is not.
+			if (!untracked.Value || openResult.Outcome != DocumentOpenOutcome.AlreadyOpen)
+				return attached;
+
+			openResult = await openAsync().ConfigureAwait(false);
+
+			return await AttachAsync(view, openResult, cancellationToken: cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception exception) when (RethrowsOpenFailure(exception, preserveArgumentError: false))
 		{
@@ -205,9 +216,12 @@ internal sealed class ViewAttacher
 			);
 	}
 
+	// Attaches the view to the document of an open result. A document that the store no longer tracked at the registration is reported as an
+	// open failure, and sets the untracked box so that the caller can open it again.
 	internal async Task<DocumentViewCoordinatorOpenResult> AttachAsync(
 		IDocumentView view,
 		DocumentOpenResult openResult,
+		StrongBox<bool>? untracked = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -253,6 +267,9 @@ internal sealed class ViewAttacher
 
 			if (registration.DocumentUntracked)
 			{
+				if (untracked is not null)
+					untracked.Value = true;
+
 				// The view holds no subscription, so there is nothing to detach; a view that opened on a document the store dropped meanwhile is closed.
 				if (registration.ViewOpened)
 					await CloseAfterFailedOpenAsync(view).ConfigureAwait(false);

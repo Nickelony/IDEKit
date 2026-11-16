@@ -45,7 +45,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenWithView_ReleaseBetweenTheStoreOpenAndTheRegistration_RefusesTheAttachAndLeavesNothingBehind()
+	public async Task OpenWithView_ReleaseBetweenTheStoreOpenAndTheRegistration_LoadsTheDocumentAgainAndAttaches()
 	{
 		var dispatcher = new ParkingDispatcher();
 		await using var fixture = new CoordinatorTestHost(customDispatch: dispatcher.Dispatch);
@@ -72,24 +72,15 @@ public sealed partial class DocumentViewCoordinatorTests
 			dispatcher.ReleaseParked();
 		}
 
-		DocumentViewCoordinatorOpenResult refused = await opening;
+		// The document the store reported as open is gone, so the attach opens the file again and shows that document, and the view
+		// was never opened on the released one.
+		DocumentViewCoordinatorOpenResult attached = await opening;
 
-		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, refused.Outcome);
-		Assert.IsNull(refused.Snapshot);
-		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, refused.Failure?.Code);
-		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, refused.StoreResult?.Outcome);
-		Assert.AreEqual(0, fixture.View.OpenCount);
-		Assert.AreEqual(0, fixture.View.CloseCount);
-		Assert.AreEqual(0, fixture.View.ApplySubscriberCount);
-		Assert.IsFalse(fixture.Coordinator.IsViewAttached(fixture.View));
-		Assert.IsEmpty(fixture.Coordinator.AttachedDocuments);
-		Assert.IsFalse(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out _));
-
-		// Nothing the refused attach did holds the view back: it attaches to the document that the next open loads.
-		DocumentSnapshot reopened = await fixture.OpenViewAsync();
-
-		Assert.AreNotEqual(tracked.DocumentKey, reopened.DocumentKey);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
+		Assert.AreEqual(DocumentOpenOutcome.Opened, attached.StoreResult?.Outcome);
+		Assert.AreNotEqual(tracked.DocumentKey, attached.Snapshot!.DocumentKey);
 		Assert.AreEqual(1, fixture.View.OpenCount);
+		Assert.AreEqual(0, fixture.View.CloseCount);
 		Assert.AreEqual(1, fixture.View.ApplySubscriberCount);
 		Assert.AreSequenceEqual([fixture.View], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
 	}
