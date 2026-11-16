@@ -40,9 +40,9 @@ default and the setting it writes. A host starts from `LuaLanguageServerOptions.
 it needs, or omits `options` entirely to keep the defaults.
 
 Two LuaLS settings are fixed: `workspace.checkThirdParty` is always `Disable` (a library cannot answer LuaLS's
-prompts), and `completion.callSnippet` is always `Replace` (the provider consumes snippet insert texts end to end).
-Neither is a member of `LuaLanguageServerOptions`. Both live in the settings document that the profile's
-`SettingsFactory` builds, so a host that needs another value replaces that hook of the profile.
+prompts), and `completion.callSnippet` is always `Replace` (the provider consumes snippet insert texts end to
+end). Neither is a member of `LuaLanguageServerOptions`. Both live in the settings document that the profile's
+`SettingsFactory` builds, so a host that needs another value replaces the profile's `SettingsFactory` hook.
 
 ### Trust
 
