@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Refresh;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -29,6 +30,19 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// The event carries the diagnostics that every member that serves the document holds for it, in member order,
+	/// not only those of the member that raised it.
+	/// </remarks>
+	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The event is raised with the composite as sender when a member asks for a refresh, with the feature it names.
+	/// </remarks>
+	public event EventHandler<FeatureRefreshRequestedEventArgs>? FeatureRefreshRequested;
+
+	/// <inheritdoc/>
+	/// <remarks>
 	/// The snapshot merges the snapshots of the members: a flag is set when a member sets it, and a list of characters
 	/// joins the lists of the members without a repeat.
 	/// </remarks>
@@ -48,6 +62,32 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<DiagnosticsSnapshot> snapshots = [.. _set.Targets(documentUri, offers: null).Select(member => member.GetDiagnostics(documentUri))];
 
 		return new DiagnosticsSnapshot([.. snapshots.SelectMany(snapshot => snapshot.Diagnostics)], MergeVersions(snapshots));
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The diagnostics of the members, in member order, under each document that a member that serves it lists.
+	/// A document that no member holds diagnostics for is not listed.
+	/// </remarks>
+	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics()
+	{
+		var merged = new Dictionary<DocumentUri, List<WorkspaceDiagnostic>>();
+
+		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri: null, offers: null))
+		{
+			foreach ((DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in member.GetWorkspaceDiagnostics())
+			{
+				if (diagnostics.Count == 0 || !_set.Serves(member, documentUri))
+					continue;
+
+				if (!merged.TryGetValue(documentUri, out List<WorkspaceDiagnostic>? list))
+					merged[documentUri] = list = [];
+
+				list.AddRange(diagnostics);
+			}
+		}
+
+		return merged.ToDictionary(static pair => pair.Key, static pair => (IReadOnlyList<WorkspaceDiagnostic>)pair.Value.AsReadOnly());
 	}
 
 	/// <inheritdoc/>
@@ -106,6 +146,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		member.CapabilitiesChanged += HandleCapabilitiesChanged;
 		member.DiagnosticsUpdated += HandleDiagnosticsUpdated;
 		member.SemanticTokensUpdated += HandleSemanticTokensUpdated;
+		member.WorkspaceDiagnosticsUpdated += HandleWorkspaceDiagnosticsUpdated;
+		member.FeatureRefreshRequested += HandleFeatureRefreshRequested;
 	}
 
 	private void Unsubscribe(ILanguageServerFeatureProvider member)
@@ -115,6 +157,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		member.CapabilitiesChanged -= HandleCapabilitiesChanged;
 		member.DiagnosticsUpdated -= HandleDiagnosticsUpdated;
 		member.SemanticTokensUpdated -= HandleSemanticTokensUpdated;
+		member.WorkspaceDiagnosticsUpdated -= HandleWorkspaceDiagnosticsUpdated;
+		member.FeatureRefreshRequested -= HandleFeatureRefreshRequested;
 	}
 
 	private void HandleStartupFailed(object? sender, StartupFailedEventArgs eventArgs) => StartupFailed?.Invoke(this, eventArgs);
@@ -123,6 +167,31 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		WorkspaceFileWatchFailed?.Invoke(this, eventArgs);
 
 	private void HandleCapabilitiesChanged(object? sender, EventArgs eventArgs) => CapabilitiesChanged?.Invoke(this, eventArgs);
+
+	private void HandleFeatureRefreshRequested(object? sender, FeatureRefreshRequestedEventArgs eventArgs)
+	{
+		if (!_set.IsClosed)
+			FeatureRefreshRequested?.Invoke(this, eventArgs);
+	}
+
+	private void HandleWorkspaceDiagnosticsUpdated(object? sender, WorkspaceDiagnosticsUpdatedEventArgs eventArgs)
+	{
+		if (_set.IsClosed || WorkspaceDiagnosticsUpdated is not { } handlers)
+			return;
+
+		// The raising member sent its list with the event, and the others are read as they stand.
+		var merged = new List<WorkspaceDiagnostic>();
+
+		foreach (ILanguageServerFeatureProvider member in _set.Members)
+		{
+			if (ReferenceEquals(member, sender))
+				merged.AddRange(eventArgs.Diagnostics);
+			else if (_set.Serves(member, eventArgs.DocumentUri) && member.GetWorkspaceDiagnostics().TryGetValue(eventArgs.DocumentUri, out IReadOnlyList<WorkspaceDiagnostic>? held))
+				merged.AddRange(held);
+		}
+
+		handlers.Invoke(this, new WorkspaceDiagnosticsUpdatedEventArgs(eventArgs.DocumentUri, merged));
+	}
 
 	private void HandleDiagnosticsUpdated(object? sender, DiagnosticsUpdatedEventArgs eventArgs)
 	{

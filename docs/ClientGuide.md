@@ -309,6 +309,7 @@ names no structure for the shape:
 | `SignatureHelpParameterLabelPayload` | the `label` of `ParameterInformation` | the specification names no structure for the string or offsets union |
 | `SignatureHelpActiveParameterPayload` | the `activeParameter` of `SignatureHelp` and `SignatureInformation` | the specification names no structure for the value, which is a `uinteger` or `null` |
 | `ApplyWorkspaceEditResponse` | `ApplyWorkspaceEditResult` | `Response` is the suffix of what a request returns |
+| `LinkedEditingRangesResponse` | `LinkedEditingRanges` | `Response` is the suffix of what a request returns, and `LinkedEditingRanges` is the name of the editor model |
 | `WorkDoneProgressPayload` | the `WorkDoneProgressBegin`, `WorkDoneProgressReport` and `WorkDoneProgressEnd` values of `$/progress` | one record serves the three reports, told apart by `Kind` |
 
 ## Document synchronization

@@ -13,8 +13,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// A document the host opens moves to <see cref="IDiagnosticsSource"/>, and this source announces an empty set for it.
 /// </para>
 /// <para>
-/// A host reads the interface with a type test, for example <c>provider as IWorkspaceDiagnosticsSource</c>, so a source
-/// that reports no such diagnostics stays valid.
+/// A source that reports no such diagnostics does not implement the interface,
+/// so a host that holds only an <see cref="IDiagnosticsSource"/> reads it with a type test,
+/// for example <c>source as IWorkspaceDiagnosticsSource</c>.
 /// </para>
 /// </remarks>
 public interface IWorkspaceDiagnosticsSource

@@ -439,8 +439,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - A provider that computes tooltips on demand lists a hint without one and implements `IInlayHintResolver`. The host
   resolves the one hint the user pointed at, and the language-server provider sends `inlayHint/resolve` only for a hint it
   listed on the connection that is active.
-- The provider is a sibling of `ILanguageServerFeatureProvider` that `LanguageServerFeatureProvider` also implements, so a
-  host reads it with `provider as IInlayHintProvider`, and a decorator or a fake that has no hints stays valid.
+- `ILanguageServerFeatureProvider` extends the provider, so a host hands the language-server provider or the composite to
+  the hint controller as it is, and a source that has no hints implements the provider alone.
 - A server asks for new hints with `workspace/inlayHint/refresh`. The language-server provider forwards the request, and a
   server's registration of the feature, through `IFeatureRefreshSource`, which the hint controller listens to.
 - The [hint controller](EditorLanguageFeaturesGuide.md#inlay-hints) asks for the lines the editor shows, and the capability
@@ -454,8 +454,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The text of the range before the caret must be a prefix of the insert text, because an editor shows only what follows the
   caret. The request carries the document text, the caret offset and whether the user asked (`Invoked`) or the editor asked
   after a typing pause (`Automatic`).
-- The provider is a sibling of `ILanguageServerFeatureProvider` that `LanguageServerFeatureProvider` also implements, so a
-  host reads it with `provider as IInlineCompletionProvider`. The language-server provider sends
+- `ILanguageServerFeatureProvider` extends the provider. The language-server provider sends
   `textDocument/inlineCompletion` only to a server that advertises `inlineCompletionProvider`, and the capability snapshot
   has `SupportsInlineCompletion`.
 - The [inline completion controller](EditorLanguageFeaturesGuide.md#inline-completions) asks after typing pauses, drops an
@@ -474,8 +473,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The language-server provider keeps the command of a lens whether the server executes it or leaves it to the client, as
   Roslyn leaves `roslyn.client.peekReferences`. `ICodeActionCommandRunner` runs the commands that the server executes and
   answers `false` for another, so the host's run hook interprets a client command.
-- The provider is a sibling of `ILanguageServerFeatureProvider` that `LanguageServerFeatureProvider` also implements, so a
-  host reads it with `provider as ICodeLensProvider`. A server's `workspace/codeLens/refresh` reaches the controller
+- `ILanguageServerFeatureProvider` extends the provider. A server's `workspace/codeLens/refresh` reaches the controller
   through `IFeatureRefreshSource`.
 - The [lens controller](EditorLanguageFeaturesGuide.md#code-lenses) draws the lenses above their lines, and the
   capability snapshot has `SupportsCodeLenses`, so a host can hide what depends on a lens.
@@ -494,8 +492,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The language-server provider asks only a server that advertises `colorProvider`. It leaves out an entry without a range or
   a channel, clamps a channel beyond 0 and 1, and replaces the range of the color with the label for a presentation that
   sends no edit. A presentation with an edit it cannot place is left out whole.
-- `LanguageServerFeatureProvider` implements the providers beside `ILanguageServerFeatureProvider`, so a host reads one
-  with `provider as IDocumentColorProvider`. The capability snapshot has `SupportsDocumentColors`.
+- `ILanguageServerFeatureProvider` extends the providers, so a host hands it to the color controller as it is. The
+  capability snapshot has `SupportsDocumentColors`.
 - The [color controller](EditorLanguageFeaturesGuide.md#document-colors) draws a swatch in front of each color and writes the
   presentation the user chose.
 
@@ -509,8 +507,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The language-server provider asks only a server that advertises `linkedEditingRangeProvider`, and answers `null` for an
   answer with fewer than two ranges or with a range it cannot place, because a set with one such range would edit the wrong
   text.
-- `LanguageServerFeatureProvider` implements the provider beside `ILanguageServerFeatureProvider`, so a host reads it with
-  `provider as ILinkedEditingRangeProvider`. The capability snapshot has `SupportsLinkedEditing`.
+- `ILanguageServerFeatureProvider` extends the provider, so a host hands it to the linked editing controller as it is.
+  The capability snapshot has `SupportsLinkedEditing`.
 - The [linked editing controller](EditorLanguageFeaturesGuide.md#linked-editing) writes an edit of one range into the others
   as it is typed.
 
@@ -526,9 +524,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   debugger evaluates. A lookup states whether it distinguishes letter case.
 - The language-server provider asks only a server that advertises `inlineValueProvider`. It leaves out an entry without a
   range or with an empty text, and a lookup or an expression that names nothing looks up or evaluates the text of its range.
-- `LanguageServerFeatureProvider` implements the provider beside `ILanguageServerFeatureProvider`, so a host reads it with
-  `provider as IInlineValueProvider`, and a server's `workspace/inlineValue/refresh` reaches the controller through
-  `IFeatureRefreshSource`. The capability snapshot has `SupportsInlineValues`.
+- `ILanguageServerFeatureProvider` extends the provider, and a server's `workspace/inlineValue/refresh` reaches the
+  controller through `IFeatureRefreshSource`. The capability snapshot has `SupportsInlineValues`.
 - The [inline value controller](EditorLanguageFeaturesGuide.md#inline-values) asks while a debugger is stopped, asks the
   host's debugger for the lookups and the expressions, and draws the values.
 
@@ -545,8 +542,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The language-server provider sends the expansion requests with the item as the server listed it. An item that another
   provider listed, or that an earlier connection listed, gets `null` and sends no request, because the `data` of an item
   means something only to the connection that listed it.
-- `LanguageServerFeatureProvider` implements the providers beside `ILanguageServerFeatureProvider`, so a host reads one with
-  `provider as ICallHierarchyProvider`. The capability snapshot has `SupportsCallHierarchy` and `SupportsTypeHierarchy`.
+- `ILanguageServerFeatureProvider` extends the providers, so a host hands it to the hierarchy tree as it is. The
+  capability snapshot has `SupportsCallHierarchy` and `SupportsTypeHierarchy`.
 - The [hierarchy tree](EditorLanguageFeaturesGuide.md#call-and-type-hierarchy) loads the levels for a view.
 
 ### Workspace symbols
@@ -574,16 +571,18 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   documents that no editor has open.
 - The language-server provider starts its stopped server for a search and answers once the server has initialized,
   bounded by the request timeout, and an empty list ends the wait while the start goes on.
-- `IWorkspaceSymbolStreamingProvider` is a sibling of `IWorkspaceSymbolProvider` for a source that streams its symbols.
+- `IWorkspaceSymbolStreamingProvider` extends `IWorkspaceSymbolProvider` for a source that streams its symbols, and
+  `ILanguageServerFeatureProvider` extends it.
   `StreamWorkspaceSymbolsAsync` reports each batch to an `IProgress<IReadOnlyList<WorkspaceSymbol>>` as it arrives and
   returns the whole list, and a batch holds no symbol that an earlier batch held. The language-server provider
   implements it with a partial-result token, so a server that streams, such as Roslyn, lists a large workspace before it
   finishes, and a server that ignores the token reports nothing and answers the whole list. `MergeStreamingAsync` of
   `WorkspaceSymbolMerger` reports the entries that arrived so far, without duplicates, and the quick pick lists them.
-- `IWorkspaceSymbolReadiness` is a sibling of `IWorkspaceSymbolProvider` for a source that loads before it can answer. The
-  language-server provider implements it from the `$/progress` work that the server has begun and not ended, and a lost
-  connection ends that work. A host that finds no symbol waits on `WaitUntilLoadedAsync` and asks again, as the quick pick
-  does, and a provider without the interface keeps the single ask.
+- `IWorkspaceSymbolReadiness` is a sibling of `IWorkspaceSymbolProvider` for a source that loads before it can answer,
+  and `ILanguageServerFeatureProvider` extends it. The language-server provider implements it from the `$/progress`
+  work that the server has begun and not ended, and a lost connection ends that work. The composite is loading while
+  a member is. A host that finds no symbol waits on `WaitUntilLoadedAsync` and asks again, as the quick pick does,
+  and a provider without the interface keeps the single ask.
 - LuaLS and Roslyn answer with ranges, and the entries that carry a bare `{ uri }` location and a resolve round trip
   are specified but not sent by either, so the tests of those paths use synthetic answers.
 
@@ -640,8 +639,9 @@ A feature whose results reach the host without a request is a source instead: `I
 values on demand. A producer that answers a diagnostics request for one snapshot implements
 `IDiagnosticsProvider`. A source that also reports the documents the host has not opened implements the sibling
 `IWorkspaceDiagnosticsSource`, which keys line-and-character diagnostics by `DocumentUri` for a problems list; a
-host reads it with a type test, and the `ProblemTracker` of the [Editor guide](EditorGuide.md#problems) holds such
-a list. An editor of one document subscribes through the `Subscribe` extension of
+host that holds only an `IDiagnosticsSource` reads it with a type test, and `ILanguageServerFeatureProvider` extends
+it. The `ProblemTracker` of the [Editor guide](EditorGuide.md#problems) holds such a list. An editor of one document
+subscribes through the `Subscribe` extension of
 `Nickelony.CodeKit.LanguageFeatures.Controllers`, which delivers the current values first and then each change of
 that document on the UI thread:
 

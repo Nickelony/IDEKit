@@ -1,11 +1,19 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
+using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.InlineValues;
+using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
@@ -42,6 +50,9 @@ internal sealed class StubFeatureProvider
 
 	public bool IsAvailable { get; set; }
 
+	/// <summary>Whether the member reports that it is loading.</summary>
+	public bool IsLoading { get; set; }
+
 	public LanguageServerFeatureProviderCapabilities Capabilities { get; set; } = LanguageServerFeatureProviderCapabilities.None;
 
 	public int DisposeCount { get; private set; }
@@ -57,7 +68,9 @@ internal sealed class StubFeatureProvider
 		|| WorkspaceFileWatchFailed is not null
 		|| CapabilitiesChanged is not null
 		|| DiagnosticsUpdated is not null
-		|| SemanticTokensUpdated is not null;
+		|| SemanticTokensUpdated is not null
+		|| WorkspaceDiagnosticsUpdated is not null
+		|| FeatureRefreshRequested is not null;
 
 	public event EventHandler<StartupFailedEventArgs>? StartupFailed;
 
@@ -68,6 +81,10 @@ internal sealed class StubFeatureProvider
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
 	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
+
+	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
+
+	public event EventHandler<FeatureRefreshRequestedEventArgs>? FeatureRefreshRequested;
 
 	/// <summary>Registers the answer of an asynchronous method, which is called by its name.</summary>
 	public StubFeatureProvider Answer<TResult>(string method, TResult result) => Answer(method, _ => result);
@@ -111,6 +128,12 @@ internal sealed class StubFeatureProvider
 
 	public void RaiseSemanticTokensUpdated(object? sender, SemanticTokensUpdatedEventArgs eventArgs) =>
 		SemanticTokensUpdated?.Invoke(sender, eventArgs);
+
+	public void RaiseWorkspaceDiagnosticsUpdated(object? sender, WorkspaceDiagnosticsUpdatedEventArgs eventArgs) =>
+		WorkspaceDiagnosticsUpdated?.Invoke(sender, eventArgs);
+
+	public void RaiseFeatureRefreshRequested(object? sender, FeatureRefreshRequestedEventArgs eventArgs) =>
+		FeatureRefreshRequested?.Invoke(sender, eventArgs);
 
 	public void Dispose()
 	{
@@ -261,6 +284,70 @@ internal sealed class StubFeatureProvider
 	{
 		return Run(nameof(DidRunFileOperationAsync), [kind, files, cancellationToken], Task.CompletedTask);
 	}
+
+	public Task<IReadOnlyList<WorkspaceSymbol>> StreamWorkspaceSymbolsAsync(
+		WorkspaceSymbolRequest request,
+		IProgress<IReadOnlyList<WorkspaceSymbol>> progress,
+		CancellationToken cancellationToken
+	)
+	{
+		return Run(nameof(StreamWorkspaceSymbolsAsync), [request, progress, cancellationToken], Task.FromResult<IReadOnlyList<WorkspaceSymbol>>([]));
+	}
+
+	public Task WaitUntilLoadedAsync(CancellationToken cancellationToken = default) =>
+		Run(nameof(WaitUntilLoadedAsync), [cancellationToken], Task.CompletedTask);
+
+	public Task<IReadOnlyList<InlayHint>?> GetInlayHintsAsync(InlayHintRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetInlayHintsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<InlayHint>?>(null));
+
+	public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(
+		InlineCompletionRequest request,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(GetInlineCompletionsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<InlineCompletionItem>?>(null));
+	}
+
+	public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetCodeLensesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<CodeLens>?>(null));
+
+	public Task<IReadOnlyList<DocumentColor>?> GetDocumentColorsAsync(DocumentColorRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetDocumentColorsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentColor>?>(null));
+
+	public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
+		ColorPresentationRequest request,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(GetColorPresentationsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<ColorPresentation>>([]));
+	}
+
+	public Task<LinkedEditingRanges?> GetLinkedEditingRangesAsync(LinkedEditingRangeRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetLinkedEditingRangesAsync), [request, cancellationToken], Task.FromResult<LinkedEditingRanges?>(null));
+
+	public Task<IReadOnlyList<InlineValue>?> GetInlineValuesAsync(InlineValueRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetInlineValuesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<InlineValue>?>(null));
+
+	public Task<IReadOnlyList<HierarchyItem>> PrepareCallHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(PrepareCallHierarchyAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<HierarchyItem>>([]));
+
+	public Task<IReadOnlyList<HierarchyCall>?> GetIncomingCallsAsync(HierarchyItem item, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetIncomingCallsAsync), [item, cancellationToken], Task.FromResult<IReadOnlyList<HierarchyCall>?>(null));
+
+	public Task<IReadOnlyList<HierarchyCall>?> GetOutgoingCallsAsync(HierarchyItem item, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetOutgoingCallsAsync), [item, cancellationToken], Task.FromResult<IReadOnlyList<HierarchyCall>?>(null));
+
+	public Task<IReadOnlyList<HierarchyItem>> PrepareTypeHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(PrepareTypeHierarchyAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<HierarchyItem>>([]));
+
+	public Task<IReadOnlyList<HierarchyItem>?> GetSupertypesAsync(HierarchyItem item, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetSupertypesAsync), [item, cancellationToken], Task.FromResult<IReadOnlyList<HierarchyItem>?>(null));
+
+	public Task<IReadOnlyList<HierarchyItem>?> GetSubtypesAsync(HierarchyItem item, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetSubtypesAsync), [item, cancellationToken], Task.FromResult<IReadOnlyList<HierarchyItem>?>(null));
+
+	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics() =>
+		Run(nameof(GetWorkspaceDiagnostics), [], (IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>)new Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>());
 
 	public Task<CodeAction> ResolveAsync(CodeAction action, CancellationToken cancellationToken = default) =>
 		Run(nameof(ResolveAsync), [action, cancellationToken], Task.FromResult(action));

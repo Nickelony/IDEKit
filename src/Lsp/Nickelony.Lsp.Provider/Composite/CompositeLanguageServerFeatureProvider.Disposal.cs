@@ -12,6 +12,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		if (!_set.TryClose())
 			return;
 
+		_colorOwners.Clear();
+
 		foreach (ILanguageServerFeatureProvider member in _set.Members)
 		{
 			Unsubscribe(member);
@@ -32,6 +34,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	{
 		if (!_set.TryClose())
 			return;
+
+		_colorOwners.Clear();
 
 		foreach (ILanguageServerFeatureProvider member in _set.Members)
 		{
