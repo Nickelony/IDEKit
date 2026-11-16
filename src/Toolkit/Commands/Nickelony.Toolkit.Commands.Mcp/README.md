@@ -77,7 +77,7 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
 - **The MCP SDK needs a newer `Microsoft.Extensions.Logging.Abstractions`.** A host that pins an older release raises the pin to the
   version that `ModelContextProtocol.Core` lists.
 
-The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#the-agent-bridge) owns the tools, the threat model and the configuration of an agent.
+The [agent tools](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentToolsGuide.md) page owns the tools, and the [agent bridge](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md) page owns the threat model and the configuration of an agent.
 
 ## License
 

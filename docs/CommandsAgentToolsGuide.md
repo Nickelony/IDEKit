@@ -1,12 +1,14 @@
 # Agent tools
 
-This page owns the tools that an agent sees, how a command describes itself to an agent, the progress of a call, the editor commands, the way a host adds a tool and the Lua script tool; the [commands guide](CommandsGuide.md) owns the rules of a command.
+This page owns the tools that an agent sees, how a command describes itself to an agent, the progress of a
+call, the editor commands, the way a host adds a tool, and the Lua script tool. The [commands
+guide](CommandsGuide.md) owns the rules of a command.
 
 ## What an agent sees
 
 | Tool | What it does |
 | --- | --- |
-| `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands whose text, description and search aliases included, holds every word, and `offset` reads the next page. |
+| `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands in which every word appears in the id, kind, title, category, description or a search alias, and `offset` reads the next page. |
 | `describe_command` | Returns the kind, the title, the category, the whole description, the JSON Schema of the arguments and, for a command that answers with data, the JSON Schema of the answer under `result`. `id` reads one command. `ids` reads up to 50 and answers a JSON array in the order asked, where an id that is unknown or refused has `error` and `message` members in place of the description. |
 | `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
 | `query_command` | Runs the command `id` the same way, but only when its kind is `Query`. The tool is annotated read-only, so a client can allow it without allowing `run_command`. An `Action` answers `Refused` and names `run_command`. |
@@ -53,12 +55,14 @@ InvalidArguments: The command 'rooms.rotate' has no argument 'room'. It takes: q
 The text of an answer is written for an agent and may change in a minor release. The first word of an error is the
 stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed`, `Refused` or `TooLarge`.
 
-The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits them, and
-`describe_command`, `run_command` and `query_command` answer `Refused` with the reason, without starting the command, and so does a
-run that the host's approval refuses ([Ask the user first](CommandsAgentBridgeGuide.md#ask-the-user-first)). An interactive
-command needs the user who is not there, and a preset hides arguments that the agent can pass to the command itself, so
-the refusal of a preset names that command (`CommandDescriptor.PresetTargetId`) when the agent can run it. A
-`Query` stays available, because an agent reads one to see what it changed.
+The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits
+them, and `describe_command`, `run_command` and `query_command` answer `Refused` with the reason, without
+starting the command. So does a run that the host's approval refuses ([Ask the user
+first](CommandsAgentBridgeGuide.md#ask-the-user-first)).
+
+An interactive command needs a user who is not there, and a preset hides arguments that the agent can pass to
+the command itself. So the refusal of a preset names that command (`CommandDescriptor.PresetTargetId`) when
+the agent can run it. A `Query` stays available, because an agent reads one to see what it changed.
 
 A refusal and a missing id start no run, so `Ran` does not report them, and the logger records a refusal as a warning.
 The rule comes first: a command it rejects is `NotFound` whatever its kind.
@@ -80,9 +84,10 @@ sample's `edit.replaceText` calls itself the safe way to edit, and `edit.replace
 A client that sends a progress token with a `run_command` or `query_command` call receives MCP progress notifications
 before the answer, so it knows that the command works and a client that gives up on silence keeps waiting:
 
-- **The reports of the handler.** Each `CommandContext.Report` goes out as a notification with the message. A fraction is a
-  percentage of 100 (the `Total` of the notification), and a report without one leaves the `Total` out until a report gives
-  one. The protocol wants each value to rise, so a report that does not rise goes out as the next value above the last.
+- **The reports of the handler.** Each `CommandContext.Report` goes out as a notification with its message,
+  and a fraction goes out as a percentage of 100 in the `Total` of the notification.
+- **A report without a fraction leaves out `Total`.** It stays out until a report gives one. The protocol
+  wants each value to rise, so a report that does not rise goes out as the next value above the last.
 - **The wait for the user.** While a call waits for `ApproveAsync`, a notice that names the command and the bound of
   `ApprovalTimeout` goes out at once and again every 10 seconds. A command that is already allowed sends none.
 - **The wait for the turn.** While an `Action` waits for the action before it, a notice goes out at once and again every
@@ -106,9 +111,9 @@ var hooks = new EditorCommandHooks
     ReviewChangeAsync = ShowReviewAsync,
 };
 
-var options = new EditorCommandOptions { WorkspaceRoots = [folder] };
+var editorOptions = new EditorCommandOptions { WorkspaceRoots = [folder] };
 
-IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCommands(context, hooks, options);
+IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCommands(context, hooks, editorOptions);
 ```
 
 | Command | Kind | What it does |
@@ -125,58 +130,71 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 | `editor.searchWorkspaceSymbols` | `Query` | Searches the symbols of the workspace by name across the providers of `GetWorkspaceSymbolProviders`, and resolves the range of each answer. |
 | `editor.proposeChange` | `Action` | Proposes edits for the user to review and waits until the review closes; it needs `ReviewChangeAsync` and `ReadTextAsync`. |
 
-- **Positions are zero-based**, characters count UTF-16 code units and the end of a range is exclusive. A
+- **Positions are zero-based.** Characters count UTF-16 code units, and the end of a range is exclusive. A
   position outside the document is an `InvalidArguments` error that names the bounds, because a miscounted
   line would otherwise act on the wrong text.
-- **A path outside the workspace folders is refused** before the host sees it, and a relative path starts at
-  the first folder. A path is a local path, a `file` URI, or a URI of a scheme that `DocumentSchemes` lists
-  (`untitled` by default), and any other scheme is refused, so no text reaches a hook as a document that the
-  folders did not test. A text of one letter and a colon is a drive and so a local path: `C:..` is resolved
-  against the first folder and tested like `src/a.cs`. A document of a listed scheme is no file, so the folders
-  cannot bound it, and the host accepts it in `OpenDocumentAsync`. `editor.getContext` leaves out an open document
-  outside the folders too, so the host sets them once and needs no second rule on the context service.
+- **A path outside the workspace folders is refused.** The check runs before the host sees the path, and a
+  relative path starts at the first folder.
+- **A path must be local or listed.** A path is a local path, a `file` URI, or a URI of a scheme that
+  `DocumentSchemes` lists (`untitled` by default). Any other scheme is refused, so no text reaches a hook as a
+  document that the folders did not test.
+- **A text of one letter and a colon is a drive.** It is a local path, so `C:..` is resolved against the first
+  folder and tested like `src/a.cs`.
+- **A document of a listed scheme is no file.** The folders cannot bound it, so the host accepts it in
+  `OpenDocumentAsync`. `editor.getContext` leaves out an open document outside the folders too, so the host
+  sets the folders once and needs no second rule on the context service.
 - **The folder check follows no link.** It compares the text of paths, so a path inside a folder reaches what a
   symbolic link or a junction inside the folder points to, even outside it. A host whose folders hold such links keeps
   their targets out of its hooks.
-- **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
-- **`editor.runCommand` runs outside the approval.** The bridge asks the user about `editor.runCommand` and not about
-  the id it names, and the nested run is not a call of the bridge, so it neither asks nor waits for the turn of the
-  actions. `RunEditorCommandAsync` answers `false` for every id that the approval of that one command should not
-  cover: the sample lists the editing commands that the user can undo and refuses the ones that close, revert,
-  save or delete.
-- **A command exists only when the host gives its hook**, so a host offers what its editor can answer. A hook that
-  needs the text of a document throws from `CreateCommands` when `ReadTextAsync` is missing: the symbol provider and
-  the review both work on the text.
-- **A diagnostics answer names the document version.** An empty list reads the same before and after the analysis of
-  an edit has finished, so the answer carries the version the host computed it for, and a caller compares it with the
-  version of its edit before it trusts the list. A host whose source states the version of the text it
-  analyzed, as the language-server provider does, answers that version, which can be older than the edit
-  while the server has not seen it yet. The version is absent for a document that is not open. With
-  `GetDocumentVersionAsync`, `editor.getContext` names the version of each open document and `editor.proposeChange`
-  names the version after the accepted hunks, in the numbering of the diagnostics, so an agent that used no edit
-  command of the host still has a version to compare.
-- **An edit names its text, not an offset.** The old text of each edit of `editor.proposeChange` must occur once in
-  the document as the edits before it left it, because an offset that is wrong but in range damages the file with no
-  error. A text that occurs no time or more than once ends the call as `Unavailable` before any review opens, and the
-  text of a document with CRLF terminators is edited as LF text and goes back to CRLF.
+- **The handlers touch the editors.** So the runner needs a dispatcher of the thread that owns them.
+- **`editor.runCommand` runs outside the approval.** The bridge asks the user about `editor.runCommand` and
+  not about the id it names. The nested run is not a call of the bridge, so it neither asks nor waits for the
+  turn of the actions.
+- **`RunEditorCommandAsync` decides the ids.** It answers `false` for each id that the approval of
+  `editor.runCommand` should not cover. The sample keeps a list of the editing commands that the user can
+  undo, and it refuses the ones that close, revert, save or delete.
+- **A command exists only when the host gives its hook.** So a host offers what its editor can answer. A hook
+  that needs the text of a document throws from `CreateCommands` when `ReadTextAsync` is missing, because the
+  symbol provider and the review both work on the text.
+- **A diagnostics answer names the document version.** An empty list reads the same before and after the
+  analysis of an edit has finished. So the answer carries the version the host computed it for, and a caller
+  compares it with its edit's version before it trusts the list.
+- **An older version can be the answer.** A host that states the version of the text it analyzed, as the
+  language-server provider does, answers that version, which can be older than the edit until the server sees
+  it. The version is absent for a document that is not open.
+- **`GetDocumentVersionAsync` adds versions to two answers.** With it, `editor.getContext` names the version
+  of each open document, and `editor.proposeChange` names the version after the accepted hunks, in the
+  numbering of the diagnostics. So an agent that used no edit command of the host still has a version to
+  compare.
+- **An edit names its text, not an offset.** The old text of each edit of `editor.proposeChange` must occur
+  once in the document, as the edits before it left it, because an offset that is wrong but in range damages
+  the file with no error.
+- **A text that does not match ends the call.** A text that does not occur, or occurs more than once, ends the
+  call as `Unavailable` before any review opens.
+- **A CRLF document stays CRLF.** Its text is edited as LF text and goes back to CRLF.
 - **The call returns when the user has decided.** The answer counts the hunks accepted, rejected and left
-  undecided for each document, and a host that cannot show a review leaves the command out. The command reports
-  that it waits when the review opens and every 10 seconds after, so a client that gave up on silence keeps waiting.
-- **A review holds the turn of the actions.** The bridge runs one action at a time, so every other action from every
-  agent waits until the review closes, which can take minutes. Such a call reports that it waits for another action,
-  at the same interval, to a client that sent a progress token.
+  undecided for each document, and a host that cannot show a review leaves the command out.
+- **The command reports that it waits.** It reports so when the review opens and every 10 seconds after, so a
+  client that gave up on silence keeps waiting.
+- **A review holds the turn of the actions.** The bridge runs one action at a time, so every other agent's
+  action waits until the review closes, which can take minutes. Such a call reports its wait at the same
+  interval to a client that sent a progress token.
 
 ## Add a tool
 
-`CommandMcpServerOptions.ExtraTools` takes `CommandMcpToolDescriptor` values: a name, a description and an input schema
-that an agent reads, and a handler. The bridge lists them after its own tools, and a bridge without one lists the tools
-it always listed. The handler receives a `CommandMcpToolRequest` with the arguments of the call, the commands the agent
-can reach (`GetCommands`), and `RunCommandAsync`, which runs a command through the policy of `run_command`: the rule that
-exposes it, the refusal of interactive commands and presets, the approval of the user, and the turn of the actions. The
-answer is a `CommandMcpToolResult`, which carries text and an error flag. The attachments of a run do not reach the handler.
-A client that sent a progress token receives the waiting notices of those commands, as it does for `run_command`.
-`EnsureApprovedAsync` asks the user about a command without running it, so a tool that bounds its own time asks first,
-with its clock stopped, and then runs the command.
+`CommandMcpServerOptions.ExtraTools` takes `CommandMcpToolDescriptor` values: a name, a description and an
+input schema that an agent reads, and a handler. The bridge lists them after its own tools, and a bridge
+without one lists the tools it always listed.
+
+The handler receives a `CommandMcpToolRequest` with the arguments of the call and the commands the agent can
+reach (`GetCommands`). Its `RunCommandAsync` runs a command through the policy of `run_command`: the rule that
+exposes it, the refusal of interactive commands and presets, the approval of the user, and the turn of the
+actions. The answer is a `CommandMcpToolResult`, which carries text and an error flag. The attachments of a
+run do not reach the handler.
+
+A client that sent a progress token receives the waiting notices of those commands, as it does for
+`run_command`. `EnsureApprovedAsync` asks the user about a command without running it, so a tool that bounds
+its own time asks first, with its clock stopped, and then runs the command.
 
 ## Batch commands with a script
 
@@ -195,21 +213,23 @@ with only the keys 1 to n is a JSON array, any other table is an object, and an 
 - **Each call is a run.** It raises `CommandRunner.Ran`, asks the approval of the user, and waits for its turn among
   the actions, so a script cannot do what `run_command` could not. The time that a script waits for the user is not
   part of its `Timeout`.
-- **The interpreter is sandboxed.** It opens the basic, string, table, math and bit libraries and removes `print`,
-  `dofile`, `loadfile`, `require` and `collectgarbage`.
+- **The interpreter is sandboxed.** It opens the basic, string, table, math, and bit libraries, and it removes
+  `print`, `dofile`, `loadfile`, `require`, and `collectgarbage`.
 - **A script is bounded.** `LuaScriptToolOptions` caps what a script costs, and the tool answers with the bound that
   the script passed:
-  - **Time.** `Timeout` ends the script inside the interpreter, which checks it between instructions, and inside the
-    pattern functions. The tool replaces `string.find`, `match`, `gmatch` and `gsub` with ones that follow Lua 5.2 and
-    check the time while they backtrack, because the functions of the interpreter do not. The tool cancels the commands
-    in flight too. A command ends when its handler honors its token, and it is the one call that the tool cannot cut
-    short.
+  - **Time.** `Timeout` ends the script inside the interpreter, which checks it between instructions, and
+    inside the pattern functions.
+  - **Pattern matching.** The tool replaces `string.find`, `match`, `gmatch`, and `gsub` with ones that follow
+    Lua 5.2 and check the time while they backtrack, because the functions of the interpreter do not.
+  - **Commands in flight.** The tool cancels the commands in flight too. A command ends when its handler
+    honors its token, and it is the one call that the tool cannot cut short.
   - **Commands.** `MaxCommandCount` raises a Lua error that the script can catch, so a loop that calls a command
     cannot run for good.
-  - **Memory.** `MaxMemoryBytes` bounds how far the managed heap grows while the script runs. The interpreter counts no
-    allocation, so the tool samples the heap every few instructions, and a script that passes the bound ends with
-    `Failed`. `string.rep`, `table.concat` and `string.gsub` refuse a result above a fraction of the bound with a Lua
-    error, before they allocate it.
+  - **Memory.** `MaxMemoryBytes` bounds how far the managed heap grows while the script runs, and a script
+    that passes the bound ends with `Failed`. The interpreter counts no allocation, so the tool samples the
+    heap every few instructions.
+  - **Large results.** `string.rep`, `table.concat`, and `string.gsub` refuse a result above a fraction of the
+    bound with a Lua error, before they allocate it.
   - **JSON.** `MaxJsonBytes` bounds the text of the arguments of a command and of the result. The conversion counts the
     bytes as it writes, so a table that holds another table twice ends the script with an error and never builds the
     text.

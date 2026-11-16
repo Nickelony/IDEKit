@@ -64,7 +64,7 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
   review is open. It holds the turn of the bridge's actions, so every other action waits for it.
 - **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
 
-The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentToolsGuide.md#the-editor-commands) owns the commands, and the [editor guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#editor-context) owns the editor context they read.
+The [agent tools](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentToolsGuide.md#the-editor-commands) page owns the commands, and the [editor guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#editor-context) owns the editor context they read.
 
 ## License
 
