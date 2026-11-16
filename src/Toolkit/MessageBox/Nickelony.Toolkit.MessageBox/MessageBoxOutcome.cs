@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.MessageBox;
 
-/// <summary>What the person answered: the outcome of the preset button they chose.</summary>
+/// <summary>What the user answered: the outcome of the preset button the user chose.</summary>
 /// <remarks>
 /// <see cref="None"/> is the answer of a message box that closed without a choice, such as one whose preset buttons
 /// include no cancel button.

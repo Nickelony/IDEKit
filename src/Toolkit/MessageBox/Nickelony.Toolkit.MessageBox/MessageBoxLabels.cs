@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>The texts of the preset buttons, which a host replaces to translate them.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression;
-/// each text validates itself when assigned. A text may mark an access key with an underscore.
+/// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
+/// <see langword="null"/> when it is assigned. A text may mark an access key with an underscore.
 /// </remarks>
 public sealed record MessageBoxLabels
 {
@@ -20,7 +20,7 @@ public sealed record MessageBoxLabels
 	/// <summary>The English texts.</summary>
 	public static MessageBoxLabels Default { get; } = new();
 
-	/// <summary>The text of the OK button; the default is "OK".</summary>
+	/// <summary>The text of the OK button; defaults to <c>OK</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string OK
 	{
@@ -28,7 +28,7 @@ public sealed record MessageBoxLabels
 		init => _ok = value ?? throw new ArgumentNullException(nameof(OK));
 	}
 
-	/// <summary>The text of the Yes button; the default is "Yes".</summary>
+	/// <summary>The text of the Yes button; defaults to <c>Yes</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Yes
 	{
@@ -36,7 +36,7 @@ public sealed record MessageBoxLabels
 		init => _yes = value ?? throw new ArgumentNullException(nameof(Yes));
 	}
 
-	/// <summary>The text of the No button; the default is "No".</summary>
+	/// <summary>The text of the No button; defaults to <c>No</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string No
 	{
@@ -44,7 +44,7 @@ public sealed record MessageBoxLabels
 		init => _no = value ?? throw new ArgumentNullException(nameof(No));
 	}
 
-	/// <summary>The text of the Abort button; the default is "Abort".</summary>
+	/// <summary>The text of the Abort button; defaults to <c>Abort</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Abort
 	{
@@ -52,7 +52,7 @@ public sealed record MessageBoxLabels
 		init => _abort = value ?? throw new ArgumentNullException(nameof(Abort));
 	}
 
-	/// <summary>The text of the Retry button; the default is "Retry".</summary>
+	/// <summary>The text of the Retry button; defaults to <c>Retry</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Retry
 	{
@@ -60,7 +60,7 @@ public sealed record MessageBoxLabels
 		init => _retry = value ?? throw new ArgumentNullException(nameof(Retry));
 	}
 
-	/// <summary>The text of the Ignore button; the default is "Ignore".</summary>
+	/// <summary>The text of the Ignore button; defaults to <c>Ignore</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Ignore
 	{
@@ -68,7 +68,7 @@ public sealed record MessageBoxLabels
 		init => _ignore = value ?? throw new ArgumentNullException(nameof(Ignore));
 	}
 
-	/// <summary>The text of the Cancel button; the default is "Cancel".</summary>
+	/// <summary>The text of the Cancel button; defaults to <c>Cancel</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Cancel
 	{
@@ -76,7 +76,7 @@ public sealed record MessageBoxLabels
 		init => _cancel = value ?? throw new ArgumentNullException(nameof(Cancel));
 	}
 
-	/// <summary>The text of the Try Again button; the default is "Try Again".</summary>
+	/// <summary>The text of the Try Again button; defaults to <c>Try Again</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string TryAgain
 	{
@@ -84,7 +84,7 @@ public sealed record MessageBoxLabels
 		init => _tryAgain = value ?? throw new ArgumentNullException(nameof(TryAgain));
 	}
 
-	/// <summary>The text of the Continue button; the default is "Continue".</summary>
+	/// <summary>The text of the Continue button; defaults to <c>Continue</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Continue
 	{

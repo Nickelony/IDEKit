@@ -29,8 +29,8 @@ public sealed record MessageBoxPromptOptions
 	public string? Placeholder { get; init; }
 
 	/// <summary>
-	/// The name that assistive technology reads for a button in the template of the field, such as the button
-	/// that clears the text in a modern theme; defaults to "Clear".
+	/// The name that assistive technology reads for a template button of the field, such as the button that clears
+	/// the text in a modern theme; defaults to <c>Clear</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ClearLabel
