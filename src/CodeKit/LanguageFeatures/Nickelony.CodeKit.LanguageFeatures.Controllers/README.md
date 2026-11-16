@@ -53,16 +53,17 @@ else if (directive.AllItemsFilteredOut)
 
 ## Remarks
 
-- **A controller whose request logic names no engine type lives here**, and so does a factory that needs only the `CodeEditor` contract
-  (`CodeActionControllerFactory.Create` over a `CodeEditor`). A controller that reads more, such as the pointer offset, comes from a binding's
-  factory (`HoverControllerFactory.Create` over a text area), and a host with another editor implements `CodeEditor` or passes its own source or
-  delegate.
-- **The completion kernel keeps no state and no cache.** Every request invokes the provider again, so incompleteness, caching, and retriggering are
-  host policy.
-- **A host with another editor drives completion through `CompletionController`.** It passes a delegate that captures the document text and the caret,
-  and an `ICompletionPresenter` that shows the decisions, and it forwards each typed character and the replacement of its document.
-- **The controller owns the triggers, the debounce and the rule that the newest request wins.** An editor binding creates it with its
-  `CompletionControllerFactory.Create`.
+- **A controller whose request logic names no engine type lives here**, and so does a factory that needs only
+  the `CodeEditor` contract (`CodeActionControllerFactory.Create` over a `CodeEditor`). A controller that
+  reads more, such as the pointer offset, comes from a binding's factory (`HoverControllerFactory.Create` over
+  a text area), and a host with another editor implements `CodeEditor` or passes its own source or delegate.
+- **The completion kernel keeps no state and no cache.** Every request invokes the provider again, so
+  incompleteness, caching, and retriggering are host policy.
+- **A host with another editor drives completion through `CompletionController`.** It passes a delegate that
+  captures the document text and the caret, and an `ICompletionPresenter` that shows the decisions, and it
+  forwards each typed character and the replacement of its document.
+- **The controller owns the triggers, the debounce and the rule that the newest request wins.** An editor
+  binding creates it with its `CompletionControllerFactory.Create`.
 - **The editor modes of the quick pick live here.** `GoToLineQuickPickProvider` (`:`) moves the caret, and
   `DocumentSymbolQuickPickProvider` (`@`, `@:`) and `WorkspaceSymbolQuickPickProvider` (`#`) drive `IDocumentSymbolProvider` and
   `IWorkspaceSymbolProvider`.
