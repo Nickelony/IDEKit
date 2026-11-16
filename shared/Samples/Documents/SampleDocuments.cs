@@ -159,10 +159,10 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	internal static string PathOf(DocumentUri documentUri) => documentUri.LocalPath ?? documentUri.ToString();
 
 	/// <summary>
-	/// The identity of the document in the store when the sample can show it: the path of a file, or the text
-	/// of an untitled URI. A URI of any other scheme names nothing the sample owns, and its text is never a path,
-	/// so the result is <see langword="null"/>.
+	/// The path of a file or the text of an untitled URI, which identifies the document in the store, or <see langword="null"/> for any
+	/// other scheme.
 	/// </summary>
+	/// <remarks>A URI of any other scheme names nothing the sample owns, and its text is never a path.</remarks>
 	internal static string? DocumentIdOf(DocumentUri documentUri)
 	{
 		if (documentUri.LocalPath is { } path)
@@ -532,7 +532,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// The question that an edit with a change annotation that needs confirmation asks the person; the window replaces
+	/// The question that an edit with a change annotation that needs confirmation asks the user; the window replaces
 	/// it with a dialog, and it accepts until then.
 	/// </summary>
 	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit { get; set; } =
