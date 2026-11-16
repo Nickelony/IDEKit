@@ -720,7 +720,7 @@ hold half of an edit; the result lists the changed documents that no view shows 
 with its change, for the host to save through `CommitAsync` or to discard. The result lists the committed documents as
 `CommittedDocuments`, each as the clean snapshot the commit left, and it reports a commit that did not write its file in
 `FailedCommits`, keyed by document, a commit that the token canceled included. A failed commit leaves its document changed and
-unsaved, and it undoes no replacement and no other commit. A document that a view shows is never committed, because the person
+unsaved, and it undoes no replacement and no other commit. A document that a view shows is never committed, because the user
 who sees it decides whether to save.
 
 A canceled token never throws. A cancellation before the plan returns a plan with no target and no issue and a
@@ -763,7 +763,7 @@ with the replacement of the steps before it. An edit of file operations alone re
 
 ### Edits that need confirmation
 
-A server can annotate a change with a label, a description and a request that the person confirm it first. An edit with
+A server can annotate a change with a label, a description and a request that the user confirm it first. An edit with
 such an annotation goes to `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync` before the applier opens, publishes
 or changes anything. The hook gets the annotated changes as `ChangeAnnotationGroup` values, one per label with the
 documents it touches, and answers `true` to apply the whole edit or `false` to leave every document and file as it is:
@@ -889,11 +889,11 @@ UndoResult undone = await histories.UndoAsync(recorder.History);
 
 ## Reviewing a change
 
-A person decides hunk by hunk what a change does to one or more documents. `ChangeReviewSession` of the
+The user decides hunk by hunk what a change does to one or more documents. `ChangeReviewSession` of the
 `Nickelony.CodeKit.Documents.Views.Review` namespace keeps that decision for two kinds of change. A **proposal** is
-the new text of a document that an agent or an outside tool puts forward, and nothing changes until the person
+the new text of a document that an agent or an outside tool puts forward, and nothing changes until the user
 accepts a hunk. An **applied change** is a change the document holds already, such as a write of another program to
-its file, and nothing changes until the person rejects a hunk. Accepting always means the document holds the lines
+its file, and nothing changes until the user rejects a hunk. Accepting always means the document holds the lines
 of the after text, and rejecting means it holds the lines of the before text:
 
 ```csharp
@@ -913,26 +913,26 @@ await review.RejectAllAsync();                                             // th
   lands in a document nobody sees would change it unseen.
 - **The pending hunks are the diff of the before text against the after text.** `ChangeReviewDocument.Diff` lists
   them, `BeforeText` and `AfterText` are its two sides, `IsApplied` says which of the two the document holds, and the
-  counts say how many hunks the person accepted and rejected.
-- **A proposal replaces the document when the person accepts.** The document becomes its current text plus the hunk,
+  counts say how many hunks the user accepted and rejected.
+- **A proposal replaces the document when the user accepts.** The document becomes its current text plus the hunk,
   so every view follows and an editor records one undo step. Rejecting touches no document, and `AcceptAllAsync`
   replaces each document once.
-- **An applied change replaces the document when the person rejects.** The document gets the earlier lines of the
+- **An applied change replaces the document when the user rejects.** The document gets the earlier lines of the
   hunk in one replacement, so an editor records one undo step and the document has unsaved changes. Accepting touches
   no document, and `RejectAllAsync` replaces each document once with its text before the change.
 - **A hunk is found by its line runs.** The hunk of a diff that another component computed with the same options
   names the same pending hunk, and a hunk that is not pending is `UnknownHunk`.
 - **A document that changed meanwhile is diffed again.** Every action has the views publish their edits and compares
-  the text of the store with the text the review addressed. When they differ, because the person typed or undid a
+  the text of the store with the text the review addressed. When they differ, because the user typed or undid a
   decision, the review takes the new text as its current and original text, the action does nothing and reports
-  `Rebased`, and the person decides on the new hunks. `ReviewedDocumentChanged` tells a host to call `RefreshAsync`.
-  A decision that changed the document and that the person undid in the editor is pending again after that refresh,
+  `Rebased`, and the user decides on the new hunks. `ReviewedDocumentChanged` tells a host to call `RefreshAsync`.
+  A decision that changed the document and that the user undid in the editor is pending again after that refresh,
   so `AcceptedHunkCount` and `RejectedHunkCount` do not count it.
 - **Typing carries into the other side of the change.** The review merges the typed text into the proposal, or into
   the text before an applied change, with `ThreeWayMerger` of `Nickelony.Toolkit.TextDiff`, against the text it last
-  diffed. A hunk therefore never removes a line the person typed, and Accept all and Reject all keep it. Where the
+  diffed. A hunk therefore never removes a line the user typed, and Accept all and Reject all keep it. Where the
   typing and the change touch the same lines, the document keeps the typed lines and the hunk adds the lines of the
-  other side after them, so the person decides about the second version. A proposal that deletes lines the person
+  other side after them, so the user decides about the second version. A proposal that deletes lines the user
   edited loses that hunk.
 - **A renamed document stays in the review, and a closed document leaves it.** The session finds a renamed document
   by its key and names it by its new URI. The action that notices a closed document skips it, lets the other
@@ -981,11 +981,11 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
 ```
 
 - **The review starts after every view follows the file.** The callback runs on the dispatcher thread and the reload
-  pass waits for it, so it starts the review and returns, and the person decides later.
+  pass waits for it, so it starts the review and returns, and the user decides later.
 - **A document with unsaved changes keeps the conflict path.** The reload reports a conflict instead of replacing the
   text, so no review starts.
 - **A second write extends the review.** The session sees the new text of the document, diffs it again against the
-  text before the first write, and the person decides on the combined change. The callback starts a review only for
+  text before the first write, and the user decides on the combined change. The callback starts a review only for
   a document that has none, because a second session over one document would compete with the first.
 - **A fault of the callback does not fail the reload.** The reload has succeeded by then, so the hooks post the
   fault to the dispatcher, where the unhandled-exception handler sees it, and the files that wait behind it still
@@ -996,7 +996,7 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
 `ChangeReviewPanel` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` shows a
 session in a [diff view](EditorGuide.md#diff-view): the text before the change on the original side and the text
 after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A host
-that closes its window when the person decided everything listens to `Resolved`. The panel follows every change of
+that closes its window when the user decided everything listens to `Resolved`. The panel follows every change of
 the session, so a decision made through an inline presenter or a command shows in the panel too, and a click on a
 hunk of texts the session has left behind decides nothing and shows the review again.
 
@@ -1229,7 +1229,7 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   (`EditorSplitKind.Right`, `Down`, `Left` or `Up`). A group in a split of the same orientation gets the new group as a
   sibling and shares its room with it, so three columns are one `EditorSplit` of three `Children`, and a group in a split
   of the other orientation is replaced by a split of the two. `Sizes` holds the share of each child, which `SetSizes`
-  keeps when a person drags a splitter, so a redraw and a restart show them. A group that loses its last tab leaves the
+  keeps when the user drags a splitter, so a redraw and a restart show them. A group that loses its last tab leaves the
   layout and its share goes to the other children in proportion to theirs, and the only group of the main area stays,
   even when it is empty. The new group shows the document of the tab by default, and a host that opens something else
   beside it, such as a preview, names that document in `documentUri`.
@@ -1300,7 +1300,7 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
   `CloseAreaAsync` close them only with `includePinned`.
 - **A set of tabs and a window close as one operation.** `CloseAsync` with a list of tabs and `CloseAreaAsync` ask once for
   each unsaved document, one at a time, and a `Keep` answer stops the rest, so a host that closes a window never keeps
-  closing after a person kept a document.
+  closing after the user kept a document.
 - **A window that left the layout closes no tab.** `CloseAreaAsync` of an area that docked back, or that belongs to
   another layout, closes nothing, because the tabs of its group stand in another area now.
 - **Operations run one after another.** The host is asked on the dispatcher thread, never twice at once, and a token
