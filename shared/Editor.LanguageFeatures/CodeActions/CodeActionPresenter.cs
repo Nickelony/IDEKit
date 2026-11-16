@@ -123,7 +123,7 @@ public sealed class CodeActionPresenter : IDisposable
 	/// </remarks>
 	public CodeActionMargin Margin { get; }
 
-	/// <summary>Indicates whether a menu created by this presenter is open.</summary>
+	/// <summary>Whether a menu created by this presenter is open.</summary>
 	public bool IsMenuOpen => _menu.IsOpen;
 
 	/// <summary>

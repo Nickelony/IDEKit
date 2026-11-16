@@ -122,7 +122,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		_updateDebouncer = new DispatcherDebouncer(resolveDelay, context.Dispatcher);
 	}
 
-	/// <summary>Indicates whether a debounced tooltip update is waiting for its delay.</summary>
+	/// <summary>Whether a debounced tooltip update is waiting for its delay.</summary>
 	internal bool IsUpdatePending => _updateDebouncer.IsPending;
 
 	/// <summary>

@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 /// <summary>Finds the editor contract of the control that owns a text area.</summary>
 internal static class TextAreaEditorResolver
 {
-	/// <summary>Gets the editor contract of the <see cref="TextEditor"/> that holds a text area.</summary>
+	/// <summary>Returns the editor contract of the <see cref="TextEditor"/> that holds a text area.</summary>
 	/// <param name="textArea">The text area of an editor.</param>
 	/// <returns>The adapter of the editor that holds <paramref name="textArea"/>.</returns>
 	/// <exception cref="ArgumentException">

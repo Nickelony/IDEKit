@@ -138,6 +138,7 @@ public sealed class HoverPresenter : IDisposable
 			_pointerSubscription = HoverSeam.SubscribePointer(textArea, moved: position => _pointer = position, left: () => _pointer = null);
 	}
 
+	/// <summary>Whether the hover popup is open.</summary>
 	public bool IsOpen => Popup.IsOpen;
 
 	/// <summary>The shared popup, which a test reads.</summary>

@@ -28,7 +28,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// </remarks>
 public interface ICodeActionMenu : IDisposable
 {
-	/// <summary>Indicates whether the menu is showing its actions.</summary>
+	/// <summary>Whether the menu is showing its actions.</summary>
 	bool IsOpen { get; }
 
 	/// <summary>Shows the actions, replacing a menu that is open.</summary>

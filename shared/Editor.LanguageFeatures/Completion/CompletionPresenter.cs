@@ -188,7 +188,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// </remarks>
 	public CompletionPopupPresenter PopupPresenter { get; }
 
-	/// <summary>Indicates whether a debounced tooltip update is waiting for its delay.</summary>
+	/// <summary>Whether a debounced tooltip update is waiting for its delay.</summary>
 	internal bool IsTooltipUpdatePending => _tooltipPresenter.IsUpdatePending;
 
 	/// <summary>Cancels any pending completion tooltip update.</summary>

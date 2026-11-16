@@ -74,6 +74,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 	/// </remarks>
 	public event EventHandler? Dismissed;
 
+	/// <summary>Whether the signature help popup is open.</summary>
 	public bool IsOpen => Popup.IsOpen;
 
 	/// <summary>The shared popup, which a test reads.</summary>
