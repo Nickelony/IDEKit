@@ -122,7 +122,7 @@ public sealed class InlineReviewPresenter : IDisposable
 		Update();
 	}
 
-	/// <summary>Raised after the person settled the last pending hunk of the document.</summary>
+	/// <summary>Raised after the user settled the last pending hunk of the document.</summary>
 	public event EventHandler? Resolved;
 
 	/// <summary>Raised on the thread of the editor after the action behind a click on an icon ended.</summary>

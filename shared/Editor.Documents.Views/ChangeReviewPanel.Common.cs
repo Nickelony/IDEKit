@@ -20,8 +20,8 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows a <see cref="ChangeReviewSession"/> in a <see cref="DiffPanel"/> and lets the person accept or reject
-/// each hunk or all of them.
+/// Shows a <see cref="ChangeReviewSession"/> in a <see cref="DiffPanel"/> and lets the user accept or reject each hunk
+/// or all of them.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -80,7 +80,7 @@ public sealed partial class ChangeReviewPanel
 		DiffPanel.HunkActionRequested += HandleHunkActionRequested;
 	}
 
-	/// <summary>Raised after the person settled the last pending hunk of the review.</summary>
+	/// <summary>Raised after the user settled the last pending hunk of the review.</summary>
 	public event EventHandler? Resolved;
 
 	/// <summary>
