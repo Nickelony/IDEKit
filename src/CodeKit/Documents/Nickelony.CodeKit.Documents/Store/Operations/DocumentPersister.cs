@@ -184,14 +184,11 @@ internal sealed class DocumentPersister
 				CreateSnapshotUnderLock(_syncRoot, document)
 			),
 
-			FileReplacementOutcome.DestinationExists => CreateCurrentCommitResult(
-				request,
-				document,
-				outcome: DocumentCommitOutcome.WriteFailed,
-				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
-				failure: replacement.Failure
-			),
+			// Nothing was written, so the stamp the file shows now may be another program's change, and the tracked stamp stays the one the
+			// content was read from; the result carries the observed stamp for the caller.
+			FileReplacementOutcome.DestinationExists => CreateWriteFailedResult(request, document, replacement),
 
+			// The write may have happened, so the observed stamp is installed and the next explicit save recovers from it.
 			FileReplacementOutcome.ReplacementStateUnknown => CreateCurrentCommitResult(
 				request,
 				document,
@@ -200,13 +197,7 @@ internal sealed class DocumentPersister
 				failure: replacement.Failure
 			),
 
-			_ => CreateCurrentCommitResult(
-				request,
-				document,
-				outcome: DocumentCommitOutcome.WriteFailed,
-				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
-				failure: replacement.Failure
-			),
+			_ => CreateWriteFailedResult(request, document, replacement),
 		};
 	}
 
@@ -377,6 +368,20 @@ internal sealed class DocumentPersister
 				outcome: DocumentCommitOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp
+			);
+		}
+	}
+
+	private DocumentCommitResult CreateWriteFailedResult(DocumentCommitRequest request, LogicalDocument document, FileReplacementResult replacement)
+	{
+		lock (_syncRoot)
+		{
+			return CreateCommitResult(
+				request,
+				outcome: DocumentCommitOutcome.WriteFailed,
+				snapshot: CreateSnapshot(document),
+				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
+				failure: replacement.Failure
 			);
 		}
 	}

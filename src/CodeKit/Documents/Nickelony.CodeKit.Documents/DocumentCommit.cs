@@ -35,9 +35,15 @@ public enum DocumentCommitOutcome
 	/// </summary>
 	ExternalFileConflict = 6,
 
-	/// <summary>The write did not complete because of an unexpected error.</summary>
+	/// <summary>
+	/// The write did not complete because of an unexpected error; the tracked stamp stays the one the text
+	/// was read from.
+	/// </summary>
 	WriteFailed = 7,
 
+	/// <summary>
+	/// The write may have completed; the store installs the stamp it observed, and the next explicit save recovers.
+	/// </summary>
 	ReplacementStateUnknown = 8,
 
 	Canceled = 9,

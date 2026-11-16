@@ -414,6 +414,38 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
+	[DataRow(FileReplacementOutcome.Failed)]
+	[DataRow(FileReplacementOutcome.DestinationExists)]
+	public async Task WriteFailed_WithAnObservedStampOfAnOutsideChange_KeepsTheTrackedStampSoALaterReloadStillSeesIt(FileReplacementOutcome outcome)
+	{
+		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentSnapshot changedSnapshot = RequireSnapshot(
+			store.Replace(new DocumentReplaceRequest(snapshot.Identity, "changed", snapshot.FileFormat))
+		);
+
+		var outside = new FileStamp(Exists: true, Length: 8, LastWriteTimeUtc: DateTime.UnixEpoch.AddDays(1), ContentHash: "external");
+
+		fileSystem.CurrentStamp = outside;
+
+		fileSystem.ReplacementResult = new FileReplacementResult(
+			outcome,
+			outside,
+			new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, "The write failed.")
+		);
+
+		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(outside, result.ObservedOnDiskStamp);
+		Assert.AreEqual(snapshot.OnDiskStamp, result.Snapshot!.OnDiskStamp, "Nothing was written, so the stamp the text was read from stays.");
+		Assert.IsTrue(result.Snapshot.IsDirty);
+	}
+
+	[TestMethod]
 	public async Task ExternalConflict_ALaterReloadOfTheDirtyDocument_StillReportsTheConflict()
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat);
