@@ -8,14 +8,13 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The stream reads the header block of each frame as the bytes pass and compares the announced content length with the
-/// bound before it lets the content through, so the message handler never buffers more than the header block and the read
-/// that carried it. The header lines are the <c>Content-Length: n</c> and <c>Content-Type</c> lines of the base protocol,
-/// each ended by a line feed, and a blank line ends the block. A header block that passes the bound without a blank line
-/// fails the same way.
+/// The stream compares the announced content length with the bound as the header block passes, so the message handler
+/// never buffers more than the header block and the read that carried it. The header lines are <c>Content-Length: n</c>
+/// and <c>Content-Type</c>, each ended by a line feed. A blank line ends the block, and a header block that passes the
+/// bound without one fails the same way.
 /// </para>
 /// <para>
-/// The stream also fails on a <c>Content-Length</c> that it cannot compare with the bound, because the message handler reads
+/// The stream also fails on a <c>Content-Length</c> it cannot compare with the bound, because the message handler reads
 /// some forms differently and could let a larger frame through. The session fails on:
 /// <list type="bullet">
 /// <item><description>A sign, or a value that is not digits.</description></item>

@@ -8,18 +8,28 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The protocol runs over the socket exactly
-/// as it runs over the standard streams of <see cref="StdioLanguageServerTransport"/>. A server that the transport
-/// starts is launched with the same <see cref="LanguageServerLaunchOptions"/>, so the arguments name
-/// the port that it listens on. The client then watches that process like a stdio server: it reads its standard error,
-/// ends it with the connection, and treats an unexpected exit as a lost connection. The transport discards the standard
-/// output of a server it started, because the protocol does not run over it.
+/// The protocol runs over the socket as it runs over the standard streams
+/// of <see cref="StdioLanguageServerTransport"/>.
 /// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A server that the transport starts gets the same <see cref="LanguageServerLaunchOptions"/>, so its arguments
+/// name the port. The client reads its standard error, ends the process with the connection, and treats an unexpected
+/// exit as a lost connection. The transport discards its standard output.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A server that the transport attaches to has no process, so the end of the stream ends the connection.
+/// Teardown sends <c>shutdown</c> and <c>exit</c>, then closes the socket without ending a process that the transport
+/// did not start.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
-/// A server the transport attaches to has no process, so the client relies on the socket alone: the end of the stream
-/// ends the connection. Teardown sends <c>shutdown</c> and <c>exit</c> and closes the socket without ending a process
-/// the transport did not start. The instance holds only its settings, so one instance can serve any number of clients,
-/// and every connect opens a new socket, and starts a new process when the transport starts the server.
+/// The instance holds only its settings, so one instance serves any number of clients. Each connect opens a new socket,
+/// and starts a new process when the transport starts the server.
 /// </para>
 /// </remarks>
 public sealed class TcpLanguageServerTransport : ILanguageServerTransport

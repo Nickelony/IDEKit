@@ -6,14 +6,27 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Converts the LSP text-document sync capability from either numeric or object form.</summary>
 /// <remarks>
-/// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag, the <c>save</c> option
-/// and the <c>willSave</c> and <c>willSaveWaitUntil</c> flags of the object form. An unrecognized numeric
-/// kind (or a missing <c>change</c> member) maps to <see cref="TextDocumentSyncKind.None"/>, and so does a value
-/// of any other shape, which also reads as asking for neither the open nor the close. The number form
-/// of a kind that synchronizes documents asks for the open and the close and for the save without the text,
-/// as vscode-languageclient reads it, and the number form of <see cref="TextDocumentSyncKind.None"/> asks
-/// for none of them. Writing emits the kind as its numeric form when the number says everything the capability states,
-/// and as an object with the kind, the open and close flag and the save option otherwise.
+/// <para>
+/// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag, the <c>save</c> option and the <c>willSave</c>
+/// and <c>willSaveWaitUntil</c> flags of the object form. A missing <c>change</c> member, an unrecognized numeric kind
+/// and a value of any other shape all read as <see cref="TextDocumentSyncKind.None"/>, which asks for neither the open
+/// nor the close.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The number form of a kind that synchronizes documents asks for the open and the close, and for the save
+/// without the text, as vscode-languageclient reads it. The number form of <see cref="TextDocumentSyncKind.None"/> asks
+/// for neither.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Writing emits the kind as its number when the number says everything the capability states, and as an object
+/// with the kind, the open and close flag and the save option otherwise.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<TextDocumentSyncCapability>
 {

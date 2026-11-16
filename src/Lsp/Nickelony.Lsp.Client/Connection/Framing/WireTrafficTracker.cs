@@ -13,23 +13,33 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The formatter of the session records every message it decodes or encodes. A request that waits
-/// for the server's answer for the configured bound makes the tracker log one entry with the waiting requests
-/// and the kept messages, and each request is reported once. A request that waits past the bound after an earlier
-/// report is reported only when the server sent a message since, so a server that stopped answering produces one entry
-/// and not one per request, and a server that still answers other requests does not hide a request that stalls later.
+/// The formatter of the session records each message it decodes or encodes. A client request that waits past the bound
+/// for the server's answer makes the tracker log one entry with the waiting requests and the kept messages.
 /// </para>
-/// <para>
-/// The tracker keeps at most <see cref="MaxTrackedRequests"/> waiting requests of each side and drops
-/// the oldest beyond that, because a request that never gets an answer would otherwise stay for the session.
-/// </para>
-/// <para>
-/// A <c>workspace/diagnostic</c> request is never tracked, because a server may hold it open until it has a report,
-/// so its wait says nothing about the server.
-/// </para>
-/// <para>
-/// The tracker takes its own lock for each call and never calls into the logger while it holds it.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Each request is reported once, and a later entry needs a server message since the last one, so a silent server gives
+/// one entry.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A server that still answers other requests does not hide a request that stalls later.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The tracker keeps at most <see cref="MaxTrackedRequests"/> waiting requests per side and drops the oldest
+/// beyond that.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A client-sent <c>workspace/diagnostic</c> request is never tracked, because a server may hold it open
+/// until it has a report.
+/// </description>
+/// </item>
+/// <item><description>The tracker never logs while it holds its lock.</description></item>
+/// </list>
 /// </remarks>
 internal sealed class WireTrafficTracker : IDisposable
 {

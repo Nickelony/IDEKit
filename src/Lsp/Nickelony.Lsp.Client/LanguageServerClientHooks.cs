@@ -8,26 +8,34 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every hook is optional, and the client answers a message whose hook is unset
+/// Every hook is optional, and an unset hook answers
 /// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#host-hooks">client guide</see>
-/// lists. A hook that is set
-/// also enables the client capability it needs, <c>window.workDoneProgress</c> for <see cref="Progress"/>
-/// and <c>workspace.applyEdit</c> for <see cref="ApplyWorkspaceEdit"/>, so a server sends those messages
-/// only to a client that handles them.
+/// lists. A set hook enables the capability it needs, <c>window.workDoneProgress</c> for <see cref="Progress"/>
+/// or <c>workspace.applyEdit</c> for <see cref="ApplyWorkspaceEdit"/>, so a server sends them only to a client
+/// that handles them.
 /// </para>
-/// <para>
-/// <see cref="ShowMessage"/>, <see cref="LogTrace"/> and <see cref="Progress"/>
-/// run one at a time on a thread-pool thread, in the order the server sent the messages,
-/// so they must return promptly: a later server message waits for them, while the answers to the host's
-/// own requests do not. <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task,
-/// so no server message waits for them.
-/// </para>
-/// <para>
-/// <see cref="ShowMessageRequest"/> is reentrant: a call can start before an earlier one returns, because a host
-/// shows each message on its own. <see cref="ApplyWorkspaceEdit"/> calls run one at a time in the order the server
-/// sent the requests, because two edits applied at once can interleave on one document. A hook that throws is logged
-/// and answers as an unset hook does.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <see cref="ShowMessage"/>, <see cref="LogTrace"/> and <see cref="Progress"/> run one at a time, in server order,
+/// on a thread-pool thread, so they must return promptly: a later server message waits for them, but not the answers
+/// to the host's own requests.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server message
+/// waits for them. <see cref="ShowMessageRequest"/> calls may overlap, because a host shows each message on its own.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ApplyWorkspaceEdit"/> calls run one at a time across every connection, in arrival order,
+/// because two edits applied at once can interleave on one document.
+/// </description>
+/// </item>
+/// <item><description>A hook that throws is logged and answers as an unset hook does.</description></item>
+/// </list>
 /// </remarks>
 public sealed class LanguageServerClientHooks
 {
@@ -113,20 +121,34 @@ public sealed class LanguageServerClientHooks
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The dictionary is copied on assignment. A handler receives
-	/// the raw <c>params</c> of the message, a JSON <c>null</c> when the message carries none, and returns the result
-	/// of the request: <see langword="null"/> answers JSON <c>null</c>. The server drops the result of a notification,
-	/// so the same handler serves both. The extension messages of servers such as Razor, ESLint or Godot
-	/// go through here. A request whose method has no handler gets the JSON-RPC error <c>MethodNotFound</c>.
+	/// The dictionary is copied on assignment. Each handler receives the raw <c>params</c>, which is a JSON <c>null</c>
+	/// when the message has none, and returns the result; a <see langword="null"/> result answers JSON <c>null</c>.
+	/// The server drops the result of a notification, so one handler serves both. Extension messages of servers
+	/// such as Razor, ESLint or Godot go through here, and a request with no handler gets <c>MethodNotFound</c>.
 	/// </para>
-	/// <para>
-	/// A handler runs on a thread-pool thread, and calls can overlap, so a host that needs
-	/// the order of the notifications queues them itself. The token is canceled when the server cancels the request,
-	/// the client is disposed or the session that sent the message ends. A handler that throws is logged,
-	/// and the server hears the JSON-RPC error <c>InternalError</c> without the exception text.
-	/// A message from a connection that does not accept server messages is dropped and answered
-	/// with <see langword="null"/>.
-	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A handler runs on a thread-pool thread and may overlap another call, so a host that needs their order
+	/// queues them.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The token is canceled when the server cancels the request, the client is disposed or the session ends.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A handler that throws is logged, and the server hears <c>InternalError</c> without the exception text.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A message from a connection that accepts no server messages is dropped and answered with <see langword="null"/>.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessages
 	{

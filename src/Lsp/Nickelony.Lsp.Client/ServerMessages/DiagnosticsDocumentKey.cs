@@ -20,8 +20,8 @@ namespace Nickelony.Lsp.Client;
 internal readonly record struct DiagnosticsDocumentKey(DocumentUri? Document, string Text)
 {
 	/// <summary>
-	/// Creates the comparer that applies the identity rule of the policy to a document: the case rule of its volume
-	/// for a <c>file</c> URI, and the text of the URI for any other scheme.
+	/// Creates the comparer that applies the policy's identity rule: the volume's case rule for a <c>file</c> URI,
+	/// and the URI text for any other scheme.
 	/// </summary>
 	/// <param name="identity">The policy that decides whether two URIs identify one document.</param>
 	/// <returns>The comparer that every collection keyed by document shares.</returns>

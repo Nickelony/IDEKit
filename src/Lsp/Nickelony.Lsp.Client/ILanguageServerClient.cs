@@ -113,11 +113,8 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel startup.</param>
 	/// <returns>
-	/// A ready result when the client is ready. Otherwise, a result that is not ready,
-	/// which carries the exception of the attempt this call ran, or none when no exception
-	/// ended the call, as when disposal ended it. A server that exits during startup ends the attempt
-	/// with a <see cref="LanguageServerConnectionUnavailableException"/> that names the exit code when the client
-	/// could read it.
+	/// A ready result when the client is ready. Otherwise, a result that is not ready and carries the exception
+	/// of the attempt this call ran, or none when no exception ended the call, such as when disposal ended it.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before startup completes, whether the caller is waiting
@@ -125,9 +122,16 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
 	/// <remarks>
+	/// <para>
 	/// Concurrent calls take turns. A caller that waited behind a start that succeeded gets
 	/// a ready result. A caller that waited behind a failed start makes its own attempt and gets that attempt's result,
 	/// so it never reports the failure of another caller's attempt.
+	/// </para>
+	/// <para>
+	/// A server that exits during startup ends the attempt
+	/// with a <see cref="LanguageServerConnectionUnavailableException"/> that names the exit code when the client
+	/// could read it.
+	/// </para>
 	/// </remarks>
 	Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken);
 
@@ -208,10 +212,12 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </exception>
 	/// <exception cref="LanguageServerConnectionUnavailableException">
 	/// No ready connection is available, such as before <see cref="EnsureStartedAsync"/> completes
-	/// or after the connection was marked unhealthy, or the notification fails because the connection is unusable.
-	/// A failure observed on a live session also marks it unhealthy and raises <see cref="ConnectionUnavailable"/>;
-	/// a failure with no ready session has nothing to invalidate, so no event is raised.
+	/// or after the connection was marked unhealthy, or the notification fails on an unusable connection.
 	/// </exception>
+	/// <remarks>
+	/// A failure on a live session marks the connection unhealthy and raises <see cref="ConnectionUnavailable"/>.
+	/// A failure with no ready session raises nothing, because it has nothing to invalidate.
+	/// </remarks>
 	Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken);
 
 	/// <summary>Adds a workspace folder and tells a server that asked for the notification.</summary>
@@ -339,17 +345,28 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
 	/// <remarks>
 	/// <para>
-	/// The handler runs inline on the thread that reads the server's messages, so it returns
-	/// promptly and a later server message waits for it. The client reads a message before the next one, so the handler
-	/// has every partial result that the server sent before its response when that response completes the request.
-	/// A handler that throws is logged, and a value that does not read as <typeparamref name="TResult"/>
-	/// is logged and dropped. A notification of a token without a subscriber is ignored, as the client ignores
-	/// a progress report without a hook.
+	/// The handler runs inline on the thread that reads the server's messages, so it must return promptly:
+	/// a later server message waits for it. The client reads each message before the next, so the handler
+	/// has every partial result that the server sent before the response that completes the request.
 	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A handler that throws is logged, and a value that does not read as <typeparamref name="TResult"/> is logged
+	/// and dropped.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A notification of a token without a subscriber is ignored, as the client ignores a progress report
+	/// without a hook.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// <para>
-	/// A server that streams partial results answers the request with an empty result, so the caller
-	/// combines what the handler received with the response. A server that ignores the token answers the whole result
-	/// in the response and sends no notification.
+	/// A server that streams partial results answers the request with an empty result, so the caller combines
+	/// the handler's results with the response. A server that ignores the token answers the whole result and sends
+	/// no notification.
 	/// </para>
 	/// </remarks>
 	IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler);
@@ -372,24 +389,25 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// is reported as <see cref="LanguageServerConnectionUnavailableException"/> instead.
 	/// </exception>
 	/// <exception cref="LanguageServerConnectionUnavailableException">
-	/// No ready connection is available, such as before <see cref="EnsureStartedAsync"/>
-	/// completes or after the connection was marked unhealthy, or the request fails because the connection is unusable.
-	/// A failure observed on a live session also marks it unhealthy and raises <see cref="ConnectionUnavailable"/>;
-	/// a failure with no ready session has nothing to invalidate, so no event is raised.
+	/// No ready connection is available, such as before <see cref="EnsureStartedAsync"/> completes
+	/// or after the connection was marked unhealthy, or the request fails on an unusable connection.
 	/// </exception>
 	/// <exception cref="LanguageServerRequestRejectedException">
-	/// The server answered with a JSON-RPC error response, including the <c>RequestCancelled</c> error (<c>-32800</c>)
-	/// for a request the caller did not cancel; the connection stays ready and usable, so the caller can map
-	/// the rejection to a fallback value. A rejection that arrives after the connection was superseded is reported
-	/// as <see cref="LanguageServerConnectionSupersededException"/> instead.
+	/// The server answered with a JSON-RPC error response, such as <c>RequestCancelled</c> (<c>-32800</c>)
+	/// for a request the caller did not cancel. The connection stays ready, so the caller can map the rejection
+	/// to a fallback value.
 	/// </exception>
 	/// <exception cref="LanguageServerConnectionSupersededException">
 	/// The connection was superseded or marked unhealthy after the response completed, so the completed result
 	/// or rejection is discarded.
 	/// </exception>
 	/// <remarks>
-	/// The client applies no default request timeout; callers own timeout and retry policy
-	/// through the supplied <paramref name="cancellationToken"/>.
+	/// The client applies no default request timeout;
+	/// callers own timeout and retry policy through the supplied <paramref name="cancellationToken"/>.
+	/// A failure on a live session marks the connection unhealthy and raises <see cref="ConnectionUnavailable"/>,
+	/// and a failure with no ready session raises nothing, as for <see cref="SendNotificationAsync"/>.
+	/// A rejection that arrives after the connection was superseded is reported
+	/// as <see cref="LanguageServerConnectionSupersededException"/> instead.
 	/// </remarks>
 	Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken);
 }

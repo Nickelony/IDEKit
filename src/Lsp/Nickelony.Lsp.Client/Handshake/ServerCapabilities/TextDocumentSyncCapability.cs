@@ -13,18 +13,33 @@ internal readonly record struct TextDocumentSyncCapability(TextDocumentSyncKind 
 	/// or <see langword="null"/> when the value was built without stating it.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// A read never produces <see langword="null"/>. An <c>openClose</c> member that is absent
+	/// or not <see langword="true"/> reads as <see langword="false"/>, because the specification then sends no open
+	/// and close.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The number form reads as <see langword="true"/>
-	/// for <see cref="TextDocumentSyncKind.Full"/> and <see cref="TextDocumentSyncKind.Incremental"/>
-	/// and as <see langword="false"/> for <see cref="TextDocumentSyncKind.None"/>.
-	/// The object form reads its <c>openClose</c> member,
-	/// and a member that is absent or not <see langword="true"/> reads as <see langword="false"/>,
-	/// because the specification sends no open and close then. A number the reader does not recognize
-	/// and a shape that is neither a number nor an object read as <see cref="TextDocumentSyncKind.None"/>,
-	/// so as <see langword="false"/> too. A read therefore never produces <see langword="null"/>.
-	/// Writing uses the number form when the number says what the member says and what <see cref="Save"/> states.
-	/// The object form writes the member only when it is not <see langword="null"/>, so a capability of a synchronizing
-	/// kind that leaves it unset and states a <see cref="Save"/> the number form does not say is written as an object
-	/// that a reader takes as <see langword="false"/>. Set it to <see langword="true"/> there.
+	/// for <see cref="TextDocumentSyncKind.Full"/> and <see cref="TextDocumentSyncKind.Incremental"/>,
+	/// and as <see langword="false"/> for <see cref="TextDocumentSyncKind.None"/>. A number the reader
+	/// does not recognize reads as <see cref="TextDocumentSyncKind.None"/> too.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Writing uses the number form only when the number says what this member and <see cref="Save"/> state.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A synchronizing kind that leaves this member unset and states a <see cref="Save"/> the number
+	/// form does not say is written as an object without <c>openClose</c>, which reads as <see langword="false"/>.
+	/// Set it to <see langword="true"/> there.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	internal bool? OpenClose { get; init; }
 

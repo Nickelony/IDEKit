@@ -6,9 +6,9 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Owns the disposed state, the cancellation token and the completion of one client's disposal.</summary>
 /// <remarks>
 /// <para>
-/// The first <see cref="BeginDisposeAsync"/> caller claims disposal and runs the teardown;
-/// every later caller receives the completion of that teardown, so a completed dispose call means disposal finished.
-/// Claiming and completing are inseparable, so no caller can mark the client disposed and leave a later caller waiting.
+/// The first <see cref="BeginDisposeAsync"/> caller claims disposal and runs the teardown. Every later caller receives
+/// the completion of that teardown, so a completed dispose call means disposal finished. Claiming and completing
+/// are one step, so no caller can leave a later caller waiting.
 /// </para>
 /// <para>
 /// The token is cached, so a lifetime check never reads from a disposed source after <see cref="Release"/>.
@@ -16,9 +16,9 @@ namespace Nickelony.Lsp.Client;
 /// that the teardown starts.
 /// </para>
 /// <para>
-/// <c>ProviderLifetime</c> of the Provider package claims a disposal the same way,
-/// and the two stay separate copies on purpose: this type runs the teardown and releases its token source afterwards,
-/// whereas <c>ProviderLifetime</c> leaves the teardown to its caller and never releases its source.
+/// <c>ProviderLifetime</c> of the Provider package claims a disposal the same way. The two stay separate
+/// copies on purpose: this type releases its token source after the teardown, whereas <c>ProviderLifetime</c> leaves
+/// the teardown to its caller and never releases its source.
 /// </para>
 /// </remarks>
 [SuppressMessage(

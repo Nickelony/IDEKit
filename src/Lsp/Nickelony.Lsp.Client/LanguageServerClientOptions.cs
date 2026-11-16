@@ -100,15 +100,31 @@ public sealed record LanguageServerClientOptions
 	/// or <see langword="null"/> to answer every item from <see cref="SettingsFactory"/>.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The factory receives the <c>scopeUri</c> as the server sent it and returns
 	/// the settings document of that resource, laid out as the document of <see cref="SettingsFactory"/>,
-	/// or <see langword="null"/> for a resource that has none of its own, which the global settings then answer.
-	/// An item without a <c>scopeUri</c> is always answered from the global settings. The document of a resource
-	/// answers the whole item, so a section it leaves out answers <see langword="null"/> and not the global value.
-	/// The factory runs on a thread-pool thread of the connection, once for each item that names a scope,
-	/// so a factory that touches the UI marshals to it. It must be cheap and non-blocking, because other inbound
-	/// requests and notifications wait until it returns, and a factory that throws is logged and answered
-	/// from the global settings.
+	/// or <see langword="null"/> for a resource with none of its own, which the global settings then answer.
+	/// The document answers the whole item, so a section it leaves out answers <see langword="null"/>,
+	/// not the global value.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>An item without a <c>scopeUri</c> is always answered from the global settings.</description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The factory runs on a thread-pool thread of the connection, once for each item that names a scope, so a factory
+	/// that touches the UI marshals to it.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The factory must be cheap and non-blocking, because other inbound requests and notifications wait
+	/// until it returns.
+	/// </description>
+	/// </item>
+	/// <item><description>A factory that throws is logged and answered from the global settings.</description></item>
+	/// </list>
 	/// </remarks>
 	public Func<string, JsonNode?>? ResourceSettingsFactory { get; init; }
 
@@ -238,22 +254,31 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The first argument holds the normalized workspace root folder paths in caller order; the second holds
+	/// The first argument holds the normalized workspace root folder paths in caller order. The second holds
 	/// the parameters that the other options produced, so the hook adjusts them with a <c>with</c> expression.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The client normalizes the <see cref="InitializeParams.Capabilities"/> object that the hook returns,
 	/// whether the hook replaced it or edited it in place, so the hook cannot disable a capability rule
 	/// the client enforces.
-	/// </para>
-	/// <para>
-	/// The client tracks the workspace folders in its own snapshot, and a later change to them is sent
-	/// as the difference from the snapshot the request was built from, not from the folders the hook returned.
-	/// A hook that adds or removes a folder of <see cref="InitializeParams"/> therefore tells the server
-	/// something the client does not track.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A later folder change is sent as the difference from the snapshot the request
+	/// was built from, not from the folders the hook returned, so a folder of <see cref="InitializeParams"/>
+	/// that the hook adds or removes tells the server something the client does not track.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A hook that throws fails the start with that exception. The hook may run on a background connection thread
 	/// during startup.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Func<IReadOnlyList<string>, InitializeParams, InitializeParams> InitializeParametersFactory
 	{
@@ -269,19 +294,30 @@ public sealed record LanguageServerClientOptions
 	/// <remarks>
 	/// <para>
 	/// The argument holds the normalized workspace root folder paths in caller order.
-	/// The client sends the notifications in list order, before the settings push and before the session reports ready,
-	/// so they reach the server ahead of every document notification. A server that loads its projects only when asked,
-	/// such as the Roslyn language server with <c>project/open</c>, needs them.
+	/// The client sends the notifications in list order, right after <c>initialized</c> and before the settings
+	/// push and the ready report, so they reach the server ahead of every document notification. A server that loads
+	/// its projects only when asked, such as the Roslyn language server with <c>project/open</c>, needs them.
 	/// </para>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// When the factory throws, or a notification's parameters do not serialize, the client logs a warning and sends
-	/// none of the notifications of that start, and the start still completes. A <see langword="null"/> list or entry
-	/// sends nothing for it. The factory runs on a background connection thread during startup.
-	/// </para>
-	/// <para>
+	/// none of the notifications of that start. The start still completes.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A <see langword="null"/> list or entry sends nothing for it. The factory runs on a background connection thread
+	/// during startup.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The token is canceled when the start is canceled. A factory that walks the disk observes
 	/// it and throws <see cref="OperationCanceledException"/>, which ends the start without a warning.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>> SessionStartNotificationsFactory
 	{

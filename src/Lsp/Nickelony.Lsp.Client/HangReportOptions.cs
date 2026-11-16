@@ -3,19 +3,28 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Describes the report that the client logs when a request waits too long for the server's answer.</summary>
 /// <remarks>
 /// <para>
-/// The client keeps the last messages of each direction of a session, and when a request
-/// has waited for <see cref="RequestWaitBound"/> it logs them at warning level in one entry with the requests
-/// that wait for an answer. The client logs the same entry when it ends a session while a request still waits,
-/// whatever the request has waited: when the session is marked unresponsive and when its teardown starts.
-/// A request is reported once. After the first entry, a session reports a request that waited
-/// past the bound only when the server sent a message since, so a server that stopped answering produces one entry
-/// and not one per request. A <c>workspace/diagnostic</c> request is never reported, because a server may hold it open
-/// until it has a report.
+/// The client keeps the last messages of each direction of a session. When a request
+/// has waited for <see cref="RequestWaitBound"/>, it logs them at warning level in one entry with the waiting requests.
 /// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The same entry is logged when a session ends with a request still waiting, whatever that request has waited:
+/// when the session is marked unresponsive or its teardown starts.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A request is reported once, and a later entry needs a server message since the last one.</description>
+/// </item>
+/// <item>
+/// <description>
+/// A <c>workspace/diagnostic</c> request is never reported, because a server may hold it open until it has a report.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
-/// The kept messages are text from the server and the host, such as the content of a document
-/// that a notification carries, so a host that must not log such text sets <see cref="RecentMessagesPerDirection"/>
-/// to zero.
+/// The kept messages can hold document content, so a host that must not log such text sets
+/// <see cref="RecentMessagesPerDirection"/> to zero.
 /// </para>
 /// </remarks>
 /// <example>

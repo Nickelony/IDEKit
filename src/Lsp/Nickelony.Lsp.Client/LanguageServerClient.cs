@@ -297,11 +297,9 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <param name="workspaceRootFolderPaths">
-	/// The workspace root folders to host, or an empty list for a folderless session.
-	/// The first entry is the primary root published as the initialize <c>rootUri</c>; every entry is advertised
-	/// as a workspace folder in the caller's order. Entries may be nested; duplicates are rejected by comparing
-	/// normalized paths under <see cref="LanguageServerClientOptions.DocumentIdentity"/>, which applies the case rule
-	/// of the volume of each root.
+	/// The workspace root folders, or an empty list for a folderless session. The first is the primary
+	/// root and sets <c>rootUri</c>; all are workspace folders in caller order. Nested entries are allowed,
+	/// but duplicates are rejected by normalized path under <see cref="LanguageServerClientOptions.DocumentIdentity"/>.
 	/// </param>
 	/// <param name="transport">
 	/// The transport that opens each connection, for example a <see cref="StdioLanguageServerTransport"/> that launches

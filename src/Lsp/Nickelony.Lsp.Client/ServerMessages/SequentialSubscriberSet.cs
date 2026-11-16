@@ -1,8 +1,8 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Manages the subscriber list of a sequential subscriber set: one lock makes addition and removal atomic
-/// with respect to dispatch, and completion is terminal, so a later addition cannot re-enable delivery during teardown.
+/// Manages the subscriber list under one lock, so addition and removal are atomic with respect to dispatch.
+/// Completion is terminal, so a later addition cannot re-enable delivery during teardown.
 /// </summary>
 /// <typeparam name="THandler">The subscriber delegate type.</typeparam>
 /// <typeparam name="TSubscription">The per-subscriber subscription type this set stores.</typeparam>
