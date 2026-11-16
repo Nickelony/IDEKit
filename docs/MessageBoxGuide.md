@@ -1,12 +1,16 @@
 # Message box guide
 
-`Nickelony.Toolkit.MessageBox` models a message box: the preset button sets, icons and outcomes of the Windows message
-box, the host's own buttons, and the keys each button answers. `Nickelony.Toolkit.MessageBox.Wpf` and
-`Nickelony.Toolkit.MessageBox.Avalonia` show it from one shared source, so both answer the same way. A box has one
-lookless content control, `MessageBoxContent`, and two ways to show it: in a window of its own, or as an overlay inside
-the window of its owner. This guide owns what a box answers and how a host customizes it. A message box asks one
-question and returns one answer. It can carry one line of text or a small form of the host below its message, but it is
-not a dialog service: a window with several panes, a progress bar or a file picker is the host's own.
+`Nickelony.Toolkit.MessageBox` models a message box: the preset button sets, icons and outcomes of the Windows
+message box, the host's own buttons, and the keys each button answers. `Nickelony.Toolkit.MessageBox.Wpf` and
+`Nickelony.Toolkit.MessageBox.Avalonia` show it from one shared source, so both answer the same way.
+
+A box has one lookless content control, `MessageBoxContent`, and two ways to show it: in a window of its own,
+or as an overlay inside the window of its owner. This guide owns what a box answers and how a host customizes
+it.
+
+A message box asks one question and returns one answer. It can carry one line of text or a small form of the
+host below its message, but it is not a dialog service: a window with several panes, a progress bar or a file
+picker is the host's own.
 
 ## Example
 
@@ -67,9 +71,10 @@ gives each preset button the keys it answers, and the box answers by those roles
 | `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`. | Nothing: the window closes with `MessageBoxOutcome.None`. |
 
 - **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered.
-- **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any struct, usually an
-  enum, the `MessageBoxButtonRoles` and an optional style key. A box that closes without a choice answers the outcome of
-  the button with the cancel role, or `default` when no button has that role.
+- **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any
+  struct, usually an enum, the `MessageBoxButtonRoles` and an optional style key.
+- **A box that closes without a choice answers the cancel button's outcome.** That is the outcome of the
+  button with the cancel role, or `default` when no button has that role.
 - **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
   `Cancel`, and the same box answers both.
 - **The window and the overlay answer by one path.** `MessageBoxContent` turns a button, Enter or Escape into one
@@ -85,19 +90,23 @@ gives each preset button the keys it answers, and the box answers by those roles
 | `Window` | In a window of the operating system. | Where no window can open, the box shows as an overlay instead, so a box can always ask its question. |
 | `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | `ShowAsync` only. The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. |
 
-- **The overlay dims the owner and keeps the focus in the box.** It swallows the pointer over the owner, cycles Tab within
-  the box, answers Escape by the cancel role and Enter by the focused button or the default one, and gives the focus back
-  to the element that had it when the box closes.
+- **The overlay dims the owner and keeps the focus in the box.** It swallows the pointer over the owner and
+  cycles Tab within the box.
+- **The overlay answers the keys of the box.** Escape answers by the cancel role, and Enter answers by the
+  focused button or the default one. When the box closes, the focus returns to the element that had it.
 - **The overlay reports a dialog to automation.** Its name is the caption of the box. It also disables the content of the
   owner while it shows, so an automation client cannot invoke a command behind the box. A content that the host had
   disabled stays disabled afterwards.
-- **The overlay is a lookless control of its own.** `MessageBoxOverlay` holds the caption and the frame around the content.
-  Its keys are `MessageBoxOverlayBackground` for the dimming layer, which is translucent so the owner stays readable, and
-  `MessageBoxOverlayFrameBackground`, `MessageBoxOverlayFrameBorderBrush` and `MessageBoxOverlayCaptionForeground`
-  for the frame and the caption. A host that needs another frame retemplates it as it retemplates the content.
-- **The overlay keeps a key that no element of the box used inside the box**, except the keys that type text and move the
-  focus. A shortcut or a function key never reaches the owner window, while Tab and the arrows move the focus within the
-  box, and a text field of the box takes its typing.
+- **The overlay is a lookless control of its own.** `MessageBoxOverlay` holds the caption and the frame around
+  the content, and a host that needs another frame retemplates it as it retemplates the content.
+- **The overlay has keys of its own.** `MessageBoxOverlayBackground` paints the dimming layer, which is
+  translucent so the owner stays readable. `MessageBoxOverlayFrameBackground`,
+  `MessageBoxOverlayFrameBorderBrush` and `MessageBoxOverlayCaptionForeground` paint the frame and the
+  caption.
+- **The overlay keeps unused keys inside the box.** It keeps a key that no element of the box used, except the
+  keys that type text and move the focus, so a shortcut or a function key never reaches the owner window.
+- **Focus and typing stay in the box.** Tab and the arrows move the focus within the box, and a text field of
+  the box takes its typing.
 - **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
   `Topmost`, `ShowTitleBarIcon`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its owner.
 - **The sound of a WPF box plays in both presentations.**
@@ -129,16 +138,18 @@ if (result.Text is { } fileName)
 - **`InitialValue` is selected when the box opens**, so typing replaces it. The field takes the focus in both presentations.
 - **`Placeholder` shows while the field is empty.** An Avalonia box uses the placeholder text of its text box. A WPF box lays a text
   block over the field, which reads the key `MessageBoxContentInputPlaceholderForeground`.
-- **`Validate` refuses a text.** It returns `null` for a text it accepts, and otherwise the message that shows below the
-  field in the color of `MessageBoxContentInputErrorForeground`. While it refuses, the OK button is disabled and Enter
-  answers nothing. An empty string refuses the text and shows no message, which keeps an empty field quiet. The check runs
-  on the UI thread after each change of the text.
+- **`Validate` refuses a text.** It returns `null` for a text it accepts, and otherwise the message that shows
+  below the field in the color of `MessageBoxContentInputErrorForeground`.
+- **A refusal disables the OK button.** While `Validate` refuses, the OK button is disabled and Enter answers
+  nothing. An empty string refuses the text and shows no message, which keeps an empty field quiet. The check
+  runs on the UI thread after each change of the text.
 - **The field has a name for automation.** It takes the message when the message is text, otherwise `Placeholder`, then the
   caption. A button without a name in the template of the field, such as the one that clears the text in a modern theme,
   takes `ClearLabel`, which defaults to `Clear`.
-- **The prompt belongs to one call.** `MessageBoxPromptOptions` is an argument and not part of `DefaultOptions`, because the
-  text, the hint and the check differ for every question. The labels, the presentation and the other options of the box apply
-  to a prompt as to any other box, and `Labels.OK` names the accept button.
+- **The prompt belongs to one call.** `MessageBoxPromptOptions` is an argument and not part of
+  `DefaultOptions`, because the text, the hint and the check differ for every question.
+- **A prompt takes the other options.** The labels, the presentation and the other options of the box apply to
+  a prompt as to any other box, and `Labels.OK` names the accept button.
 - **WPF blocks with `Prompt`**, which takes the same arguments and shows a modal window, as `Show` does for `ShowAsync`.
 
 ## Put a form of your own in the box
@@ -166,13 +177,14 @@ if (answer == MessageBoxOutcome.OK)
 
 - **The box lays the control out below the message** and keeps its icon, buttons, theme, Enter and Escape, in a window and
   in an overlay. The icon sits at the top of the message while the box has an input.
-- **`Validate` gates the accept button.** The accept button is the button with the default role. While the check returns a
-  message, the message shows below the control, the accept button is disabled and Enter answers nothing. `null` accepts,
-  and an empty string refuses with no message. A button without the default role, such as Cancel, answers as always, and a
-  box whose buttons give none the default role gates nothing.
-- **The box checks again when the control changes.** It runs the check when it opens and when a text, password, selection or
-  toggle change bubbles up from the control. `MessageBoxInput.Revalidate` runs it after a change that the host makes in
-  code, and the accept button runs it once more before it answers.
+- **`Validate` gates the accept button.** The accept button is the button with the default role. While the
+  check returns a message, the message shows below the control, the accept button is disabled, and Enter
+  answers nothing.
+- **`null` accepts, and an empty string refuses with no message.** A button without the default role, such as
+  Cancel, answers as always, and a box whose buttons give none the default role gates nothing.
+- **The box checks again when the control changes.** It checks when it opens, and when a change of text,
+  password, selection or toggle bubbles up from the control. `MessageBoxInput.Revalidate` checks after a
+  change that the host makes in code, and the accept button checks once more before it answers.
 - **The line of the message is reserved**, so the box keeps its size as the message comes and goes, and a long message wraps
   at the least width of the input instead of widening the box.
 - **The message is a live text to automation.** The default template lists it as text and announces it politely while it
@@ -180,9 +192,10 @@ if (answer == MessageBoxOutcome.OK)
   how the message reaches automation.
 - **Focus starts in the first field.** The first control of the input that takes the focus gets it when the box opens, and
   a text box selects its text. In an overlay, Enter in a text box that accepts Return inserts the line break.
-- **The input is a call argument.** A control has one parent, so a `MessageBoxInput` belongs to one box at a time, and the
-  options record, which every box that reads it shares, holds none. The box lets go of the control when it answers, so the
-  host reads its fields then and can show the same input in a later box, such as a sign-in form after a refused password.
+- **The input is a call argument.** A control has one parent, so a `MessageBoxInput` belongs to one box at a
+  time, and the options record, which every box that reads it shares, holds none.
+- **The box lets go of the control when it answers.** The host reads its fields then, and it can show the same
+  input in a later box, such as a sign-in form after a refused password.
 
 ## Set the options once
 
@@ -215,11 +228,11 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 
 - **Texts.** `Labels` replaces the texts of the preset buttons, and an underscore before a letter marks the access key. Automation
   reads the name of a button without the underscore.
-- **Images.** `CustomIcon` shows an image for any box, also one without an icon, and `QuestionIconOverride`,
-  `ErrorIconOverride`, `WarningIconOverride` and `InformationIconOverride` replace the icon of one kind. A WPF box draws
-  the glyphs when `UsePathIcons` is set, and loads the modern system icons otherwise, only when the application manifest
-  depends on `Microsoft.Windows.Common-Controls` version 6, because the scaling call that loads them lives there;
-  without it the box falls back to the classic system icons.
+- **Images.** `CustomIcon` shows an image for any box, also one without an icon. `QuestionIconOverride`,
+  `ErrorIconOverride`, `WarningIconOverride` and `InformationIconOverride` replace the icon of one kind.
+- **Glyphs.** A WPF box draws the glyphs when `UsePathIcons` is set. Otherwise it loads the modern system
+  icons only when the application manifest depends on `Microsoft.Windows.Common-Controls` version 6, because
+  the scaling call that loads them lives there, and without it the box falls back to the classic system icons.
 - **Window.** `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `WindowStyleOverrideKey`, and the
   native owner of a WPF box (see below).
 - **Sound.** A WPF box plays the system sound of its icon; `PlaysSound` turns it off and `SoundOverride` replaces it.
@@ -228,24 +241,25 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 
 ## Change the look
 
-The look of a box is a theme. `MessageBoxContent` holds the icon, the message and the buttons, and its theme gives the
-colors and the glyphs, in Light, Dark and high contrast. A host changes the look in the four ways below, and the
-[theming guide](ThemingGuide.md) owns how a key reaches the controls.
+The look of a box is a theme. `MessageBoxContent` holds the icon, the message and the buttons, and its theme
+gives the colors and the glyphs, in Light, Dark and high contrast. A host changes the look in the ways below,
+and the [theming guide](ThemingGuide.md) owns how a key reaches the controls.
 
-- **A key.** `MessageBoxResourceKeys` declares the keys of the theme, such as `MessageBoxContentBackground`,
-  `MessageBoxContentButtonsPanelBackground`, `MessageBoxContentQuestionIconGeometry` and `MessageBoxContentQuestionIconBrush`,
-  `MessageBoxContentInputErrorForeground` for the message of the check of an input, and `MessageBoxOverlayBackground` for
-  the dimming layer of the overlay. A host sets a key in the resources of the application, of the window or of a
-  dictionary of its own.
+- **A key.** `MessageBoxResourceKeys` declares the keys of the theme, such as `MessageBoxContentBackground`
+  and `MessageBoxContentInputErrorForeground` for the message of a failed input check, and
+  `MessageBoxOverlayBackground` for the dimming layer of the overlay. A host sets a key in the resources of
+  the application, the window or a dictionary of its own.
 - **A style of the buttons.** The theme leaves `MessageBoxResourceKeys.MessageBoxContentButtonStyle` undefined. A WPF
   host defines a `Style` for `Button` under it, and an Avalonia host writes a style for the class
   `MessageBoxContentButtonStyleClass`, so the buttons of a message box look apart from the other buttons of the host.
 - **A button can take its own style.** The `MessageBoxButton<TOutcome>.StyleKey` of one button wins for that button. The
   button that answers Enter has `IsDefault` set, which a WPF button style triggers on and an Avalonia style selects as
   `Button[IsDefault=true]`.
-- **A style of the window.** A WPF host defines a `Style` under `MessageBoxResourceKeys.MessageBoxWindowStyle`, and an
-  Avalonia host styles the class `MessageBoxWindowStyleClass`. The key `WindowStyleOverrideKey` names a style of the host
-  in its place. A WPF implicit style for `Window` never reaches the derived type, so the key names a style the host owns.
+- **A style of the window.** A WPF host defines a `Style` under
+  `MessageBoxResourceKeys.MessageBoxWindowStyle`, and an Avalonia host styles the class
+  `MessageBoxWindowStyleClass`.
+- **`WindowStyleOverrideKey` names a style of the host.** A WPF implicit style for `Window` never reaches the
+  derived type, so the key names a style the host owns in its place.
 - **A property for one box.** `ConfigureContent` runs on the UI thread before the box shows, in both presentations, and
   receives the `MessageBoxContent`:
 
@@ -264,16 +278,23 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
     });
 ```
 
-The properties of `MessageBoxContent` are the sizes (`MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`,
-`MinButtonHeight`, `MaxTextWidth`, `MinInputWidth`), the spacings (`IconToMessageSpacing`, `ButtonSpacing`,
-`MessagePanelToButtonsPanelSpacing`, `MessageToInputSpacing`), the paddings (`Padding`, `MessagePanelPadding`, `ButtonsPanelPadding`), the
-orientations (`DialogContentOrientation`, `MessagePanelOrientation`, `ButtonsPanelOrientation`), the alignments of the
-message panel, the buttons, the icon and the message (`Horizontal...Alignment` and `Vertical...Alignment`), the alignment of
-the content of a button (`HorizontalButtonContentAlignment`, `VerticalButtonContentAlignment`), `ButtonsPanelBackground`
-and the standard `Background`, `Foreground`, `BorderBrush`, `BorderThickness` and `CornerRadius`. The default of each is the
-one its toolkit has always had: a WPF box is compact with system icons, and an Avalonia box has wider buttons.
-`HasInput` is a state and no setting: a WPF style triggers on it and an Avalonia theme selects `:has-input`, as the
-default theme does to put the icon at the top.
+The properties of `MessageBoxContent` are grouped as follows.
+
+- The sizes are `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` and
+  `MinInputWidth`.
+- The spacings are `IconToMessageSpacing`, `ButtonSpacing`, `MessagePanelToButtonsPanelSpacing` and
+  `MessageToInputSpacing`.
+- The paddings are `Padding`, `MessagePanelPadding` and `ButtonsPanelPadding`.
+- The orientations are `DialogContentOrientation`, `MessagePanelOrientation` and `ButtonsPanelOrientation`.
+- The alignments are `Horizontal...Alignment` and `Vertical...Alignment` of the message panel, the buttons,
+  the icon and the message, and `HorizontalButtonContentAlignment` and `VerticalButtonContentAlignment` of the
+  content of a button.
+- The surface is `Background`, `Foreground`, `BorderBrush`, `BorderThickness` and `CornerRadius`, and
+  `ButtonsPanelBackground` paints the buttons panel.
+
+The default of each is the one its toolkit has always had: a WPF box is compact with system icons, and an
+Avalonia box has wider buttons. `HasInput` is a state and no setting: a WPF style triggers on it and an
+Avalonia theme selects `:has-input`, as the default theme does to put the icon at the top.
 
 A host that needs another structure retemplates: WPF sets `Template` of the content, and Avalonia sets `Theme` to a
 `ControlTheme` that declares its own template. The remarks of `MessageBoxContent` list the parts that the default
