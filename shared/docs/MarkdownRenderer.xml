@@ -15,7 +15,7 @@
 			  By default the content that <see cref="MarkdownRenderer.CreateContent" />
 			  returns is configured for tooltip hosting: the viewer is not focusable and does not allow text selection,
 			  and code blocks suppress mouse selection and drag-and-drop. The plain-text fallback
-			  is always passive - never focusable and never selectable - regardless of the interaction options.
+			  is always passive, never focusable and never selectable, regardless of the interaction options.
 			  <see cref="MarkdownRenderOptions.AllowContentInteraction" /> opts the rendered content into text selection
 			  and keyboard-reachable hyperlinks, and <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" /> opts
 			  code blocks into mouse selection and drag-and-drop.
@@ -26,17 +26,14 @@
 		</member>
 
 		<member name="MarkdownRenderer.Remarks.Failures">
-			<para>
-			  An exception while a block is rendered makes the renderer show the Markdown source
-			  of that block as plain text and keep the blocks around it, nested blocks included. A parsing exception,
-			  or one that no block with a source can absorb, makes the renderer fall back to the whole content
-			  as plain text. Each exception is reported as a warning through <see cref="MarkdownRenderOptions.Logger" />
-			  when one is configured, and the block failure names the block; without a logger it is not reported.
-			  A hyperlink-open exception is also reported as a warning and falls through to the next opener,
-			  but it does not affect the rendered content. Neither path absorbs an out-of-memory
-			  or cancellation exception, which propagates. A code-block language that is left to built-in resolution
-			  and finds no highlighting is reported through the logger at debug level when a logger is configured.
-			</para>
+			<list type="bullet">
+			  <item><description>An exception while a block is rendered makes the renderer show the Markdown source of that block as plain text and keep the blocks around it, nested blocks included.</description></item>
+			  <item><description>A parsing exception, or one that no block with a source can absorb, makes the renderer fall back to the whole content as plain text.</description></item>
+			  <item><description>Each exception is reported as a warning through <see cref="MarkdownRenderOptions.Logger" /> when one is configured, and the block failure names the block; without a logger it is not reported.</description></item>
+			  <item><description>A hyperlink-open exception is also reported as a warning and falls through to the next opener, but it does not affect the rendered content.</description></item>
+			  <item><description>Neither path absorbs an out-of-memory or cancellation exception, which propagates.</description></item>
+			  <item><description>A code-block language that is left to built-in resolution and finds no highlighting is reported through the logger at debug level when a logger is configured.</description></item>
+			</list>
 		</member>
 
 		<member name="MarkdownRenderer.Remarks.Hyperlinks">
@@ -118,23 +115,13 @@
 		</member>
 
 		<member name="MarkdownRenderer.CreateCodeBlockEditor.Remarks.Resolution">
-			<para>
-			  Built-in resolution tries the language as a highlighting definition name with the supplied casing,
-			  then case-insensitively against the registered definition names, then as a file extension,
-			  and finally through the aliases configured in <see cref="MarkdownRenderOptions.HighlightingAliases" />,
-			  which default to an empty map. A definition the editor engine does not ship must be registered by the host
-			  or supplied through the custom highlighting installer.
-			</para>
-			<para>
-			  The displayed text has its line endings normalized to line feeds and its conventional
-			  final terminator removed; authored trailing blank lines are preserved.
-			</para>
-			<para>
-			  The editor is read-only and does not accept keyboard focus; mouse selection and drag-and-drop
-			  follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" /> and are disabled by default.
-			  The returned editor is host-owned, so a host can change it afterwards; it is the extension point for hosts
-			  that render code outside tooltip content.
-			</para>
+			<list type="bullet">
+			  <item><description>Built-in resolution tries the language as a highlighting definition name with the supplied casing, then case-insensitively against the registered definition names, then as a file extension, and finally through the aliases configured in <see cref="MarkdownRenderOptions.HighlightingAliases" />, which default to an empty map.</description></item>
+			  <item><description>A definition the editor engine does not ship must be registered by the host or supplied through the custom highlighting installer.</description></item>
+			  <item><description>The displayed text has its line endings normalized to line feeds and its conventional final terminator removed; authored trailing blank lines are preserved.</description></item>
+			  <item><description>The editor is read-only and does not accept keyboard focus; mouse selection and drag-and-drop follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" /> and are disabled by default.</description></item>
+			  <item><description>The returned editor is host-owned, so a host can change it afterwards; it is the extension point for hosts that render code outside tooltip content.</description></item>
+			</list>
 		</member>
 
 		<member name="MarkdownRenderer.CreateCodeBlockEditor.Remarks.HeightClamp">
