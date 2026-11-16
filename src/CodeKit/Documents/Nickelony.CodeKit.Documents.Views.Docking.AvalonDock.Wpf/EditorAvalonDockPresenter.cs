@@ -477,7 +477,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		}
 	}
 
-	// A window that opens gets the attachments of the host. A window that a person resizes, moves or maximizes through the window system raises no
+	// A window that opens gets the attachments of the host. A window that the user resizes, moves or maximizes through the window system raises no
 	// event of the library, so its own events ask for the reconcile that reads the new bounds, which the next change of the layout would otherwise undo.
 	private void HandleWindowCreated(object? sender, LayoutFloatingWindowControlCreatedEventArgs e)
 	{

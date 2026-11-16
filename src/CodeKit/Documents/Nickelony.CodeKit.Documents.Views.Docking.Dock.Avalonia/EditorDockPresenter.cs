@@ -277,8 +277,8 @@ public sealed class EditorDockPresenter : IDisposable
 	}
 
 	// A window that opens gets the attachments of the host. A window that closes because its owner does belongs to the closing of the application,
-	// which keeps the layout and asks the person once, so the window closes with no question and no tab closes. The window remembers the reason for
-	// the length of one dispatcher turn. A window that a person resizes or moves by the window system raises no event of the library, so its own
+	// which keeps the layout and asks the user once, so the window closes with no question and no tab closes. The window remembers the reason for
+	// the length of one dispatcher turn. A window that the user resizes or moves by the window system raises no event of the library, so its own
 	// events ask for the reconcile that reads the new bounds, which the next change of the layout would otherwise undo.
 	private void HandleWindowOpened(object? sender, global::Dock.Model.Core.Events.WindowOpenedEventArgs e)
 	{
@@ -324,7 +324,7 @@ public sealed class EditorDockPresenter : IDisposable
 		if (_target.IsRealizing || e.Window is null || _factory.OwnerClosing.Contains(e.Window) || _synchronizer.Map.AreaOf(e.Window) is not { } area)
 			return;
 
-		// The library closes a window that a drop emptied, and no person asked for it, so the close is a change to follow and no tab goes.
+		// The library closes a window that a drop emptied, and no user asked for it, so the close is a change to follow and no tab goes.
 		if (!DockEditorTarget.HoldsDocuments(e.Window))
 		{
 			_synchronizer.RequestReconcile();
@@ -349,7 +349,7 @@ public sealed class EditorDockPresenter : IDisposable
 		}
 	}
 
-	// A window that a person drags runs the move loop of the window system, which pumps the dispatcher, so the reconcile waits for the drop.
+	// A window that the user drags runs the move loop of the window system, which pumps the dispatcher, so the reconcile waits for the drop.
 	private void HandleWindowMoveDragBegin(object? sender, global::Dock.Model.Core.Events.WindowMoveDragBeginEventArgs e) =>
 		_dragHold ??= _synchronizer.Hold();
 

@@ -131,7 +131,7 @@ internal sealed class DockedPanelLayout
 		Rebuild();
 	}
 
-	// Reads what a person changed in the docks: the share that a dragged splitter gave a dock, which the model holds as the proportion of the dock, and
+	// Reads what the user changed in the docks: the share that a dragged splitter gave a dock, which the model holds as the proportion of the dock, and
 	// the order of the tabs of a dock, which a drag of a tab changes.
 	private void Remember()
 	{

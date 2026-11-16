@@ -403,7 +403,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	}
 
 	// Gives the focus to the document of the active group. A panel that took the focus keeps it while the editor area shows the pane and the document
-	// it showed then, so a change that moves no focus, such as a window that a person resized, leaves the panel as it is. A dock with no document
+	// it showed then, so a change that moves no focus, such as a window that the user resized, leaves the panel as it is. A dock with no document
 	// takes no focus, and stands as the pane that last had it, so the next describe agrees with the layout.
 	private void Focus(DockingSnapshot wanted, DockingMap map)
 	{

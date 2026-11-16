@@ -22,24 +22,33 @@ public sealed record DockedPanel
 	/// <summary>The element that the panel shows.</summary>
 	public required UIElement Content { get; init; }
 
-	/// <summary>The edge the panel stands on until a person or a restored layout moves it.</summary>
+	/// <summary>The edge the panel stands on until the user or a restored layout moves it.</summary>
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
 	/// <summary>
 	/// The width of a panel on the left or the right, or the height of a panel at the bottom,
-	/// in device-independent pixels, until a person or a restored layout changes it.
+	/// in device-independent pixels.
 	/// </summary>
+	/// <remarks>
+	/// The panel keeps the value until the user or a restored layout changes it.
+	/// </remarks>
 	public double Size { get; init; } = 250;
 
 	/// <summary>
-	/// The width that the panel keeps when a person drags a splitter, in device-independent pixels,
-	/// or 0 for none. The application owns the minimum, so the presenter sets it again each time a layout loads,
-	/// and a layout saved before the application changed it gets the current value.
+	/// The width that the panel keeps when the user drags a splitter, in device-independent pixels, or 0 for none.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The application owns the minimum, so the presenter sets it again each time a layout loads.
+	/// </para>
+	/// <para>
+	/// A layout saved before the application changed it gets the current value.
+	/// </para>
+	/// </remarks>
 	public double MinWidth { get; init; }
 
 	/// <summary>
-	/// The height that the panel keeps when a person drags a splitter, in device-independent pixels, or 0 for none.
+	/// The height that the panel keeps when the user drags a splitter, in device-independent pixels, or 0 for none.
 	/// </summary>
 	public double MinHeight { get; init; }
 }

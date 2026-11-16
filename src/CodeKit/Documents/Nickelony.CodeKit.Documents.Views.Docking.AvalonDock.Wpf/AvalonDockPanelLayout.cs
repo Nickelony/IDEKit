@@ -16,8 +16,8 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// <remarks>
 /// <para>
 /// A panel stands on the edge its <see cref="DockedPanel.Side"/>
-/// names until a person moves it. The frame is a row of the left pane, the center and the right pane,
-/// and the center is a column of the editor area and the bottom pane. AvalonDock owns the rest: a person floats, hides,
+/// names until the user moves it. The frame is a row of the left pane, the center and the right pane,
+/// and the center is a column of the editor area and the bottom pane. AvalonDock owns the rest: the user floats, hides,
 /// auto-hides and resizes a panel, and the serializer keeps that. A restore reattaches the content of each panel
 /// by its id, drops what the application does not offer, recreates the panels that the saved layout lacks,
 /// and sets the minimum sizes again, because the application owns them.

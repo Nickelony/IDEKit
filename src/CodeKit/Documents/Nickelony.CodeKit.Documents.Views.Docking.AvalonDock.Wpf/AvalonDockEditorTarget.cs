@@ -593,7 +593,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	}
 
 	// Gives the focus to the document of the active group. A panel that took the focus keeps it while the editor area shows the pane and the document
-	// it showed then, so a change that moves no focus, such as a window that a person resized, leaves the panel as it is.
+	// it showed then, so a change that moves no focus, such as a window that the user resized, leaves the panel as it is.
 	private void Focus(DockingSnapshot wanted, DockingMap map)
 	{
 		object? key = wanted.ActiveGroup is { } group ? map.KeyOf(group) : wanted.ActivePaneKey;

@@ -16,9 +16,15 @@ public sealed class EditorAvalonDockPresenterHooks
 
 	/// <summary>
 	/// Gives the element that a tab shows, which the presenter asks for once, when it makes the document of the tab.
-	/// The element stays the same while the document moves between panes and windows, so an editor keeps its text
-	/// and its caret.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The element stays the same while the document moves between panes and windows.
+	/// </para>
+	/// <para>
+	/// An editor therefore keeps its text and its caret.
+	/// </para>
+	/// </remarks>
 	public required Func<EditorTab, UIElement> ContentOf { get; init; }
 
 	/// <summary>
@@ -29,15 +35,26 @@ public sealed class EditorAvalonDockPresenterHooks
 
 	/// <summary>
 	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock.
-	/// The presenter asks each time a person presses the right button on a header, so a menu may fill
-	/// itself when it opens with the commands that suit the tab as it is then.
 	/// </summary>
+	/// <remarks>
+	/// The presenter asks each time the user presses the right button on a header, so a menu may fill
+	/// itself when it opens with the commands that suit the tab as it is then.
+	/// </remarks>
 	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? ContextMenuOf { get; init; }
 
 	/// <summary>
 	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens.
-	/// The presenter calls it on the UI thread once for each window and disposes the handle it returns when the window
-	/// closes or the presenter is disposed; <see langword="null"/> attaches nothing.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The presenter calls it on the UI thread once for each window.
+	/// </para>
+	/// <para>
+	/// It disposes the handle it returns when the window closes or the presenter is disposed.
+	/// </para>
+	/// <para>
+	/// Returning <see langword="null"/> attaches nothing.
+	/// </para>
+	/// </remarks>
 	public Func<Window, IDisposable?>? AttachWindow { get; init; }
 }

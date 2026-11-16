@@ -16,9 +16,15 @@ public sealed class EditorDockPresenterHooks
 
 	/// <summary>
 	/// Gives the control that a tab shows, which the presenter asks for once, when the dock first shows the tab.
-	/// The control stays the same while the document moves between panes and windows, so an editor keeps its text
-	/// and its caret.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The control stays the same while the document moves between panes and windows.
+	/// </para>
+	/// <para>
+	/// An editor therefore keeps its text and its caret.
+	/// </para>
+	/// </remarks>
 	public required Func<EditorTab, Control> ContentOf { get; init; }
 
 	/// <summary>
@@ -29,8 +35,17 @@ public sealed class EditorDockPresenterHooks
 
 	/// <summary>
 	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens.
-	/// The presenter calls it on the UI thread once for each window and disposes the handle it returns when the window
-	/// closes or the presenter is disposed; <see langword="null"/> attaches nothing.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The presenter calls it on the UI thread once for each window.
+	/// </para>
+	/// <para>
+	/// It disposes the handle it returns when the window closes or the presenter is disposed.
+	/// </para>
+	/// <para>
+	/// Returning <see langword="null"/> attaches nothing.
+	/// </para>
+	/// </remarks>
 	public Func<Window, IDisposable?>? AttachWindow { get; init; }
 }
