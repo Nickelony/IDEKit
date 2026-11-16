@@ -38,14 +38,30 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <remarks>
 	/// <para>
 	/// The coordinator runs every action that touches its state or a view
-	/// member through <see cref="IUiDispatcher.InvokeAsync"/>, except the event subscription and the members of a view
-	/// that implements <see cref="IDocumentDispatcherView"/> with another dispatcher, which run on that dispatcher,
-	/// and never blocks while waiting. A view call that has not completed when its action returns is awaited,
-	/// and the step continues in a new dispatched action. A view fault is reported through the operation
-	/// result where the operation reports one and is recorded as unsynchronized view state otherwise; a fault raised
-	/// by the dispatcher itself surfaces as a failure of the operation (the open path reports
-	/// it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+	/// member through <see cref="IUiDispatcher.InvokeAsync"/>, and never blocks while it waits, except for the event
+	/// subscription and the members of a view that implements <see cref="IDocumentDispatcherView"/>
+	/// with another dispatcher, which run on that dispatcher.
 	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A view call that has not completed when its action returns is awaited, and the step continues in a new
+	/// dispatched action.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A view fault is reported through the operation result where the operation reports one. Otherwise it is recorded
+	/// as unsynchronized view state.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A fault raised by the dispatcher itself surfaces as a failure of the operation. The open path reports
+	/// it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// <para>
 	/// The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher">document views guide</see>

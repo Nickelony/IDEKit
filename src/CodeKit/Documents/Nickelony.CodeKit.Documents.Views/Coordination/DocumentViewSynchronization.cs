@@ -21,9 +21,11 @@ public enum DocumentViewSynchronizationOutcome
 
 	/// <summary>
 	/// The caller canceled the token of <see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/>
-	/// before the final check of the views, so no view state is reported. The other operations report a cancellation
-	/// through the outcome of their store result.
+	/// before the final check of the views, so no view state is reported.
 	/// </summary>
+	/// <remarks>
+	/// The other operations report a cancellation through the outcome of their store result.
+	/// </remarks>
 	Canceled = 4,
 }
 
@@ -82,14 +84,16 @@ public sealed record DocumentViewSynchronizationIssue(
 {
 	/// <summary>
 	/// The stable identifier of the view, or the marker for a registered view that cannot report its id.
-	/// The value is never <see langword="null"/>.
 	/// </summary>
+	/// <remarks>
+	/// The value is never <see langword="null"/>.
+	/// </remarks>
 	public string ViewId { get; init; } = ViewId ?? throw new ArgumentNullException(nameof(ViewId));
 
-	/// <summary>
-	/// Why the view blocked the operation or remained unsynchronized.
+	/// <summary>Why the view blocked the operation or remained unsynchronized.</summary>
+	/// <remarks>
 	/// The value is never <see cref="DocumentViewSynchronizationIssueKind.Unknown"/>.
-	/// </summary>
+	/// </remarks>
 	public DocumentViewSynchronizationIssueKind Kind { get; init; } =
 		Kind is DocumentViewSynchronizationIssueKind.Unknown || !Enum.IsDefined(Kind)
 			? throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "The kind must be a defined value other than Unknown.")
@@ -119,11 +123,11 @@ public sealed record DocumentViewSynchronizationResult
 	/// <summary>The synchronization outcome.</summary>
 	public DocumentViewSynchronizationOutcome Outcome { get; }
 
-	/// <summary>
-	/// The views that blocked the operation or remained unsynchronized;
-	/// empty when the outcome is <see cref="DocumentViewSynchronizationOutcome.Synchronized"/>
+	/// <summary>The views that blocked the operation or remained unsynchronized.</summary>
+	/// <remarks>
+	/// The list is empty when the outcome is <see cref="DocumentViewSynchronizationOutcome.Synchronized"/>
 	/// or <see cref="DocumentViewSynchronizationOutcome.Canceled"/>. The value is never <see langword="null"/>.
-	/// </summary>
+	/// </remarks>
 	public IReadOnlyList<DocumentViewSynchronizationIssue> Issues { get; }
 
 	/// <summary>

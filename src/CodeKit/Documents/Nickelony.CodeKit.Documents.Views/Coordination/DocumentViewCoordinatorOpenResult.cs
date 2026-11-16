@@ -16,11 +16,23 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </param>
 /// <remarks>
 /// <para>
-/// <see cref="Snapshot"/> is <see langword="null"/>
-/// when no document was loaded: the path is invalid, missing or a folder, or the load failed or was canceled.
-/// It is also <see langword="null"/> when the view was unavailable or its id was already claimed before the load,
-/// and when an unexpected exception interrupted the open or attach or the store stopped tracking the document
-/// before the view attached (both reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+/// <see cref="Snapshot"/> is <see langword="null"/> in these cases:
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// No document was loaded: the path is invalid, missing or a folder, or the load failed or was canceled.
+/// </description>
+/// </item>
+/// <item><description>The view was unavailable, or its id was already claimed before the load.</description></item>
+/// <item>
+/// <description>
+/// An unexpected exception interrupted the open or attach, or the store stopped tracking the document
+/// before the view attached. Both are reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>.
+/// </description>
+/// </item>
+/// </list>
+/// <para>
 /// A no-op open of an already-registered view carries the snapshot of the document the view
 /// is attached to, or <see langword="null"/> when that document is not tracked.
 /// </para>
@@ -58,17 +70,17 @@ public enum DocumentViewCoordinatorOpenOutcome
 	AlreadyOpen = 2,
 
 	/// <summary>
-	/// The supplied view has a document, pending edits, a conflict,
-	/// or could not report its id or state, so it cannot be attached to another document;
-	/// <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail when a view member threw.
-	/// </summary>
-	ViewUnavailable = 3,
-
-	/// <summary>
-	/// The supplied view could not be attached because it is already in use: a different registered view reports
-	/// the same view id, or the view itself reported that it is attached elsewhere.
+	/// The supplied view has a document, pending edits, a conflict, or could not report its id or state,
+	/// so it cannot be attached to another document.
 	/// </summary>
 	/// <remarks>
+	/// <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail when a view member threw.
+	/// </remarks>
+	ViewUnavailable = 3,
+
+	/// <summary>The supplied view could not be attached because it is already in use.</summary>
+	/// <remarks>
+	/// A different registered view reports the same view id, or the view itself reported that it is attached elsewhere.
 	/// The loaded snapshot is carried when the conflict was detected after the document was loaded; the supplied view
 	/// is detached again for a duplicate id and stays untouched when its own attach reported the conflict.
 	/// </remarks>
@@ -83,10 +95,13 @@ public enum DocumentViewCoordinatorOpenOutcome
 	InvalidPath = 6,
 
 	/// <summary>
-	/// The path does not exist and the open options did not allow creating a new document
-	/// (<see cref="DocumentOpenOptions.CreateIfMissing"/> is <see langword="false"/>), or the store tracks no document
-	/// for the URI that <see cref="IDocumentViewCoordinator.AttachViewAsync"/> was given.
+	/// The path does not exist and the open options did not allow creating a new document, or the store tracks
+	/// no document for the URI that <see cref="IDocumentViewCoordinator.AttachViewAsync"/> was given.
 	/// </summary>
+	/// <remarks>
+	/// The open options do not allow a new document when <see cref="DocumentOpenOptions.CreateIfMissing"/>
+	/// is <see langword="false"/>.
+	/// </remarks>
 	NotFound = 7,
 
 	/// <summary>The path exists as a folder, not a file.</summary>

@@ -27,6 +27,9 @@ public sealed class AttachedDocumentChangedEventArgs : EventArgs
 		OldDocumentUri = oldDocumentUri;
 	}
 
+	/// <summary>
+	/// The kind of change that the event reports, as <see cref="AttachedDocumentChangeKind"/> classifies it.
+	/// </summary>
 	public AttachedDocumentChangeKind Kind { get; }
 
 	/// <summary>
