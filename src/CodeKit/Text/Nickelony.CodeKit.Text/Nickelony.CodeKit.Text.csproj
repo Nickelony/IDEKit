@@ -7,6 +7,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

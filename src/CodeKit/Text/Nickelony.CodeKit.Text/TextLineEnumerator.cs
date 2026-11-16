@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.CodeKit.Text;
 
 /// <summary>Enumerates the lines of a text span, recognizing LF, CRLF, and lone CR line terminators.</summary>

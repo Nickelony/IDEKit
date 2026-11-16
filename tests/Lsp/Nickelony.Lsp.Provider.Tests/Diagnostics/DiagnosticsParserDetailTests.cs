@@ -3,6 +3,7 @@ using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Lsp.Provider.Tests;
 

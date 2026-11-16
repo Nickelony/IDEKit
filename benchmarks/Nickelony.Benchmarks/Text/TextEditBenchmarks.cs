@@ -1,6 +1,7 @@
 using BenchmarkDotNet.Attributes;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Benchmarks;
 

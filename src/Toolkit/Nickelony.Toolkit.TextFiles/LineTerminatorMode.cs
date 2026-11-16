@@ -1,6 +1,6 @@
-namespace Nickelony.CodeKit.Text;
+namespace Nickelony.Toolkit.TextFiles;
 
-/// <summary>Selects which characters a line map counts as the end of a line.</summary>
+/// <summary>Selects which characters a scan counts as the end of a line.</summary>
 /// <remarks>
 /// An editor and most servers end a line at LF, CRLF and a lone CR. A server whose text model also ends
 /// a line at the Unicode line and paragraph separators, such as Roslyn's, counts positions differently, so a line map

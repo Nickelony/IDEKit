@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.TextDiff;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Text.Editing;
 

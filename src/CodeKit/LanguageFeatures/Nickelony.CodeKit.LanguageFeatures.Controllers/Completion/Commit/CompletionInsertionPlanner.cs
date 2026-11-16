@@ -2,6 +2,7 @@ using System.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 
@@ -156,10 +157,10 @@ public static class CompletionInsertionPlanner
 	{
 		ITextLine source = line;
 
-		if (LineTerminators.GetTerminatorLength(snapshot, line.EndOffset) == 0 && line.LineNumber > 1)
+		if (LineTerminatorProbe.GetTerminatorLength(snapshot, line.EndOffset) == 0 && line.LineNumber > 1)
 			source = snapshot.GetLineByNumber(line.LineNumber - 1);
 
-		int length = LineTerminators.GetTerminatorLength(snapshot, source.EndOffset);
+		int length = LineTerminatorProbe.GetTerminatorLength(snapshot, source.EndOffset);
 
 		return length == 0 ? Environment.NewLine : snapshot.GetText(source.EndOffset, length);
 	}

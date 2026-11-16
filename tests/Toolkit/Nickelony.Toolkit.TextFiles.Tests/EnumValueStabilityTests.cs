@@ -21,10 +21,22 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void EndOfLineStyleValues_AreStable() => AssertPinnedValues((EndOfLineStyle.Lf, 0), (EndOfLineStyle.CrLf, 1), (EndOfLineStyle.Cr, 2));
+	public void IndentStyleValues_AreStable() => AssertPinnedValues((IndentStyle.Spaces, 0), (IndentStyle.Tabs, 1));
 
 	[TestMethod]
-	public void IndentStyleValues_AreStable() => AssertPinnedValues((IndentStyle.Spaces, 0), (IndentStyle.Tabs, 1));
+	public void LineTerminatorStyleValues_AreStable()
+	{
+		AssertPinnedValues(
+			(LineTerminatorStyle.CrLf, 0),
+			(LineTerminatorStyle.Lf, 1),
+			(LineTerminatorStyle.Cr, 2),
+			(LineTerminatorStyle.Mixed, 3),
+			(LineTerminatorStyle.None, 4)
+		);
+	}
+
+	[TestMethod]
+	public void LineTerminatorModeValues_AreStable() => AssertPinnedValues((LineTerminatorMode.Standard, 0), (LineTerminatorMode.Unicode, 1));
 
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,

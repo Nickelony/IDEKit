@@ -1,15 +1,15 @@
 using System.Buffers;
 
-namespace Nickelony.CodeKit.Text;
+namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>
-/// Owns the line-terminator rules the text primitives share: LF, CRLF, and lone CR are line terminators,
+/// Owns the line-terminator rules that text primitives share: LF, CRLF, and lone CR are line terminators,
 /// and CRLF counts as one.
 /// </summary>
 /// <remarks>
 /// A scan that needs the terminator's index may use <c>IndexOfAny('\r', '\n')</c>
-/// directly for vectorization. A line map that counts the Unicode line and paragraph separators as well is built
-/// with <see cref="LineTerminatorMode.Unicode"/>.
+/// directly for vectorization. A scan that counts the Unicode line and paragraph separators as well
+/// passes <see cref="LineTerminatorMode.Unicode"/>.
 /// </remarks>
 public static class LineTerminators
 {
@@ -19,7 +19,7 @@ public static class LineTerminators
 	/// The style of <see cref="Environment.NewLine"/>, which the editor engines insert for the first line break
 	/// of a text that has none.
 	/// </summary>
-	internal static LineTerminatorStyle PlatformStyle { get; } = Environment.NewLine == "\r\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
+	public static LineTerminatorStyle PlatformStyle { get; } = Environment.NewLine == "\r\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
 
 	/// <summary>Returns the terminator text of a style.</summary>
 	/// <param name="style">The style to look up.</param>
@@ -28,7 +28,7 @@ public static class LineTerminators
 	/// <see langword="null"/> for <see cref="LineTerminatorStyle.Mixed"/> and <see cref="LineTerminatorStyle.None"/>,
 	/// which name no single terminator.
 	/// </returns>
-	internal static string? GetText(LineTerminatorStyle style)
+	public static string? GetText(LineTerminatorStyle style)
 	{
 		return style switch
 		{
@@ -47,11 +47,11 @@ public static class LineTerminators
 
 	/// <summary>Returns the index of the first line terminator of a mode in the text.</summary>
 	/// <param name="text">The text to scan.</param>
-	/// <param name="mode">The mode whose terminators end a line.</param>
+	/// <param name="mode">The mode whose terminators end a line; the standard terminators CR and LF by default.</param>
 	/// <returns>
 	/// The zero-based index of the first terminator character, or <c>-1</c> when the text holds none.
 	/// </returns>
-	internal static int IndexOfTerminator(ReadOnlySpan<char> text, LineTerminatorMode mode) =>
+	public static int IndexOfTerminator(ReadOnlySpan<char> text, LineTerminatorMode mode = LineTerminatorMode.Standard) =>
 		mode == LineTerminatorMode.Unicode ? text.IndexOfAny(s_unicodeTerminators) : text.IndexOfAny('\r', '\n');
 
 	/// <summary>Determines whether the character ends a line in a mode.</summary>
@@ -69,7 +69,7 @@ public static class LineTerminators
 	/// <param name="index">The zero-based index to inspect.</param>
 	/// <param name="mode">The mode whose terminators end a line; the standard terminators CR and LF by default.</param>
 	/// <returns>The terminator length in UTF-16 code units.</returns>
-	internal static int GetTerminatorLength(ReadOnlySpan<char> text, int index, LineTerminatorMode mode = LineTerminatorMode.Standard)
+	public static int GetTerminatorLength(ReadOnlySpan<char> text, int index, LineTerminatorMode mode = LineTerminatorMode.Standard)
 	{
 		if ((uint)index >= (uint)text.Length || !IsTerminator(text[index], mode))
 			return 0;
@@ -77,27 +77,8 @@ public static class LineTerminators
 		return index + 1 < text.Length && IsCrLfPair(text[index], text[index + 1]) ? 2 : 1;
 	}
 
-	/// <summary>
-	/// Returns the length of the line terminator of a mode that starts at the supplied offset in a snapshot:
-	/// 2 for CRLF, 1 for another terminator character, and 0 when no terminator starts there.
-	/// </summary>
-	/// <param name="snapshot">The snapshot to inspect.</param>
-	/// <param name="offset">The zero-based offset to inspect.</param>
-	/// <param name="mode">The mode whose terminators end a line; the standard terminators CR and LF by default.</param>
-	/// <returns>The terminator length in UTF-16 code units.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
-	public static int GetTerminatorLength(ITextSnapshot snapshot, int offset, LineTerminatorMode mode = LineTerminatorMode.Standard)
-	{
-		ArgumentNullException.ThrowIfNull(snapshot);
-
-		if ((uint)offset >= (uint)snapshot.TextLength || !IsTerminator(snapshot.GetCharAt(offset), mode))
-			return 0;
-
-		return offset + 1 < snapshot.TextLength && IsCrLfPair(snapshot.GetCharAt(offset), snapshot.GetCharAt(offset + 1)) ? 2 : 1;
-	}
-
 	/// <summary>Determines whether the text contains a line terminator.</summary>
 	/// <param name="text">The text to inspect.</param>
 	/// <returns><see langword="true"/> when the text contains CR or LF.</returns>
-	internal static bool ContainsTerminator(ReadOnlySpan<char> text) => text.IndexOfAny('\r', '\n') >= 0;
+	public static bool ContainsTerminator(ReadOnlySpan<char> text) => text.IndexOfAny('\r', '\n') >= 0;
 }

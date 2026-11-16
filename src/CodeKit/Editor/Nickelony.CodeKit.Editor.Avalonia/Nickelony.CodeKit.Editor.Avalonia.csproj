@@ -22,6 +22,7 @@
 		<ProjectReference Include="..\..\..\Toolkit\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
 	</ItemGroup>
 

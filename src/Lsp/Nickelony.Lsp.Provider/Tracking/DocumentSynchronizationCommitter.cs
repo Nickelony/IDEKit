@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Lsp.Provider;
 

@@ -1,14 +1,14 @@
 #if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Formatting;
-using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Formatting;
-using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 

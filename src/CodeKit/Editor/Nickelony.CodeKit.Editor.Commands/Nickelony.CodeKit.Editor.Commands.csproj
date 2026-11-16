@@ -10,6 +10,7 @@
 		<ProjectReference Include="..\..\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text;
+namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>Normalizes the line terminators of text to line feeds.</summary>
 /// <remarks>

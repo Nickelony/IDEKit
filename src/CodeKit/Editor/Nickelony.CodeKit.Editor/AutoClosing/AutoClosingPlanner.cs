@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.AutoClosing;
 

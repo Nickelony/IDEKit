@@ -26,6 +26,7 @@
 		<ProjectReference Include="..\..\CodeKit\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
 		<ProjectReference Include="..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />

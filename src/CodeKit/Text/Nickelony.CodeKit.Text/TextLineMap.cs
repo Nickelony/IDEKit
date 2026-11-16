@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.CodeKit.Text;
 
 /// <summary>Provides a precomputed table of line start offsets and lengths for document content.</summary>

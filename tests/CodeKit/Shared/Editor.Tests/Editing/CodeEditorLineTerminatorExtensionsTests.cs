@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Editing;
-using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;

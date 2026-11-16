@@ -1,7 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.TextFiles;
 
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;

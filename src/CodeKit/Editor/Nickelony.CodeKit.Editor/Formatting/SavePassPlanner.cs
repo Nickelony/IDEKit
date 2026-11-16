@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.Formatting;
 
@@ -59,7 +60,7 @@ public static class SavePassPlanner
 		foreach (ITextLine line in snapshot.Lines)
 		{
 			int contentEnd = line.EndOffset;
-			int terminatorLength = LineTerminators.GetTerminatorLength(snapshot, contentEnd);
+			int terminatorLength = LineTerminatorProbe.GetTerminatorLength(snapshot, contentEnd);
 			int keptEnd = contentEnd;
 
 			if (options.TrimTrailingWhitespace && !caretLines.Contains(line.LineNumber))
@@ -116,7 +117,7 @@ public static class SavePassPlanner
 		for (int number = snapshot.LineCount; number >= 1; number--)
 		{
 			ITextLine line = snapshot.GetLineByNumber(number);
-			int length = LineTerminators.GetTerminatorLength(snapshot, line.EndOffset);
+			int length = LineTerminatorProbe.GetTerminatorLength(snapshot, line.EndOffset);
 
 			if (length > 0)
 				return snapshot.GetText(line.EndOffset, length);

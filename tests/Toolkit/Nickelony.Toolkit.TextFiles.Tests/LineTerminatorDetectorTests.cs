@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text.Tests;
+namespace Nickelony.Toolkit.TextFiles.Tests;
 
 [TestClass]
 public sealed class LineTerminatorDetectorTests

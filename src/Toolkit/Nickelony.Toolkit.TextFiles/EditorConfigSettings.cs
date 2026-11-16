@@ -10,6 +10,8 @@ namespace Nickelony.Toolkit.TextFiles;
 /// </remarks>
 public sealed record EditorConfigSettings
 {
+	private readonly LineTerminatorStyle? _endOfLine;
+
 	/// <summary>The settings of a file that no <c>.editorconfig</c> file mentions.</summary>
 	public static EditorConfigSettings Empty { get; } = new();
 
@@ -30,7 +32,21 @@ public sealed record EditorConfigSettings
 	public int? TabWidth { get; init; }
 
 	/// <summary>The line terminator of the file, from <c>end_of_line</c>.</summary>
-	public EndOfLineStyle? EndOfLine { get; init; }
+	/// <exception cref="ArgumentException">
+	/// The value is <see cref="LineTerminatorStyle.Mixed"/>,
+	/// <see cref="LineTerminatorStyle.None"/> or not a defined style, because <c>end_of_line</c> names one terminator.
+	/// </exception>
+	public LineTerminatorStyle? EndOfLine
+	{
+		get => _endOfLine;
+		init
+		{
+			if (value is { } style && LineTerminators.GetText(style) is null)
+				throw new ArgumentException($"{style} names no single line terminator.", nameof(value));
+
+			_endOfLine = value;
+		}
+	}
 
 	/// <summary>The charset of the file, from <c>charset</c>.</summary>
 	public CharsetKind? Charset { get; init; }

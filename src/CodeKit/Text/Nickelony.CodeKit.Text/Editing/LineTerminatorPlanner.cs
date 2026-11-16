@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Plans the edits that give every line terminator of a snapshot one style.</summary>
@@ -29,7 +31,7 @@ public static class LineTerminatorPlanner
 
 		foreach (ITextLine line in snapshot.Lines)
 		{
-			int length = LineTerminators.GetTerminatorLength(snapshot, line.EndOffset);
+			int length = LineTerminatorProbe.GetTerminatorLength(snapshot, line.EndOffset);
 
 			if (length == 0 || IsTerminator(snapshot, offset: line.EndOffset, length, terminator))
 				continue;

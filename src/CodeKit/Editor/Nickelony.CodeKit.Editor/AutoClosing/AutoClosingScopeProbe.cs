@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.AutoClosing;
 

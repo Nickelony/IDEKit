@@ -1,7 +1,6 @@
 using Nickelony.CodeKit.Documents.Drafts;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.TextFiles;
 

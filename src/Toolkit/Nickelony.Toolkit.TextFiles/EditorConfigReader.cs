@@ -123,9 +123,9 @@ public static class EditorConfigReader
 
 			EndOfLine = properties.GetValueOrDefault("end_of_line")?.ToLowerInvariant() switch
 			{
-				"lf" => EndOfLineStyle.Lf,
-				"crlf" => EndOfLineStyle.CrLf,
-				"cr" => EndOfLineStyle.Cr,
+				"lf" => LineTerminatorStyle.Lf,
+				"crlf" => LineTerminatorStyle.CrLf,
+				"cr" => LineTerminatorStyle.Cr,
 				_ => null,
 			},
 

@@ -1,8 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;

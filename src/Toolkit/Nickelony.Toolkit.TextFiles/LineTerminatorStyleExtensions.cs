@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text;
+namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>Names a <see cref="LineTerminatorStyle"/> the way an editor's status bar shows it.</summary>
 public static class LineTerminatorStyleExtensions

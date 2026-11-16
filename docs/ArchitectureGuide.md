@@ -78,7 +78,7 @@ language-feature contracts:
  references Text, Toolkit leaves)      file watching, key bindings, and the leaves they share
                  |
                  v
- CodeKit.Text (the text model, references only the TextDiff leaf)
+ CodeKit.Text (the text model, references only the TextDiff and TextFiles leaves)
 ```
 
 The neutral tier holds the packages above `Text` that name no editor engine and no language server.
@@ -124,14 +124,16 @@ a higher one does:
 - `Documents.Views` also references `Nickelony.Toolkit.Windowing`, because a floating area of the `EditorLayout` keeps
   its place as the `WindowBounds` that a host fits to the screens that exist.
 
-`Nickelony.CodeKit.Text` references only `Nickelony.Toolkit.TextDiff` and holds the text model that every package
-reads: snapshots, ranges, positions, line maps, the edit kernel, identifier boundaries, diagnostic spans and the
-numeric argument checks. The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the
+`Nickelony.CodeKit.Text` references only the `Nickelony.Toolkit.TextDiff` and `Nickelony.Toolkit.TextFiles` leaves and
+holds the text model that every package reads: snapshots, ranges, positions, line maps, the edit kernel, identifier
+boundaries, diagnostic spans and the numeric argument checks. It takes `TextFiles` for the line-terminator rules that
+its line maps and edit kernel apply, and it adds only the reading of a terminator from a snapshot
+(`LineTerminatorProbe`). The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the
 inventory.
 
 `Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit` leaves that its bookmark stores and
-its editor context build on: the atomic write of a file, the local-path rules, the find pattern, the
-[workspace state](WorkspaceStateGuide.md) and the debouncer of the async coordination. Its types group by their
+its editor context build on: the atomic write of a file, the local-path rules, the line-terminator rules, the find
+pattern, the [workspace state](WorkspaceStateGuide.md) and the debouncer of the async coordination. Its types group by their
 reader. The [editor guide](EditorGuide.md) owns the rules of each area, and the namespaces are the inventory:
 
 - The host-facing engines that bindings and hosts call, such as comment scanning and planning, auto-closing,
@@ -355,8 +357,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The strict decode and encode of a text file, which a byte-order mark and an ordered list of candidate encodings (UTF-8,
   then an ANSI code page) drive, is in `Nickelony.Toolkit.TextFiles` (`TextFileCodec` and `TextEncoding`). A host with
   no code editor takes the package alone.
-- The document store reads and writes through `TextFiles` and adds the line terminator style to its own
-  `TextFileFormat`.
+- The line-terminator rules are in `TextFiles` too: `LineTerminatorStyle` (the one enum for the style of a text and for
+  the `end_of_line` of an `.editorconfig`), `LineTerminatorMode`, `LineTerminatorDetector`, `LineTerminatorNormalizer`
+  and `LineTerminators`, and so is `TextFileFormat`, which pairs an encoding, a byte-order mark and a style. A host with
+  no code editor round-trips a file with the one package, and the text model and the document store read the same
+  rules instead of two copies.
 - The line diff, the intra-line word diff, the hunks a host stages or reverts, and the three-way merge with its conflict
   decisions are in `Nickelony.Toolkit.TextDiff`. They name no editor, so an application that compares two files, reviews
   a change or merges a settings file takes the package alone, and the text model, the document views and the editor

@@ -381,7 +381,7 @@ override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretLineNumber.get
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretMoved -> System.EventHandler?
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretOffset.get -> int
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretOffset.set -> void
-override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ChosenLineTerminator.get -> Nickelony.CodeKit.Text.LineTerminatorStyle?
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ChosenLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CreateSnapshot() -> Nickelony.CodeKit.Text.ITextSnapshot!
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.DocumentReplaced -> System.EventHandler?
@@ -410,7 +410,7 @@ override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Text.get -> string!
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.TextChanged -> System.EventHandler?
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.TextEdited -> System.EventHandler<Nickelony.CodeKit.Editor.TextEditedEventArgs!>?
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.TextLength.get -> int
-override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.UseLineTerminator(Nickelony.CodeKit.Text.LineTerminatorStyle style) -> System.IDisposable!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.UseLineTerminator(Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> System.IDisposable!
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.VisibleLines.get -> (int First, int Last)?
 static Nickelony.CodeKit.Editor.Avalonia.TextEditorExtensions.GetCodeEditor(this AvaloniaEdit.TextEditor! textEditor) -> Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter!
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetLineNumber(int offset) -> int

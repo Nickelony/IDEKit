@@ -731,7 +731,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters,
 			isTracked: trackedDocuments.IsTracked,
 
-			positions: profile.ServerLineTerminators == Nickelony.CodeKit.Text.LineTerminatorMode.Standard
+			positions: profile.ServerLineTerminators == Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard
 				? null
 				: new ServerPositionMapper(profile.ServerLineTerminators, trackedDocuments.TextOf),
 

@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.CodeKit.Text;
 
 /// <summary>Builds the per-line start offsets and lengths for a text string.</summary>

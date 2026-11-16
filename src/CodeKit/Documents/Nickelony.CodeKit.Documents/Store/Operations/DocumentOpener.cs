@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextFiles;
 using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;

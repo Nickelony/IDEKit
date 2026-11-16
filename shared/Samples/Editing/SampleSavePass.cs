@@ -1,5 +1,4 @@
 using Nickelony.CodeKit.Editor.Formatting;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;
@@ -22,14 +21,7 @@ internal static class SampleSavePass
 			// A Markdown line that ends in two spaces breaks, so the sample's own setting leaves Markdown alone; a file that asks for the trim gets it.
 			TrimTrailingWhitespace = configured.TrimTrailingWhitespace ?? (settings.TrimTrailingWhitespace && kind != SampleDocumentKind.Markdown),
 			InsertFinalNewline = configured.InsertFinalNewline ?? false,
-
-			LineTerminator = configured.EndOfLine switch
-			{
-				EndOfLineStyle.Lf => LineTerminatorStyle.Lf,
-				EndOfLineStyle.CrLf => LineTerminatorStyle.CrLf,
-				EndOfLineStyle.Cr => LineTerminatorStyle.Cr,
-				_ => null,
-			},
+			LineTerminator = configured.EndOfLine,
 		};
 	}
 }

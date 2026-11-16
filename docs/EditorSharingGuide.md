@@ -31,7 +31,7 @@ Lever A extends to shared helpers:
   ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
   with a direct test: `NumericValidation` is `CodeKit.Text.Validation` and `TextMatchProbe` is `CodeKit.Text`.
-- The helpers that `Editor` reads from the text model, such as `LineTerminators` and `TextLineEnumerator`, are
+- The helpers that `Editor` reads from the text model, such as `LineTerminatorProbe` and `TextLineEnumerator`, are
   public API of `Nickelony.CodeKit.Text` for the same reason.
 - A helper that a package outside `CodeKit` needs lives in a `Nickelony.Toolkit.*` package that both reference, with
   its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in

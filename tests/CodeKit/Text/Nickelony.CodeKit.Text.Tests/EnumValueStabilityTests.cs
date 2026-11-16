@@ -33,21 +33,6 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((DiagnosticTags.None, 0), (DiagnosticTags.Unnecessary, 1), (DiagnosticTags.Deprecated, 2));
 
 	[TestMethod]
-	public void LineTerminatorStyleValues_AreStable()
-	{
-		AssertPinnedValues(
-			(LineTerminatorStyle.CrLf, 0),
-			(LineTerminatorStyle.Lf, 1),
-			(LineTerminatorStyle.Cr, 2),
-			(LineTerminatorStyle.Mixed, 3),
-			(LineTerminatorStyle.None, 4)
-		);
-	}
-
-	[TestMethod]
-	public void LineTerminatorModeValues_AreStable() => AssertPinnedValues((LineTerminatorMode.Standard, 0), (LineTerminatorMode.Unicode, 1));
-
-	[TestMethod]
 	public void LineEditVocabularyValues_AreStable()
 	{
 		AssertPinnedValues((LineReplacementSelectionMode.Collapse, 0), (LineReplacementSelectionMode.Select, 1));

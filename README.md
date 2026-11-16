@@ -320,25 +320,25 @@ prefix; any other name is a NuGet package, and `Logging` stands for
 
 ```
 CodeKit packages:
-  CodeKit.Text                          -> Toolkit.TextDiff
+  CodeKit.Text                          -> Toolkit.TextDiff, Toolkit.TextFiles
   CodeKit.Text.Roslyn                   -> CodeKit.Text, Microsoft.CodeAnalysis.Common
-  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextSearch, Toolkit.WorkspaceState (UI-framework-neutral)
-  CodeKit.Editor.Commands               -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.Commands, Toolkit.LocalPaths (UI-framework-neutral)
+  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.TextSearch, Toolkit.WorkspaceState (UI-framework-neutral)
+  CodeKit.Editor.Commands               -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.Commands, Toolkit.LocalPaths, Toolkit.TextFiles (UI-framework-neutral)
   CodeKit.Editor.Tasks                  -> CodeKit.Text, CodeKit.Editor, Toolkit.LocalPaths, Toolkit.Tasks (UI-framework-neutral)
   CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.ColorSpaces, Toolkit.LocalPaths
-  CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Logging
-  CodeKit.Markdown                      -> CodeKit.Text, Toolkit.ColorSpaces, Markdig, Logging
+  CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextFiles, Logging
+  CodeKit.Markdown                      -> CodeKit.Text, Toolkit.ColorSpaces, Toolkit.TextFiles, Markdig, Logging
   CodeKit.TextMate                      -> Toolkit.ColorSpaces, Logging
   CodeKit.Themes                        -> CodeKit.TextMate, Toolkit.ColorSpaces, Logging
   CodeKit.Documents                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.FileWatching, Toolkit.LocalPaths, Toolkit.TextFiles
-  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Undo, Toolkit.Windowing
+  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.Undo, Toolkit.Windowing
   CodeKit.Documents.Views.Docking       -> CodeKit.Documents.Views, Toolkit.AsyncCoordination, Toolkit.Windowing (UI-framework-neutral)
   CodeKit.Documents.Views.Docking.AvalonDock.Wpf  -> CodeKit.Documents.Views, CodeKit.Documents.Views.Docking, Toolkit.AsyncCoordination, Toolkit.Windowing, Toolkit.Windowing.Wpf, Dirkster.AvalonDock, Dirkster.AvalonDock.Serializer.Xml
   CodeKit.Documents.Views.Docking.Dock.Avalonia  -> CodeKit.Documents.Views, CodeKit.Documents.Views.Docking, Toolkit.AsyncCoordination, Toolkit.Windowing, Toolkit.Windowing.Avalonia, Dock.Avalonia, Dock.Model.Avalonia
   CodeKit.Documents.Views.FileOperations  -> CodeKit.Documents.Views, Toolkit.FileEnumeration, Toolkit.FileOperations, Toolkit.LocalPaths
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
-  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Theming.<Engine>, engine (no Documents)
+  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.Theming.<Engine>, engine (no Documents)
   CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.Theming.<Engine>, engine, Logging
   CodeKit.Markdown.Wpf                  -> CodeKit.Editor.Wpf, CodeKit.Text, CodeKit.Markdown, Toolkit.ColorSpaces, engine, Logging
   CodeKit.Markdown.Avalonia             -> CodeKit.Editor.Avalonia, CodeKit.Text, CodeKit.Markdown, Toolkit.ColorSpaces, Toolkit.Theming.Avalonia, engine, Logging
@@ -445,9 +445,9 @@ Lsp packages:
   Lsp.Protocol                          -> Logging (no editor dependency)
   Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures, Toolkit.LocalPaths
   Lsp.Client                            -> Lsp.Protocol, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.Subprocess, StreamJsonRpc, Logging (no editor dependency)
-  Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, Toolkit.FileEnumeration, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Logging
+  Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, Toolkit.FileEnumeration, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextFiles, Logging
   Lsp.Lua                               -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching
-  Lsp.Roslyn                            -> Lsp.Provider, Lsp.Client, CodeKit.Text, CodeKit.LanguageFeatures, Toolkit.FileWatching, Toolkit.LocalPaths
+  Lsp.Roslyn                            -> Lsp.Provider, Lsp.Client, CodeKit.Text, CodeKit.LanguageFeatures, Toolkit.FileWatching, Toolkit.LocalPaths, Toolkit.TextFiles
 ```
 
 ## Building and testing

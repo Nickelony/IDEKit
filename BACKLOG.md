@@ -1551,16 +1551,6 @@ if a second consumer outside the document store appears.
 Done when a leaf `Nickelony.Toolkit.StampedFiles` holds them over `AtomicFiles` and `LocalPaths`, and
 `Documents` adapts over it.
 
-### V2-2 - Move the line-terminator rules and `TextFileFormat` to `TextFiles`
-**Value 30 · M · design · Nickelony.CodeKit.Text**
-
-`LineTerminatorStyle`, its detector and normalizer, and `TextFileFormat` describe a text file, yet they live
-in `CodeKit.Text` and `CodeKit.Documents`. Moving them lets a host without an editor round-trip a file with
-one package, but it makes `CodeKit.Text` reference a Toolkit leaf, which rewrites the tier rule that `Text`
-references nothing, and moves public types.
-
-Done when the tier rule is amended and the types live in `Nickelony.Toolkit.TextFiles`.
-
 ### V2-4 - Split `CommandKit` and `QuickPick` into families of their own
 **Value 20 · L · design · Nickelony.Toolkit**
 

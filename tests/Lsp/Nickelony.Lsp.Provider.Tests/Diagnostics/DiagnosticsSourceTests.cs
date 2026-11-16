@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Lsp.Provider.Tests;
 

@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 

@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.LineEditing;
 
@@ -180,7 +181,7 @@ public static class LineEditPlanner
 			// The stepped-over lines leave with their terminator and return after the block. A block that ends the text has no terminator to
 			// return them behind, so they bring the one they left with.
 			string stepped = _snapshot.GetText(stepStart, blockStart - stepStart);
-			bool blockHasTerminator = LineTerminators.GetTerminatorLength(_snapshot, blockEnd) > 0;
+			bool blockHasTerminator = LineTerminatorProbe.GetTerminatorLength(_snapshot, blockEnd) > 0;
 
 			TextIncrementalEdit insertion;
 
@@ -219,8 +220,8 @@ public static class LineEditPlanner
 			// no terminator when it ends the text, so it comes back with the block's terminator, which keeps the text without a final one.
 			string stepped = _snapshot.GetText(blockEnd, stepEnd - blockEnd);
 
-			int blockTerminatorLength = LineTerminators.GetTerminatorLength(_snapshot, blockEnd);
-			int steppedTerminatorLength = LineTerminators.GetTerminatorLength(_snapshot, stepEnd);
+			int blockTerminatorLength = LineTerminatorProbe.GetTerminatorLength(_snapshot, blockEnd);
+			int steppedTerminatorLength = LineTerminatorProbe.GetTerminatorLength(_snapshot, stepEnd);
 
 			string blockTerminator = stepped[..blockTerminatorLength];
 			string steppedLines = stepped[blockTerminatorLength..];
@@ -361,7 +362,7 @@ public static class LineEditPlanner
 			// At the end of a line the line break goes, so the next line joins it.
 			if (caret == lineEnd)
 			{
-				int terminatorLength = LineTerminators.GetTerminatorLength(_snapshot, lineEnd);
+				int terminatorLength = LineTerminatorProbe.GetTerminatorLength(_snapshot, lineEnd);
 
 				if (terminatorLength == 0)
 					return null;
@@ -555,7 +556,7 @@ public static class LineEditPlanner
 
 		private int LineEnd(int number) => _snapshot.GetLineByNumber(number).EndOffset;
 
-		private int LineStartAfter(int number) => LineEnd(number) + LineTerminators.GetTerminatorLength(_snapshot, LineEnd(number));
+		private int LineStartAfter(int number) => LineEnd(number) + LineTerminatorProbe.GetTerminatorLength(_snapshot, LineEnd(number));
 
 		/// <summary>The text of the block without the terminator of its last line.</summary>
 		private string BlockText() => _snapshot.GetText(LineStart(_firstLine), LineEnd(_lastLine) - LineStart(_firstLine));
@@ -568,7 +569,7 @@ public static class LineEditPlanner
 			for (int line = number; line >= 1; line--)
 			{
 				int end = LineEnd(line);
-				int length = LineTerminators.GetTerminatorLength(_snapshot, end);
+				int length = LineTerminatorProbe.GetTerminatorLength(_snapshot, end);
 
 				if (length > 0)
 					return _snapshot.GetText(end, length);

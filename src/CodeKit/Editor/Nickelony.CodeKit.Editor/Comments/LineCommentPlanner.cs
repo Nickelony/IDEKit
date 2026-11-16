@@ -111,7 +111,7 @@ public static class LineCommentPlanner
 
 			// Preserve the line's original terminator (CRLF, LF, or none for a final unterminated
 			// line).
-			int terminatorLength = LineTerminators.GetTerminatorLength(snapshot, currentLine.EndOffset);
+			int terminatorLength = LineTerminatorProbe.GetTerminatorLength(snapshot, currentLine.EndOffset);
 
 			builder.Append(snapshot.GetText(currentLine.EndOffset, terminatorLength));
 

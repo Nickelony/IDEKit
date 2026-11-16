@@ -1,7 +1,5 @@
 using System.IO;
 using System.Text;
-using Nickelony.CodeKit.Documents.FileSystem;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 #if AVALONIA

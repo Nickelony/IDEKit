@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Lsp.Provider.Tests;
 

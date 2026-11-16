@@ -183,6 +183,6 @@ internal static class LineBlockPlanner
 	private static string GetTerminatorAfter(ITextSnapshot snapshot, int number)
 	{
 		int end = snapshot.GetLineByNumber(number).EndOffset;
-		return snapshot.GetText(end, LineTerminators.GetTerminatorLength(snapshot, end));
+		return snapshot.GetText(end, LineTerminatorProbe.GetTerminatorLength(snapshot, end));
 	}
 }

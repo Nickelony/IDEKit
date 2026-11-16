@@ -541,14 +541,14 @@ operation again a bounded number of times after short delays:
 ### Encoding
 
 A document records the `TextEncoding` it was read with in its `TextFileFormat`, and a save writes that encoding.
-`TextEncoding` and the codec belong to the
+`TextEncoding`, the codec, `TextFileFormat` and the line-terminator types belong to the
 [`Nickelony.Toolkit.TextFiles`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/README.md)
 package, which an application with no document store takes alone. A `TextEncoding` is a value keyed by
 code page. The presets, such as `TextEncoding.Utf8`, need no factory; `TextEncoding.FromCodePage(932)` makes any
 other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and UTF-7 are rejected.
 
 A host that wants the encoding, the line ending, the indentation and the final newline that a project asks for reads them with
-`EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle`, an `EndOfLineStyle`
+`EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle`, a `LineTerminatorStyle`
 and a `CharsetKind`, and leaves a setting `null` where no `.editorconfig` file sets it. The store applies none of them: a host maps them onto
 `DocumentOpenOptions` itself, and a host with an editor applies the final newline, the trailing whitespace and
 the line ending to the text before a save with the [save pass](EditorUsageGuide.md#save-pass).

@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text;
+namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>Detects the line terminator style that a text uses.</summary>
 /// <remarks>

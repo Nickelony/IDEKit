@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.Lsp.Provider.Tests;
 
 [TestClass]

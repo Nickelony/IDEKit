@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 

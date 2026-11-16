@@ -1,7 +1,8 @@
 # Text guide
 
 `Nickelony.CodeKit.Text` is the editor-neutral text model that the other `CodeKit` packages and `Nickelony.Lsp.Provider` build on, and it references
-only the [text diff](TextDiffGuide.md) leaf, which `TextIncrementalEditCalculator` compares lines with. This guide
+only the [text diff](TextDiffGuide.md) leaf, which `TextIncrementalEditCalculator` compares lines with, and the
+`Nickelony.Toolkit.TextFiles` leaf, which owns the line-terminator rules that the line maps apply. This guide
 covers the conventions that model follows, the choice between the line-shaped inputs, the text-edit kernel,
 diagnostic anchoring, and the trade-offs the package accepts deliberately. The types of every other area document
 themselves.
@@ -13,7 +14,7 @@ themselves.
   `TextLineMap` and `DiagnosticAnchorResolver` use zero-based line indexes.
 - **Line lengths and end offsets exclude the terminator.** LF, CRLF, and lone CR terminate a line, and CRLF
   counts as one terminator.
-- **A text's line terminator style** comes from `LineTerminatorDetector`, which reports `Mixed` for a text
+- **A text's line terminator style** comes from `LineTerminatorDetector` of `Nickelony.Toolkit.TextFiles`, which reports `Mixed` for a text
   with more than one terminator and `None` for one with none. `GetDisplayName` names a style for a status bar, and
   for `None` the platform's terminator, which the editor engines insert for the first new line.
 - **A plan converts the line terminators of a snapshot without copying it.** `LineTerminatorPlanner` returns one

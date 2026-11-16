@@ -669,20 +669,14 @@ codeEditor.ApplySavePass(
     {
         InsertFinalNewline = settings.InsertFinalNewline ?? false,
         TrimTrailingWhitespace = settings.TrimTrailingWhitespace ?? hostTrimSetting,
-        LineTerminator = settings.EndOfLine switch
-        {
-            EndOfLineStyle.CrLf => LineTerminatorStyle.CrLf,
-            EndOfLineStyle.Lf => LineTerminatorStyle.Lf,
-            EndOfLineStyle.Cr => LineTerminatorStyle.Cr,
-            _ => null,
-        },
+        LineTerminator = settings.EndOfLine,
     }
 );
 ```
 
-- The options mirror the `.editorconfig` settings of `Nickelony.Toolkit.TextFiles`, and `Nickelony.CodeKit.Editor`
-  takes no reference to that package, so the host maps them. A host without `.editorconfig` fills the options from
-  its own settings.
+- The options mirror the `.editorconfig` settings of `Nickelony.Toolkit.TextFiles`, and both use its
+  `LineTerminatorStyle`, so `settings.EndOfLine` goes in as it is. A host without `.editorconfig` fills the options
+  from its own settings.
 - The call returns `false`, with the document and the undo stack untouched, when the text already has the form.
 - The caret and the selection stay on their text, also when the final newline lands behind the caret, and a line
   that holds the caret or an end of the selection keeps its trailing whitespace.

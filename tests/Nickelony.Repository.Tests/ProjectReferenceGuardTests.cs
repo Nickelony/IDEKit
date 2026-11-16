@@ -24,7 +24,7 @@ public sealed class ProjectReferenceGuardTests
 	// so a new reference is a decision made here.
 	private static readonly (string Library, string[] MayReference)[] s_allowedReferences =
 	[
-		("CodeKit.Text", ["Toolkit.TextDiff"]),
+		("CodeKit.Text", ["Toolkit.TextDiff", "Toolkit.TextFiles"]),
 		("CodeKit.Text.Roslyn", ["CodeKit.Text"]),
 
 		(
@@ -37,12 +37,17 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
 				"Toolkit.TextDiff",
+				"Toolkit.TextFiles",
 				"Toolkit.TextSearch",
 				"Toolkit.WorkspaceState",
 			]
 		),
 
-		("CodeKit.Editor.Commands", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.Commands", "Toolkit.LocalPaths"]),
+		(
+			"CodeKit.Editor.Commands",
+			["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.Commands", "Toolkit.LocalPaths", "Toolkit.TextFiles"]
+		),
+
 		("CodeKit.Editor.Tasks", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths", "Toolkit.Tasks"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.ColorSpaces", "Toolkit.LocalPaths"]),
 
@@ -58,10 +63,11 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.AsyncCoordination",
 				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
+				"Toolkit.TextFiles",
 			]
 		),
 
-		("CodeKit.Markdown", ["CodeKit.Text", "Toolkit.ColorSpaces"]),
+		("CodeKit.Markdown", ["CodeKit.Text", "Toolkit.ColorSpaces", "Toolkit.TextFiles"]),
 		("CodeKit.TextMate", ["Toolkit.ColorSpaces"]),
 		("CodeKit.Themes", ["CodeKit.TextMate", "Toolkit.ColorSpaces"]),
 
@@ -87,6 +93,7 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.AsyncCoordination",
 				"Toolkit.LocalPaths",
 				"Toolkit.TextDiff",
+				"Toolkit.TextFiles",
 				"Toolkit.Undo",
 				"Toolkit.Windowing",
 			]
@@ -142,6 +149,7 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
 				"Toolkit.TextDiff",
+				"Toolkit.TextFiles",
 				"Toolkit.Theming.{Engine}",
 			]
 		),
@@ -252,6 +260,7 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.AsyncCoordination",
 				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
+				"Toolkit.TextFiles",
 			]
 		),
 	];
@@ -266,6 +275,7 @@ public sealed class ProjectReferenceGuardTests
 		"Toolkit.FileWatching",
 		"CodeKit.LanguageFeatures",
 		"Toolkit.LocalPaths",
+		"Toolkit.TextFiles",
 	];
 
 	[TestMethod]

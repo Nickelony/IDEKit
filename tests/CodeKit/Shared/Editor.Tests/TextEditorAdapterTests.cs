@@ -5,6 +5,7 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
@@ -15,6 +16,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 

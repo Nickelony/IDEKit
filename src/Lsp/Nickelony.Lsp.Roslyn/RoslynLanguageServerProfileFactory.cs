@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Lsp.Roslyn;
 

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Markdown.Model;
-using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Markdown;
 

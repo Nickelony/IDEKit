@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 

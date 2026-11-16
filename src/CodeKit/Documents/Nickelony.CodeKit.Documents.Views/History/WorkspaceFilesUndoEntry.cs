@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.History;

@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Drafts;
 

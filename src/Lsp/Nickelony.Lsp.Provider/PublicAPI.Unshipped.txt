@@ -229,7 +229,7 @@ Nickelony.Lsp.Provider.LanguageServerProfile.ResponsivenessProbe.get -> Nickelon
 Nickelony.Lsp.Provider.LanguageServerProfile.ResponsivenessProbe.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerDisplayName.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerDisplayName.init -> void
-Nickelony.Lsp.Provider.LanguageServerProfile.ServerLineTerminators.get -> Nickelony.CodeKit.Text.LineTerminatorMode
+Nickelony.Lsp.Provider.LanguageServerProfile.ServerLineTerminators.get -> Nickelony.Toolkit.TextFiles.LineTerminatorMode
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerLineTerminators.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.get -> string?
 Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.init -> void
