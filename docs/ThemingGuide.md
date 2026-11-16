@@ -139,7 +139,7 @@ TextMateTokenStyle style = theme.SemanticStyles.Resolve(token.Type, token.Modifi
   or nests too deeply, is an issue.
 - **The kind comes from the host, then the file, then the background.** The `kind` argument of `ReadFile`
   wins. Without it, the reader takes the `type` of the file, which is `dark`, `light`, `hc` or `hcLight`.
-- **Without a `type`, the background decides.** The kind is Light when the luminance of `editor.background` is
+- **Without a `type`, the background decides.** The kind is Light when the luma of `editor.background` is
   in the upper half of the range, Dark otherwise, and Dark when the file sets no background.
 - **The `uiTheme` of the extension names the kind.** Visual Studio Code names a theme's kind in the `uiTheme`
   of the extension that contributes the file, and the light themes it ships have no `type`.
