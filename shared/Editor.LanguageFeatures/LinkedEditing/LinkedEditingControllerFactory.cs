@@ -40,9 +40,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.LinkedEditing;
 public static class LinkedEditingControllerFactory
 {
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for the ranges that change together
-	/// with the one at the caret of <paramref name="editor"/>, shades them, and keeps their content equal as the user
-	/// types in one of them.
+	/// Creates a controller that shades the ranges that change together
+	/// with the one at the caret of <paramref name="editor"/>, and keeps their content equal as the user types.
 	/// </summary>
 	/// <param name="editor">The editor whose text and caret the controller reads and whose document it edits.</param>
 	/// <param name="documentUri">
@@ -66,14 +65,15 @@ public static class LinkedEditingControllerFactory
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The controller reads a change of the document after the whole update that holds it ended and before the update
-	/// closes its undo step, so the edit of the user and the edits that the controller writes into the other ranges
-	/// are one undo step. A move of the caret during the update waits for the change, so the linked ranges are current
-	/// when the controller compares them with the caret.
+	/// The controller asks <paramref name="provider"/> for the ranges that change together. It reads a change
+	/// of the document after the whole update that holds it ended and before the update closes its undo step,
+	/// so the edit of the user and the edits that the controller writes into the other ranges are one undo step.
+	/// A move of the caret during the update waits for the change, so the linked ranges are current when the controller
+	/// compares them with the caret.
 	/// </para>
 	/// <para>
-	/// When the editor replaces its document, the controller ends the linking and asks and writes nothing more,
-	/// so a host recreates it, as <see cref="LinkedEditingController.HandleDocumentReplaced"/> says.
+	/// When the editor replaces its document, the controller ends the linking and then neither asks
+	/// nor writes anything, so a host recreates it, as <see cref="LinkedEditingController.HandleDocumentReplaced"/> says.
 	/// </para>
 	/// </remarks>
 	public static LinkedEditingController Create(
