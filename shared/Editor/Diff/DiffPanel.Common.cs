@@ -118,9 +118,7 @@ public sealed partial class DiffPanel
 		_refreshTimer.Tick += (_, _) => Refresh();
 	}
 
-	/// <summary>
-	/// Raised after the original text changed, whether by the host or by a stage.
-	/// </summary>
+	/// <summary>Raised after the original text changed, whether by the host or by a stage.</summary>
 	public event EventHandler? OriginalTextChanged;
 
 	/// <summary>Raised after the modified text changed, whether by the host, by the user or by a revert.</summary>
