@@ -65,6 +65,42 @@ public sealed class FindPatternBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_AnExtendedPatternThatEndsInAComment_KeepsItsClosingGuard()
+	{
+		string pattern = FindPatternBuilder.Build("(?x)a b # the pair", useRegex: true, matchWholeWord: false);
+
+		Assert.AreEqual(Guarded("(?x)a b # the pair\n"), pattern);
+		Assert.IsTrue(new Regex(pattern, RegexOptions.Multiline).IsMatch("ab"));
+	}
+
+	[TestMethod]
+	public void Build_AnExtendedGroupWithAComment_ClosesAtItsLineBreakInAWholeWordMatch()
+	{
+		string pattern = FindPatternBuilder.Build("(?x: a|b # either\n)", useRegex: true, matchWholeWord: true);
+		var regex = new Regex(pattern, RegexOptions.Multiline);
+
+		Assert.IsTrue(regex.IsMatch("x a y"));
+		Assert.IsFalse(regex.IsMatch("xay"));
+	}
+
+	[TestMethod]
+	public void Build_AHashOutsideAnExtendedPattern_IsTextAndGetsNoLineBreak()
+	{
+		Assert.AreEqual(Guarded("a#b"), FindPatternBuilder.Build("a#b", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded("(?x:a#b\n)#"), FindPatternBuilder.Build("(?x:a#b\n)#", useRegex: true, matchWholeWord: false));
+		Assert.AreEqual(Guarded("(?x)a#b\n(?-x)#"), FindPatternBuilder.Build("(?x)a#b\n(?-x)#", useRegex: true, matchWholeWord: false));
+	}
+
+	[TestMethod]
+	public void Build_ALineBreakInAnExtendedPattern_StaysWhiteSpace()
+	{
+		string pattern = FindPatternBuilder.Build("(?x)a\nb", useRegex: true, matchWholeWord: false);
+
+		Assert.AreEqual(Guarded("(?x)a\nb"), pattern);
+		Assert.IsTrue(new Regex(pattern, RegexOptions.Multiline).IsMatch("ab"));
+	}
+
+	[TestMethod]
 	public void Build_ADollarAnchor_NeverHoldsBetweenTheCharactersOfACrlf()
 	{
 		var regex = new Regex(FindPatternBuilder.Build("$", useRegex: true, matchWholeWord: false), RegexOptions.Multiline);

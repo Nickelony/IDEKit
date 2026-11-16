@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -18,6 +19,9 @@ public static class FindPatternBuilder
 
 	// Holds everywhere but between the CR and the LF of one line terminator, so a match starts and ends outside it.
 	private const string LineTerminatorGuard = @"(?!(?<=\r)\n)";
+
+	// The characters that a pattern needs the rewrite for: an anchor, an escape, a line break, and the start of an (?x) comment.
+	private static readonly SearchValues<char> s_rewriteTriggers = SearchValues.Create("$\\\n#");
 
 	/// <summary>
 	/// Builds a regex pattern from the find text, escaping it when it is not already a regular expression.
@@ -45,6 +49,10 @@ public static class FindPatternBuilder
 	/// can match the CR, but never leave it behind alone. Literal find text gets the guard only when it holds
 	/// a line terminator. <c>^</c> needs <see cref="RegexOptions.Multiline"/>, which <see cref="BuildOptions"/> adds.
 	/// <see cref="RegexOptions.NonBacktracking"/> cannot run such a pattern, because it has no lookaround.
+	/// </para>
+	/// <para>
+	/// A pattern that turns on <c>(?x)</c> keeps its line breaks and <c>#</c> comments as typed, and a comment
+	/// that ends the pattern is closed with a line break, so it cannot swallow the guard.
 	/// </para>
 	/// </remarks>
 	public static string Build(string findText, bool useRegex, bool matchWholeWord)
@@ -83,21 +91,30 @@ public static class FindPatternBuilder
 		matchCase ? RegexOptions.Multiline : RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
 	// .NET anchors a multiline $ only before a line feed, so it never holds at the end of a CRLF line, and a \n matches the LF of a CRLF alone.
-	// The rewrite makes $ hold before a CRLF and \n match the whole CRLF. An escaped $, one inside a character class and one inside a group
-	// comment are text, and stay as they are, and so does a \r\n pair, which already names the whole line terminator.
+	// The rewrite makes $ hold before a CRLF and \n match the whole CRLF. An escaped $, one inside a character class, one inside a group
+	// comment and one inside the # comment of an (?x) pattern are text, and stay as they are, and so does a \r\n pair, which already names the
+	// whole line terminator. A line break of an (?x) pattern is white space, so it stays too, and a # comment that ends the pattern gets a line
+	// break, which ends it before the guard that the caller closes the pattern with.
 	private static string RewriteLineTerminators(string pattern)
 	{
-		if (pattern.AsSpan().IndexOfAny('$', '\\', '\n') < 0)
+		if (pattern.AsSpan().IndexOfAny(s_rewriteTriggers) < 0)
 			return pattern;
 
 		var builder = new StringBuilder(pattern.Length + 32);
+		var extended = new ExtendedMode();
+
 		int classDepth = 0;
 
 		for (int index = 0; index < pattern.Length; index++)
 		{
 			char character = pattern[index];
 
-			if (character == '\\' && index + 1 < pattern.Length)
+			if (extended.IsInComment)
+			{
+				builder.Append(character);
+				extended.IsInComment = character != '\n';
+			}
+			else if (character == '\\' && index + 1 < pattern.Length)
 			{
 				index = AppendEscape(builder, pattern, index, isInClass: classDepth > 0);
 			}
@@ -113,11 +130,62 @@ public static class FindPatternBuilder
 			}
 			else
 			{
-				index = AppendOutsideClass(builder, pattern, index, ref classDepth);
+				index = AppendOutsideClass(builder, pattern, index, ref classDepth, extended);
 			}
 		}
 
+		if (extended.IsInComment)
+			builder.Append('\n');
+
 		return builder.ToString();
+	}
+
+	// Follows whether the (?x) option holds, which makes # start a comment and a line break white space. The option is scoped by the group that
+	// sets it, so each open group keeps the state to return to.
+	private sealed class ExtendedMode
+	{
+		private readonly Stack<bool> _enclosing = new();
+
+		internal bool IsOn { get; private set; }
+
+		internal bool IsInComment { get; set; }
+
+		internal void OpenGroup(string pattern, int index)
+		{
+			_enclosing.Push(IsOn);
+
+			// An option group is (? followed by the letters of the options, with a - before the ones to turn off, and then ) or :.
+			if (index + 1 >= pattern.Length || pattern[index + 1] != '?')
+				return;
+
+			int end = index + 2;
+
+			bool turnsOn = true;
+			bool? extended = null;
+
+			for (; end < pattern.Length && pattern[end] is 'i' or 'm' or 'n' or 's' or 'x' or '-'; end++)
+			{
+				if (pattern[end] == '-')
+					turnsOn = false;
+				else if (pattern[end] == 'x')
+					extended = turnsOn;
+			}
+
+			if (end >= pattern.Length || pattern[end] is not (')' or ':'))
+				return;
+
+			// An option group with no colon sets the option for the rest of the group that holds it, and opens no group of its own.
+			if (pattern[end] == ')')
+				_enclosing.Pop();
+
+			IsOn = extended ?? IsOn;
+		}
+
+		internal void CloseGroup()
+		{
+			if (_enclosing.Count > 0)
+				IsOn = _enclosing.Pop();
+		}
 	}
 
 	// Appends the escape at the index, and answers the index of its last character. A \n outside a class is a whole line terminator, and a \r\n pair
@@ -144,7 +212,7 @@ public static class FindPatternBuilder
 	}
 
 	// Appends the character at the index, or the construct that it opens, and answers the index of its last character.
-	private static int AppendOutsideClass(StringBuilder builder, string pattern, int index, ref int classDepth)
+	private static int AppendOutsideClass(StringBuilder builder, string pattern, int index, ref int classDepth, ExtendedMode extended)
 	{
 		char character = pattern[index];
 
@@ -171,8 +239,30 @@ public static class FindPatternBuilder
 
 				return index + length - 1;
 
+			case '(':
+				extended.OpenGroup(pattern, index);
+				builder.Append(character);
+
+				return index;
+
+			case ')':
+				extended.CloseGroup();
+				builder.Append(character);
+
+				return index;
+
+			case '#' when extended.IsOn:
+				extended.IsInComment = true;
+				builder.Append(character);
+
+				return index;
+
 			case '$':
 				builder.Append(LineEndAssertion);
+				return index;
+
+			case '\n' when extended.IsOn:
+				builder.Append(character);
 				return index;
 
 			case '\n':
