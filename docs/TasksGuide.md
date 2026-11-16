@@ -41,7 +41,7 @@ TaskRunResult result = await new TaskRunner().RunAsync(
 ```
 
 A tool that prints `lib/util.lua(2,3): error LUA1: unexpected symbol` gives one `ProblemMatch` with the severity
-`Error`, the code `LUA1`, the line 2, the column 3 and the full path of `lib/util.lua` below the working folder.
+`Error`, the code `LUA1`, the line 2, the column 3 and the full path of `lib/util.lua` below the working directory.
 
 ## Problem matchers
 
@@ -93,7 +93,7 @@ Patterns =
 ### File names
 
 The `FileLocation` rule decides how the file name that the tool printed becomes a full path. `FileRootPath` is the folder
-a relative name is relative to, and a matcher without one takes the working folder of its task.
+a relative name is relative to, and a matcher without one takes the working directory of its task.
 
 | `ProblemFileLocationMode` | A name that is fully qualified | A name that is not |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ project root, still finds its file below the folder. A name that forms no path l
 
 ## Variables
 
-The command, each argument, the working folder, each value of the environment and the `FileRootPath` of a matcher may
+The command, each argument, the working directory, each value of the environment and the `FileRootPath` of a matcher may
 hold variables, written `${name}`. `TaskRunner` expands them with the `TaskContext` of the request, and
 `TaskVariableExpander.Expand` expands any string the same way and returns a `TaskVariableExpansion` that lists the
 names nothing defined.
@@ -129,7 +129,7 @@ names nothing defined.
 ## Running a task
 
 `TaskRunner.RunAsync` expands the variables, starts the tool through an `IProcessRunner` with both output streams
-redirected and the input closed, and reads every line through the matchers while the tool runs. The working folder
+redirected and the input closed, and reads every line through the matchers while the tool runs. The working directory
 is the one the task names, or else the workspace folder of the context, or else the folder of the host.
 
 - **The callbacks run on the pool, one at a time.** `OutputLineReceived` and `ProblemsPublished` run on the thread that

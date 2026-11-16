@@ -68,10 +68,10 @@ internal sealed class ServerGlobMatcher
 	}
 
 	/// <summary>Writes a path relative to a folder, with forward slashes.</summary>
-	/// <param name="directory">The normalized folder.</param>
+	/// <param name="folder">The normalized folder.</param>
 	/// <param name="path">The normalized path below it.</param>
 	/// <returns>The relative path.</returns>
-	internal static string RelativeTo(string directory, string path) => Path.GetRelativePath(directory, path).Replace('\\', '/');
+	internal static string RelativeTo(string folder, string path) => Path.GetRelativePath(folder, path).Replace('\\', '/');
 
 	/// <summary>Expands the <c>{a,b}</c> alternatives of a pattern into separate patterns.</summary>
 	/// <param name="pattern">The pattern, which may nest alternatives.</param>

@@ -73,7 +73,7 @@ public sealed record ProblemMatcher
 
 	/// <summary>
 	/// The folder that a relative file name is relative to, or <see langword="null"/> for the folder that the session
-	/// is created with, which is the working folder of a task.
+	/// is created with, which is the working directory of a task.
 	/// </summary>
 	public string? FileRootPath { get; init; }
 

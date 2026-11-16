@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Tasks;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The command, each argument, the working folder,
+/// The command, each argument, the working directory,
 /// each value of the environment and the <see cref="ProblemMatcher.FileRootPath"/> of each matcher may hold variables,
 /// which <see cref="TaskVariableExpander"/> documents and <see cref="TaskRunner"/> expands before it starts the tool.
 /// </para>
@@ -86,7 +86,7 @@ public sealed record TaskDefinition
 	/// The folder the tool runs in, or <see langword="null"/> for <see cref="TaskContext.WorkspaceFolderPath"/>.
 	/// </summary>
 	/// <remarks>
-	/// Without a workspace folder either, the tool inherits the working folder of the host.
+	/// Without a workspace folder either, the tool inherits the working directory of the host.
 	/// </remarks>
 	public string? WorkingDirectory { get; init; }
 

@@ -31,8 +31,8 @@ internal sealed class EditorPathResolver
 
 	/// <summary>Resolves a path argument, where no path means the active document.</summary>
 	/// <remarks>
-	/// A path is a <c>file</c> URI, a URI of a scheme the options list, or a local path, and a relative
-	/// path starts at the first workspace folder, because the working folder of the process means nothing to a caller.
+	/// A path is a <c>file</c> URI, a URI of a scheme the options list, or a local path, and a relative path
+	/// starts at the first workspace folder, because the working directory of the process means nothing to a caller.
 	/// A text of one letter and a colon is a drive, so it is a local path.
 	/// </remarks>
 	internal DocumentUri ResolveUri(string? path)

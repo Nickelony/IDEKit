@@ -60,7 +60,7 @@ public sealed class FakeCompilerTests
 	}
 
 	[TestMethod]
-	public void Check_OneFile_ReadsOnlyThatFileAndNamesItRelativeToTheWorkingFolder()
+	public void Check_OneFile_ReadsOnlyThatFileAndNamesItRelativeToTheWorkingDirectory()
 	{
 		using TemporaryFolder directory = CreateFolder();
 

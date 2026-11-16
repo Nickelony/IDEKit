@@ -44,7 +44,7 @@ reported success.
   sets the old file aside as `.{guid}.bak` while it runs, and that file is removed or put back on every path by the
   same rules.
 - **`Written` does not promise that the directory entry is on disk.** The flush covers the content of the staged
-  file and not the folder, so a power loss right after a write can still bring back what the folder held
+  file and not the directory, so a power loss right after a write can still bring back what the directory held
   before: the old file, or no file for a create.
 - **Each write costs a device flush**, so the package does not suit a file that changes on every keystroke.
 - **The folder must exist.** The writer does not create it, and a write into a missing folder ends as

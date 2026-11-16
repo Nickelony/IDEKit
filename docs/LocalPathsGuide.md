@@ -17,7 +17,7 @@ string map = LocalPath.Normalize(@"C:/Maps/../Maps/Level.map");                 
 var known = new HashSet<string>(policy.Comparer) { map };
 
 bool same = known.Contains(LocalPath.Normalize(@"c:\maps\LEVEL.MAP"));              // true on Windows and macOS
-bool inside = LocalPath.IsFolderOrDescendant(map, @"C:\Maps", policy);           // true
+bool inside = LocalPath.IsFolderOrDescendant(map, @"C:\Maps", policy);              // true
 string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy);   // "Rooms"
 ```
 

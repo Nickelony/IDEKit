@@ -67,7 +67,7 @@ public sealed class TaskRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_ATaskWithNoWorkingFolder_RunsInTheWorkspaceFolder()
+	public async Task RunAsync_ATaskWithNoWorkingDirectory_RunsInTheWorkspaceFolder()
 	{
 		var runner = ScriptedProcessRunner.Printing([]);
 
@@ -85,7 +85,7 @@ public sealed class TaskRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_NoWorkingFolderAnywhere_InheritsTheFolderOfTheHost()
+	public async Task RunAsync_NoWorkingDirectoryAnywhere_InheritsTheWorkingDirectoryOfTheHost()
 	{
 		var runner = ScriptedProcessRunner.Printing([]);
 
@@ -245,7 +245,7 @@ public sealed class TaskRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_AMatcherWithNoFolder_ReadsRelativeNamesAgainstTheWorkingFolder()
+	public async Task RunAsync_AMatcherWithNoFolder_ReadsRelativeNamesAgainstTheWorkingDirectory()
 	{
 		var runner = ScriptedProcessRunner.Printing(["a.cs(1,2): error E1: text"]);
 		TaskDefinition task = TestMatchers.Task(TestMatchers.Flat()) with { WorkingDirectory = Path.Combine(s_folder, "work") };

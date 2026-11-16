@@ -18,7 +18,7 @@ public sealed record TaskContext
 	private IReadOnlyDictionary<string, string>? _environmentVariables;
 
 	/// <summary>
-	/// The folder that <c>${workspaceFolder}</c> names, and the working folder of a task
+	/// The folder that <c>${workspaceFolder}</c> names, and the working directory of a task
 	/// that names none; <see langword="null"/> when the host has none.
 	/// </summary>
 	public string? WorkspaceFolderPath { get; init; }

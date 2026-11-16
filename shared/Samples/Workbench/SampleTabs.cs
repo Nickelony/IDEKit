@@ -678,7 +678,7 @@ internal sealed class SampleTabs : IDisposable
 	internal string? FindUnpinReason() => FindNoDocumentReason() ?? (Layout.ActiveTab is { IsPinned: false } ? "The tab is not pinned." : null);
 
 	// A path names an open document, and no path means the active one. A document that is not open has no editor text to read. A relative path
-	// starts at the open folder, because the working folder of the process means nothing to a caller.
+	// starts at the open folder, because the working directory of the process means nothing to a caller.
 	internal SamplePane RequireDocument(string? path)
 	{
 		if (string.IsNullOrWhiteSpace(path))

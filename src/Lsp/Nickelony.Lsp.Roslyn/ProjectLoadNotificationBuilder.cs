@@ -187,14 +187,14 @@ internal static class ProjectLoadNotificationBuilder
 	/// <summary>
 	/// Lists the files or the folders that a folder holds, without the hidden, the system and the link entries.
 	/// </summary>
-	/// <param name="directory">The folder to list.</param>
+	/// <param name="folder">The folder to list.</param>
 	/// <param name="directories">
 	/// <see langword="true"/> to list the folders; <see langword="false"/> to list the files.
 	/// </param>
 	/// <returns>The full paths of the entries, in no particular order.</returns>
-	private static FileSystemEnumerable<string> ListEntries(string directory, bool directories)
+	private static FileSystemEnumerable<string> ListEntries(string folder, bool directories)
 	{
-		return new(directory, static (ref FileSystemEntry entry) => entry.ToFullPath(), s_enumerationOptions)
+		return new(folder, static (ref FileSystemEntry entry) => entry.ToFullPath(), s_enumerationOptions)
 		{
 			ShouldIncludePredicate = (ref FileSystemEntry entry) => entry.IsDirectory == directories && !FileSystemLinkProbe.IsLink(ref entry),
 		};

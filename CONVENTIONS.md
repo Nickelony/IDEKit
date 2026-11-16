@@ -186,7 +186,7 @@ Each concept below has one word in every package.
   that relative paths resolve against (`baseDirectory`, as `AppContext.BaseDirectory` and Roslyn have it), and the
   subdirectories of a recursion option (`IncludeSubdirectories`).
 - **A name that a format or a specification spells.** The resource and data directories of a PE image,
-  `XDG_DATA_DIRS`, the `Directories` key of an icon theme, and `inode/directory`.
+  `XDG_DATA_DIRS` and `XDG_RUNTIME_DIR`, the `Directories` key of an icon theme, and `inode/directory`.
 
 A name that only resembles a BCL member is not a mirror. An operation of the document store or the explorer is a
 folder operation even when it ends in a `Directory.Move`, and a name that the LSP fixes keeps the LSP's word

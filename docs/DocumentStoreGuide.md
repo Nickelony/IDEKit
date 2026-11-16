@@ -526,7 +526,7 @@ the cleanup's retries, leaves the `.{guid}.tmp` file beside the destination, and
 during a case-only move leaves the file at `<sourcePath>.{guid}.rename`.
 A host that needs a clean tree removes them itself.
 
-The write flushes the staged bytes to the device before it publishes them, but it does not fsync the folder
+The write flushes the staged bytes to the device before it publishes them, but it does not fsync the directory
 that the publishing replace or move changes. A power loss shortly after a reported write can therefore leave the
 previous content at the destination, with the temporary file beside it.
 

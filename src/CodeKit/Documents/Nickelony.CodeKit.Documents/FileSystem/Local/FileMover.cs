@@ -167,7 +167,7 @@ internal sealed class FileMover
 		{
 			return new FileMoveResult(
 				FileMoveOutcome.MoveFailed,
-				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, "The source directory does not exist.")
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, "The source folder does not exist.")
 			);
 		}
 

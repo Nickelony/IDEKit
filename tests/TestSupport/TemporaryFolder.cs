@@ -15,7 +15,7 @@ namespace Nickelony.Testing;
 /// </remarks>
 internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 {
-	public string Path { get; } = CreateDirectory(prefix);
+	public string Path { get; } = CreateFolder(prefix);
 
 	/// <summary>
 	/// Creates a folder in which two names that differ only in case are two entries, or ends the test
@@ -28,23 +28,23 @@ internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 	/// </remarks>
 	public static TemporaryFolder CreateCaseSensitive(string prefix = "test-")
 	{
-		var directory = new TemporaryFolder(prefix);
+		var folder = new TemporaryFolder(prefix);
 
 		try
 		{
 			if (OperatingSystem.IsWindows())
-				MarkCaseSensitive(directory.Path);
+				MarkCaseSensitive(folder.Path);
 
-			if (!HoldsCaseVariantsApart(directory.Path))
+			if (!HoldsCaseVariantsApart(folder.Path))
 				Assert.Inconclusive("This file system does not hold apart two names that differ only in case.");
 		}
 		catch
 		{
-			directory.Dispose();
+			folder.Dispose();
 			throw;
 		}
 
-		return directory;
+		return folder;
 	}
 
 	/// <summary>Returns the absolute path of <paramref name="fileName"/> inside the folder.</summary>
@@ -55,19 +55,19 @@ internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 	public void Dispose() => DeleteBestEffort(Path);
 
 	/// <summary>
-	/// Deletes <paramref name="directoryPath"/> recursively when it exists, swallowing the file-system exceptions
+	/// Deletes <paramref name="folderPath"/> recursively when it exists, swallowing the file-system exceptions
 	/// a best-effort teardown should not surface.
 	/// </summary>
 	/// <remarks>
 	/// A lingering file handle, a locked folder, or an antivirus scan can briefly block the recursive delete;
 	/// cleanup must not fail a test that already ran. The operating system reaps the leftover.
 	/// </remarks>
-	public static void DeleteBestEffort(string directoryPath)
+	public static void DeleteBestEffort(string folderPath)
 	{
 		try
 		{
-			if (Directory.Exists(directoryPath))
-				Directory.Delete(directoryPath, recursive: true);
+			if (Directory.Exists(folderPath))
+				Directory.Delete(folderPath, recursive: true);
 		}
 		catch (IOException)
 		{
@@ -79,11 +79,11 @@ internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 		}
 	}
 
-	private static void MarkCaseSensitive(string emptyDirectory)
+	private static void MarkCaseSensitive(string emptyFolder)
 	{
 		var startInfo = new ProcessStartInfo("fsutil.exe") { CreateNoWindow = true, UseShellExecute = false };
 
-		foreach (string argument in new[] { "file", "setCaseSensitiveInfo", emptyDirectory, "enable" })
+		foreach (string argument in new[] { "file", "setCaseSensitiveInfo", emptyFolder, "enable" })
 			startInfo.ArgumentList.Add(argument);
 
 		try
@@ -99,17 +99,17 @@ internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 		}
 	}
 
-	private static bool HoldsCaseVariantsApart(string directoryPath)
+	private static bool HoldsCaseVariantsApart(string folderPath)
 	{
-		string lower = System.IO.Path.Combine(directoryPath, "probe.txt");
-		string upper = System.IO.Path.Combine(directoryPath, "PROBE.TXT");
+		string lower = System.IO.Path.Combine(folderPath, "probe.txt");
+		string upper = System.IO.Path.Combine(folderPath, "PROBE.TXT");
 
 		try
 		{
 			File.WriteAllText(lower, string.Empty);
 			File.WriteAllText(upper, string.Empty);
 
-			return Directory.GetFiles(directoryPath).Length == 2;
+			return Directory.GetFiles(folderPath).Length == 2;
 		}
 		finally
 		{
@@ -118,7 +118,7 @@ internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 		}
 	}
 
-	private static string CreateDirectory(string prefix)
+	private static string CreateFolder(string prefix)
 	{
 		string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), prefix + Guid.NewGuid().ToString("N"));
 

@@ -408,7 +408,7 @@ skipped files, and the option reads them.
 
 `FileTreeSource` lists the files below one root folder. Visual Studio's Solution Explorer shows a solution as
 one tree: the solution at the top, solution folders that exist only in the solution file, a node per project,
-and below each project the folders and files of its folder, without `bin` and `obj`. A host that is not a
+and below each project the folders and files of the project's folder, without `bin` and `obj`. A host that is not a
 .NET IDE has the same shape when it holds several project folders; the file explorer of TombIDE shows one root
 folder today (`FileExplorerToolWindow.RootDirectoryPath`).
 
