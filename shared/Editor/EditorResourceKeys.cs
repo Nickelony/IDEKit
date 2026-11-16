@@ -118,13 +118,13 @@ public static class EditorResourceKeys
 	public static ResourceKey EditorSurfaceFoldingPlaceholderForeground { get; } =
 		Create(typeof(EditorSurface), nameof(EditorSurfaceFoldingPlaceholderForeground));
 
-	/// <summary>The background of the find bar.</summary>
+	/// <summary>The brush that the find bar paints as its background, which the theme files set.</summary>
 	public static ResourceKey FindBarBackground { get; } = Create(typeof(FindBar), nameof(FindBarBackground));
 
 	/// <summary>The color of the text and the glyphs of the find bar.</summary>
 	public static ResourceKey FindBarForeground { get; } = Create(typeof(FindBar), nameof(FindBarForeground));
 
-	/// <summary>The border brush of the find bar.</summary>
+	/// <summary>The brush that the find bar paints as its border, which the theme files set.</summary>
 	public static ResourceKey FindBarBorderBrush { get; } = Create(typeof(FindBar), nameof(FindBarBorderBrush));
 
 	/// <summary>The thickness of the border of the find bar, as a <c>Thickness</c>.</summary>
@@ -354,16 +354,21 @@ public static class EditorResourceKeys
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Editor.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>
-	/// The style of the text editor, a <c>Style</c> that <see cref="EditorSurface.ApplyStyle"/> applies;
-	/// a host calls that method for an editor of its own, because it also starts the followers that keep the keys
-	/// that a style cannot hold, and overrides this key to change the style.
+	/// The style of the text editor, a <c>Style</c> that <see cref="EditorSurface.ApplyStyle"/> applies.
 	/// </summary>
+	/// <remarks>
+	/// A host calls <see cref="EditorSurface.ApplyStyle"/> for an editor of its own, because it also starts
+	/// the followers that keep the keys that a style cannot hold. A host overrides this key to change the style.
+	/// </remarks>
 	public static ResourceKey EditorSurfaceStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceStyle));
 
 	/// <summary>
-	/// The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps
-	/// the syntax colors. Avalonia keeps the syntax colors under a tint in every variant, so only WPF has this key.
+	/// The color of the selected text while Windows runs a high-contrast theme; outside it, the text keeps
+	/// the syntax colors.
 	/// </summary>
+	/// <remarks>
+	/// Avalonia keeps the syntax colors under a tint in every variant, so only WPF has this key.
+	/// </remarks>
 	public static ResourceKey EditorSurfaceSelectionForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionForeground));
 
 	/// <summary>
