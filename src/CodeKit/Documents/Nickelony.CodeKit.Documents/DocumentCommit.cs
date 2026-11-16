@@ -33,8 +33,8 @@ public enum DocumentCommitOutcome
 	OperationInProgress = 5,
 
 	/// <summary>
-	/// The file differs from the expected stamp; a write checks it against a fresh capture, and a clean no-op
-	/// against the tracked stamp.
+	/// The expected stamp disagrees with the store's state; a write checks it against a fresh capture of the file,
+	/// and a clean no-op against the tracked stamp.
 	/// </summary>
 	ExternalFileConflict = 6,
 
