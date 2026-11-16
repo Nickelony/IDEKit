@@ -32,9 +32,9 @@ Only disposal ends a call with a result that is not ready and has no failure. A 
 startup fails the attempt with a `LanguageServerConnectionUnavailableException` that names the exit code. Any
 step can meet the exit: the check right after the session is activated, the `initialize` request that the loss
 ended, or the handshake that found its session invalidated. A lost connection can close before its process
-reports the exit, so the attempt waits a short grace period for the exit code. A disposal does not wait. A
-server that exceeded an output bound reports that bound instead. A server's error answer to a request stays
-that answer, even when the process exits after it.
+reports the exit, so the attempt waits a short grace period for the exit code, except under a disposal, which
+does not wait. A server that exceeded an output bound reports that bound instead. A server's error answer to a
+request stays that answer, even when the process exits after it.
 
 `HandshakeRunner` completes the handshake of an activated session in this order: it refreshes the settings
 snapshot, sends the `initialize` request, captures the server's capabilities, sends `initialized`, sends the
@@ -68,9 +68,9 @@ detached session in the background, after every earlier disposal. A slow teardow
 connection thread that reported the failure, and two failures never tear down their resources at the same
 time.
 
-A session that fails during startup is disposed before `EnsureStartedAsync` returns. The exception is a
-session that the supervisor detached for a process exit or a disconnect. That session went to
-`FailedSessionDisposer`, so its disposal can finish after the call returns.
+A session that fails during startup is disposed before `EnsureStartedAsync` returns, except a session that the
+supervisor detached for a process exit or a disconnect. That session went to `FailedSessionDisposer`, so its
+disposal can finish after the call returns.
 
 ## `SessionTeardown`
 
