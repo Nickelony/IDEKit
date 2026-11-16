@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 /// the lines of an answer onto.
 /// </param>
 /// <param name="ShowFolds">
-/// Shows the folds of a new answer in the editor, for example as the sections of a folding margin.
-/// The controller calls it with the folds in start order, an empty list included, and the offsets address the text
-/// that <paramref name="GetText"/> returned when the request started.
+/// Shows the folds of a new answer, such as the sections of a folding margin. The controller calls it with the folds
+/// in start order, an empty list included; the offsets address the text that <paramref name="GetText"/> returned
+/// when the request started.
 /// </param>
 /// <param name="Detach">
 /// The optional hook that releases the editor wiring,

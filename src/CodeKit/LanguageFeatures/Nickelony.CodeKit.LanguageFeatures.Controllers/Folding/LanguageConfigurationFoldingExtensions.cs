@@ -11,9 +11,9 @@ public static class LanguageConfigurationFoldingExtensions
 	/// <param name="configuration">The language configuration.</param>
 	/// <param name="tabSize">The width of a tab in columns, which the indentation of a line counts.</param>
 	/// <returns>
-	/// Options whose region markers are the <c>folding.markers</c> of the configuration, whose bracket pairs
-	/// are its <c>brackets</c>, whose comments are its comment syntax, and whose indentation fold keeps the blank lines
-	/// at the end of a block when the configuration declares <c>offSide</c>.
+	/// Options with the region markers of the <c>folding.markers</c>, the bracket pairs of <c>brackets</c>,
+	/// and the comment syntax of the configuration; the indentation fold keeps the blank lines at a block's end
+	/// when it declares <c>offSide</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="configuration"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="tabSize"/> is less than <c>1</c>.</exception>

@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 /// <para>
 /// The controller maps the lines of each answer onto the offsets of the text it asked about, with the rules of the planner that
 /// <see cref="FoldPlan"/> documents, and hands the folds to the host. An answer that arrives after an edit is dropped, because its lines
-/// describe text that is gone, so the shown folds stay until the answer to the newest text arrives. A request that fails keeps the shown folds
+/// describe text that is gone, so the shown folds stay until the newest answer arrives. A request that fails keeps the shown folds
 /// and logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes them.
 /// </para>
 /// <para>
