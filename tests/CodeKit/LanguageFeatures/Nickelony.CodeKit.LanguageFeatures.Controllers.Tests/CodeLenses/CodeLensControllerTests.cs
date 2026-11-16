@@ -108,6 +108,24 @@ public sealed class CodeLensControllerTests
 	}
 
 	[TestMethod]
+	public void TheShownRange_IsReadBeforeTheShow_BecauseTheShowInvalidatesTheLayoutOfTheEditor()
+	{
+		using var host = new Host();
+		var unresolved = new CodeLens(new TextRange(15, 0));
+
+		host.Provider.Answer = [unresolved];
+
+		// The editor has no valid layout once the lenses are shown, until it measures again and reports a viewport change.
+		host.VisibleRange = () => host.Shown.Count > 0 ? null : new TextRange(0, host.Text.Length);
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count >= 2 && host.Shown[^1].All(lens => lens.Title is not null));
+
+		Assert.AreSame(unresolved, Assert.ContainsSingle(host.Provider.Resolved));
+	}
+
+	[TestMethod]
 	public void OnlyTheLensesInTheShownRange_AreResolved_OnOpenAndAfterEachEdit()
 	{
 		using var host = new Host();

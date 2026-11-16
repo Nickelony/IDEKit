@@ -311,9 +311,11 @@ public sealed partial class CodeLensController : IDisposable
 							List<CodeLens> listed = [.. lenses.Where(lens => lens.Range.FitsWithin(text.Length))];
 
 							_list = new LensList(generation, listed, resolveToken);
-							Show([.. listed]);
 
+							// The shown lines are read before the show, because the show redraws the text view and invalidates its visual lines until the next layout.
 							ResolveVisibleLenses();
+
+							Show([.. listed]);
 						}),
 
 					onFailure: exception =>

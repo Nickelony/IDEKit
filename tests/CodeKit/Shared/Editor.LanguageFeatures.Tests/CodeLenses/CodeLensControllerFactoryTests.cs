@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
@@ -166,6 +167,49 @@ public sealed class CodeLensControllerFactoryTests
 		}
 	}
 
+	[TestMethod]
+	public void TheLensesOfTheShownLines_AreResolvedWhenTheAnswerArrives_NotAfterAnotherSettleDelay()
+	{
+		string source = string.Join("\n", Enumerable.Range(0, 200).Select(index => $"local function f{index}() end"));
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(source, null);
+
+		using (window)
+		{
+			var provider = new ResolvingProvider(
+				[.. Enumerable.Range(0, 200).Select(index => new CodeLens(new TextRange(editor.Document.GetLineByNumber(index + 1).Offset, 0)))]
+			);
+
+			TimeSpan settleDelay = TimeSpan.FromSeconds(3.0);
+
+			using CodeLensController controller = CodeLensControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				tryRunAsync: (_, _) => Task.FromResult(true),
+				presentation: null,
+				marginLines: 0,
+
+				options: CodeLensControllerOptions.Default with
+				{
+					SettleDelay = settleDelay,
+				},
+
+				logger: null
+			);
+
+			editor.TextArea.TextView.EnsureVisualLines();
+			DispatcherTestHelpers.PumpUntil(() => provider.FirstResolveAt is not null, TimeSpan.FromSeconds(10.0));
+
+			Assert.IsNotNull(provider.FirstAnswerAt);
+
+			Assert.IsLessThan(
+				settleDelay / 2,
+				provider.FirstResolveAt!.Value - provider.FirstAnswerAt.Value,
+				"The offsets of the answer are current, so the resolve calls of the lines on show do not wait for the settle delay again."
+			);
+		}
+	}
+
 	private static CodeLensController Create(
 		TextEditor editor,
 		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
@@ -235,6 +279,14 @@ public sealed class CodeLensControllerFactoryTests
 	{
 		private readonly object _lock = new();
 		private readonly HashSet<int> _resolved = [];
+		private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+		private long _firstAnswerTicks = -1;
+		private long _firstResolveTicks = -1;
+
+		internal TimeSpan? FirstAnswerAt => ToTime(Interlocked.Read(ref _firstAnswerTicks));
+
+		internal TimeSpan? FirstResolveAt => ToTime(Interlocked.Read(ref _firstResolveTicks));
 
 		internal IReadOnlyCollection<int> Resolved
 		{
@@ -245,16 +297,23 @@ public sealed class CodeLensControllerFactoryTests
 			}
 		}
 
-		public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult<IReadOnlyList<CodeLens>?>(lenses);
+		public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default)
+		{
+			Interlocked.CompareExchange(ref _firstAnswerTicks, _clock.Elapsed.Ticks, -1);
+			return Task.FromResult<IReadOnlyList<CodeLens>?>(lenses);
+		}
 
 		public Task<CodeLens> ResolveAsync(CodeLens lens, CancellationToken cancellationToken = default)
 		{
+			Interlocked.CompareExchange(ref _firstResolveTicks, _clock.Elapsed.Ticks, -1);
+
 			lock (_lock)
 				_resolved.Add(lens.Range.Offset);
 
 			return Task.FromResult(new CodeLens(lens.Range, "1 reference", new CodeActionCommand("1 reference", "show.references")));
 		}
+
+		private static TimeSpan? ToTime(long ticks) => ticks < 0 ? null : TimeSpan.FromTicks(ticks);
 	}
 
 	private sealed class EmptyProvider : ICodeLensProvider
