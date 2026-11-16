@@ -8,14 +8,8 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// <remarks>
 /// <para>
 /// A symbolic link and a junction have a link target and can loop or lead out of the root,
-/// so a walk skips them. Windows also sets the reparse-point attribute on entries that read as ordinary
-/// files and folders and have no link target, such as a placeholder of a cloud-sync provider (OneDrive files on demand)
-/// and a deduplicated file.
-/// </para>
-/// <para>
-/// The attribute alone cannot tell the two apart, and a process in the expose mode of the placeholder compatibility
-/// setting sees every file and folder of a synced folder with it, so a walk that skips by the attribute lists
-/// nothing there.
+/// so a walk skips them. Windows also sets the reparse-point attribute on entries that have no link target,
+/// such as a cloud-sync placeholder and a deduplicated file, so the attribute alone cannot tell the two apart.
 /// </para>
 /// <list type="bullet">
 /// <item>
@@ -35,6 +29,11 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// </description>
 /// </item>
 /// </list>
+/// <para>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#links">local paths guide</see>
+/// covers the walk example and the expose mode of the placeholder compatibility setting, in which a process sees
+/// every entry of a synced folder with the attribute.
+/// </para>
 /// </remarks>
 public static class FileSystemLinkProbe
 {

@@ -280,9 +280,9 @@ public static class LocalPath
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>
-	/// The path below the first root that holds the folder, written with slashes, with the name of the root in front
-	/// when there are several roots. A root itself is <see langword="null"/> when there is one root and its name
-	/// when there are several. A folder that no root holds is its normalized path.
+	/// The path below the first root that holds the folder, in slashes, with the root's name in front
+	/// when there are several roots. A root itself is <see langword="null"/> for one root, and its name for several.
+	/// A folder that no root holds is its normalized path.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedRoots"/>, an entry of it or <paramref name="normalizedFolder"/>
@@ -312,9 +312,9 @@ public static class LocalPath
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
 	/// <param name="comparer">The comparer that decides whether the folder lies below a root.</param>
 	/// <returns>
-	/// The path below the first root that holds the folder, written with slashes, with the name of the root in front
-	/// when there are several roots. A root itself is <see langword="null"/> when there is one root and its name
-	/// when there are several. A folder that no root holds is its normalized path.
+	/// The path below the first root that holds the folder, in slashes, with the root's name in front
+	/// when there are several roots. A root itself is <see langword="null"/> for one root, and its name for several.
+	/// A folder that no root holds is its normalized path.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedRoots"/>, an entry of it, <paramref name="normalizedFolder"/>
@@ -387,8 +387,10 @@ public static class LocalPath
 	}
 
 	// The extended-length forms of a drive or share path name the file that the standard form names, and the text of a file URI cannot carry
-	// the prefix, so the prefix goes and both spellings are one path. GetFullPath leaves the dot segments of an extended path alone, so the
-	// prefix goes before it runs. A volume form without a drive or share stays prefixed, and the check after GetFullPath rejects it.
+	// the prefix, so the prefix goes and both spellings are one path.
+	//
+	// GetFullPath leaves the dot segments of an extended path alone, so the prefix goes before it runs. A volume form without a drive or
+	// share stays prefixed, and the check after GetFullPath rejects it.
 	private static string StripExtendedLengthPrefixOnWindows(string path)
 	{
 		if (path.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase))
@@ -401,8 +403,10 @@ public static class LocalPath
 	}
 
 	// GetFullPath resolves a reserved name such as c:\NUL to \\.\NUL, so the prefix tells a device from a file. The root holds the volume
-	// identifier, so a colon after it separates a stream name. The NT spelling \??\ leaves GetFullPath unchanged and reaches the same volumes
-	// and shares as the extended-length form, but the file URI of a path cannot carry it, so it is no file path.
+	// identifier, so a colon after it separates a stream name.
+	//
+	// The NT spelling \??\ leaves GetFullPath unchanged and reaches the same volumes and shares as the extended-length form, but the
+	// file URI of a path cannot carry it, so it is no file path.
 	private static void ThrowIfNotAFilePathOnWindows(string fullPath)
 	{
 		if (fullPath.StartsWith(@"\??\", StringComparison.Ordinal))
