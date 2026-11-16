@@ -12,7 +12,7 @@ library into operations of the layout and makes the library equal the layout aga
 
 1. **The library changes its own arrangement first**, during a drag or a command, and tells its adapter.
 2. **The adapter asks for a reconcile** with `DockingSynchronizer.RequestReconcile`, which runs once after the call that raised the event
-   has returned. `Hold` delays it while a gesture is half done, such as a window that a person drags.
+   has returned. `Hold` delays it while a gesture is half done, such as a window that the user drags.
 3. **The synchronizer reads what the library shows** through `IDockingTarget.Describe` as a `DockingSnapshot`: a
    `DockingAreaSnapshot` for each window with its bounds, a tree of `DockingNodeSnapshot`s for the splits with their sizes, the panes
    with the strip order of their documents, and the focused pane.
@@ -82,7 +82,7 @@ synchronizer.Realize();   // show the layout once the wiring is done
 
 A library asks to close a window through one request for each document in it, or for the window, and the question about unsaved text is
 asynchronous. The adapter cancels each request and hands it to a `DockingCloseCoalescer`, which closes everything that arrived in one
-dispatcher turn through the `EditorTabCloser`: a single window by area, and any other set by tab. The person is asked once for each
+dispatcher turn through the `EditorTabCloser`: a single window by area, and any other set by tab. The user is asked once for each
 unsaved document, and a `Keep` answer stops the rest.
 
 ## The Dock adapter
@@ -115,7 +115,7 @@ window.Content = dock.Root;
   through the `EditorTabCloser`, so the question about unsaved text comes first. A window that a drop emptied
   closes without closing a tab, and a window that closes together with its owner closes none either. A close
   that faults, such as a hook that throws, is logged and leaves its tabs open.
-- **A floating window keeps the bounds a person gives it.** The library raises no event for an edge resize or
+- **A floating window keeps the bounds the user gives it.** The library raises no event for an edge resize or
   a snap of the window system, so the presenter asks for a reconcile on the `Resized` and `PositionChanged`
   events of the host window, and the layout takes the new bounds before the next change would put the window
   back.
@@ -171,11 +171,11 @@ window.Content = dock.Root;
   tab item takes the title as its automation name.
 - **A close goes through the closer.** The presenter cancels each close of a document and runs it through the
   `EditorTabCloser`. The close command of a floating window closes its documents one at a time in one turn, so a
-  `DockingCloseCoalescer` makes them one close and the person is asked once for each unsaved document.
+  `DockingCloseCoalescer` makes them one close and the user is asked once for each unsaved document.
 - **A reconcile waits while a window is dragged or a mouse button is held.** The move loop of the window system pumps
   the dispatcher, and a reconcile there would read a half-floated window.
 - **A floating window is the host's to attach.** `AttachWindow` hands each window as it opens to the host, which attaches
-  its key bindings, and the handle it returns is disposed when the window closes. A window that a person moves, resizes
+  its key bindings, and the handle it returns is disposed when the window closes. A window that the user moves, resizes
   or maximizes asks for a reconcile through its own events, and its bounds go through `Nickelony.Toolkit.Windowing.Wpf`.
 - **The presenter applies `GenericTheme`.** With `Application.ThemeMode` set, the overlay window of AvalonDock
   found no template and a drag ended the process, so the manager merges the generic dictionary of the library
@@ -186,7 +186,7 @@ window.Content = dock.Root;
   dictionaries of the package and a host's override reach them. The
   [theming guide](ThemingGuide.md#the-keys-of-the-avalondock-tabs) lists the keys.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
-- **Panels are anchorables of the library.** A panel stands on its side until a person moves it, and AvalonDock owns its
+- **Panels are anchorables of the library.** A panel stands on its side until the user moves it, and AvalonDock owns its
   size, auto-hide and floating. `CapturePanels` returns the text that the serializer of AvalonDock writes, which holds
   the document panes as well, and `RestorePanels` loads it, so the host saves the text beside the `EditorLayoutState` of
   `EditorLayout.Capture`.
@@ -197,7 +197,7 @@ window.Content = dock.Root;
   floating window of the layout opens again.
 - **Named layouts stay with the host.** `DockingLayoutStore` keeps a `DockingNamedLayout` for each name: the
   `EditorLayoutState` of the editor area and the text of the panels. `Save` adds or replaces a layout and makes it the
-  one in force, `SaveActive` keeps what a person arranged in the layout in force before the host switches, `TrySwitch`
+  one in force, `SaveActive` keeps what the user arranged in the layout in force before the host switches, `TrySwitch`
   returns the layout for the host to apply with `Restore` or its own arrangement of the open tabs and with
   `RestorePanels`, and `Delete` removes one. A name is unique ignoring case. The store captures to plain records
   that the host saves, and the menu that lists the names is the host's.
