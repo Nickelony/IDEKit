@@ -133,7 +133,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 
 					TypeThroughInputRoute(hosted.Editor, "n");
 
-					// The character extended the query instead of accepting the item, so the window stays open.
+					// The character extended the query instead of accepting the item, so the popup stays open.
 					Assert.AreEqual("prin", hosted.Editor.Text);
 					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 				}
@@ -515,11 +515,11 @@ public sealed class CompletionPresenterCommitCharacterTests
 	{
 		Assert.IsTrue(completion.OpenOrRefresh([item], TextRange.FromBounds(startOffset, endOffset)));
 
-		CompletionPopup window = presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+		CompletionPopup popup = presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-		window.CompletionList.SelectedItem = item;
+		popup.CompletionList.SelectedItem = item;
 
-		return window;
+		return popup;
 	}
 
 	private static CompletionItemAdapter CreateCommitItem(string text, params string[] commitCharacters) =>

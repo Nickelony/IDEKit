@@ -316,7 +316,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					ToolTip tooltip = completionPopup.Tooltip;
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsTooltipVisible);
 
-					// Closing the window hides the tooltip with the window and resets the presentation state.
+					// Closing the popup hides the tooltip with the popup and resets the presentation state.
 					hosted.Completion.Dismiss();
 
 					Assert.IsFalse(completionPopup.IsTooltipOpen);

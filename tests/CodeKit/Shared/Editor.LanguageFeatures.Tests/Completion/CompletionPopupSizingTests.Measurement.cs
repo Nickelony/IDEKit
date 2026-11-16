@@ -46,9 +46,9 @@ public sealed partial class CompletionPopupSizingTests
 			ICompletionData[] items = [new StubCompletionData("a very long item name")];
 
 			double defaultFontWidth = ApplyAndGetWidth(textArea, options, items);
-			double largerFontWidth = ApplyAndGetWidth(textArea, options, items, configurePopup: window => SetFontSize(window, 30.0));
+			double largerFontWidth = ApplyAndGetWidth(textArea, options, items, configurePopup: popup => SetFontSize(popup, 30.0));
 
-			// The width follows the font that the window shows its items in, not the font of the editor.
+			// The width follows the font that the popup shows its items in, not the font of the editor.
 			Assert.IsGreaterThan(defaultFontWidth, largerFontWidth);
 		}
 	}
@@ -64,9 +64,9 @@ public sealed partial class CompletionPopupSizingTests
 
 			ICompletionData[] items = [new StubCompletionData("a")];
 
-			double width = ApplyAndGetWidth(textArea, options, items, configurePopup: window => SetFixedWidthItemTemplate(window, 500.0));
+			double width = ApplyAndGetWidth(textArea, options, items, configurePopup: popup => SetFixedWidthItemTemplate(popup, 500.0));
 
-			// The item template alone is 500 wide whatever the label, and the chrome of the window comes on top of it.
+			// The item template alone is 500 wide whatever the label, and the chrome of the popup comes on top of it.
 			Assert.IsGreaterThanOrEqualTo(500.0, width);
 			Assert.IsLessThan(540.0, width);
 		}
@@ -172,19 +172,19 @@ public sealed partial class CompletionPopupSizingTests
 		Action<CompletionPopup>? configurePopup = null
 	)
 	{
-		var window = new CompletionPopup(textArea);
+		var popup = new CompletionPopup(textArea);
 
 		try
 		{
-			configurePopup?.Invoke(window);
+			configurePopup?.Invoke(popup);
 
-			new CompletionPopupSizeApplier(textArea, getDisplayInfo: null, options).Apply(window, items);
+			new CompletionPopupSizeApplier(textArea, getDisplayInfo: null, options).Apply(popup, items);
 
-			return GetFrameElement(window).Width;
+			return GetFrameElement(popup).Width;
 		}
 		finally
 		{
-			window.Close();
+			popup.Close();
 		}
 	}
 }

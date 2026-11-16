@@ -25,7 +25,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// <summary>
 /// Covers the refresh-path policy of <see cref="CompletionController"/>: the empty-list close rule honors
 /// <see cref="CompletionPopupOptions.DismissWhenEmpty"/> on the refresh path too, and the posted initial selection
-/// tolerates a document that was edited after the window was opened.
+/// tolerates a document that was edited after the popup was opened.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -56,7 +56,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 					// the refresh empties the filtered list.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("zeta")], TextRange.FromBounds(0, 6)));
 
-					// DismissWhenEmpty is disabled, so the refresh keeps the emptied window instead of closing it
+					// DismissWhenEmpty is disabled, so the refresh keeps the emptied popup instead of closing it
 					// like the default policy does (covered by the open-path and refresh-path close tests).
 					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
@@ -128,7 +128,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 					CompletionPopup completionPopup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					// The document is edited before the posted initial selection runs, so the window performs
+					// The document is edited before the posted initial selection runs, so the popup performs
 					// its query against a document whose offsets have shifted since it was opened; the
 					// query and selection must stay coherent instead of reading out of range.
 					hosted.Editor.Document.Remove(4, 2);

@@ -119,15 +119,15 @@ public sealed class AutomationIdentityTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("beta")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup window =
+					CompletionPopup popup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					AwaitPopulatedList(window);
+					AwaitPopulatedList(popup);
 					SettleDeferredSelection();
 
-					var list = window.CompletionList.ListBox;
+					var list = popup.CompletionList.ListBox;
 
-					RealizeItems(window);
+					RealizeItems(popup);
 
 					list.SelectedIndex = 1;
 
@@ -247,15 +247,15 @@ public sealed class AutomationIdentityTests
 	}
 
 	// The list realizes the containers of its items when it is laid out, which the headless popup does only when asked.
-	private static void RealizeItems(CompletionPopup window)
+	private static void RealizeItems(CompletionPopup popup)
 	{
-		var list = window.CompletionList.ListBox;
+		var list = popup.CompletionList.ListBox;
 
 #if AVALONIA
-		window.CompletionList.UpdateLayout();
+		popup.CompletionList.UpdateLayout();
 		DispatcherTestHelpers.PumpUntil(() => list.ContainerFromIndex(1) is not null);
 #else
-		window.Frame.UpdateLayout();
+		popup.Frame.UpdateLayout();
 		DispatcherTestHelpers.PumpUntil(() => list.ItemContainerGenerator.ContainerFromIndex(1) is not null);
 #endif
 	}

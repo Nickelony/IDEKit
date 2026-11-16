@@ -44,7 +44,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 			{
 				using (hosted.Controller)
 				{
-					// An empty replacement range makes the completion query empty; the window shows every
+					// An empty replacement range makes the completion query empty; the popup shows every
 					// candidate instead of filtering them.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 0)));
 
@@ -129,7 +129,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6)));
 
 					// The replacement range spells "sample" and the refreshed item set matches nothing, so the
-					// refresh closes the emptied window; the call still reports that the refresh was applied.
+					// refresh closes the emptied popup; the call still reports that the refresh was applied.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("zeta")], TextRange.FromBounds(0, 6)));
 
 					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
@@ -154,7 +154,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 
 						// The first (open) pass succeeds; the refresh pass fails.
 						if (invocationCount > 1)
-							throw new InvalidOperationException("The window hook failed.");
+							throw new InvalidOperationException("The popup hook failed.");
 					},
 				}
 			);
@@ -167,13 +167,13 @@ public sealed class CompletionPresenterPopupRefreshTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					// A throwing hook during a refresh must not leave a half-updated window behind: the window
+					// A throwing hook during a refresh must not leave a half-updated popup behind: the popup
 					// is closed, the tracked state is reset, and the failure propagates to the refresh caller.
 					InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
 						hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5))
 					);
 
-					Assert.AreEqual("The window hook failed.", exception.Message);
+					Assert.AreEqual("The popup hook failed.", exception.Message);
 					Assert.IsNull(hosted.Presenter.ActivePopup);
 					Assert.IsFalse(hosted.Controller.CurrentPresentation.IsListVisible);
 				}
@@ -221,7 +221,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 					Assert.HasCount(3, refreshedPopup.CompletionList.CompletionData);
 					Assert.AreEqual("sampled", refreshedPopup.CompletionList.CompletionData[2].Text);
 
-					// The list was re-filtered for the window's query, so the initial selection is established
+					// The list was re-filtered for the popup's query, so the initial selection is established
 					// without the deferred open path.
 					SettleDeferredSelection();
 					Assert.IsNotNull(refreshedPopup.CompletionList.ListBox.SelectedItem);
@@ -247,7 +247,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 					CompletionPopup firstPopup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					// The replacement end moved while the start stayed anchored: the refreshed window must adopt
+					// The replacement end moved while the start stayed anchored: the refreshed popup must adopt
 					// the new range so the commit replaces the text the user actually typed over.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("sampler")], TextRange.FromBounds(0, 4)));
 
@@ -278,7 +278,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 					CompletionPopup firstPopup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					// A different replacement start starts a new session: the old window is closed and a new one
+					// A different replacement start starts a new session: the old popup is closed and a new one
 					// is opened for the new range.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("pawn")], TextRange.FromBounds(1, 5)));
 

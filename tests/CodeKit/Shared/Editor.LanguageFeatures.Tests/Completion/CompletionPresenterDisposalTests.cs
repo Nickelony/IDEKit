@@ -44,7 +44,7 @@ public sealed class CompletionPresenterDisposalTests
 
 			Assert.IsTrue(request.Token.IsCancellationRequested);
 
-			// A provider that ignores the token and returns a decision anyway must not open a window on a disposed controller.
+			// A provider that ignores the token and returns a decision anyway must not open a popup on a disposed controller.
 			request.Release();
 			DispatcherTestHelpers.PumpUntil(() => request.Result.IsCompleted);
 
@@ -154,7 +154,7 @@ public sealed class CompletionPresenterDisposalTests
 					CompletionPopup completionPopup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					// Closing the window without going through the controller models a window that closes itself, for
+					// Closing the popup without going through the controller models a popup that closes itself, for
 					// example after a commit, Escape, or focus loss.
 					completionPopup.Close();
 
@@ -191,7 +191,7 @@ public sealed class CompletionPresenterDisposalTests
 
 					hosted.Completion.Dismiss();
 
-					// Dismiss funnels the cleanup through the presenter's close, so the window is dropped,
+					// Dismiss funnels the cleanup through the presenter's close, so the popup is dropped,
 					// its closure is reported once, and the presentation is cleared without a duplicate pass.
 					Assert.IsNull(hosted.Presenter.ActivePopup);
 					Assert.AreEqual(1, closedCount);
@@ -239,7 +239,7 @@ public sealed class CompletionPresenterDisposalTests
 			hosted.Completion.Dispose();
 
 			// The non-empty call is the disposal path the empty-list coverage does not reach: it must report its
-			// documented not-applied result and must not create a window.
+			// documented not-applied result and must not create a popup.
 			Assert.IsFalse(hosted.Completion.OpenOrRefresh([new StubCompletionData("item")], TextRange.FromBounds(0, 1)));
 			Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 			Assert.IsNull(hosted.Completion.PopupPresenter.ActivePopup);
@@ -269,7 +269,7 @@ public sealed class CompletionPresenterDisposalTests
 					hosted.Completion.ScheduleDismissWhenEmpty();
 					DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50.0));
 
-					// The posted empty-list check ran, but the list still has items, so the window stays open.
+					// The posted empty-list check ran, but the list still has items, so the popup stays open.
 					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
 				}
 			}

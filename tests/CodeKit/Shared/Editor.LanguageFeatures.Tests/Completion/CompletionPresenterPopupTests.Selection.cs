@@ -28,8 +28,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
 /// Covers the completion popup's initial-selection policy and the close-when-empty behavior: which item becomes
-/// selected for the window query, how preselection overrides the best-match ranking, and when an empty filtered list
-/// closes the window.
+/// selected for the popup query, how preselection overrides the best-match ranking, and when an empty filtered list
+/// closes the popup.
 /// </summary>
 public sealed partial class CompletionPresenterPopupTests
 {
@@ -74,7 +74,7 @@ public sealed partial class CompletionPresenterPopupTests
 				using (hosted.Controller)
 				{
 					// The replacement range spells "sample"; no item matches it, so the posted initial selection
-					// empties the filtered list and the automatic close path must close the empty window.
+					// empties the filtered list and the automatic close path must close the empty popup.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("zeta")], TextRange.FromBounds(0, 6)));
 
 					CompletionPopup completionPopup =
@@ -117,7 +117,7 @@ public sealed partial class CompletionPresenterPopupTests
 					ListBox listBox = completionPopup.CompletionList.ListBox;
 
 					// Wait for the posted context-idle selection to run and filter the list empty; with
-					// DismissWhenEmpty disabled the window must stay open instead of closing itself.
+					// DismissWhenEmpty disabled the popup must stay open instead of closing itself.
 					DispatcherTestHelpers.PumpUntil(() => listBox.Items.Count == 0, priority: DispatcherPriority.ApplicationIdle);
 
 					Assert.IsTrue(hosted.Presenter.IsPopupOpen);
@@ -260,7 +260,7 @@ public sealed partial class CompletionPresenterPopupTests
 		}
 	}
 
-	// Opens a window over the text "sample" with an item that holds the text only as a subsequence, and counts the items the list shows once the
+	// Opens a popup over the text "sample" with an item that holds the text only as a subsequence, and counts the items the list shows once the
 	// posted initial selection ran.
 	private static int CountListedItemsForSubsequenceQuery(CompletionPresentationOptions presentation)
 	{
@@ -304,7 +304,7 @@ public sealed partial class CompletionPresenterPopupTests
 					CompletionPopup completionPopup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					// The initial selection is posted at context-idle priority so it applies after the window's
+					// The initial selection is posted at context-idle priority so it applies after the popup's
 					// layout; pumping below that priority lets the posted selection run before the pump exits.
 					DispatcherTestHelpers.PumpUntil(
 						() => completionPopup.CompletionList.ListBox.SelectedItem is ICompletionData { Text: "sample" },
@@ -392,8 +392,8 @@ public sealed partial class CompletionPresenterPopupTests
 			{
 				using (hosted.Controller)
 				{
-					// The window caps at its configured height, so an item at the end of a long list starts outside
-					// the visible window; the preselection must scroll it into view instead of selecting an item the
+					// The popup caps at its configured height, so an item at the end of a long list starts outside
+					// the visible popup; the preselection must scroll it into view instead of selecting an item the
 					// user cannot see (the engine's selected-item setter does not scroll).
 					ICompletionData[] items =
 					[

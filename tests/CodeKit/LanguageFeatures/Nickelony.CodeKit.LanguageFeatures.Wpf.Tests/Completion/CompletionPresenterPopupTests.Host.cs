@@ -258,7 +258,7 @@ public sealed partial class CompletionPresenterPopupTests
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 3)));
 
 					// The posted initial selection must survive a document that detaches before it runs: the
-					// window query falls back to the empty query instead of dereferencing the missing document.
+					// popup query falls back to the empty query instead of dereferencing the missing document.
 					hosted.Editor.TextArea.Document = null;
 
 					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);

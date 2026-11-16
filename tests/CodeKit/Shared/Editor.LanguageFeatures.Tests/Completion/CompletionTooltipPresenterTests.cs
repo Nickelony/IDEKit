@@ -25,8 +25,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the tooltip presenter's lifecycle branches: the stale-window guards that keep an update or a late resolve
-/// from writing into a tooltip whose window is not the tracked one.
+/// Covers the tooltip presenter's lifecycle branches: the stale-popup guards that keep an update or a late resolve
+/// from writing into a tooltip whose popup is not the tracked one.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -64,14 +64,14 @@ public sealed class CompletionTooltipPresenterTests
 			CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 			Assert.IsTrue(presenter.IsUpdatePending, "Selecting an item must schedule the debounced tooltip update.");
 
-			// The selection change showed the description at once. The tracked window vanishes before the debounce runs, and the update must
+			// The selection change showed the description at once. The tracked popup vanishes before the debounce runs, and the update must
 			// not write into its tooltip.
 			(object? Content, bool Visible)[] shownAtOnce = [.. tooltipStates];
 			activePopup = null;
 
 			DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 
-			Assert.AreSequenceEqual(shownAtOnce, tooltipStates, "An update whose window is no longer tracked must not report tooltip state.");
+			Assert.AreSequenceEqual(shownAtOnce, tooltipStates, "An update whose popup is no longer tracked must not report tooltip state.");
 
 			completionPopup.Close();
 		}
@@ -118,7 +118,7 @@ public sealed class CompletionTooltipPresenterTests
 
 			presenter.Attach(completionPopup);
 
-			// The window opens its list before it is tracked, so a selection change then belongs to no tracked window's tooltip.
+			// The popup opens its list before it is tracked, so a selection change then belongs to no tracked popup's tooltip.
 			CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 
 			Assert.IsEmpty(markdownInputs);
@@ -150,7 +150,7 @@ public sealed class CompletionTooltipPresenterTests
 				completionPopup.CompletionList.CompletionData.Add(new StubCompletionData("sample", description: null));
 				completionPopup.Show();
 
-				// The replacement window only needs to be a distinct tracked window; the guard short-circuits on
+				// The replacement popup only needs to be a distinct tracked popup; the guard short-circuits on
 				// the identity comparison before it reads anything from it.
 				var replacementPopup = new CompletionPopup(replacementEditor.TextArea);
 
@@ -178,13 +178,13 @@ public sealed class CompletionTooltipPresenterTests
 				Assert.IsNull(tooltipStates[0].Content);
 				Assert.IsFalse(tooltipStates[0].Visible);
 
-				// The tracked window is replaced while the resolve is in flight; the late content must not be
-				// written into the replaced window's tooltip.
+				// The tracked popup is replaced while the resolve is in flight; the late content must not be
+				// written into the replaced popup's tooltip.
 				activePopup = replacementPopup;
 				resolution.TrySetResult("late resolved description");
 				DispatcherTestHelpers.PumpUntilIdle();
 
-				Assert.HasCount(1, tooltipStates, "A late resolve for a replaced window must not write tooltip state.");
+				Assert.HasCount(1, tooltipStates, "A late resolve for a replaced popup must not write tooltip state.");
 
 				completionPopup.Close();
 			}

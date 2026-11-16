@@ -47,7 +47,7 @@ public sealed partial class CompletionItemAdapterTests
 			new CompletionItem("print") { InsertText = "print", TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "print()") }
 		);
 
-		// The window segment covers the first character only; the edit range (0..2) wins because it
+		// The popup segment covers the first character only; the edit range (0..2) wins because it
 		// still fits the document.
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 1 }, EventArgs.Empty);
 
@@ -67,7 +67,7 @@ public sealed partial class CompletionItemAdapterTests
 			}
 		);
 
-		// Insert mode (the default) replaces the edit's insert range; the window segment is only the
+		// Insert mode (the default) replaces the edit's insert range; the popup segment is only the
 		// fallback for a stale range.
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 1 }, EventArgs.Empty);
 
@@ -114,7 +114,7 @@ public sealed partial class CompletionItemAdapterTests
 		TextEditor editor = CompletionTestHelpers.CreateEditor("string.re");
 		editor.TextArea.Caret.Offset = 9;
 
-		// The item answered "string." with an empty range, and the window has since grown over the typed "re".
+		// The item answered "string." with an empty range, and the popup has since grown over the typed "re".
 		var data = new CompletionItemAdapter(
 			new CompletionItem("rep") { TextEdit = new CompletionTextEdit(new TextRange(7, 0), newText: "rep(s, n)") }
 		);

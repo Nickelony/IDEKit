@@ -234,7 +234,7 @@ internal static class CompletionPresenterTestHelpers
 	[SuppressMessage(
 		"Style",
 		"IDE0060:Remove unused parameter",
-		Justification = "The Wpf twin compares both windows, so shared tests call one signature."
+		Justification = "The Wpf twin compares both popups, so shared tests call one signature."
 	)]
 	internal static void AssertGrowsTowardsCap(CompletionPopup tallPopup, CompletionPopup smallPopup, CompletionPopupOptions options) =>
 		Assert.AreEqual(options.MaxHeight, tallPopup.CompletionList.MaxHeight);

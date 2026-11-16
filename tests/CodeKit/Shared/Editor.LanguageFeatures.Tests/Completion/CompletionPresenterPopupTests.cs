@@ -57,14 +57,14 @@ public sealed partial class CompletionPresenterPopupTests
 					CompletionPopupOptions defaultOptions = CompletionPopupOptions.Default;
 
 					// The completion popup sizes to its content: a single item needs less than the minimum width, so the
-					// window takes the minimum.
+					// popup takes the minimum.
 					AssertSizedToContent(smallPopup, defaultOptions);
 
 					Assert.AreEqual(defaultOptions.MinWidth, GetFrameElement(smallPopup).Width);
 
 					ICompletionData[] tallItemSet = [.. Enumerable.Range(0, 60).Select(index => CreateItem($"pawn{index}"))];
 
-					// The replacement start moves, so the presenter opens a replacement window instead of
+					// The replacement start moves, so the presenter opens a replacement popup instead of
 					// refreshing the open one in place.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(tallItemSet, TextRange.FromBounds(1, 5)));
 
@@ -89,14 +89,14 @@ public sealed partial class CompletionPresenterPopupTests
 		{
 			using CompletionTestHelpers.CompletionSession session = CompletionTestHelpers.CreateController(
 				editor,
-				hooks: new CompletionPresenterHooks { ConfigurePopup = _ => throw new InvalidOperationException("Window configuration failed.") }
+				hooks: new CompletionPresenterHooks { ConfigurePopup = _ => throw new InvalidOperationException("Popup configuration failed.") }
 			);
 
 			Assert.ThrowsExactly<InvalidOperationException>(() =>
 				session.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6))
 			);
 
-			// The created window must not be stranded or tracked after the hook failure.
+			// The created popup must not be stranded or tracked after the hook failure.
 			Assert.IsNull(session.Completion.PopupPresenter.ActivePopup);
 			Assert.IsFalse(session.Completion.PopupPresenter.IsPopupOpen);
 			Assert.IsFalse(session.Controller.CurrentPresentation.IsListVisible);
@@ -116,7 +116,7 @@ public sealed partial class CompletionPresenterPopupTests
 				hooks: new CompletionPresenterHooks { ConfigureTooltip = _ => throw new InvalidOperationException("Tooltip configuration failed.") }
 			);
 
-			// The tooltip hook runs inside the same rollback scope as the window hook.
+			// The tooltip hook runs inside the same rollback scope as the popup hook.
 			Assert.ThrowsExactly<InvalidOperationException>(() =>
 				session.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6))
 			);
@@ -176,7 +176,7 @@ public sealed partial class CompletionPresenterPopupTests
 
 					AwaitPopulatedList(completionPopup);
 
-					// The list that shows the three items asks for exactly the width the presenter gave the window, so the widest item fits.
+					// The list that shows the three items asks for exactly the width the presenter gave the popup, so the widest item fits.
 					Assert.AreEqual(GetNaturalWidth(completionPopup), GetFrameElement(completionPopup).Width, 0.5);
 				}
 			}
@@ -191,8 +191,8 @@ public sealed partial class CompletionPresenterPopupTests
 		// A host that widens the border overrides the key of the thickness, here on the frame itself.
 		var hooks = new CompletionPresenterHooks
 		{
-			ConfigurePopup = window =>
-				GetFrameElement(window).Resources[LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderThickness] = new Thickness(8.0),
+			ConfigurePopup = popup =>
+				GetFrameElement(popup).Resources[LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderThickness] = new Thickness(8.0),
 		};
 
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
@@ -222,7 +222,7 @@ public sealed partial class CompletionPresenterPopupTests
 	public void OpenOrRefresh_ConfigurePopupHook_RunsBeforeSizingSoTheFontOfTheHookReachesTheWidth()
 	{
 		double defaultFontWidth = OpenAndGetWidth(hooks: null);
-		double largerFontWidth = OpenAndGetWidth(new CompletionPresenterHooks { ConfigurePopup = window => SetFontSize(window, 30.0) });
+		double largerFontWidth = OpenAndGetWidth(new CompletionPresenterHooks { ConfigurePopup = popup => SetFontSize(popup, 30.0) });
 
 		Assert.IsGreaterThan(defaultFontWidth, largerFontWidth);
 	}
@@ -230,9 +230,9 @@ public sealed partial class CompletionPresenterPopupTests
 	[TestMethod]
 	public void OpenOrRefresh_ConfigurePopupHook_ItemTemplateOfTheHookSizesThePopup()
 	{
-		double width = OpenAndGetWidth(new CompletionPresenterHooks { ConfigurePopup = window => SetFixedWidthItemTemplate(window, 600.0) });
+		double width = OpenAndGetWidth(new CompletionPresenterHooks { ConfigurePopup = popup => SetFixedWidthItemTemplate(popup, 600.0) });
 
-		// The template is 600 wide whatever the label, and the chrome of the window comes on top of it.
+		// The template is 600 wide whatever the label, and the chrome of the popup comes on top of it.
 		Assert.IsGreaterThanOrEqualTo(600.0, width);
 		Assert.IsLessThan(640.0, width);
 	}
@@ -260,7 +260,7 @@ public sealed partial class CompletionPresenterPopupTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem(new string('m', 60))], TextRange.FromBounds(0, 0)));
 
-					// The refresh keeps the open window and sizes it again for the replaced items.
+					// The refresh keeps the open popup and sizes it again for the replaced items.
 					Assert.AreSame(completionPopup, hosted.Presenter.ActivePopup);
 					Assert.IsGreaterThan(narrowWidth, GetFrameElement(completionPopup).Width);
 				}
@@ -273,7 +273,7 @@ public sealed partial class CompletionPresenterPopupTests
 	{
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
-				hooks: new CompletionPresenterHooks { ConfigurePopup = window => SetFontSize(window, 42.0) }
+				hooks: new CompletionPresenterHooks { ConfigurePopup = popup => SetFontSize(popup, 42.0) }
 			);
 
 		using (hosted.HostWindow)

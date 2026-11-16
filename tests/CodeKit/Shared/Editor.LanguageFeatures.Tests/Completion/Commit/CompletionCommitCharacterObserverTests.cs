@@ -114,7 +114,7 @@ public sealed class CompletionCommitCharacterObserverTests
 		}
 	}
 
-	private static (CompletionPopup Window, Func<int> GetRequestCount) CreatePopupWithCommitItem(TextEditor editor)
+	private static (CompletionPopup Popup, Func<int> GetRequestCount) CreatePopupWithCommitItem(TextEditor editor)
 	{
 		editor.CaretOffset = 2;
 

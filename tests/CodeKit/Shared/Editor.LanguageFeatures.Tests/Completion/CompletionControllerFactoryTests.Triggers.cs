@@ -261,22 +261,22 @@ public sealed partial class CompletionControllerFactoryTests
 					var item = new CompletionItemAdapter(new CompletionItem("print") { InsertText = "print", CommitCharacters = ["."] });
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([item], TextRange.FromBounds(0, 2)));
 
-					CompletionPopup window =
+					CompletionPopup popup =
 						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-					window.CompletionList.SelectedItem = item;
+					popup.CompletionList.SelectedItem = item;
 					hosted.Editor.CaretOffset = 2;
 
 					TypeThroughInputRoute(hosted.Editor, ".");
 
-					// The window committed the item on the keystroke itself, and the trigger has not asked yet.
+					// The popup committed the item on the keystroke itself, and the trigger has not asked yet.
 					Assert.AreEqual("print.", hosted.Editor.Text);
 					Assert.IsFalse(hosted.Presenter.IsPopupOpen);
 					Assert.IsEmpty(provider.Requests);
 
 					DispatcherTestHelpers.PumpUntil(() => hosted.Presenter.IsPopupOpen);
 
-					// The trigger saw the committed text, and its answer opened a new window.
+					// The trigger saw the committed text, and its answer opened a new popup.
 					Assert.HasCount(1, provider.Requests);
 					Assert.AreEqual("print.", provider.Requests[0].DocumentText);
 					Assert.AreEqual(CompletionContext.ForCharacter('.'), provider.Requests[0].Context);

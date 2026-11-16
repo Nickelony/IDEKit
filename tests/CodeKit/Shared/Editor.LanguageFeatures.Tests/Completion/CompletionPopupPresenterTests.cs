@@ -36,21 +36,21 @@ public sealed class CompletionPopupPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 
-			// A created but not yet shown window is not tracked.
+			// A created but not yet shown popup is not tracked.
 			Assert.IsFalse(presenter.IsPopupOpen);
 			Assert.IsNull(presenter.ActivePopup);
 
-			// The window is created with the shared completion popup height cap; the controller sizes the
-			// width from the measured items before showing the window, so the initial width is the engine's
+			// The popup is created with the shared completion popup height cap; the controller sizes the
+			// width from the measured items before showing the popup, so the initial width is the engine's
 			// metadata (deliberately not pinned here, because this package does not own it).
-			Assert.AreEqual(300.0, GetFrameElement(window).MaxHeight);
+			Assert.AreEqual(300.0, GetFrameElement(popup).MaxHeight);
 
 			presenter.Show();
 
 			Assert.IsTrue(presenter.IsPopupOpen);
-			Assert.AreSame(window, presenter.ActivePopup);
+			Assert.AreSame(popup, presenter.ActivePopup);
 
 			presenter.Close();
 
@@ -68,9 +68,9 @@ public sealed class CompletionPopupPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionPopup window = presenter.Create(maxHeight: 250.0);
+			CompletionPopup popup = presenter.Create(maxHeight: 250.0);
 
-			var frame = GetFrameElement(window);
+			var frame = GetFrameElement(popup);
 
 			Assert.AreEqual(250.0, frame.MaxHeight);
 #if AVALONIA
@@ -88,19 +88,19 @@ public sealed class CompletionPopupPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 
 			Assert.IsFalse(presenter.IsPopupOpen);
 
 			presenter.Show();
 
 			Assert.IsTrue(presenter.IsPopupOpen);
-			Assert.AreSame(window, presenter.ActivePopup);
-			Assert.IsTrue(IsShown(window));
+			Assert.AreSame(popup, presenter.ActivePopup);
+			Assert.IsTrue(IsShown(popup));
 
-			window.Close();
+			popup.Close();
 
-			// A window that closed itself is dropped from tracking.
+			// A popup that closed itself is dropped from tracking.
 			Assert.IsFalse(presenter.IsPopupOpen);
 			Assert.IsNull(presenter.ActivePopup);
 		}
@@ -113,14 +113,14 @@ public sealed class CompletionPopupPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 			presenter.Show();
 
 			presenter.Close();
 
 			Assert.IsFalse(presenter.IsPopupOpen);
 			Assert.IsNull(presenter.ActivePopup);
-			Assert.IsFalse(IsShown(window));
+			Assert.IsFalse(IsShown(popup));
 		}
 	}
 
@@ -136,10 +136,10 @@ public sealed class CompletionPopupPresenterTests
 
 			CompletionPopup second = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 
-			// The created-but-unshown window is closed by the replacement instead of being stranded
+			// The created-but-unshown popup is closed by the replacement instead of being stranded
 			// untracked, and the replacement stays usable.
 			Assert.AreNotSame(first, second);
-			Assert.IsTrue(firstClosed(), "The created-but-unshown window must be closed by the replacement.");
+			Assert.IsTrue(firstClosed(), "The created-but-unshown popup must be closed by the replacement.");
 			Assert.IsFalse(presenter.IsPopupOpen);
 			Assert.IsNull(presenter.ActivePopup);
 
@@ -164,11 +164,11 @@ public sealed class CompletionPopupPresenterTests
 			CompletionPopup first = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 			presenter.Show();
 
-			// Replacing the tracked window closes it and raises the event for it exactly once.
+			// Replacing the tracked popup closes it and raises the event for it exactly once.
 			CompletionPopup second = presenter.Create(250.0);
 
 			Assert.IsFalse(IsShown(first));
-			Assert.AreEqual(1, firstClosedCalls, "Replacing a window raises the window-closed event exactly once.");
+			Assert.AreEqual(1, firstClosedCalls, "Replacing a popup raises the popup-closed event exactly once.");
 			Assert.AreEqual(250.0, GetFrameElement(second).MaxHeight);
 			Assert.IsFalse(presenter.IsPopupOpen);
 
@@ -186,10 +186,10 @@ public sealed class CompletionPopupPresenterTests
 		{
 			int closedCalls = 0;
 			presenter.PopupClosed += (_, _) => closedCalls++;
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 			presenter.Show();
 
-			window.Close();
+			popup.Close();
 
 			Assert.AreEqual(1, closedCalls);
 			Assert.IsFalse(presenter.IsPopupOpen);
@@ -205,13 +205,13 @@ public sealed class CompletionPopupPresenterTests
 		{
 			int closedCalls = 0;
 			presenter.PopupClosed += (_, _) => closedCalls++;
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 			presenter.Show();
 
 			presenter.Close();
 
 			Assert.AreEqual(1, closedCalls);
-			Assert.IsFalse(IsShown(window));
+			Assert.IsFalse(IsShown(popup));
 
 			// Closing again with nothing tracked is a no-op that reports nothing more.
 			presenter.Close();
@@ -231,8 +231,8 @@ public sealed class CompletionPopupPresenterTests
 			presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 			presenter.Show();
 
-			// The documented contract: a throwing subscriber propagates to whoever closed the window,
-			// exactly like a throwing host callback on the close path, while the window stays untracked.
+			// The documented contract: a throwing subscriber propagates to whoever closed the popup,
+			// exactly like a throwing host callback on the close path, while the popup stays untracked.
 			InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(presenter.Close);
 
 			Assert.AreEqual("Subscriber failed.", exception.Message);
@@ -256,17 +256,17 @@ public sealed class CompletionPopupPresenterTests
 			Assert.IsFalse(presenter.IsPopupOpen);
 			Assert.IsNull(presenter.ActivePopup);
 
-			// A second show with the same window still tracked keeps it tracked and reports nothing.
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			// A second show with the same popup still tracked keeps it tracked and reports nothing.
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 
 			presenter.Show();
 			presenter.Show();
 
 			Assert.IsTrue(presenter.IsPopupOpen);
-			Assert.AreSame(window, presenter.ActivePopup);
+			Assert.AreSame(popup, presenter.ActivePopup);
 			Assert.AreEqual(0, closedCalls);
 
-			// Close the created window so the test does not leave a live popup behind.
+			// Close the created popup so the test does not leave a live popup behind.
 			presenter.Close();
 			Assert.IsFalse(presenter.IsPopupOpen);
 		}
@@ -281,13 +281,13 @@ public sealed class CompletionPopupPresenterTests
 		{
 			int closedCalls = 0;
 			presenter.PopupClosed += (_, _) => closedCalls++;
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 			presenter.Show();
 
-			window.Close();
+			popup.Close();
 			presenter.Close();
 
-			Assert.AreEqual(1, closedCalls, "A self-closed window must not be reported a second time by Close.");
+			Assert.AreEqual(1, closedCalls, "A self-closed popup must not be reported a second time by Close.");
 			Assert.IsFalse(presenter.IsPopupOpen);
 		}
 	}
@@ -306,7 +306,7 @@ public sealed class CompletionPopupPresenterTests
 
 			Assert.ThrowsExactly<InvalidOperationException>(presenter.Show);
 
-			// A window that never became visible must not stay tracked and must not report a closure.
+			// A popup that never became visible must not stay tracked and must not report a closure.
 			Assert.IsFalse(presenter.IsPopupOpen);
 			Assert.IsNull(presenter.ActivePopup);
 			Assert.AreEqual(0, closedCalls);
@@ -337,14 +337,14 @@ public sealed class CompletionPopupPresenterTests
 			int closedEvents = 0;
 			presenter.PopupClosed += (_, _) => closedEvents++;
 
-			CompletionPopup window = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
+			CompletionPopup popup = presenter.Create(CompletionPopupOptions.Default.MaxHeight);
 
-			// A window that was created but never shown does not raise the closure event when it is closed.
+			// A popup that was created but never shown does not raise the closure event when it is closed.
 			presenter.Close();
 
 			Assert.IsNull(presenter.ActivePopup);
 			Assert.AreEqual(0, closedEvents);
-			Assert.IsFalse(IsShown(window));
+			Assert.IsFalse(IsShown(popup));
 		}
 	}
 

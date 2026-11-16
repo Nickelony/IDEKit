@@ -389,7 +389,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					CompletionPresenterTestHelpers.SelectItem(completionPopup, "sample");
 					Assert.IsTrue(hosted.Completion.IsTooltipUpdatePending);
 
-					// The close cancels the pending update with the window, so the closed window's tooltip is never
+					// The close cancels the pending update with the popup, so the closed popup's tooltip is never
 					// resolved or opened afterwards.
 					hosted.Completion.Dismiss();
 
@@ -444,8 +444,8 @@ public sealed partial class CompletionPresenterTooltipTests
 					PumpPastTooltipDebounce(hosted.Completion);
 					resolverStarted.Task.GetAwaiter().GetResult();
 
-					// The window is replaced while its tooltip resolve is still in flight; the resolved content
-					// belongs to the closed window and must never surface again.
+					// The popup is replaced while its tooltip resolve is still in flight; the resolved content
+					// belongs to the closed popup and must never surface again.
 					hosted.Completion.Dismiss();
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("second", description: null)], TextRange.FromBounds(0, 0)));
 

@@ -220,7 +220,7 @@ internal static class CompletionPresenterTestHelpers
 		Assert.IsGreaterThan(
 			smallPopup.Frame.ActualHeight,
 			tallPopup.Frame.ActualHeight,
-			"The premise: both windows were measured, so the taller item set grows the popup."
+			"The premise: both popups were measured, so the taller item set grows the popup."
 		);
 	}
 

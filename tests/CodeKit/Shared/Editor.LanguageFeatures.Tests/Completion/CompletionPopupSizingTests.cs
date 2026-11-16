@@ -200,7 +200,7 @@ public sealed partial class CompletionPopupSizingTests
 
 	private static (TextArea TextArea, HostWindow HostWindow) CreateHostedTextArea()
 	{
-		// The measured widths depend on the font, so the design font is pinned before the window is shown to
+		// The measured widths depend on the font, so the design font is pinned before the popup is shown to
 		// keep them deterministic across machines and DPI settings.
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(configureEditor: static editor => TestHost.PinDesignFontSize(editor));
 		return (editor.TextArea, hostWindow);

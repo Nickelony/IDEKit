@@ -489,7 +489,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					CompletionPresenterTestHelpers.SelectItem(second, "format");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					// An element belongs to the tooltip it was shown in, so the next window builds its own.
+					// An element belongs to the tooltip it was shown in, so the next popup builds its own.
 					Assert.HasCount(2, builder.Inputs);
 					Assert.AreSame(builder.Built[1], GetCompletionTooltip(second).Content);
 				}

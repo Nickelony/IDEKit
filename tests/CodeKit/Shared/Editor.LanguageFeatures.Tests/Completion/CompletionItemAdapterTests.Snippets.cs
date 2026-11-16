@@ -131,7 +131,7 @@ public sealed partial class CompletionItemAdapterTests
 			}
 		);
 
-		// The window segment covers the typed word only, and the item's edit range starts at the separator before it.
+		// The popup segment covers the typed word only, and the item's edit range starts at the separator before it.
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 4, Length = 2 }, EventArgs.Empty);
 
 		Assert.AreEqual(3, replacementOffset);

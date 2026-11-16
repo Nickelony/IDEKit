@@ -45,7 +45,7 @@ public sealed partial class CompletionControllerFactoryTests
 
 					DispatcherTestHelpers.PumpUntil(() => request.IsCompleted);
 
-					// The controller asks its provider for the document and the caret, and the kernel's decision opens the window.
+					// The controller asks its provider for the document and the caret, and the kernel's decision opens the popup.
 					Assert.IsTrue(request.GetAwaiter().GetResult());
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
 					Assert.HasCount(1, provider.Requests);

@@ -46,10 +46,10 @@ public sealed class CompletionPopupThemeTests
 	public void OpenOrRefresh_GivesTheFrameTheLightValuesOfItsKeys()
 	{
 		using OpenedPopup opened = Open();
-		var frame = GetFrameElement(opened.Window);
+		var frame = GetFrameElement(opened.Popup);
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
-		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(GetForeground(opened.Window)));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(GetForeground(opened.Popup)));
 		Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), ColorOf(frame.BorderBrush));
 		Assert.AreEqual(1.0, frame.BorderThickness.Left);
 	}
@@ -59,18 +59,18 @@ public sealed class CompletionPopupThemeTests
 	{
 		Brush background = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
 
-		using OpenedPopup opened = Open(configureHost: window =>
-			window.Resources[LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground] = background
+		using OpenedPopup opened = Open(configureHost: host =>
+			host.Resources[LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground] = background
 		);
 
-		Assert.AreSame(background, GetFrameElement(opened.Window).Background);
+		Assert.AreSame(background, GetFrameElement(opened.Popup).Background);
 	}
 
 	[TestMethod]
 	public void OpenOrRefresh_ThenASwitchToDark_RestylesTheOpenPopupWithoutAnotherOpen()
 	{
 		using OpenedPopup opened = Open();
-		var frame = GetFrameElement(opened.Window);
+		var frame = GetFrameElement(opened.Popup);
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
 
@@ -82,9 +82,9 @@ public sealed class CompletionPopupThemeTests
 		TestHost.PumpDispatcher(opened.Host.Dispatcher, DispatcherPriority.Background);
 #endif
 
-		Assert.IsTrue(IsShown(opened.Window));
+		Assert.IsTrue(IsShown(opened.Popup));
 		Assert.AreEqual(Color.FromRgb(0x25, 0x25, 0x26), ColorOf(frame.Background));
-		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(GetForeground(opened.Window)));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(GetForeground(opened.Popup)));
 		Assert.AreEqual(Color.FromRgb(0x55, 0x55, 0x55), ColorOf(frame.BorderBrush));
 	}
 
@@ -97,13 +97,13 @@ public sealed class CompletionPopupThemeTests
 
 		Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-		CompletionPopup window = hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+		CompletionPopup popup = hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
 
-		return new OpenedPopup(Controller: hosted.Controller, Completion: hosted.Completion, Host: hosted.HostWindow, window);
+		return new OpenedPopup(Controller: hosted.Controller, Completion: hosted.Completion, Host: hosted.HostWindow, popup);
 	}
 
 	// Ends the session in the order the presenters ask for: the controller, the completion presenter, then the host window.
-	private sealed record OpenedPopup(CompletionController Controller, CompletionPresenter Completion, HostWindow Host, CompletionPopup Window)
+	private sealed record OpenedPopup(CompletionController Controller, CompletionPresenter Completion, HostWindow Host, CompletionPopup Popup)
 		: IDisposable
 	{
 		public void Dispose()
