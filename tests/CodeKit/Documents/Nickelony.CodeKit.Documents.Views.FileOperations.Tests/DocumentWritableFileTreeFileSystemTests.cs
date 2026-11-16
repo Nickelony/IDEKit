@@ -452,7 +452,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 		Assert.AreEqual(5L, host.FileSystem.GetFileLength(copy));
 		Assert.AreEqual("alpha", host.FileSystem.ReadText(copy));
 		Assert.AreEqual(File.GetLastWriteTimeUtc(copy), host.FileSystem.GetLastWriteTimeUtc(copy));
-		Assert.HasCount(2, host.FileSystem.ReadFolder(folder));
+		Assert.HasCount(2, host.FileSystem.ReadDirectory(folder));
 		Assert.AreEqual(File.GetAttributes(copy), host.FileSystem.GetAttributes(copy));
 		Assert.AreEqual(copy, host.FileSystem.GetPathOnDisk(folder, "copy.txt"));
 	}

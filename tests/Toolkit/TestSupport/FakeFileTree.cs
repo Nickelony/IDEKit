@@ -105,7 +105,7 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 	}
 
 	/// <inheritdoc/>
-	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath)
+	public IReadOnlyList<FileTreeEntry> ReadDirectory(string folderPath)
 	{
 		lock (_syncRoot)
 		{

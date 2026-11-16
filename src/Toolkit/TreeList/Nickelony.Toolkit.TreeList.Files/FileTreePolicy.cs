@@ -237,7 +237,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	{
 		return LocalPath.TryNormalize(path, out string normalizedPath)
 		&& LocalPath.TryNormalize(folder, out string normalizedFolder)
-		&& LocalPath.IsDirectoryOrDescendant(normalizedFolder, normalizedPath, _service.Planner.NamePolicy.Comparison);
+		&& LocalPath.IsFolderOrDescendant(normalizedFolder, normalizedPath, _service.Planner.NamePolicy.Comparison);
 	}
 
 	private static TreeListEditIssue ToEditIssue(FileOperationIssue issue) =>

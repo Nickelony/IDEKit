@@ -113,7 +113,7 @@ internal sealed class DocumentTracker
 
 		foreach (LogicalDocument document in _documents.Values)
 		{
-			if (document.DocumentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
+			if (document.DocumentUri.LocalPath is { } path && _comparer.IsFolderOrDescendant(path, folderId))
 				descendants.Add(document);
 		}
 
@@ -298,13 +298,13 @@ internal sealed class DocumentTracker
 
 		foreach (KeyValuePair<DocumentUri, OpenReservation> entry in _openReservations)
 		{
-			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
+			if (entry.Key.LocalPath is { } path && _comparer.IsFolderOrDescendant(path, folderId))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 
 		foreach (KeyValuePair<DocumentUri, DestinationReservation> entry in _destinationReservations)
 		{
-			if (entry.Key.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
+			if (entry.Key.LocalPath is { } path && _comparer.IsFolderOrDescendant(path, folderId))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 	}
@@ -327,7 +327,7 @@ internal sealed class DocumentTracker
 
 		foreach (DocumentUri documentUri in _openReservations.Keys.Concat(_destinationReservations.Keys))
 		{
-			if (documentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, folderId))
+			if (documentUri.LocalPath is { } path && _comparer.IsFolderOrDescendant(path, folderId))
 				return true;
 		}
 
@@ -441,11 +441,11 @@ internal sealed class DocumentTracker
 	// file where the move brought one.
 	private bool Covers(FolderOperationReservation folderOperation, string normalizedPath)
 	{
-		if (_comparer.IsDirectoryOrDescendant(normalizedPath, folderOperation.FolderId))
+		if (_comparer.IsFolderOrDescendant(normalizedPath, folderOperation.FolderId))
 			return true;
 
 		return folderOperation.DestinationFolderId is { } destinationFolderId
-			&& _comparer.IsDirectoryOrDescendant(normalizedPath, destinationFolderId);
+			&& _comparer.IsFolderOrDescendant(normalizedPath, destinationFolderId);
 	}
 
 	[Conditional("DEBUG")]

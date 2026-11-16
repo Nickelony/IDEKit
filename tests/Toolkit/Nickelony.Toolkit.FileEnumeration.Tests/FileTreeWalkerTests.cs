@@ -16,7 +16,7 @@ public sealed class FileTreeWalkerTests
 		[
 			.. FileTreeWalker
 				.List(
-					directory: host.Root,
+					folderPath: host.Root,
 					root: host.Root,
 					filter: new PathGlobFilter(excludeGlobs, FolderTestHost.Comparison),
 					cancellationToken: CancellationToken.None
@@ -31,15 +31,15 @@ public sealed class FileTreeWalkerTests
 		var filter = new PathGlobFilter([], FolderTestHost.Comparison);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FileTreeWalker.List(directory: null!, root: "root", filter, cancellationToken: CancellationToken.None)
+			FileTreeWalker.List(folderPath: null!, root: "root", filter, cancellationToken: CancellationToken.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FileTreeWalker.List(directory: "directory", root: null!, filter, cancellationToken: CancellationToken.None)
+			FileTreeWalker.List(folderPath: "directory", root: null!, filter, cancellationToken: CancellationToken.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FileTreeWalker.List(directory: "directory", root: "root", filter: null!, cancellationToken: CancellationToken.None)
+			FileTreeWalker.List(folderPath: "directory", root: "root", filter: null!, cancellationToken: CancellationToken.None)
 		);
 	}
 
@@ -130,7 +130,7 @@ public sealed class FileTreeWalkerTests
 		string[] files =
 		[
 			.. FileTreeWalker.List(
-				directory: host.PathOf("sub"),
+				folderPath: host.PathOf("sub"),
 				root: host.Root,
 				filter: new PathGlobFilter([], FolderTestHost.Comparison),
 				cancellationToken: CancellationToken.None
@@ -147,7 +147,7 @@ public sealed class FileTreeWalkerTests
 
 		Assert.IsEmpty(
 			FileTreeWalker.List(
-				directory: host.PathOf("missing"),
+				folderPath: host.PathOf("missing"),
 				root: host.Root,
 				filter: new PathGlobFilter([], FolderTestHost.Comparison),
 				cancellationToken: CancellationToken.None
@@ -165,7 +165,7 @@ public sealed class FileTreeWalkerTests
 		string[] files =
 		[
 			.. FileTreeWalker.List(
-				directory: host.Root,
+				folderPath: host.Root,
 				root: host.Root.ToUpperInvariant(),
 				filter: new PathGlobFilter([], LocalPathComparisonPolicy.CaseInsensitive),
 				cancellationToken: CancellationToken.None
@@ -184,7 +184,7 @@ public sealed class FileTreeWalkerTests
 
 		Assert.IsEmpty(
 			FileTreeWalker.List(
-				directory: host.Root,
+				folderPath: host.Root,
 				root: host.Root.ToUpperInvariant(),
 				filter: new PathGlobFilter([], LocalPathComparisonPolicy.CaseSensitive),
 				cancellationToken: CancellationToken.None
@@ -204,7 +204,7 @@ public sealed class FileTreeWalkerTests
 		Assert.ThrowsExactly<OperationCanceledException>(() =>
 			FileTreeWalker
 				.List(
-					directory: host.Root,
+					folderPath: host.Root,
 					root: host.Root,
 					filter: new PathGlobFilter([], FolderTestHost.Comparison),
 					cancellationToken: source.Token

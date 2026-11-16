@@ -1,14 +1,14 @@
 #nullable enable
 Nickelony.Toolkit.FileOperations.FileConflict
 Nickelony.Toolkit.FileOperations.FileConflict.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileConflict!
-Nickelony.Toolkit.FileOperations.FileConflict.Deconstruct(out string! SourcePath, out string! DestinationPath, out bool DestinationIsFolder) -> void
-Nickelony.Toolkit.FileOperations.FileConflict.DestinationIsFolder.get -> bool
-Nickelony.Toolkit.FileOperations.FileConflict.DestinationIsFolder.init -> void
+Nickelony.Toolkit.FileOperations.FileConflict.Deconstruct(out string! SourcePath, out string! DestinationPath, out bool DestinationIsDirectory) -> void
+Nickelony.Toolkit.FileOperations.FileConflict.DestinationIsDirectory.get -> bool
+Nickelony.Toolkit.FileOperations.FileConflict.DestinationIsDirectory.init -> void
 Nickelony.Toolkit.FileOperations.FileConflict.DestinationPath.get -> string!
 Nickelony.Toolkit.FileOperations.FileConflict.DestinationPath.init -> void
 Nickelony.Toolkit.FileOperations.FileConflict.Equals(Nickelony.Toolkit.FileOperations.FileConflict? other) -> bool
 override Nickelony.Toolkit.FileOperations.FileConflict.Equals(object? obj) -> bool
-Nickelony.Toolkit.FileOperations.FileConflict.FileConflict(string! SourcePath, string! DestinationPath, bool DestinationIsFolder) -> void
+Nickelony.Toolkit.FileOperations.FileConflict.FileConflict(string! SourcePath, string! DestinationPath, bool DestinationIsDirectory) -> void
 override Nickelony.Toolkit.FileOperations.FileConflict.GetHashCode() -> int
 Nickelony.Toolkit.FileOperations.FileConflict.SourcePath.get -> string!
 Nickelony.Toolkit.FileOperations.FileConflict.SourcePath.init -> void
@@ -23,7 +23,7 @@ Nickelony.Toolkit.FileOperations.FileConflictPolicy.Skip = 1 -> Nickelony.Toolki
 Nickelony.Toolkit.FileOperations.FileNamePolicy
 Nickelony.Toolkit.FileOperations.FileNamePolicy.Comparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.ForCurrentPlatform.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
-static Nickelony.Toolkit.FileOperations.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists, bool isFolder = false) -> string!
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists, bool isDirectory = false) -> string!
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.Linux.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.MacOS.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 Nickelony.Toolkit.FileOperations.FileNamePolicy.NamesAreEqual(string! left, string! right) -> bool
@@ -224,5 +224,5 @@ Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetPathOnDisk(s
 static Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Instance.get -> Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem!
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.LocalWritableFileTreeFileSystem() -> void
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
-Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadDirectory(string! path) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadText(string! filePath) -> string?

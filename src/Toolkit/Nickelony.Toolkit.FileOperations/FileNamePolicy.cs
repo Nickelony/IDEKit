@@ -121,7 +121,7 @@ public sealed partial class FileNamePolicy
 	/// </summary>
 	/// <param name="name">The name to copy.</param>
 	/// <param name="exists">Tells whether the folder holds a name.</param>
-	/// <param name="isFolder">
+	/// <param name="isDirectory">
 	/// Whether the item is a folder, whose whole name is the stem, so <c>my.folder</c> becomes <c>my.folder copy</c>;
 	/// defaults to <see langword="false"/>, where the text after the last dot is the extension.
 	/// </param>
@@ -129,7 +129,7 @@ public sealed partial class FileNamePolicy
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="name"/> or <paramref name="exists"/> is <see langword="null"/>.
 	/// </exception>
-	public static string GetUniqueName(string name, Func<string, bool> exists, bool isFolder = false)
+	public static string GetUniqueName(string name, Func<string, bool> exists, bool isDirectory = false)
 	{
 		ArgumentNullException.ThrowIfNull(name);
 		ArgumentNullException.ThrowIfNull(exists);
@@ -137,7 +137,7 @@ public sealed partial class FileNamePolicy
 		if (!exists(name))
 			return name;
 
-		int dot = isFolder ? -1 : name.LastIndexOf('.');
+		int dot = isDirectory ? -1 : name.LastIndexOf('.');
 
 		string stem = dot > 0 ? name[..dot] : name;
 		string extension = dot > 0 ? name[dot..] : string.Empty;

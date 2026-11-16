@@ -82,7 +82,7 @@ public sealed class GitIgnoreFilter
 		if (
 			!LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
-				normalizedDirectory: _root,
+				normalizedFolder: _root,
 				comparison: _pathComparison,
 				out string relativePath
 			)
@@ -113,7 +113,7 @@ public sealed class GitIgnoreFilter
 			parent is not null
 			&& LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: folder,
-				normalizedDirectory: _root,
+				normalizedFolder: _root,
 				comparison: _pathComparison,
 				out string relativePath
 			)
@@ -164,7 +164,7 @@ public sealed class GitIgnoreFilter
 				parent is null
 				|| !LocalPath.TryGetRelativePathWithSlashes(
 					normalizedPath: folder,
-					normalizedDirectory: _root,
+					normalizedFolder: _root,
 					comparison: _pathComparison,
 					relativePath: out basePath
 				)

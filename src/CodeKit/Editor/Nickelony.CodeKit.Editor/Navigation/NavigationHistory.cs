@@ -251,7 +251,7 @@ public sealed class NavigationHistory
 
 		string directory = LocalPath.Normalize(directoryPath);
 
-		Remove(place => place.DocumentUri.LocalPath is { } path && _documents.IsDirectoryOrDescendant(path, directory));
+		Remove(place => place.DocumentUri.LocalPath is { } path && _documents.IsFolderOrDescendant(path, directory));
 	}
 
 	/// <summary>Begins the navigation to the place before the one the person is at.</summary>

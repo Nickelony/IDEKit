@@ -158,7 +158,7 @@ public sealed class DocumentUriComparerTests
 					string context = $"{description} | {directory} | {path}";
 					bool expected = WalkContains(policy, directory, path);
 
-					Assert.AreEqual(expected, policy.Comparer.IsDirectoryOrDescendant(path, directory), context);
+					Assert.AreEqual(expected, policy.Comparer.IsFolderOrDescendant(path, directory), context);
 					Assert.AreEqual(expected, policy.Comparer.TryGetRelativePath(path, directory, out string relativePath), context);
 
 					if (!expected)

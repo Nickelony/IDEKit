@@ -58,7 +58,7 @@ internal sealed class ServerGlobMatcher
 
 		foreach (string root in workspaceRoots)
 		{
-			if (comparer.IsDirectoryOrDescendant(normalizedPath, root))
+			if (comparer.IsFolderOrDescendant(normalizedPath, root))
 				candidates.Add(RelativeTo(root, normalizedPath));
 		}
 

@@ -244,60 +244,60 @@ public sealed class LocalPathTests
 	[DataRow("Folder", "FolderSibling/child.ext", false)]
 	[DataRow("Folder/sub", "Folder", false)]
 	[DataRow("Folder", "Other/child.ext", false)]
-	public void IsDirectoryOrDescendant_UnderEitherPolicy_FollowsTheSeparatorBoundary(string directoryName, string pathName, bool expected)
+	public void IsFolderOrDescendant_UnderEitherPolicy_FollowsTheSeparatorBoundary(string directoryName, string pathName, bool expected)
 	{
 		string directory = LocalPath.Normalize(Path.Combine(s_directory, directoryName));
 		string path = LocalPath.Normalize(Path.Combine(s_directory, pathName));
 
-		Assert.AreEqual(expected, LocalPath.IsDirectoryOrDescendant(path, directory, LocalPathComparisonPolicy.CaseSensitive));
-		Assert.AreEqual(expected, LocalPath.IsDirectoryOrDescendant(path, directory, LocalPathComparisonPolicy.CaseInsensitive));
+		Assert.AreEqual(expected, LocalPath.IsFolderOrDescendant(path, directory, LocalPathComparisonPolicy.CaseSensitive));
+		Assert.AreEqual(expected, LocalPath.IsFolderOrDescendant(path, directory, LocalPathComparisonPolicy.CaseInsensitive));
 	}
 
 	[TestMethod]
-	public void IsDirectoryOrDescendant_WhenOnlyTheCasingDiffers_FollowsThePolicy()
+	public void IsFolderOrDescendant_WhenOnlyTheCasingDiffers_FollowsThePolicy()
 	{
 		string directory = LocalPath.Normalize(Path.Combine(s_directory, "Folder"));
 		string path = LocalPath.Normalize(Path.Combine(s_directory, "FOLDER", "child.ext"));
 		string sameDirectory = LocalPath.Normalize(Path.Combine(s_directory, "FOLDER"));
 
-		Assert.IsTrue(LocalPath.IsDirectoryOrDescendant(path, directory, LocalPathComparisonPolicy.CaseInsensitive));
-		Assert.IsTrue(LocalPath.IsDirectoryOrDescendant(sameDirectory, directory, LocalPathComparisonPolicy.CaseInsensitive));
-		Assert.IsFalse(LocalPath.IsDirectoryOrDescendant(path, directory, LocalPathComparisonPolicy.CaseSensitive));
-		Assert.IsFalse(LocalPath.IsDirectoryOrDescendant(sameDirectory, directory, LocalPathComparisonPolicy.CaseSensitive));
+		Assert.IsTrue(LocalPath.IsFolderOrDescendant(path, directory, LocalPathComparisonPolicy.CaseInsensitive));
+		Assert.IsTrue(LocalPath.IsFolderOrDescendant(sameDirectory, directory, LocalPathComparisonPolicy.CaseInsensitive));
+		Assert.IsFalse(LocalPath.IsFolderOrDescendant(path, directory, LocalPathComparisonPolicy.CaseSensitive));
+		Assert.IsFalse(LocalPath.IsFolderOrDescendant(sameDirectory, directory, LocalPathComparisonPolicy.CaseSensitive));
 	}
 
 	[TestMethod]
-	public void IsDirectoryOrDescendant_ForADriveRoot_ContainsEveryPathBeneathIt()
+	public void IsFolderOrDescendant_ForADriveRoot_ContainsEveryPathBeneathIt()
 	{
 		string root = OperatingSystem.IsWindows() ? @"C:\" : "/";
 		string path = LocalPath.Normalize(root + "child.ext");
 
-		Assert.IsTrue(LocalPath.IsDirectoryOrDescendant(path, root, LocalPathComparisonPolicy.ForCurrentPlatform));
-		Assert.IsTrue(LocalPath.IsDirectoryOrDescendant(root, root, LocalPathComparisonPolicy.ForCurrentPlatform));
+		Assert.IsTrue(LocalPath.IsFolderOrDescendant(path, root, LocalPathComparisonPolicy.ForCurrentPlatform));
+		Assert.IsTrue(LocalPath.IsFolderOrDescendant(root, root, LocalPathComparisonPolicy.ForCurrentPlatform));
 	}
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void IsDirectoryOrDescendant_ForAShareRoot_ContainsEveryPathBeneathItButNoSibling()
+	public void IsFolderOrDescendant_ForAShareRoot_ContainsEveryPathBeneathItButNoSibling()
 	{
 		string share = LocalPath.Normalize(@"\\server\share");
 		string child = LocalPath.Normalize(@"\\server\share\child.ext");
 		string sibling = LocalPath.Normalize(@"\\server\share2\child.ext");
 
-		Assert.IsTrue(LocalPath.IsDirectoryOrDescendant(child, share, LocalPathComparisonPolicy.CaseInsensitive));
-		Assert.IsTrue(LocalPath.IsDirectoryOrDescendant(share, share, LocalPathComparisonPolicy.CaseInsensitive));
-		Assert.IsFalse(LocalPath.IsDirectoryOrDescendant(sibling, share, LocalPathComparisonPolicy.CaseInsensitive));
+		Assert.IsTrue(LocalPath.IsFolderOrDescendant(child, share, LocalPathComparisonPolicy.CaseInsensitive));
+		Assert.IsTrue(LocalPath.IsFolderOrDescendant(share, share, LocalPathComparisonPolicy.CaseInsensitive));
+		Assert.IsFalse(LocalPath.IsFolderOrDescendant(sibling, share, LocalPathComparisonPolicy.CaseInsensitive));
 	}
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void IsDirectoryOrDescendant_WhenTheBoundaryIsTheAlternateSeparator_DoesNotContinueTheDirectory()
+	public void IsFolderOrDescendant_WhenTheBoundaryIsTheAlternateSeparator_DoesNotContinueTheDirectory()
 	{
 		string directory = LocalPath.Normalize(Path.Combine(s_directory, "Folder"));
 
 		// An unnormalized spelling is outside the contract; the rule matches the directory separator only.
 		Assert.IsFalse(
-			LocalPath.IsDirectoryOrDescendant(
+			LocalPath.IsFolderOrDescendant(
 				directory + Path.AltDirectorySeparatorChar + "child.ext",
 				directory,
 				LocalPathComparisonPolicy.CaseInsensitive
@@ -306,14 +306,14 @@ public sealed class LocalPathTests
 	}
 
 	[TestMethod]
-	public void IsDirectoryOrDescendant_NullArguments_ThrowArgumentNullException()
+	public void IsFolderOrDescendant_NullArguments_ThrowArgumentNullException()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			LocalPath.IsDirectoryOrDescendant(null!, s_directory, LocalPathComparisonPolicy.CaseSensitive)
+			LocalPath.IsFolderOrDescendant(null!, s_directory, LocalPathComparisonPolicy.CaseSensitive)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			LocalPath.IsDirectoryOrDescendant(s_directory, null!, LocalPathComparisonPolicy.CaseSensitive)
+			LocalPath.IsFolderOrDescendant(s_directory, null!, LocalPathComparisonPolicy.CaseSensitive)
 		);
 	}
 }

@@ -17,7 +17,7 @@ public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 	{
 		IgnoreInaccessible = true,
 		ReturnSpecialDirectories = false,
-		// No attribute is skipped: the include predicate of ReadFolder leaves out the links, and a placeholder stays in.
+		// No attribute is skipped: the include predicate of ReadDirectory leaves out the links, and a placeholder stays in.
 		AttributesToSkip = 0,
 	};
 
@@ -27,14 +27,14 @@ public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 	public static LocalFileTreeFileSystem Instance { get; } = new();
 
 	/// <inheritdoc/>
-	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath)
+	public IReadOnlyList<FileTreeEntry> ReadDirectory(string path)
 	{
-		ArgumentNullException.ThrowIfNull(folderPath);
+		ArgumentNullException.ThrowIfNull(path);
 
 		return
 		[
 			.. new FileSystemEnumerable<FileTreeEntry>(
-				folderPath,
+				path,
 
 				static (ref FileSystemEntry entry) =>
 					new FileTreeEntry(entry.ToFullPath(), entry.FileName.ToString(), entry.IsDirectory)

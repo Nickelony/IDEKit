@@ -36,7 +36,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	public static LocalWritableFileTreeFileSystem Instance { get; } = new();
 
 	/// <inheritdoc/>
-	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath) => _reader.ReadFolder(folderPath);
+	public IReadOnlyList<FileTreeEntry> ReadDirectory(string path) => _reader.ReadDirectory(path);
 
 	/// <inheritdoc/>
 	public FileAttributes GetAttributes(string path) => _reader.GetAttributes(path);

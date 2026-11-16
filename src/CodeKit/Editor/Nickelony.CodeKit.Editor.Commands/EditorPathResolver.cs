@@ -79,7 +79,7 @@ internal sealed class EditorPathResolver
 	/// and a document that is no file when its scheme is one the options list.
 	/// </summary>
 	internal bool IsReachable(DocumentUri uri) =>
-		uri.IsFile ? _roots is null || _roots.Any(root => DocumentComparer.IsDirectoryOrDescendant(uri.LocalPath, root)) : IsServedScheme(uri);
+		uri.IsFile ? _roots is null || _roots.Any(root => DocumentComparer.IsFolderOrDescendant(uri.LocalPath, root)) : IsServedScheme(uri);
 
 	/// <summary>Captures the editor context without the documents that the commands refuse to reach.</summary>
 	/// <returns>

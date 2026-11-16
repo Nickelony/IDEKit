@@ -72,14 +72,14 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		];
 	}
 
-	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath)
+	public IReadOnlyList<FileTreeEntry> ReadDirectory(string path)
 	{
 		_ = Interlocked.Increment(ref _readCount);
 
-		string folder = LocalPath.Normalize(folderPath);
+		string folder = LocalPath.Normalize(path);
 
 		if (!_entries.TryGetValue(folder, out Entry? entry) || !entry.IsDirectory)
-			throw new DirectoryNotFoundException(folderPath);
+			throw new DirectoryNotFoundException(path);
 
 		return
 		[
@@ -188,7 +188,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		RequireExists(normalized);
 		Entry entry = _entries[normalized];
 
-		if (onlyIfEmpty && (entry.IsDirectory ? ReadFolder(normalized).Count > 0 : entry.Length > 0))
+		if (onlyIfEmpty && (entry.IsDirectory ? ReadDirectory(normalized).Count > 0 : entry.Length > 0))
 			throw new IOException($"{normalized} is not empty");
 
 		RemoveSubtree(normalized);
@@ -204,7 +204,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	}
 
 	private bool IsSelfOrBelow(string candidate, string folder) =>
-		_comparison.Comparer.Equals(candidate, folder) || LocalPath.IsDirectoryOrDescendant(candidate, folder, _comparison);
+		_comparison.Comparer.Equals(candidate, folder) || LocalPath.IsFolderOrDescendant(candidate, folder, _comparison);
 
 	private void RemoveSubtree(string path)
 	{

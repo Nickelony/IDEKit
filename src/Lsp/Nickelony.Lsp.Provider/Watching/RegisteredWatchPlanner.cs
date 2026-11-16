@@ -76,7 +76,7 @@ internal static class RegisteredWatchPlanner
 		LocalPathComparisonPolicy comparison
 	)
 	{
-		if (normalizedPath.Length <= folderPath.Length || !LocalPath.IsDirectoryOrDescendant(normalizedPath, folderPath, comparison))
+		if (normalizedPath.Length <= folderPath.Length || !LocalPath.IsFolderOrDescendant(normalizedPath, folderPath, comparison))
 			return false;
 
 		string fileName = Path.GetFileName(normalizedPath);
@@ -185,7 +185,7 @@ internal static class RegisteredWatchPlanner
 		LocalPathComparisonPolicy comparison
 	)
 	{
-		string? root = profileRoots.FirstOrDefault(candidate => LocalPath.IsDirectoryOrDescendant(folder, candidate, comparison));
+		string? root = profileRoots.FirstOrDefault(candidate => LocalPath.IsFolderOrDescendant(folder, candidate, comparison));
 
 		if (root is null)
 			return false;

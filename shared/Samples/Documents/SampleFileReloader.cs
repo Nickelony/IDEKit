@@ -181,7 +181,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	private bool IsIgnored(string filePath)
 	{
 		return _ignoredFolderPath is not null
-			&& LocalPath.IsDirectoryOrDescendant(filePath, _ignoredFolderPath, _documents.Options.DocumentIdentity.FileDefault);
+			&& LocalPath.IsFolderOrDescendant(filePath, _ignoredFolderPath, _documents.Options.DocumentIdentity.FileDefault);
 	}
 
 	private async Task RunPassAsync()

@@ -21,8 +21,8 @@ internal sealed class FileListTestHost : IDisposable
 	{
 		Root = Folder.Path;
 
-		Enumerator = (directory, root, filter, gitIgnore, entryFilter, cancellationToken) =>
-			FileTreeWalker.List(directory, root, filter, FileSystem, gitIgnore, entryFilter, cancellationToken);
+		Enumerator = (folderPath, root, filter, gitIgnore, entryFilter, cancellationToken) =>
+			FileTreeWalker.List(folderPath, root, filter, FileSystem, gitIgnore, entryFilter, cancellationToken);
 	}
 
 	public static LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
@@ -89,8 +89,8 @@ internal sealed class FileListTestHost : IDisposable
 			maxFileCount,
 			createWatcher: Watchers.Factory,
 
-			enumerate: (directory, root, filter, gitIgnore, entryFilter, cancellationToken) =>
-				Enumerator(directory, root, filter, gitIgnore, entryFilter, cancellationToken),
+			enumerate: (folderPath, root, filter, gitIgnore, entryFilter, cancellationToken) =>
+				Enumerator(folderPath, root, filter, gitIgnore, entryFilter, cancellationToken),
 
 			FileSystem,
 			HonorsGitIgnore,

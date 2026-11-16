@@ -43,7 +43,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	}
 
 	/// <inheritdoc/>
-	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath) => _inner.ReadFolder(folderPath);
+	public IReadOnlyList<FileTreeEntry> ReadDirectory(string path) => _inner.ReadDirectory(path);
 
 	/// <inheritdoc/>
 	public FileAttributes GetAttributes(string path) => _inner.GetAttributes(path);

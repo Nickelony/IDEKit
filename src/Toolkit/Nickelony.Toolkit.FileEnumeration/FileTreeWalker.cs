@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.FileEnumeration;
 public static class FileTreeWalker
 {
 	/// <summary>Lists the files below a folder of the local disk.</summary>
-	/// <param name="directory">The folder to list.</param>
+	/// <param name="folderPath">The folder to list.</param>
 	/// <param name="root">The root folder that the filter measures paths from.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
 	/// <param name="cancellationToken">A token that stops the enumeration.</param>
@@ -27,16 +27,16 @@ public static class FileTreeWalker
 	/// The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="directory"/>, <paramref name="root"/> or <paramref name="filter"/> is <see langword="null"/>.
+	/// <paramref name="folderPath"/>, <paramref name="root"/> or <paramref name="filter"/> is <see langword="null"/>.
 	/// </exception>
-	public static IEnumerable<string> List(string directory, string root, PathGlobFilter filter, CancellationToken cancellationToken) =>
-		List(directory, root, filter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
+	public static IEnumerable<string> List(string folderPath, string root, PathGlobFilter filter, CancellationToken cancellationToken) =>
+		List(folderPath, root, filter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
 
 	/// <summary>
 	/// Lists the files below a folder of a file system, leaving out what the globs, the <c>.gitignore</c> files
 	/// and the entry filter exclude.
 	/// </summary>
-	/// <param name="directory">The folder to list.</param>
+	/// <param name="folderPath">The folder to list.</param>
 	/// <param name="root">The root folder that the filter measures paths from.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
 	/// <param name="fileSystem">Reads the folders.</param>
@@ -52,7 +52,7 @@ public static class FileTreeWalker
 	/// The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="directory"/>, <paramref name="root"/>,
+	/// <paramref name="folderPath"/>, <paramref name="root"/>,
 	/// <paramref name="filter"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
@@ -60,7 +60,7 @@ public static class FileTreeWalker
 	/// of a large ignored folder reads none of it.
 	/// </remarks>
 	public static IEnumerable<string> List(
-		string directory,
+		string folderPath,
 		string root,
 		PathGlobFilter filter,
 		IFileTreeFileSystem fileSystem,
@@ -69,16 +69,16 @@ public static class FileTreeWalker
 		CancellationToken cancellationToken
 	)
 	{
-		ArgumentNullException.ThrowIfNull(directory);
+		ArgumentNullException.ThrowIfNull(folderPath);
 		ArgumentNullException.ThrowIfNull(root);
 		ArgumentNullException.ThrowIfNull(filter);
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
-		return ListCore(directory, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken);
+		return ListCore(folderPath, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken);
 	}
 
 	private static IEnumerable<string> ListCore(
-		string directory,
+		string folderPath,
 		string root,
 		PathGlobFilter filter,
 		IFileTreeFileSystem fileSystem,
@@ -89,7 +89,7 @@ public static class FileTreeWalker
 	{
 		Stack<string> folders = new();
 
-		folders.Push(directory);
+		folders.Push(folderPath);
 
 		while (folders.Count > 0)
 		{
@@ -100,7 +100,7 @@ public static class FileTreeWalker
 				if (
 					!LocalPath.TryGetRelativePathWithSlashes(
 						normalizedPath: entry.FilePath,
-						normalizedDirectory: root,
+						normalizedFolder: root,
 						comparison: filter.PathComparison,
 						out string relativePath
 					)
@@ -127,7 +127,7 @@ public static class FileTreeWalker
 	{
 		try
 		{
-			return fileSystem.ReadFolder(folder);
+			return fileSystem.ReadDirectory(folder);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

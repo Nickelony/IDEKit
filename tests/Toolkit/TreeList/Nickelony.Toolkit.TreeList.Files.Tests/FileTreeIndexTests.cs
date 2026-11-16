@@ -11,7 +11,7 @@ public sealed class FileTreeIndexTests
 	{
 		try
 		{
-			return [.. _tree.ReadFolder(folder).OrderBy(entry => !entry.IsDirectory).ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)];
+			return [.. _tree.ReadDirectory(folder).OrderBy(entry => !entry.IsDirectory).ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)];
 		}
 		catch (DirectoryNotFoundException)
 		{
@@ -23,7 +23,7 @@ public sealed class FileTreeIndexTests
 	{
 		FileTreeIndex index = new(
 			rootFolderPath: _tree.Root,
-			readFolder: read ?? Read,
+			readDirectory: read ?? Read,
 			comparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting,
 			cancellationToken: CancellationToken.None
@@ -199,7 +199,7 @@ public sealed class FileTreeIndexTests
 
 		FileTreeIndex index = new(
 			rootFolderPath: empty.Root,
-			readFolder: folder => folder == empty.Root ? null : [],
+			readDirectory: folder => folder == empty.Root ? null : [],
 			comparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting: null,
 			cancellationToken: CancellationToken.None
@@ -309,7 +309,7 @@ public sealed class FileTreeIndexTests
 
 		FileTreeIndex index = new(
 			rootFolderPath: _tree.Root,
-			readFolder: ReadAndWait,
+			readDirectory: ReadAndWait,
 			comparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting: null,
 			cancellationToken: CancellationToken.None
@@ -338,7 +338,7 @@ public sealed class FileTreeIndexTests
 
 		FileTreeIndex index = new(
 			rootFolderPath: _tree.Root,
-			readFolder: Read,
+			readDirectory: Read,
 			comparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting: null,
 			cancellationToken: canceled.Token

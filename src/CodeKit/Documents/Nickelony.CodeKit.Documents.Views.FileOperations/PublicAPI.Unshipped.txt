@@ -31,7 +31,7 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSys
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadDirectory(string! path) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.GetHashCode() -> int

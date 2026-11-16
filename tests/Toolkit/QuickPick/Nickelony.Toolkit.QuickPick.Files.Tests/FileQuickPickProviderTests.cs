@@ -274,12 +274,12 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
+			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileQuickPickProvider provider = host.CreateProvider();
@@ -848,13 +848,13 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
 			walkThread = Environment.CurrentManagedThreadId;
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
+			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
 		};
 
 		using FileQuickPickProvider provider = host.CreateProvider();

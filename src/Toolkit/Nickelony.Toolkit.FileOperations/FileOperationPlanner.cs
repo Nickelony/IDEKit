@@ -243,9 +243,9 @@ public sealed class FileOperationPlanner
 		foreach (string source in GetRoots(sourcePaths))
 		{
 			string name = Path.GetFileName(source);
-			bool isFolder = _fileSystem.DirectoryExists(source);
+			bool isDirectory = _fileSystem.DirectoryExists(source);
 
-			if (isFolder && LocalPath.IsDirectoryOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.Comparison))
+			if (isDirectory && LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.Comparison))
 				return Refuse(verb, $"The folder \"{name}\" cannot be {(copy ? "copied" : "moved")} into itself.");
 
 			bool sameFolder = SamePath(Path.GetDirectoryName(source), destinationFolderPath);
@@ -255,7 +255,7 @@ public sealed class FileOperationPlanner
 
 			string destinationName = name;
 			bool overwrite = false;
-			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isFolder) : FindEntry(destinationFolderPath, name);
+			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isDirectory) : FindEntry(destinationFolderPath, name);
 
 			if (existing is { } entry)
 			{
@@ -274,7 +274,7 @@ public sealed class FileOperationPlanner
 				if (policy == FileConflictPolicy.Cancel)
 					return Refuse(verb, "The operation was canceled.");
 
-				if (policy == FileConflictPolicy.Overwrite && entry.IsDirectory != isFolder)
+				if (policy == FileConflictPolicy.Overwrite && entry.IsDirectory != isDirectory)
 					return Refuse(verb, $"\"{name}\" cannot replace an item of another kind.");
 
 				if (policy == FileConflictPolicy.Overwrite)
@@ -287,7 +287,7 @@ public sealed class FileOperationPlanner
 					destinationName = FileNamePolicy.GetUniqueName(
 						name,
 						candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
-						isFolder
+						isDirectory
 					);
 				}
 			}
@@ -296,7 +296,7 @@ public sealed class FileOperationPlanner
 				destinationName = FileNamePolicy.GetUniqueName(
 					name,
 					candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
-					isFolder
+					isDirectory
 				);
 			}
 
@@ -408,7 +408,7 @@ public sealed class FileOperationPlanner
 		if (_nesting is null)
 			return null;
 
-		IReadOnlyList<FileTreeEntry> entries = ReadFolderOrEmpty(folder);
+		IReadOnlyList<FileTreeEntry> entries = ReadDirectoryOrEmpty(folder);
 		string[] files = [.. entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)];
 
 		if (!files.Contains(name, NamePolicy.Comparison.Comparer))
@@ -444,11 +444,11 @@ public sealed class FileOperationPlanner
 		return warning;
 	}
 
-	private IReadOnlyList<FileTreeEntry> ReadFolderOrEmpty(string folder)
+	private IReadOnlyList<FileTreeEntry> ReadDirectoryOrEmpty(string folder)
 	{
 		try
 		{
-			return _fileSystem.ReadFolder(folder);
+			return _fileSystem.ReadDirectory(folder);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -470,7 +470,7 @@ public sealed class FileOperationPlanner
 
 		try
 		{
-			entries = _fileSystem.ReadFolder(folder);
+			entries = _fileSystem.ReadDirectory(folder);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -501,7 +501,7 @@ public sealed class FileOperationPlanner
 				covered =
 					other != index
 					&& !NamePolicy.Comparison.Comparer.Equals(normalized[index], normalized[other])
-					&& LocalPath.IsDirectoryOrDescendant(normalized[index], normalized[other], NamePolicy.Comparison);
+					&& LocalPath.IsFolderOrDescendant(normalized[index], normalized[other], NamePolicy.Comparison);
 			}
 
 			if (!covered && !roots.Contains(normalized[index], NamePolicy.Comparison.Comparer))

@@ -42,7 +42,7 @@ internal sealed class RegisteredFileWatcherFilter
 			if (watcher.BaseDirectory is { } baseDirectory)
 			{
 				if (
-					_identity.Comparer.IsDirectoryOrDescendant(change.FilePath, baseDirectory)
+					_identity.Comparer.IsFolderOrDescendant(change.FilePath, baseDirectory)
 					&& watcher.Glob.Matches(ServerGlobMatcher.RelativeTo(baseDirectory, change.FilePath))
 				)
 				{

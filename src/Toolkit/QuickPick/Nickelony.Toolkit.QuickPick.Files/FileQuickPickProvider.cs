@@ -227,8 +227,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 						)
 				),
 
-			enumerate: (directory, root, filter, gitIgnore, entryFilter, cancellationToken) =>
-				FileTreeWalker.List(directory, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),
+			enumerate: (folderPath, root, filter, gitIgnore, entryFilter, cancellationToken) =>
+				FileTreeWalker.List(folderPath, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),
 
 			fileSystem,
 			honorsGitIgnore: options.HonorGitIgnore,

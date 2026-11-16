@@ -22,7 +22,7 @@ public sealed class FileTreeWalkerFileSystemTests
 		[
 			.. FileTreeWalker
 				.List(
-					directory: s_root,
+					folderPath: s_root,
 					root: s_root,
 					filter: new PathGlobFilter(excludeGlobs, comparison),
 					fileSystem: tree,
@@ -198,7 +198,7 @@ public sealed class FileTreeWalkerFileSystemTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			FileTreeWalker.List(
-				directory: s_root,
+				folderPath: s_root,
 				root: s_root,
 				filter,
 				fileSystem: null!,
@@ -215,8 +215,8 @@ public sealed class FileTreeWalkerFileSystemTests
 
 		public string AddFile(string relativePath) => _inner.AddFile(relativePath);
 
-		public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath) =>
-			Path.GetFileName(folderPath) == "bad" ? throw new UnauthorizedAccessException(folderPath) : _inner.ReadFolder(folderPath);
+		public IReadOnlyList<FileTreeEntry> ReadDirectory(string path) =>
+			Path.GetFileName(path) == "bad" ? throw new UnauthorizedAccessException(path) : _inner.ReadDirectory(path);
 
 		public FileAttributes GetAttributes(string path) => _inner.GetAttributes(path);
 

@@ -102,7 +102,7 @@ public static class FileSearchOperations
 		bool truncated = false;
 
 		foreach (
-			string path in FileTreeWalker.List(directory: root, root, filter: excludes, fileSystem, gitIgnore, entryFilter: null, cancellationToken)
+			string path in FileTreeWalker.List(folderPath: root, root, filter: excludes, fileSystem, gitIgnore, entryFilter: null, cancellationToken)
 		)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -159,7 +159,7 @@ public static class FileSearchOperations
 	{
 		return LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
-				normalizedDirectory: root,
+				normalizedFolder: root,
 				comparison: query.PathComparison,
 				out string relativePath
 			) && includes.ExcludesPath(relativePath);

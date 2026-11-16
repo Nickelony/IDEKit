@@ -94,7 +94,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	/// that holds each part.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to test.</param>
-	/// <param name="normalizedDirectory">
+	/// <param name="normalizedFolder">
 	/// The normalized directory, which ends in a separator only when it is a drive root.
 	/// </param>
 	/// <returns>
@@ -102,7 +102,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	/// it past a directory separator; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
+	/// <paramref name="normalizedPath"/> or <paramref name="normalizedFolder"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// Each folder name is compared by the rule of the volume that holds it. A directory inside a case-sensitive
@@ -110,19 +110,19 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	/// the documents of that volume, wherever the enclosing rule reads the nested root. A sibling that shares a name
 	/// prefix with the directory is not beneath it.
 	/// </remarks>
-	public bool IsDirectoryOrDescendant(string normalizedPath, string normalizedDirectory)
+	public bool IsFolderOrDescendant(string normalizedPath, string normalizedFolder)
 	{
 		ArgumentNullException.ThrowIfNull(normalizedPath);
-		ArgumentNullException.ThrowIfNull(normalizedDirectory);
+		ArgumentNullException.ThrowIfNull(normalizedFolder);
 
-		return IsKeyBeneath(GetPathKey(normalizedPath), GetPathKey(normalizedDirectory));
+		return IsKeyBeneath(GetPathKey(normalizedPath), GetPathKey(normalizedFolder));
 	}
 
 	/// <summary>
 	/// Gets the part of a local path below a directory, under the case rule of the volume that holds each part.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
-	/// <param name="normalizedDirectory">
+	/// <param name="normalizedFolder">
 	/// The normalized directory, which ends in a separator only when it is a drive root.
 	/// </param>
 	/// <param name="relativePath">
@@ -131,28 +131,28 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the path equals the directory
-	/// or lies beneath it, as <see cref="IsDirectoryOrDescendant"/> decides; otherwise, <see langword="false"/>.
+	/// or lies beneath it, as <see cref="IsFolderOrDescendant"/> decides; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
+	/// <paramref name="normalizedPath"/> or <paramref name="normalizedFolder"/> is <see langword="null"/>.
 	/// </exception>
-	public bool TryGetRelativePath(string normalizedPath, string normalizedDirectory, out string relativePath)
+	public bool TryGetRelativePath(string normalizedPath, string normalizedFolder, out string relativePath)
 	{
 		ArgumentNullException.ThrowIfNull(normalizedPath);
-		ArgumentNullException.ThrowIfNull(normalizedDirectory);
+		ArgumentNullException.ThrowIfNull(normalizedFolder);
 
 		relativePath = string.Empty;
 
-		string directoryKey = GetPathKey(normalizedDirectory);
+		string folderKey = GetPathKey(normalizedFolder);
 
-		if (!IsKeyBeneath(GetPathKey(normalizedPath), directoryKey))
+		if (!IsKeyBeneath(GetPathKey(normalizedPath), folderKey))
 			return false;
 
 		// A key folds each character to one character, so the directory takes as many characters of the path as it has of its own.
-		if (normalizedPath.Length > normalizedDirectory.Length)
+		if (normalizedPath.Length > normalizedFolder.Length)
 		{
 			relativePath = normalizedPath[
-				(Path.EndsInDirectorySeparator(normalizedDirectory) ? normalizedDirectory.Length : normalizedDirectory.Length + 1)..
+				(Path.EndsInDirectorySeparator(normalizedFolder) ? normalizedFolder.Length : normalizedFolder.Length + 1)..
 			];
 		}
 
@@ -169,14 +169,14 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 
 	// A drive root already ends with its separator, and any other directory needs one right after it, so a sibling that shares its name prefix
 	// cannot match.
-	private static bool IsKeyBeneath(string pathKey, string directoryKey)
+	private static bool IsKeyBeneath(string pathKey, string folderKey)
 	{
-		if (!pathKey.StartsWith(directoryKey, StringComparison.Ordinal))
+		if (!pathKey.StartsWith(folderKey, StringComparison.Ordinal))
 			return false;
 
-		return pathKey.Length == directoryKey.Length
-			|| Path.EndsInDirectorySeparator(directoryKey)
-			|| pathKey[directoryKey.Length] == Path.DirectorySeparatorChar;
+		return pathKey.Length == folderKey.Length
+			|| Path.EndsInDirectorySeparator(folderKey)
+			|| pathKey[folderKey.Length] == Path.DirectorySeparatorChar;
 	}
 
 	// Finds the innermost volume that contains the path, or the default entry outside every volume, and returns what is left of the path below its root.

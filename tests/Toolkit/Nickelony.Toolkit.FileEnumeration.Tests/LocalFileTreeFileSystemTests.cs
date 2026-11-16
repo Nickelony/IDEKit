@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.FileEnumeration.Tests;
 public sealed class LocalFileTreeFileSystemTests
 {
 	[TestMethod]
-	public void ReadFolder_ListsTheFilesAndFoldersOfOneLevel()
+	public void ReadDirectory_ListsTheFilesAndFoldersOfOneLevel()
 	{
 		using var host = new FolderTestHost();
 
@@ -13,7 +13,7 @@ public sealed class LocalFileTreeFileSystemTests
 
 		host.Write("sub/b.txt");
 
-		IReadOnlyList<FileTreeEntry> entries = LocalFileTreeFileSystem.Instance.ReadFolder(host.Root);
+		IReadOnlyList<FileTreeEntry> entries = LocalFileTreeFileSystem.Instance.ReadDirectory(host.Root);
 
 		FileTreeEntry[] ordered = [.. entries.OrderBy(entry => entry.Name, StringComparer.Ordinal)];
 
@@ -23,7 +23,7 @@ public sealed class LocalFileTreeFileSystemTests
 	}
 
 	[TestMethod]
-	public void ReadFolder_ReportsTheAttributesOfEachEntry_AndNeverTheReparsePoint()
+	public void ReadDirectory_ReportsTheAttributesOfEachEntry_AndNeverTheReparsePoint()
 	{
 		using var host = new FolderTestHost();
 
@@ -38,7 +38,7 @@ public sealed class LocalFileTreeFileSystemTests
 			File.SetAttributes(hidden, FileAttributes.Hidden);
 
 		var attributes = LocalFileTreeFileSystem
-			.Instance.ReadFolder(host.Root)
+			.Instance.ReadDirectory(host.Root)
 			.ToDictionary(entry => entry.Name, entry => entry.Attributes, StringComparer.Ordinal);
 
 		Assert.IsTrue(attributes[hiddenName].HasFlag(FileAttributes.Hidden));
@@ -48,10 +48,10 @@ public sealed class LocalFileTreeFileSystemTests
 	}
 
 	[TestMethod]
-	public void ReadFolder_AFolderThatDoesNotExist_Throws()
+	public void ReadDirectory_AFolderThatDoesNotExist_Throws()
 	{
 		using var host = new FolderTestHost();
-		Assert.ThrowsExactly<DirectoryNotFoundException>(() => LocalFileTreeFileSystem.Instance.ReadFolder(host.PathOf("missing")));
+		Assert.ThrowsExactly<DirectoryNotFoundException>(() => LocalFileTreeFileSystem.Instance.ReadDirectory(host.PathOf("missing")));
 	}
 
 	[TestMethod]
@@ -68,7 +68,7 @@ public sealed class LocalFileTreeFileSystemTests
 	}
 
 	[TestMethod]
-	public void ReadFolder_LeavesOutTheLinksAndKeepsTheFilesTheyNameAndTheFolders()
+	public void ReadDirectory_LeavesOutTheLinksAndKeepsTheFilesTheyNameAndTheFolders()
 	{
 		using var host = new FolderTestHost();
 
@@ -83,7 +83,7 @@ public sealed class LocalFileTreeFileSystemTests
 
 		Assert.AreSequenceEqual(
 			["a.txt", "real"],
-			LocalFileTreeFileSystem.Instance.ReadFolder(host.Root).Select(entry => entry.Name).Order(StringComparer.Ordinal)
+			LocalFileTreeFileSystem.Instance.ReadDirectory(host.Root).Select(entry => entry.Name).Order(StringComparer.Ordinal)
 		);
 	}
 

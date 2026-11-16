@@ -151,8 +151,8 @@ internal sealed class SampleExplorerHooks
 				DocumentUri.FromLocalPath(
 					LocalPath.Rebase(
 						normalizedPath: file,
-						normalizedSourceDirectory: newPath,
-						destinationDirectory: path,
+						normalizedSourceFolder: newPath,
+						destinationFolder: path,
 						comparison: SampleDocuments.PathComparison
 					)
 				),

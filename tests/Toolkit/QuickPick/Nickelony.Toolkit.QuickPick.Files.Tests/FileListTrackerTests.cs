@@ -49,13 +49,13 @@ public sealed class FileListTrackerTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
 			IReadOnlyList<RecordingFileWatcherFactory.Creation> creations = host.Watchers.CreationsFor(host.Root);
 
 			startsWhenWalking = creations.Count == 0 ? 0 : ((StubFileWatcher)creations[0].Watcher!).StartCount;
 
-			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
+			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker();
@@ -137,10 +137,10 @@ public sealed class FileListTrackerTests
 		host.Write("src/c.cs");
 		host.Write("notes.tmp");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
-			walked.Add(directory);
-			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
+			walked.Add(folderPath);
+			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker(excludeGlobs: ["bin", "obj", "*.tmp"]);
@@ -186,10 +186,10 @@ public sealed class FileListTrackerTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
-			walked.Add(directory);
-			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
+			walked.Add(folderPath);
+			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker();
@@ -498,8 +498,8 @@ public sealed class FileListTrackerTests
 
 		host.Write("kept.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
-			HoldAfterListing(FileTreeWalker.List(directory, root, filter, cancellationToken: token), walked, release);
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
+			HoldAfterListing(FileTreeWalker.List(folderPath, root, filter, cancellationToken: token), walked, release);
 
 		FileListTracker tracker = host.CreateTracker();
 		Task ready = tracker.EnsureStartedAsync(CancellationToken.None);
@@ -532,13 +532,13 @@ public sealed class FileListTrackerTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
 			walkThread = Environment.CurrentManagedThreadId;
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
+			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker();
@@ -565,8 +565,8 @@ public sealed class FileListTrackerTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
-			HoldAfterListing(FileTreeWalker.List(directory, root, filter, cancellationToken: token), started, release);
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
+			HoldAfterListing(FileTreeWalker.List(folderPath, root, filter, cancellationToken: token), started, release);
 
 		FileListTracker tracker = host.CreateTracker();
 		Task canceled = tracker.EnsureStartedAsync(query.Token);
@@ -852,8 +852,8 @@ public sealed class FileListTrackerTests
 
 		File.WriteAllText(Path.Combine(second.Path, "ok.txt"), "text");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
-			root == host.Root ? throw new InvalidOperationException("walk") : FileTreeWalker.List(directory, root, filter, cancellationToken: token);
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
+			root == host.Root ? throw new InvalidOperationException("walk") : FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
 
 		FileListTracker tracker = host.CreateTracker([host.Root, second.Path]);
 
@@ -889,7 +889,7 @@ public sealed class FileListTrackerTests
 		using var started = new ManualResetEventSlim();
 
 		host.Write("a.txt");
-		host.Enumerator = (directory, root, filter, _, _, token) => WaitForCancellation(started, token);
+		host.Enumerator = (folderPath, root, filter, _, _, token) => WaitForCancellation(started, token);
 
 		FileListTracker tracker = host.CreateTracker();
 		Task ready = tracker.EnsureStartedAsync(CancellationToken.None);
@@ -1105,8 +1105,8 @@ public sealed class FileListTrackerTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, _, token) =>
-			HoldAfterListing(FileTreeWalker.List(directory, root, filter, cancellationToken: token), started, release);
+		host.Enumerator = (folderPath, root, filter, _, _, token) =>
+			HoldAfterListing(FileTreeWalker.List(folderPath, root, filter, cancellationToken: token), started, release);
 
 		FileListTracker tracker = host.CreateTracker();
 		Task waiting = tracker.EnsureStartedAsync(CancellationToken.None);

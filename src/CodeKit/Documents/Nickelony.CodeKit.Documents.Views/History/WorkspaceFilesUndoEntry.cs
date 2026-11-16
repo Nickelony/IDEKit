@@ -496,12 +496,12 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 			if (renamed.IsFolder)
 			{
-				if (LocalPath.IsDirectoryOrDescendant(path, renamed.OldPath, _comparison))
+				if (LocalPath.IsFolderOrDescendant(path, renamed.OldPath, _comparison))
 				{
 					path = LocalPath.Rebase(
 						normalizedPath: path,
-						normalizedSourceDirectory: renamed.OldPath,
-						destinationDirectory: renamed.NewPath,
+						normalizedSourceFolder: renamed.OldPath,
+						destinationFolder: renamed.NewPath,
 						comparison: _comparison
 					);
 				}

@@ -351,7 +351,7 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
   depends on the Windows version: a name that the running version treats as an ordinary file name, such as `CON` on a
   recent one, reaches the host as a local path.
 - **A navigated path touches a file when the host opens or edits it.** The host confines the server to its workspace
-  by testing each path with `LocalPath.IsDirectoryOrDescendant` before it opens the path or applies an edit, as the
+  by testing each path with `LocalPath.IsFolderOrDescendant` before it opens the path or applies an edit, as the
   [server messages](#server-messages) say for edits.
 
 ## Packages and imports by feature

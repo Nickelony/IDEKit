@@ -158,7 +158,7 @@ public sealed class FileNamePolicyTests
 	public void GetUniqueName_OfAFolder_AppendsTheCopyToTheWholeName()
 	{
 		HashSet<string> taken = ["my.folder", "my.folder copy"];
-		Assert.AreEqual("my.folder copy 2", FileNamePolicy.GetUniqueName("my.folder", taken.Contains, isFolder: true));
+		Assert.AreEqual("my.folder copy 2", FileNamePolicy.GetUniqueName("my.folder", taken.Contains, isDirectory: true));
 	}
 
 	[TestMethod]

@@ -296,7 +296,7 @@ public sealed class FileTreeSource
 
 			return _index ??= new FileTreeIndex(
 				RootFolderPath,
-				readFolder: ReadVisibleForIndex,
+				readDirectory: ReadVisibleForIndex,
 				comparison: _options.PathComparison,
 				nesting: _options.Nesting,
 				cancellationToken: _lifetime.Token
@@ -325,7 +325,7 @@ public sealed class FileTreeSource
 		List<string> ancestors = [];
 		string? current = Path.GetDirectoryName(path);
 
-		while (current is not null && LocalPath.IsDirectoryOrDescendant(current, RootFolderPath, _options.PathComparison))
+		while (current is not null && LocalPath.IsFolderOrDescendant(current, RootFolderPath, _options.PathComparison))
 		{
 			bool isRoot = KeyComparer.Equals(current, RootFolderPath);
 
@@ -647,7 +647,7 @@ public sealed class FileTreeSource
 			if (KeyComparer.Equals(key, oldPath))
 				return newPath;
 
-			if (!LocalPath.IsDirectoryOrDescendant(key, oldPath, _options.PathComparison))
+			if (!LocalPath.IsFolderOrDescendant(key, oldPath, _options.PathComparison))
 				return key;
 
 			return LocalPath.Normalize(
@@ -721,14 +721,14 @@ public sealed class FileTreeSource
 			&& KeyComparer.Equals(only.Entry.FilePath, childFolderPath);
 	}
 
-	private bool IsInRoot(string path) => LocalPath.IsDirectoryOrDescendant(path, RootFolderPath, _options.PathComparison);
+	private bool IsInRoot(string path) => LocalPath.IsFolderOrDescendant(path, RootFolderPath, _options.PathComparison);
 
 	// An entry that the entry filter dims, and every entry below a dimmed folder, reads as dimmed.
 	private List<ListedEntry> ReadVisible(string folderPath, bool isDimmed)
 	{
 		List<ListedEntry> visible = [];
 
-		foreach (FileTreeEntry entry in _fileSystem.ReadFolder(folderPath))
+		foreach (FileTreeEntry entry in _fileSystem.ReadDirectory(folderPath))
 		{
 			FileTreeEntryVisibility visibility = Judge(entry);
 
@@ -787,7 +787,7 @@ public sealed class FileTreeSource
 	{
 		bool isInRoot = LocalPath.TryGetRelativePathWithSlashes(
 			normalizedPath: entry.FilePath,
-			normalizedDirectory: RootFolderPath,
+			normalizedFolder: RootFolderPath,
 			comparison: _options.PathComparison,
 			relativePath: out string relative
 		);

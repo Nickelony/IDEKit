@@ -327,7 +327,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 			return
 			[
 				.. _known.Where(history =>
-					history.Key is DocumentUri { LocalPath: { } path } && LocalPath.IsDirectoryOrDescendant(path, folderPath, comparison)
+					history.Key is DocumentUri { LocalPath: { } path } && LocalPath.IsFolderOrDescendant(path, folderPath, comparison)
 				),
 			];
 		}

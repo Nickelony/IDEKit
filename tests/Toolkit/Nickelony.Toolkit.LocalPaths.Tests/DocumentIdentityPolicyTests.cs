@@ -314,9 +314,9 @@ public sealed class DocumentIdentityPolicyTests
 
 		DocumentUriComparer comparer = identity.Comparer;
 
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL"));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL\Src"));
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(@"C:\wsl\SRC\A.cs", @"C:\wsl\Src"));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL"));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL\Src"));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(@"C:\wsl\SRC\A.cs", @"C:\wsl\Src"));
 	}
 
 	private static DocumentUri Doc(params string[] segments) => DocumentUri.FromLocalPath(Path.Combine(s_root, Path.Combine(segments)));

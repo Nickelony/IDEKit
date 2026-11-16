@@ -23,21 +23,21 @@ internal sealed class ListingCacheFileSystem : IFileTreeFileSystem
 		_timeProvider = timeProvider;
 	}
 
-	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath)
+	public IReadOnlyList<FileTreeEntry> ReadDirectory(string path)
 	{
 		long now = _timeProvider.GetTimestamp();
 
 		lock (_syncRoot)
 		{
-			if (_listings.TryGetValue(folderPath, out (long Until, IReadOnlyList<FileTreeEntry> Entries) cached) && cached.Until >= now)
+			if (_listings.TryGetValue(path, out (long Until, IReadOnlyList<FileTreeEntry> Entries) cached) && cached.Until >= now)
 				return cached.Entries;
 		}
 
-		IReadOnlyList<FileTreeEntry> entries = _inner.ReadFolder(folderPath);
+		IReadOnlyList<FileTreeEntry> entries = _inner.ReadDirectory(path);
 		long until = now + (long)(_lifetime.TotalSeconds * _timeProvider.TimestampFrequency);
 
 		lock (_syncRoot)
-			_listings[folderPath] = (until, entries);
+			_listings[path] = (until, entries);
 
 		return entries;
 	}

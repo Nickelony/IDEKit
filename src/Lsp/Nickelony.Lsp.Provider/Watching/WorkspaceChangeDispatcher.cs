@@ -375,7 +375,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 			if (
 				folderPath.Length > longestLength
-				&& _pathComparer.IsDirectoryOrDescendant(normalizedPath, folderPath)
+				&& _pathComparer.IsFolderOrDescendant(normalizedPath, folderPath)
 				&& (!selectsOnly || state.Selects(normalizedPath, _context.Options.DocumentIdentity.FileDefault))
 			)
 			{

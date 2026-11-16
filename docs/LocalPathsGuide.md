@@ -17,7 +17,7 @@ string map = LocalPath.Normalize(@"C:/Maps/../Maps/Level.map");                 
 var known = new HashSet<string>(policy.Comparer) { map };
 
 bool same = known.Contains(LocalPath.Normalize(@"c:\maps\LEVEL.MAP"));              // true on Windows and macOS
-bool inside = LocalPath.IsDirectoryOrDescendant(map, @"C:\Maps", policy);           // true
+bool inside = LocalPath.IsFolderOrDescendant(map, @"C:\Maps", policy);           // true
 string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy);   // "Rooms"
 ```
 
@@ -213,16 +213,16 @@ does not follow the order of the paths on disk. The same policy gives the same i
 two policies with the same default and the same volumes are equal.
 
 The comparer also decides which local paths lie under a directory, so a directory operation reads each folder name
-by the rule of the volume that holds it. `IsDirectoryOrDescendant(path, directory)` says whether the path is the
+by the rule of the volume that holds it. `IsFolderOrDescendant(path, directory)` says whether the path is the
 directory or continues it, and `TryGetRelativePath(path, directory, out relativePath)` returns the part below the
 directory in the casing of the path.
 
 ```csharp
 DocumentUriComparer comparer = identity.Comparer;
 
-bool inVolume = comparer.IsDirectoryOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL");        // true: the default rule reads the root
-bool sameFolder = comparer.IsDirectoryOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL\Src");  // true: Src matches exactly
-bool variant = comparer.IsDirectoryOrDescendant(@"C:\wsl\SRC\A.cs", @"C:\wsl\Src");     // false: the volume tells them apart
+bool inVolume = comparer.IsFolderOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL");        // true: the default rule reads the root
+bool sameFolder = comparer.IsFolderOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL\Src");  // true: Src matches exactly
+bool variant = comparer.IsFolderOrDescendant(@"C:\wsl\SRC\A.cs", @"C:\wsl\Src");     // false: the volume tells them apart
 ```
 
 A directory above a nested volume holds the documents of that volume, and a directory inside a case-sensitive volume

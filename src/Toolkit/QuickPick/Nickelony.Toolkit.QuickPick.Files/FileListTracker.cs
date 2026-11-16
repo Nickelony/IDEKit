@@ -227,7 +227,7 @@ internal sealed class FileListTracker : IDisposable
 		return byName != 0 ? byName : string.CompareOrdinal(left.Key, right.Key);
 	}
 
-	private bool IsBelow(string root, string path) => path.Length > root.Length && LocalPath.IsDirectoryOrDescendant(path, root, PathComparison);
+	private bool IsBelow(string root, string path) => path.Length > root.Length && LocalPath.IsFolderOrDescendant(path, root, PathComparison);
 
 	private void StartAndWalk()
 	{
@@ -416,12 +416,12 @@ internal sealed class FileListTracker : IDisposable
 						return;
 
 					string root = _roots[index];
-					string[] keys = [.. _items.Keys.Where(key => LocalPath.IsDirectoryOrDescendant(key, root, PathComparison))];
+					string[] keys = [.. _items.Keys.Where(key => LocalPath.IsFolderOrDescendant(key, root, PathComparison))];
 
 					foreach (string key in keys)
 						_items.Remove(key);
 
-					_folders.RemoveWhere(folder => LocalPath.IsDirectoryOrDescendant(folder, root, PathComparison));
+					_folders.RemoveWhere(folder => LocalPath.IsFolderOrDescendant(folder, root, PathComparison));
 
 					dropped = keys.Length > 0;
 
@@ -509,7 +509,7 @@ internal sealed class FileListTracker : IDisposable
 			index < 0
 			|| !LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
-				normalizedDirectory: _roots[index],
+				normalizedFolder: _roots[index],
 				comparison: PathComparison,
 				out string relativePath
 			)
@@ -597,7 +597,7 @@ internal sealed class FileListTracker : IDisposable
 		if (
 			!LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: folder,
-				normalizedDirectory: root,
+				normalizedFolder: root,
 				comparison: PathComparison,
 				out string relativePath
 			)
@@ -688,10 +688,10 @@ internal sealed class FileListTracker : IDisposable
 			// A folder is no key of the list, so the folders that hold files tell a deleted or moved folder from a deleted file.
 			if (_folders.Remove(path))
 			{
-				foreach (string key in _items.Keys.Where(key => LocalPath.IsDirectoryOrDescendant(key, path, PathComparison)).ToArray())
+				foreach (string key in _items.Keys.Where(key => LocalPath.IsFolderOrDescendant(key, path, PathComparison)).ToArray())
 					_items.Remove(key);
 
-				_folders.RemoveWhere(folder => LocalPath.IsDirectoryOrDescendant(folder, path, PathComparison));
+				_folders.RemoveWhere(folder => LocalPath.IsFolderOrDescendant(folder, path, PathComparison));
 				removed = true;
 			}
 

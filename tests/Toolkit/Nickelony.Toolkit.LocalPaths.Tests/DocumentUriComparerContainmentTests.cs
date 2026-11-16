@@ -12,8 +12,8 @@ public sealed class DocumentUriComparerContainmentTests
 	[TestMethod]
 	public void ADirectoryOutsideEveryVolume_FollowsTheFileDefault()
 	{
-		Assert.IsTrue(Comparer(s_insensitive).IsDirectoryOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
-		Assert.IsFalse(Comparer(s_sensitive).IsDirectoryOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
+		Assert.IsTrue(Comparer(s_insensitive).IsFolderOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
+		Assert.IsFalse(Comparer(s_sensitive).IsFolderOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
 	}
 
 	[TestMethod]
@@ -21,12 +21,12 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), Join(s_work, "wsl", "Src")));
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl", "SRC", "a.cs"), Join(s_work, "wsl", "Src")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), Join(s_work, "wsl", "Src")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "wsl", "SRC", "a.cs"), Join(s_work, "wsl", "Src")));
 
 		// The default rule resolves the name of the volume root, so any spelling of it leads into the volume.
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "WSL", "Src", "a.cs"), Join(s_work, "wsl", "Src")));
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "WSL", "SRC", "a.cs"), Join(s_work, "wsl", "Src")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "WSL", "Src", "a.cs"), Join(s_work, "wsl", "Src")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "WSL", "SRC", "a.cs"), Join(s_work, "wsl", "Src")));
 	}
 
 	[TestMethod]
@@ -34,11 +34,11 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		DocumentUriComparer comparer = Comparer(s_sensitive, (Join(s_work, "win"), s_insensitive));
 
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "win", "SRC", "a.cs"), Join(s_work, "win", "Src")));
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "other", "SRC", "a.cs"), Join(s_work, "other", "Src")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "win", "SRC", "a.cs"), Join(s_work, "win", "Src")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "other", "SRC", "a.cs"), Join(s_work, "other", "Src")));
 
 		// The default rule is case-sensitive, so Work/WIN is another folder and sits outside the volume.
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "WIN", "SRC", "a.cs"), Join(s_work, "win", "Src")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "WIN", "SRC", "a.cs"), Join(s_work, "win", "Src")));
 	}
 
 	[TestMethod]
@@ -46,13 +46,13 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), s_work));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "WSL", "Src", "a.cs"), Join(s_work.ToUpperInvariant())));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), Join(s_work, "WSL")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), s_work));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "WSL", "Src", "a.cs"), Join(s_work.ToUpperInvariant())));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), Join(s_work, "WSL")));
 
 		// Under the volume the rule is the rule of the volume, whatever the directory above it ignores.
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), Join(s_work, "wsl", "SRC")));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "other", "Src", "a.cs"), Join(s_work, "OTHER", "SRC")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), Join(s_work, "wsl", "SRC")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "other", "Src", "a.cs"), Join(s_work, "OTHER", "SRC")));
 	}
 
 	[TestMethod]
@@ -60,12 +60,12 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "cs"), s_sensitive), (Join(s_work, "cs", "ci"), s_insensitive));
 
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "cs", "ci", "Sub", "A.cs"), Join(s_work, "cs", "ci", "SUB")));
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "cs", "Sub", "A.cs"), Join(s_work, "cs", "SUB")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "cs", "ci", "Sub", "A.cs"), Join(s_work, "cs", "ci", "SUB")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "cs", "Sub", "A.cs"), Join(s_work, "cs", "SUB")));
 
 		// ci is read by the rule of cs, which is case-sensitive.
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "cs", "CI", "Sub", "A.cs"), Join(s_work, "cs", "ci")));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "cs", "ci", "Sub", "A.cs"), Join(s_work, "CS", "ci")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "cs", "CI", "Sub", "A.cs"), Join(s_work, "cs", "ci")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "cs", "ci", "Sub", "A.cs"), Join(s_work, "CS", "ci")));
 	}
 
 	[TestMethod]
@@ -73,9 +73,9 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "wslx", "a.cs"), Join(s_work, "wsl")));
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "Srcx", "a.cs"), Join(s_work, "src")));
-		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl"), Join(s_work, "wsl", "Src")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "wslx", "a.cs"), Join(s_work, "wsl")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "Srcx", "a.cs"), Join(s_work, "src")));
+		Assert.IsFalse(comparer.IsFolderOrDescendant(Join(s_work, "wsl"), Join(s_work, "wsl", "Src")));
 	}
 
 	[TestMethod]
@@ -83,10 +83,10 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "wsl"), s_sensitive));
 
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl", "Src"), Join(s_work, "wsl", "Src")));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "WSL"), Join(s_work, "wsl")));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), s_root));
-		Assert.IsTrue(comparer.IsDirectoryOrDescendant(s_root, s_root));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "wsl", "Src"), Join(s_work, "wsl", "Src")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "WSL"), Join(s_work, "wsl")));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(Join(s_work, "wsl", "Src", "a.cs"), s_root));
+		Assert.IsTrue(comparer.IsFolderOrDescendant(s_root, s_root));
 	}
 
 	[TestMethod]
@@ -118,8 +118,8 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		DocumentUriComparer comparer = Comparer(s_insensitive);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => comparer.IsDirectoryOrDescendant(null!, s_work));
-		Assert.ThrowsExactly<ArgumentNullException>(() => comparer.IsDirectoryOrDescendant(s_work, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => comparer.IsFolderOrDescendant(null!, s_work));
+		Assert.ThrowsExactly<ArgumentNullException>(() => comparer.IsFolderOrDescendant(s_work, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => comparer.TryGetRelativePath(null!, s_work, out _));
 		Assert.ThrowsExactly<ArgumentNullException>(() => comparer.TryGetRelativePath(s_work, null!, out _));
 	}

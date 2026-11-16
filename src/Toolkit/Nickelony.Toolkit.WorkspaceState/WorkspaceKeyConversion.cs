@@ -29,7 +29,7 @@ internal static class WorkspaceKeyConversion
 		if (
 			!LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: normalized,
-				normalizedDirectory: normalizedRootFolderPath,
+				normalizedFolder: normalizedRootFolderPath,
 				comparison,
 				relativePath: out string below
 			)
@@ -69,7 +69,7 @@ internal static class WorkspaceKeyConversion
 		if (
 			!LocalPath.TryNormalize(Path.Combine(normalizedRootFolderPath, below), out string normalized)
 			|| normalized.Length <= normalizedRootFolderPath.Length
-			|| !LocalPath.IsDirectoryOrDescendant(normalized, normalizedRootFolderPath, comparison)
+			|| !LocalPath.IsFolderOrDescendant(normalized, normalizedRootFolderPath, comparison)
 		)
 		{
 			return false;

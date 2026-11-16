@@ -478,7 +478,7 @@ internal sealed class SamplePanels
 
 		return LocalPath.TryGetRelativePathWithSlashes(
 			normalizedPath: path,
-			normalizedDirectory: _root,
+			normalizedFolder: _root,
 			comparison: SampleDocuments.PathComparison,
 			out string relativePath
 		)

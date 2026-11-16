@@ -317,7 +317,7 @@ internal sealed class SampleFiles
 	internal bool IsInStateFolder(string path)
 	{
 		return LocalPath.TryNormalize(path, out string normalized)
-			&& LocalPath.IsDirectoryOrDescendant(normalized, State.StateFolderPath, State.PathComparison);
+			&& LocalPath.IsFolderOrDescendant(normalized, State.StateFolderPath, State.PathComparison);
 	}
 
 	/// <summary>

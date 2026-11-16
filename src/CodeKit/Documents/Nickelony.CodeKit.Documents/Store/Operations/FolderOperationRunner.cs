@@ -175,7 +175,7 @@ internal sealed class FolderOperationRunner
 			if (
 				!movingDocuments.Contains(tracked)
 				&& tracked.DocumentUri.LocalPath is { } trackedPath
-				&& _comparer.IsDirectoryOrDescendant(trackedPath, destinationFolderId)
+				&& _comparer.IsFolderOrDescendant(trackedPath, destinationFolderId)
 			)
 			{
 				return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationInUse, CreateSnapshots(documents));
@@ -778,8 +778,8 @@ internal sealed class FolderOperationRunner
 			return (null, null);
 
 		if (
-			_comparer.IsDirectoryOrDescendant(sourceFolderId, destinationFolderId)
-			|| _comparer.IsDirectoryOrDescendant(destinationFolderId, sourceFolderId)
+			_comparer.IsFolderOrDescendant(sourceFolderId, destinationFolderId)
+			|| _comparer.IsFolderOrDescendant(destinationFolderId, sourceFolderId)
 		)
 		{
 			DocumentFolderRenameResult nested = CreateFolderRenameResult(

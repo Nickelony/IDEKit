@@ -18,7 +18,7 @@ namespace Nickelony.Toolkit.FileEnumeration;
 public interface IFileTreeFileSystem
 {
 	/// <summary>Lists the files and folders that a folder holds, without the entries below its subfolders.</summary>
-	/// <param name="folderPath">The folder to read.</param>
+	/// <param name="path">The folder to read.</param>
 	/// <returns>The entries, in any order, without the links that a walk must not follow.</returns>
 	/// <exception cref="IOException">The folder vanished or cannot be read; the walk lists no file from it.</exception>
 	/// <exception cref="UnauthorizedAccessException">
@@ -29,7 +29,7 @@ public interface IFileTreeFileSystem
 	/// so a walk cannot leave its root or loop. It includes hidden and system entries, and reports the attributes
 	/// of each in <see cref="FileTreeEntry.Attributes"/> when it knows them.
 	/// </remarks>
-	IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath);
+	IReadOnlyList<FileTreeEntry> ReadDirectory(string path);
 
 	/// <summary>
 	/// Gets the attributes of a file or a folder,

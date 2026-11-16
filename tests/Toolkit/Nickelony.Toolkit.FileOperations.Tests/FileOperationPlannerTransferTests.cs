@@ -108,8 +108,8 @@ public sealed class FileOperationPlannerTransferTests
 		IReadOnlyList<FileConflict> conflicts = CreatePlanner().FindTransferConflicts([a, b], target, isCopy: false);
 
 		Assert.HasCount(2, conflicts);
-		Assert.IsFalse(conflicts[0].DestinationIsFolder);
-		Assert.IsTrue(conflicts[1].DestinationIsFolder);
+		Assert.IsFalse(conflicts[0].DestinationIsDirectory);
+		Assert.IsTrue(conflicts[1].DestinationIsDirectory);
 	}
 
 	[TestMethod]

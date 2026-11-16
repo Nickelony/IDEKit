@@ -3,7 +3,7 @@ using Nickelony.Toolkit.FileEnumeration;
 namespace Nickelony.Toolkit.QuickPick.Files;
 
 /// <summary>Enumerates the files below a folder of a root folder.</summary>
-/// <param name="directory">The folder to enumerate, which is the root or a folder below it.</param>
+/// <param name="folderPath">The folder to enumerate, which is the root or a folder below it.</param>
 /// <param name="root">The root folder that the filter and the relative paths are measured from.</param>
 /// <param name="filter">Decides which files and folders stay out of the list.</param>
 /// <param name="gitIgnore">
@@ -18,7 +18,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// and the pace of the walk. The enumeration is lazy and runs on the thread that consumes it.
 /// </remarks>
 internal delegate IEnumerable<string> FileEnumerator(
-	string directory,
+	string folderPath,
 	string root,
 	PathGlobFilter filter,
 	GitIgnoreFilter? gitIgnore,

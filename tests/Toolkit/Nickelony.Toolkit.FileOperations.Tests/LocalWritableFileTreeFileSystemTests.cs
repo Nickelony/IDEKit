@@ -418,13 +418,13 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
-	public void ReadFolder_ListsTheEntriesLikeTheReadOnlySystem()
+	public void ReadDirectory_ListsTheEntriesLikeTheReadOnlySystem()
 	{
 		using TemporaryDirectory directory = new("localfs-");
 		File.WriteAllText(Path.Combine(directory.Path, "a.txt"), "x");
 		_ = Directory.CreateDirectory(Path.Combine(directory.Path, "sub"));
 
-		string[] names = [.. _fileSystem.ReadFolder(directory.Path).Select(entry => entry.Name).Order()];
+		string[] names = [.. _fileSystem.ReadDirectory(directory.Path).Select(entry => entry.Name).Order()];
 
 		Assert.AreSequenceEqual(["a.txt", "sub"], names);
 		Assert.AreEqual(FileAttributes.Directory, _fileSystem.GetAttributes(Path.Combine(directory.Path, "sub")) & FileAttributes.Directory);

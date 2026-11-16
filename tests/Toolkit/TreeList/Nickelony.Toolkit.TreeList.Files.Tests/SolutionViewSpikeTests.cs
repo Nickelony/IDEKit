@@ -459,7 +459,7 @@ public sealed class SolutionViewSpikeTests
 		private static bool IsSelfOrBelow(string path, string folder)
 		{
 			return s_projectOptions.PathComparison.Comparer.Equals(path, folder)
-				|| LocalPath.IsDirectoryOrDescendant(path, folder, s_projectOptions.PathComparison);
+				|| LocalPath.IsFolderOrDescendant(path, folder, s_projectOptions.PathComparison);
 		}
 	}
 

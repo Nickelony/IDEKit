@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 internal sealed class FileTreeIndex : IDisposable
 {
 	private readonly string _rootFolderPath;
-	private readonly Func<string, List<FileTreeEntry>?> _readFolder;
+	private readonly Func<string, List<FileTreeEntry>?> _readDirectory;
 	private readonly StringComparer _comparer;
 	private readonly LocalPathComparisonPolicy _comparison;
 	private readonly FileNestingPolicy? _nesting;
@@ -26,7 +26,7 @@ internal sealed class FileTreeIndex : IDisposable
 
 	/// <summary>Creates the index and starts reading the root folder.</summary>
 	/// <param name="rootFolderPath">The root folder.</param>
-	/// <param name="readFolder">
+	/// <param name="readDirectory">
 	/// Reads the visible entries of a folder in the order of the tree, or gives <see langword="null"/> for a folder
 	/// that does not exist.
 	/// </param>
@@ -37,14 +37,14 @@ internal sealed class FileTreeIndex : IDisposable
 	/// <param name="cancellationToken">A token that stops the first read when the owner is done.</param>
 	internal FileTreeIndex(
 		string rootFolderPath,
-		Func<string, List<FileTreeEntry>?> readFolder,
+		Func<string, List<FileTreeEntry>?> readDirectory,
 		LocalPathComparisonPolicy comparison,
 		FileNestingPolicy? nesting,
 		CancellationToken cancellationToken
 	)
 	{
 		_rootFolderPath = rootFolderPath;
-		_readFolder = readFolder;
+		_readDirectory = readDirectory;
 		_comparison = comparison;
 		_comparer = comparison.Comparer;
 		_nesting = nesting;
@@ -76,7 +76,7 @@ internal sealed class FileTreeIndex : IDisposable
 				return;
 		}
 
-		List<FileTreeEntry>? entries = _readFolder(folderPath);
+		List<FileTreeEntry>? entries = _readDirectory(folderPath);
 		List<string> appeared = [];
 
 		lock (_gate)
@@ -204,7 +204,7 @@ internal sealed class FileTreeIndex : IDisposable
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			if (_readFolder(current) is not { } entries)
+			if (_readDirectory(current) is not { } entries)
 				continue;
 
 			lock (_gate)
@@ -221,7 +221,7 @@ internal sealed class FileTreeIndex : IDisposable
 	// Forgets a folder and every folder below it.
 	private void Remove(string folderPath)
 	{
-		foreach (string path in _folders.Keys.Where(path => LocalPath.IsDirectoryOrDescendant(path, folderPath, _comparison)).ToList())
+		foreach (string path in _folders.Keys.Where(path => LocalPath.IsFolderOrDescendant(path, folderPath, _comparison)).ToList())
 			_ = _folders.Remove(path);
 	}
 

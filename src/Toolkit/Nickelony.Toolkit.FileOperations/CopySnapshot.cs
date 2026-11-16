@@ -57,7 +57,7 @@ internal sealed class CopySnapshot
 				if (!fileSystem.DirectoryExists(path))
 					return path;
 
-				HashSet<string> current = new(fileSystem.ReadFolder(path).Select(entry => entry.FilePath), StringComparer.Ordinal);
+				HashSet<string> current = new(fileSystem.ReadDirectory(path).Select(entry => entry.FilePath), StringComparer.Ordinal);
 
 				if (!current.SetEquals(entries))
 					return path;
@@ -81,7 +81,7 @@ internal sealed class CopySnapshot
 
 		HashSet<string> entries = new(StringComparer.Ordinal);
 
-		foreach (FileTreeEntry entry in fileSystem.ReadFolder(path))
+		foreach (FileTreeEntry entry in fileSystem.ReadDirectory(path))
 		{
 			_ = entries.Add(entry.FilePath);
 			Add(fileSystem, entry.FilePath);

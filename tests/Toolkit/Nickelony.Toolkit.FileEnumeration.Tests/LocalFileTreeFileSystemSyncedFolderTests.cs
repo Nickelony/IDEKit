@@ -12,13 +12,13 @@ namespace Nickelony.Toolkit.FileEnumeration.Tests;
 public sealed class LocalFileTreeFileSystemSyncedFolderTests
 {
 	[TestMethod]
-	public void ReadFolder_ListsEveryEntryOfTheSyncedFolder()
+	public void ReadDirectory_ListsEveryEntryOfTheSyncedFolder()
 	{
 		using var synced = SyncedFolderTestHost.Enter();
 
 		string[] expected = [.. Directory.EnumerateFileSystemEntries(synced.Root).Order(StringComparer.Ordinal)];
 
-		IReadOnlyList<FileTreeEntry> entries = LocalFileTreeFileSystem.Instance.ReadFolder(synced.Root);
+		IReadOnlyList<FileTreeEntry> entries = LocalFileTreeFileSystem.Instance.ReadDirectory(synced.Root);
 
 		Assert.IsNotEmpty(expected);
 		Assert.AreSequenceEqual(expected, entries.Select(entry => entry.FilePath).Order(StringComparer.Ordinal));
@@ -34,7 +34,7 @@ public sealed class LocalFileTreeFileSystemSyncedFolderTests
 
 		string[] listed =
 		[
-			.. FileTreeWalker.List(directory: root, root, filter, cancellationToken: CancellationToken.None).Order(StringComparer.Ordinal),
+			.. FileTreeWalker.List(folderPath: root, root, filter, cancellationToken: CancellationToken.None).Order(StringComparer.Ordinal),
 		];
 
 		string[] expected = [.. synced.ListFiles(root).Select(LocalPath.Normalize).Order(StringComparer.Ordinal)];
