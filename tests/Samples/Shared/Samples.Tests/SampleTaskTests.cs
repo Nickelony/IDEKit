@@ -50,7 +50,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task Check_RunsTheToolAndListsItsProblemsAsRowsThatNavigateToTheirPlace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -87,7 +87,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task Check_RunTwice_ReplacesTheProblemsOfTheFirstRunAsAWhole()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -116,7 +116,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task Lint_ReadsTheFileNameOnceAndEachIndentedLineBelowIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -144,7 +144,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task CheckFile_ReadsTheFileOfTheActiveTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -163,7 +163,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task CheckFile_WithNoOpenFile_StartsNothingAndNamesTheVariable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -184,7 +184,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task Watch_ReplacesTheProblemsOfEachPassAndStopsWithItsCommand()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -236,7 +236,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task TheWindowClosing_StopsARunningWatchTask()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		SampleTasks? tasks = null;
 
 		await SampleTestHost.RunWorkbenchAsync(
@@ -259,7 +259,7 @@ public sealed class SampleTaskTests
 	[TestMethod]
 	public async Task TheRunMenu_ListsTheTaskCommandsWithAccessKeysThatDifferInTheMenu()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

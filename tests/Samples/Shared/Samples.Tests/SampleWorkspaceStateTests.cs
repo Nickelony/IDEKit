@@ -22,7 +22,7 @@ public sealed class SampleWorkspaceStateTests
 
 	private static string StateFileOf(SampleWorkbench workbench, string fileName) => Path.Combine(workbench.Files.State.StateFolderPath, fileName);
 
-	private static void WriteTabsState(TemporaryDirectory directory, string json)
+	private static void WriteTabsState(TemporaryFolder directory, string json)
 	{
 		string folder = Path.Combine(directory.Path, SampleFiles.StateFolderName);
 
@@ -39,7 +39,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task ToggleBookmark_StoresTheBookmarkInTheStateFolder_AndWritesNoFileBesideTheDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -60,7 +60,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task TheBookmarksOfADocument_ComeBackWhenTheFolderIsOpenedAgain()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -89,7 +89,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task RenameEntry_OfAnOpenFile_MovesItsBookmarksAndTheTabSavesUnderTheNewName()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -120,7 +120,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task RenameEntry_OfAFileWithNoTab_MovesItsBookmarks()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -147,7 +147,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task RenameEntry_OfAFolder_MovesTheBookmarksOfTheFilesInIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -174,7 +174,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task DeleteEntry_OfAFile_ClearsItsBookmarks_SoADocumentThatTakesTheNameStartsWithNone()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string trash = $"{directory.Path}.Trash";
 
 		try
@@ -200,14 +200,14 @@ public sealed class SampleWorkspaceStateTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(trash);
+			TemporaryFolder.DeleteBestEffort(trash);
 		}
 	}
 
 	[TestMethod]
 	public async Task DeleteEntry_OfAFolder_ClearsTheBookmarksOfTheFilesItRemoved_AndKeepsTheOthers()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string trash = $"{directory.Path}.Trash";
 
 		try
@@ -237,14 +237,14 @@ public sealed class SampleWorkspaceStateTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(trash);
+			TemporaryFolder.DeleteBestEffort(trash);
 		}
 	}
 
 	[TestMethod]
 	public async Task TheOpenTabs_AreRememberedInTheirOrderAndComeBackWithTheActiveTabActive()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string readme = Path.Combine(directory.Path, "README.md");
 		string util = Path.Combine(directory.Path, "lib", "util.lua");
@@ -280,7 +280,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task ATabThatOpens_IsRememberedAtOnce_WithoutWaitingForTheClose()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -300,7 +300,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task Restore_SkipsAFileThatIsGone_AndOpensTheOthersInTheirOrder()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string readme = Path.Combine(directory.Path, "README.md");
 		string util = Path.Combine(directory.Path, "lib", "util.lua");
@@ -324,7 +324,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task Restore_PinsTheTabsThatWerePinned_AndKeepsThemFirst()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string readme = Path.Combine(directory.Path, "README.md");
 		string util = Path.Combine(directory.Path, "lib", "util.lua");
@@ -349,7 +349,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task APinnedTab_IsRemembered_InTheOrderOfTheStrip()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -379,7 +379,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task Restore_WhenTheActiveFileIsGone_ActivatesTheFirstRestoredTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string readme = Path.Combine(directory.Path, "README.md");
 
 		_ = new SampleFiles(directory.Path);
@@ -399,7 +399,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task Restore_OfAnEmptyList_OpensNoTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		_ = new SampleFiles(directory.Path);
 		WriteTabsState(directory, """{ "version": 1, "tabs": [], "active": null }""");
@@ -420,7 +420,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task Restore_WithNoStateFile_OpensTheScriptAndTheSettings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -448,7 +448,7 @@ public sealed class SampleWorkspaceStateTests
 	[DataRow("""{ "version": 1, "tabs": ["README.md", "  "], "active": null }""", DisplayName = "BlankTab")]
 	public async Task Restore_OfAStateFileItCannotUse_OpensTheStartingTabs_AndNeverWritesOverTheFile(string content)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		_ = new SampleFiles(directory.Path);
 		WriteTabsState(directory, content);
@@ -475,7 +475,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public async Task TheStateFolder_IsLeftOutOfTheExplorerAndTheSearch()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -500,7 +500,7 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	public void IsInStateFolder_IsTrueBelowTheStateFolderOnly()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		var files = new SampleFiles(directory.Path);
 
 		Assert.IsTrue(files.IsInStateFolder(Path.Combine(directory.Path, SampleFiles.StateFolderName, "tabs.json")));

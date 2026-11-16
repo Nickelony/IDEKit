@@ -709,7 +709,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 	private sealed class RealRoslynLanguageServerTestSession : IDisposable
 	{
-		private readonly TemporaryDirectory _workspace;
+		private readonly TemporaryFolder _workspace;
 
 		public RealRoslynLanguageServerTestSession()
 		{
@@ -726,7 +726,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 			}
 
 			ExecutablePath = serverPath;
-			_workspace = new TemporaryDirectory("RoslynWorkspace_");
+			_workspace = new TemporaryFolder("RoslynWorkspace_");
 
 			try
 			{

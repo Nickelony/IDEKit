@@ -401,7 +401,7 @@ public sealed class WorkspaceEditRecordingTests
 
 	private sealed class TestHost : IDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 		private readonly WorkspaceEditApplier _applier;
 
 		internal TestHost(bool commitsUnattached = true, long maxKeptContentBytes = 1024 * 1024, IDocumentFileSystem? fileSystem = null)

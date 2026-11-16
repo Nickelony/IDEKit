@@ -443,7 +443,7 @@ public sealed class DocumentSynchronizerTests
 
 	private sealed class TestHost : IAsyncDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 		private readonly ConcurrentQueue<(Action Action, TaskCompletionSource Completion)>? _queue;
 
 		private int _viewCount;

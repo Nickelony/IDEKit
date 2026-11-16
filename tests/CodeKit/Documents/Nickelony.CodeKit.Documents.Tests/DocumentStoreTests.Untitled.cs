@@ -299,7 +299,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Untitled_SaveAs_WritesTheFileAtomically_ChangesTheUriAndKeepsTheKey()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("saved.lua");
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -339,7 +339,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Untitled_SaveAs_ThenTheDocumentIsAFileDocument_ThatCommitsReloadsAndFreesItsUntitledNumber()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("saved.lua");
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -374,7 +374,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Untitled_SaveAs_AFileThatExists_ReportsDestinationExistsAndKeepsTheDocumentUntitled()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("existing.lua");
 
 		File.WriteAllText(path, "on disk");

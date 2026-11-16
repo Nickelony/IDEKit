@@ -38,7 +38,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 
 		// An unsynchronized view does not block a directory rename: the move cannot lose view state,
@@ -130,7 +130,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 		fixture.View.BlockDeleteLease = true;
 
@@ -154,7 +154,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 		fixture.View.FailIdentityAck = true;
 
@@ -178,7 +178,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 		var lateView = new FakeCoordinatorView(fixture, "late-view");
 		Task<DocumentViewCoordinatorOpenResult> attachTask = fixture.AttachViewDuringDeleteLease(lateView);

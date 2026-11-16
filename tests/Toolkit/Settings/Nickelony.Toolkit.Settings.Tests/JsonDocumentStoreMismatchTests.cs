@@ -30,7 +30,7 @@ public sealed class JsonDocumentStoreMismatchTests
 	[TestMethod]
 	public async Task LoadAsync_ByDefault_RejectsAFileWithAPropertyOfTheWrongKind()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":"x","Size":"large"}""", Token);
 
@@ -43,7 +43,7 @@ public sealed class JsonDocumentStoreMismatchTests
 	[TestMethod]
 	public async Task LoadAsync_UnderUseDefault_GivesTheWrongPropertyItsDefaultAndReadsTheRest()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":"x","Size":"large","Recent":["a"]}""", Token);
 
@@ -64,7 +64,7 @@ public sealed class JsonDocumentStoreMismatchTests
 	[TestMethod]
 	public async Task LoadAsync_UnderUseDefault_ReportsEveryPropertyItPassedOver()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":5,"Size":"large","Recent":"a"}""", Token);
 
@@ -82,7 +82,7 @@ public sealed class JsonDocumentStoreMismatchTests
 	[TestMethod]
 	public async Task LoadAsync_UnderUseDefault_StillRejectsAFileThatIsNoObject()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, "[1, 2]", Token);
 
@@ -94,7 +94,7 @@ public sealed class JsonDocumentStoreMismatchTests
 	[TestMethod]
 	public async Task LoadAsync_UnderUseDefault_StillAppliesTheNormalizeStepToWhatItReads()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":5,"Size":9000}""", Token);
 
@@ -106,7 +106,7 @@ public sealed class JsonDocumentStoreMismatchTests
 	[TestMethod]
 	public async Task SaveAsync_UnderUseDefault_WritesTheDefaultOverTheWrongValue()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":"x","Size":"large"}""", Token);
 		JsonDocumentStore<FakeEvolvingSettings> store = CreateStore(path, s_useDefault);
@@ -121,7 +121,7 @@ public sealed class JsonDocumentStoreMismatchTests
 	[TestMethod]
 	public async Task SaveAsync_UnderUseDefaultAndMerge_KeepsTheWrongValueUntilTheDocumentChangesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":"x","Size":"large"}""", Token);
 

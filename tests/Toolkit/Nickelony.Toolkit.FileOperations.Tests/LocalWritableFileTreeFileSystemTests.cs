@@ -8,7 +8,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void CreateDirectoryAndFile_CreateEmptyItems()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string folder = LocalPath.Normalize(Path.Combine(directory.Path, "sub"));
 		string file = LocalPath.Normalize(Path.Combine(folder, "a.txt"));
@@ -25,7 +25,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void GetLastWriteTimeUtc_ReportsTheTimeOfTheLastWriteOfAFile()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		string file = Path.Combine(directory.Path, "a.txt");
 
 		DateTime written = DateTime.UnixEpoch.AddDays(10000);
@@ -39,7 +39,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Move_MovesAFileAndAFolderWithItsContent()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		string folder = Path.Combine(directory.Path, "src");
 		_ = Directory.CreateDirectory(folder);
 		File.WriteAllText(Path.Combine(folder, "a.txt"), "x");
@@ -54,7 +54,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Move_OfAFolderOverAnotherFolder_ReplacesItAndLeavesNothingBehind()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -74,7 +74,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Move_OfAFolderOverAnotherFolderThatFails_KeepsTheFolderThatWasToBeReplaced()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string target = Path.Combine(directory.Path, "target");
 		string inner = Path.Combine(target, "inner");
@@ -96,7 +96,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	{
 		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -116,7 +116,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	{
 		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -138,7 +138,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	{
 		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -168,7 +168,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Copy_CopiesAFolderRecursivelyAndKeepsTheSource()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		string folder = Path.Combine(directory.Path, "src");
 		_ = Directory.CreateDirectory(Path.Combine(folder, "inner"));
 		File.WriteAllText(Path.Combine(folder, "inner", "a.txt"), "x");
@@ -183,7 +183,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Delete_RemovesAFolderWithItsContent_AndOnlyIfEmptyRefusesANonEmptyOne()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		string folder = Path.Combine(directory.Path, "src");
 		_ = Directory.CreateDirectory(folder);
 		File.WriteAllText(Path.Combine(folder, "a.txt"), "x");
@@ -197,7 +197,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Delete_OnlyIfEmpty_RefusesAFileWithContent()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		string file = Path.Combine(directory.Path, "a.txt");
 		File.WriteAllText(file, "x");
 
@@ -210,7 +210,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Delete_OfAFolderWithAReadOnlyFile_RemovesTheWholeFolder()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		string folder = Path.Combine(directory.Path, "d");
 		_ = Directory.CreateDirectory(Path.Combine(folder, "sub"));
 
@@ -232,7 +232,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Delete_OfAReadOnlyFile_RemovesIt()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		string file = Path.Combine(directory.Path, "ro.txt");
 
 		ReadOnlyTestHelpers.Create(file, "ro");
@@ -253,7 +253,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	{
 		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -284,7 +284,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 
 		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -311,7 +311,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("Only Windows refuses to read a file that another handle holds exclusively.");
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "copy");
@@ -335,7 +335,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("Only Windows refuses to read a file that another handle holds exclusively.");
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -357,7 +357,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Copy_OfAFolderWithOverwrite_ReplacesTheFolderLikeAMoveDoes()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -378,7 +378,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Copy_OfAFolderOverAFolderWithoutOverwrite_ThrowsAndKeepsTheFolder()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -397,7 +397,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void Copy_OfAFolderWithALink_SkipsTheLinkAsTheListingDoes()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string outside = Path.Combine(directory.Path, "outside");
 		string source = Path.Combine(directory.Path, "src");
@@ -420,7 +420,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	[TestMethod]
 	public void ReadDirectory_ListsTheEntriesLikeTheReadOnlySystem()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 		File.WriteAllText(Path.Combine(directory.Path, "a.txt"), "x");
 		_ = Directory.CreateDirectory(Path.Combine(directory.Path, "sub"));
 

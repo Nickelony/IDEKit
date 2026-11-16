@@ -7,7 +7,7 @@ public sealed class FolderLocalizationFileSourceTests
 	[TestMethod]
 	public void ReadFile_ALanguageFolderInAnotherCase_IsFoundAndItsFileIsRead()
 	{
-		using var folder = new TemporaryDirectory("localization-");
+		using var folder = new TemporaryFolder("localization-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "EN"));
 		File.WriteAllText(Path.Combine(folder.Path, "EN", "App.json"), """{ "Title": "Hello" }""");
@@ -21,7 +21,7 @@ public sealed class FolderLocalizationFileSourceTests
 	[TestMethod]
 	public void ReadFile_AMissingFileOrLanguage_ReturnsNullAndHasLanguageIsFalse()
 	{
-		using var folder = new TemporaryDirectory("localization-");
+		using var folder = new TemporaryFolder("localization-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "en"));
 
@@ -39,7 +39,7 @@ public sealed class FolderLocalizationFileSourceTests
 	[TestMethod]
 	public void Localizer_OverAFolder_ResolvesAndFallsBack()
 	{
-		using var folder = new TemporaryDirectory("localization-");
+		using var folder = new TemporaryFolder("localization-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "EN"));
 		Directory.CreateDirectory(Path.Combine(folder.Path, "pl"));

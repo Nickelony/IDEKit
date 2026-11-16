@@ -15,7 +15,7 @@ public sealed class SampleWindowExplorerScrollTests
 	[TestMethod]
 	public async Task Explorer_KeepsItsScrollPosition_WhenItIsRefreshed()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		for (int index = 0; index < 80; index++)
 			File.WriteAllText(Path.Combine(directory.Path, $"zfile{index:D2}.txt"), "x");
@@ -53,7 +53,7 @@ public sealed class SampleWindowExplorerScrollTests
 	[TestMethod]
 	public async Task Explorer_KeepsTheRowOfAFileWhereItIsWhileItIsInView_AndScrollsItIntoViewWhenItIsNot()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		for (int index = 0; index < 80; index++)
 			File.WriteAllText(Path.Combine(directory.Path, $"zfile{index:D2}.txt"), "x");

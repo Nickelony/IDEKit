@@ -27,7 +27,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Explorer_ShowsTheFoldersFirst_ThenTheFiles()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		File.WriteAllText(Path.Combine(directory.Path, ".hidden"), "x");
 
 		await SampleTestHost.RunWindowAsync(
@@ -61,7 +61,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Explorer_RevealsTheFileOfTheActiveTab_OpeningTheFoldersAboveIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string nested = Path.Combine(path1: directory.Path, path2: "lib", path3: "deep", path4: "nested.lua");
 		Directory.CreateDirectory(Path.Combine(directory.Path, "lib", "deep"));
 		File.WriteAllText(nested, "print(1)");
@@ -86,7 +86,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Open_AFileTwice_ShowsOneTab_AndCloseRemovesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -116,7 +116,7 @@ public sealed class SampleWindowWorkspaceTests
 	[DataRow("Save", false, "print(2)")]
 	public async Task Close_ATabWithUnsavedChanges_FollowsTheAnswer(string answer, bool staysOpen, string textOnDisk)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "notes.lua");
 		File.WriteAllText(path, "print(1)");
 
@@ -150,7 +150,7 @@ public sealed class SampleWindowWorkspaceTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task Close_ATabWhoseSaveFails_StaysOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "notes.lua");
 		File.WriteAllText(path, "print(1)");
 
@@ -179,7 +179,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Split_TypingInEitherView_ReachesTheOtherOnceTypingPauses()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -214,7 +214,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Split_TheFollowingView_KeepsItsCaretOutsideTheChange()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -243,7 +243,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Split_AndPreview_GetGroupsBesideTheirFirstView_UntilTheyClose()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -285,7 +285,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Preview_OfAMarkdownFile_FollowsItsEditor()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -311,7 +311,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task Preview_OfAFileThatIsNotMarkdown_IsRefused()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -322,7 +322,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task RenameEntry_OfAnOpenFile_MovesTheFile_AndTheTabFollowsWithItsEditor()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -358,7 +358,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task RenameEntry_OfAFolder_MovesTheTabsOfItsFiles()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -389,7 +389,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task DeleteEntry_OfAnOpenFile_MovesItToTheTrash_AndClosesItsTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string trash = $"{directory.Path}.Trash";
 
 		try
@@ -412,14 +412,14 @@ public sealed class SampleWindowWorkspaceTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(trash);
+			TemporaryFolder.DeleteBestEffort(trash);
 		}
 	}
 
 	[TestMethod]
 	public async Task DeleteEntry_OfAFolder_ClosesTheTabsOfItsFilesOnly()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string trash = $"{directory.Path}.Trash";
 
 		try
@@ -445,14 +445,14 @@ public sealed class SampleWindowWorkspaceTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(trash);
+			TemporaryFolder.DeleteBestEffort(trash);
 		}
 	}
 
 	[TestMethod]
 	public async Task CreateFile_WritesAnEmptyFile_AndOpensIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -473,7 +473,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task FindInFiles_ListsTheMatchesOfEveryFile_ReadingAnOpenOneFromItsEditor()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -500,7 +500,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task KeyBindings_AWindowCommandRunsWithoutAFocusedEditor_AndAnEditorCommandDoesNot()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -521,7 +521,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task TheStatusLine_CutsALongMessageWithAnEllipsis_AndTheToolTipHoldsTheWholeOfIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -544,7 +544,7 @@ public sealed class SampleWindowWorkspaceTests
 	[TestMethod]
 	public async Task SaveAs_OfAnUntitledTab_SelectsTheNewFileInTheExplorer_AndLeavesOneTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

@@ -20,7 +20,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
-	private static WorkspaceStateStore Create(TemporaryDirectory temp) =>
+	private static WorkspaceStateStore Create(TemporaryFolder temp) =>
 		WorkspaceStateStore.CreateInWorkspace(temp.Path, ".state", LocalPathComparisonPolicy.ForCurrentPlatform);
 
 	private async Task<FakeEntriesDocument> ReadDocumentAsync(WorkspaceStateStore store)
@@ -41,7 +41,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_OfAMissingFile_PassesNullAndCreatesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 		bool sawNull = false;
@@ -67,7 +67,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_ThatReturnsNull_ChangesNothingAndCreatesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: _ => null, cancellationToken: Token);
@@ -79,7 +79,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_ThatProducesTheContentOfTheFile_PublishesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore plain = Create(temp);
 		int publishes = 0;
@@ -130,7 +130,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_OfAFileThatDoesNotDecode_FailsWithoutCallingTheCallbackAndLeavesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		Directory.CreateDirectory(store.StateFolderPath);
 		string path = Path.Combine(store.StateFolderPath, FileName);
@@ -160,7 +160,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_OfAFileOverTheSizeBound_FailsWithoutCallingTheCallbackAndLeavesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		string path = Path.Combine(store.StateFolderPath, FileName);
@@ -190,7 +190,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_OfAnUnreadableFile_FailsAndLeavesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		Directory.CreateDirectory(Path.Combine(store.StateFolderPath, FileName));
 
@@ -208,7 +208,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_KeepsTheEntriesThatAnotherStoreOverTheSameFolderWrote()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore first = Create(temp);
 		WorkspaceStateStore second = Create(temp);
@@ -232,7 +232,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_FromManyThreadsAndTwoStores_LosesNoEntry()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore[] stores = [Create(temp), Create(temp)];
 		const int count = 32;
 
@@ -268,7 +268,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_AgainstAWriteByAnotherProcess_ReadsTheFileAgainAndKeepsItsEntry()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 		int calls = 0;
@@ -300,7 +300,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_OfAMissingFile_WhenAnotherProcessCreatesItBeforeThePublish_KeepsItsEntry()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore plain = Create(temp);
 		int calls = 0;
@@ -354,7 +354,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenAnotherProcessDeletesTheFileBeforeTheReplace_DoesNotBringItsEntriesBack()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync(FileName, document: FakeEntriesDocument.With(null, "forgotten", 1), typeInfo: s_typeInfo, cancellationToken: Token);
 
@@ -408,7 +408,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_AgainstAFileThatKeepsChanging_FailsAfterABoundAndLeavesTheOtherWriteIntact()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 		int calls = 0;
@@ -440,7 +440,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_WhereTheCallbackThrows_PropagatesAndLeavesTheFileAndTheLockFree()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: c => FakeEntriesDocument.With(c, "kept", 1), cancellationToken: Token);
 
@@ -465,7 +465,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_WhileTheLockIsHeld_IsCanceledWhenItsTokenIsCanceled()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 
@@ -524,7 +524,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task UpdateAsync_WithACanceledToken_IsCanceledAndDoesNotCallTheCallback()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		using var canceled = new CancellationTokenSource();
 		await canceled.CancelAsync();
@@ -551,7 +551,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	[TestMethod]
 	public async Task WriteAsync_WaitsForTheUpdateOfTheSameFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 

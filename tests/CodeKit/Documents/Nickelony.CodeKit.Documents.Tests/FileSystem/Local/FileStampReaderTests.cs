@@ -15,7 +15,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task ReadAsync_OfAFile_ReturnsTheBytesWithAStampOfThoseBytes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = Path.Combine(temp.Path, "file.bin");
 		byte[] bytes = [.. Enumerable.Range(0, 200_000).Select(index => (byte)(index % 251))];
@@ -34,7 +34,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task ReadAsync_OfAnEmptyFile_ReturnsTheStampOfNoBytes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "empty.txt");
 		await File.WriteAllBytesAsync(path, [], TestContext.CancellationToken);
 
@@ -48,7 +48,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task ReadAsync_WhileAWriterAppends_ReturnsAStampOfTheBytesItReturned()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "growing.log");
 		await File.WriteAllBytesAsync(path, new byte[1024], TestContext.CancellationToken);
 
@@ -97,7 +97,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task CaptureAsync_OfAFile_EqualsTheStampOfAReadOfTheSameBytes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		await File.WriteAllTextAsync(path, "content", TestContext.CancellationToken);
 
@@ -111,7 +111,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task ReadAsync_OfAMissingPathAndOfADirectory_ReportsEachStateOnItsOwn()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		FileReadResult missing = await FileStampReader.ReadAsync(Path.Combine(temp.Path, "absent.txt"), TestContext.CancellationToken);
 		FileReadResult directory = await FileStampReader.ReadAsync(temp.Path, TestContext.CancellationToken);
@@ -124,7 +124,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task CaptureAsync_OfAMissingPathAndOfADirectory_ReportsEachStateOnItsOwn()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		Assert.AreEqual(FileStamp.Missing, await FileStampReader.CaptureAsync(Path.Combine(temp.Path, "absent.txt"), TestContext.CancellationToken));
 		Assert.AreEqual(FileStamp.Directory, await FileStampReader.CaptureAsync(temp.Path, TestContext.CancellationToken));
@@ -133,7 +133,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task CaptureProbedFileAsync_OfAFileThatVanishedAfterTheProbe_ReportsItMissingInsteadOfFailing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		// The probe found the path, then the file went away; the open fails with FileNotFoundException.
 		Assert.AreEqual(
@@ -151,7 +151,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task CaptureProbedFileAsync_OfAnUnreadableFile_StillFails()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "locked.txt");
 		await File.WriteAllTextAsync(path, "content", TestContext.CancellationToken);
 
@@ -164,7 +164,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task ReadAsync_WithACanceledToken_Throws()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		await File.WriteAllTextAsync(path, "content", TestContext.CancellationToken);
 
@@ -174,7 +174,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task ShapeDiffers_ProvesAMismatchOfKindLengthOrWriteTimeOnly()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		await File.WriteAllTextAsync(path, "content", TestContext.CancellationToken);
 		FileStamp stamp = await FileStampReader.CaptureAsync(path, TestContext.CancellationToken);
@@ -194,7 +194,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task ShapeDiffers_OfAFileLink_ReadsTheLengthAndTimeOfTheTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = Path.Combine(temp.Path, "target.txt");
 		string link = Path.Combine(temp.Path, "link.txt");
@@ -217,7 +217,7 @@ public sealed class FileStampReaderTests
 	[TestMethod]
 	public async Task CaptureOrNullAsync_OfAMissingPathAndOfAFile_ReturnsTheStamp()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		await File.WriteAllTextAsync(path, "content", TestContext.CancellationToken);
 
@@ -229,7 +229,7 @@ public sealed class FileStampReaderTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task CaptureOrNullAsync_OfAFileThatCannotBeRead_ReturnsNull()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "locked.txt");
 		await File.WriteAllTextAsync(path, "content", TestContext.CancellationToken);
 

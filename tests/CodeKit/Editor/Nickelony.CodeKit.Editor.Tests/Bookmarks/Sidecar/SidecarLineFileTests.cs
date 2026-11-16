@@ -9,7 +9,7 @@ public sealed class SidecarLineFileTests
 {
 	private const string SidecarExtension = ".bkmrk";
 
-	private readonly List<TemporaryDirectory> _directories = [];
+	private readonly List<TemporaryFolder> _directories = [];
 
 	/// <summary>
 	/// Restores the sidecar as the tolerant <see cref="SidecarLineFile.TryRestore"/> contract does, returning an empty
@@ -21,7 +21,7 @@ public sealed class SidecarLineFileTests
 
 	private string CreateTempPath(out string directory)
 	{
-		var temp = new TemporaryDirectory("SidecarLineFileTests-");
+		var temp = new TemporaryFolder("SidecarLineFileTests-");
 
 		_directories.Add(temp);
 		directory = temp.Path;
@@ -34,7 +34,7 @@ public sealed class SidecarLineFileTests
 	{
 		// Best-effort removal of this instance's temporary directories only, so a concurrent test
 		// run keeps its own fixtures.
-		foreach (TemporaryDirectory directory in _directories)
+		foreach (TemporaryFolder directory in _directories)
 			directory.Dispose();
 
 		_directories.Clear();
@@ -431,7 +431,7 @@ public sealed class SidecarLineFileTests
 	[TestMethod]
 	public void TryRestore_MissingSidecar_SucceedsWithNoLines()
 	{
-		using var directory = new TemporaryDirectory("SidecarLineFileTests-");
+		using var directory = new TemporaryFolder("SidecarLineFileTests-");
 
 		string documentPath = directory.GetFilePath("doc.txt");
 
@@ -449,7 +449,7 @@ public sealed class SidecarLineFileTests
 	[TestMethod]
 	public void TryRestore_DirectoryOccupiesTheSidecarPath_ReportsFailure()
 	{
-		using var directory = new TemporaryDirectory("SidecarLineFileTests-");
+		using var directory = new TemporaryFolder("SidecarLineFileTests-");
 		string documentPath = directory.GetFilePath("doc.txt");
 
 		// A directory at the sidecar path can never hold saved line numbers, so the restore reports
@@ -463,7 +463,7 @@ public sealed class SidecarLineFileTests
 	[TestMethod]
 	public void TryRestore_WhenTheReadFails_ReportsFailure()
 	{
-		using var directory = new TemporaryDirectory("SidecarLineFileTests-");
+		using var directory = new TemporaryFolder("SidecarLineFileTests-");
 		string documentPath = directory.GetFilePath("doc.txt");
 
 		Assert.IsTrue(SidecarLineFile.Save(documentPath, [1, 2], ".bkmrk"));
@@ -488,7 +488,7 @@ public sealed class SidecarLineFileTests
 	[TestMethod]
 	public void TryRestore_ByteOrderMarkAndLoneCrTerminator_AreAccepted()
 	{
-		using var directory = new TemporaryDirectory("SidecarLineFileTests-");
+		using var directory = new TemporaryFolder("SidecarLineFileTests-");
 		string documentPath = directory.GetFilePath("doc.txt");
 
 		// The read honors a byte-order mark and accepts any line terminator, including a lone CR.
@@ -647,7 +647,7 @@ public sealed class SidecarLineFileTests
 	public void Rename_ToAnotherFolder_MovesTheSidecarAcross()
 	{
 		string oldPath = CreateTempPath(out _);
-		using var other = new TemporaryDirectory("SidecarLineFileTests-");
+		using var other = new TemporaryFolder("SidecarLineFileTests-");
 		string newPath = other.GetFilePath("document.txt");
 		SidecarLineFile.Save(oldPath, [2], SidecarExtension);
 

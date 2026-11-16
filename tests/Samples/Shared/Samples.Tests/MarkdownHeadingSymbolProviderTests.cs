@@ -103,7 +103,7 @@ public sealed class MarkdownHeadingSymbolProviderTests
 	[TestMethod]
 	public async Task TheOutlineOfTheReadme_ListsItsHeadings_InTheTabOfTheSample()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

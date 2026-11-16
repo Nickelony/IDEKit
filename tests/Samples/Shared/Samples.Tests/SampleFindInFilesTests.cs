@@ -17,7 +17,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 [STATestClass]
 public sealed class SampleFindInFilesTests
 {
-	private static string RelativeTo(TemporaryDirectory directory, string path) => Path.GetRelativePath(directory.Path, path).Replace('\\', '/');
+	private static string RelativeTo(TemporaryFolder directory, string path) => Path.GetRelativePath(directory.Path, path).Replace('\\', '/');
 
 	private static async Task<TAnswer> RunAsync<TArguments, TAnswer>(SampleWorkbench workbench, string id, TArguments arguments)
 	{
@@ -31,7 +31,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task FindInFiles_ListsAHeaderForEachFileWithItsMatchCountAboveItsMatches()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -58,7 +58,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task FindInFiles_AnIncludeGlob_SearchesOnlyTheFilesThatMatchIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -79,7 +79,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task FindInFiles_AnExcludeGlobAndABinaryFile_StayOutOfTheResults()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -102,7 +102,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task FindInFiles_ARegularExpressionThatDoesNotParse_IsUnavailableWithTheReason()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -122,7 +122,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task ReplaceInFiles_ChangesAnOpenDocumentInItsEditorAsOneUndoStepAndSavesAFileNoTabShows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -163,7 +163,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task ReplaceInFiles_AUnsavedChangeOfAnOpenDocument_IsSearchedAndReplacedNotTheFile()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -190,7 +190,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task ReplaceInFiles_FromTheFindBar_AsksFirstAndAnswerNoChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -223,7 +223,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task ReplaceInFiles_ASearchThatStoppedAtItsLimit_RefusesAndChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -253,7 +253,7 @@ public sealed class SampleFindInFilesTests
 	[TestMethod]
 	public async Task ReplaceInFiles_ARegularExpression_ExpandsItsGroupsInEachFile()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

@@ -5,30 +5,30 @@ using System.IO;
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Creates one unique directory under the system temporary path and deletes it recursively on <see cref="Dispose"/>,
+/// Creates one unique folder under the system temporary path and deletes it recursively on <see cref="Dispose"/>,
 /// so every file-based test shares one fixture policy instead of hand-rolling it.
 /// </summary>
-/// <param name="prefix">The directory name prefix, which keeps related fixtures grouped.</param>
+/// <param name="prefix">The folder name prefix, which keeps related fixtures grouped.</param>
 /// <remarks>
-/// This is the single temporary-directory fixture shared by the package families; each test project that needs
+/// This is the single temporary-folder fixture shared by the package families; each test project that needs
 /// one links this file instead of declaring its own copy.
 /// </remarks>
-internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
+internal sealed class TemporaryFolder(string prefix = "test-") : IDisposable
 {
 	public string Path { get; } = CreateDirectory(prefix);
 
 	/// <summary>
-	/// Creates a directory in which two names that differ only in case are two entries, or ends the test
+	/// Creates a folder in which two names that differ only in case are two entries, or ends the test
 	/// as inconclusive when the file system cannot hold them apart.
 	/// </summary>
-	/// <param name="prefix">The directory name prefix, which keeps related fixtures grouped.</param>
+	/// <param name="prefix">The folder name prefix, which keeps related fixtures grouped.</param>
 	/// <remarks>
-	/// On Windows, <c>fsutil</c> marks the empty directory case-sensitive and the folders created below it inherit
+	/// On Windows, <c>fsutil</c> marks the empty folder case-sensitive and the folders created below it inherit
 	/// the mark.
 	/// </remarks>
-	public static TemporaryDirectory CreateCaseSensitive(string prefix = "test-")
+	public static TemporaryFolder CreateCaseSensitive(string prefix = "test-")
 	{
-		var directory = new TemporaryDirectory(prefix);
+		var directory = new TemporaryFolder(prefix);
 
 		try
 		{
@@ -47,11 +47,11 @@ internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 		return directory;
 	}
 
-	/// <summary>Returns the absolute path of <paramref name="fileName"/> inside the directory.</summary>
-	/// <param name="fileName">The file name, without a directory part.</param>
+	/// <summary>Returns the absolute path of <paramref name="fileName"/> inside the folder.</summary>
+	/// <param name="fileName">The file name, without a folder part.</param>
 	public string GetFilePath(string fileName) => System.IO.Path.Combine(Path, fileName);
 
-	/// <summary>Deletes the directory and everything inside it.</summary>
+	/// <summary>Deletes the folder and everything inside it.</summary>
 	public void Dispose() => DeleteBestEffort(Path);
 
 	/// <summary>
@@ -59,7 +59,7 @@ internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 	/// a best-effort teardown should not surface.
 	/// </summary>
 	/// <remarks>
-	/// A lingering file handle, a locked directory, or an antivirus scan can briefly block the recursive delete;
+	/// A lingering file handle, a locked folder, or an antivirus scan can briefly block the recursive delete;
 	/// cleanup must not fail a test that already ran. The operating system reaps the leftover.
 	/// </remarks>
 	public static void DeleteBestEffort(string directoryPath)
@@ -71,11 +71,11 @@ internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 		}
 		catch (IOException)
 		{
-			// Best-effort cleanup only; the operating system reaps the temporary directory.
+			// Best-effort cleanup only; the operating system reaps the temporary folder.
 		}
 		catch (UnauthorizedAccessException)
 		{
-			// Best-effort cleanup only; the operating system reaps the temporary directory.
+			// Best-effort cleanup only; the operating system reaps the temporary folder.
 		}
 	}
 
@@ -95,7 +95,7 @@ internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 		}
 		catch (Win32Exception)
 		{
-			// Without fsutil the directory stays case-insensitive, which the probe of the caller reports.
+			// Without fsutil the folder stays case-insensitive, which the probe of the caller reports.
 		}
 	}
 

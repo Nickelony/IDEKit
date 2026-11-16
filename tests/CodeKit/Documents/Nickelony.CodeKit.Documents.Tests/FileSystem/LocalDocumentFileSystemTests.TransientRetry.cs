@@ -21,7 +21,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[DataRow(UnableToRemoveReplaced)]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ReplaceFailsOnceTransiently_RetriesAndReplaces(int hResult)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -53,7 +53,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_MoveOfANewFileFailsOnceTransiently_RetriesAndCreatesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 
 		int calls = 0;
@@ -84,7 +84,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ReplaceKeepsFailingTransiently_ReportsWriteFailedAfterFiveAttempts()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -118,7 +118,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[DataRow(GenericIOFailure)]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ReplaceFailsWithAnotherIOFailure_DoesNotRetry(int hResult)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -146,7 +146,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ReplaceIsDenied_DoesNotRetry()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -174,7 +174,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationChangesBeforeTheRetry_ReportsExternalFileConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -211,7 +211,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_TokenCanceledBeforeTheRetry_ReportsCanceled()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -242,7 +242,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_MoveFailsOnceTransiently_RetriesAndMoves()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.txt");
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
@@ -272,7 +272,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_MoveKeepsFailingTransiently_ReportsMoveFailedAfterFiveAttempts()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.txt");
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
@@ -300,7 +300,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_MoveFailsWithAnotherFailure_DoesNotRetry()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.txt");
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
@@ -329,7 +329,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_DestinationAppearsBeforeTheRetry_ReportsDestinationExists()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.txt");
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
@@ -362,7 +362,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_SourceChangesBeforeTheRetry_ReportsExternalFileConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.txt");
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
@@ -395,7 +395,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_TokenCanceledBeforeTheRetry_ReportsCanceled()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.txt");
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
@@ -429,7 +429,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveDirectoryAsync_MoveFailsOnceTransiently_RetriesAndMoves()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source");
 		string destinationPath = Path.Combine(temp.Path, "destination");
@@ -459,7 +459,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveDirectoryAsync_DestinationAppearsBeforeTheRetry_ReportsDestinationExists()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source");
 		string destinationPath = Path.Combine(temp.Path, "destination");
@@ -491,7 +491,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveDirectoryAsync_TokenCanceledBeforeTheRetry_ReportsCanceled()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source");
 		string destinationPath = Path.Combine(temp.Path, "destination");
@@ -524,7 +524,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationChangesBeforeALaterRetry_ReportsExternalFileConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -563,7 +563,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ExclusiveHolderOutlastsTheRetries_ReportsWriteFailed()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -594,7 +594,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_PreconditionCaptureMeetsASharingViolation_ReportsWriteFailed()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -638,7 +638,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[DataRow(UnableToMoveReplacement2)]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ReplaceLeftTheReplacementUnmoved_MovesItIntoPlace(int hResult)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -674,7 +674,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_UnmovedReplacementCannotBeMoved_KeepsTheTemporaryFileAndNamesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -708,7 +708,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_TemporaryFileCleanupFailsOnceTransiently_RetriesAndRemovesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
 
@@ -742,7 +742,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveWhoseSecondStepFailsTransiently_RetriesItInPlace()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "Script.lua");
 		string destinationPath = Path.Combine(temp.Path, "script.lua");
@@ -777,7 +777,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveWhoseRollbackFailsTransiently_RetriesItAndRestoresTheSource()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "Script.lua");
 		string destinationPath = Path.Combine(temp.Path, "script.lua");
@@ -822,7 +822,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveWhoseSourceCannotBeRead_ReportsMoveFailed()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "Script.lua");
 		string destinationPath = Path.Combine(temp.Path, "script.lua");
@@ -854,7 +854,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_DeleteAsync_DeleteFailsOnceTransiently_RetriesAndDeletes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		File.WriteAllText(path, "content");
 
@@ -879,7 +879,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_DeleteAsync_FileChangesBeforeTheRetry_ReportsExternalFileConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		File.WriteAllText(path, "content");
 
@@ -907,7 +907,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_DeleteAsync_DeleteKeepsFailingTransiently_ReportsDeleteFailedAfterFiveAttempts()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		File.WriteAllText(path, "content");
 
@@ -931,7 +931,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_AHolderThatDeniesReadingUntilTheRetry_IsWaitedOut()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.txt");
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
@@ -973,7 +973,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_DeleteAsync_AHolderThatDeniesReadingUntilTheRetry_IsWaitedOut()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(temp.Path, "file.txt");
 		File.WriteAllText(path, "content");
 

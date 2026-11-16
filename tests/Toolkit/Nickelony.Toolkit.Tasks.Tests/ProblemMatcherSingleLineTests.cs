@@ -9,7 +9,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	[TestMethod]
 	public void HandleLine_NamedGroups_ReadEveryField()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 		ProblemMatchSession session = TestMatchers.Flat().CreateSession(directory.Path);
 
 		ProblemMatch? problem = session.HandleLine("src/a.cs(12,5): error CS0103: The name 'x' does not exist");

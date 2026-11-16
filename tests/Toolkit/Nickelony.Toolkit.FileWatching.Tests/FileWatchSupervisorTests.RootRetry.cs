@@ -187,7 +187,7 @@ public sealed partial class FileWatchSupervisorTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task HandleWatcherFailure_WhenARealRootIsDeleted_ReportsItAsUnavailableAndStartsAgainWhenItIsRecreated()
 	{
-		using var folder = new TemporaryDirectory("FileWatchSupervisorRootRetry_");
+		using var folder = new TemporaryFolder("FileWatchSupervisorRootRetry_");
 
 		string root = LocalPath.Normalize(Path.Combine(folder.Path, "watched"));
 

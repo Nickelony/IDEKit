@@ -19,7 +19,7 @@ public sealed class SampleSplitTests
 	[TestMethod]
 	public async Task RenamingADocumentWithASplit_NeverTakesTheSplitOutOfItsGroup()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

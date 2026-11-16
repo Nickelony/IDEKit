@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 // Owns a temporary folder, a document store over the local disk and a view coordinator over it, with the file system and the participant under test.
 internal sealed class DocumentFileTestHost : IAsyncDisposable
 {
-	private readonly TemporaryDirectory _directory = new("document-tree-");
+	private readonly TemporaryFolder _directory = new("document-tree-");
 
 	public DocumentFileTestHost(DocumentFileOperationHooks? hooks = null)
 	{

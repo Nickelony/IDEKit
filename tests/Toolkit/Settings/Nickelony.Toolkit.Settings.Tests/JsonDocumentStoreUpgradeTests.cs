@@ -46,7 +46,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_OfAFileWithoutAVersion_RunsEveryStepInOrder()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Title":"tomb","Width":42}""", Token);
 
@@ -60,7 +60,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_OfAFileAtAnEarlierVersion_RunsTheStepsFromThatVersionOnly()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"version":1,"Title":"stays","Width":42}""", Token);
 
@@ -73,7 +73,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_OfAFileAtTheCurrentVersion_RunsNoStep()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"version":2,"Title":"stays","Width":42}""", Token);
 
@@ -86,7 +86,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task SaveAsync_WritesTheVersionAsTheFirstProperty()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 
 		await CreateStore(path).SaveAsync(new FakeEvolvingSettings { Name = "tomb" }, Token);
@@ -101,7 +101,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task SaveAsync_OverAFileOfAnEarlierVersion_WritesTheDocumentAtTheCurrentVersion()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Title":"tomb","Width":42}""", Token);
 		JsonDocumentStore<FakeEvolvingSettings> store = CreateStore(path);
@@ -121,7 +121,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task SaveAsync_ThenLoadAsyncInAnotherStore_RunsNoStep()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		int runs = 0;
@@ -142,7 +142,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[DataRow("""{"version":null}""")]
 	public async Task LoadAsync_OfAVersionThatIsNoWholeNumber_RejectsTheFile(string json)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, json, Token);
 		JsonDocumentStore<FakeEvolvingSettings> store = CreateStore(path);
@@ -159,7 +159,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_OfAStepThatThrows_RejectsTheFileAndNamesTheStep()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Title":"tomb"}""", Token);
 
@@ -178,7 +178,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_OfAFileFromANewerVersion_RejectsItAndKeepsItByteForByte()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		byte[] original = Encoding.UTF8.GetBytes("""{"version":7,"Name":"from the future","Fancy":true}""");
@@ -198,7 +198,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_OfAFileFromANewerVersion_UnderMerge_ReadsItAndKeepsItsVersionAndItsUnknownProperties()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"version":7,"Name":"from the future","Fancy":true}""", Token);
 
@@ -222,7 +222,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_WithoutUpgradeSteps_TreatsAVersionPropertyAsAnyOtherProperty()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"version":"anything","Name":"x"}""", Token);
 
@@ -235,7 +235,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task SaveAsync_WithoutUpgradeSteps_WritesNoVersion()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 
 		await CreateStore(path, JsonDocumentStoreOptions.Default).SaveAsync(new FakeEvolvingSettings(), Token);
@@ -246,7 +246,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task VersionPropertyName_NamesThePropertyTheVersionIsStoredIn()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Schema":1,"Title":"stays"}""", Token);
 		var options = new JsonDocumentStoreOptions { Upgrades = s_upgrades, VersionPropertyName = "Schema" };
@@ -264,7 +264,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 	[TestMethod]
 	public async Task LoadAsync_OfAFileWithAByteOrderMark_ReadsIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllBytesAsync(path, [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes("""{"Name":"bom"}""")], Token);
 

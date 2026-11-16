@@ -254,7 +254,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 
 		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> result = await fixture.Coordinator.RenameFolderAsync(

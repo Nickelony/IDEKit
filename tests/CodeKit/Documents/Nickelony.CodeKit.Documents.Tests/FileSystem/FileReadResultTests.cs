@@ -46,7 +46,7 @@ public sealed class FileReadResultTests
 	[TestMethod]
 	public async Task ResolveContent_OfRawBytes_DecodesByteOrderMarksAndFallbackEncodingAndRecordsLineTerminators()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string classicScriptPath = Path.Combine(directory, "strings.txt");

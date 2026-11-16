@@ -30,7 +30,7 @@ public sealed class FileTreeSourceGitIgnoreTests
 	[TestMethod]
 	public async Task HandleBatchAsync_OfAnEditedGitIgnoreFile_ReadsTheRulesAgainAndReloadsTheTree()
 	{
-		using TemporaryDirectory directory = new("treegitignore-");
+		using TemporaryFolder directory = new("treegitignore-");
 		string root = LocalPath.Normalize(directory.Path);
 
 		WriteFiles(root, gitIgnore: "");
@@ -52,7 +52,7 @@ public sealed class FileTreeSourceGitIgnoreTests
 	[TestMethod]
 	public void Refresh_ReadsTheGitIgnoreFilesAgain()
 	{
-		using TemporaryDirectory directory = new("treegitignore-");
+		using TemporaryFolder directory = new("treegitignore-");
 		string root = LocalPath.Normalize(directory.Path);
 
 		WriteFiles(root, gitIgnore: "");
@@ -70,7 +70,7 @@ public sealed class FileTreeSourceGitIgnoreTests
 	[TestMethod]
 	public async Task HandleBatchAsync_OfAFolderThatWasListed_ReloadsItWhenAGitIgnoreChanges()
 	{
-		using TemporaryDirectory directory = new("treegitignore-");
+		using TemporaryFolder directory = new("treegitignore-");
 
 		string root = LocalPath.Normalize(directory.Path);
 		string folder = Path.Combine(root, "sub");

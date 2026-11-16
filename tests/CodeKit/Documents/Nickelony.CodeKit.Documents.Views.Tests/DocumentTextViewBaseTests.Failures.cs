@@ -114,7 +114,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
 
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 
 		string first = Path.Combine(destination.Path, "first");
 		string second = Path.Combine(destination.Path, "second");
@@ -179,7 +179,7 @@ public sealed partial class DocumentTextViewBaseTests
 	[TestMethod]
 	public async Task PublishPendingEditsAsync_WhenTheDispatcherRejectsTheEndOfALostPublication_ReportsTheViewInsteadOfThrowing()
 	{
-		using var directory = new TemporaryDirectory();
+		using var directory = new TemporaryFolder();
 		string path = Path.Combine(directory.Path, "document.txt");
 		File.WriteAllText(path, "initial");
 

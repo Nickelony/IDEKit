@@ -14,7 +14,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_MissingDestinationDirectory_ReportsFailed()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directory = temp.Path;
 		var fileSystem = new LocalDocumentFileSystem();
 
@@ -35,7 +35,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_CaptureStampForMissingPath_ReturnsMissing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 
 		FileStamp stamp = await fileSystem.CaptureStampAsync(Path.Combine(temp.Path, "missing.txt"), CancellationToken.None);
@@ -46,7 +46,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_CaptureStampForDirectory_ReturnsDirectoryStamp()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directoryPath = Path.Combine(temp.Path, "folder");
 		Directory.CreateDirectory(directoryPath);
 		var fileSystem = new LocalDocumentFileSystem();
@@ -64,7 +64,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MovesAndDeletesOnlyWhenExpectedStampMatches()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "source.lua");
@@ -100,7 +100,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_ReportsTheResultingDestinationStamp()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.lua");
 		string destinationPath = Path.Combine(temp.Path, "destination.lua");
@@ -128,7 +128,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_CaseOnlyFileMove_FollowsConfiguredPathComparison()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "Script.lua");
@@ -187,7 +187,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_CaseOnlyDirectoryMove_FollowsConfiguredPathComparison()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "Folder");
@@ -235,7 +235,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ReportsConflictWhenExpectedMissingButDestinationExists()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directory = temp.Path;
 		var fileSystem = new LocalDocumentFileSystem();
 		string destinationPath = Path.Combine(directory, "destination.txt");
@@ -260,7 +260,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_StaleStampRejectsBeforeStaging()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 
 		string destinationPath = Path.Combine(temp.Path, "missing", "destination.txt");
@@ -285,7 +285,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationVanishedBeforeReplace_ReportsExternalFileConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string destinationPath = Path.Combine(directory, "destination.txt");
@@ -332,7 +332,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ReportsConflictWhenDestinationAppearsDuringMove()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string destinationPath = Path.Combine(directory, "destination.txt");
@@ -384,7 +384,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_PreCanceledToken_ReportsCanceledForEveryMutation()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directory = temp.Path;
 		var fileSystem = new LocalDocumentFileSystem();
 		string sourcePath = Path.Combine(directory, "source.lua");
@@ -420,7 +420,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_DirectoryDestination_ReportsDestinationExists()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directory = temp.Path;
 		var fileSystem = new LocalDocumentFileSystem();
 		string destinationPath = Path.Combine(directory, "destination");
@@ -444,7 +444,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_DeleteAsync_Directory_ReportsIsDirectoryFailure()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 
 		string directoryPath = Path.Combine(temp.Path, "folder");
@@ -462,7 +462,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_CreateDirectoryAsync_CreatesTheMissingDirectoriesAboveThePath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 
 		string directoryPath = Path.Combine(temp.Path, "one", "two");
@@ -478,7 +478,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_CreateDirectoryAsync_File_ReportsNotDirectoryFailure()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 
 		string filePath = Path.Combine(temp.Path, "file.txt");
@@ -494,7 +494,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_CreateDirectoryAsync_CanceledBeforeTheCall_CreatesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 		using var cancellation = new CancellationTokenSource();
 
@@ -515,7 +515,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_DeleteDirectoryAsync_File_ReportsNotDirectoryFailure()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 
 		string filePath = Path.Combine(temp.Path, "file.txt");
@@ -533,7 +533,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_ReadAsync_Directory_ReturnsIsDirectoryResult()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directoryPath = Path.Combine(temp.Path, "folder");
 		Directory.CreateDirectory(directoryPath);
 		var fileSystem = new LocalDocumentFileSystem();
@@ -550,7 +550,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_LeavesNoStagedFileBehind()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 
 		string destinationPath = Path.Combine(temp.Path, "notes.txt");
@@ -588,7 +588,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_ReportsStampConflictAndExistingDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "source.lua");
 		string existingPath = Path.Combine(temp.Path, "existing.lua");
@@ -623,7 +623,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_UnchangedDestinationAfterFailure_ReportsFailed()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		byte[] replacementBytes = Encoding.UTF8.GetBytes("replacement");
@@ -663,7 +663,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_IntendedBytesOnDiskAfterFailure_ReportsReplaced()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		byte[] replacementBytes = Encoding.UTF8.GetBytes("replacement");
@@ -706,7 +706,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_UnrelatedDestinationAfterFailure_ReportsStateUnknown()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		byte[] replacementBytes = Encoding.UTF8.GetBytes("replacement");
@@ -749,7 +749,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveWithAlternateSeparatorSpelling_UsesTheIntermediatePath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "Script.lua");
@@ -803,7 +803,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveOnACaseInsensitiveVolumeBelowACaseSensitiveDefault_UsesTheIntermediatePath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "Script.lua");
 		string destinationPath = Path.Combine(temp.Path, "script.lua");
@@ -841,7 +841,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveOnACaseSensitiveVolumeBelowACaseInsensitiveDefault_IsAnOrdinaryMove()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string sourcePath = Path.Combine(temp.Path, "Script.lua");
 		string destinationPath = Path.Combine(temp.Path, "script.lua");
@@ -903,7 +903,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveDirectoryAsync_CaseOnlyMoveWithAlternateSeparatorSpelling_UsesTheIntermediatePath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "Folder");
@@ -948,7 +948,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveRollbackFailure_ReportsMoveStateUnknown()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "Script.lua");
@@ -1023,7 +1023,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveThatLosesItsIntermediatePath_ReportsMoveStateUnknown()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "Script.lua");
@@ -1096,7 +1096,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_UnauthorizedAccess_ReportsAccessDenied()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string destinationPath = Path.Combine(directory, "destination.txt");

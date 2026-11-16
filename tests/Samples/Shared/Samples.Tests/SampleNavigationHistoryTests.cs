@@ -59,7 +59,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_AndForward_AreUnavailableBeforeAnyJump_ThenFollowTheJumpsOfTheDefinitionCommand()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -94,7 +94,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task GoToDefinition_WithNoDefinition_LeavesTheHistoryAsItWas()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -119,7 +119,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_OpensTheTabOfADocumentThatWasClosedAndShowsThePlace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -160,7 +160,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_AfterTextWasInsertedAboveThePlace_ReturnsToTheMovedText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -186,7 +186,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_AfterTheDocumentWasMoved_OpensTheFileAtItsNewPath()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -217,7 +217,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_AfterTheDocumentWasDeleted_ReachesTheNextPlaceAndKeepsTheRest()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -250,7 +250,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_ToAFileThatIsGoneWithoutNotice_SkipsItAndShowsTheNextPlace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -281,7 +281,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_FromAnUntitledDocument_ReturnsToItAfterAJump()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -329,7 +329,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_AfterTheExplorerRenamedTheFile_OpensTheRenamedFile()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -352,7 +352,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_AfterTheExplorerRenamedTheFolder_OpensTheFileBelowIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -374,7 +374,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Forward_AfterTheExplorerDeletedTheFile_HasNoPlaceOfIt_AndBackStillWorks()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string trash = $"{directory.Path}.Trash";
 
 		try
@@ -408,14 +408,14 @@ public sealed class SampleNavigationHistoryTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(trash);
+			TemporaryFolder.DeleteBestEffort(trash);
 		}
 	}
 
 	[TestMethod]
 	public async Task NavigateTo_ToAFileThatDoesNotExist_RecordsNoPlace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -439,7 +439,7 @@ public sealed class SampleNavigationHistoryTests
 	[TestMethod]
 	public async Task Back_AndForward_RunFromThePlacesOfTheBracketKeys()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

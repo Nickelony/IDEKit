@@ -42,7 +42,7 @@ public sealed class SampleUndoFocusTests
 	[TestMethod]
 	public async Task TheUndoCommands_FollowTheFocusBetweenTheExplorerAndTheDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -93,7 +93,7 @@ public sealed class SampleUndoFocusTests
 	[TestMethod]
 	public async Task TheExplorerHistory_StaysActiveWhileTheShownTabChanges_AndWithNoTabOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -120,7 +120,7 @@ public sealed class SampleUndoFocusTests
 	[TestMethod]
 	public async Task TheKeyboardFocusOfTheWindow_MakesTheExplorerOrTheEditorTheActiveHistory()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

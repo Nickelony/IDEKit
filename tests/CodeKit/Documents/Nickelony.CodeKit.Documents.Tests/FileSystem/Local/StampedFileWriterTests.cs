@@ -14,7 +14,7 @@ public sealed class StampedFileWriterTests
 {
 	public required TestContext TestContext { get; set; }
 
-	private static async Task<(string Path, FileStamp Stamp)> OriginalAsync(TemporaryDirectory temp, string text, CancellationToken cancellationToken)
+	private static async Task<(string Path, FileStamp Stamp)> OriginalAsync(TemporaryFolder temp, string text, CancellationToken cancellationToken)
 	{
 		string path = Path.Combine(temp.Path, "destination.txt");
 		await File.WriteAllTextAsync(path, text, cancellationToken);
@@ -25,7 +25,7 @@ public sealed class StampedFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_PublishesOnlyAfterTheCompleteContentIsStaged()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
 		byte[] content = Encoding.UTF8.GetBytes(new string('x', 200_000));
@@ -62,7 +62,7 @@ public sealed class StampedFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_OfANewFile_PublishesTheCompleteContent()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = Path.Combine(temp.Path, "created.txt");
 
 		var writer = new StampedFileWriter(Primitives());
@@ -82,7 +82,7 @@ public sealed class StampedFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenThePublishFails_KeepsTheOriginalAndRemovesTheTemporaryFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
 		var writer = new StampedFileWriter(Primitives(replace: (_, _, _) => throw new IOException("The disk is full.", GenericIOFailure)));
@@ -103,7 +103,7 @@ public sealed class StampedFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WithACanceledToken_ReportsCanceledAndLeavesTheOriginal()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
 		var writer = new StampedFileWriter(Primitives());
@@ -123,7 +123,7 @@ public sealed class StampedFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenAReplaceLeavesTheDestinationFreeAndTheContentInTheTemporaryFile_MovesTheContentIntoPlace()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
 		var writer = new StampedFileWriter(
@@ -151,7 +151,7 @@ public sealed class StampedFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheContentCannotBeMovedIntoPlace_KeepsTheTemporaryFileAsTheOnlyCopy()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
 		var writer = new StampedFileWriter(
@@ -186,7 +186,7 @@ public sealed class StampedFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AgainstAChangedDestination_ReportsAConflictWithoutPublishing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 		await File.WriteAllTextAsync(destination, "changed by someone else", TestContext.CancellationToken);
 		int publishes = 0;

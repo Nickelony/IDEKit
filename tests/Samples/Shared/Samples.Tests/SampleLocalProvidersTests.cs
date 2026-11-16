@@ -43,7 +43,7 @@ public sealed class SampleLocalProvidersTests
 	[TestMethod]
 	public async Task ACSharpFile_WithNoServer_ShowsEachProviderThatNeedsNone()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -84,7 +84,7 @@ public sealed class SampleLocalProvidersTests
 	[TestMethod]
 	public async Task TheSettingsFile_ListsItsKeysAndFoldsItsObject()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -110,7 +110,7 @@ public sealed class SampleLocalProvidersTests
 	[TestMethod]
 	public async Task ALuaFile_WithNoServer_FoldsByItsConfigurationAndOffersTheWordsOfTheOpenLuaFiles()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -143,7 +143,7 @@ public sealed class SampleLocalProvidersTests
 	[TestMethod]
 	public async Task ALuaRegionMarker_FoldsTheLinesBetweenItsMarkers()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -164,7 +164,7 @@ public sealed class SampleLocalProvidersTests
 	[TestMethod]
 	public async Task ARunningServer_AnswersInsteadOfTheProvidersThatNeedNone_AndStoppingItBringsThemBack()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

@@ -8,7 +8,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Open_DirectoryPath_ReportsIsDirectoryWithoutTrackingIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directoryPath = Path.Combine(temp.Path, "folder");
 		Directory.CreateDirectory(directoryPath);
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());

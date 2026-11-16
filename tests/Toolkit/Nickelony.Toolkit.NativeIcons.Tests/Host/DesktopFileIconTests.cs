@@ -21,7 +21,7 @@ public sealed class DesktopFileIconTests
 		if (!OperatingSystem.IsMacOS())
 			Assert.Inconclusive("NSWorkspace belongs to macOS.");
 
-		using var directory = new TemporaryDirectory("icons-mac-desktop-");
+		using var directory = new TemporaryFolder("icons-mac-desktop-");
 		string document = directory.GetFilePath("notes.txt");
 
 		File.WriteAllText(document, "text");
@@ -48,7 +48,7 @@ public sealed class DesktopFileIconTests
 		if (!OperatingSystem.IsLinux())
 			Assert.Inconclusive("The icon theme lookup belongs to Linux.");
 
-		using var directory = new TemporaryDirectory("icons-linux-desktop-");
+		using var directory = new TemporaryFolder("icons-linux-desktop-");
 		string document = directory.GetFilePath("notes.txt");
 
 		File.WriteAllText(document, "text");

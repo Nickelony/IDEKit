@@ -19,7 +19,7 @@ public sealed class SampleCommandLookupTests
 	[TestMethod]
 	public async Task GoToDefinition_StillAnswersToItsFormerId_InTheCatalogAndInTheKeyBindings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -43,7 +43,7 @@ public sealed class SampleCommandLookupTests
 	[TestMethod]
 	public async Task ToggleBookmark_IsTitledByWhatItDoesToTheCaretLine_AndTheSearchFindsItByAnAlias()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -81,7 +81,7 @@ public sealed class SampleCommandLookupTests
 	[TestMethod]
 	public async Task RunCommand_IsASingleRunCommand()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -97,7 +97,7 @@ public sealed class SampleCommandLookupTests
 	[TestMethod]
 	public async Task EditorContextMenu_ListsOnlyCommandsOfTheCatalog_WithTheClipboardFirst()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -122,7 +122,7 @@ public sealed class SampleCommandLookupTests
 	[TestMethod]
 	public async Task TheGestures_DoubleShiftOpensThePalette_AndTheMiddleButtonIsABindingOfGoToDefinition()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

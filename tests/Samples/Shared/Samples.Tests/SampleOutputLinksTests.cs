@@ -24,7 +24,7 @@ public sealed class SampleOutputLinksTests
 	[TestMethod]
 	public async Task FindTarget_OnTheCharactersOfALink_NamesTheFileAndItsZeroBasedPosition()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -55,7 +55,7 @@ public sealed class SampleOutputLinksTests
 	[TestMethod]
 	public async Task FindTarget_OnALineWithNoLinkOrOutsideTheText_IsNull()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -77,7 +77,7 @@ public sealed class SampleOutputLinksTests
 	[TestMethod]
 	public async Task FollowAsync_AFileWithALineAndColumn_OpensItWithTheCaretThere()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -100,7 +100,7 @@ public sealed class SampleOutputLinksTests
 	[TestMethod]
 	public async Task FollowAsync_AStackFrame_OpensTheFileAtItsLine()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -123,7 +123,7 @@ public sealed class SampleOutputLinksTests
 	[TestMethod]
 	public async Task FollowAsync_AWebAddress_ReportsItAndOpensNoTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -143,7 +143,7 @@ public sealed class SampleOutputLinksTests
 	[TestMethod]
 	public async Task FollowAsync_AFileTheStoreCannotOpen_ReportsItAndReturnsFalse()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -164,7 +164,7 @@ public sealed class SampleOutputLinksTests
 	[TestMethod]
 	public async Task FollowAsync_OnTextThatIsNoLink_ReturnsFalse()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

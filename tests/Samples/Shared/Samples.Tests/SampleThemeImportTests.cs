@@ -19,7 +19,7 @@ public sealed class SampleThemeImportTests
 	[TestMethod]
 	public async Task ImportTheme_WritesTheFilesReadsThemAndSwitchesToTheNightTheme()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -47,7 +47,7 @@ public sealed class SampleThemeImportTests
 	[TestMethod]
 	public async Task ToggleTheme_AfterAnImport_StepsThroughEveryThemeOfTheCatalog()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -74,7 +74,7 @@ public sealed class SampleThemeImportTests
 	[TestMethod]
 	public async Task ImportTheme_Twice_ListsEachThemeOnce()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -102,7 +102,7 @@ public sealed class SampleThemeImportTests
 	[TestMethod]
 	public void FromColorTheme_TheDayTheme_TakesTheOverridesOfItsIncludeAndTheColorsOfTheBase()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		string dayPath = SampleThemeFiles.Write(directory.Path)[1];
 		ColorThemeReadResult result = new ColorThemeReader().ReadFile(dayPath);
@@ -124,7 +124,7 @@ public sealed class SampleThemeImportTests
 	[TestMethod]
 	public void FromColorTheme_TheNightTheme_ColorsTheGutterTheSelectionTheFindMatchesAndTheDiagnostics()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		ColorThemeReadResult result = new ColorThemeReader().ReadFile(SampleThemeFiles.Write(directory.Path)[0]);
 

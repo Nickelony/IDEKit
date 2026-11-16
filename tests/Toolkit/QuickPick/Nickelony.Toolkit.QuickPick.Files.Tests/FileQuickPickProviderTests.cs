@@ -228,7 +228,7 @@ public sealed class FileQuickPickProviderTests
 	public async Task GetItemsAsync_AnUnsavedDocumentThatIsNotInTheList_TakesTheUnsavedTextAndTheIconKeyToo()
 	{
 		using var host = new FileListTestHost();
-		using var elsewhere = new TemporaryDirectory("quickpick-elsewhere-");
+		using var elsewhere = new TemporaryFolder("quickpick-elsewhere-");
 
 		host.Write("a.txt");
 
@@ -331,7 +331,7 @@ public sealed class FileQuickPickProviderTests
 	public async Task GetItemsAsync_AnOpenDocumentOutsideTheRoots_IsListedByItsOwnPath()
 	{
 		using var host = new FileListTestHost();
-		using var elsewhere = new TemporaryDirectory("quickpick-elsewhere-");
+		using var elsewhere = new TemporaryFolder("quickpick-elsewhere-");
 
 		string outside = Path.Combine(elsewhere.Path, "outside.txt");
 
@@ -881,7 +881,7 @@ public sealed class FileQuickPickProviderTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task TheFileWatcher_FollowsACreatedAndADeletedFileInTheFolder()
 	{
-		using var folder = new TemporaryDirectory("quickpick-live-");
+		using var folder = new TemporaryFolder("quickpick-live-");
 
 		File.WriteAllText(Path.Combine(folder.Path, "first.txt"), "text");
 
@@ -910,7 +910,7 @@ public sealed class FileQuickPickProviderTests
 	[DataRow(false, 2)]
 	public async Task TheGlobCasing_FollowsThePathComparison(bool ignoreCase, int expectedFileCount)
 	{
-		using var folder = new TemporaryDirectory("quickpick-casing-");
+		using var folder = new TemporaryFolder("quickpick-casing-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "bin"));
 
@@ -936,7 +936,7 @@ public sealed class FileQuickPickProviderTests
 		int expectedRowCount
 	)
 	{
-		using var folder = new TemporaryDirectory("quickpick-casing-");
+		using var folder = new TemporaryFolder("quickpick-casing-");
 		string path = Path.Combine(folder.Path, "a.txt");
 
 		File.WriteAllText(path, "text");

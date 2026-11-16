@@ -53,7 +53,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -97,7 +97,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -150,7 +150,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -191,7 +191,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -253,7 +253,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -302,7 +302,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -333,8 +333,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(primaryRoot);
-			TemporaryDirectory.DeleteBestEffort(secondaryRoot);
+			TemporaryFolder.DeleteBestEffort(primaryRoot);
+			TemporaryFolder.DeleteBestEffort(secondaryRoot);
 		}
 	}
 
@@ -393,7 +393,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -432,7 +432,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 

@@ -101,7 +101,7 @@ public sealed class TestOrganizationGuardTests
 			"Creates the prepared edit batches that the editing tests apply, through the kernel path a host uses."
 		),
 
-		("tests/TestSupport/TemporaryDirectory.cs: TemporaryDirectory", "A disposable scratch directory, named for the resource it owns."),
+		("tests/TestSupport/TemporaryFolder.cs: TemporaryFolder", "A disposable scratch folder, named for the resource it owns."),
 
 		(
 			"tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs: TestSignal",

@@ -26,7 +26,7 @@ public sealed class SampleWindowInlineRowsTests
 	[TestMethod]
 	public async Task ALineWithACodeLensAndTheRemovedLinesOfAReview_ReservesARowForEach()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

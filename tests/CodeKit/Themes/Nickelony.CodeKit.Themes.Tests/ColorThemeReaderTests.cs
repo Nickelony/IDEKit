@@ -195,7 +195,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_AKindFromTheHost_WinsOverTheFile()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		string path = Path.Combine(directory.Path, "light.json");
 
@@ -321,7 +321,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void Read_AnIncludeWithAFolder_ResolvesTheFileInIt()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 		File.WriteAllText(directory.GetFilePath("base.json"), """{ "colors": { "editor.foreground": "#ABCDEF" } }""");
 
 		ColorThemeReadResult result = new ColorThemeReader().Read("""{ "include": "./base.json" }""", directory.Path);
@@ -333,7 +333,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_AnInclude_MergesTheColorsAndTheRulesWithTheIncludingFileLast()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		File.WriteAllText(
 			directory.GetFilePath("base.json"),
@@ -382,7 +382,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_ATheme_TakesItsNameFromTheFileWhenItHasNone()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 		File.WriteAllText(directory.GetFilePath("solarized-dusk.json"), "{}");
 
 		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("solarized-dusk.json"));
@@ -393,7 +393,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_AFileWithAByteOrderMark_ReadsTheTheme()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		File.WriteAllText(
 			directory.GetFilePath("bom.json"),
@@ -409,7 +409,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_AMissingFile_ReportsAnIssueAtTheStartOfTheFile()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 		string path = directory.GetFilePath("missing.json");
 
 		ColorThemeReadResult result = new ColorThemeReader().ReadFile(path);
@@ -425,7 +425,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_AMissingInclude_ReportsTheIssueAtTheInclude()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 		string path = directory.GetFilePath("child.json");
 		File.WriteAllText(path, "{\n\t\"include\": \"./gone.json\"\n}");
 
@@ -442,7 +442,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_AFaultInAnIncludedFile_ReportsThatFileAndPlace()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		string basePath = directory.GetFilePath("base.json");
 
@@ -459,7 +459,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_IncludesThatLeadBack_ReportAnIssueInsteadOfLooping()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		File.WriteAllText(directory.GetFilePath("a.json"), """{ "include": "./b.json" }""");
 		File.WriteAllText(directory.GetFilePath("b.json"), """{ "include": "./a.json" }""");
@@ -474,7 +474,7 @@ public sealed class ColorThemeReaderTests
 	[TestMethod]
 	public void ReadFile_TheSameFileIncludedTwiceInAChain_IsNotACycle()
 	{
-		using var directory = new TemporaryDirectory("themes-");
+		using var directory = new TemporaryFolder("themes-");
 
 		File.WriteAllText(directory.GetFilePath("leaf.json"), """{ "colors": { "editor.foreground": "#010203" } }""");
 		File.WriteAllText(directory.GetFilePath("middle.json"), """{ "include": "./leaf.json" }""");

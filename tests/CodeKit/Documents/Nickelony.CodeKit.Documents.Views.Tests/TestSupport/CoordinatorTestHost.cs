@@ -20,7 +20,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		NewFileFormat = TestSnapshots.FileFormat,
 	};
 
-	private readonly TemporaryDirectory _tempDirectory;
+	private readonly TemporaryFolder _tempDirectory;
 	private readonly BlockingCollection<(Action Action, TaskCompletionSource Completion)>? _pumpQueue;
 	private readonly Thread? _pumpThread;
 
@@ -36,7 +36,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		Func<IDocumentStore, IDocumentStore>? wrapStore = null
 	)
 	{
-		_tempDirectory = new TemporaryDirectory();
+		_tempDirectory = new TemporaryFolder();
 
 		FolderPath = _tempDirectory.Path;
 		DocumentPath = Path.Combine(FolderPath, "document.txt");

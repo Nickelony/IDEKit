@@ -392,7 +392,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 
 	private sealed class TestHost : IDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 
 		internal TestHost()
 		{

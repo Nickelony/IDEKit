@@ -35,7 +35,7 @@ public sealed class LocalDeleterLinkTests
 	[TestMethod]
 	public void Delete_OfAFolderThatHoldsALink_RemovesTheWholeFolderAndKeepsTheTarget()
 	{
-		using TemporaryDirectory directory = new("localdel-");
+		using TemporaryFolder directory = new("localdel-");
 
 		string outside = CreateOutsideFolder(directory.Path);
 		string folder = Path.Combine(directory.Path, "d");
@@ -66,7 +66,7 @@ public sealed class LocalDeleterLinkTests
 	[TestMethod]
 	public void Delete_OfAFolderThatHoldsALinkAndAReadOnlyFile_RemovesTheWholeFolderAndKeepsTheTarget()
 	{
-		using TemporaryDirectory directory = new("localdel-");
+		using TemporaryFolder directory = new("localdel-");
 
 		string outside = CreateOutsideFolder(directory.Path);
 		string folder = Path.Combine(directory.Path, "d");
@@ -94,7 +94,7 @@ public sealed class LocalDeleterLinkTests
 	[TestMethod]
 	public void Delete_OfAFolderThatHoldsAReadOnlyLink_RemovesTheWholeFolderAndKeepsTheTarget()
 	{
-		using TemporaryDirectory directory = new("localdel-");
+		using TemporaryFolder directory = new("localdel-");
 
 		string outside = CreateOutsideFolder(directory.Path);
 		string folder = Path.Combine(directory.Path, "d");
@@ -127,7 +127,7 @@ public sealed class LocalDeleterLinkTests
 	[TestMethod]
 	public void Delete_OfALinkItself_RemovesTheLinkAndNeverTouchesTheTarget()
 	{
-		using TemporaryDirectory directory = new("localdel-");
+		using TemporaryFolder directory = new("localdel-");
 
 		string outside = CreateOutsideFolder(directory.Path);
 		string link = Path.Combine(directory.Path, "ext");
@@ -156,7 +156,7 @@ public sealed class LocalDeleterLinkTests
 	[TestMethod]
 	public async Task DeletePermanentlyAsync_OfAFolderThatHoldsALink_CompletesAndRemovesTheFolder()
 	{
-		using TemporaryDirectory directory = new("localdel-");
+		using TemporaryFolder directory = new("localdel-");
 
 		string outside = CreateOutsideFolder(directory.Path);
 		string folder = LocalPath.Normalize(Path.Combine(directory.Path, "d"));

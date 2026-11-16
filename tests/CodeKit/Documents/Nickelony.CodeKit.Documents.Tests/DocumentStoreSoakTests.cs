@@ -41,7 +41,7 @@ public sealed class DocumentStoreSoakTests
 	{
 		int seed = TestSoak.ReadSeed(TestContext);
 
-		using var temp = new TemporaryDirectory("store-soak-");
+		using var temp = new TemporaryFolder("store-soak-");
 		string[] shared = [.. Enumerable.Range(0, SharedPathCount).Select(index => Path.Combine(temp.Path, $"shared{index}.txt"))];
 
 		var log = new RecordingSoakLog();
@@ -109,7 +109,7 @@ public sealed class DocumentStoreSoakTests
 	{
 		int seed = TestSoak.ReadSeed(TestContext);
 
-		using var temp = new TemporaryDirectory("store-directory-soak-");
+		using var temp = new TemporaryFolder("store-directory-soak-");
 
 		string[] directories = [.. Enumerable.Range(0, FolderCount).Select(index => Path.Combine(temp.Path, $"d{index}"))];
 		string[] names = ["a.txt", "b.txt", "c.txt"];

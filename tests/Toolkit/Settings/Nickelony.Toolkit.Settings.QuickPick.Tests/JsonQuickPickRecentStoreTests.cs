@@ -34,7 +34,7 @@ public sealed class JsonQuickPickRecentStoreTests
 	[TestMethod]
 	public async Task AControllerOverTheStore_KeepsTheAcceptedItemsForTheNextRun()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("recents.json");
 
 		using (var host = new QuickPickTestHost(ProviderOf("a", "b", "c")))
@@ -58,7 +58,7 @@ public sealed class JsonQuickPickRecentStoreTests
 	[TestMethod]
 	public async Task LoadAsync_OfADamagedFile_ThrowsInvalidDataAndSaveRefusesToOverwriteIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("recents.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		var store = JsonQuickPickRecentStore.Create(path);
@@ -75,7 +75,7 @@ public sealed class JsonQuickPickRecentStoreTests
 	[TestMethod]
 	public async Task LoadAsync_OfAMissingFile_ReturnsNoItems()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		IReadOnlyDictionary<string, IReadOnlyList<string>> loaded = await JsonQuickPickRecentStore
 			.Create(temp.GetFilePath("recents.json"))

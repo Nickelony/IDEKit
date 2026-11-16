@@ -32,7 +32,7 @@ public sealed class SampleTabGroupTests
 
 	private static string[] Titles(SampleWorkbench workbench) => [.. workbench.Tabs.OrderedPanes.Select(pane => pane.Title)];
 
-	private static async Task<SamplePane> OpenDirtyAsync(SampleWorkbench workbench, TemporaryDirectory directory, string name)
+	private static async Task<SamplePane> OpenDirtyAsync(SampleWorkbench workbench, TemporaryFolder directory, string name)
 	{
 		string path = Path.Combine(directory.Path, name);
 
@@ -48,7 +48,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task PinTab_MovesTheTabBeforeTheOthers_AndTheCloseRulesLeaveItOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -76,7 +76,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task PinTab_AndUnpinTab_RefuseATabThatIsInThatStateAlready()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -99,7 +99,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task CloseOtherTabs_KeepsTheTabAndThePinnedTabs()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -125,7 +125,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task CloseTabsToTheRight_ClosesTheTabsAfterTheOneNamed()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -147,7 +147,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task CloseSavedTabs_LeavesTheTabsWithUnsavedChanges()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -168,7 +168,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task CloseAllTabs_AsksBeforeTheLastTabOfAnUnsavedDocumentGoes_AndAKeptTabEndsTheRunAsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -206,7 +206,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task Split_RightAndDown_ArrangeTheGroupsAsColumnsAndRows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -235,7 +235,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task ADocumentInTwoGroups_ClosesWithoutAskingWhileAnotherTabShowsIt_AndAsksForTheLastOne()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -269,7 +269,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task ClosingTheLastTabOfASplitGroup_RemovesTheGroup_AndTheOtherGroupTakesTheFocus()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -293,7 +293,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task NextRecentTab_ShowsTheTabShownBefore_AndPreviousRecentTabTheOneShownLeastRecently()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -329,7 +329,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task NextRecentTab_WithOneTabInTheGroup_IsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -348,7 +348,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task NavigatingToADocumentThatAnotherGroupShows_ShowsThatTab_AndOpensNoSecondOne()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -375,7 +375,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task TheHistory_StepsBackToADocumentInTheOtherGroup()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -406,7 +406,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task ThePreviewOfADocument_TakesAGroupBesideItsEditor_AndALaterPreviewJoinsThatGroup()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -444,7 +444,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task TheContextMenuOfATab_ListsTheCloseRulesTheSplitsAndThePins_AllOfThemInTheCatalog()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -482,7 +482,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task AFileOpenedAsAPreview_TakesThePreviewTab_AndTheNextPreviewReplacesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -514,7 +514,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task AFileOpenedToStay_NeverBecomesAPreview_AndKeepsAPreviewTabOfTheSameFile()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -545,7 +545,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task AJump_OpensThePreviewTab_AndTheNextJumpReplacesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -570,7 +570,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task AnEditInAPreviewTab_KeepsItOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -598,7 +598,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task PinAndKeepTabOpen_KeepAPreviewTabOpen_AndKeepTabOpenRefusesATabThatStaysAlready()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -639,7 +639,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task TwoOpensOfOneFile_ThatOverlap_MakeOneTab_ThatTheSecondKeepsOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -665,7 +665,7 @@ public sealed class SampleTabGroupTests
 	[TestMethod]
 	public async Task EachGroupHoldsItsOwnPreviewTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

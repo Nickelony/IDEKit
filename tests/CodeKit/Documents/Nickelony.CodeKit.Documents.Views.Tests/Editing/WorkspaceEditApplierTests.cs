@@ -1052,7 +1052,7 @@ public sealed class WorkspaceEditApplierTests
 	// Two Lua files and a coordinator whose dispatcher runs each action inline on the calling thread.
 	private sealed class TestHost : IAsyncDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 
 		internal TestHost()
 		{

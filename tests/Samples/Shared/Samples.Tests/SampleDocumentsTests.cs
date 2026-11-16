@@ -28,7 +28,7 @@ public sealed class SampleDocumentsTests
 	[TestMethod]
 	public async Task ApplyEdit_ToAFileThatNoTabShows_EditsSavesAndReleasesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "closed.lua");
 		File.WriteAllText(path, "local old = 1");
 
@@ -53,7 +53,7 @@ public sealed class SampleDocumentsTests
 	[TestMethod]
 	public async Task Save_OfADocumentThatAViewShows_TellsTheMirroredServerThatTheFileWasWritten()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "shown.lua");
 		File.WriteAllText(path, "local old = 1");
 
@@ -82,7 +82,7 @@ public sealed class SampleDocumentsTests
 	[TestMethod]
 	public async Task SaveAs_OfADocumentWhoseFileChangedOnDisk_WritesTheTextOfTheDocumentAndLeavesTheChangedFile()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string path = Path.Combine(directory.Path, "shown.lua");
 		string target = Path.Combine(directory.Path, "copy.lua");
@@ -113,7 +113,7 @@ public sealed class SampleDocumentsTests
 	[TestMethod]
 	public async Task ApplyEdit_ToAFileThatATabShows_LeavesItTrackedAndUnsaved()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "shown.lua");
 		File.WriteAllText(path, "local old = 1");
 

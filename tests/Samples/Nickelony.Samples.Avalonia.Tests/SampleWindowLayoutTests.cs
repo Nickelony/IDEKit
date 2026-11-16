@@ -27,7 +27,7 @@ public sealed class SampleWindowLayoutTests
 	[TestMethod]
 	public async Task ALayoutSavedByName_ComesBackWhenItIsSwitchedTo_AndADeletedOneLeavesTheDefault()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -74,7 +74,7 @@ public sealed class SampleWindowLayoutTests
 	[TestMethod]
 	public async Task SwitchingBackToTheDefaultLayout_BringsAHiddenPanelBack()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -101,7 +101,7 @@ public sealed class SampleWindowLayoutTests
 	[TestMethod]
 	public async Task TheLayoutMenu_ListsTheSavedLayoutsAndChecksTheOneInForce()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

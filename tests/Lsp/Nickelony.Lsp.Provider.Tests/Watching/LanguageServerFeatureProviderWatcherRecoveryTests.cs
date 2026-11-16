@@ -13,7 +13,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	public async Task GetHoverAsync_RetriesWorkspaceFileWatcherStartAfterWorkspaceDirectoryAppears()
 	{
 		// The watcher must observe a root that does not exist yet, so the path is deliberately not a
-		// TemporaryDirectory (which creates the directory); the test creates it mid-test and the finally
+		// TemporaryFolder (which creates the directory); the test creates it mid-test and the finally
 		// deletes it best-effort.
 		string workspaceRoot = Path.Combine(Path.GetTempPath(), "WatcherRetry_" + Guid.NewGuid().ToString("N"));
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -48,14 +48,14 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
 	[TestMethod]
 	public async Task GetHoverAsync_WatcherStartupFailure_RaisesWorkspaceFileWatchFailureOnce()
 	{
-		var workspace = new TemporaryDirectory("WatcherStartupFailure_");
+		var workspace = new TemporaryFolder("WatcherStartupFailure_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -103,7 +103,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatchFailure_AutomaticallyRestartsWithoutRaisingFailure()
 	{
-		var workspace = new TemporaryDirectory("WatcherFailure_");
+		var workspace = new TemporaryFolder("WatcherFailure_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -148,7 +148,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatchFailure_WhenReplacementRestartFails_DisposesBothWatchersAndRaisesFailure()
 	{
-		var workspace = new TemporaryDirectory("WatcherFailure_");
+		var workspace = new TemporaryFolder("WatcherFailure_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -200,7 +200,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatchFailure_RepeatedAutomaticRestartsContinueWithoutRaisingFailure()
 	{
-		var workspace = new TemporaryDirectory("WatcherRepeatedFailure_");
+		var workspace = new TemporaryFolder("WatcherRepeatedFailure_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -250,7 +250,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatchFailure_WithNullException_StillRecoversWithoutRaisingFailure()
 	{
-		var workspace = new TemporaryDirectory("WatcherNullFailure_");
+		var workspace = new TemporaryFolder("WatcherNullFailure_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -287,17 +287,17 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
 	[TestMethod]
 	public async Task WorkspaceFileWatchFailure_OneRootFailing_LeavesTheOtherRootForwarding()
 	{
-		var primaryWorkspace = new TemporaryDirectory("WatcherIsolationPrimary_");
+		var primaryWorkspace = new TemporaryFolder("WatcherIsolationPrimary_");
 		string primaryRoot = primaryWorkspace.Path;
 
-		var secondaryWorkspace = new TemporaryDirectory("WatcherIsolationSecondary_");
+		var secondaryWorkspace = new TemporaryFolder("WatcherIsolationSecondary_");
 
 		string secondaryRoot = secondaryWorkspace.Path;
 		string filePath = Path.Combine(primaryRoot, "Scripts", "test.test");
@@ -354,7 +354,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatcherRecovery_ReconcilesFilesCreatedWhileWatcherWasDown()
 	{
-		var workspace = new TemporaryDirectory("WatcherRecoveryCreate_");
+		var workspace = new TemporaryFolder("WatcherRecoveryCreate_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -396,7 +396,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatcherRecovery_ReplaysConfigurationRefreshForMissedWorkspaceConfigChanges()
 	{
-		var workspace = new TemporaryDirectory("WatcherRecoveryConfig_");
+		var workspace = new TemporaryFolder("WatcherRecoveryConfig_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -447,7 +447,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatcherRecovery_DoesNotReplayChangesAlreadyForwardedBeforeTheOutage()
 	{
-		var workspace = new TemporaryDirectory("WatcherRecoveryDuplicate_");
+		var workspace = new TemporaryFolder("WatcherRecoveryDuplicate_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -493,7 +493,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatcherRecovery_ReconcilesDroppedChangesFromUnexpectedForwardingFailure()
 	{
-		var workspace = new TemporaryDirectory("WatcherRecoveryDropped_");
+		var workspace = new TemporaryFolder("WatcherRecoveryDropped_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -547,7 +547,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task WorkspaceFileWatcherRecovery_ConcurrentDispatchDuringRecovery_ConvergesWithoutExtraReplayOnNextRecovery()
 	{
-		var workspace = new TemporaryDirectory("WatcherRecoveryConcurrent_");
+		var workspace = new TemporaryFolder("WatcherRecoveryConcurrent_");
 
 		string workspaceRoot = workspace.Path;
 		string filePath = Path.Combine(workspaceRoot, "Scripts", "test.test");
@@ -613,10 +613,10 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task GetHoverAsync_TwoRoots_StartsAndDisposesOneWatcherPerRoot()
 	{
-		var primaryWorkspace = new TemporaryDirectory("MultiRootPrimary_");
+		var primaryWorkspace = new TemporaryFolder("MultiRootPrimary_");
 		string primaryRoot = primaryWorkspace.Path;
 
-		var secondaryWorkspace = new TemporaryDirectory("MultiRootSecondary_");
+		var secondaryWorkspace = new TemporaryFolder("MultiRootSecondary_");
 
 		string secondaryRoot = secondaryWorkspace.Path;
 		string filePath = Path.Combine(primaryRoot, "Scripts", "test.test");
@@ -659,10 +659,10 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 	[TestMethod]
 	public async Task GetHoverAsync_TwoRoots_IsolatesWatcherStartupFailureToItsOwnRoot()
 	{
-		var healthyWorkspace = new TemporaryDirectory("MultiRootHealthy_");
+		var healthyWorkspace = new TemporaryFolder("MultiRootHealthy_");
 		string healthyRoot = healthyWorkspace.Path;
 
-		var failingWorkspace = new TemporaryDirectory("MultiRootFailing_");
+		var failingWorkspace = new TemporaryFolder("MultiRootFailing_");
 
 		string failingRoot = failingWorkspace.Path;
 		string filePath = Path.Combine(healthyRoot, "Scripts", "test.test");

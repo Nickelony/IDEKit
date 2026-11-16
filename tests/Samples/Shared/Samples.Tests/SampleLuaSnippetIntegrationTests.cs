@@ -45,7 +45,7 @@ public sealed class SampleLuaSnippetIntegrationTests
 			);
 		}
 
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string executable = LuaServerArchive.Resolve(archivePath, extractionRoot: Path.Combine(directory.Path, "server"));
 		string filePath = Path.Combine(directory.Path, "snippet.lua");

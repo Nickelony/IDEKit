@@ -11,7 +11,7 @@ public sealed class SampleWindowProblemsTabTests
 	[TestMethod]
 	public async Task ProblemsTab_NamesItsCounts_AndTheFilterBoxCutsTheList()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

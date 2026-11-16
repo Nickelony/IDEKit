@@ -36,7 +36,7 @@ public sealed class SampleServerSaveTests
 			);
 		}
 
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string modulePath = Path.Combine(directory.Path, "lib", "util.lua");
 
 		// The script calls a global that the module defines and one that nothing defines, which tells that the server analyzed the script.

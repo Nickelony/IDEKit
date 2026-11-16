@@ -17,7 +17,7 @@ public sealed class SampleWindowLanguageTests
 	[TestMethod]
 	public async Task TypingALetterInCode_OpensTheCompletionList()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -54,7 +54,7 @@ public sealed class SampleWindowLanguageTests
 	[DataRow(true, "C# and VB: Roslyn")]
 	public async Task UseRoslynServer_AnswersVisualBasicOnlyWhenTheBuildCarriesIt(bool carriesVisualBasic, string description)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string serverFolder = Path.Combine(directory.Path, "server");
 		Directory.CreateDirectory(serverFolder);
 
@@ -79,7 +79,7 @@ public sealed class SampleWindowLanguageTests
 	[TestMethod]
 	public async Task UseLuaServer_AnswersTheLuaPaneFromTheServer_AndTheInProcessProvidersAgainAfterwards()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

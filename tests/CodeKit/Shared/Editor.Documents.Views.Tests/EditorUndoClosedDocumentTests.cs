@@ -21,7 +21,7 @@ public sealed class EditorUndoClosedDocumentTests
 	[TestMethod]
 	public async Task ARenameOfAFileThatWasSavedClosedAndReleased_UndoesAndRedoesThroughTheFile()
 	{
-		using var directory = new TemporaryDirectory("undo-closed-");
+		using var directory = new TemporaryFolder("undo-closed-");
 
 		string pathA = Path.Combine(directory.Path, "a.txt");
 		string pathB = Path.Combine(directory.Path, "b.txt");
@@ -72,7 +72,7 @@ public sealed class EditorUndoClosedDocumentTests
 	[TestMethod]
 	public async Task ARenameOfAFileThatChangedAfterItWasReleased_RefusesAndLeavesEveryFile()
 	{
-		using var directory = new TemporaryDirectory("undo-closed-");
+		using var directory = new TemporaryFolder("undo-closed-");
 
 		string pathA = Path.Combine(directory.Path, "a.txt");
 		string pathB = Path.Combine(directory.Path, "b.txt");

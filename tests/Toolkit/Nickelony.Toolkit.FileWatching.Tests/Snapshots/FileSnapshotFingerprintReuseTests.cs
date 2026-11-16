@@ -12,7 +12,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void Walk_ForAnUnchangedOldFile_ReusesTheHeldFingerprintWithoutOpeningTheFile()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "old.txt", content: "return 1", writtenAt: s_captureStart.AddHours(-1));
 		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint);
@@ -26,7 +26,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void Walk_ForAnUnchangedOldFileOpenedExclusively_KeepsTheEntry()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "locked.txt", content: "return 1", writtenAt: s_captureStart.AddHours(-1));
 		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint);
@@ -41,7 +41,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void Walk_ForAFileWhoseLengthChanged_FingerprintsItAgain()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "longer.txt", content: "return 1", writtenAt: s_captureStart.AddHours(-1));
 		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint) with { Length = 3 };
@@ -55,7 +55,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void Walk_ForAFileWhoseLastWriteTimeChanged_FingerprintsItAgain()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "touched.txt", content: "return 1", writtenAt: s_captureStart.AddHours(-1));
 		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint) with { LastWriteUtcTicks = s_captureStart.AddHours(-2).UtcTicks };
@@ -68,7 +68,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void Walk_ForAFileWrittenInsideTheSafetyMargin_FingerprintsItAgain()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "recent.txt", content: "return 1", writtenAt: s_captureStart.AddSeconds(-1));
 		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint);
@@ -81,7 +81,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void Walk_ForAFileWrittenExactlyTheSafetyMarginBeforeTheCapture_ReusesTheHeldFingerprint()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "edge.txt", content: "return 1", writtenAt: s_captureStart - FingerprintCache.SafetyMargin);
 		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint);
@@ -94,7 +94,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void Walk_ForAFileTheHeldSnapshotLacks_FingerprintsIt()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "new.txt", content: "return 1", writtenAt: s_captureStart.AddHours(-1));
 		string other = LocalPath.Normalize(Path.Combine(folder.Path, "other.txt"));
@@ -107,7 +107,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_ForAnUnchangedOldFile_KeepsTheFingerprintItReadBefore()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "stable.txt", content: "return 1", writtenAt: now.AddHours(-1));
@@ -130,7 +130,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_ForAFileRewrittenInsideTheSafetyMargin_ReadsTheNewContent()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		DateTimeOffset recent = now.AddSeconds(-1);
@@ -153,7 +153,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void ReplaceTrackedSnapshotWithCurrent_ForAFileChangedInLengthOrTime_ReadsTheNewContent()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string longer = CreateFile(folder, name: "longer.txt", content: "return 1", writtenAt: now.AddHours(-1));
@@ -181,7 +181,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_ForAnEntryAnApplyCommitted_ReusesItsFingerprintToo()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "applied.txt", content: "return 1", writtenAt: now.AddHours(-1));
@@ -211,7 +211,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void CaptureTrackedSnapshot_ForAFileWrittenThroughAnOpenHandle_SeesTheChange()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "open.txt", content: "return 1", writtenAt: now.AddHours(-1));
@@ -251,7 +251,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void CaptureTrackedSnapshot_ForAFileWrittenThroughAnOpenHandleBeforeTheFirstCapture_RecordsTheCurrentMetadata()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "open.txt", content: "return 1", writtenAt: now.AddHours(-1));
@@ -285,7 +285,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void ReplaceTrackedSnapshotWithCurrent_ForAnUnchangedOldFileOpenedExclusively_KeepsTheEntry()
 	{
-		using var folder = new TemporaryDirectory("FingerprintReuse_");
+		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "locked.txt", content: "return 1", writtenAt: now.AddHours(-1));
@@ -301,7 +301,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 		Assert.IsTrue(snapshot.ContainsKey(path), "A reused entry needs no read, so the lock does not drop it.");
 	}
 
-	private static string CreateFile(TemporaryDirectory folder, string name, string content, DateTimeOffset writtenAt)
+	private static string CreateFile(TemporaryFolder folder, string name, string content, DateTimeOffset writtenAt)
 	{
 		string path = Path.Combine(folder.Path, name);
 
@@ -323,7 +323,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 		);
 	}
 
-	private static Dictionary<string, FileSnapshotEntry> Walk(TemporaryDirectory folder, FileSnapshotEntry held, string heldPath)
+	private static Dictionary<string, FileSnapshotEntry> Walk(TemporaryFolder folder, FileSnapshotEntry held, string heldPath)
 	{
 		var walker = new FileSnapshotWalker(
 			rootFolderPath: LocalPath.Normalize(folder.Path),

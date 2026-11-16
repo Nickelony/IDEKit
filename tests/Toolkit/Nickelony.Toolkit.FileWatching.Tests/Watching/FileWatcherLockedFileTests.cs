@@ -26,7 +26,7 @@ public sealed class FileWatcherLockedFileTests
 	[TestMethod]
 	public async Task AChangeOfALockedFile_IsReportedOnceAfterTheHandleCloses()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherLocked_");
+		using var folder = new TemporaryFolder("FileWatcherLocked_");
 
 		string path = Path.Combine(folder.Path, "saved.ext");
 		string normalizedPath = LocalPath.Normalize(path);
@@ -82,7 +82,7 @@ public sealed class FileWatcherLockedFileTests
 	[TestMethod]
 	public async Task AChangeOfAFileThatStaysLocked_IsReportedAsLockedWhenTheWaitRunsOut()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherLocked_");
+		using var folder = new TemporaryFolder("FileWatcherLocked_");
 
 		string path = Path.Combine(folder.Path, "busy.ext");
 		var reported = new TaskCompletionSource<FileChangeBatch>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -113,7 +113,7 @@ public sealed class FileWatcherLockedFileTests
 	[TestMethod]
 	public async Task WithTheDefaultOptions_AChangeOfALockedFileIsReportedAtOnce()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherLocked_");
+		using var folder = new TemporaryFolder("FileWatcherLocked_");
 
 		string path = Path.Combine(folder.Path, "busy.ext");
 		var reported = new TaskCompletionSource<FileChangeBatch>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -144,7 +144,7 @@ public sealed class FileWatcherLockedFileTests
 	[TestMethod]
 	public async Task AChangeOfAFileThatIsNotLocked_IsReportedWithoutWaitingForTheLockedOnes()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherLocked_");
+		using var folder = new TemporaryFolder("FileWatcherLocked_");
 
 		string busyPath = Path.Combine(folder.Path, "busy.ext");
 		string freePath = Path.Combine(folder.Path, "free.ext");

@@ -20,7 +20,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task GoToDefinition_OfACalledFunction_MovesTheCaretToItsName()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -41,7 +41,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task GoToDefinition_OfAParameter_MovesTheCaretToTheParameter()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -62,7 +62,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task GoToDefinition_OfAWordThatNothingDeclares_LeavesTheCaret()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -83,7 +83,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task FindReferences_ListsEveryOccurrence_AndARowSelectsItsRange()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -112,7 +112,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task Outline_ListsTheFunctionsWithTheirParameters_AndTheFilterNarrowsIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -142,7 +142,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task Problems_FollowTheActivePane()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -170,7 +170,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task NavigateTo_ARowOfAnotherDocument_ShowsThePaneOfThatDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -190,7 +190,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task NavigateTo_AFileThatNoTabShows_OpensIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -209,7 +209,7 @@ public sealed class SampleWindowNavigationTests
 	[TestMethod]
 	public async Task NavigateTo_AMissingFile_ReportsIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

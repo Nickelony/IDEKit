@@ -536,7 +536,7 @@ public sealed class FileTreeSourceTests
 	[TestMethod]
 	public void StartWatching_OnARealFolder_StartsAWatcherThatDisposeStops()
 	{
-		using TemporaryDirectory directory = new("treesource-");
+		using TemporaryFolder directory = new("treesource-");
 		using FileTreeSource source = new(directory.Path, LocalFileTreeFileSystem.Instance);
 
 		FileWatcherStartOutcome first = source.StartWatching();

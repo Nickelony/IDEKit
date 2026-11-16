@@ -13,7 +13,7 @@ public sealed class SampleWindowStatusBarTests
 	[TestMethod]
 	public async Task StatusBarMenus_DrawACheckMarkForTheActiveEntries()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

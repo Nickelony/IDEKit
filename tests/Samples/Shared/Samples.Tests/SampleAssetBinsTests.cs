@@ -60,7 +60,7 @@ public sealed class SampleAssetBinsTests
 	[TestMethod]
 	public async Task DroppingModelsOnTheSlots_CopiesThemUnderFreeIds_AndSelectsTheNewKeys()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -108,7 +108,7 @@ public sealed class SampleAssetBinsTests
 	[TestMethod]
 	public async Task DroppingAModelOnTheUpperHalfOfASlot_InsertsItBeforeThatSlot()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -137,7 +137,7 @@ public sealed class SampleAssetBinsTests
 	[TestMethod]
 	public async Task DraggingASlotWithinTheSlots_ReordersThemAndSelectsTheMovedOnes()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -180,7 +180,7 @@ public sealed class SampleAssetBinsTests
 	[TestMethod]
 	public async Task DraggingASlotToWhereItIs_IsRefusedAsNothingToDo()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -228,7 +228,7 @@ public sealed class SampleAssetBinsTests
 	[TestMethod]
 	public async Task TheReferenceList_OffersACopyOnly_SoAMoveOnlyTargetRefusesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -263,7 +263,7 @@ public sealed class SampleAssetBinsTests
 	[TestMethod]
 	public async Task AModelDraggedOverTheExplorer_IsRefused_AndFilesDraggedOverTheSlotsAreRefused()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

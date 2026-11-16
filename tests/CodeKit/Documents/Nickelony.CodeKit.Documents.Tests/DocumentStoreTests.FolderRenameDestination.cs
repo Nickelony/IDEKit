@@ -11,7 +11,7 @@ public sealed partial class DocumentStoreTests
 	[Timeout(20000, CooperativeCancellation = true)]
 	public async Task RenameFolder_WhileAnOpenOfADestinationPathLoads_NeverLeavesAMissingDocumentWhereTheMoveBroughtAFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string source = Path.Combine(temp.Path, "src");
 		string destination = Path.Combine(temp.Path, "dest");
@@ -52,7 +52,7 @@ public sealed partial class DocumentStoreTests
 	[Timeout(20000, CooperativeCancellation = true)]
 	public async Task RenameFolder_AnOpenOfADestinationPathThatStartsDuringTheMove_ReadsTheFileTheMoveBrought()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string source = Path.Combine(temp.Path, "src");
 		string destination = Path.Combine(temp.Path, "dest");

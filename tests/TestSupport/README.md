@@ -57,7 +57,7 @@ Some categories keep their own note next to their tests, because a decision appl
 - Each Roslyn live test writes a scratch C# project into a temporary folder that targets the framework of the SDK
   that `dotnet --version` reports, so the suite is inconclusive without a `dotnet` SDK as well
   (`tests/Lsp/Nickelony.Lsp.Roslyn.Tests/Integration/`).
-- `TemporaryDirectory.CreateCaseSensitive` gives a folder that holds two names differing only in case. A test
+- `TemporaryFolder.CreateCaseSensitive` gives a folder that holds two names differing only in case. A test
   that uses it is inconclusive on a Windows without `fsutil` and on macOS, where the default volume ignores case.
 - The interactive-window-station category for hosted WPF tests is described below.
 - The `SyncedFolder` tests read a synced folder, as the next section describes.

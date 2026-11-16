@@ -13,7 +13,7 @@ public sealed class SampleWindowThemeTests
 	[TestMethod]
 	public async Task ToggleTheme_SwitchesTheVariantOfTheWindowChrome()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

@@ -24,7 +24,7 @@ public sealed class DocumentStoreReloadRaceTests
 	[Timeout(15000, CooperativeCancellation = true)]
 	public async Task Reload_DirtyDocumentWhileItsCommitIsBetweenTheWriteAndTheMove_ReportsOperationInProgressAndLeavesTheCommitAlone()
 	{
-		using var temp = new TemporaryDirectory("reload-race-");
+		using var temp = new TemporaryFolder("reload-race-");
 		string path = Path.Combine(temp.Path, "doc.txt");
 		await File.WriteAllTextAsync(path, "original", TestContext.CancellationToken);
 

@@ -25,7 +25,7 @@ public sealed class FileMoverTests
 		);
 	}
 
-	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryDirectory temp, string name, string text)
+	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryFolder temp, string name, string text)
 	{
 		string path = Path.Combine(temp.Path, name);
 		await File.WriteAllTextAsync(path, text, TestContext.CancellationToken);
@@ -36,7 +36,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_ReportsTheContentHashOfTheSourceAndTheLengthAndWriteTimeOfTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "content");
 
 		string destination = Path.Combine(temp.Path, "destination.txt");
@@ -73,7 +73,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_ToAnotherName_MovesDirectlyWhateverThePolicy()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string source, FileStamp expected) = await FileAsync(temp, "a.txt", "content");
 
 		string destination = Path.Combine(temp.Path, "b.txt");
@@ -103,7 +103,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_OfACaseOnlyRenameOnACaseInsensitiveTarget_GoesThroughAnIntermediatePath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string source, FileStamp expected) = await FileAsync(temp, "Script.lua", "content");
 
 		string destination = Path.Combine(temp.Path, "script.lua");
@@ -142,7 +142,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_OfACaseOnlyRenameWithRealPrimitives_EndsWithTheRequestedSpelling()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		(string source, FileStamp expected) = await FileAsync(temp, "Notes.txt", "content");
 		string destination = Path.Combine(temp.Path, "notes.txt");
@@ -162,7 +162,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_WhenTheCaseOnlyMoveFailsAfterTheIntermediatePath_RestoresTheSource()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string source, FileStamp expected) = await FileAsync(temp, "Script.lua", "content");
 
 		string destination = Path.Combine(temp.Path, "script.lua");
@@ -195,7 +195,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_WhenTheRollbackAlsoFails_ReportsAnUnknownStateAndKeepsTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string source, FileStamp expected) = await FileAsync(temp, "Script.lua", "content");
 
 		string destination = Path.Combine(temp.Path, "script.lua");
@@ -233,7 +233,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_OfASourceThatChanged_ReportsAConflictAndMovesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "content");
 		await File.WriteAllTextAsync(source, "changed by someone else", TestContext.CancellationToken);
 		int moves = 0;
@@ -255,7 +255,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_ToAnOccupiedDestination_ReportsItAndMovesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "content");
 		(string destination, _) = await FileAsync(temp, "destination.txt", "occupant");
@@ -279,7 +279,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveAsync_WithACanceledToken_ReportsCanceledAndMovesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "content");
 
 		FileMoveResult result = await CaseSensitiveMover()
@@ -297,7 +297,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveDirectoryAsync_MovesTheDirectory()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string source = Directory.CreateDirectory(Path.Combine(temp.Path, "source")).FullName;
 		await File.WriteAllTextAsync(Path.Combine(source, "file.txt"), "content", TestContext.CancellationToken);
 		string destination = Path.Combine(temp.Path, "destination");
@@ -312,7 +312,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveDirectoryAsync_OfAMissingSourceAndToAnOccupiedDestination_ReportsEachRefusal()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string occupied = Directory.CreateDirectory(Path.Combine(temp.Path, "occupied")).FullName;
 		string source = Directory.CreateDirectory(Path.Combine(temp.Path, "source")).FullName;
@@ -330,7 +330,7 @@ public sealed class FileMoverTests
 	[TestMethod]
 	public async Task MoveDirectoryAsync_OfACaseOnlyRenameOnACaseInsensitiveTarget_GoesThroughAnIntermediatePath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string source = Directory.CreateDirectory(Path.Combine(temp.Path, "Folder")).FullName;
 		string destination = Path.Combine(temp.Path, "folder");

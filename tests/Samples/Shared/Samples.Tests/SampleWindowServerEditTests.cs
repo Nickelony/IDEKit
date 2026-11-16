@@ -27,7 +27,7 @@ public sealed class SampleWindowServerEditTests
 	[TestMethod]
 	public async Task ApplyServerEditAsync_FromAConnectionThread_ChangesTheOpenDocumentAndReportsItApplied()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -52,7 +52,7 @@ public sealed class SampleWindowServerEditTests
 	[TestMethod]
 	public async Task ApplyServerEditAsync_ForAnEditTheDocumentsRefuse_AnswersNotAppliedAndLeavesTheText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -82,8 +82,8 @@ public sealed class SampleWindowServerEditTests
 	[TestMethod]
 	public async Task ApplyServerEditAsync_ForAFileOutsideTheSampleFolder_AnswersNotAppliedAndTouchesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
-		using var outside = new TemporaryDirectory("sample-outside-");
+		using var directory = new TemporaryFolder("sample-");
+		using var outside = new TemporaryFolder("sample-outside-");
 
 		string outsideFile = System.IO.Path.Combine(outside.Path, "elsewhere.lua");
 

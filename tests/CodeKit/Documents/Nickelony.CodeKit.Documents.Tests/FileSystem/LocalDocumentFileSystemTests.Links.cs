@@ -8,7 +8,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationIsAFileLink_WritesTheTargetAndKeepsTheLink()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = Path.Combine(temp.Path, "target.txt");
 		string link = Path.Combine(temp.Path, "link.txt");
@@ -37,7 +37,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveAsync_SourceIsAFileLink_MovesTheLinkAndLeavesTheTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = Path.Combine(temp.Path, "target.txt");
 		string link = Path.Combine(temp.Path, "link.txt");
@@ -67,7 +67,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_MoveDirectoryAsync_SourceIsADirectoryLink_MovesTheLinkAndLeavesTheTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = Path.Combine(temp.Path, "target");
 		string link = Path.Combine(temp.Path, "link");

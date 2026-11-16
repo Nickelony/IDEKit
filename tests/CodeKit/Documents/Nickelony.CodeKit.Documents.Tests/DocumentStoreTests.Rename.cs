@@ -497,7 +497,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameAndSaveAs_PreserveDocumentKeyAndRetargetPath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "source.lua");
@@ -556,7 +556,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_CaseOnly_PreservesDocumentKeyAndUpdatesDisplayName()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "Script.lua");
@@ -584,7 +584,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_EquivalentSpellingWithFullPaths_ReportsNoChange()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string sourcePath = Path.Combine(directory, "folder");
@@ -961,7 +961,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_CaseOnlyRenameWithARollbackFailure_ReportsMoveStateUnknownAndKeepsTracking()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string sourcePath = Path.Combine(temp.Path, "Script.lua");
 		File.WriteAllText(sourcePath, "content");
 

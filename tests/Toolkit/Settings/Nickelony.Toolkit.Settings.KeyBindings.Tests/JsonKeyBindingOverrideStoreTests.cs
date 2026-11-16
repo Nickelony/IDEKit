@@ -30,7 +30,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task AServiceOverTheStore_PersistsARebindingThatAnotherServiceReads()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("keybindings.json");
 		KeyStroke f6 = new(KeyCode.F6, KeyModifiers.None);
@@ -57,7 +57,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task AServiceOverAFileOfInvalidJson_RefusesTheDocument_AndAfterTheHostRejectsItStartsWithTheDefaults()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("keybindings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		var store = JsonKeyBindingOverrideStore.Create(path);
@@ -80,7 +80,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task AServiceCreatedOverAnEmptyDocumentAfterTheReject_StartsWithTheDefaultsAndLeavesTheFileAlone()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("keybindings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		var store = JsonKeyBindingOverrideStore.Create(path);
@@ -100,7 +100,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task ApplyAsync_OverAnExistingFileWithADispatcher_RaisesBindingsChangedOnTheDispatcherThreadEveryTime()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("keybindings.json");
 		await File.WriteAllTextAsync(path, CreateOverridesJson(Save, "F6"), Token);
 
@@ -135,7 +135,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task ReloadAsync_OverABrokenFileAndThenAFixedOne_KeepsTheBindingsAndThenAppliesTheFix()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("keybindings.json");
 
@@ -166,7 +166,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task LoadAsync_AfterAHostReject_ReturnsNoOverridesWithoutReadingTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("keybindings.json");
 		var store = JsonKeyBindingOverrideStore.Create(path);
@@ -185,7 +185,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task RejectAfterTheServiceRefusedTheDocument_KeepsTheFileAsTheUserWroteIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("keybindings.json");
 		string unsupported = """{"version": 99, "commands": []}""";
@@ -210,7 +210,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task LoadAsync_OfAMissingFile_ReturnsNoOverrides()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		KeyBindingOverrides overrides = await JsonKeyBindingOverrideStore.Create(temp.GetFilePath("keybindings.json")).LoadAsync(Token);
 
@@ -220,7 +220,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task LoadAsync_WithACanceledToken_ThrowsOperationCanceled()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		using var canceled = new CancellationTokenSource();
 
 		await canceled.CancelAsync();

@@ -669,7 +669,7 @@ public sealed partial class DocumentStoreTests
 	{
 		// Mirrors the package README quick start: the destination directory is created first because
 		// the commit writes a temporary file next to the target before replacing it.
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string documentDirectory = Path.Combine(temp.Path, "document-store", "documents");
 		string documentPath = Path.Combine(documentDirectory, "notes.txt");

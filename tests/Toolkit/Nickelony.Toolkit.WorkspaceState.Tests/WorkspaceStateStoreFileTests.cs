@@ -16,7 +16,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
-	private static WorkspaceStateStore Create(TemporaryDirectory temp) =>
+	private static WorkspaceStateStore Create(TemporaryFolder temp) =>
 		WorkspaceStateStore.CreateInWorkspace(temp.Path, ".state", LocalPathComparisonPolicy.ForCurrentPlatform);
 
 	private static string PathOf(WorkspaceStateStore store, string fileName) => Path.Combine(store.StateFolderPath, fileName);
@@ -24,7 +24,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task ReadAsync_OfAMissingFile_IsMissingWhetherOrNotTheFolderExists()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		WorkspaceStateReadResult<ReadOnlyMemory<byte>> result = await store.ReadAsync("tabs.json", Token);
@@ -40,7 +40,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_CreatesTheFolderAndTheFile_AndReadAsyncReturnsTheBytes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
@@ -55,7 +55,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_OverAnExistingFile_ReplacesItWhole()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		await store.WriteAsync("tabs.txt", "a long first content"u8.ToArray(), Token);
@@ -67,7 +67,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task ReadAsync_OfAnEmptyFile_ReadsNoBytes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		await store.WriteAsync("empty.bin", ReadOnlyMemory<byte>.Empty, Token);
@@ -80,7 +80,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_WhereTheStateFolderIsAFile_FailsWithTheException()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		await File.WriteAllTextAsync(store.StateFolderPath, "in the way", Token);
 
@@ -94,7 +94,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_WhereThePublishRaisesAnErrorOfUnknownEffect_ReportsItAsUnknown()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync("tabs.txt", "old"u8.ToArray(), Token);
 
@@ -118,7 +118,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task ReadAsync_OfAFileOverTheSizeBound_IsFailedWithAnIOExceptionAndLeavesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		string path = PathOf(store, "tabs.json");
@@ -143,7 +143,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task AnOperationWithACanceledToken_IsCanceledAndTouchesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		using var canceled = new CancellationTokenSource();
 		await canceled.CancelAsync();
@@ -175,7 +175,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task TheTypedForms_RoundTripADocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 		var document = FakeEntriesDocument.With(FakeEntriesDocument.With(null, "a/b.map", 3), "c.map", 7);
@@ -203,7 +203,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task ReadAsync_OfAMissingFile_IsMissingInTheTypedFormToo()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(
@@ -224,7 +224,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[DataRow("{\"Entries\": 5}")]
 	public async Task ReadAsync_OfAFileThatDoesNotDecode_IsFailedAndLeavesTheFileAsItWas(string content)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		Directory.CreateDirectory(store.StateFolderPath);
 		await File.WriteAllTextAsync(PathOf(store, "entries.json"), content, Token);
@@ -244,7 +244,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_OverADamagedFile_ReplacesItWithoutReadingAndTheNextReadSucceeds()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
@@ -267,7 +267,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_OverAnOversizedFile_ReplacesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		string path = PathOf(store, "tabs.bin");
@@ -289,7 +289,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[DataRow("nul2.json")]
 	public async Task WriteAsync_OfANameThatOnlyStartsLikeADeviceName_IsAccepted(string fileName)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		WorkspaceStateWriteResult written = await store.WriteAsync(fileName, new byte[] { 1 }, Token);
@@ -300,7 +300,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task ReadAsync_OfAFileThatStartsWithAUtf8ByteOrderMark_DecodesItAndAWriteLeavesNoMark()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
@@ -331,7 +331,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task ReadAsync_OfAFileThatIsADirectory_IsFailed()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		Directory.CreateDirectory(PathOf(store, "tabs.json"));
 
@@ -344,7 +344,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task ReadAsync_WhileAnotherHandleHoldsTheFileOpenForWriting_StillReadsIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		await store.WriteAsync("tabs.txt", Encoding.UTF8.GetBytes("content"), Token);
 
@@ -379,7 +379,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[DataRow("con .txt")]
 	public async Task AMember_WithAFileNameThatIsNoSingleName_Throws(string fileName)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
@@ -400,7 +400,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheStateFolderIsALink_FailsAndWritesNothingBehindTheLink()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
 		WorkspaceStateStore store = Create(temp);
@@ -417,7 +417,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenTheStateFolderIsALink_FailsAndWritesNothingBehindTheLink()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
 		WorkspaceStateStore store = Create(temp);
@@ -439,7 +439,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheStateFileIsALink_FailsAndLeavesTheTargetAlone()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = Path.Combine(temp.Path, "target.txt");
 		WorkspaceStateStore store = Create(temp);
@@ -458,7 +458,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheFolderBecomesALinkAfterAnEarlierWrite_FailsOnTheNextWrite()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
 		WorkspaceStateStore store = Create(temp);
@@ -479,7 +479,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[TestMethod]
 	public async Task AMember_WithNullArguments_Throws()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;

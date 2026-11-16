@@ -32,7 +32,7 @@ internal sealed class FileListTestHost : IDisposable
 	/// <summary>The folder that holds the files, which is the only root unless a test passes others.</summary>
 	public string Root { get; }
 
-	public TemporaryDirectory Folder { get; } = new("quickpick-files-");
+	public TemporaryFolder Folder { get; } = new("quickpick-files-");
 
 	/// <summary>The watchers the list created, which a test delivers reports through.</summary>
 	public RecordingFileWatcherFactory Watchers { get; } = new();

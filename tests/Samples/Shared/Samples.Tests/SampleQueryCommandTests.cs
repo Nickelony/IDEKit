@@ -37,7 +37,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadDocument_OfTheActiveDocument_AnswersItsPathLanguageVersionStateAndText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -73,7 +73,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadDocument_OfASavedDocument_IsNotDirty()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -94,7 +94,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadDocument_NamingAnotherDocument_ReadsThatOneAndNotTheActiveOne()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -116,7 +116,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadDocument_OfADocumentThatIsNotOpen_IsUnavailableAndSaysHowToOpenIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -136,7 +136,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadDocument_ALongText_IsCutToTheRequestedLengthAndSaysSo()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -163,7 +163,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadDocument_TheCutKeepsASurrogatePairWhole()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -183,7 +183,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadSelection_OfASelectedWord_AnswersOffsetsPositionsAndText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -215,7 +215,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadSelection_OfJustACaret_IsEmptyAtTheCaret()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -245,7 +245,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadSelection_ALongSelection_IsCutAndSaysSo()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -271,7 +271,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task EveryQuery_WithNoDocumentOpen_IsUnavailableWithAReason()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -295,7 +295,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task ReadDocument_ANegativeBound_IsInvalidArgumentsWithAReason()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -313,7 +313,7 @@ public sealed class SampleQueryCommandTests
 	[TestMethod]
 	public async Task TheQueries_AreQueryCommands_TheirDescriptionStatesTheCoordinates_AndThePaletteHidesThem()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

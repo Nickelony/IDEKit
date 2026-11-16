@@ -29,7 +29,7 @@ public sealed class WorkspaceEditPlannerTests
 
 	private sealed class OpenDocuments : IAsyncDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 
 		internal DocumentStore Store { get; } = new(new LocalDocumentFileSystem());
 

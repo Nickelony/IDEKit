@@ -22,7 +22,7 @@ public sealed class FileSystemLinkProbeTests
 	[TestMethod]
 	public void IsLink_ForAnOrdinaryFileAndFolder_IsFalse()
 	{
-		using var folder = new TemporaryDirectory("LinkProbe_");
+		using var folder = new TemporaryFolder("LinkProbe_");
 
 		string file = Path.Combine(folder.Path, "file.txt");
 		File.WriteAllText(file, "content");
@@ -34,7 +34,7 @@ public sealed class FileSystemLinkProbeTests
 	[TestMethod]
 	public void IsLink_ForAnEntryWithTheReparsePointAttributeAndNoLinkTarget_IsFalse()
 	{
-		using var folder = new TemporaryDirectory("LinkProbe_");
+		using var folder = new TemporaryFolder("LinkProbe_");
 
 		string file = Path.Combine(folder.Path, "file.txt");
 		File.WriteAllText(file, "content");
@@ -47,7 +47,7 @@ public sealed class FileSystemLinkProbeTests
 	[TestMethod]
 	public void IsLink_ForAFolderLink_IsTrue()
 	{
-		using var folder = new TemporaryDirectory("LinkProbe_");
+		using var folder = new TemporaryFolder("LinkProbe_");
 
 		string target = Path.Combine(folder.Path, "target");
 		string link = Path.Combine(folder.Path, "link");
@@ -64,7 +64,7 @@ public sealed class FileSystemLinkProbeTests
 	[TestMethod]
 	public void IsLink_ForAFileLink_IsTrue()
 	{
-		using var folder = new TemporaryDirectory("LinkProbe_");
+		using var folder = new TemporaryFolder("LinkProbe_");
 
 		string target = Path.Combine(folder.Path, "target.txt");
 		string link = Path.Combine(folder.Path, "link.txt");
@@ -81,7 +81,7 @@ public sealed class FileSystemLinkProbeTests
 	[TestMethod]
 	public void IsLink_ForAnEntryOfAnEnumeration_FindsTheLinksOnly()
 	{
-		using var folder = new TemporaryDirectory("LinkProbe_");
+		using var folder = new TemporaryFolder("LinkProbe_");
 
 		string target = Path.Combine(folder.Path, "target");
 		Directory.CreateDirectory(target);

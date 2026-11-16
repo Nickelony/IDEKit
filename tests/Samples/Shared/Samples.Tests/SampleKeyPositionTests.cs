@@ -21,7 +21,7 @@ public sealed class SampleKeyPositionTests
 	[TestMethod]
 	public async Task TheNavigationPair_IsBoundByTheBracketPlacesBesideItsArrows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -47,7 +47,7 @@ public sealed class SampleKeyPositionTests
 	[TestMethod]
 	public async Task Rebind_ToATypedShortcutByPosition_KeepsThePlaceAndWritesItsBracketedForm()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -73,7 +73,7 @@ public sealed class SampleKeyPositionTests
 	[TestMethod]
 	public async Task Rebind_ToAShortcutByPositionThatTheCharacterOfAnotherCommandSharesOnUsQwerty_IsRefused()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

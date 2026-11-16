@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.FileEnumeration.Tests;
 /// <summary>A folder of files on disk for the walk tests, deleted with the host.</summary>
 internal sealed class FolderTestHost : IDisposable
 {
-	private readonly TemporaryDirectory _folder = new("file-enumeration-");
+	private readonly TemporaryFolder _folder = new("file-enumeration-");
 
 	public static LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 

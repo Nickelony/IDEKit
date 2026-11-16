@@ -31,7 +31,7 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 	[TestMethod]
 	public void Move_OfAFolderThatHoldsALinkToAnotherVolume_IsRefusedAndChangesNothing()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string outside = Path.Combine(directory.Path, "outside");
 		string source = Path.Combine(directory.Path, "src");
@@ -65,7 +65,7 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 	[TestMethod]
 	public void Move_OfAFolderThatHoldsALinkToAnotherVolumeOverAFolder_KeepsTheFolderThatWasToBeReplaced()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string outside = Path.Combine(directory.Path, "outside");
 		string source = Path.Combine(directory.Path, "src");
@@ -96,7 +96,7 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 	[TestMethod]
 	public void Move_OfAFolderThatHoldsALinkOnTheSameVolume_KeepsTheLink()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string outside = Path.Combine(directory.Path, "outside");
 		string source = Path.Combine(directory.Path, "src");
@@ -125,7 +125,7 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 	[TestMethod]
 	public void Move_OfAFolderThatHoldsNoLinkToAnotherVolume_CopiesAndRemovesTheOriginal()
 	{
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -146,7 +146,7 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("Only Windows refuses to delete a file that another handle holds open.");
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string target = Path.Combine(directory.Path, "target");
@@ -179,7 +179,7 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("The test denies the listing of a folder with an access control entry, which only Windows has.");
 
-		using TemporaryDirectory directory = new("localfs-");
+		using TemporaryFolder directory = new("localfs-");
 
 		string source = Path.Combine(directory.Path, "src");
 		string secret = Path.Combine(source, "secret");

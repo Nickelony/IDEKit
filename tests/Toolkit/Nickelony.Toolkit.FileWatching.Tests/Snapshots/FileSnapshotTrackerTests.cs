@@ -6,7 +6,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_WithNullChanges_ThrowsBeforeClaimingAnOrderingTicket()
 	{
-		using var folder = new TemporaryDirectory("SnapshotNullChanges_");
+		using var folder = new TemporaryFolder("SnapshotNullChanges_");
 
 		FileSnapshotTracker tracker = CreateTracker(folder.Path);
 
@@ -24,7 +24,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void BuildDeltaBatch_ReportsCreatedChangedAndDeletedPaths()
 	{
-		var folder = new TemporaryDirectory("Snapshot_");
+		var folder = new TemporaryFolder("Snapshot_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -68,7 +68,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void BuildDeltaBatch_DoesNotReportDeletionWhenTrackedPathStillExistsButCurrentSnapshotMissesIt()
 	{
-		var folder = new TemporaryDirectory("SnapshotMissingCurrent_");
+		var folder = new TemporaryFolder("SnapshotMissingCurrent_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -97,7 +97,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void BuildDeltaBatch_ReportsChangedPathWhenContentChangesWithoutLengthOrTimestampChange()
 	{
-		var folder = new TemporaryDirectory("SnapshotFingerprint_");
+		var folder = new TemporaryFolder("SnapshotFingerprint_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -135,7 +135,7 @@ public sealed class FileSnapshotTrackerTests
 	[DataRow(false)]
 	public void BuildDeltaBatch_ReportsChangedPathWhenASampledEdgeOfALargeFileChanges(bool changeHead)
 	{
-		var folder = new TemporaryDirectory("SnapshotLargeFingerprint_");
+		var folder = new TemporaryFolder("SnapshotLargeFingerprint_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -179,7 +179,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_UpdatesTrackedSnapshotForSubsequentRecoveryDiff()
 	{
-		var folder = new TemporaryDirectory("SnapshotApply_");
+		var folder = new TemporaryFolder("SnapshotApply_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -216,7 +216,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_WhenAnOlderBatchCommitsAfterANewerOne_KeepsUnrelatedPathsAndSkipsSupersededOnes()
 	{
-		var folder = new TemporaryDirectory("SnapshotTickets_");
+		var folder = new TemporaryFolder("SnapshotTickets_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -304,7 +304,7 @@ public sealed class FileSnapshotTrackerTests
 		if (LocalPathComparisonPolicy.ForCurrentPlatform.IgnoreCase)
 			Assert.Inconclusive("The test requires case-sensitive local-path identity on the current host.");
 
-		var folder = new TemporaryDirectory("SnapshotCase_");
+		var folder = new TemporaryFolder("SnapshotCase_");
 
 		string rootFolder = folder.Path;
 		string firstFilePath = Path.Combine(rootFolder, "Case.txt");
@@ -336,7 +336,7 @@ public sealed class FileSnapshotTrackerTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void CaptureTrackedSnapshot_IncludesHiddenFiles()
 	{
-		var folder = new TemporaryDirectory("SnapshotHidden_");
+		var folder = new TemporaryFolder("SnapshotHidden_");
 
 		string rootFolder = folder.Path;
 		string hiddenFilePath = Path.Combine(rootFolder, "hidden.txt");
@@ -363,7 +363,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_ExcludesReparsePoints()
 	{
-		var folder = new TemporaryDirectory("SnapshotReparse_");
+		var folder = new TemporaryFolder("SnapshotReparse_");
 
 		string rootFolder = folder.Path;
 		string targetFilePath = Path.Combine(rootFolder, "target.txt");
@@ -401,7 +401,7 @@ public sealed class FileSnapshotTrackerTests
 	public void CaptureTrackedSnapshot_WhenRootFolderIsMissing_ReturnsEmptySnapshot()
 	{
 		// The capture must observe a root that does not exist, so the path is deliberately not a
-		// TemporaryDirectory (which creates the directory); nothing is created, so nothing needs deleting.
+		// TemporaryFolder (which creates the directory); nothing is created, so nothing needs deleting.
 		string rootFolder = Path.Combine(Path.GetTempPath(), "SnapshotMissingRoot_" + Guid.NewGuid().ToString("N"));
 
 		FileSnapshotTracker tracker = CreateTracker(rootFolder);
@@ -413,7 +413,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_WhenSnapshotWasReplacedAfterTheTicketWasClaimed_KeepsTheNewerObservation()
 	{
-		var folder = new TemporaryDirectory("SnapshotVersion_");
+		var folder = new TemporaryFolder("SnapshotVersion_");
 
 		string rootFolder = folder.Path;
 		string changedFilePath = Path.Combine(rootFolder, "changed.txt");
@@ -460,7 +460,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenAnApplyCommitsDuringTheWalk_KeepsTheNewerObservation()
 	{
-		var folder = new TemporaryDirectory("SnapshotCaptureRace_");
+		var folder = new TemporaryFolder("SnapshotCaptureRace_");
 
 		string rootFolder = folder.Path;
 		string changedFilePath = Path.Combine(rootFolder, "changed.txt");
@@ -509,7 +509,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_ForAReparsePoint_RecordsNothing()
 	{
-		var folder = new TemporaryDirectory("SnapshotApplyReparse_");
+		var folder = new TemporaryFolder("SnapshotApplyReparse_");
 
 		string rootFolder = folder.Path;
 		string targetFilePath = Path.Combine(rootFolder, "target.txt");
@@ -544,7 +544,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ReplaceTrackedSnapshotWithCurrent_ReturnsACloneThatLaterChangesDoNotMutate()
 	{
-		var folder = new TemporaryDirectory("SnapshotClone_");
+		var folder = new TemporaryFolder("SnapshotClone_");
 
 		string rootFolder = folder.Path;
 		string firstFilePath = Path.Combine(rootFolder, "first.txt");
@@ -578,7 +578,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public async Task ReplaceTrackedSnapshotWithCurrent_ConcurrentWithApplyChanges_StaysConsistent()
 	{
-		var folder = new TemporaryDirectory("SnapshotRace_");
+		var folder = new TemporaryFolder("SnapshotRace_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -641,7 +641,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_ManyDistinctPaths_DoesNotAccumulateCommitMarkers()
 	{
-		var folder = new TemporaryDirectory("SnapshotTicketBound_");
+		var folder = new TemporaryFolder("SnapshotTicketBound_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -673,7 +673,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_WhenTheUpdateWalkThrows_DoesNotLeakTheInFlightTicket()
 	{
-		var folder = new TemporaryDirectory("SnapshotTicketLeak_");
+		var folder = new TemporaryFolder("SnapshotTicketLeak_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -719,7 +719,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_WithACanceledToken_ThrowsAndKeepsTheTrackedSnapshot()
 	{
-		using var folder = new TemporaryDirectory("SnapshotCanceledCapture_");
+		using var folder = new TemporaryFolder("SnapshotCanceledCapture_");
 		using var source = new CancellationTokenSource();
 
 		File.WriteAllText(Path.Combine(folder.Path, "first.txt"), "return 1");
@@ -739,7 +739,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenTheTokenIsCanceledAfterTheWalk_KeepsTheTrackedSnapshotAndReleasesTheTicket()
 	{
-		using var folder = new TemporaryDirectory("SnapshotCanceledBeforePublish_");
+		using var folder = new TemporaryFolder("SnapshotCanceledBeforePublish_");
 		using var source = new CancellationTokenSource();
 
 		string firstFilePath = Path.Combine(folder.Path, "first.txt");
@@ -775,7 +775,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ReplaceTrackedSnapshotWithCurrent_WithACanceledToken_ThrowsAndKeepsTheTrackedSnapshot()
 	{
-		using var folder = new TemporaryDirectory("SnapshotCanceledReplace_");
+		using var folder = new TemporaryFolder("SnapshotCanceledReplace_");
 		using var source = new CancellationTokenSource();
 
 		string firstFilePath = Path.Combine(folder.Path, "first.txt");
@@ -797,7 +797,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ReplaceTrackedSnapshotWithCurrent_WhenTheTokenIsCanceledAfterTheWalk_KeepsTheTrackedSnapshot()
 	{
-		using var folder = new TemporaryDirectory("SnapshotCanceledReplaceAfterWalk_");
+		using var folder = new TemporaryFolder("SnapshotCanceledReplaceAfterWalk_");
 		using var source = new CancellationTokenSource();
 
 		string firstFilePath = Path.Combine(folder.Path, "first.txt");
@@ -831,7 +831,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenTheWalkIsCanceled_DoesNotLeakTheInFlightTicket()
 	{
-		using var folder = new TemporaryDirectory("SnapshotCaptureTicketLeak_");
+		using var folder = new TemporaryFolder("SnapshotCaptureTicketLeak_");
 
 		string filePath = Path.Combine(folder.Path, "tracked.txt");
 		File.WriteAllText(filePath, "return 1");
@@ -865,7 +865,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenRootIsAbsent_KeepsThePreviousSnapshot()
 	{
-		var folder = new TemporaryDirectory("SnapshotMissingRoot_");
+		var folder = new TemporaryFolder("SnapshotMissingRoot_");
 
 		string rootFolder = folder.Path;
 		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
@@ -897,7 +897,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void CaptureTrackedSnapshot_ForARecursiveLiteralFilter_RecordsSubdirectoryCopies()
 	{
-		var folder = new TemporaryDirectory("SnapshotLiteralRecursive_");
+		var folder = new TemporaryFolder("SnapshotLiteralRecursive_");
 
 		string rootFolder = folder.Path;
 		string rootFilePath = Path.Combine(rootFolder, "myconfig.json");

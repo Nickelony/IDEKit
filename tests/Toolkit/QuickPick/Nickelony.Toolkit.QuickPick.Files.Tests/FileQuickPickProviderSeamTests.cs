@@ -229,7 +229,7 @@ public sealed class FileQuickPickProviderSeamTests
 	[TestMethod]
 	public async Task Logger_TheWatchersOfTheDefaultFactory_LogTheirStartAndTheirFailure()
 	{
-		using var folder = new TemporaryDirectory("quickpick-logger-");
+		using var folder = new TemporaryFolder("quickpick-logger-");
 		using var logger = new RecordingLogger();
 
 		string missing = Path.Combine(folder.Path, "gone");
@@ -259,7 +259,7 @@ public sealed class FileQuickPickProviderSeamTests
 	[TestMethod]
 	public async Task Logger_Null_LeavesTheProviderWorking()
 	{
-		using var folder = new TemporaryDirectory("quickpick-nologger-");
+		using var folder = new TemporaryFolder("quickpick-nologger-");
 
 		File.WriteAllText(Path.Combine(folder.Path, "a.txt"), "text");
 

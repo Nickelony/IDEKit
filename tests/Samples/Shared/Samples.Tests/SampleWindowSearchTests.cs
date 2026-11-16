@@ -17,7 +17,7 @@ public sealed class SampleWindowSearchTests
 	[TestMethod]
 	public async Task FindAll_ListsEveryMatchOfTheActivePaneInTheSearchResults()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -43,7 +43,7 @@ public sealed class SampleWindowSearchTests
 	[TestMethod]
 	public async Task OpenBar_ShowsTheFindBarOfTheActivePaneOnTheSearchOfTheWorkbench()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -72,7 +72,7 @@ public sealed class SampleWindowSearchTests
 	[TestMethod]
 	public async Task FindAll_MatchingCase_LeavesOutTheOtherCase()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -94,7 +94,7 @@ public sealed class SampleWindowSearchTests
 	[TestMethod]
 	public async Task FindPrevious_FromTheStart_WrapsToTheLastMatch()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -118,7 +118,7 @@ public sealed class SampleWindowSearchTests
 	[TestMethod]
 	public async Task NextProblem_AfterALineIsTypedAboveTheProblem_SelectsItsMovedText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -149,7 +149,7 @@ public sealed class SampleWindowSearchTests
 	[TestMethod]
 	public async Task NextProblem_SelectsTheProblemsAfterTheCaretInTurn_AndWraps()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

@@ -30,7 +30,7 @@ public sealed class DocumentStorePermissionTests
 	[TestMethod]
 	public async Task Open_FileTheUserMayNotRead_ReportsAccessDenied()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string filePath = Path.Combine(temp.Path, "script.lua");
 		File.WriteAllText(filePath, "one");
 
@@ -49,7 +49,7 @@ public sealed class DocumentStorePermissionTests
 	[TestMethod]
 	public async Task Reload_FileTheUserMayNoLongerRead_ReportsAccessDeniedAndKeepsTheDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string filePath = Path.Combine(temp.Path, "script.lua");
 		File.WriteAllText(filePath, "one");
 
@@ -73,7 +73,7 @@ public sealed class DocumentStorePermissionTests
 	[TestMethod]
 	public async Task Commit_FolderTheUserMayNotCreateFilesIn_ReportsAccessDeniedAndLeavesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string filePath = Path.Combine(temp.Path, "script.lua");
 		File.WriteAllText(filePath, "one");
 
@@ -104,7 +104,7 @@ public sealed class DocumentStorePermissionTests
 	[TestMethod]
 	public async Task RenameFolder_DescendantTheUserMayNotRead_ReportsAccessDeniedAndMovesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string sourceDirectory = Path.Combine(temp.Path, "folder");
 		Directory.CreateDirectory(sourceDirectory);
 

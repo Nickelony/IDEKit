@@ -16,7 +16,7 @@ public sealed class SampleFilesTests
 	[TestMethod]
 	public void Constructor_WritesTheProjectThatMakesTheCSharpFileACompilation()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
 		string project = File.ReadAllText(Path.Combine(files.Root, SampleFiles.CSharpProjectFileName));
@@ -29,7 +29,7 @@ public sealed class SampleFilesTests
 	[TestMethod]
 	public void Constructor_WritesThreeVersionsOfOneTextThatMergeIntoTwoConflicts()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
 		string folder = Path.Combine(files.Root, "merge");
@@ -49,7 +49,7 @@ public sealed class SampleFilesTests
 	[TestMethod]
 	public void Constructor_ForAFolderOfTheUsersOwn_WritesNoProject()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path, writeStarterFiles: false);
 
@@ -59,7 +59,7 @@ public sealed class SampleFilesTests
 	[TestMethod]
 	public void Constructor_KeepsAProjectThatTheFolderAlreadyHas()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string projectPath = Path.Combine(directory.Path, SampleFiles.CSharpProjectFileName);
 
 		File.WriteAllText(projectPath, "<Project />");

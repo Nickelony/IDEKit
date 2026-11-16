@@ -26,7 +26,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TrySave_ThenTryLoad_RoundTripsTheStoredLineNumbers()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 
 		var store = new BookmarkSidecarStore(Extension);
@@ -39,7 +39,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TrySave_DuplicateAndUnorderedNumbers_AreStoredOnceInOrder()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 
 		var store = new BookmarkSidecarStore(Extension);
@@ -52,7 +52,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TrySave_WritesTheSidecarNextToTheDocument()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 
 		var store = new BookmarkSidecarStore(Extension);
@@ -64,7 +64,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TrySave_EmptyList_DeletesTheSidecar()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 
 		var store = new BookmarkSidecarStore(Extension);
@@ -81,7 +81,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TrySave_OnlyIgnoredNumbers_FailsAndKeepsTheExistingSidecar()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 		var store = new BookmarkSidecarStore(Extension);
 
@@ -98,7 +98,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TrySave_CustomExtension_IsHonored()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 		var store = new BookmarkSidecarStore(".markers");
 
@@ -111,7 +111,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TrySave_UnwritablePath_FailsAndTryLoadReportsNothingStored()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string blockerPath = directory.GetFilePath("blocker");
 
 		File.WriteAllText(blockerPath, "not a directory");
@@ -130,7 +130,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TryLoad_MissingSidecar_SucceedsWithNoLineNumbers()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("missing.lua");
 
 		var store = new BookmarkSidecarStore(Extension);
@@ -142,7 +142,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TryLoad_SkipsMalformedEntriesAndNormalizesOrdering()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 		var store = new BookmarkSidecarStore(Extension);
 
@@ -157,7 +157,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TryLoad_EmptyFileAndOnlyIgnoredEntries_SucceedWithNoLineNumbers()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 		var store = new BookmarkSidecarStore(Extension);
 
@@ -175,7 +175,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TryLoad_SidecarPathOccupiedByDirectory_Fails()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		string documentPath = directory.GetFilePath("script.lua");
 
 		Directory.CreateDirectory(documentPath + Extension);
@@ -205,7 +205,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TryRename_MovesTheSidecarWithTheDocument()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 
 		string oldPath = directory.GetFilePath("script.lua");
 		string newPath = directory.GetFilePath("renamed.lua");
@@ -225,7 +225,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TryRename_WhenNothingIsStoredForTheOldDocument_ClearsWhatTheNewOneHeld()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 
 		string oldPath = directory.GetFilePath("script.lua");
 		string newPath = directory.GetFilePath("renamed.lua");
@@ -244,7 +244,7 @@ public sealed class BookmarkSidecarStoreTests
 	[TestMethod]
 	public void TryRename_WhenTheNewDocumentHoldsNumbers_ReplacesThemWithTheOldOnes()
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 
 		string oldPath = directory.GetFilePath("script.lua");
 		string newPath = directory.GetFilePath("renamed.lua");
@@ -265,7 +265,7 @@ public sealed class BookmarkSidecarStoreTests
 	[DataRow("git:/repo/script.lua?ref=HEAD")]
 	public void ADocumentWithoutAFile_ReportsFailureForEveryMember(string documentUri)
 	{
-		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
 
 		var store = new BookmarkSidecarStore(Extension);
 

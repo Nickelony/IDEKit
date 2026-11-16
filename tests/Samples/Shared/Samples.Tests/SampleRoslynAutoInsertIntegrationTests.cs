@@ -46,7 +46,7 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 			);
 		}
 
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string filePath = Path.Combine(directory.Path, "Probe.cs");
 

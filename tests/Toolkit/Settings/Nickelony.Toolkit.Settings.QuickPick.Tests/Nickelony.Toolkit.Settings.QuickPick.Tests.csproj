@@ -19,7 +19,7 @@
 		<Compile Include="..\..\..\TestSupport\FakePumpedUiThread.cs" Link="TestSupport\FakePumpedUiThread.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\QuickPickTestHost.cs" Link="TestSupport\QuickPickTestHost.cs" />
-		<Compile Include="..\..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
+		<Compile Include="..\..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
 		<Compile Include="..\..\QuickPick\TestSupport\ScriptedQuickPickProvider.cs" Link="TestSupport\ScriptedQuickPickProvider.cs" />
 	</ItemGroup>
 

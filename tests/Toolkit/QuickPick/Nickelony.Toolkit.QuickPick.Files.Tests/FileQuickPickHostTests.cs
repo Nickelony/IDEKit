@@ -17,7 +17,7 @@ public sealed class FileQuickPickHostTests
 	[TestMethod]
 	public void ListAndAccept_ARealFolderWithTheDefaultWatchers_RunsWithNoCodeKitAssemblyLoaded()
 	{
-		using var folder = new TemporaryDirectory("quickpick-files-host-");
+		using var folder = new TemporaryFolder("quickpick-files-host-");
 
 		string file = Path.Combine(folder.Path, "notes.txt");
 

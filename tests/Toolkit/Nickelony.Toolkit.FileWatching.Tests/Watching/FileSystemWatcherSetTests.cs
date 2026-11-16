@@ -21,7 +21,7 @@ public sealed class FileSystemWatcherSetTests
 
 	private sealed class TestHost : IDisposable
 	{
-		private readonly TemporaryDirectory _folder = new("FileSystemWatcherSet_");
+		private readonly TemporaryFolder _folder = new("FileSystemWatcherSet_");
 		private readonly IReadOnlyList<FileWatchSpecification> _specifications;
 
 		internal TestHost(

@@ -163,7 +163,7 @@ public sealed class FileChangeDispatcherTests
 	[TestMethod]
 	public async Task DispatchPendingAsync_OfADeleteAndACreateOfOnePathThatIsAFolderNow_KeepsTheDeleteAndTheCreate()
 	{
-		using TemporaryDirectory directory = new("dispatcher-");
+		using TemporaryFolder directory = new("dispatcher-");
 		using var fixture = new TestHost();
 
 		string folder = Path.Combine(directory.Path, "x");
@@ -186,7 +186,7 @@ public sealed class FileChangeDispatcherTests
 	[TestMethod]
 	public async Task DispatchPendingAsync_OfADeleteAndACreateOfOnePathThatIsAFileNow_DeliversOneChange()
 	{
-		using TemporaryDirectory directory = new("dispatcher-");
+		using TemporaryFolder directory = new("dispatcher-");
 		using var fixture = new TestHost();
 
 		string file = Path.Combine(directory.Path, "x.txt");

@@ -21,7 +21,7 @@ public sealed class SampleSavePassTests
 	[TestMethod]
 	public async Task Save_WithAnEditorConfig_WritesTheFinalNewlineTheTrimAndTheLineEndingsItAsksFor()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		File.WriteAllText(
 			Path.Combine(directory.Path, ".editorconfig"),
@@ -50,7 +50,7 @@ public sealed class SampleSavePassTests
 	[TestMethod]
 	public async Task Save_WithAnEditorConfigThatSetsNothing_TrimsBecauseTheSettingsAskForIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		// A file that sets nothing stops the walk up, so no .editorconfig above the temporary folder reaches the test.
 		File.WriteAllText(Path.Combine(directory.Path, ".editorconfig"), "root = true\n");
@@ -76,7 +76,7 @@ public sealed class SampleSavePassTests
 	[TestMethod]
 	public async Task Save_WithAnEditorConfigThatKeepsTrailingWhitespace_LeavesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		File.WriteAllText(Path.Combine(directory.Path, ".editorconfig"), "root = true\n[*]\ntrim_trailing_whitespace = false\n");
 

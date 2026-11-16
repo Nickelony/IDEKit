@@ -13,7 +13,7 @@ public sealed class SampleWindowNestedListsTests
 	[TestMethod]
 	public async Task TheGroupRows_ShowTheirNamesAndExpandersOnceTheTabIsShown()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

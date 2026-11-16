@@ -16,7 +16,7 @@ public sealed class SampleWindowOutputLinkTests
 	[TestMethod]
 	public async Task DoubleClick_OnAFileOfTheOutput_OpensItsTabAtTheLine()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

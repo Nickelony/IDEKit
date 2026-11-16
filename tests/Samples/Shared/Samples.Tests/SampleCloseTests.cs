@@ -13,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 [STATestClass]
 public sealed class SampleCloseTests
 {
-	private static async Task<SamplePane> OpenDirtyAsync(SampleWorkbench workbench, TemporaryDirectory directory, string name, string text)
+	private static async Task<SamplePane> OpenDirtyAsync(SampleWorkbench workbench, TemporaryFolder directory, string name, string text)
 	{
 		string path = Path.Combine(directory.Path, name);
 		await File.WriteAllTextAsync(path, "saved\n");
@@ -27,7 +27,7 @@ public sealed class SampleCloseTests
 	[TestMethod]
 	public async Task ConfirmCloseAsync_WithNothingUnsaved_AsksNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -57,7 +57,7 @@ public sealed class SampleCloseTests
 	[TestMethod]
 	public async Task ConfirmCloseAsync_WithOneUnsavedDocument_AsksTheQuestionOfAClosingTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -84,7 +84,7 @@ public sealed class SampleCloseTests
 	[TestMethod]
 	public async Task ConfirmCloseAsync_WithSeveralUnsavedDocuments_AsksOnceForAllOfThem_AndCancelKeepsEveryDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -118,7 +118,7 @@ public sealed class SampleCloseTests
 	[TestMethod]
 	public async Task ConfirmCloseAsync_SaveWritesEveryUnsavedDocument_AndDiscardWritesNone()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -148,7 +148,7 @@ public sealed class SampleCloseTests
 	[TestMethod]
 	public async Task ConfirmCloseAsync_WhenASaveFails_KeepsTheWindowOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

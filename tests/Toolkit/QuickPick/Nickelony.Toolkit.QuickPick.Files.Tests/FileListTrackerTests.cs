@@ -92,7 +92,7 @@ public sealed class FileListTrackerTests
 	public async Task EnsureStartedAsync_SeveralRoots_NameTheRootInTheFolderOfAFile()
 	{
 		using var host = new FileListTestHost();
-		using var second = new TemporaryDirectory("quickpick-second-");
+		using var second = new TemporaryFolder("quickpick-second-");
 
 		host.Write("a.txt");
 		host.Write("sub/b.txt");
@@ -214,7 +214,7 @@ public sealed class FileListTrackerTests
 		// The tracker asks the resolver only under a policy that ignores case. Under a policy that compares by case it lists the reported path as it
 		// is, and the assertion below then pins that spelling, so the test holds on both policies and exercises the resolver on the first.
 		using var host = new FileListTestHost();
-		using var root = TemporaryDirectory.CreateCaseSensitive("quickpick-spelling-");
+		using var root = TemporaryFolder.CreateCaseSensitive("quickpick-spelling-");
 
 		FileListTracker tracker = host.CreateTracker(roots: [root.Path]);
 
@@ -415,7 +415,7 @@ public sealed class FileListTrackerTests
 	public async Task DeliverAsync_APathOutsideTheRoots_IsIgnored()
 	{
 		using var host = new FileListTestHost();
-		using var elsewhere = new TemporaryDirectory("quickpick-elsewhere-");
+		using var elsewhere = new TemporaryFolder("quickpick-elsewhere-");
 
 		string outside = Path.Combine(elsewhere.Path, "x.txt");
 
@@ -621,7 +621,7 @@ public sealed class FileListTrackerTests
 	public async Task EnsureStartedAsync_TheBoundIsSharedByTheRootsInTheOrderTheyAreGiven()
 	{
 		using var host = new FileListTestHost();
-		using var second = new TemporaryDirectory("quickpick-second-");
+		using var second = new TemporaryFolder("quickpick-second-");
 
 		for (int index = 0; index < 3; index++)
 		{
@@ -848,7 +848,7 @@ public sealed class FileListTrackerTests
 	public async Task EnsureStartedAsync_AnEnumeratorThatThrows_IsReportedAndTheOtherRootsStillList()
 	{
 		using var host = new FileListTestHost();
-		using var second = new TemporaryDirectory("quickpick-second-");
+		using var second = new TemporaryFolder("quickpick-second-");
 
 		File.WriteAllText(Path.Combine(second.Path, "ok.txt"), "text");
 
@@ -925,7 +925,7 @@ public sealed class FileListTrackerTests
 	public async Task EnsureStartedAsync_ARootThatVanishes_LosesItsFilesWhileAnotherRootKeepsItsOwn()
 	{
 		using var host = new FileListTestHost();
-		var second = new TemporaryDirectory("quickpick-second-");
+		var second = new TemporaryFolder("quickpick-second-");
 
 		host.Write("kept.txt");
 		File.WriteAllText(Path.Combine(second.Path, "gone.txt"), "text");

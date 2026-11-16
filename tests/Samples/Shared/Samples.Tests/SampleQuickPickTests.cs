@@ -33,7 +33,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenCommands_ListsEveryCommandWithItsTitleItsCategoryAndItsShortcut()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -69,7 +69,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenCommands_TypingTheStartsOfWords_FindsTheCommandAsThePaletteOfVsCodeDoes()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -89,7 +89,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenCommands_WordsInAnyOrder_FindTheCommandAndAQueryWithNoCommandSaysSo()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -117,7 +117,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenCommands_EveryCommandOfTheCatalogHasATitleAndACategory()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -145,7 +145,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenCommands_DimsTheCommandsThatCannotRunNow()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -177,7 +177,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task AcceptAsync_RunsTheCommandThroughTheCommandPath()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -200,7 +200,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task AcceptAsync_ACommandThatCannotRunNow_IsNotAccepted()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -221,7 +221,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task AcceptAsync_ListsTheCommandFirstTheNextTimeAndKeepsItBetweenRuns()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -260,7 +260,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task Shortcuts_ControlShiftPAndF1_OpenThePaletteInTheCommandMode()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -305,7 +305,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenFiles_ListsTheFilesOfTheFolderAndLeavesTheExcludedFoldersOut()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		foreach (string excluded in new[] { "bin/out.dll", "obj/cache.dll", ".git/config", $"{SampleFiles.StateFolderName}/bookmarks.json" })
 		{
@@ -338,7 +338,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenFiles_LeavesOutWhatTheGitIgnoreFilesOfTheFolderName()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		File.WriteAllText(Path.Combine(directory.Path, ".gitignore"), "ignored.txt");
 		File.WriteAllText(Path.Combine(directory.Path, "ignored.txt"), "x");
@@ -362,7 +362,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenFiles_AFileWhoseTabWasClosedWithoutAnAccept_StaysInTheRecentlyOpenedGroup()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -385,7 +385,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenFiles_ListsTheOpenDocumentsFirstAndMarksTheOneWithUnsavedChanges()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -412,7 +412,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task AcceptAsync_OnAFile_OpensItInATabAndListsItFirstTheNextTimeAndBetweenRuns()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -459,7 +459,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task AcceptAsync_OnAFileNameWithALineAndAColumn_OpensTheFileWithTheCaretThere()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -484,7 +484,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task AcceptAsync_OpensToSide_ShowsTheFileInANewGroupToTheRight_AndAgainInTheViewThatGroupHolds()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -524,7 +524,7 @@ public sealed class SampleQuickPickTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task OpenFiles_AFileCreatedWhileTheListIsOpen_ShowsUpWithoutReopeningIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -544,7 +544,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenEditors_ListsTheTabsInOrderAndActivatesTheOneThatIsPicked()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -567,7 +567,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToLine_PreviewsTheLineWhileTypingAndPutsTheCaretBackOnEscape()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -599,7 +599,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToLine_ALineAndAColumnBeyondTheDocument_ClampToIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -625,7 +625,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToLine_AcceptKeepsTheCaretWhereThePreviewMovedIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -648,7 +648,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToLine_WithoutATabOpen_ListsAHintAndAcceptsNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -669,7 +669,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task QuestionMark_ListsEveryMode()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -705,7 +705,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToSymbol_ListsTheOutlineOfTheActiveDocumentAndPreviewsTheSymbolUntilEscape()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -746,7 +746,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToSymbol_AcceptKeepsTheSelectionOfTheSymbol()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -767,7 +767,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToSymbol_ByCategory_GroupsTheSymbolsByKindWithTheirNumber()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -790,7 +790,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToSymbol_ForATabWithoutAnOutline_ListsAHint()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -814,7 +814,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task GoToWorkspaceSymbol_WithoutALanguageServer_FindsNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -838,7 +838,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task OpenSymbolAsync_ShowsTheDocumentOfTheSymbolWithTheCaretAtTheStartOfItsName()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -875,7 +875,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task Shortcuts_ControlShiftOAndControlTOpenTheSymbolModes()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -903,7 +903,7 @@ public sealed class SampleQuickPickTests
 	[TestMethod]
 	public async Task Shortcuts_ControlPOpensTheFilesModeAndGoToLineIsBoundToControlG()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

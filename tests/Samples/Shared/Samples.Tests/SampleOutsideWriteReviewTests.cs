@@ -38,7 +38,7 @@ public sealed class SampleOutsideWriteReviewTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task AWriteToAnOpenSavedFile_MarksTheChangeInTheTab_ThatRejectingAHunkTakesBack()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -78,7 +78,7 @@ public sealed class SampleOutsideWriteReviewTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task TheKeepCommand_SettlesTheReviewAndLeavesTheText_AndTheUndoCommandRestoresTheTextBefore()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -120,7 +120,7 @@ public sealed class SampleOutsideWriteReviewTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task AWriteToAFileWithUnsavedEdits_OpensNoReview()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

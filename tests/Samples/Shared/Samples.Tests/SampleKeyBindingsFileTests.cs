@@ -20,7 +20,7 @@ public sealed class SampleKeyBindingsFileTests
 	[TestMethod]
 	public async Task CreateAsync_OverAnUnsupportedSchemaVersion_StartsWithTheDefaultBindings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
 		File.WriteAllText(path, UnsupportedVersionJson);
 
@@ -40,7 +40,7 @@ public sealed class SampleKeyBindingsFileTests
 	[TestMethod]
 	public async Task CreateAsync_OverAFileOfInvalidJson_StartsWithTheDefaultBindings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		File.WriteAllText(Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName), "{ not json");
 
 		await SampleTestHost.RunWorkbenchAsync(
@@ -60,7 +60,7 @@ public sealed class SampleKeyBindingsFileTests
 	[DataRow("null", "JSON value null")]
 	public async Task ARejectedFile_SurvivesTheFirstRebindingAndTheResets_AndEachAnswerSaysWhy(string json, string reason)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
 		File.WriteAllText(path, json);
 
@@ -98,7 +98,7 @@ public sealed class SampleKeyBindingsFileTests
 	[TestMethod]
 	public async Task Save_ReplacesTheFileWholeInsteadOfRewritingItInPlace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
 		File.WriteAllText(path, s_previousJson);
 
@@ -117,7 +117,7 @@ public sealed class SampleKeyBindingsFileTests
 	[TestMethod]
 	public async Task AFileTheServiceAccepts_TakesTheFirstRebinding()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
 		File.WriteAllText(path, $$"""{"version": {{KeyBindingOverrides.CurrentVersion}}, "commands": []}""");
 

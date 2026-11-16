@@ -43,7 +43,7 @@ public sealed class WindowsFileIconPlatformTests
 	{
 		RequireWindows();
 
-		using var directory = new TemporaryDirectory("icons-shell-");
+		using var directory = new TemporaryFolder("icons-shell-");
 		string document = directory.GetFilePath("notes.txt");
 
 		File.WriteAllText(document, "text");
@@ -57,7 +57,7 @@ public sealed class WindowsFileIconPlatformTests
 	{
 		RequireWindows();
 
-		using var directory = new TemporaryDirectory("icons-shell-");
+		using var directory = new TemporaryFolder("icons-shell-");
 
 		AssertGrowingImages(directory.Path);
 	}
@@ -92,7 +92,7 @@ public sealed class WindowsFileIconPlatformTests
 	{
 		RequireWindows();
 
-		using var directory = new TemporaryDirectory("icons-shell-");
+		using var directory = new TemporaryFolder("icons-shell-");
 
 		string path = await ShellExecutableTestHelpers.CopyWithIconAsync(
 			directory,
@@ -116,7 +116,7 @@ public sealed class WindowsFileIconPlatformTests
 	{
 		RequireWindows();
 
-		using var directory = new TemporaryDirectory("icons-shell-");
+		using var directory = new TemporaryFolder("icons-shell-");
 
 		var icon = new IconImageSet([
 			IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 220, green: 30, blue: 90)),

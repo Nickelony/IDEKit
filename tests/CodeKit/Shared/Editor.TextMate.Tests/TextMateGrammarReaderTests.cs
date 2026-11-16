@@ -27,7 +27,7 @@ public sealed class TextMateGrammarReaderTests
 	[TestMethod]
 	public void AGrammarFile_GivesAGrammarThatTokenizes()
 	{
-		using var directory = new TemporaryDirectory("grammar-");
+		using var directory = new TemporaryFolder("grammar-");
 		string path = Path.Combine(directory.Path, "sample.tmLanguage.json");
 		File.WriteAllText(path, Grammar);
 
@@ -42,7 +42,7 @@ public sealed class TextMateGrammarReaderTests
 	[TestMethod]
 	public void AMultiLineRule_CarriesItsStateToTheNextLine()
 	{
-		using var directory = new TemporaryDirectory("grammar-");
+		using var directory = new TemporaryFolder("grammar-");
 		string path = Path.Combine(directory.Path, "sample.tmLanguage.json");
 		File.WriteAllText(path, Grammar);
 
@@ -72,7 +72,7 @@ public sealed class TextMateGrammarReaderTests
 	[DataRow("empty.tmLanguage.json", "", DisplayName = "EmptyFile")]
 	public void AFileThatIsNoGrammar_ThrowsInvalidDataWithTheLoaderFailureInside(string fileName, string text)
 	{
-		using var directory = new TemporaryDirectory("grammar-");
+		using var directory = new TemporaryFolder("grammar-");
 		string path = Path.Combine(directory.Path, fileName);
 		File.WriteAllText(path, text);
 

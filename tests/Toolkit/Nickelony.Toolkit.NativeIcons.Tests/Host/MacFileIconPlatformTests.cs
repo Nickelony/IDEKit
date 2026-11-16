@@ -15,7 +15,7 @@ public sealed class MacFileIconPlatformTests
 	[TestMethod]
 	public void Get_AnExistingFile_ReturnsTheImageOfTheRendererAtTheSizeAsked()
 	{
-		using var directory = new TemporaryDirectory("icons-mac-");
+		using var directory = new TemporaryFolder("icons-mac-");
 		string file = directory.GetFilePath("a.txt");
 		File.WriteAllText(file, "x");
 
@@ -32,7 +32,7 @@ public sealed class MacFileIconPlatformTests
 	[TestMethod]
 	public void Get_AFolder_IsRendered()
 	{
-		using var directory = new TemporaryDirectory("icons-mac-");
+		using var directory = new TemporaryFolder("icons-mac-");
 		Assert.AreEqual(FileIconOutcome.Found, Get(new FakeRenderer(), directory.Path).Outcome);
 	}
 
@@ -50,14 +50,14 @@ public sealed class MacFileIconPlatformTests
 	[TestMethod]
 	public void Get_ARendererThatDrawsNothing_ReturnsNoIcon()
 	{
-		using var directory = new TemporaryDirectory("icons-mac-");
+		using var directory = new TemporaryFolder("icons-mac-");
 		Assert.AreEqual(FileIconOutcome.NoIcon, Get(new FakeRenderer(draws: false), directory.Path).Outcome);
 	}
 
 	[TestMethod]
 	public void Get_AnObjectiveCRuntimeThatCannotBeReached_ReturnsFailed()
 	{
-		using var directory = new TemporaryDirectory("icons-mac-");
+		using var directory = new TemporaryFolder("icons-mac-");
 
 		FileIconResult result = Get(new ThrowingRenderer(), directory.Path);
 

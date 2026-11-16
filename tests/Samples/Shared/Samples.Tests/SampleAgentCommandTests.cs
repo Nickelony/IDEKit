@@ -28,7 +28,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task ReplaceRange_ChangesADocumentThatIsNotActive_AsOneUndoStep()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -62,7 +62,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task ReplaceRange_WithTheVersionTheDocumentHasNow_Applies()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -106,7 +106,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task ReplaceRange_AfterTheDocumentChanged_IsUnavailableAndLeavesTheText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -144,7 +144,7 @@ public sealed class SampleAgentCommandTests
 	[DataRow(1, int.MaxValue)]
 	public async Task ReplaceRange_OutsideTheText_IsUnavailable(int offset, int length)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -167,7 +167,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task ReplaceText_ThatOccursOnce_ReplacesItAsOneUndoStep()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -197,7 +197,7 @@ public sealed class SampleAgentCommandTests
 	[DataRow("", DisplayName = "empty")]
 	public async Task ReplaceText_ThatDoesNotOccurOnce_IsUnavailableAndLeavesTheText(string oldText)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -220,7 +220,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task ReplaceText_WithARelativePath_StartsAtTheOpenFolder()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -244,7 +244,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task Undo_WithNothingToUndo_IsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -263,7 +263,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task OpenFile_WithARelativePath_StartsAtTheOpenFolder()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -286,7 +286,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task SaveAll_AnswersTheFilesItWrote()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -308,7 +308,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task SaveAll_WithAFileTheSystemRefuses_SavesTheOthersAndIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -342,7 +342,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task SetSelection_InADocumentThatIsNotActive_SelectsTheRangeAndAnswersIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -366,7 +366,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task Save_WithAPath_WritesThatDocumentAndNotTheActiveOne()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -394,7 +394,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task Save_ThatTheFileSystemRefuses_IsUnavailableWithTheReason()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -424,7 +424,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task IsExposedToAgents_KeepsTheBridgeCommandsAndTheRunCommandFromAnAgent()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -458,7 +458,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task EveryCommandAnAgentReaches_CarriesADescription()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -486,7 +486,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task TheDescriptionOfReplaceText_CallsItTheSafeWayAndTheOneOfReplaceRangePointsAtIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -508,7 +508,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task StartAgentBridge_WhileAnotherWindowServesTheName_ReportsItAndKeepsRunning()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string name = Guid.NewGuid().ToString("N")[..16];
 
 		await SampleTestHost.RunWorkbenchAsync(
@@ -536,7 +536,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task ShowAgentSetup_WithoutARunningBridge_AsksToStartItAndWritesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -562,7 +562,7 @@ public sealed class SampleAgentCommandTests
 	[TestMethod]
 	public async Task ShowAgentSetup_WithARunningBridge_WritesTheLineOfEachAgentWithTheNameOfTheBridge()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string name = Guid.NewGuid().ToString("N")[..16];
 
 		await SampleTestHost.RunWorkbenchAsync(

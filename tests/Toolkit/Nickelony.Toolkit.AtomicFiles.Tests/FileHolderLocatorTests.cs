@@ -16,7 +16,7 @@ public sealed class FileHolderLocatorTests
 	[TestMethod]
 	public void Find_OfAPathThatDoesNotExist_ReturnsNoHolder()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		Assert.IsEmpty(FileHolderLocator.Find(temp.GetFilePath("missing.txt")));
 	}
 
@@ -26,7 +26,7 @@ public sealed class FileHolderLocatorTests
 		if (OperatingSystem.IsWindows())
 			Assert.Inconclusive("The locator answers on Windows.");
 
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("held.txt");
 		File.WriteAllText(path, "x");
 		using var held = new FileStream(path, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None);
@@ -40,7 +40,7 @@ public sealed class FileHolderLocatorTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("The locator answers on Windows.");
 
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("held.txt");
 		File.WriteAllText(path, "x");
 		using var held = new FileStream(path, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None);
@@ -57,7 +57,7 @@ public sealed class FileHolderLocatorTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("The locator answers on Windows.");
 
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		Directory.CreateDirectory(Path.Combine(temp.Path, "project", "engine"));
 		string path = Path.Combine(path1: temp.Path, path2: "project", path3: "engine", path4: "engine.dll");
 		File.WriteAllText(path, "x");
@@ -74,7 +74,7 @@ public sealed class FileHolderLocatorTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("The locator answers on Windows.");
 
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("held.txt");
 
 		// The child redirects its output to the file, so cmd.exe and the ping it starts hold the file open for the length of the run.

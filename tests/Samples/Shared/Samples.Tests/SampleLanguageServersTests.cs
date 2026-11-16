@@ -194,7 +194,7 @@ public sealed class SampleLanguageServersTests
 	[TestMethod]
 	public void LuaServerArchive_ExtractsOnce_AndReturnsTheExecutable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string archive = Path.Combine(directory.Path, "LuaLS.zip");
 		string executableName = OperatingSystem.IsWindows() ? "lua-language-server.exe" : "lua-language-server";
@@ -222,7 +222,7 @@ public sealed class SampleLanguageServersTests
 	[TestMethod]
 	public void LuaServerArchive_AfterTheFolderLosesAFolderOfFiles_RestoresThemAndKeepsTheFilesBesideThem()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string archive = Path.Combine(directory.Path, "LuaLS.zip");
 		WriteServerArchive(archive);
@@ -249,7 +249,7 @@ public sealed class SampleLanguageServersTests
 	[TestMethod]
 	public void LuaServerArchive_AfterAFileOfTheFolderChangesSize_RestoresItFromTheArchive()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string archive = Path.Combine(directory.Path, "LuaLS.zip");
 		WriteServerArchive(archive);

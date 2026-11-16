@@ -19,7 +19,7 @@ public sealed class SampleWindowRightPressTests
 	[TestMethod]
 	public async Task RightPress_InsideTheSelection_KeepsTheSelectionAndTheCaret()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -41,7 +41,7 @@ public sealed class SampleWindowRightPressTests
 	[TestMethod]
 	public async Task RightPress_OutsideTheSelection_MovesTheCaretToThePointerAndClearsTheSelection()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

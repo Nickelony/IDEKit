@@ -71,7 +71,7 @@ public sealed partial class DocumentTextViewBaseTests
 	[DataRow(true)]
 	public async Task Delete_LeavesNoActionBetweenTheCheckAndTheLease_SoTypingBetweenActionsIsNeverLost(bool deletesTheDirectory)
 	{
-		using var directory = new TemporaryDirectory();
+		using var directory = new TemporaryFolder();
 		string folder = Path.Combine(directory.Path, "folder");
 		Directory.CreateDirectory(folder);
 		string path = Path.Combine(folder, "document.txt");
@@ -124,7 +124,7 @@ public sealed partial class DocumentTextViewBaseTests
 	[TestMethod]
 	public async Task Delete_OfADocumentWhoseViewTheHostDetachedAndClosedMeanwhile_LeasesAndChecksOnlyTheViewsStillAttached()
 	{
-		using var directory = new TemporaryDirectory();
+		using var directory = new TemporaryFolder();
 		string path = Path.Combine(directory.Path, "document.txt");
 		File.WriteAllText(path, "initial");
 		Action? beforeNextAction = null;

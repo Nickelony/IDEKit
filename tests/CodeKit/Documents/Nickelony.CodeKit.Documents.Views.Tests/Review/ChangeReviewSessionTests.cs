@@ -1116,7 +1116,7 @@ public sealed class ChangeReviewSessionTests
 	// Two files and a coordinator whose dispatcher runs each action inline on the calling thread.
 	private sealed class ReviewHost : IAsyncDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 
 		internal ReviewHost()
 		{

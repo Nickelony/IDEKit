@@ -25,7 +25,7 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	public async Task CreateFile_WithANestedName_MakesTheFoldersAndOpensTheFile_AndUndoRemovesWhatItMade()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -52,7 +52,7 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	public async Task DeleteEntry_OfAFileAndOfAFolder_GoesToTheTrash_AndUndoPutsEachBackWithItsContent()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string trash = $"{directory.Path}.Trash";
 
 		try
@@ -88,14 +88,14 @@ public sealed class SampleExplorerTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(trash);
+			TemporaryFolder.DeleteBestEffort(trash);
 		}
 	}
 
 	[TestMethod]
 	public async Task DeleteEntry_OfAFileWithUnsavedText_IsRefused_AndKeepsTheFileAndItsTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -121,7 +121,7 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	public async Task RenameEntry_OfAnOpenFile_MovesTheFileThroughTheStore_SoItsTabFollows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -152,7 +152,7 @@ public sealed class SampleExplorerTests
 		int expectedQuestions
 	)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -189,7 +189,7 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	public async Task ACopyAndAMoveAfterTheUserStoppedTheQuestion_NeverAsk()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -230,7 +230,7 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	public async Task CreateFile_WhoseNameIsTaken_ReportsItAndChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -248,7 +248,7 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	public async Task DraggingAFileOntoAFolder_MovesItThroughTheStore_SoItsTabFollows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -302,8 +302,8 @@ public sealed class SampleExplorerTests
 	[DataRow(FileConflictPolicy.KeepBoth, "sample readme", 2)]
 	public async Task DroppingAFileWhoseNameIsTaken_AsksOnceAndFollowsTheAnswer(FileConflictPolicy answer, string expectedText, int expectedCount)
 	{
-		using var directory = new TemporaryDirectory("sample-");
-		using var elsewhere = new TemporaryDirectory("sample-outside-");
+		using var directory = new TemporaryFolder("sample-");
+		using var elsewhere = new TemporaryFolder("sample-outside-");
 
 		string outside = Path.Combine(elsewhere.Path, "README.md");
 		File.WriteAllText(outside, "from the system");
@@ -345,8 +345,8 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	public async Task DroppingFilesFromTheSystemOnAFolder_CopiesThemIn_AndDraggingOutOffersTheirPaths()
 	{
-		using var directory = new TemporaryDirectory("sample-");
-		using var elsewhere = new TemporaryDirectory("sample-outside-");
+		using var directory = new TemporaryFolder("sample-");
+		using var elsewhere = new TemporaryFolder("sample-outside-");
 
 		string outside = Path.Combine(elsewhere.Path, "dropped.txt");
 		File.WriteAllText(outside, "x");

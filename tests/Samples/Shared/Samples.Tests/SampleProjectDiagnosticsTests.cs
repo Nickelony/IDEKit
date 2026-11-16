@@ -25,7 +25,7 @@ public sealed class SampleProjectDiagnosticsTests
 	[TestMethod]
 	public async Task ACheckedFile_GetsAHoverThatShowsItsDiagnostics_AlthoughNoHoverProviderAnswersIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -45,7 +45,7 @@ public sealed class SampleProjectDiagnosticsTests
 	[TestMethod]
 	public async Task AMarkerTypedInAMarkdownEditor_IsMarkedThere_AndClearedWhenTheMarkerIsDeleted()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -79,7 +79,7 @@ public sealed class SampleProjectDiagnosticsTests
 	[TestMethod]
 	public async Task AMarkerOfAFileThatNoEditorShows_ReachesTheEditorOpenedLater()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "todo.txt");
 		File.WriteAllText(path, "buy milk\nFIXME the list\n");
 

@@ -52,7 +52,7 @@ public sealed class SampleEditorLookPerformanceTests
 	[TestMethod]
 	public async Task AFortyLineScrollFrame_OfTheModernLook_CostsAtMostAFewClassicFrames_AndNeitherPassesTheCeiling()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "long.lua");
 
 		File.WriteAllLines(

@@ -32,7 +32,7 @@ public sealed class SamplePanelsTaskProblemsTests
 	[TestMethod]
 	public void ShowTaskProblems_ListsEachProblemWithItsPlaceItsOffsetAndItsTask()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string path = Path.Combine(directory.Path, "other.lua");
 		var panels = new SamplePanels(directory.Path);
@@ -53,7 +53,7 @@ public sealed class SamplePanelsTaskProblemsTests
 	[TestMethod]
 	public void ShowTaskProblems_ANewSetOfTheTask_ReplacesTheRowsOfTheEarlierOne()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string first = Path.Combine(directory.Path, "first.lua");
 		string second = Path.Combine(directory.Path, "second.lua");
@@ -78,7 +78,7 @@ public sealed class SamplePanelsTaskProblemsTests
 	[TestMethod]
 	public void ShowTaskProblems_TwoTasks_KeepTheirOwnRows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string path = Path.Combine(directory.Path, "other.lua");
 		var panels = new SamplePanels(directory.Path);
@@ -93,7 +93,7 @@ public sealed class SamplePanelsTaskProblemsTests
 	[TestMethod]
 	public void ShowTaskProblems_AFileThatCannotBeReadAndAProblemWithNoFile_CountInTheTitleAndHaveNoRow()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string missing = Path.Combine(directory.Path, "missing.lua");
 		string present = Path.Combine(directory.Path, "present.lua");
@@ -112,7 +112,7 @@ public sealed class SamplePanelsTaskProblemsTests
 	[TestMethod]
 	public void ShowTaskProblems_APlaceBeyondTheText_HasNoRowAsAnyOtherProblemOfThatKind()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var panels = new SamplePanels(directory.Path);
 
@@ -127,7 +127,7 @@ public sealed class SamplePanelsTaskProblemsTests
 	[TestMethod]
 	public void ProblemFilterText_CutsTheRowsOfATask()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string path = Path.Combine(directory.Path, "other.lua");
 		var panels = new SamplePanels(directory.Path);

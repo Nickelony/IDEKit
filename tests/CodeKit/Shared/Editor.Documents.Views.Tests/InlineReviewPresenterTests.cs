@@ -545,7 +545,7 @@ public sealed class InlineReviewPresenterTests
 
 	private sealed class PresenterHost : IDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 		private readonly DocumentStore _store = new(new LocalDocumentFileSystem());
 
 		private PresenterHost()

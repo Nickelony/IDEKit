@@ -9,7 +9,7 @@ public sealed class SymbolicLinkResolverTests
 	[TestMethod]
 	public void Resolve_OfAFileThatIsNotALink_ReturnsThePathUnchanged()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("file.txt");
 		File.WriteAllText(path, "content");
@@ -20,7 +20,7 @@ public sealed class SymbolicLinkResolverTests
 	[TestMethod]
 	public void Resolve_OfAPathThatDoesNotExist_ReturnsThePathUnchanged()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("missing.txt");
 
@@ -45,7 +45,7 @@ public sealed class SymbolicLinkResolverTests
 	[TestMethod]
 	public void Resolve_OfALink_ReturnsTheFullPathOfTheTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = temp.GetFilePath("target.txt");
 		string link = temp.GetFilePath("link.txt");
@@ -59,7 +59,7 @@ public sealed class SymbolicLinkResolverTests
 	[TestMethod]
 	public void Resolve_OfAChainOfLinks_ReturnsTheFinalTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = temp.GetFilePath("target.txt");
 		string middle = temp.GetFilePath("middle.txt");
@@ -76,7 +76,7 @@ public sealed class SymbolicLinkResolverTests
 	[TestMethod]
 	public void Resolve_OfALinkWithARelativeTarget_ReturnsTheFullPathOfTheTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
 		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
@@ -91,7 +91,7 @@ public sealed class SymbolicLinkResolverTests
 	[TestMethod]
 	public void Resolve_OfADanglingLink_ReturnsThePathOfTheMissingTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = temp.GetFilePath("missing.txt");
 		string link = temp.GetFilePath("link.txt");
@@ -105,7 +105,7 @@ public sealed class SymbolicLinkResolverTests
 	[TestMethod]
 	public void Resolve_OfALinkLoop_ThrowsIOException()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string first = temp.GetFilePath("first.txt");
 		string second = temp.GetFilePath("second.txt");

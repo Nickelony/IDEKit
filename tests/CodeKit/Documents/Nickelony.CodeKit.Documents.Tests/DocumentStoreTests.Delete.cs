@@ -58,7 +58,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Delete_PathOccupiedByADirectory_ReportsIsDirectoryAndKeepsTracking()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
 		await using var store = new DocumentStore(fileSystem);
 

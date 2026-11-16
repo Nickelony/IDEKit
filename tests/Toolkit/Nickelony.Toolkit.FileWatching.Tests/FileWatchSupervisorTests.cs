@@ -1126,7 +1126,7 @@ public sealed partial class FileWatchSupervisorTests
 	public async Task HandleWatcherFailure_DecidesADeletionThroughTheTracker_NotTheFileSystem()
 	{
 		using var fixture = new TestHost();
-		using var folder = new TemporaryDirectory("WatchSupervisorDelta_");
+		using var folder = new TemporaryFolder("WatchSupervisorDelta_");
 
 		// The file exists on the real disk, but the scripted file system of the tracker lists no path, so only the tracker can call it deleted.
 		string stillOnDisk = LocalPath.Normalize(Path.Combine(folder.Path, "still-there.test"));

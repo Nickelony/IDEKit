@@ -14,7 +14,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task WriteAsync_ThenReadAll_RoundTripsTheTextTheFormatAndTheBaseStamp()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("notes.txt");
 
 		File.WriteAllBytes(path, [0xF8, 0xEC, 0x9A]);
@@ -48,7 +48,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task WriteAsync_ADocumentTwice_KeepsOneDraftWithTheNewerText()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot first = documents.CreateUntitled("one").Snapshot!;
@@ -69,7 +69,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task DeleteAsync_RemovesTheDraftAndSucceedsWhenThereIsNone()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot snapshot = documents.CreateUntitled("text").Snapshot!;
@@ -88,7 +88,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task DeleteAsync_AbsentFolder_HasNothingToDelete()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var drafts = new DocumentDraftStore(Path.Combine(temp.Path, "never-created"));
 
 		DocumentDraftResult result = await drafts.DeleteAsync(TestDocumentUris.NonFile, TestContext.CancellationToken);
@@ -100,7 +100,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task ReadAllAsync_AbsentFolder_HoldsNoDraft()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var drafts = new DocumentDraftStore(Path.Combine(temp.Path, "never-created"));
 
 		DocumentDraftReadResult read = await drafts.ReadAllAsync(TestContext.CancellationToken);
@@ -112,7 +112,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task ReadAllAsync_FileThatDoesNotParse_IsReportedAndLeftInPlace()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
 		var drafts = new DocumentDraftStore(temp.Path);
@@ -134,7 +134,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task WriteAsync_PublishThatFails_KeepsThePreviousDraftComplete()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot first = documents.CreateUntitled("kept").Snapshot!;
@@ -160,7 +160,7 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public async Task WriteAsync_FolderPathThatIsAFile_FailsWithWriteFailed()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
 		string blocker = temp.GetFilePath("drafts");

@@ -19,7 +19,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFileWhoseSourceAnotherProgramHolds_KeepsTheDestinationAndTheSource()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -49,7 +49,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_LeavesNeitherTheReplacedFileNorATemporaryItem()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -73,7 +73,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_DeletesTheReplacedFileThroughTheFileSystem()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new RecordingReplaceFileSystem();
 		await using var store = new DocumentStore(fileSystem);
 
@@ -99,7 +99,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_WhoseReplacedCopyCannotBeDeleted_StillRenamesTheDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new RecordingReplaceFileSystem { RefuseDeletes = true };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -124,7 +124,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_WhenTheMoveAndThePutBackBothFail_NamesWhereTheReplacedFileRemains()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new RecordingReplaceFileSystem { FailMovesFrom = 2 };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -153,7 +153,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolderWhoseSourceHoldsAFileAnotherProgramHolds_KeepsBothFolders()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -192,7 +192,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolderWhoseDestinationHoldsAFileAnotherProgramHolds_KeepsBothFolders()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -229,7 +229,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolder_LeavesNoTemporaryItemBehind()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -253,7 +253,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingFromASourceThatDoesNotExist_KeepsTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string destination = Path.Combine(temp.Path, "library");
@@ -273,7 +273,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingFromASourceThatIsAFile_KeepsTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string destination = Path.Combine(temp.Path, "library");
@@ -297,7 +297,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingWithACaseOnlyChange_RenamesInPlace()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "src");

@@ -9,7 +9,7 @@ public sealed class BookmarkWorkspaceStoreTests
 {
 	private const string StateFolderName = ".state";
 
-	private static WorkspaceStateStore CreateWorkspace(TemporaryDirectory directory, LocalPathComparisonPolicy? policy = null) =>
+	private static WorkspaceStateStore CreateWorkspace(TemporaryFolder directory, LocalPathComparisonPolicy? policy = null) =>
 		WorkspaceStateStore.CreateInWorkspace(directory.Path, StateFolderName, policy ?? LocalPathComparisonPolicy.CaseSensitive);
 
 	private static string FileOf(WorkspaceStateStore workspace) => Path.Combine(workspace.StateFolderPath, BookmarkWorkspaceStore.FileName);
@@ -30,7 +30,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_ThenTryLoad_RoundTripsTheLineNumbers()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		string documentId = directory.GetFilePath("script.lua");
@@ -43,7 +43,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_DuplicateAndUnorderedNumbers_AreStoredOnceInOrder()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		string documentId = directory.GetFilePath("script.lua");
@@ -56,7 +56,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_WritesOneFileForTheWholeWorkspaceAndNothingBesideTheDocument()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 
@@ -78,7 +78,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_KeepsTheEntriesOfTheOtherDocuments()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
@@ -96,7 +96,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_FromAnotherStoreOverTheSameFolder_KeepsTheEntryThatStoreWrote()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 
 		var first = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 		var second = new BookmarkWorkspaceStore(CreateWorkspace(directory));
@@ -114,7 +114,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_FromManyThreadsAndTwoStores_LosesNoEntry()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		BookmarkWorkspaceStore[] stores = [new(CreateWorkspace(directory)), new(CreateWorkspace(directory))];
 		const int count = 24;
 		bool[] saved = new bool[count];
@@ -135,7 +135,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_EmptySet_RemovesTheEntryOfTheDocumentOnly()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
@@ -154,7 +154,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_EmptySetForADocumentWithNoEntry_CreatesNoFile()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 
 		Assert.IsTrue(new BookmarkWorkspaceStore(workspace).TrySave(TestDocumentUris.Of(directory.GetFilePath("a.lua")), []));
@@ -165,7 +165,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySave_DegenerateSet_FailsAndKeepsTheEntry()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		string documentId = directory.GetFilePath("a.lua");
@@ -179,7 +179,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryLoad_NothingStored_SucceedsWithAnEmptyList()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		Assert.IsEmpty(Load(store, directory.GetFilePath("never-saved.lua")));
@@ -192,8 +192,8 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TrySaveAndTryLoad_OfADocumentOutsideTheRoot_StoreItByItsFullPath()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
-		using var elsewhere = new TemporaryDirectory("bookmark-elsewhere-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		using var elsewhere = new TemporaryFolder("bookmark-elsewhere-");
 
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
@@ -210,8 +210,8 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TheStoredKeysAreRelative_SoACopiedWorkspaceKeepsItsBookmarks()
 	{
-		using var original = new TemporaryDirectory("bookmark-workspace-");
-		using var copy = new TemporaryDirectory("bookmark-workspace-");
+		using var original = new TemporaryFolder("bookmark-workspace-");
+		using var copy = new TemporaryFolder("bookmark-workspace-");
 
 		new BookmarkWorkspaceStore(CreateWorkspace(original)).TrySave(TestDocumentUris.Of(Path.Combine(original.Path, "lib", "util.lua")), [12]);
 
@@ -226,7 +226,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void WhereCaseIsIgnored_TwoSpellingsOfADocumentShareOneEntry()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory, LocalPathComparisonPolicy.CaseInsensitive);
 		var store = new BookmarkWorkspaceStore(workspace);
 
@@ -243,7 +243,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void WhereCaseMatters_TwoSpellingsOfADocumentAreTwoEntries()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory, LocalPathComparisonPolicy.CaseSensitive));
 
 		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "util.lua")), [1]);
@@ -259,7 +259,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[DataRow("inmemory://model/1")]
 	public void ADocumentThatIsNoFile_ReportsFailureAndWritesNothing(string documentUri)
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 
@@ -282,7 +282,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[DataRow("{\"documents\": {\"a.lua\": [1]}}")]
 	public void AFileThatDoesNotParseOrHasAnUnknownVersion_FailsEveryOperationAndStaysAsItWas(string content)
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 		Directory.CreateDirectory(workspace.StateFolderPath);
@@ -302,7 +302,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void ASave_KeepsThePropertiesOfTheFileThatThisVersionDoesNotKnow()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 		Directory.CreateDirectory(workspace.StateFolderPath);
@@ -319,7 +319,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void AnEntryThatAHandEditMadeNullOrUnsorted_LoadsAsTheNormalizedSet()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 		Directory.CreateDirectory(workspace.StateFolderPath);
@@ -333,7 +333,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryRename_MovesTheEntryToTheKeyOfTheNewDocument()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
@@ -354,7 +354,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryRename_WhenNothingIsStoredForTheOldDocument_ClearsWhatTheNewOneHeld()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
@@ -374,7 +374,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryRename_WhenNoFileExists_SucceedsAndCreatesNone()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 
 		Assert.IsTrue(
@@ -390,7 +390,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryRename_WhenTheNewDocumentHoldsNumbers_ReplacesThemWithTheOldOnes()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
@@ -409,7 +409,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryRename_OfADocumentToItself_SucceedsAndChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		string documentId = directory.GetFilePath("a.lua");
@@ -423,7 +423,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryRename_ToASpellingThatDiffersInCaseOnly_WhereCaseIsIgnored_KeepsTheEntry()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory, LocalPathComparisonPolicy.CaseInsensitive));
 
 		store.TrySave(TestDocumentUris.Of(directory.GetFilePath("a.lua")), [3]);
@@ -436,8 +436,8 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void TryRename_FromInsideTheRootToOutsideIt_KeysTheEntryByTheFullPath()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
-		using var elsewhere = new TemporaryDirectory("bookmark-elsewhere-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		using var elsewhere = new TemporaryFolder("bookmark-elsewhere-");
 
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
@@ -455,7 +455,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	[TestMethod]
 	public void NullArguments_Throw()
 	{
-		using var directory = new TemporaryDirectory("bookmark-workspace-");
+		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave(null!, [1]));

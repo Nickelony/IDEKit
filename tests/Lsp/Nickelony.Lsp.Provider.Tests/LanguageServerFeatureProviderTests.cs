@@ -715,7 +715,7 @@ public sealed class LanguageServerFeatureProviderTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 

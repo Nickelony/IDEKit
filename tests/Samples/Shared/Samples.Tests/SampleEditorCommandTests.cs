@@ -40,7 +40,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetContext_OfTheActiveDocument_AnswersItsSelectionTheOpenTabsAndTheirUnsavedState()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -78,7 +78,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetContext_NamesTheVersionOfTheStoreThatAnEditAnswersAndTheDiagnosticsCompareWith()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -114,7 +114,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetContext_AnOpenDocumentOutsideTheOpenFolder_IsLeftOutByTheCommandsAndNotByASecondRule()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -143,7 +143,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GoTo_AndSelect_MoveTheEditorOfTheNamedDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -204,7 +204,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GoTo_APositionOutsideTheDocument_IsRefusedAndMovesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -229,7 +229,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task OpenDocument_OfAFileThatIsNotOpen_ShowsItInATabAndMakesItActive()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -252,7 +252,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task OpenDocument_OutsideTheOpenFolderOrOfAMissingFile_IsRefused()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -280,7 +280,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task OpenDocument_ADriveRelativeTextOrAForeignScheme_ShowsNoTabAndReadsNoFile()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -328,7 +328,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task RunCommand_RunsAnActionCommandOfTheWindowAndRefusesTheOnesAnAgentMustNotReach()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -356,7 +356,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task RunCommand_AnActionThatDestroysTheWorkOfThePerson_IsRefusedAndLeavesTheTabAndItsText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -400,7 +400,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task RunCommand_EveryIdOfTheFixedList_IsAnActionTheBridgeExposesAndNoEditorCommand()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -452,7 +452,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_OfADocumentWithProblems_AnswersEachWithItsRangeSeverityCodeAndSource()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -493,7 +493,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_AfterTheTextMoved_ReportsWhereEachDiagnosticIsNow()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -526,7 +526,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_TheCountIsBounded_AndTheAnswerSaysHowManyThereAre()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -557,7 +557,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_AfterAnEdit_NamesAnOlderVersionUntilTheAnalysisOfTheEditFinishes()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -594,7 +594,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_OfASetAServerComputedBeforeAnEdit_NamesTheTextBeforeTheEditEvenWhenItArrivesAfterTheEdit()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -640,7 +640,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_OfASetAServerStatesNoVersionFor_NamesTheStoreVersionAtTheDelivery()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -675,7 +675,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_OfAFileThatIsNotOpen_AnswersEmptyAndNotOpen_AndAMissingFileIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -708,7 +708,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetWorkspaceDiagnostics_ListsTheOpenDocumentsThatHaveProblems()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -744,7 +744,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDocumentSymbols_OfAnOpenLuaDocument_ListsItsFunctionsWithTheirPositions()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -775,7 +775,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task GetDocumentSymbols_OfAFileThatIsNotOpen_IsUnavailableUntilItIsOpened()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -797,7 +797,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task SearchWorkspaceSymbols_WithNoLanguageServerRunning_IsUnavailableWithAReason()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -815,7 +815,7 @@ public sealed class SampleEditorCommandTests
 	[TestMethod]
 	public async Task TheDiagnosticsSymbolsAndProposeCommands_AreOffered_WithTheirKinds()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

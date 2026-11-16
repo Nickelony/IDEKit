@@ -23,7 +23,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task OpeningTabs_ApplyTheIndentationEachFileShows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -50,7 +50,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task OpeningATabThatShowsNoIndentation_TakesTheTabSizeOfTheSettings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -70,7 +70,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task SavingTheSettings_GivesTheNewTabSizeToTheTabsThatShowNoIndentation()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -94,7 +94,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task UseIndentation_ChangesWhatTheTabKeyInsertsAndLeavesTheText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -125,7 +125,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task ConvertIndentationToTabs_ConvertsTheActivePaneAsOneUndoStep_AndKeepsTheOtherPane()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -160,7 +160,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task ConvertIndentationToSpaces_KeepsATabAfterTheFirstCharacter()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -185,7 +185,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task ConversionThatChangesNothing_ReportsItAndMakesNoUndoStep()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -211,7 +211,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task ReindentSpaces_ResizesTheLevelsOfTheTextToTheIndentSize()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -237,7 +237,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task ReindentSpaces_OfTextAlreadyAtTheIndentSize_ReportsItAndChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -263,7 +263,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task TheToolTip_SaysWhetherTheStyleAndTheSizeWereDetectedOrAreTheDefaults()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -299,7 +299,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task ConvertingInOneViewOfASplit_GivesTheOtherViewTheSameOptionsAndKeepsItsCaretOnItsText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -333,7 +333,7 @@ public sealed class SampleIndentationTests
 	[TestMethod]
 	public async Task IndentationCommands_AreTheThreeConversionCommandsOfTheEditMenu()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

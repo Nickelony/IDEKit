@@ -14,7 +14,7 @@ public sealed class SampleWindowTreeListThemeTests
 	[TestMethod]
 	public async Task ToggleTheme_RestylesTheExplorerBetweenTheLightAndTheDarkValuesOfTheKeys()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -38,7 +38,7 @@ public sealed class SampleWindowTreeListThemeTests
 	[TestMethod]
 	public async Task AKeyOfTheApplication_WinsOverBothVariantsOfThePackage_UntilItIsRemoved()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

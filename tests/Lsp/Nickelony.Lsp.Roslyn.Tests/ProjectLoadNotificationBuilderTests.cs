@@ -12,7 +12,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_ForARootWithOneSolution_OpensTheSolution()
 	{
-		using var root = new TemporaryDirectory("roslyn-solution-");
+		using var root = new TemporaryFolder("roslyn-solution-");
 		string solutionPath = CreateFile(root.Path, "App.slnx");
 		CreateFile(root.Path, "src", "App", "App.csproj");
 
@@ -32,7 +32,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_ForARootWithProjectsOnly_OpensEveryProjectOfTheLanguageAndSkipsBuildAndHiddenFolders()
 	{
-		using var root = new TemporaryDirectory("roslyn-projects-");
+		using var root = new TemporaryFolder("roslyn-projects-");
 
 		string app = CreateFile(root.Path, "App", "App.csproj");
 		string library = CreateFile(root.Path, "src", "Library", "Library.csproj");
@@ -60,7 +60,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_ForARootWithTwoSolutions_OpensTheProjectsInstead()
 	{
-		using var root = new TemporaryDirectory("roslyn-two-solutions-");
+		using var root = new TemporaryFolder("roslyn-two-solutions-");
 
 		CreateFile(root.Path, "App.sln");
 		CreateFile(root.Path, "App.slnx");
@@ -83,7 +83,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_ForVisualBasic_OpensTheVisualBasicProjects()
 	{
-		using var root = new TemporaryDirectory("roslyn-vb-");
+		using var root = new TemporaryFolder("roslyn-vb-");
 		CreateFile(root.Path, "App", "App.csproj");
 		string legacy = CreateFile(root.Path, "Legacy", "Legacy.vbproj");
 
@@ -102,7 +102,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_ForBothLanguages_OpensTheProjectsOfEachInOneNotification()
 	{
-		using var root = new TemporaryDirectory("roslyn-mixed-");
+		using var root = new TemporaryFolder("roslyn-mixed-");
 
 		string app = CreateFile(root.Path, "App", "App.csproj");
 		string legacy = CreateFile(root.Path, "Legacy", "Legacy.vbproj");
@@ -122,8 +122,8 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_WithAMaximum_CapsTheProjectsAcrossTheRootsShallowestFirst()
 	{
-		using var first = new TemporaryDirectory("roslyn-cap-first-");
-		using var second = new TemporaryDirectory("roslyn-cap-second-");
+		using var first = new TemporaryFolder("roslyn-cap-first-");
+		using var second = new TemporaryFolder("roslyn-cap-second-");
 
 		string shallow = CreateFile(first.Path, "Shallow.csproj");
 
@@ -147,7 +147,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_WithAZeroMaximum_SendsNothing()
 	{
-		using var root = new TemporaryDirectory("roslyn-disabled-");
+		using var root = new TemporaryFolder("roslyn-disabled-");
 		CreateFile(root.Path, "App.sln");
 
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 };
@@ -165,7 +165,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_ForRootsWithoutProjectsOrThatDoNotExist_SendsNothing()
 	{
-		using var root = new TemporaryDirectory("roslyn-empty-");
+		using var root = new TemporaryFolder("roslyn-empty-");
 		CreateFile(root.Path, "Program.cs");
 
 		string missing = Path.Combine(root.Path, "missing");
@@ -192,7 +192,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_WithAFolderMaximum_StopsTheWalkAtTheCapShallowestFirst()
 	{
-		using var root = new TemporaryDirectory("roslyn-folder-cap-");
+		using var root = new TemporaryFolder("roslyn-folder-cap-");
 
 		string first = CreateFile(root.Path, "a", "A.csproj");
 		string second = CreateFile(root.Path, "b", "B.csproj");
@@ -217,7 +217,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_WithAFolderMaximum_VisitsNoFolderBeyondTheCapEvenWhenItHoldsFewProjects()
 	{
-		using var root = new TemporaryDirectory("roslyn-folder-cap-deep-");
+		using var root = new TemporaryFolder("roslyn-folder-cap-deep-");
 		CreateFile(root.Path, "one", "two", "three", "Deep.csproj");
 
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = 3 };
@@ -235,7 +235,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_WithoutAFolderMaximum_WalksEveryFolder()
 	{
-		using var root = new TemporaryDirectory("roslyn-folder-uncapped-");
+		using var root = new TemporaryFolder("roslyn-folder-uncapped-");
 		string deep = CreateFile(root.Path, "one", "two", "three", "Deep.csproj");
 
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = null };
@@ -255,8 +255,8 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_WithAFolderMaximum_SharesTheCapAcrossTheRoots()
 	{
-		using var first = new TemporaryDirectory("roslyn-folder-share-first-");
-		using var second = new TemporaryDirectory("roslyn-folder-share-second-");
+		using var first = new TemporaryFolder("roslyn-folder-share-first-");
+		using var second = new TemporaryFolder("roslyn-folder-share-second-");
 
 		string inFirst = CreateFile(first.Path, "First.csproj");
 
@@ -279,7 +279,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_WithACanceledToken_ThrowsOperationCanceledException()
 	{
-		using var root = new TemporaryDirectory("roslyn-canceled-");
+		using var root = new TemporaryFolder("roslyn-canceled-");
 		CreateFile(root.Path, "App", "App.csproj");
 
 		using var cancellation = new CancellationTokenSource();
@@ -298,7 +298,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Profile_PassesItsTokenToTheWalk()
 	{
-		using var root = new TemporaryDirectory("roslyn-profile-canceled-");
+		using var root = new TemporaryFolder("roslyn-profile-canceled-");
 		CreateFile(root.Path, "App", "App.csproj");
 
 		using var cancellation = new CancellationTokenSource();
@@ -314,7 +314,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Profile_BuildsTheSessionStartNotificationsOfItsLanguage()
 	{
-		using var root = new TemporaryDirectory("roslyn-profile-");
+		using var root = new TemporaryFolder("roslyn-profile-");
 		string solutionPath = CreateFile(root.Path, "App.sln");
 
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp);
@@ -332,7 +332,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 	[TestMethod]
 	public void Build_ForARootWithALinkToAFolder_OpensTheProjectsBehindItOnce()
 	{
-		using var root = new TemporaryDirectory("roslyn-link-");
+		using var root = new TemporaryFolder("roslyn-link-");
 
 		string app = CreateFile(root.Path, "App", "App.csproj");
 

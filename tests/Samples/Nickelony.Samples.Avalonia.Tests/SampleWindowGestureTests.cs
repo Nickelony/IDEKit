@@ -12,7 +12,7 @@ public sealed class SampleWindowGestureTests
 	[TestMethod]
 	public async Task TwoQuickTapsOfShift_RunTheCommandPalette()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -36,7 +36,7 @@ public sealed class SampleWindowGestureTests
 	[TestMethod]
 	public async Task AKeyBetweenTheTapsOfShift_RunsNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

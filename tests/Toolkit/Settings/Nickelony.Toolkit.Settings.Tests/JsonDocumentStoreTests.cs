@@ -34,7 +34,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_ThenLoadAsyncInAnotherStore_RoundTripsTheDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 
 		JsonDocumentSaveResult saved = await CreateStore(path).SaveAsync(new FakeSettings { Name = "tomb", Size = 42 }, Token);
@@ -51,7 +51,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public void Load_OfAMissingFile_ReportsMissingAndHoldsTheDefaults()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		JsonDocumentStore<FakeSettings> store = CreateStore(temp.GetFilePath("settings.json"));
 
 		JsonDocumentLoadResult<FakeSettings> load = store.Load();
@@ -64,7 +64,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public void Current_BeforeAnyLoad_IsTheNormalizedDefaults()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var store = new JsonDocumentStore<FakeSettings>(
 			filePath: temp.GetFilePath("settings.json"),
@@ -79,7 +79,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task LoadAsync_AppliesTheNormalizeStepToWhatTheFileHolds()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":"x","Size":9000}""", Token);
 
@@ -92,7 +92,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_AppliesTheNormalizeStepToTheDocumentItWrites()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path, FakeSettings.Clamp);
@@ -110,7 +110,7 @@ public sealed class JsonDocumentStoreTests
 	[DataRow("""{"Size":"large"}""", "could not be converted")]
 	public async Task LoadAsync_OfAFileThatIsNoDocument_RejectsItWithAReasonAndHoldsTheDefaults(string json, string reasonPart)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, json, Token);
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -126,7 +126,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_OverARejectedFile_WritesNothingAndKeepsTheFileByteForByte()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		byte[] original = Encoding.UTF8.GetBytes("{ a hand edit with a mistake, \r\n  \"Size\": }");
@@ -147,7 +147,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_BeforeAnyLoad_StillRefusesToOverwriteARejectedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -161,7 +161,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task ReloadAsync_AfterTheUserFixesARejectedFile_ReadsItAndAcceptsSaves()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -180,7 +180,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task ReloadAsync_AfterTheUserRemovesARejectedFile_ReportsMissingAndAcceptsSaves()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -197,7 +197,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task Reject_BecauseTheHostRefusedTheContent_RefusesSavesUntilTheNextLoad()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":"valid json"}""", Token);
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -218,7 +218,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_WhenThePublishFails_KeepsTheOldFileWholeAndTheOldDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -247,7 +247,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAValidHandEdit_WritesNothingReloadsTheEditAndReportsAConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -279,7 +279,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_AfterABrokenHandEdit_KeepsTheFileRejectsItAndReportsAConflictWithTheReason()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -303,7 +303,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_AfterTheFileWasDeletedOrCreatedMeanwhile_ReportsAConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string deletedPath = temp.GetFilePath("deleted.json");
 		JsonDocumentStore<FakeSettings> deleted = CreateStore(deletedPath);
@@ -326,7 +326,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_AfterTheFileWasRewrittenWithTheSameBytes_StillSaves()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -342,7 +342,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAHandEdit_RaisesChangedAfterTheStoreIsFreeSoAHandlerCanSaveAgain()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -363,7 +363,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_ToAFolderThatDoesNotExist_CreatesTheFolder()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = Path.Combine(path1: temp.Path, path2: "nested", path3: "deeper", path4: "settings.json");
 
 		JsonDocumentSaveResult saved = await CreateStore(path).SaveAsync(new FakeSettings(), Token);
@@ -375,7 +375,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_WithATokenCanceledBeforeTheCall_ReportsCanceledAndWritesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		using var canceled = new CancellationTokenSource();
 		await canceled.CancelAsync();
@@ -389,7 +389,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task LoadAsync_WithATokenCanceledBeforeTheCall_ReportsCanceledAndKeepsTheCurrentDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -407,7 +407,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task ReloadAsync_RaisesChangedWithTheLoad_AndSaveRaisesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -430,7 +430,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task ReloadAsync_WithADispatcher_PostsTheChangedEvent()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var dispatcher = new RecordingUiDispatcher();
 
@@ -452,7 +452,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task ReloadAsync_WithACanceledToken_RaisesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		JsonDocumentStore<FakeSettings> store = CreateStore(temp.GetFilePath("settings.json"));
 		int raised = 0;
@@ -470,7 +470,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public async Task SaveAsync_FromTwoCallersAtOnce_LeavesOneCompleteDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
@@ -488,7 +488,7 @@ public sealed class JsonDocumentStoreTests
 	[DataRow(JsonDocumentConflictPolicy.Merge)]
 	public async Task SaveAsync_OverAFileWithComments_WritesTheFormOfTheDocumentAndDropsTheComments(JsonDocumentConflictPolicy policy)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 
 		await File.WriteAllTextAsync(
@@ -527,7 +527,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public void Constructor_WithoutTheTypeInfoOrTheDefaults_Throws()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => new JsonDocumentStore<FakeSettings>(path, null!, static () => new FakeSettings()));
@@ -537,7 +537,7 @@ public sealed class JsonDocumentStoreTests
 	[TestMethod]
 	public void Reject_WithABlankReason_Throws()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		JsonDocumentStore<FakeSettings> store = CreateStore(temp.GetFilePath("settings.json"));
 
 		Assert.ThrowsExactly<ArgumentException>(() => store.Reject(" "));

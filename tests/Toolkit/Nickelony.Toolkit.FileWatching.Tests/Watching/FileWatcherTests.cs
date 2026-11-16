@@ -9,7 +9,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_FoldsDeleteThenCreateForSamePathIntoOneChange()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherCoalesce_");
+		using var folder = new TemporaryFolder("FileWatcherCoalesce_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -43,7 +43,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_NormalizesEquivalentPathFormsBeforeCoalescing()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherNormalize_");
+		using var folder = new TemporaryFolder("FileWatcherNormalize_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -80,7 +80,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDeleteCreateRetryIsNeeded_FoldsTheRetriedPairIntoOneChange()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRetryPair_");
+		using var folder = new TemporaryFolder("FileWatcherRetryPair_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -139,7 +139,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_FileSystemWatcherFactoryThrows_ReturnsStartupFailedAndException()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherFactoryThrow_");
+		using var folder = new TemporaryFolder("FileWatcherFactoryThrow_");
 		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
@@ -159,7 +159,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_FileSystemWatcherFactoryReturnsNull_ReturnsStartupFailedAndDisposesWatcher()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherFactoryNull_");
+		using var folder = new TemporaryFolder("FileWatcherFactoryNull_");
 		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
@@ -179,7 +179,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_WhenAWatcherReportsAnErrorWhileItIsStarting_StopsAndNotifiesInsteadOfDroppingTheError()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherActivationError_");
+		using var folder = new TemporaryFolder("FileWatcherActivationError_");
 
 		string rootFolder = folder.Path;
 		int watcherFailedCallCount = 0;
@@ -215,7 +215,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void HandleWatcherFailure_ForAWatcherOutsideTheCurrentSet_IsIgnored()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherSuperseded_");
+		using var folder = new TemporaryFolder("FileWatcherSuperseded_");
 		int watcherFailedCallCount = 0;
 
 		using var watcher = new FileWatcher(
@@ -240,7 +240,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_AfterStartupFailureOnSameInstance_ReturnsDisposed()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRetryAfterFailure_");
+		using var folder = new TemporaryFolder("FileWatcherRetryAfterFailure_");
 		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
@@ -263,7 +263,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchFails_RetainsBatchForRetry()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRetry_");
+		using var folder = new TemporaryFolder("FileWatcherRetry_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -318,7 +318,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchIsCanceled_RetainsBatchForRetry()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherCanceled_");
+		using var folder = new TemporaryFolder("FileWatcherCanceled_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -372,7 +372,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchKeepsFailing_LogsBoundedRetryAndGivesUp()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherBackoff_");
+		using var folder = new TemporaryFolder("FileWatcherBackoff_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -426,7 +426,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchKeepsFailing_ReportsWatcherFailureAfterBoundedRetries()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherEscalate_");
+		using var folder = new TemporaryFolder("FileWatcherEscalate_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -469,7 +469,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenTheRootWasRenamed_ReportsAWatcherFailureAndDispatchesNothing()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRenamedRoot_");
+		using var folder = new TemporaryFolder("FileWatcherRenamedRoot_");
 
 		string rootFolder = Path.Combine(folder.Path, "root");
 		string movedFolder = Path.Combine(folder.Path, "moved");
@@ -511,7 +511,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchEscalates_StopsWatchingAndDropsTheBatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherEscalationDrop_");
+		using var folder = new TemporaryFolder("FileWatcherEscalationDrop_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -555,7 +555,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_DuringActiveDispatch_DoesNotFaultDispatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherDispose_");
+		using var folder = new TemporaryFolder("FileWatcherDispose_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -597,7 +597,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchFailsAfterDisposal_DropsTheDrainedBatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherDisposeNoFlush_");
+		using var folder = new TemporaryFolder("FileWatcherDisposeNoFlush_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -652,7 +652,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DisposeAsync_DuringActiveDispatch_DropsRequeuedBatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherDisposeRetry_");
+		using var folder = new TemporaryFolder("FileWatcherDisposeRetry_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -707,7 +707,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DisposeAsync_ConcurrentCallers_BothCompleteWithoutFaults()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherConcurrentDispose_");
+		using var folder = new TemporaryFolder("FileWatcherConcurrentDispose_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -749,7 +749,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_WithinDispatchCallback_CompletesWithoutBlockingDispatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherReentrant_");
+		using var folder = new TemporaryFolder("FileWatcherReentrant_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -780,7 +780,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_DuringActiveDispatch_CancelsTheDispatchCancellationToken()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherDisposeToken_");
+		using var folder = new TemporaryFolder("FileWatcherDisposeToken_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -824,7 +824,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task ReportErrorForTest_WithPendingChanges_WaitsForFailureHandlerBeforeRecoveryDispatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRecoveryOrdering_");
+		using var folder = new TemporaryFolder("FileWatcherRecoveryOrdering_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -876,7 +876,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Dispose_WhenPendingChangesExistAndNoDispatchIsActive_DropsBufferedBatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherDisposeFlush_");
+		using var folder = new TemporaryFolder("FileWatcherDisposeFlush_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -904,7 +904,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Dispose_WhenBufferedChangesExist_DoesNotDeadlockCallerContext()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherDisposeContext_");
+		using var folder = new TemporaryFolder("FileWatcherDisposeContext_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -949,7 +949,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_UsesConfiguredWatchSpecifications()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherSpecs_");
+		using var folder = new TemporaryFolder("FileWatcherSpecs_");
 		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
@@ -970,7 +970,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task ReportErrorForTest_ConcurrentWithDispose_LeavesNoActiveWatchers()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherErrorDispose_");
+		using var folder = new TemporaryFolder("FileWatcherErrorDispose_");
 		string rootFolder = folder.Path;
 
 		for (int i = 0; i < 50; i++)
@@ -1006,7 +1006,7 @@ public sealed class FileWatcherTests
 		// observed callback instead of forcing every iteration to win the race.
 		for (int iteration = 0; iteration < 10 && observedFailureCount == 0; iteration++)
 		{
-			using var folder = new TemporaryDirectory("FileWatcherRealError_");
+			using var folder = new TemporaryFolder("FileWatcherRealError_");
 			string watchedDirectory = Path.Combine(folder.Path, "watched");
 			Directory.CreateDirectory(watchedDirectory);
 
@@ -1045,7 +1045,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void ReportErrorForTest_WhenFailureHandlerThrows_LogsWarningAndStopsWatching()
 	{
-		using var folder = new TemporaryDirectory("FileWatchFailureCallback_");
+		using var folder = new TemporaryFolder("FileWatchFailureCallback_");
 		string rootFolder = folder.Path;
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
@@ -1076,7 +1076,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_AfterFailure_ResetsFailureReportingForNextFailureSequence()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRestart_");
+		using var folder = new TemporaryFolder("FileWatcherRestart_");
 
 		string rootFolder = folder.Path;
 		int failureCount = 0;
@@ -1106,7 +1106,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Start_ConcurrentWithDispose_LeavesNoActiveWatchers()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherStartDispose_");
+		using var folder = new TemporaryFolder("FileWatcherStartDispose_");
 		string rootFolder = folder.Path;
 
 		for (int i = 0; i < 50; i++)
@@ -1133,7 +1133,7 @@ public sealed class FileWatcherTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void Start_WhenAlreadyStarted_ReportsAlreadyRunning()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherAlreadyRunning_");
+		using var folder = new TemporaryFolder("FileWatcherAlreadyRunning_");
 
 		using var watcher = new FileWatcher(
 			folder.Path,
@@ -1151,7 +1151,7 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_ForwardsCreatedFileThroughDebouncedDispatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRealEvents_");
+		using var folder = new TemporaryFolder("FileWatcherRealEvents_");
 		var dispatchedBatch = new TaskCompletionSource<FileChangeBatch>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		string filePath = Path.Combine(folder.Path, "created.ext");
@@ -1188,7 +1188,7 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_ForwardsRenamedFileThroughDebouncedDispatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRealRename_");
+		using var folder = new TemporaryFolder("FileWatcherRealRename_");
 
 		string originalPath = Path.Combine(folder.Path, "original.ext");
 		string renamedPath = Path.Combine(folder.Path, "renamed.ext");
@@ -1230,7 +1230,7 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_RenameIntoTheWatchedSet_SuppressesTheNonMatchingEndpoint()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRealRenameFilterIn_");
+		using var folder = new TemporaryFolder("FileWatcherRealRenameFilterIn_");
 
 		string originalPath = Path.Combine(folder.Path, "original.other");
 		string renamedPath = Path.Combine(folder.Path, "renamed.ext");
@@ -1294,7 +1294,7 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_WithTheWildcardFilter_DeliversACreatedChangeForANewDirectory()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRealDirectoryCreated_");
+		using var folder = new TemporaryFolder("FileWatcherRealDirectoryCreated_");
 
 		string directoryPath = Path.Combine(folder.Path, "created-folder");
 		string normalizedDirectoryPath = LocalPath.Normalize(directoryPath);
@@ -1339,8 +1339,8 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_WithAFileFilter_DeliversNoChangeForACreatedOrMovedDirectoryWhoseNameDoesNotMatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherRealDirectoryFiltered_");
-		using var outsideFolder = new TemporaryDirectory("FileWatcherRealDirectorySource_");
+		using var folder = new TemporaryFolder("FileWatcherRealDirectoryFiltered_");
+		using var outsideFolder = new TemporaryFolder("FileWatcherRealDirectorySource_");
 
 		string movedSourcePath = Path.Combine(outsideFolder.Path, "moved-folder");
 		string movedPath = Path.Combine(folder.Path, "moved-folder");
@@ -1400,14 +1400,14 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Constructor_WithEmptyWatchSpecifications_ThrowsArgumentException()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherValidation_");
+		using var folder = new TemporaryFolder("FileWatcherValidation_");
 		Assert.ThrowsExactly<ArgumentException>(() => new FileWatcher(folder.Path, (_, _) => Task.CompletedTask, []));
 	}
 
 	[TestMethod]
 	public void Start_ThroughTheInterface_ReportsStartedThenAlreadyRunning_AndDisposeIsTerminal()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherInterface_");
+		using var folder = new TemporaryFolder("FileWatcherInterface_");
 
 		IFileWatcher watcher = new FileWatcher(
 			folder.Path,
@@ -1427,7 +1427,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DisposeAsync_WhenALifetimeCancellationCallbackThrows_StillCompletesDisposal()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherThrowingCancelCallback_");
+		using var folder = new TemporaryFolder("FileWatcherThrowingCancelCallback_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -1460,7 +1460,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_DuringFailedDispatch_DropsTheDrainedBatch()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherDisposeRace_");
+		using var folder = new TemporaryFolder("FileWatcherDisposeRace_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -1521,7 +1521,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenOwnerDisposesFromTheFailureNotification_DisposesWithoutThrowing()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherOwnerDisposeRecovery_");
+		using var folder = new TemporaryFolder("FileWatcherOwnerDisposeRecovery_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
@@ -1574,7 +1574,7 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenOwnerRestartsTheWatcher_NotifiesAgainAfterANewFailureSequence()
 	{
-		using var folder = new TemporaryDirectory("FileWatcherEscalationRestart_");
+		using var folder = new TemporaryFolder("FileWatcherEscalationRestart_");
 
 		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];

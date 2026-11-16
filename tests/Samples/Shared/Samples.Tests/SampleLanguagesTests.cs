@@ -153,7 +153,7 @@ public sealed class SampleLanguagesTests
 	[TestMethod]
 	public void AFolderOfFiles_AddsALanguageWithNoCode()
 	{
-		using var directory = new TemporaryDirectory("languages-");
+		using var directory = new TemporaryFolder("languages-");
 		string ini = Path.Combine(directory.Path, "ini");
 		Directory.CreateDirectory(ini);
 
@@ -178,7 +178,7 @@ public sealed class SampleLanguagesTests
 	[TestMethod]
 	public void AMalformedConfiguration_ThrowsWhenTheLanguageIsUsed()
 	{
-		using var directory = new TemporaryDirectory("languages-");
+		using var directory = new TemporaryFolder("languages-");
 		string broken = Path.Combine(directory.Path, "broken");
 		Directory.CreateDirectory(broken);
 

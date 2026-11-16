@@ -25,7 +25,7 @@ public sealed class ApplicationIconWriterTests
 		);
 	}
 
-	private static string MakeBundle(TemporaryDirectory directory, byte[]? plist = null)
+	private static string MakeBundle(TemporaryFolder directory, byte[]? plist = null)
 	{
 		string bundle = directory.GetFilePath("Test.app");
 
@@ -35,7 +35,7 @@ public sealed class ApplicationIconWriterTests
 		return bundle;
 	}
 
-	private static ApplicationIconRequest EveryTarget(TemporaryDirectory directory, IconImageSet source, string executable)
+	private static ApplicationIconRequest EveryTarget(TemporaryFolder directory, IconImageSet source, string executable)
 	{
 		return new()
 		{
@@ -49,13 +49,13 @@ public sealed class ApplicationIconWriterTests
 		};
 	}
 
-	private static string ThemeFile(TemporaryDirectory directory, int size) =>
+	private static string ThemeFile(TemporaryFolder directory, int size) =>
 		Path.Combine(directory.Path, "staging", "share", "icons", "hicolor", $"{size}x{size}", "apps", "tomb-editor.png");
 
 	[TestMethod]
 	public async Task WriteAsync_OneLargePngForEveryTarget_WritesAnExecutableAnIcoABundleAnIcnsAndALinuxTree()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
@@ -126,7 +126,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_TheSameSizeOnEveryTarget_HoldsTheSamePixels()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
@@ -162,7 +162,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ASource256PixelsWide_ReportsTheLargeSizesOfTheMacAndLinuxTargetsAsMissing()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
@@ -184,7 +184,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WithUpscalingAllowed_FillsTheLargeSizesOfEveryTargetAndReportsThem()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
@@ -202,7 +202,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ATargetThatCannotTakeTheIcon_IsReportedAndTheOthersAreStillWritten()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
@@ -223,7 +223,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ADamagedImageOfASizeOneTargetNeeds_FailsThatTargetAndWritesTheOthers()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 
 		var source = new IconImageSet([
 			IconImage.FromPng(IcnsTestHelpers.Pattern(1024, 9)),
@@ -260,7 +260,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ADamagedImageOfAWindowsSize_FailsTheExecutableAndTheIcoFileAndWritesTheOthers()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
@@ -303,7 +303,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AnExecutableWithNoResourceSection_ReportsNoResourceSection()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeImageTestHelpers.Build(null), TestContext.CancellationToken);
@@ -319,7 +319,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AFileThatIsNoExecutable_ReportsNotAnExecutableAndKeepsTheFile()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string file = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllTextAsync(file, "not a pe file", TestContext.CancellationToken);
@@ -336,7 +336,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AMissingExecutable_ReportsTargetNotFound()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 
 		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(
 			new ApplicationIconRequest { Source = Source(256), ExecutablePath = directory.GetFilePath("nope.exe") },
@@ -349,7 +349,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ExecutableOptions_ChooseTheResourceIds()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
@@ -376,7 +376,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ABundleNameAndSizes_AreUsedForTheBundleAndTheStandaloneIcnsFile()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 
 		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(
 			new ApplicationIconRequest
@@ -407,7 +407,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ACanceledToken_ReportsCanceledForEveryTarget()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string executable = directory.GetFilePath("PLAY.exe");
 		using var cancellation = new CancellationTokenSource();
 
@@ -448,7 +448,7 @@ public sealed class ApplicationIconWriterTests
 	[DataRow("IcnsFilePath", "")]
 	public async Task WriteAsync_AnArgumentOfALaterTargetThatIsInvalid_ThrowsBeforeAnyTargetIsWritten(string property, string value)
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 
 		string executable = directory.GetFilePath("PLAY.exe");
 		byte[] original = PeFile();
@@ -476,7 +476,7 @@ public sealed class ApplicationIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ARequestWhoseSourceIsNull_ThrowsArgumentNullBeforeAnyTargetIsWritten()
 	{
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			ApplicationIconWriter.WriteAsync(
@@ -510,7 +510,7 @@ public sealed class ApplicationIconWriterTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("The shell belongs to Windows.");
 
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 
 		string copy = await ShellExecutableTestHelpers.CopyWithIconAsync(
 			directory,
@@ -559,7 +559,7 @@ public sealed class ApplicationIconWriterTests
 		if (!File.Exists(source))
 			Assert.Inconclusive($"{source} does not exist.");
 
-		using var directory = new TemporaryDirectory("icons-all-");
+		using var directory = new TemporaryFolder("icons-all-");
 		string copy = directory.GetFilePath("hostname.exe");
 
 		File.Copy(source, copy);

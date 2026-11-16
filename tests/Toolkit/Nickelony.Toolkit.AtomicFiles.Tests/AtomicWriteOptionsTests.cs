@@ -21,7 +21,7 @@ public sealed class AtomicWriteOptionsTests
 	[TestMethod]
 	public void Primitives_Default_ActOnTheLocalFileSystem()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string staged = temp.GetFilePath("staged.txt");
 		string destination = temp.GetFilePath("destination.txt");
@@ -71,7 +71,7 @@ public sealed class AtomicWriteOptionsTests
 	[TestMethod]
 	public void Primitives_DefaultFileExists_IsTrueForAFileOnly()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string file = temp.GetFilePath("file.txt");
 		File.WriteAllText(file, "content");
 

@@ -96,7 +96,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using CoordinatorTestHost fixture = host;
 		view = new ProbeTextView("text-view");
 
-		using var elsewhere = new TemporaryDirectory();
+		using var elsewhere = new TemporaryFolder();
 		otherPath = Path.Combine(elsewhere.Path, "other.txt");
 		File.WriteAllText(otherPath, "the other document");
 

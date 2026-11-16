@@ -163,7 +163,7 @@ public sealed partial class DocumentTextViewBaseTests
 		var view = new TestTextView();
 
 		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 
 		int renamed = 0;
@@ -571,7 +571,7 @@ public sealed partial class DocumentTextViewBaseTests
 	// supplies a queue. The disposal runs the queue while the coordinator stops, so a test that fails early does not hang.
 	private sealed class CoordinatorTestHost : IAsyncDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 		private readonly QueuedDispatch? _queue;
 
 		public CoordinatorTestHost(QueuedDispatch? queue = null)

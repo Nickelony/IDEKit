@@ -14,9 +14,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 [TestClass]
 public sealed class FakeCompilerTests
 {
-	private static TemporaryDirectory CreateFolder()
+	private static TemporaryFolder CreateFolder()
 	{
-		var directory = new TemporaryDirectory("compiler-");
+		var directory = new TemporaryFolder("compiler-");
 
 		Directory.CreateDirectory(Path.Combine(directory.Path, "lib"));
 		Directory.CreateDirectory(Path.Combine(directory.Path, ".hidden"));
@@ -29,7 +29,7 @@ public sealed class FakeCompilerTests
 		return directory;
 	}
 
-	private static (int ExitCode, string[] Lines) Run(TemporaryDirectory directory, params string[] args)
+	private static (int ExitCode, string[] Lines) Run(TemporaryFolder directory, params string[] args)
 	{
 		var output = new StringWriter();
 		int exitCode = FakeCompiler.Run(args, output, workingDirectory: directory.Path);
@@ -40,7 +40,7 @@ public sealed class FakeCompilerTests
 	[TestMethod]
 	public void Check_PrintsOneLineForEachFindingAndTheCountsLast()
 	{
-		using TemporaryDirectory directory = CreateFolder();
+		using TemporaryFolder directory = CreateFolder();
 
 		(int exitCode, string[] lines) = Run(directory, FakeCompiler.CheckMode, directory.Path);
 
@@ -62,7 +62,7 @@ public sealed class FakeCompilerTests
 	[TestMethod]
 	public void Check_OneFile_ReadsOnlyThatFileAndNamesItRelativeToTheWorkingFolder()
 	{
-		using TemporaryDirectory directory = CreateFolder();
+		using TemporaryFolder directory = CreateFolder();
 
 		(_, string[] clean) = Run(directory, FakeCompiler.CheckMode, Path.Combine("lib", "util.lua"));
 		(_, string[] findings) = Run(directory, FakeCompiler.CheckMode, directory.GetFilePath("main.lua"));
@@ -75,7 +75,7 @@ public sealed class FakeCompilerTests
 	[TestMethod]
 	public void Check_ACleanFolder_ExitsWithZero()
 	{
-		using var directory = new TemporaryDirectory("compiler-");
+		using var directory = new TemporaryFolder("compiler-");
 		File.WriteAllText(directory.GetFilePath("main.lua"), "local a = 1\n");
 
 		(int exitCode, string[] lines) = Run(directory, FakeCompiler.CheckMode, ".");
@@ -87,7 +87,7 @@ public sealed class FakeCompilerTests
 	[TestMethod]
 	public void Lint_PrintsEachFileOnceWithAnIndentedLineForEachOfItsFindings()
 	{
-		using TemporaryDirectory directory = CreateFolder();
+		using TemporaryFolder directory = CreateFolder();
 
 		(int exitCode, string[] lines) = Run(directory, FakeCompiler.LintMode, ".");
 
@@ -109,7 +109,7 @@ public sealed class FakeCompilerTests
 	[TestMethod]
 	public void Run_WithNoModeOrAMissingFile_PrintsWhyAndExitsWithTwo()
 	{
-		using TemporaryDirectory directory = CreateFolder();
+		using TemporaryFolder directory = CreateFolder();
 
 		(int noMode, string[] usage) = Run(directory);
 		(int missing, string[] error) = Run(directory, FakeCompiler.CheckMode, "missing.lua");
@@ -123,7 +123,7 @@ public sealed class FakeCompilerTests
 	[TestMethod]
 	public void Watch_PrintsAPassBetweenABeginAndAnEndLineAndAnotherPassAfterAFileChanged()
 	{
-		using var directory = new TemporaryDirectory("compiler-");
+		using var directory = new TemporaryFolder("compiler-");
 		File.WriteAllText(directory.GetFilePath("main.lua"), "-- TODO: first\n");
 
 		using var stop = new CancellationTokenSource();

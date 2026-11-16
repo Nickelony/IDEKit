@@ -29,7 +29,7 @@ public sealed class WorkspaceStateStoreLocationTests
 	[TestMethod]
 	public void CreateInWorkspace_CreatesNothingOnDisk()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var store = WorkspaceStateStore.CreateInWorkspace(temp.Path, ".state", LocalPathComparisonPolicy.ForCurrentPlatform);
 

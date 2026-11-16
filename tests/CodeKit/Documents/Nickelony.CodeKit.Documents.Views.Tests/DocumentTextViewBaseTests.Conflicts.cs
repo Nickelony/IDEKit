@@ -349,7 +349,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		second.PublishPendingEdits();
 
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string newPath = await ChangeIdentityAsync(host, kind, destination.Path);
 
 		Assert.AreEqual(newPath, first.DocumentUri?.LocalPath);
@@ -413,7 +413,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		other.Type("1\nB\n3\n4\nB5\n");
 		other.PublishPendingEdits();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		string newPath = await ChangeIdentityAsync(host, IdentityChange.Rename, destination.Path);
 
 		Assert.IsTrue(conflicted.HasConflict);

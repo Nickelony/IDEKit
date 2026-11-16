@@ -21,7 +21,7 @@ public sealed class SamplePanelsWorkspaceProblemsTests
 	[TestMethod]
 	public void ShowWorkspaceProblems_ListsEachProblemOfAFileNoTabShowsWithItsPlaceAndOffset()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string path = Path.Combine(directory.Path, "other.lua");
 		const string text = "local a = 1\nlocal unused = 2\n";
@@ -44,7 +44,7 @@ public sealed class SamplePanelsWorkspaceProblemsTests
 	[TestMethod]
 	public void ShowWorkspaceProblems_SkipsAFileATabShowsAndAFileThatCannotBeRead()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string shown = Path.Combine(directory.Path, "shown.lua");
 		string missing = Path.Combine(directory.Path, "missing.lua");
@@ -64,7 +64,7 @@ public sealed class SamplePanelsWorkspaceProblemsTests
 	[TestMethod]
 	public void ShowWorkspaceProblems_WithNoFiles_ClearsTheRows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var panels = new SamplePanels(directory.Path);
 

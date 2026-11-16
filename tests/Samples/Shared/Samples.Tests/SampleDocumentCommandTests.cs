@@ -43,7 +43,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FindInFiles_AnswersTheMatchesOfEveryFile_ReadingAnOpenDocumentFromItsEditor()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -88,7 +88,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ReadLocations_AfterTheTextChanged_ReportsThePositionsOfTheTextThatTheSearchRead()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -130,7 +130,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FindInFiles_WithNoSearch_TakesTheSearchOfTheFindAndReplaceWindow()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -149,7 +149,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task EveryFindCommand_WithNothingToFind_IsUnavailableAndSaysHowToGiveIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -177,7 +177,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FindAll_OfADocumentThatIsNotActive_AnswersItsMatchesCutToTheRequestedCount()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -210,7 +210,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FindNextAndFindPrevious_SelectTheMatchAndAnswerTheSelection_AndNoMatchIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -249,7 +249,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FindAll_WithAPatternThatBacktracksPastTheTimeout_IsUnavailableAndNotAFailure()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -272,7 +272,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ReplaceAll_ReplacesEveryMatchAsOneUndoStep_AndAnswersTheCountAndTheDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -309,7 +309,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ReplaceAll_WithNoReplacement_TakesTheReplaceTextOfTheWindow_AndNoMatchReplacesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -345,7 +345,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task TrimWhitespace_OfADocumentThatIsNotActive_AnswersTheDocumentAfterTheChange()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -372,7 +372,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task Format_WithoutAProvider_TrimsTheTrailingWhitespaceAndAnswersTheDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -396,7 +396,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task Format_WithAProvider_AppliesItsEditsAndAnswersTheDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -427,7 +427,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task OpenLink_OpensTheFileTheRequireNames_AndAtACaretOutsideALinkIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -467,7 +467,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task CallHierarchy_ListsOneLevelPerRequest_FromTheFirstCallersDownToTheMainChunk()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -524,7 +524,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task OutgoingCalls_ListTheCalleesOfTheFunction_AndRefuseACaretOutsideAFunctionAndARowThatDoesNotExist()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -560,7 +560,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ChangeColor_ListsTheWaysToWriteTheColorAtTheCaretInTheQuickPick_AndWritesTheOneTheUserAccepts()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -611,7 +611,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ChangeColor_WithAPresentationIndex_WritesItAsOneUndoStep_AndRefusesAnIndexThatDoesNotExist()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -653,7 +653,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ChangeColor_ForADocumentWithoutAColorProvider_IsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -675,7 +675,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ToggleHierarchyRow_WithoutAnOpenHierarchy_IsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -691,7 +691,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ExpandSelection_GrowsAlongTheRangesOfTheProvider_ShrinkGoesBack_AndWithoutAProviderBothAreUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -753,7 +753,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FormatSelection_WithAProviderAndASelection_FormatsOnlyTheSelectedLines()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -800,7 +800,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task Format_WhoseEditsOverlap_IsUnavailableAndLeavesTheText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -834,7 +834,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ToggleComment_AnswersTheDocument_AndADocumentWithoutLineCommentsIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -864,7 +864,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ToggleBlockComment_WrapsTheSelectionInTheBlockCommentOfTheLanguage()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -891,7 +891,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task AQuote_ClosesInCode_AndStaysOpenInAComment()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -922,7 +922,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task EnterAfterACommentLine_ContinuesTheComment()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -946,7 +946,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task TheLineCommands_ChangeTheLinesOfTheCaretAndAnswerTheDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -985,7 +985,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task ConvertIndentationToTabs_AnswersTheDocumentAfterTheChange()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1009,7 +1009,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task Revert_DropsTheUnsavedChangesAndAnswersTheDocumentAsItIsOnDisk()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1036,7 +1036,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task CloseTab_OfACleanTab_ClosesItAndAnswersTheTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1057,7 +1057,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task CloseTab_WhoseQuestionIsCanceled_IsUnavailableAndKeepsTheTabAndItsChanges()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1080,7 +1080,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task CloseTab_WhoseSaveFails_IsUnavailableWithTheFailureAndKeepsTheTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1110,7 +1110,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task GoToDefinition_InThisDocument_AnswersTheSelectionWhereTheCaretIs_AndNoDefinitionIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1140,7 +1140,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task GoToTypeDefinition_AndGoToDeclaration_MoveTheCaret_AndWithoutAProviderAreUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1194,7 +1194,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task GoToImplementation_OneLocationMovesTheCaret_SeveralFillTheReferencesPanel_NoneIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1252,7 +1252,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task GoToDefinition_IntoAnotherDocument_AnswersTheSelectionOfThatDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1291,7 +1291,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FindReferences_AnswersEveryReferenceWithItsPositionAndLine()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1327,7 +1327,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task FindReferences_LeavesOutTheMentionsOfTheNameInCommentsAndStrings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1354,7 +1354,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task NextProblem_SelectsTheProblemsInTurnAndAnswersTheSelection_AndADocumentWithoutProblemsIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1397,7 +1397,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task Split_OfADocumentThatIsNotActive_AnswersTheNewTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1420,7 +1420,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task Preview_OfAMarkdownDocument_AnswersTheTab_AndAnyOtherDocumentIsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -1448,7 +1448,7 @@ public sealed class SampleDocumentCommandTests
 	[TestMethod]
 	public async Task EveryCommandOfADocument_WithNoTabOpen_IsUnavailableWithTheReason()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

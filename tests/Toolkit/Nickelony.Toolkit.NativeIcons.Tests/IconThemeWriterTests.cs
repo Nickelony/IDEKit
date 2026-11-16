@@ -20,7 +20,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ASource1024PixelsWide_WritesAPngForEveryDefaultSizeAtTheRightPath()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 
 		IconTargetResult result = await IconThemeWriter.WriteAsync(
 			rootPath: directory.Path,
@@ -49,7 +49,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ASvg_IsWrittenToTheScalableFolder()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 		byte[] svg = Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"/>");
 
 		IconTargetResult result = await IconThemeWriter.WriteAsync(
@@ -70,7 +70,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ASourceWithoutTheLargeSizes_WritesTheOthersAndReportsTheMissingOnes()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 
 		IconTargetResult result = await IconThemeWriter.WriteAsync(
 			rootPath: directory.Path,
@@ -88,7 +88,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WithUpscalingAllowed_WritesTheLargeSizeAndReportsIt()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 
 		IconTargetResult result = await IconThemeWriter.WriteAsync(
 			rootPath: directory.Path,
@@ -110,7 +110,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ACustomThemeContextAndSizes_AreUsedForThePaths()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 
 		IconTargetResult result = await IconThemeWriter.WriteAsync(
 			rootPath: directory.Path,
@@ -136,7 +136,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AnImageOfTheExactSize_KeepsItsStoredBytes()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 		IconImageSet source = Source(48, 256);
 
 		await IconThemeWriter.WriteAsync(
@@ -156,7 +156,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AnIcoSourceWithBitmapImages_WritesPngFiles()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 		RasterImage raster = IcnsTestHelpers.Pattern(32, 4);
 		var source = new IconImageSet([IconImage.FromBitmap(raster)]);
 
@@ -177,7 +177,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ARunOnAnExistingTree_ReplacesTheFiles()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 		string path = IconPath(directory.Path, 32, "app");
 
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -198,7 +198,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ARootThatDoesNotExistYet_IsCreated()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 		string root = Path.Combine(directory.Path, "staging", "usr");
 
 		await IconThemeWriter.WriteAsync(
@@ -215,7 +215,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_OnlyASvgAndNoSquareImage_WritesTheSvgAndReportsTheSizes()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 
 		var source = new IconImageSet([
 			new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4]))),
@@ -237,7 +237,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_NoSquareImageAndNoSvg_ReportsNoImagesAndWritesNothing()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 
 		var source = new IconImageSet([
 			new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4]))),
@@ -257,7 +257,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ACanceledToken_ReportsCanceled()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 		using var cancellation = new CancellationTokenSource();
 
 		await cancellation.CancelAsync();
@@ -275,7 +275,7 @@ public sealed class IconThemeWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ARootBelowAFile_ReportsFailed()
 	{
-		using var directory = new TemporaryDirectory("icons-theme-");
+		using var directory = new TemporaryFolder("icons-theme-");
 		string file = directory.GetFilePath("file");
 
 		await File.WriteAllTextAsync(file, "x", TestContext.CancellationToken);

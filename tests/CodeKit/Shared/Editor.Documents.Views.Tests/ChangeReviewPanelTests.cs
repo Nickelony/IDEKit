@@ -431,7 +431,7 @@ public sealed class ChangeReviewPanelTests
 	// Two open files, each with a view that holds its text, a coordinator whose dispatcher runs each action inline, and a review of both.
 	private sealed class ReviewHost : IDisposable
 	{
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 		private readonly DocumentStore _store = new(new LocalDocumentFileSystem());
 		private readonly Dictionary<string, StringView> _views = [];
 

@@ -10,7 +10,7 @@ public sealed class DocumentStoreRoundTripTests
 	[TestMethod]
 	public async Task Commit_PreservesTheByteOrderMarkOfTheOpenedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string filePath = Path.Combine(temp.Path, "script.lua");
 		TextFileFormat format = new(TextEncoding.Utf8, true, LineTerminatorStyle.Lf);
@@ -53,7 +53,7 @@ public sealed class DocumentStoreRoundTripTests
 	[TestMethod]
 	public async Task RenameFolder_MovesFilesAndRebasesTrackedDocuments()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string sourceDirectory = Path.Combine(temp.Path, "folder");
 		Directory.CreateDirectory(sourceDirectory);
 

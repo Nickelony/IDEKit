@@ -43,7 +43,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task NewFile_OpensAnUntitledTabThatIsCleanAndNamedFromItsUri()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -76,7 +76,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task ASplitOfAnUntitledDocument_ShowsTheSameDocument_AndFollowsItsSaveAs()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -116,7 +116,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task SaveAs_GivesTheTabTheFile_AndTheNameOfTheUntitledDocumentIsFreeAgain()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -153,7 +153,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task SaveAs_ToAFileThatExists_IsUnavailable_AndTheDocumentStaysUntitled()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -180,7 +180,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task Save_OfAnUntitledDocument_AsksForAFile_AndWritesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -214,7 +214,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task Save_OfAnUntitledDocumentWhenNoFileIsChosen_IsUnavailable_AndWritesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -239,7 +239,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task SaveAs_ThroughTheMenuCommand_AsksForAFile_AndACanceledQuestionChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -273,7 +273,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task ClosingADirtyUntitledTab_AsksAsADirtyFileDoes()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -312,7 +312,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task ClosingADirtyUntitledTabWithSave_WritesTheChosenFile_AndAKeptAnswerKeepsTheTabOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -344,7 +344,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task ACleanUntitledTab_ClosesWithoutAQuestion()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -370,7 +370,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task AnUntitledTab_IsNotRememberedWithTheOpenTabs()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -395,7 +395,7 @@ public sealed class SampleUntitledTests
 	[TestMethod]
 	public async Task ACommandThatTakesAPath_AcceptsTheUriOfAnUntitledDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

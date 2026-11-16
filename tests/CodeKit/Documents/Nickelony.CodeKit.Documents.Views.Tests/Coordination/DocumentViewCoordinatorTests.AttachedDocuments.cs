@@ -229,7 +229,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task AttachedDocumentChanged_AFolderRename_MovesTheAttachedDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 
 		string destinationPath = Path.Combine(destination.Path, "moved");
 

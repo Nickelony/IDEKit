@@ -21,14 +21,14 @@ public sealed class SamplePanelsProblemsTests
 	[TestMethod]
 	public void ProblemsTitle_WithNoProblems_IsJustTheName()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		Assert.AreEqual("Problems", new SamplePanels(directory.Path).ProblemsTitle);
 	}
 
 	[TestMethod]
 	public void ProblemsTitle_WithProblems_NamesTheCountsOfErrorsAndWarnings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var panels = new SamplePanels(directory.Path);
 
@@ -55,7 +55,7 @@ public sealed class SamplePanelsProblemsTests
 	[TestMethod]
 	public void ProblemFilterText_CutsTheRowsAndTheTitleSaysHowManyAreShown()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var panels = new SamplePanels(directory.Path);
 
@@ -89,7 +89,7 @@ public sealed class SamplePanelsProblemsTests
 	[TestMethod]
 	public void Problems_OfSeveralSourcesAndFiles_ComeSourceByFileByPlace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string first = Path.Combine(directory.Path, "a.lua");
 		string second = Path.Combine(directory.Path, "b.lua");
@@ -122,7 +122,7 @@ public sealed class SamplePanelsProblemsTests
 	[TestMethod]
 	public void Problems_AfterTheFilterHidesAFile_ReturnWhenTheFilterClears()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var panels = new SamplePanels(directory.Path);
 

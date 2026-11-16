@@ -519,7 +519,7 @@ public sealed class TextFileCodecTests
 	[TestMethod]
 	public void TextFileCodec_AnAnsiFileOnDisk_ReadsThroughTheCodePageAndWritesBackByteForByte()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("strings.txt");
 

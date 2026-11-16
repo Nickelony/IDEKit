@@ -14,7 +14,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_WhenTheMoveThrowsAndThePutBackThrows_NamesWhereTheReplacedFileRemains()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new ScriptedMoveFileSystem { ThrowOnMoves = [2, 3] };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -42,7 +42,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_WhenTheMoveThrowsAndThePutBackWorks_FailsTheMoveAndKeepsTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new ScriptedMoveFileSystem { ThrowOnMoves = [2] };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -67,7 +67,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolder_WhenTheMoveThrowsAndThePutBackThrows_NamesWhereTheReplacedFolderRemains()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new ScriptedMoveFileSystem { ThrowOnMoves = [2, 3] };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -95,7 +95,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolder_WhenTheMoveThrowsAndThePutBackWorks_FailsTheMoveAndKeepsTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new ScriptedMoveFileSystem { ThrowOnMoves = [2] };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -120,7 +120,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_WhenTheMoveLeavesItsStateUnknown_NamesTheAsideCopy()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new ScriptedMoveFileSystem { UnknownOnMove = 2 };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -148,7 +148,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolder_WhenTheMoveLeavesItsStateUnknown_NamesTheAsideCopy()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new ScriptedMoveFileSystem { UnknownOnMove = 2 };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -177,7 +177,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFileWithALongName_SetsItAsideAndReplacesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -201,7 +201,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolderWithALongName_SetsItAsideAndReplacesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");

@@ -212,7 +212,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		// The host generates Lua stubs outside the workspace and declares their folder as a LuaLS library in .luarc.json,
 		// so the server sees the stubs only through that declaration.
-		using var library = new TemporaryDirectory("LuaLibrary_");
+		using var library = new TemporaryFolder("LuaLibrary_");
 
 		File.WriteAllText(library.GetFilePath("Generated.lua"), "---@meta\r\n" + "function generated_function() end\r\n");
 
@@ -885,8 +885,8 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			{
 				// A constructor that throws never reaches Dispose, so the temp roots are cleaned up here:
 				// a malformed archive or a missing binary cannot leak them.
-				TemporaryDirectory.DeleteBestEffort(_extractionRoot);
-				TemporaryDirectory.DeleteBestEffort(WorkspaceRoot);
+				TemporaryFolder.DeleteBestEffort(_extractionRoot);
+				TemporaryFolder.DeleteBestEffort(WorkspaceRoot);
 
 				throw;
 			}
@@ -897,8 +897,8 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		public void Dispose()
 		{
-			TemporaryDirectory.DeleteBestEffort(WorkspaceRoot);
-			TemporaryDirectory.DeleteBestEffort(_extractionRoot);
+			TemporaryFolder.DeleteBestEffort(WorkspaceRoot);
+			TemporaryFolder.DeleteBestEffort(_extractionRoot);
 		}
 	}
 

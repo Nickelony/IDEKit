@@ -22,7 +22,7 @@ public sealed class SampleFileReloaderTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task WatchFolder_AfterAWatcherError_ReloadsALaterChange()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "watched.lua");
 		File.WriteAllText(path, "one");
 
@@ -85,7 +85,7 @@ public sealed class SampleFileReloaderTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task WatchFolder_LeavesOutTheChangesOfTheIgnoredFolder()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		string ignoredFolder = Path.Combine(directory.Path, ".state");
 		string ignored = Path.Combine(ignoredFolder, "tabs.json");
@@ -126,7 +126,7 @@ public sealed class SampleFileReloaderTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task WatchFolder_WithALogger_PassesItToTheWatchers()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		using var logger = new RecordingLogger();
 
 		await SampleTestHost.RunAsync(async () =>

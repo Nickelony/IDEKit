@@ -16,7 +16,7 @@ public sealed class DocumentStoreBinaryFileTests
 	[TestMethod]
 	public async Task Open_FileWithAZeroByte_FailsWithBinaryFileAndTracksNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("tool.exe");
 
 		File.WriteAllBytes(path, s_binaryBytes);
@@ -35,7 +35,7 @@ public sealed class DocumentStoreBinaryFileTests
 	[TestMethod]
 	public async Task Open_FileWhoseZeroByteLiesPastTheProbe_OpensAsText()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("long.txt");
 
 		byte[] bytes = new byte[8001];
@@ -55,7 +55,7 @@ public sealed class DocumentStoreBinaryFileTests
 	[TestMethod]
 	public async Task Open_Utf16FileWithAByteOrderMark_OpensAsText()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("wide.txt");
 
 		File.WriteAllBytes(path, [0xFF, 0xFE, 0x61, 0x00, 0x62, 0x00]);
@@ -71,7 +71,7 @@ public sealed class DocumentStoreBinaryFileTests
 	[TestMethod]
 	public async Task Open_FileWithAZeroByteWhenACandidateIsUtf16_OpensAsText()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("wide.txt");
 
 		File.WriteAllBytes(path, [0x61, 0x00, 0x62, 0x00]);
@@ -88,7 +88,7 @@ public sealed class DocumentStoreBinaryFileTests
 	[TestMethod]
 	public async Task Reload_FileThatBecameBinary_FailsWithBinaryFileAndKeepsTheText()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("notes.txt");
 
 		File.WriteAllText(path, "notes");

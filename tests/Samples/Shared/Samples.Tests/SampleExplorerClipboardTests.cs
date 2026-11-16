@@ -40,7 +40,7 @@ public sealed class SampleExplorerClipboardTests
 	[TestMethod]
 	public async Task CopyThenPaste_CopiesTheFileIntoTheFolderUnderTheFocus_AndSelectsTheCopy()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -80,7 +80,7 @@ public sealed class SampleExplorerClipboardTests
 	[TestMethod]
 	public async Task CutThenPaste_MovesTheFileThroughTheStore_SoItsTabFollows_AndUndoMovesItBack()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -127,7 +127,7 @@ public sealed class SampleExplorerClipboardTests
 	[TestMethod]
 	public async Task Paste_OntoAFileInAFolder_GoesIntoThatFolder_AndAsksTheConflictQuestionOnce()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -177,7 +177,7 @@ public sealed class SampleExplorerClipboardTests
 	[TestMethod]
 	public async Task APasteWithNothingOnTheClipboard_ChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

@@ -35,7 +35,7 @@ public sealed class DocumentStoreFormatChangeTests
 	[TestMethod]
 	public async Task Commit_AfterAReplacementWithNewTerminatorsAndTheirStyle_WritesTheNewTerminators()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("lines.txt");
 
 		File.WriteAllBytes(path, "one\r\ntwo\r\nthree\r\n"u8.ToArray());
@@ -63,7 +63,7 @@ public sealed class DocumentStoreFormatChangeTests
 	[TestMethod]
 	public async Task Discard_AfterAReplacementWithNewTerminators_RestoresTheTerminatorsAndTheirStyle()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("lines.txt");
 
 		File.WriteAllBytes(path, "one\r\ntwo\r\n"u8.ToArray());
@@ -86,7 +86,7 @@ public sealed class DocumentStoreFormatChangeTests
 	[TestMethod]
 	public async Task Replace_OfTheStyleAlone_ForATextWithoutATerminator_MarksTheDocumentDirtyAndSavesTheSameBytes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("single.txt");
 
 		File.WriteAllBytes(path, "one line"u8.ToArray());
@@ -113,7 +113,7 @@ public sealed class DocumentStoreFormatChangeTests
 	[TestMethod]
 	public async Task Replace_OfTheSameTerminatorsAndStyle_ChangesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("lines.txt");
 
 		File.WriteAllBytes(path, "one\ntwo\n"u8.ToArray());
@@ -152,7 +152,7 @@ public sealed class DocumentStoreFormatChangeTests
 
 		foreach ((TextFileFormat format, byte[] expected, string label) in cases)
 		{
-			using var temp = new TemporaryDirectory();
+			using var temp = new TemporaryFolder();
 			string path = temp.GetFilePath("text.txt");
 
 			File.WriteAllBytes(path, "café"u8.ToArray());
@@ -176,7 +176,7 @@ public sealed class DocumentStoreFormatChangeTests
 	[TestMethod]
 	public async Task Commit_AfterAReplacementWithAnEncodingThatCannotHoldTheText_FailsAndKeepsTheFile_AndDiscardRestoresTheEncoding()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("text.txt");
 		byte[] original = "日本"u8.ToArray();
@@ -207,7 +207,7 @@ public sealed class DocumentStoreFormatChangeTests
 	[TestMethod]
 	public async Task Reload_WithAnEncoding_ForADocumentWithUnsavedChanges_ReportsUnsavedChanges_AndSucceedsOnceTheChangesAreDiscarded()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("text.txt");
 
 		// The Czech letters U+0159 U+011B U+0161 in Windows-1250.

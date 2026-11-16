@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.NativeIcons.Tests;
 /// </summary>
 internal sealed class DesktopTreeTestHost : IDisposable
 {
-	private readonly TemporaryDirectory _directory = new("icons-desktop-");
+	private readonly TemporaryFolder _directory = new("icons-desktop-");
 
 	/// <summary>The folder that stands for the home folder of the user.</summary>
 	internal string Home => Path.Combine(_directory.Path, "home");

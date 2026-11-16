@@ -24,7 +24,7 @@ public sealed class SampleEditorLookTests
 	[TestMethod]
 	public async Task AnEditorThatOpens_HasTheModernLook_WithoutTheDottedLineOfTheEngine()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -50,7 +50,7 @@ public sealed class SampleEditorLookTests
 	[TestMethod]
 	public async Task ToggleModernLook_PutsTheEnginesMarginsAndOptionsBack_AndTakesThemAwayAgain()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -83,7 +83,7 @@ public sealed class SampleEditorLookTests
 	[TestMethod]
 	public async Task TheModernLook_KeepsTheTextPaddingLastInTheGutter_WhenAMarginJoinsLater()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -112,7 +112,7 @@ public sealed class SampleEditorLookTests
 #endif
 	public async Task TheModernLook_GivesALineAtLeastTheHeightOfMonaco_AndSwitchingItOffLeavesTheHeightTheEngineDrawsByItself()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -150,7 +150,7 @@ public sealed class SampleEditorLookTests
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public async Task AnEditor_LetsTheScrollBarsFloatOverTheText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

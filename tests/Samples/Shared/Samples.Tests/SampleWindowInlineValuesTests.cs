@@ -17,7 +17,7 @@ public sealed class SampleWindowInlineValuesTests
 	[TestMethod]
 	public async Task TheValues_FollowTheCaretLine_AndAreRemovedWhenTurnedOff()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

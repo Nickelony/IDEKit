@@ -22,7 +22,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task MainWindow_OpensBothDocumentsAndShowsCompletionForATypedWord()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -49,7 +49,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task CommandPalette_OpensInTheMainWindowAndRunsTheCommandOfTheActiveRow()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -72,7 +72,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task CommandPalette_EscapeClosesThePopupWithoutRunningACommand()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -96,7 +96,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task Diagnostics_OfTheSampleFile_ReportTheMarkerAndTheTrailingWhitespace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -122,7 +122,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task SignatureHelp_InsideACallOfALibraryFunction_ShowsThePopup()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -147,7 +147,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task CodeActions_OnALineWithTrailingWhitespace_OpenTheMenu()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -167,7 +167,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task Save_WritesTheTextAndClearsTheChangeMarkers()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -191,7 +191,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task Format_WithoutAFormattingProvider_TrimsTheTrailingWhitespace()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -217,7 +217,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task TheTrimCommand_ActsOnTheActivePane()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -244,7 +244,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task SavingTheSettings_SwitchesTheThemeAndTheJsonHighlighting()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -269,7 +269,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task SavingSettingsWithAnInvalidTabSize_KeepsTheDefault()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -294,7 +294,7 @@ public sealed class SampleWindowTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task ChangeOnDisk_ReplacesTheEditorTextOfAnUnchangedDocument()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -317,7 +317,7 @@ public sealed class SampleWindowTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task ChangeOnDisk_KeepsAnEditorThatOnlyDeletedLines()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -348,7 +348,7 @@ public sealed class SampleWindowTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task Disposal_WhileAReloadIsPending_Completes()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -365,7 +365,7 @@ public sealed class SampleWindowTests
 	[TestCategory(TestCategories.Integration)]
 	public async Task RunCommand_PublishesTheOutputOfTheProcess()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -386,7 +386,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task Rebind_ToAFreeShortcut_ChangesTheDisplayTextAndWritesTheOverrides()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -407,7 +407,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task ARejectedKeyBindingsFile_IsReportedInTheStatusLineOfTheWindow()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		File.WriteAllText(Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName), """{"version": 99, "commands": []}""");
 
 		await SampleTestHost.RunWindowAsync(
@@ -429,7 +429,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task AChord_ThatIsBoundToAWorkbenchCommand_WorksInTheSettingsPane()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -453,7 +453,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task TheCommentShortcut_IsLeftToTheSettingsFileEditor()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -472,7 +472,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task AMissingLuaServer_ReportsTheFailedStartInTheStatusLine()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		var options = new SampleServerOptions(Path.Combine(directory.Path, "no-such-server.exe"), RoslynServerPath: null);
 
 		await SampleTestHost.RunWindowAsync(
@@ -507,7 +507,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task Rename_OfASymbolAtTheCaret_ChangesEveryOccurrenceThroughTheCoordinator()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -530,7 +530,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task ClosingTheWindowWithUnsavedText_AsksFirst_AndCancelKeepsTheWindowOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -560,7 +560,7 @@ public sealed class SampleWindowTests
 	[TestMethod]
 	public async Task LineTerminatorStatus_WhenTheOtherViewOfASplitFollowsAnUndo_ShowsTheStyleOfTheDocumentAlready()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "lines.txt");
 		File.WriteAllText(path, "one\ntwo\nthree\n");
 

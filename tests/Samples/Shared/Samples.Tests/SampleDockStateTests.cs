@@ -16,17 +16,17 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 public sealed class SampleDockStateTests
 {
-	private static string LayoutPathOf(TemporaryDirectory directory) =>
+	private static string LayoutPathOf(TemporaryFolder directory) =>
 		Path.Combine(directory.Path, SampleFiles.StateFolderName, SampleDockState.FileName);
 
-	private static void WriteLayoutFile(TemporaryDirectory directory, string json)
+	private static void WriteLayoutFile(TemporaryFolder directory, string json)
 	{
 		Directory.CreateDirectory(Path.GetDirectoryName(LayoutPathOf(directory))!);
 		File.WriteAllText(LayoutPathOf(directory), json);
 	}
 
 	// The save that replaces the file runs after the window opens, and a reader may meet the file while the writer publishes it.
-	private static SampleDockLayout? ReadLayoutFile(TemporaryDirectory directory)
+	private static SampleDockLayout? ReadLayoutFile(TemporaryFolder directory)
 	{
 		try
 		{
@@ -44,7 +44,7 @@ public sealed class SampleDockStateTests
 	[DataRow("null", DisplayName = "the JSON value null")]
 	public async Task ALayoutFileThatCannotBeReadBack_StartsWithTheDefaultLayout_ReplacesTheFile_AndShowsNoMessage(string json)
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		WriteLayoutFile(directory, json);
 
@@ -80,7 +80,7 @@ public sealed class SampleDockStateTests
 	[TestMethod]
 	public async Task ALayoutFileWhoseArrangementCannotBeApplied_StartsWithTheDefaultLayout_AndShowsWhy()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		// A null group is no exception type that the arranger names, so the restore must catch every non-fatal exception, not one kind.
 #if AVALONIA
@@ -114,7 +114,7 @@ public sealed class SampleDockStateTests
 	[TestMethod]
 	public async Task ALayoutFileThatCannotBeOpened_StaysAsItIs_AndShowsWhy()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		// A folder where the file belongs cannot be read as a file, which stands for a file that another process holds or a disk that fails:
 		// the file may be intact, so nothing replaces it.
@@ -144,7 +144,7 @@ public sealed class SampleDockStateTests
 	[TestMethod]
 	public async Task ALayoutSavedByName_SurvivesARestart()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

@@ -27,7 +27,7 @@ public sealed class DocumentStoreOpenDefaultsTests
 	[TestMethod]
 	public async Task Open_WithoutOptions_DecodesWithTheEncodingCandidatesOfTheStoreDefaults()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -49,7 +49,7 @@ public sealed class DocumentStoreOpenDefaultsTests
 	[TestMethod]
 	public async Task Open_WithoutOptions_OpensAMissingPathInTheNewFileFormatOfTheStoreDefaults()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("new.txt");
 
 		var newFileFormat = new TextFileFormat(TextEncoding.Utf8, HasBom: true, LineTerminatorStyle.CrLf);
@@ -66,7 +66,7 @@ public sealed class DocumentStoreOpenDefaultsTests
 	[TestMethod]
 	public async Task Open_WithOptions_ReplacesTheStoreDefaultsAsAWhole()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("missing.txt");
 
 		var options = new DocumentStoreOptions

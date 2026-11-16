@@ -10,7 +10,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAnExistingFile_DeletesItAndMovesTheDocumentOntoItsPath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -39,7 +39,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_WithoutReplaceExisting_ReportsAnExistingDestinationAndKeepsBothFiles()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -63,7 +63,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFileWhoseSourceChanged_ReportsTheConflictAndDeletesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -89,7 +89,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingTheFileOfAnotherTrackedDocument_ReportsDestinationInUse()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -115,7 +115,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingADirectory_ReportsDestinationExistsAndKeepsIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -139,7 +139,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingWithACaseOnlyChange_NeverDeletesTheSourceItself()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "readme.txt");
@@ -160,7 +160,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAnExistingFolder_DeletesItAndRebasesTheDocuments()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -191,7 +191,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_WithoutReplaceExisting_ReportsAnExistingDestinationAndKeepsIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -218,7 +218,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolderThatHoldsATrackedDocument_ReportsDestinationInUse()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -247,7 +247,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAnAncestorOfTheSource_ReportsDestinationExistsAndDeletesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string parent = Path.Combine(temp.Path, "parent");

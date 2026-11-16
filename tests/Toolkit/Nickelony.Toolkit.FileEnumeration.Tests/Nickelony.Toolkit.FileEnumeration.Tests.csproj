@@ -18,7 +18,7 @@
 	<ItemGroup>
 		<Compile Include="..\TestSupport\FakeFileTree.cs" Link="TestSupport\FakeFileTree.cs" />
 		<Compile Include="..\..\TestSupport\SyncedFolderTestHost.cs" Link="TestSupport\SyncedFolderTestHost.cs" />
-		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
+		<Compile Include="..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
 		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\..\TestSupport\TestLinks.cs" Link="TestSupport\TestLinks.cs" />
 	</ItemGroup>

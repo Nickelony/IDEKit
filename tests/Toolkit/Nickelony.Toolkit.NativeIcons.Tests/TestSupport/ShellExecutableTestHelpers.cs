@@ -15,7 +15,7 @@ internal static class ShellExecutableTestHelpers
 {
 	/// <summary>Copies a system executable into the directory and replaces its icon.</summary>
 	/// <returns>The path of the copy.</returns>
-	internal static async Task<string> CopyWithIconAsync(TemporaryDirectory directory, IconImageSet icon, CancellationToken cancellationToken)
+	internal static async Task<string> CopyWithIconAsync(TemporaryFolder directory, IconImageSet icon, CancellationToken cancellationToken)
 	{
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("The shell belongs to Windows.");

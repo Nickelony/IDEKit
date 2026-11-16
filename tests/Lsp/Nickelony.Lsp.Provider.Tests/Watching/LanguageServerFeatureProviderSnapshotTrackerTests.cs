@@ -67,7 +67,7 @@ public sealed class LanguageServerFeatureProviderSnapshotTrackerTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 
@@ -103,7 +103,7 @@ public sealed class LanguageServerFeatureProviderSnapshotTrackerTests
 		}
 		finally
 		{
-			TemporaryDirectory.DeleteBestEffort(workspaceRoot);
+			TemporaryFolder.DeleteBestEffort(workspaceRoot);
 		}
 	}
 

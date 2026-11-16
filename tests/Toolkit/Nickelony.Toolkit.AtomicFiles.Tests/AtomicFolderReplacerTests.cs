@@ -51,7 +51,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_OfAnExistingFolder_LeavesTheNewContentAndRemovesTheOldFolder()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -68,7 +68,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_OfAFolderThatDoesNotExist_MovesTheStagedFolderToIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = Path.Combine(temp.Path, "engine");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -82,7 +82,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WithKeepBackup_LeavesTheOldFolderAtTheBackupPath()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -102,7 +102,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WhenTheStagedFolderIsMissing_FailsAndLeavesTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 
 		AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(
@@ -118,7 +118,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WhenTheStagedFolderCannotBeMovedIn_PutsTheOldFolderBack()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -139,7 +139,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WhenTheOldFolderCannotBePutBack_NamesTheFolderThatHoldsIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -158,7 +158,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WhenTheOldFolderCannotBeMovedAside_FailsAndLeavesBothFolders()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -176,7 +176,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WhenAMoveHitsASharingViolationOnce_RunsItAgain()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -194,7 +194,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WhenTheOldFolderCannotBeDeleted_StillReplacesAndNamesTheLeftover()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -215,7 +215,7 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WithATokenCanceledBeforeTheCall_ChangesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -236,7 +236,7 @@ public sealed class AtomicFolderReplacerTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("Only Windows refuses to move a folder that holds an open file.");
 
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
@@ -259,14 +259,14 @@ public sealed class AtomicFolderReplacerTests
 	[TestMethod]
 	public async Task ReplaceAsync_WhenTheStagedFolderIsTheDestination_Throws()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => new AtomicFolderReplacer().ReplaceAsync(Request(temp.Path, temp.Path), Token));
 	}
 
 	[TestMethod]
 	public void CreateStagingFolderPath_NamesAHiddenUniqueSiblingOfTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = Path.Combine(temp.Path, "engine");
 
 		string first = AtomicFolderReplacer.CreateStagingFolderPath(destination);

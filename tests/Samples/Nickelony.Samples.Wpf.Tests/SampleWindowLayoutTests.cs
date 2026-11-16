@@ -31,7 +31,7 @@ public sealed class SampleWindowLayoutTests
 	[TestMethod]
 	public async Task ALayoutSavedByName_ComesBackWhenItIsSwitchedTo_AndADeletedOneLeavesTheDefault()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -78,7 +78,7 @@ public sealed class SampleWindowLayoutTests
 	[TestMethod]
 	public async Task TheLayoutMenu_ListsTheSavedLayoutsAndChecksTheOneInForce()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -110,7 +110,7 @@ public sealed class SampleWindowLayoutTests
 	[TestMethod]
 	public async Task SwitchingBackToTheDefaultLayout_BringsAnAutoHiddenPanelBack()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.TextFiles.Tests;
 [TestClass]
 public sealed class EditorConfigReaderTests
 {
-	private static string Write(TemporaryDirectory directory, string relativePath, string text)
+	private static string Write(TemporaryFolder directory, string relativePath, string text)
 	{
 		string path = Path.Combine(directory.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
@@ -16,7 +16,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_NoEditorConfigFile_ReturnsEmptySettings()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 		string file = Write(directory, "src/a.cs", "x");
 
 		// A root file at the top of the test tree keeps a file of the machine above it from leaking in.
@@ -28,7 +28,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_TheFourSettings_ComeFromTheMatchingSection()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(
 			directory,
@@ -61,7 +61,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_ASectionThatDoesNotMatch_GivesNothing()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "root = true\n[*.lua]\nindent_style = tab\n");
 
@@ -71,7 +71,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_NestedFiles_TheNearestOneWinsAndTheRestStillApply()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = space\nindent_size = 2\nend_of_line = lf\n");
 		Write(directory, "src/.editorconfig", "[*.cs]\nindent_size = 4\n");
@@ -87,7 +87,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_ARootFile_StopsTheSearch()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = tab\nend_of_line = lf\n");
 		Write(directory, "src/.editorconfig", "root = true\n[*]\nindent_style = space\n");
@@ -101,7 +101,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_Unset_RemovesTheValueAnEarlierSectionOrFileGave()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = tab\nend_of_line = lf\ncharset = utf-8\n");
 		Write(directory, "src/.editorconfig", "[*.cs]\nindent_style = unset\n[*.cs]\nend_of_line = UNSET\n");
@@ -116,7 +116,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_ALaterSectionOfOneFile_OverridesAnEarlierOne()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "root = true\n[*]\nindent_size = 2\n[*.cs]\nindent_size = 8\n");
 
@@ -127,7 +127,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_KeysAndValues_AreCaseInsensitive_AndCommentsAreIgnored()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "ROOT = TRUE\n# a comment\n; another\n[*]\nIndent_Style = TAB\nEnd_Of_Line = CRLF\n");
 
@@ -140,7 +140,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_IndentSizeTab_FollowsTheTabWidth()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = tab\nindent_size = tab\ntab_width = 8\n");
 
@@ -153,7 +153,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_TabsWithNoIndentSize_UseTheTabWidth()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = tab\ntab_width = 6\n");
 
@@ -169,7 +169,7 @@ public sealed class EditorConfigReaderTests
 	[DataRow("UTF-16LE", CharsetKind.Utf16LittleEndian)]
 	public void Read_ACharset_IsReadAsItsKind(string value, CharsetKind expected)
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", $"root = true\n[*]\ncharset = {value}\n");
 
@@ -179,7 +179,7 @@ public sealed class EditorConfigReaderTests
 	[TestMethod]
 	public void Read_ValuesTheSpecificationDoesNotDefine_LeaveTheSettingUnset()
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(
 			directory,
@@ -228,7 +228,7 @@ public sealed class EditorConfigReaderTests
 	[DataRow(@"[\p].cs")]
 	public void Read_AMalformedGlob_SkipsThatSectionAndKeepsTheRest(string glob)
 	{
-		using var directory = new TemporaryDirectory("editorconfig-");
+		using var directory = new TemporaryFolder("editorconfig-");
 
 		Write(directory, ".editorconfig", $"root = true\n[{glob}]\nindent_style = tab\n[*]\nindent_size = 4\n");
 

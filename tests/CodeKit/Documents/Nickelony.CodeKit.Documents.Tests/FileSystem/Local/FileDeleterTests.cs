@@ -13,7 +13,7 @@ public sealed class FileDeleterTests
 {
 	public required TestContext TestContext { get; set; }
 
-	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryDirectory temp, string text)
+	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryFolder temp, string text)
 	{
 		string path = Path.Combine(temp.Path, "file.txt");
 		await File.WriteAllTextAsync(path, text, TestContext.CancellationToken);
@@ -24,7 +24,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteAsync_UnderTheExpectedStamp_DeletesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 
 		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(path, expected, TestContext.CancellationToken);
@@ -36,7 +36,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteAsync_OfAFileThatChanged_ReportsAConflictAndKeepsTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 		await File.WriteAllTextAsync(path, "changed by someone else", TestContext.CancellationToken);
 		int deletes = 0;
@@ -56,7 +56,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteAsync_OfAnAbsentFileUnderTheMissingStamp_ReportsDeletedWithoutDeleting()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		int deletes = 0;
 
 		FileDeleteResult result = await new FileDeleter(Primitives(deleteFile: _ => deletes++)).DeleteAsync(
@@ -72,7 +72,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteAsync_OfADirectory_FailsWithTheDirectoryCode()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(temp.Path, FileStamp.Directory, TestContext.CancellationToken);
 
@@ -84,7 +84,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteAsync_WhenTheDeleteFailsOnceTransiently_RunsAgain()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 		int calls = 0;
@@ -109,7 +109,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteAsync_WhenAccessIsDenied_FailsWithTheAccessCode()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 
 		var deleter = new FileDeleter(Primitives(deleteFile: _ => throw new UnauthorizedAccessException("The file is read-only.")));
@@ -124,7 +124,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteAsync_WithACanceledToken_ReportsCanceledAndKeepsTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 
 		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(path, expected, new CancellationToken(canceled: true));
@@ -136,7 +136,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteDirectoryAsync_RemovesTheDirectoryWithItsContent()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string directory = Directory.CreateDirectory(Path.Combine(temp.Path, "folder", "nested")).FullName;
 		await File.WriteAllTextAsync(Path.Combine(directory, "file.txt"), "content", TestContext.CancellationToken);
 
@@ -149,7 +149,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteDirectoryAsync_OfAnAbsentDirectory_ReportsDeleted()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		FileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(Path.Combine(temp.Path, "absent"), TestContext.CancellationToken);
 
@@ -159,7 +159,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteDirectoryAsync_OfAFile_FailsWithTheFileCodeAndKeepsTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		(string path, _) = await FileAsync(temp, "content");
 
 		FileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(path, TestContext.CancellationToken);
@@ -172,7 +172,7 @@ public sealed class FileDeleterTests
 	[TestMethod]
 	public async Task DeleteDirectoryAsync_WithACanceledToken_ReportsCanceledAndKeepsTheDirectory()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		FileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(temp.Path, new CancellationToken(canceled: true));
 

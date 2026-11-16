@@ -14,7 +14,7 @@ public sealed class AppBundleIconWriterTests
 
 	private static IconImageSet Source(int size) => new([IconImage.FromPng(IcnsTestHelpers.Pattern(size, 7))]);
 
-	private static string MakeBundle(TemporaryDirectory directory, byte[]? plist = null)
+	private static string MakeBundle(TemporaryFolder directory, byte[]? plist = null)
 	{
 		string bundle = directory.GetFilePath("Test.app");
 
@@ -25,7 +25,7 @@ public sealed class AppBundleIconWriterTests
 		return bundle;
 	}
 
-	private async Task AssertPropertyListIsLeftAloneAsync(TemporaryDirectory directory, byte[] plist)
+	private async Task AssertPropertyListIsLeftAloneAsync(TemporaryFolder directory, byte[] plist)
 	{
 		string bundle = MakeBundle(directory, plist);
 
@@ -40,7 +40,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AOne024PixelSource_WritesAnIcnsWithEverySizeAndSetsTheIconFile()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(1024), cancellationToken: TestContext.CancellationToken);
@@ -88,7 +88,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ADamagedImageOfASizeTheFileNeeds_ReportsFailedAndWritesNothing()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
 		var source = new IconImageSet([
@@ -112,7 +112,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ASource256PixelsWide_ReportsTheLargerSizesAsMissing()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
@@ -140,7 +140,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WithUpscalingAllowed_FillsTheMissingSizesAndReportsThem()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(
@@ -158,7 +158,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ACustomNameAndSizes_AreUsedForTheFileAndTheKey()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(
@@ -186,7 +186,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ASecondRun_WritesOnlyTheIconFileBecauseThePlistAlreadyNamesIt()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
 		await AppBundleIconWriter.WriteAsync(bundle, Source(512), cancellationToken: TestContext.CancellationToken);
@@ -199,7 +199,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ABinaryPropertyList_IsReportedAndNothingIsWritten()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		byte[] binary = [.. "bplist00"u8.ToArray(), 1, 2, 3];
 		string bundle = MakeBundle(directory, binary);
@@ -216,7 +216,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListInUtf16_IsReportedUnsupportedAndNothingIsWritten()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		byte[] utf16 =
 		[
@@ -230,7 +230,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListWithBytesThatAreNoUtf8_IsReportedUnsupportedAndNothingIsWritten()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		byte[] latin1 = Encoding.Latin1.GetBytes(InfoPlistWriterTests.Sample.Replace("Test</string>", "Café</string>", StringComparison.Ordinal));
 
@@ -240,7 +240,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListThatDeclaresAnotherEncoding_IsReportedUnsupportedAndNothingIsWritten()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		await AssertPropertyListIsLeftAloneAsync(
 			directory,
@@ -251,7 +251,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListWithAnUtf8DeclarationInAnyCase_IsWritten()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		string bundle = MakeBundle(
 			directory,
@@ -266,7 +266,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListWithNonAsciiText_KeepsItsBytesOutsideTheNewKey()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		string text = InfoPlistWriterTests.Sample.Replace("Test</string>", "Café テスト</string>", StringComparison.Ordinal);
 		string bundle = MakeBundle(directory, Encoding.UTF8.GetBytes(text));
@@ -291,7 +291,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListThatIsNoXmlDictionary_IsReportedAndLeftAlone()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory, "not a plist"u8.ToArray());
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
@@ -303,7 +303,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ABundleWithoutAnInfoPlist_IsReported()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 		File.Delete(Path.Combine(bundle, "Contents", "Info.plist"));
 
@@ -315,7 +315,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AMissingBundle_IsReported()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(
 			directory.GetFilePath("Nope.app"),
@@ -329,7 +329,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ASourceWithoutASquareImage_ReportsNoImagesAndWritesNothing()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
 		var source = new IconImageSet([
@@ -346,7 +346,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListThatNamesAnAssetCatalogIcon_SaysThatItWinsOverTheFile()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		string plist = InfoPlistWriterTests.Sample.Replace(
 			"</dict>\n</plist>",
@@ -365,7 +365,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_APropertyListWithAByteOrderMark_KeepsIt()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 
 		byte[] withBom = [.. Encoding.UTF8.Preamble.ToArray(), .. Encoding.UTF8.GetBytes(InfoPlistWriterTests.Sample)];
 		string bundle = MakeBundle(directory, withBom);
@@ -381,7 +381,7 @@ public sealed class AppBundleIconWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ACanceledToken_ReportsCanceled()
 	{
-		using var directory = new TemporaryDirectory("icons-bundle-");
+		using var directory = new TemporaryFolder("icons-bundle-");
 		string bundle = MakeBundle(directory);
 		using var cancellation = new CancellationTokenSource();
 

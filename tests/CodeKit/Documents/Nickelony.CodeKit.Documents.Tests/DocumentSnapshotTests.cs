@@ -24,7 +24,7 @@ public sealed class DocumentSnapshotTests
 	[TestMethod]
 	public async Task DefaultOpenOptions_OpenAMissingFileAsUtf8WithoutBomWithLf()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentOpenResult opened = await store.OpenAsync(Path.Combine(temp.Path, "new.lua"), DocumentOpenOptions.Default, CancellationToken.None);
@@ -35,7 +35,7 @@ public sealed class DocumentSnapshotTests
 	[TestMethod]
 	public async Task Content_StoreCreatedSnapshot_ReturnsTheCapturedStringInstance()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentOpenResult opened = await store.OpenAsync(Path.Combine(temp.Path, "script.lua"), DocumentOpenOptions.Default, CancellationToken.None);

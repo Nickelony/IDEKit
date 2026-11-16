@@ -18,7 +18,7 @@ public sealed class SampleWindowMenuTests
 	[TestMethod]
 	public async Task EveryMenuItem_IsNamedByItsCaptionWithoutTheAccessKey()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -54,7 +54,7 @@ public sealed class SampleWindowMenuTests
 	[TestMethod]
 	public async Task TheFileMenu_KeepsExitWhenTheSurfaceWritesTheMenuBarAgain()
 	{
-		using var directory = new TemporaryDirectory("sample-avalonia-");
+		using var directory = new TemporaryFolder("sample-avalonia-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

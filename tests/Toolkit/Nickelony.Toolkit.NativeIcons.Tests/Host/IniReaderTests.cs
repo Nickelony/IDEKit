@@ -12,7 +12,7 @@ public sealed class IniReaderTests
 	[TestMethod]
 	public void Read_CommentsSectionsAndDuplicates_AreReadAsTheFormatSays()
 	{
-		using var directory = new TemporaryDirectory("icons-ini-");
+		using var directory = new TemporaryFolder("icons-ini-");
 		string path = directory.GetFilePath("a.ini");
 
 		File.WriteAllText(path, "# comment\n; other\nTop=1\n[One]\nKey = value = more \nKey=second\nName[de]=x\n\n[Two]\nEmpty=\n");
@@ -29,7 +29,7 @@ public sealed class IniReaderTests
 	[TestMethod]
 	public void Read_TheFirstEqualsSign_SplitsTheKeyFromTheValue()
 	{
-		using var directory = new TemporaryDirectory("icons-ini-");
+		using var directory = new TemporaryFolder("icons-ini-");
 		string path = directory.GetFilePath("a.ini");
 
 		File.WriteAllText(path, "[S]\nExec=prog --opt=1\n");
@@ -40,7 +40,7 @@ public sealed class IniReaderTests
 	[TestMethod]
 	public void Read_AMissingFile_ReadsAsNoSection()
 	{
-		using var directory = new TemporaryDirectory("icons-ini-");
+		using var directory = new TemporaryFolder("icons-ini-");
 		Assert.IsEmpty(IniReader.Read(directory.GetFilePath("missing.ini")));
 	}
 }

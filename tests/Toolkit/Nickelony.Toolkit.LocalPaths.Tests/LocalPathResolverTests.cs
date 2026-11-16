@@ -15,7 +15,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void Resolve_PathInAnotherCasing_IsTheSpellingOnDisk(bool cached)
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 		string actualFolder = Path.Combine(folder.Path, "EngineX", "SubDir");
 
 		Directory.CreateDirectory(actualFolder);
@@ -36,7 +36,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void Resolve_SegmentThatDoesNotExist_KeepsItsCasingWhileTheParentsAreResolved(bool cached)
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "EngineX", "SubDir"));
 
@@ -50,7 +50,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void Resolve_HiddenFolder_IsTheSpellingOnDisk(bool cached)
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 		DirectoryInfo hidden = Directory.CreateDirectory(Path.Combine(folder.Path, "HiddenDir"));
 
 		hidden.Attributes |= FileAttributes.Hidden;
@@ -63,7 +63,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void Resolve_SegmentWithAWildcard_MatchesOnlyItself(bool cached)
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 
 		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), string.Empty);
 
@@ -77,7 +77,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void Resolve_FolderThatHoldsTwoSpellings_TakesTheOneNamed(bool cached)
 	{
-		using var folder = TemporaryDirectory.CreateCaseSensitive("resolver-");
+		using var folder = TemporaryFolder.CreateCaseSensitive("resolver-");
 
 		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), "upper");
 		File.WriteAllText(Path.Combine(folder.Path, "script.txt"), "lower");
@@ -142,7 +142,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void ResolveEntry_NameInAnotherCasing_IsThePathOfTheEntryOnDisk(bool cached)
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 
 		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), string.Empty);
 
@@ -154,7 +154,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void ResolveEntry_NameNoEntryHas_KeepsTheNameAsWritten(bool cached)
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 
 		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), string.Empty);
 
@@ -166,7 +166,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void ResolveEntry_FolderThatDoesNotExist_KeepsTheNameAsWritten(bool cached)
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 		string missing = Path.Combine(folder.Path, "Missing");
 
 		Assert.AreEqual(Path.Combine(missing, "a.txt"), CreateResolver(cached).ResolveEntry(missing, "a.txt"));
@@ -182,7 +182,7 @@ public sealed class LocalPathResolverTests
 	[TestMethod]
 	public void Resolve_SeveralPathsBelowOneFolder_ListsEachFolderOnce()
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "sub"));
 		Directory.CreateDirectory(Path.Combine(folder.Path, "other"));
@@ -215,7 +215,7 @@ public sealed class LocalPathResolverTests
 	[TestMethod]
 	public void Resolve_FolderThatCannotBeListed_IsTriedOnce()
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 		var resolver = new LocalPathResolver();
 
 		string first = resolver.Resolve(Path.Combine(folder.Path, "Missing", "A.txt"));
@@ -231,7 +231,7 @@ public sealed class LocalPathResolverTests
 	[TestMethod]
 	public void Resolve_UncachedResolverUsedFromSeveralThreads_ResolvesEveryPath()
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "EngineX", "SubDir"));
 		File.WriteAllText(Path.Combine(path1: folder.Path, path2: "EngineX", path3: "SubDir", path4: "Script.txt"), string.Empty);
@@ -254,7 +254,7 @@ public sealed class LocalPathResolverTests
 	[TestMethod]
 	public void Resolve_FileCreatedAfterTheListing_IsSeenOnlyByANewResolverAndByTheUncachedOne()
 	{
-		using var folder = new TemporaryDirectory("resolver-");
+		using var folder = new TemporaryFolder("resolver-");
 		string requested = Path.Combine(folder.Path, "data.txt");
 
 		var resolver = new LocalPathResolver();

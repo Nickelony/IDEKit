@@ -153,7 +153,7 @@ public sealed class FileWatchSupervisorRequestTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task EnsureWatcherStartedAsync_WithoutFactories_WatchesARealFolderAndDispatchesItsChanges()
 	{
-		using var folder = new TemporaryDirectory("FileWatchSupervisorDefaults_");
+		using var folder = new TemporaryFolder("FileWatchSupervisorDefaults_");
 
 		string root = LocalPath.Normalize(folder.Path);
 		string existingPath = System.IO.Path.Combine(root, "existing.test");
@@ -208,7 +208,7 @@ public sealed class FileWatchSupervisorRequestTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task EnsureWatcherStartedAsync_WithWatcherOptions_HoldsBackTheChangeOfAFileThatAProgramStillHolds()
 	{
-		using var folder = new TemporaryDirectory("FileWatchSupervisorLocked_");
+		using var folder = new TemporaryFolder("FileWatchSupervisorLocked_");
 
 		string root = LocalPath.Normalize(folder.Path);
 		string createdPath = System.IO.Path.Combine(root, "saving.test");

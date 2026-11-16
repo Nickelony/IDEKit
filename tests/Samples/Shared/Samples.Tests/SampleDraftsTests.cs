@@ -39,7 +39,7 @@ public sealed class SampleDraftsTests
 	[TestMethod]
 	public async Task Start_ADraftOverTheFileAsItIs_ComesBackAsUnsavedText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
 		string onDisk = File.ReadAllText(files.LuaPath);
@@ -66,7 +66,7 @@ public sealed class SampleDraftsTests
 	[TestMethod]
 	public async Task Start_AFileChangedSinceTheDraft_KeepsTheFileAsItIs()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
 
@@ -93,7 +93,7 @@ public sealed class SampleDraftsTests
 	[TestMethod]
 	public async Task Flush_WritesTheDraftOfATypedDocument_AndADisposeClearsIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
 
@@ -118,7 +118,7 @@ public sealed class SampleDraftsTests
 	[TestMethod]
 	public async Task HandleFocusLost_WithTheSettingOn_SavesTheTypedFile()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
 
@@ -147,7 +147,7 @@ public sealed class SampleDraftsTests
 	[TestMethod]
 	public async Task HandleFocusLost_WithTheDefaultSettings_SavesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
 		string before = File.ReadAllText(files.ReadmePath);

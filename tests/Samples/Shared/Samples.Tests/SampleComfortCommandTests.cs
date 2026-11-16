@@ -31,7 +31,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task InsertLineBelow_AfterABlockOpener_StartsAnIndentedLineAndPutsTheCaretOnIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -55,7 +55,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task InsertLineAbove_BeforeAnIndentedLine_StartsALineAtThatIndentation()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -78,7 +78,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task ToggleCase_ChangesTheWordAtTheCaretAsOneUndoStep()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -103,7 +103,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task Transforms_ChangeTheTextAsOneUndoStepEach()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -146,7 +146,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task CutToLineEnd_RemovesTheRestOfTheLine()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -171,7 +171,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task GoToMatchingBracket_MovesTheCaretToThePartnerAndAnswersTheSelection()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -195,7 +195,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task GoToMatchingBracket_WhereTheCaretTouchesNoBracket_IsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -218,7 +218,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task Zoom_ChangesTheFontOfEveryEditorAndResetGivesTheSettingsSizeBack()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -253,7 +253,7 @@ public sealed class SampleComfortCommandTests
 	[TestMethod]
 	public async Task TogglePasteReindent_TurnsTheReindentationOfEveryEditorOffAndOn()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

@@ -528,7 +528,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		internal const string FirstText = "local value = 1";
 		internal const string SecondText = "return value";
 
-		private readonly TemporaryDirectory _directory = new();
+		private readonly TemporaryFolder _directory = new();
 
 		internal TestHost()
 		{

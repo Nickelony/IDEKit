@@ -21,7 +21,7 @@ public sealed partial class ProblemMatcherMultiLineTests
 	[TestMethod]
 	public void HandleLine_ALoopingPattern_ReportsEachProblemOfTheFileWithTheFileOfTheHeader()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 
 		IReadOnlyList<ProblemMatch> problems = TestMatchers.Report().FindProblems(s_report, directory.Path);
 

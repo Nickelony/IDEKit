@@ -10,7 +10,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
-		using var destination = new TemporaryDirectory();
+		using var destination = new TemporaryFolder();
 		fixture.View.FailDeleteLeaseRelease = true;
 
 		// The view stays attached to the moved document, so the failed release is recorded as the view's state and not only reported.

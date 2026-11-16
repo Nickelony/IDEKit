@@ -72,7 +72,7 @@ public sealed class SingleInstanceGateLockTests
 	[UnsupportedOSPlatform("windows")]
 	public void EnsureLockFolder_OnUnix_CreatesTheFolderForItsOwnerAlone()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string folder = Path.Combine(temp.Path, "locks");
 
 		InstanceLockFolder.Ensure(folder);
@@ -85,7 +85,7 @@ public sealed class SingleInstanceGateLockTests
 	[UnsupportedOSPlatform("windows")]
 	public void EnsureLockFolder_OnUnix_TakesAwayTheAccessOfOthersFromAnExistingFolderOfTheUser()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string folder = Path.Combine(temp.Path, "locks");
 
 		Directory.CreateDirectory(folder);

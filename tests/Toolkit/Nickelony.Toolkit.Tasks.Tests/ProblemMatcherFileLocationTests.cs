@@ -22,7 +22,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Absolute_AFullyQualifiedName_IsNormalized()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 		string printed = Path.Combine(path1: directory.Path, path2: "sub", path3: "..", path4: "a.cs");
 
 		Assert.AreEqual(LocalPath.Normalize(Path.Combine(directory.Path, "a.cs")), FileOf(MatcherOf(ProblemFileLocationMode.Absolute), printed));
@@ -31,14 +31,14 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Absolute_ARelativeName_NamesNoFile()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 		Assert.IsNull(FileOf(MatcherOf(ProblemFileLocationMode.Absolute), Path.Combine("src", "a.cs"), directory.Path));
 	}
 
 	[TestMethod]
 	public void Relative_ARelativeName_IsJoinedToTheFolder()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 
 		string? file = FileOf(MatcherOf(ProblemFileLocationMode.Relative), Path.Combine("src", "a.cs"), directory.Path);
 
@@ -48,7 +48,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Relative_ANameThatOpensWithASeparator_IsStillRelativeToTheFolder()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 
 		string? file = FileOf(MatcherOf(ProblemFileLocationMode.Relative), "/src/a.cs", directory.Path);
 
@@ -58,7 +58,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Relative_AFullyQualifiedName_StaysAsItIs()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 		string printed = Path.Combine(directory.Path, "a.cs");
 
 		Assert.AreEqual(LocalPath.Normalize(printed), FileOf(MatcherOf(ProblemFileLocationMode.Relative), printed, Path.GetTempPath()));
@@ -70,7 +70,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Either_AFullyQualifiedName_IsUsedAsItIsWhenTheFileExists()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 		string path = directory.GetFilePath("a.cs");
 		File.WriteAllText(path, string.Empty);
 
@@ -80,7 +80,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Either_ARelativeName_IsJoinedToTheFolder()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 
 		string? file = FileOf(MatcherOf(ProblemFileLocationMode.Either), Path.Combine("src", "a.cs"), directory.Path);
 
@@ -90,7 +90,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Either_ARootedNameThatOnlyExistsBelowTheFolder_ReadsItRelativeToTheFolder()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 		string below = Path.Combine(directory.Path, "src", "a.cs");
 		Directory.CreateDirectory(Path.GetDirectoryName(below)!);
 		File.WriteAllText(below, string.Empty);
@@ -104,7 +104,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void Either_AFullyQualifiedNameThatDoesNotExist_StaysAsItIs()
 	{
-		using var directory = new TemporaryDirectory("tasks-");
+		using var directory = new TemporaryFolder("tasks-");
 		string printed = Path.Combine(directory.Path, "missing.cs");
 
 		Assert.AreEqual(LocalPath.Normalize(printed), FileOf(MatcherOf(ProblemFileLocationMode.Either), printed, directory.Path));
@@ -125,8 +125,8 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void FileRootPath_OfTheMatcher_WinsOverTheFolderOfTheSession()
 	{
-		using var matcherRoot = new TemporaryDirectory("tasks-matcher-");
-		using var sessionRoot = new TemporaryDirectory("tasks-session-");
+		using var matcherRoot = new TemporaryFolder("tasks-matcher-");
+		using var sessionRoot = new TemporaryFolder("tasks-session-");
 
 		string? file = FileOf(MatcherOf(ProblemFileLocationMode.Relative, matcherRoot.Path), "a.cs", sessionRoot.Path);
 
@@ -136,7 +136,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	[TestMethod]
 	public void FileRootPath_Unset_TakesTheFolderOfTheSession()
 	{
-		using var sessionRoot = new TemporaryDirectory("tasks-session-");
+		using var sessionRoot = new TemporaryFolder("tasks-session-");
 
 		string? file = FileOf(MatcherOf(ProblemFileLocationMode.Relative), "a.cs", sessionRoot.Path);
 

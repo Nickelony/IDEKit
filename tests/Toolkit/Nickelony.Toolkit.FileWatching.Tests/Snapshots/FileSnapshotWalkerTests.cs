@@ -31,7 +31,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_WithACanceledToken_Throws()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 		using var source = new CancellationTokenSource();
 
 		File.WriteAllText(Path.Combine(folder.Path, "root.txt"), "one");
@@ -46,7 +46,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_ReadsTheFilesTheSpecificationsSelectAndNothingElse()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string nested = Path.Combine(folder.Path, "Nested");
 		Directory.CreateDirectory(nested);
@@ -67,7 +67,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_ReportsTheLengthAndLastWriteTimeThatFileInfoReports()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string nested = Path.Combine(folder.Path, "Nested");
 		Directory.CreateDirectory(nested);
@@ -101,7 +101,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_ForANonRecursiveSpecification_SkipsSubdirectories()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string nested = Path.Combine(folder.Path, "Nested");
 		Directory.CreateDirectory(nested);
@@ -119,7 +119,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_WithACaseSensitivePolicy_SelectsOnlyTheFilesWhoseNameMatchesInCase()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		File.WriteAllText(Path.Combine(folder.Path, "lower.cs"), "one");
 		File.WriteAllText(Path.Combine(folder.Path, "upper.CS"), "two");
@@ -138,7 +138,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_WithACaseInsensitivePolicy_SelectsTheFilesWhateverTheirCasing()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		File.WriteAllText(Path.Combine(folder.Path, "lower.cs"), "one");
 		File.WriteAllText(Path.Combine(folder.Path, "upper.CS"), "two");
@@ -155,7 +155,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_WithTheFilterStarDotStar_SelectsAFileWithoutAnExtension()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		File.WriteAllText(Path.Combine(folder.Path, "README"), "one");
 		File.WriteAllText(Path.Combine(folder.Path, "notes.txt"), "two");
@@ -170,7 +170,7 @@ public sealed class FileSnapshotWalkerTests
 	[DataRow("target.txt")]
 	public void Walk_DoesNotEnterAFolderLinkAndReadsTheFilesBehindItOnce(string filter)
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string target = Path.Combine(folder.Path, "target");
 		Directory.CreateDirectory(target);
@@ -188,7 +188,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_SkipsALinkToAFile()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string target = Path.Combine(folder.Path, "target.txt");
 		File.WriteAllText(target, "one");
@@ -204,7 +204,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void TryCreateEntry_FingerprintsTheContentOfAFile()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string first = LocalPath.Normalize(Path.Combine(folder.Path, "first.txt"));
 		string second = LocalPath.Normalize(Path.Combine(folder.Path, "second.txt"));
@@ -224,7 +224,7 @@ public sealed class FileSnapshotWalkerTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void TryCreateEntry_ForAFileHeldOpenForWriting_ReturnsTheEntry()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string path = LocalPath.Normalize(Path.Combine(folder.Path, "held.txt"));
 
@@ -245,7 +245,7 @@ public sealed class FileSnapshotWalkerTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void TryCreateEntry_ForADirectoryJunction_ReturnsFalse()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string target = Path.Combine(folder.Path, "target");
 		string junction = Path.Combine(folder.Path, "junction");
@@ -275,7 +275,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void IsPathMissing_DistinguishesAnExistingPathFromAMissingOne()
 	{
-		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var folder = new TemporaryFolder("SnapshotWalker_");
 
 		string existing = LocalPath.Normalize(Path.Combine(folder.Path, "existing.txt"));
 		File.WriteAllText(existing, "return 1");

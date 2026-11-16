@@ -94,7 +94,7 @@ public sealed class SampleLuaProviderTests
 	[TestMethod]
 	public async Task RequireLinks_NameTheFileOfEachRequiredModuleThatExists_AndSkipAModuleThatDoesNot()
 	{
-		using var directory = new TemporaryDirectory("sample-links-");
+		using var directory = new TemporaryFolder("sample-links-");
 
 		Directory.CreateDirectory(Path.Combine(directory.Path, "lib", "pack"));
 
@@ -122,7 +122,7 @@ public sealed class SampleLuaProviderTests
 	[TestMethod]
 	public async Task RequireLinks_FindAModuleInAFolderAboveTheDocument_AndLinkNothingInADocumentWithoutAFile()
 	{
-		using var directory = new TemporaryDirectory("sample-links-");
+		using var directory = new TemporaryFolder("sample-links-");
 
 		Directory.CreateDirectory(Path.Combine(directory.Path, "lib"));
 		Directory.CreateDirectory(Path.Combine(directory.Path, "src"));

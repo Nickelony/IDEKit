@@ -21,7 +21,7 @@ public sealed class SampleWorkspaceEditUndoTests
 	[TestMethod]
 	public async Task ARenameAcrossTwoTabs_UndoesAndRedoesInOneStep()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -68,7 +68,7 @@ public sealed class SampleWorkspaceEditUndoTests
 	[TestMethod]
 	public async Task ARenameAcrossTwoTabs_RefusesTheUndoOnceATabWasTypedInAndNamesTheBlocker()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -105,7 +105,7 @@ public sealed class SampleWorkspaceEditUndoTests
 	[TestMethod]
 	public async Task TheUndoCommand_TakesBackTheRenameOfTheActiveTab_AndTitlesItWithTheStep()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -143,7 +143,7 @@ public sealed class SampleWorkspaceEditUndoTests
 	[TestMethod]
 	public async Task ABlockedRename_CanBeUndoneInTheFileAloneOrDiscarded()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -185,7 +185,7 @@ public sealed class SampleWorkspaceEditUndoTests
 	[TestMethod]
 	public async Task TheDiscardCommand_DropsTheBlockedStepWithoutRunningIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -258,7 +258,7 @@ public sealed class SampleWorkspaceEditUndoTests
 	[TestMethod]
 	public async Task TheEditorGesture_UndoesTheRenameThatChangedTwoTabs()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

@@ -32,7 +32,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task AKeyAMenuItemAndThePalette_RunTheSameRequestAndEachEndsInOneRanEntry()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -77,7 +77,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ACommandThatReportsNothing_ClearsTheMessageOfAnEarlierCommand()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -98,7 +98,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheMenus_ListTheCatalogWithSeparatorsAccessKeysShortcutsAndTheThemeCheck()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -141,7 +141,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ToggleInlineCompletions_SwitchesTheSuggestionsOfEveryEditor_AndTheEditorsThatOpenLater()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -177,7 +177,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ToggleInlayHints_SwitchesTheHintsOfEveryEditor_AndTheEditorsThatOpenLater()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -213,7 +213,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ToggleDocumentColors_SwitchesTheSwatchesOfEveryEditor_AndTheEditorsThatOpenLater()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -249,7 +249,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ToggleInlineValues_StartsOff_AndSwitchesEveryEditor_AndTheEditorsThatOpenLater()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -285,7 +285,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ToggleLinkedEditing_StartsOff_AndSwitchesEveryEditor_AndTheEditorsThatOpenLater()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -321,7 +321,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task Ran_ArrivesOnTheThreadOfTheDispatcher_AndTheOutputPanelLogsTheRunWithoutComingToTheFront()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -354,7 +354,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheCommandsThatOpenAWindowOrAPopup_AreInteractive_AndTheRestAreActions()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -413,7 +413,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ACommandThatOpensAWindow_AsksTheWindowAndLeavesTheWorkToACommandThatTakesTheAnswer()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -451,7 +451,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheCompareWithSavedCommand_AsksTheWindowForTheComparison_AndKeepsTheSavedTextOfTheView()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -484,7 +484,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheRenameToCommand_OnAMemberDeclaredInOneTab_KeepsItsQualifier_AndFollowsTheCallInAnotherTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -511,7 +511,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheOpenCommand_TakesAFile_AndThePresetOfTheMenuGivesItTheSettings()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -544,7 +544,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheOpenCommandNeedsAnArgument_SoThePaletteListsItsPresetAndNotTheCommand()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -578,7 +578,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task AMissingFile_EndsUnavailableWithTheReason_AndTheStatusLineShowsIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -602,7 +602,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task AnEditingCommandWithoutATab_EndsUnavailableWithTheReason()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -628,7 +628,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheAvailabilityOfACommand_IsDeclaredOnItsDescriptorAndTheRunnerAnswersFromIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -676,7 +676,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task TheCommandsThatStopAServerOrTheBridge_AreUnavailableWhileNothingRuns()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -695,7 +695,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task ARenameWithAnEmptyName_EndsUnavailable_AndAnUnknownCommandEndsNotFound()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -716,7 +716,7 @@ public sealed class SampleCommandTests
 	[TestMethod]
 	public async Task EveryKeyBindingNamesACommandOfTheCatalog()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

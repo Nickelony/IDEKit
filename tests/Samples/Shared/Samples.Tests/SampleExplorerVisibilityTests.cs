@@ -20,7 +20,7 @@ public sealed class SampleExplorerVisibilityTests
 	[TestMethod]
 	public async Task ShowAllFiles_ShowsTheEntriesTheSampleDoesNotOwnDimmed_AndTheSwitchBackHidesThemAgain()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -65,7 +65,7 @@ public sealed class SampleExplorerVisibilityTests
 	[TestMethod]
 	public async Task ShowAllFiles_KeepsTheOpenFoldersAndTheSelectionOfTheExplorer()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -102,7 +102,7 @@ public sealed class SampleExplorerVisibilityTests
 	[TestMethod]
 	public async Task FuzzyFilter_TypedOneCharacterAtATime_KeepsTheFileThatHoldsThemInOrder()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -134,7 +134,7 @@ public sealed class SampleExplorerVisibilityTests
 	[TestMethod]
 	public async Task FuzzyFilter_KeepsTheRowsWhoseNameHoldsTheCharactersInOrder_AndMarksThem()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

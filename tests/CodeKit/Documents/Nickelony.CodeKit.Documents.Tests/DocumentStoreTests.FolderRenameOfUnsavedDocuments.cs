@@ -9,7 +9,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_OfDocumentsThatWereNeverSaved_RetargetsThemAsAFileRenameDoes()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "new-folder");
@@ -46,7 +46,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_OfDocumentsThatWereNeverSaved_ToAFolderThatExists_ReportsTheDestinationAndChangesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "new-folder");
@@ -71,7 +71,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_OfAMissingFolderWithoutTrackedDocuments_StillFailsToMove()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(

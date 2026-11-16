@@ -58,7 +58,7 @@ public sealed class SampleReviewCommandTests
 	[TestMethod]
 	public async Task ProposeChange_ApplyOnlyTheAcceptedHunk_AndAnswersWhatThePersonDecided()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -95,7 +95,7 @@ public sealed class SampleReviewCommandTests
 	[TestMethod]
 	public async Task ProposeChange_RejectEverything_LeavesTheDocumentAsItWas()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -119,7 +119,7 @@ public sealed class SampleReviewCommandTests
 	[TestMethod]
 	public async Task ProposeChange_ATextThatOccursTwice_IsRefusedBeforeAnyReview()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -141,7 +141,7 @@ public sealed class SampleReviewCommandTests
 	[TestMethod]
 	public async Task ProposeChange_ToAFileThatNoTabShows_OpensItInTheBackgroundAndReviewsIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -168,7 +168,7 @@ public sealed class SampleReviewCommandTests
 	[TestMethod]
 	public async Task ProposeChange_WithNoWindowToShowTheReview_IsUnavailable()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

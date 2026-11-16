@@ -35,7 +35,7 @@ public sealed class TreeListFileClipboardTests
 	public async Task AFileAndAFolder_ComeBackWithTheCutFlag_AndTheClipboardEmptiesWhenCleared()
 	{
 		using ClipboardHost host = new();
-		using TemporaryDirectory directory = new("clipboard-");
+		using TemporaryFolder directory = new("clipboard-");
 
 		string file = Path.Combine(directory.Path, "a.txt");
 		string folder = Directory.CreateDirectory(Path.Combine(directory.Path, "folder")).FullName;

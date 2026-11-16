@@ -11,7 +11,7 @@ public sealed class SampleWindowMenuTests
 	[TestMethod]
 	public async Task TheFileMenu_KeepsExitWhenTheSurfaceWritesTheMenuBarAgain()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,

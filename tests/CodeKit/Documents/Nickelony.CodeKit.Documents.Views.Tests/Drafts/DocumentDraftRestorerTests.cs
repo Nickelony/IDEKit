@@ -20,7 +20,7 @@ public sealed class DocumentDraftRestorerTests
 	[TestMethod]
 	public async Task ACrashedSession_ComesBackAsUnsavedChanges_WithTheFileUntouched()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var drafts = new DocumentDraftStore(Path.Combine(temp.Path, "drafts"));
 
 		DocumentUri uri;
@@ -90,7 +90,7 @@ public sealed class DocumentDraftRestorerTests
 	public async Task ADraftWrittenAfterAConflictedSave_IsNeverRestoredOverTheChangedFile()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 

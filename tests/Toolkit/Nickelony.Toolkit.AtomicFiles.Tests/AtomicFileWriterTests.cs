@@ -21,7 +21,7 @@ public sealed class AtomicFileWriterTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
-	private async Task<string> CreateFileAsync(TemporaryDirectory temp, string text)
+	private async Task<string> CreateFileAsync(TemporaryFolder temp, string text)
 	{
 		string path = temp.GetFilePath("destination.txt");
 		await File.WriteAllTextAsync(path, text, Token);
@@ -29,12 +29,12 @@ public sealed class AtomicFileWriterTests
 		return path;
 	}
 
-	private static string[] StagedFiles(TemporaryDirectory temp) => Directory.GetFiles(temp.Path, "*.tmp");
+	private static string[] StagedFiles(TemporaryFolder temp) => Directory.GetFiles(temp.Path, "*.tmp");
 
 	[TestMethod]
 	public async Task WriteAsync_OfANewFile_CreatesItWithTheContent()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = temp.GetFilePath("created.txt");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "created"u8.ToArray(), cancellationToken: Token);
@@ -48,7 +48,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_OverAnExistingFile_ReplacesItWithTheCompleteContent()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 		byte[] content = Encoding.UTF8.GetBytes(new string('x', 200_000));
@@ -65,7 +65,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WithEmptyContent_LeavesAnEmptyFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, ReadOnlyMemory<byte>.Empty, cancellationToken: Token);
@@ -77,7 +77,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_PublishesOnlyAfterTheCompleteContentIsStaged()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 		byte[] content = Encoding.UTF8.GetBytes(new string('x', 200_000));
@@ -107,7 +107,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheCheckBeforeThePublishThrows_FailsAndLeavesTheOldFileWhole()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 		int publishes = 0;
@@ -132,7 +132,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenThePreconditionDeclines_RejectsWithoutPublishing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 		int publishes = 0;
@@ -156,7 +156,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_RunsAPassingPreconditionOnceTheContentIsStaged()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 
@@ -189,7 +189,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_IntoAMissingDirectory_FailsAndStagesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = Path.Combine(temp.Path, "missing", "destination.txt");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "content"u8.ToArray(), cancellationToken: Token);
@@ -202,7 +202,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenThePublishFails_ReportsAnUnknownStateAndKeepsTheOldFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -221,7 +221,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenAccessIsDenied_FailsAndKeepsTheOldFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -240,7 +240,7 @@ public sealed class AtomicFileWriterTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task WriteAsync_OnWindows_ToAReadOnlyDestination_FailsWithAccessDeniedAndKeepsTheOldFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		File.SetAttributes(destination, FileAttributes.ReadOnly);
@@ -263,7 +263,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ToASymbolicLink_WritesTheTargetAndKeepsTheLink()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = temp.GetFilePath("target.txt");
 		string link = temp.GetFilePath("link.txt");
@@ -282,7 +282,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ToALinkInAnotherDirectory_StagesBesideTheTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
 		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
@@ -313,7 +313,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ToALinkWithARelativeTarget_ReplacesTheTargetAndKeepsTheLink()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
 		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
@@ -335,7 +335,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ToALinkWhoseTargetIsAbsent_CreatesTheTargetAndKeepsTheLink()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = temp.GetFilePath("missing.txt");
 		string link = temp.GetFilePath("link.txt");
@@ -353,7 +353,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ToALinkWhoseTargetIsAbsent_InReplaceExistingMode_FailsWithoutCreatingTheTarget()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = temp.GetFilePath("missing.txt");
 		string link = temp.GetFilePath("link.txt");
@@ -375,7 +375,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ToALinkLoop_FailsAndStagesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string first = temp.GetFilePath("first.txt");
 		string second = temp.GetFilePath("second.txt");
@@ -407,7 +407,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenThePublishThrowsAnUnclassifiedException_PropagatesItAndStagesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -425,7 +425,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_OfANewFileWhoseMoveFails_ReportsAnUnknownStateAndStagesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = temp.GetFilePath("new.txt");
 
 		var writer = new AtomicFileWriter(
@@ -443,7 +443,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenEveryPublishMeetsASharingViolation_RetriesAndFailsWithTheOldFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 		int attempts = 0;
@@ -470,7 +470,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenASharingViolationClears_PublishesOnTheRetry()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 		int attempts = 0;
@@ -498,7 +498,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenThePreconditionThrowsAnIOExceptionBeforeARetry_FailsWithTheOldFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 		int checks = 0;
@@ -527,7 +527,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_AfterASharingViolation_ChecksThePreconditionBeforeTheRetry()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "original");
 
@@ -564,7 +564,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WithACanceledToken_ReportsCanceledAndLeavesTheOriginal()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
@@ -581,7 +581,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheTokenIsCanceledAfterStaging_ReportsCanceledAndRemovesTheStagedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		using var source = new CancellationTokenSource();
 
@@ -609,7 +609,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenThePreconditionThrowsACancellationOfItsOwn_PropagatesAndRemovesTheStagedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		using var own = new CancellationTokenSource();
 
@@ -633,7 +633,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenAReplaceLeavesTheDestinationFreeAndTheContentInTheStagedFile_MovesTheContentIntoPlace()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -657,7 +657,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheContentCannotBeMovedIntoPlace_KeepsTheStagedFileAsTheOnlyCopy()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		var moveFailure = new IOException("The destination is locked.", GenericIOFailure);
 
@@ -692,7 +692,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenAnotherWriterTakesTheFreedDestination_KeepsItsFileAndRemovesTheStagedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -723,7 +723,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheMoveFindsTheDestinationOccupied_RemovesTheStagedFileEvenWhenTheProbeSeesTheNameFree()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "another writer's complete content");
 
 		int destinationProbes = 0;
@@ -749,7 +749,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheMoveIsRefusedWhileTheDestinationStaysFree_RetriesAndMovesTheContentIntoPlace()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		int moves = 0;
@@ -803,7 +803,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheReplaceSetsTheOldFileAsideAndTheMoveIntoPlaceSucceeds_RemovesTheOldFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { ReplaceFile = SetTheOldFileAsideAndFail });
@@ -819,7 +819,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenAnotherWriterPublishesAfterTheReplaceSetsTheOldFileAside_RemovesTheOldFileAndTheStagedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		int destinationProbes = 0;
@@ -852,7 +852,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheMoveIntoPlaceFailsAfterTheReplaceSetsTheOldFileAside_PutsTheOldFileBack()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		var moveFailure = new IOException("The staged file is locked.", GenericIOFailure);
 
@@ -884,7 +884,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenNeitherMoveSucceeds_KeepsTheStagedFileAndTheOldFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -911,7 +911,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheReplaceFailsWithTheOldFileAside_LeavesNoFileBesideTheDestination()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -936,7 +936,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_OverAnExistingFile_LeavesOnlyTheDestinationInItsDirectory()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "replacement"u8.ToArray(), cancellationToken: Token);
@@ -949,7 +949,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InCreateNewMode_FailsWhenAFileExistsAndLeavesItIntact()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
@@ -967,7 +967,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InCreateNewMode_KeepsAFileThatAppearsBeforeThePublish()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = temp.GetFilePath("created.txt");
 
 		var options = new AtomicWriteOptions
@@ -997,7 +997,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceExistingMode_FailsWhenNoFileExistsAndCreatesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = temp.GetFilePath("missing.txt");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
@@ -1019,7 +1019,7 @@ public sealed class AtomicFileWriterTests
 	[DataRow(AtomicWriteMode.CreateNew)]
 	public async Task WriteAsync_OverADirectory_FailsInEveryMode(AtomicWriteMode mode)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = temp.GetFilePath("folder");
 		Directory.CreateDirectory(destination);
 
@@ -1038,7 +1038,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceOrCreateMode_CreatesTheFileWhenItWasDeletedAfterTheProbe()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		var writer = new AtomicFileWriter(
@@ -1062,7 +1062,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceOrCreateMode_ReplacesTheFileWhenItWasCreatedAfterTheProbe()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = temp.GetFilePath("raced.txt");
 		int moves = 0;
@@ -1098,7 +1098,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileAppearsAfterTheProbe_RunsThePreconditionAgainAndRejectsOnADecline()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "someone else's");
 		int checks = 0;
@@ -1122,7 +1122,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileAppearsAfterTheProbe_ReplacesItWhileThePreconditionHolds()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = await CreateFileAsync(temp, "someone else's");
 		int checks = 0;
@@ -1146,7 +1146,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileIsDeletedAfterTheProbe_RunsThePreconditionAgainAndRejectsOnADecline()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = temp.GetFilePath("forgotten.txt");
 		int checks = 0;
@@ -1177,7 +1177,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileIsDeletedAfterTheProbe_CreatesItWhileThePreconditionHolds()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = temp.GetFilePath("forgotten.txt");
 		int checks = 0;
@@ -1207,7 +1207,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheTokenIsCanceledBeforeTheSecondPick_IsCanceled()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "someone else's");
 		using var cancellation = new CancellationTokenSource();
 
@@ -1242,7 +1242,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_PicksBetweenAReplaceAndAMoveWithTheFileExistsOperation()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string destination = temp.GetFilePath("probed.txt");
 		List<string> operations = [];
@@ -1264,7 +1264,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_ToAFileInTheCurrentDirectory_NeedsNoDirectoryPart()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string previous = Directory.GetCurrentDirectory();
 
 		try
@@ -1300,7 +1300,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_OfANewFileThatLosesTheRaceToAnotherWriter_FailsAndKeepsTheOtherFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = temp.GetFilePath("raced.txt");
 
 		var writer = new AtomicFileWriter(
@@ -1330,7 +1330,7 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WhenTheMoveFindsADestinationThatTheProbeMissed_FailsWithoutOverwritingIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = temp.GetFilePath("raced.txt");
 
 		var writer = new AtomicFileWriter(
@@ -1357,7 +1357,7 @@ public sealed class AtomicFileWriterTests
 	[UnsupportedOSPlatform("windows")]
 	public async Task WriteAsync_OnAUnixLikeSystem_KeepsTheModeOfTheReplacedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead;
 
@@ -1374,7 +1374,7 @@ public sealed class AtomicFileWriterTests
 	[UnsupportedOSPlatform("windows")]
 	public async Task WriteAsync_OnAUnixLikeSystem_NeverExposesTheContentWithAWiderModeThanTheReplacedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
@@ -1393,7 +1393,7 @@ public sealed class AtomicFileWriterTests
 	[UnsupportedOSPlatform("windows")]
 	public async Task WriteAsync_OnAUnixLikeSystem_StagesWithTheModeOfAnExistingDestinationInReplaceOrCreateMode()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
@@ -1410,7 +1410,7 @@ public sealed class AtomicFileWriterTests
 	[UnsupportedOSPlatform("windows")]
 	public async Task WriteAsync_OnAUnixLikeSystem_OfAReadOnlyDestination_StagesAndReplacesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 		const UnixFileMode mode = UnixFileMode.UserRead;
 
@@ -1429,7 +1429,7 @@ public sealed class AtomicFileWriterTests
 	[SupportedOSPlatform("windows")]
 	public async Task WriteAsync_OnWindows_StagesWithTheAccessControlOfTheDestinationInsteadOfThatOfItsDirectory()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string destination = await CreateFileAsync(temp, "original");
 
 		// The destination gets one entry for the current user and no inherited entry, which the directory of a test grants to other accounts.

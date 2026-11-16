@@ -25,7 +25,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
-	private static WorkspaceStateStore Create(TemporaryDirectory temp) =>
+	private static WorkspaceStateStore Create(TemporaryFolder temp) =>
 		WorkspaceStateStore.CreateInWorkspace(temp.Path, ".state", LocalPathComparisonPolicy.ForCurrentPlatform);
 
 	private static WorkspaceStateStore CreateWith(WorkspaceStateStore plain, AtomicFilePrimitives primitives)
@@ -90,7 +90,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		};
 	}
 
-	private async Task<WorkspaceStateStore> UpdateThatLeavesOnlyARecoveryFileAsync(TemporaryDirectory temp)
+	private async Task<WorkspaceStateStore> UpdateThatLeavesOnlyARecoveryFileAsync(TemporaryFolder temp)
 	{
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
@@ -105,7 +105,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenTheReplaceRemovedTheFileAndTheMoveFails_KeepsTheContentBesideTheFileAndReportsUnknown()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
 
@@ -128,7 +128,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenTheRecoveryFileIsALink_KeepsTheContentInTheStagedFileAndLeavesTheTargetAlone()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string target = Path.Combine(temp.Path, "target.txt");
 		WorkspaceStateStore plain = Create(temp);
@@ -150,7 +150,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task ReadAsync_OfAMissingFileWithARecoveryFile_ReadsTheRecoveryFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = await UpdateThatLeavesOnlyARecoveryFileAsync(temp);
 
 		FakeEntriesDocument typed = await ReadDocumentAsync(store);
@@ -164,7 +164,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_AfterAKeptRecoveryFile_StartsFromItsEntriesPublishesTheFileAndRemovesTheRecoveryFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore recovering = await UpdateThatLeavesOnlyARecoveryFileAsync(temp);
 
 		// Another instance of the store over the same folder, as another process would open it.
@@ -187,7 +187,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_FromARecoveryFile_WhoseCallbackChangesNothing_LeavesTheRecoveryFileAsTheState()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = await UpdateThatLeavesOnlyARecoveryFileAsync(temp);
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: _ => null, cancellationToken: Token);
@@ -200,7 +200,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task WriteAsync_OverAMissingFileWithARecoveryFile_PublishesTheFileAndRemovesTheRecoveryFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = await UpdateThatLeavesOnlyARecoveryFileAsync(temp);
 
 		WorkspaceStateWriteResult result = await store.WriteAsync(
@@ -218,7 +218,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task ReadAsync_WhenTheFileExists_IgnoresAStaleRecoveryFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore store = Create(temp);
 
@@ -231,7 +231,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task ReadAsync_OfADamagedRecoveryFile_FailsInsteadOfReportingTheFileMissing_AndUpdateAsyncLeavesItAlone()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		Directory.CreateDirectory(store.StateFolderPath);
 		await File.WriteAllTextAsync(RecoveryPathOf(store), "{ this is not json", Token);
@@ -262,7 +262,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task ReadAsync_WhenTheRecoveryPathIsADirectory_FailsInsteadOfReportingTheFileMissing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		Directory.CreateDirectory(RecoveryPathOf(store));
 
@@ -275,7 +275,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenTheMoveOntoTheFileWorksOnALaterAttempt_PublishesTheFileAndKeepsNoRecoveryFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
 
@@ -313,7 +313,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenAnotherWriterOccupiesTheFileDuringTheRecovery_UpdatesWhatThatWriterWrote()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
 
@@ -379,7 +379,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenNeitherTheFileNorTheRecoveryNameTakesTheContent_ReportsUnknownAndNamesTheStagedFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
 
@@ -410,7 +410,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[TestMethod]
 	public async Task UpdateAsync_WhenAStaleRecoveryFileExists_ReplacesItWithTheNewerContent()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		WorkspaceStateStore plain = Create(temp);
 
@@ -431,7 +431,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[DataRow(".recovered")]
 	public async Task EveryMember_WithARecoveryFileName_Throws(string fileName)
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.ReadAsync(fileName, Token));
@@ -451,7 +451,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task ReadAsync_WhileAnotherProcessHoldsTheFileWithoutSharing_WaitsAndReadsTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		await store.WriteAsync(FileName, document: DocumentOf("held"), typeInfo: s_typeInfo, cancellationToken: Token);
 
@@ -478,7 +478,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task ReadAsync_OfAFileThatStaysHeld_FailsAfterABoundWithTheSharingViolation()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
 		await store.WriteAsync(FileName, document: DocumentOf("held"), typeInfo: s_typeInfo, cancellationToken: Token);
 

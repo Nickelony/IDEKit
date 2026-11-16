@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 [TestClass]
 public sealed class BookmarkTrackerTests : IDisposable
 {
-	private readonly TemporaryDirectory _tempDirectory = new("BookmarkTrackerTests");
+	private readonly TemporaryFolder _tempDirectory = new("BookmarkTrackerTests");
 
 	private string CreateTempPath() => _tempDirectory.GetFilePath("document.txt");
 

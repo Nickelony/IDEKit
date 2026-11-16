@@ -403,7 +403,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task InvalidSelectedEncoding_ReturnsInvalidEncodingFailure()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string path = Path.Combine(directory, "invalid.lua");
@@ -422,7 +422,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task UndefinedWindows1252Byte_ReturnsInvalidEncodingFailure()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string path = Path.Combine(directory, "invalid.txt");
@@ -447,7 +447,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task MissingFile_UsesNewFileFormatAndCommitCreatesEmptyFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string path = Path.Combine(directory, "new.lua");
@@ -478,7 +478,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Windows1252Document_PreservesEncodingForLaterNonAsciiEdit()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string directory = temp.Path;
 		string path = Path.Combine(directory, "strings.txt");

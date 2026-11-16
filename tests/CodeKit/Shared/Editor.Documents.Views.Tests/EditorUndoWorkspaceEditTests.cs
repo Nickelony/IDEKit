@@ -26,7 +26,7 @@ public sealed class EditorUndoWorkspaceEditTests
 	[TestMethod]
 	public async Task UndoHereOnly_InTheViewOfAWorkspaceEdit_CutsTheViewAndKeepsTheClosedFilesAsOneStep()
 	{
-		using var directory = new TemporaryDirectory("undo-workspace-");
+		using var directory = new TemporaryFolder("undo-workspace-");
 		(string pathA, string pathB, string pathC) = WriteThreeFiles(directory);
 
 		await using EditorUndoTestHost host = new();
@@ -67,7 +67,7 @@ public sealed class EditorUndoWorkspaceEditTests
 	[TestMethod]
 	public async Task UndoHereOnly_InAClosedFileOfAWorkspaceEdit_IsRefusedBecauseTheClosedFilesAreOneChange()
 	{
-		using var directory = new TemporaryDirectory("undo-workspace-");
+		using var directory = new TemporaryFolder("undo-workspace-");
 		(string pathA, string pathB, string pathC) = WriteThreeFiles(directory);
 
 		await using EditorUndoTestHost host = new();
@@ -95,7 +95,7 @@ public sealed class EditorUndoWorkspaceEditTests
 		Assert.AreSequenceEqual(["Edit", "Rename symbol"], [.. a.History.UndoDescriptions]);
 	}
 
-	private static (string A, string B, string C) WriteThreeFiles(TemporaryDirectory directory)
+	private static (string A, string B, string C) WriteThreeFiles(TemporaryFolder directory)
 	{
 		string pathA = Path.Combine(directory.Path, "a.txt");
 		string pathB = Path.Combine(directory.Path, "b.txt");

@@ -16,7 +16,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task AChange_ArmsOneTimerPerQuietPeriod_AndWritesTheDraftWhenItFires()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 		var clock = new FakeUiDispatcher();
@@ -46,7 +46,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task AfterAConflictedSave_TheDraftBaseStaysTheStampTheTextWasReadFrom()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -75,7 +75,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task ATimerThatFires_WritesTheDraftWithoutAFlush()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 		var clock = new FakeUiDispatcher();
@@ -101,7 +101,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task ASave_DeletesTheDraft()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
@@ -128,7 +128,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task ADocumentThatOpensClean_LeavesTheDraftOfAnEarlierRunForTheHost()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -151,7 +151,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task ClosingACleanView_LeavesTheDraftOfAnEarlierRunThatTheRestoreRefused()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -191,7 +191,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task RenamingACleanDocument_LeavesTheDraftOfAnEarlierRunThatTheRestoreRefused()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -239,7 +239,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task RenamingACleanDocument_DeletesTheDraftThisRunWrote()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -273,7 +273,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task ClosingACleanView_DeletesTheDraftThisRunWrote()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -299,7 +299,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task AnEditThatAViewHoldsBack_ArmsTheDraftWrite_AndTakingTheEditBackDeletesThatDraft()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -333,7 +333,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task AnEditThatAViewHoldsBackAndTakesBack_LeavesTheDraftOfAnEarlierRun()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 
@@ -367,7 +367,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task Flush_WritesTheTextThatAViewHoldsBack()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
@@ -388,7 +388,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task AnUntitledDocument_KeepsADraftUnderItsUntitledUri()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
@@ -413,7 +413,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task Dispose_StopsRecording_AndDeletesNothing()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		var drafts = new DocumentDraftStore(temp.Path);
 		var clock = new FakeUiDispatcher();
@@ -434,7 +434,7 @@ public sealed class DocumentDraftSynchronizerTests
 	public async Task AFailedWrite_RaisesFailedWithTheWriteFailureCode()
 	{
 		await using var host = new CoordinatorTestHost();
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string blocker = temp.GetFilePath("drafts");
 		File.WriteAllText(blocker, "a file, not a folder");

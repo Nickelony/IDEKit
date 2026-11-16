@@ -17,7 +17,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAReadOnlyFile_DeletesTheReplacedFileAndLeavesNothingBehind()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "a.txt");
@@ -51,7 +51,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolderHoldingAReadOnlyFile_DeletesTheWholeReplacedFolder()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -86,7 +86,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolderThatIsReadOnlyItself_DeletesIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		string source = Path.Combine(temp.Path, "lib");
@@ -118,7 +118,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task Rename_ReplacingAFile_WhoseReplacedCopyCannotBeDeleted_NamesTheLeftoverOnTheResult()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new RecordingReplaceFileSystem { RefuseDeletes = true };
 		await using var store = new DocumentStore(fileSystem);
 
@@ -145,7 +145,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	public async Task RenameFolder_ReplacingAFolder_WhoseReplacedCopyCannotBeDeleted_NamesTheLeftoverOnTheResult()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		var fileSystem = new RecordingReplaceFileSystem { RefuseDeletes = true };
 		await using var store = new DocumentStore(fileSystem);
 

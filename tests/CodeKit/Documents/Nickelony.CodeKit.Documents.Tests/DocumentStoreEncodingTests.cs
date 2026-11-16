@@ -30,7 +30,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Open_FileInWindows1250_DecodesThroughTheCandidateListAndRecordsTheEncoding()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -48,7 +48,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Open_FileInShiftJis_DecodesThroughTheCandidateListAndRecordsTheEncoding()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_shiftJisBytes);
@@ -65,7 +65,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Open_FileThatTheFirstCandidateDecodes_RecordsThatCandidate()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, [0x63, 0x61, 0x66, 0xC3, 0xA9]);
@@ -81,7 +81,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Open_FileWithAByteOrderMark_IgnoresTheCandidates()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, [0xEF, 0xBB, 0xBF, 0x63, 0x61, 0x66, 0xC3, 0xA9]);
@@ -97,7 +97,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Open_BytesThatNoCandidateDecodes_FailsWithInvalidEncodingAndTracksNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		// Invalid UTF-8, and an odd length that UTF-16 rejects too.
@@ -132,7 +132,7 @@ public sealed class DocumentStoreEncodingTests
 
 		foreach ((TextEncoding encoding, byte[] initial, string replacement, byte[] expected) in cases)
 		{
-			using var temp = new TemporaryDirectory();
+			using var temp = new TemporaryFolder();
 			string path = temp.GetFilePath("strings.txt");
 
 			File.WriteAllBytes(path, initial);
@@ -161,7 +161,7 @@ public sealed class DocumentStoreEncodingTests
 
 		foreach ((TextEncoding encoding, byte[] initial, string unencodable) in cases)
 		{
-			using var temp = new TemporaryDirectory();
+			using var temp = new TemporaryFolder();
 			string path = temp.GetFilePath("strings.txt");
 
 			File.WriteAllBytes(path, initial);
@@ -183,7 +183,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_WithAnEncoding_DecodesTheSameBytesAgainAndRecordsIt()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -214,7 +214,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_WithAnEncoding_StaysTheDocumentsEncodingForLaterReloads()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -238,7 +238,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_UnchangedWithAnEncoding_StillBecomesTheDocumentsEncoding()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -265,7 +265,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_AfterAReopen_FailsInsteadOfFallingBackToTheOpenCandidates()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, [0x61, 0x62, 0x63]);
@@ -298,7 +298,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_WithAnEncoding_AByteOrderMarkStillDecides()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, [0xEF, 0xBB, 0xBF, 0x63, 0x61, 0x66, 0xC3, 0xA9]);
@@ -318,7 +318,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_WithAnEncodingThatCannotDecode_FailsAndLeavesTheDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -339,7 +339,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_DocumentWithUnsavedChanges_ReportsUnsavedChangesForAnEncodingWhateverTheDiskHolds()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -375,7 +375,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_RefusedForUnsavedChanges_LeavesTheDocumentsEncodingAlone()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -402,7 +402,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_WithAnEncodingThatAByteOrderMarkOverrode_LeavesTheCandidatesAsTheyWere()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, [0xEF, 0xBB, 0xBF, 0x63, 0xC3, 0xA9]);
@@ -435,7 +435,7 @@ public sealed class DocumentStoreEncodingTests
 
 		foreach (TextEncoding[] candidates in candidateLists)
 		{
-			using var temp = new TemporaryDirectory();
+			using var temp = new TemporaryFolder();
 			string path = temp.GetFilePath("strings.txt");
 
 			File.WriteAllBytes(path, "abc"u8.ToArray());
@@ -477,7 +477,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task SaveAs_OfAnotherEncodingThanTheOneDecoded_MakesItTheEncodingTheFileReadsBackWith()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("strings.txt");
 		string destination = temp.GetFilePath("saved.txt");
@@ -517,7 +517,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Commit_OfTheEncodingTheDocumentDecodedWith_KeepsTheCandidates()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		// A lone 0xE9 is not UTF-8, so the second candidate decodes it.
@@ -548,7 +548,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_OfAFileWhoseStampIsTracked_ReportsUnchangedWithoutDecoding()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, "abc"u8.ToArray());
@@ -570,7 +570,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_WithAnEncodingWhenTheReadReturnsDecodedContent_FailsAndWritesNothingSticky()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, s_windows1250Bytes);
@@ -603,7 +603,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Open_WithACandidateTheProcessCannotResolve_FailsWithEncodingUnavailable()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, "abc"u8.ToArray());
@@ -621,7 +621,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Reload_WithAnEncodingTheProcessCannotResolve_FailsWithEncodingUnavailableAndLeavesTheDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
 
 		File.WriteAllBytes(path, "abc"u8.ToArray());
@@ -641,7 +641,7 @@ public sealed class DocumentStoreEncodingTests
 	[TestMethod]
 	public async Task Commit_InAnEncodingTheProcessCannotResolve_FailsWithEncodingUnavailableAndLeavesTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("strings.txt");
 		string destination = temp.GetFilePath("saved.txt");

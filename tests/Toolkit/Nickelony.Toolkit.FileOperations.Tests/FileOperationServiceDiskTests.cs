@@ -9,7 +9,7 @@ public sealed class FileOperationServiceDiskTests
 	[TestMethod]
 	public async Task DeleteAsync_OfAFolderWithAReadOnlyFile_RemovesTheFolderAndCompletes()
 	{
-		using TemporaryDirectory directory = new("fileops-");
+		using TemporaryFolder directory = new("fileops-");
 		string folder = Combine(directory.Path, "d");
 		_ = Directory.CreateDirectory(Path.Combine(folder, "sub"));
 
@@ -38,7 +38,7 @@ public sealed class FileOperationServiceDiskTests
 	[TestMethod]
 	public async Task UndoAsync_OfACopyOfAFolderWithAReadOnlyFile_RemovesTheCopy()
 	{
-		using TemporaryDirectory directory = new("fileops-");
+		using TemporaryFolder directory = new("fileops-");
 		string folder = Combine(directory.Path, "d");
 		_ = Directory.CreateDirectory(folder);
 
@@ -72,7 +72,7 @@ public sealed class FileOperationServiceDiskTests
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("Only Windows refuses to read a file that another handle holds exclusively.");
 
-		using TemporaryDirectory directory = new("fileops-");
+		using TemporaryFolder directory = new("fileops-");
 
 		string source = Combine(directory.Path, "src");
 		string target = Combine(directory.Path, "target");
@@ -100,7 +100,7 @@ public sealed class FileOperationServiceDiskTests
 	{
 		foreach (FileTransferMode mode in new[] { FileTransferMode.Copy, FileTransferMode.Move })
 		{
-			using TemporaryDirectory directory = new("fileops-");
+			using TemporaryFolder directory = new("fileops-");
 
 			string source = Combine(Combine(directory.Path, "from"), "x");
 			string target = Combine(directory.Path, "to");

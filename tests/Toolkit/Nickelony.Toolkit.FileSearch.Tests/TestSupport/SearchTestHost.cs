@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.FileSearch.Tests;
 /// </summary>
 internal sealed class SearchTestHost : IDisposable
 {
-	private readonly TemporaryDirectory _folder = new("file-search-");
+	private readonly TemporaryFolder _folder = new("file-search-");
 
 	/// <summary>The folder that holds the files.</summary>
 	public string Root => _folder.Path;

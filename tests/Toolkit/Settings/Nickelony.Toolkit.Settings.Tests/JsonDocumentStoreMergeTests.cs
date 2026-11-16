@@ -58,7 +58,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherStoreAddedToASet_KeepsBothAdditions()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -82,7 +82,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherStoreRemovedFromASet_DoesNotBringTheMemberBack()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -104,7 +104,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherStoreChangedADifferentProperty_KeepsThatChangeAndSavesItsOwn()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -129,7 +129,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherStoreChangedTheSameProperty_KeepsTheValueOfTheSavingStore()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -150,7 +150,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherStoreRemovedAnEntryOfAMap_KeepsItRemoved()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 
 		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
@@ -173,7 +173,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherStoreChangedTheFile_RaisesChangedWithTheMergedDocument()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -202,7 +202,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_OverAFileTheStoreSawLast_SavesTheDocumentItWasGivenAndRaisesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		JsonDocumentStore<FakeEvolvingSettings> store = CreateStore(path);
@@ -221,7 +221,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_OverAFileWithAPropertyTheDocumentDoesNotKnow_KeepsThatProperty()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("settings.json");
 		await File.WriteAllTextAsync(path, """{"Name":"x","FromALaterBuild":{"Depth":[1,2]}}""", Token);
 		JsonDocumentStore<FakeEvolvingSettings> store = CreateStore(path);
@@ -240,7 +240,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherProcessDeletedTheFile_WritesTheDocumentAgain()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -260,7 +260,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherProcessBrokeTheFile_EndsAsAConflictAndRejectsTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -281,7 +281,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_AfterAnotherProcessWroteAValueTheDocumentCannotTake_EndsAsAConflictAndRejectsTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -303,7 +303,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_WhenAnotherWriterWinsTheRaceOnce_MergesAgainOverTheNewFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		int reads = 0;
@@ -341,7 +341,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_WhenAnotherWriterWinsEveryRace_EndsAsAConflict()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 		int writes = 0;
@@ -370,7 +370,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_WithACanceledToken_ReportsCanceledAndWritesNothing()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 
@@ -393,7 +393,7 @@ public sealed class JsonDocumentStoreMergeTests
 	[TestMethod]
 	public async Task SaveAsync_UnderRefuse_StillEndsAsAConflictAfterAnotherStoreChangedTheFile()
 	{
-		using var temp = new TemporaryDirectory();
+		using var temp = new TemporaryFolder();
 
 		string path = temp.GetFilePath("settings.json");
 

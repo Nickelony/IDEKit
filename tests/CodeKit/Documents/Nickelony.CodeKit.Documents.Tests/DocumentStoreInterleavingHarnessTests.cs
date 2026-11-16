@@ -39,7 +39,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 	[Timeout(60000, CooperativeCancellation = true)]
 	public async Task Harness_SeededOperationSequence_UpholdsTheStoreInvariants(int seed)
 	{
-		using var temp = new TemporaryDirectory("store-harness-");
+		using var temp = new TemporaryFolder("store-harness-");
 
 		string root = temp.Path;
 		string[] paths = [.. Enumerable.Range(0, 4).Select(index => Path.Combine(root, $"doc{index}.txt"))];

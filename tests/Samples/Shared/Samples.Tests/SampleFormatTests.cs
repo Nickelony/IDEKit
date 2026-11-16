@@ -19,7 +19,7 @@ public sealed class SampleFormatTests
 {
 	private static readonly string s_platformLabel = Environment.NewLine == "\r\n" ? "CRLF" : "LF";
 
-	private static async Task<SamplePane> OpenBytesAsync(SampleWorkbench workbench, TemporaryDirectory directory, string name, byte[] bytes)
+	private static async Task<SamplePane> OpenBytesAsync(SampleWorkbench workbench, TemporaryFolder directory, string name, byte[] bytes)
 	{
 		string path = Path.Combine(directory.Path, name);
 		await File.WriteAllBytesAsync(path, bytes);
@@ -34,7 +34,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task OpeningFiles_ShowsTheEncodingAndTheLineTerminatorsEachOneHas()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -78,7 +78,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task TheStatusBar_IsEmptyWhenNoTabIsOpen()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -99,7 +99,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task ANewFile_IsUtf8WithoutALineTerminatorYet()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -119,7 +119,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task UseLineTerminator_ConvertsTheActivePaneAsOneUndoStep_AndTheDocumentRecordsTheStyle()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -167,7 +167,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task UseLineTerminator_OfATextThatHasTheStyle_ChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -191,7 +191,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task UseLineTerminator_OfATextWithoutALineTerminator_SaysWhatTheFirstNewLineGets()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -225,7 +225,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task SavingAfterAConversion_WritesTheNewLineTerminators()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -247,7 +247,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task TypingALineTerminatorOfAnotherStyle_MakesTheDocumentMixedOnceTheViewPublishes()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -276,7 +276,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task SaveWithEncoding_WritesTheFileInThatEncoding_AndTheStatusBarFollows()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -318,7 +318,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task SaveWithEncoding_OfTextThatTheEncodingCannotHold_ReportsTheFailureCode_AndKeepsTheFileAndTheEncoding()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -344,7 +344,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task ReopenWithEncoding_ReadsTheFileAgainWithThatEncoding()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -379,7 +379,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task ReopenWithEncoding_ThatReadsTheSameText_SaysSo()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -409,7 +409,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task ReopenWithEncoding_ThatCannotDecodeTheFile_ReportsTheFailureCode_AndKeepsTheText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -442,7 +442,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task ReopenWithEncoding_OfADocumentWithUnsavedChanges_ReportsUnsavedChangesAndAsksWhatToDo()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -498,7 +498,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task EncodingFormats_AreTheLabelsTheStatusBarOffers()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -532,7 +532,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task APlainSaveThatFails_NamesTheFailureCode()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -585,7 +585,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task OpeningAFileFromTheExplorerThatNoCandidateDecodes_NamesTheFailureCode_AndOpeningItWithAnEncodingShowsIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -618,7 +618,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task OpeningAFileWithAnEncoding_WhenATabShowsItAlready_ReadsItAgainWithThatEncoding()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -640,7 +640,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task ConvertingTheIndentationInOneViewOfASplit_KeepsTheCaretAndTheSelectionOfTheOtherViewOnTheirText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -693,7 +693,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task ConvertingTheLineTerminatorsInOneViewOfASplit_KeepsTheCaretAndTheSelectionOfTheOtherViewOnTheirText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -733,7 +733,7 @@ public sealed class SampleFormatTests
 	[TestMethod]
 	public async Task UndoingAConversionInOneViewOfASplit_KeepsTheCaretAndTheSelectionOfTheOtherViewOnTheirText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

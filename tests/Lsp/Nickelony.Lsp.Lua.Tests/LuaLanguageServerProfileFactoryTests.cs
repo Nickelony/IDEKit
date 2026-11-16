@@ -157,7 +157,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	[DataRow(".luarc.jsonc")]
 	public async Task WatchedWorkspace_MirrorsLuaFilesAndRefreshesTheSettingsOnlyForALuaLsConfigurationFile(string configurationFileName)
 	{
-		using var workspace = new TemporaryDirectory("LuaWatch_");
+		using var workspace = new TemporaryFolder("LuaWatch_");
 		using var client = new FakeStatefulLanguageServerClient { IsReady = false };
 		using var provider = LanguageServerFeatureProvider.Create(LuaLanguageServerProfileFactory.Create(), [workspace.Path], client);
 
@@ -263,7 +263,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	[TestMethod]
 	public async Task Provider_LaunchesTheServerWithTheProcessSettingsTheHostSetsOnTheProfile()
 	{
-		using var directory = new TemporaryDirectory("lua-launch-");
+		using var directory = new TemporaryFolder("lua-launch-");
 		string probePath = directory.GetFilePath("launch-probe.txt");
 
 		// A shell stands in for LuaLS: it writes the variable to a file named relative to its working directory and exits without speaking

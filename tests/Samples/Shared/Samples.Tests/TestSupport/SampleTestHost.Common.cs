@@ -13,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 internal static partial class SampleTestHost
 {
 	/// <summary>Opens the main window over fresh sample files in the directory.</summary>
-	internal static async Task<SampleWindow> OpenWindowAsync(TemporaryDirectory directory, SampleServerOptions? options = null)
+	internal static async Task<SampleWindow> OpenWindowAsync(TemporaryFolder directory, SampleServerOptions? options = null)
 	{
 		SampleWorkbench workbench = await SampleWorkbench.CreateAsync(new SampleFiles(directory.Path), options);
 		var window = new SampleWindow(workbench);
@@ -34,7 +34,7 @@ internal static partial class SampleTestHost
 	/// Runs the test body on a workbench over fresh sample files in the directory and disposes
 	/// the workbench afterwards, even when the body fails.
 	/// </summary>
-	internal static Task RunWorkbenchAsync(TemporaryDirectory directory, Func<SampleWorkbench, Task> body)
+	internal static Task RunWorkbenchAsync(TemporaryFolder directory, Func<SampleWorkbench, Task> body)
 	{
 		return RunAsync(async () =>
 		{
@@ -54,7 +54,7 @@ internal static partial class SampleTestHost
 	/// <summary>
 	/// Opens the main window, runs the test body on it and closes the window afterwards, even when the body fails.
 	/// </summary>
-	internal static Task RunWindowAsync(TemporaryDirectory directory, Func<SampleWindow, Task> body, SampleServerOptions? options = null)
+	internal static Task RunWindowAsync(TemporaryFolder directory, Func<SampleWindow, Task> body, SampleServerOptions? options = null)
 	{
 		return RunAsync(async () =>
 		{

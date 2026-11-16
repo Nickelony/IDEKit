@@ -26,7 +26,7 @@ public sealed class SampleChatTests
 	[TestMethod]
 	public async Task Start_AnApprovedToolCall_StreamsTheWholeAnswerAndCompletesIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -60,7 +60,7 @@ public sealed class SampleChatTests
 	[TestMethod]
 	public async Task Start_ADeniedToolCall_GoesOnWithoutRunningIt()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -86,7 +86,7 @@ public sealed class SampleChatTests
 	[TestMethod]
 	public async Task RequestCancel_WhileTheAnswerStreams_StopsItAndKeepsTheText()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
@@ -111,7 +111,7 @@ public sealed class SampleChatTests
 	[TestMethod]
 	public async Task Start_WhileAnAnswerStreams_ChangesNothing()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

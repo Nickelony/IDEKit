@@ -20,7 +20,7 @@ public sealed class SampleWindowOutputTests
 	[TestMethod]
 	public async Task ALoggedWarning_FromAnyThread_AppearsInTheOutputTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -45,7 +45,7 @@ public sealed class SampleWindowOutputTests
 	[TestMethod]
 	public async Task ALoggedErrorWithAnException_NamesTheExceptionInTheOutputTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -68,7 +68,7 @@ public sealed class SampleWindowOutputTests
 	[TestMethod]
 	public async Task ALoggedInformation_StaysOutOfTheOutputTab()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
