@@ -30,31 +30,56 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 #endif // AVALONIA
 
 /// <summary>
-/// A strip beside an editor that shows the whole document at once: marks for diagnostics, find matches, the caret line
-/// and the lines of line-status sources, a band for the viewport, and optionally a code minimap. A click or a drag
-/// scrolls the editor.
+/// A strip beside an editor that shows the whole document, with marks for diagnostics, find matches,
+/// the caret line, line-status tracks, a viewport band and an optional code minimap.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The host places the ruler in a column beside the editor, because neither engine
-/// has a margin collection to the right of the text. The ruler is as wide as its content: a narrow strip of marks,
-/// and the minimap in front of it when <see cref="IsMinimapShown"/> is set, which it is not by default. A mark sits
-/// at the fraction of the document that its line has, measured by the visual top of the line in the text view,
-/// so folded and wrapped lines need no rule of their own. The strip has three lanes: line-status tracks on the left,
-/// find matches in the middle, and diagnostics on the right.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The host places the ruler in a column beside the editor, because neither engine has a margin collection
+/// to the right of the text. The ruler is as wide as its content: a narrow strip of marks, and the minimap in front
+/// of it when <see cref="IsMinimapShown"/> is set, which it is not by default.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A mark sits at the fraction of the document that its line has, measured by the visual top of the line
+/// in the text view, so folded and wrapped lines need no rule of their own.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The strip has three lanes: line-status tracks on the left, find matches in the middle, and diagnostics on the right.
+/// The caret line spans the full width of the strip.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The colors of the ruler are the keys of <see cref="EditorResourceKeys"/> that start with <c>OverviewRuler</c>,
 /// which the ruler resolves through itself, so a switch of the theme variant repaints it. A brush that the host assigns
 /// to a property outranks its key, and assigning <see langword="null"/> returns to the key.
-/// </para>
-/// <para>
-/// A minimap shows one line of the document as one block row, colored from <see cref="ColorSource"/>,
-/// and its window follows the scroll of the editor proportionally. It paints only the rows that a scroll,
-/// an edit or a recolor touched, and a document longer than <see cref="MinimapOptions.MaxColoredLineCount"/> paints
-/// in one color. The ruler subscribes to the editor and lives as long as it. The members run on the thread that owns
-/// the editor.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A minimap shows one line of the document as one block row, colored from <see cref="ColorSource"/>, and its window
+/// follows the scroll of the editor proportionally.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The minimap paints only the rows that a scroll, an edit or a recolor touched. A document longer
+/// than <see cref="MinimapOptions.MaxColoredLineCount"/> paints in one color.
+/// </description>
+/// </item>
+/// <item><description>A click or a drag scrolls the editor.</description></item>
+/// <item>
+/// <description>
+/// The ruler subscribes to the editor and lives as long as it. The members run on the thread that owns the editor.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public partial class OverviewRuler
 {
