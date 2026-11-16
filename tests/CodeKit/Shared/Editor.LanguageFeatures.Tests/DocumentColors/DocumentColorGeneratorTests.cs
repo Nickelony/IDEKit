@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -35,7 +36,7 @@ public sealed class DocumentColorGeneratorTests
 	// The color `#ff8000` stands at offsets 11 to 18 of the first line, so the visual line reads `local c = "` + swatch + `#ff8000"`.
 	private const string Source = "local c = \"#ff8000\"\nlocal d = 1";
 
-	private static readonly DocumentColor s_orange = new(new TextRange(11, 7), RgbaColor.FromBytes(255, 128, 0));
+	private static readonly DocumentColor s_orange = new(new TextRange(11, 7), RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)));
 
 	private static (TextEditor Editor, DocumentColorGenerator Generator, HostWindow Window) CreateHosted(string text = Source)
 	{
@@ -101,7 +102,7 @@ public sealed class DocumentColorGeneratorTests
 
 		using (window)
 		{
-			var beyond = new DocumentColor(new TextRange(Source.Length + 5, 3), RgbaColor.FromBytes(0, 0, 0));
+			var beyond = new DocumentColor(new TextRange(Source.Length + 5, 3), RgbColor.FromArgb(ArgbColor.FromRgb(0, 0, 0)));
 
 			generator.SetColors([beyond]);
 

@@ -663,7 +663,6 @@ references no `CodeKit` package, the popup lives in the editor bindings: it anch
 `Nickelony.Toolkit.ColorPicker` to the swatch, lists the presentations that `IColorPresentationProvider` returns for
 the chosen color, replaces the text of the color range in one undo group per change, and restores the opening text on
 Escape.
-`RgbaColor` converts to and from the Toolkit color.
 
 Done when a click on a document-color swatch in both sample heads edits the color text through the popup, and
 Escape returns the text it opened on.

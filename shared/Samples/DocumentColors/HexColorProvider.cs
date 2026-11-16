@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Samples;
 
@@ -54,7 +55,7 @@ internal sealed partial class HexColorProvider : IDocumentColorProvider, IColorP
 	[GeneratedRegex("""(?<quote>["'])(?<hex>#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\k<quote>""", RegexOptions.CultureInvariant)]
 	private static partial Regex HexPattern();
 
-	private static RgbaColor Parse(string hex)
+	private static RgbColor Parse(string hex)
 	{
 		string digits = hex[1..];
 
@@ -66,22 +67,26 @@ internal sealed partial class HexColorProvider : IDocumentColorProvider, IColorP
 		byte blue = Channel(digits, 4);
 		byte alpha = digits.Length == 8 ? Channel(digits, 6) : byte.MaxValue;
 
-		return RgbaColor.FromBytes(red, green, blue, alpha);
+		return RgbColor.FromArgb(new ArgbColor(A: alpha, R: red, G: green, B: blue));
 	}
 
 	private static byte Channel(string digits, int index) =>
 		byte.Parse(digits.AsSpan(index, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
-	private static string ToHex(RgbaColor color)
+	private static string ToHex(RgbColor color)
 	{
-		string rgb = string.Create(CultureInfo.InvariantCulture, $"#{color.RedByte:x2}{color.GreenByte:x2}{color.BlueByte:x2}");
-		return color.AlphaByte == byte.MaxValue ? rgb : string.Create(CultureInfo.InvariantCulture, $"{rgb}{color.AlphaByte:x2}");
+		ArgbColor argb = color.ToArgb();
+
+		string rgb = string.Create(CultureInfo.InvariantCulture, $"#{argb.R:x2}{argb.G:x2}{argb.B:x2}");
+		return argb.A == byte.MaxValue ? rgb : string.Create(CultureInfo.InvariantCulture, $"{rgb}{argb.A:x2}");
 	}
 
-	private static string ToCall(RgbaColor color)
+	private static string ToCall(RgbColor color)
 	{
-		return color.AlphaByte == byte.MaxValue
-			? string.Create(CultureInfo.InvariantCulture, $"rgb({color.RedByte}, {color.GreenByte}, {color.BlueByte})")
-			: string.Create(CultureInfo.InvariantCulture, $"rgba({color.RedByte}, {color.GreenByte}, {color.BlueByte}, {color.Alpha:0.00})");
+		ArgbColor argb = color.ToArgb();
+
+		return argb.A == byte.MaxValue
+			? string.Create(CultureInfo.InvariantCulture, $"rgb({argb.R}, {argb.G}, {argb.B})")
+			: string.Create(CultureInfo.InvariantCulture, $"rgba({argb.R}, {argb.G}, {argb.B}, {color.Alpha:0.00})");
 	}
 }

@@ -44,7 +44,7 @@ public sealed class ProjectReferenceGuardTests
 
 		("CodeKit.Editor.Commands", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.Commands", "Toolkit.LocalPaths"]),
 		("CodeKit.Editor.Tasks", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths", "Toolkit.Tasks"]),
-		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.LocalPaths"]),
+		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.ColorSpaces", "Toolkit.LocalPaths"]),
 
 		(
 			"CodeKit.LanguageFeatures.Controllers",
@@ -56,6 +56,7 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.FuzzyMatching",
 				"Toolkit.QuickPick",
 				"Toolkit.AsyncCoordination",
+				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
 			]
 		),
@@ -249,6 +250,7 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.FileEnumeration",
 				"CodeKit.LanguageFeatures",
 				"Toolkit.AsyncCoordination",
+				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
 			]
 		),

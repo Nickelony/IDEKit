@@ -15,6 +15,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.LocalPaths;
 
 #if AVALONIA
@@ -526,13 +527,13 @@ public sealed class SampleLuaProviderTests
 		Assert.HasCount(3, colors);
 
 		Assert.AreEqual(new TextRange(script.IndexOf("#ff8000", StringComparison.Ordinal), 7), colors[0].Range);
-		Assert.AreEqual(RgbaColor.FromBytes(255, 128, 0), colors[0].Color);
+		Assert.AreEqual(RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)), colors[0].Color);
 
 		Assert.AreEqual("#0f0", colors[1].Range.GetText(script));
-		Assert.AreEqual(RgbaColor.FromBytes(0, 255, 0), colors[1].Color);
+		Assert.AreEqual(RgbColor.FromArgb(ArgbColor.FromRgb(0, 255, 0)), colors[1].Color);
 
 		Assert.AreEqual("#00000080", colors[2].Range.GetText(script));
-		Assert.AreEqual(RgbaColor.FromBytes(red: 0, green: 0, blue: 0, alpha: 128), colors[2].Color);
+		Assert.AreEqual(RgbColor.FromArgb(new ArgbColor(A: 128, R: 0, G: 0, B: 0)), colors[2].Color);
 	}
 
 	[TestMethod]
@@ -544,7 +545,7 @@ public sealed class SampleLuaProviderTests
 		var range = new TextRange(11, 7);
 
 		IReadOnlyList<ColorPresentation> opaque = await new HexColorProvider().GetColorPresentationsAsync(
-			new ColorPresentationRequest(documentUri, documentText: script, range, color: RgbaColor.FromBytes(255, 128, 0)),
+			new ColorPresentationRequest(documentUri, documentText: script, range, color: RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0))),
 			TestContext.CancellationToken
 		);
 
@@ -556,7 +557,7 @@ public sealed class SampleLuaProviderTests
 				documentUri,
 				documentText: script,
 				range,
-				color: RgbaColor.FromBytes(red: 255, green: 128, blue: 0, alpha: 204)
+				color: RgbColor.FromArgb(new ArgbColor(A: 204, R: 255, G: 128, B: 0))
 			),
 
 			TestContext.CancellationToken

@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -16,7 +17,8 @@ public sealed class DocumentColorControllerTests
 
 	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
 
-	private static DocumentColor Color(int offset = 11, int length = 7) => new(new TextRange(offset, length), RgbaColor.FromBytes(255, 128, 0));
+	private static DocumentColor Color(int offset = 11, int length = 7) =>
+		new(new TextRange(offset, length), RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)));
 
 	[TestMethod]
 	public void Creation_AsksOnceOnTheNextDispatcherTurn_AndShowsTheColors()
@@ -265,7 +267,7 @@ public sealed class DocumentColorControllerTests
 
 			Assert.AreEqual(new TextRange(11, 7), request.Range);
 			Assert.AreEqual(Source, request.DocumentText);
-			Assert.AreEqual(RgbaColor.FromBytes(255, 128, 0), request.Color);
+			Assert.AreEqual(RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)), request.Color);
 		}
 	}
 
@@ -276,7 +278,7 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			var picked = RgbaColor.FromBytes(0, 0, 255);
+			var picked = RgbColor.FromArgb(ArgbColor.FromRgb(0, 0, 255));
 
 			await controller.GetPresentationsAsync(Color(), picked, TestContext.CancellationToken);
 

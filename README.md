@@ -325,8 +325,8 @@ CodeKit packages:
   CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextSearch, Toolkit.WorkspaceState (UI-framework-neutral)
   CodeKit.Editor.Commands               -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.Commands, Toolkit.LocalPaths (UI-framework-neutral)
   CodeKit.Editor.Tasks                  -> CodeKit.Text, CodeKit.Editor, Toolkit.LocalPaths, Toolkit.Tasks (UI-framework-neutral)
-  CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.LocalPaths
-  CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.ColorSpaces, Toolkit.LocalPaths
+  CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Logging
   CodeKit.Markdown                      -> CodeKit.Text, Toolkit.ColorSpaces, Markdig, Logging
   CodeKit.TextMate                      -> Toolkit.ColorSpaces, Logging
   CodeKit.Themes                        -> CodeKit.TextMate, Toolkit.ColorSpaces, Logging
@@ -445,7 +445,7 @@ Lsp packages:
   Lsp.Protocol                          -> Logging (no editor dependency)
   Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures, Toolkit.LocalPaths
   Lsp.Client                            -> Lsp.Protocol, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.Subprocess, StreamJsonRpc, Logging (no editor dependency)
-  Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, Toolkit.FileEnumeration, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, Toolkit.FileEnumeration, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Logging
   Lsp.Lua                               -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching
   Lsp.Roslyn                            -> Lsp.Provider, Lsp.Client, CodeKit.Text, CodeKit.LanguageFeatures, Toolkit.FileWatching, Toolkit.LocalPaths
 ```

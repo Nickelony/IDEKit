@@ -18,6 +18,7 @@ using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -256,7 +257,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			documentUri: TestDocumentUris.Of(s_filePath),
 			documentText: Content,
 			range: new TextRange(offset: 10, length: 1),
-			color: RgbaColor.FromBytes(red: 255, green: 128, blue: 0)
+			color: RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0))
 		);
 
 		await AssertReachesTheServerAsync(provider => provider.GetColorPresentationsAsync(request), LspMethodNames.ColorPresentation);

@@ -149,13 +149,12 @@ public sealed class DocumentColorGenerator : VisualLineElementGenerator
 	private Border CreateSwatch(DocumentColor color)
 	{
 		double size = Math.Max(4.0, _textView.DefaultBaseline - 1.0);
-		RgbaColor value = color.Color;
 
 		var swatch = new Border
 		{
 			Width = size,
 			Height = size,
-			Background = new SolidColorBrush(Color.FromArgb(a: value.AlphaByte, r: value.RedByte, g: value.GreenByte, b: value.BlueByte)),
+			Background = color.Color.ToArgb().ToBrush(),
 			BorderBrush = _swatchBorderSource.Value,
 			BorderThickness = new Thickness(1.0),
 			CornerRadius = new CornerRadius(2.0),

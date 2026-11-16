@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
@@ -228,7 +229,7 @@ public sealed partial class DocumentColorController : IDisposable
 	/// </remarks>
 	public async Task<IReadOnlyList<ColorPresentation>> GetPresentationsAsync(
 		DocumentColor color,
-		RgbaColor? replacement = null,
+		RgbColor? replacement = null,
 		CancellationToken cancellationToken = default
 	)
 	{

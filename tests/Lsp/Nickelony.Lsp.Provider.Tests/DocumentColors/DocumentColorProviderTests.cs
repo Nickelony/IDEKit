@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -85,7 +86,7 @@ public sealed class DocumentColorProviderTests
 		DocumentColor color = Assert.ContainsSingle(colors!);
 
 		Assert.AreEqual(new TextRange(11, 7), color.Range);
-		Assert.AreEqual(new RgbaColor(red: 1.0, green: 0.5, blue: 0.0, alpha: 0.8), color.Color);
+		Assert.AreEqual(new RgbColor(Red: 1.0, Green: 0.5, Blue: 0.0, Alpha: 0.8), color.Color);
 	}
 
 	[TestMethod]
@@ -142,7 +143,7 @@ public sealed class DocumentColorProviderTests
 			.GetDocumentColorsAsync(new DocumentColorRequest(s_documentUri, Document), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(new RgbaColor(red: 1.0, green: 0.0, blue: 0.5, alpha: 1.0), Assert.ContainsSingle(colors!).Color);
+		Assert.AreEqual(new RgbColor(Red: 1.0, Green: 0.0, Blue: 0.5, Alpha: 1.0), Assert.ContainsSingle(colors!).Color);
 	}
 
 	[TestMethod]
@@ -154,7 +155,7 @@ public sealed class DocumentColorProviderTests
 			documentUri: s_documentUri,
 			documentText: Document,
 			range: new TextRange(11, 7),
-			color: RgbaColor.FromBytes(255, 0, 0)
+			color: RgbColor.FromArgb(ArgbColor.FromRgb(255, 0, 0))
 		);
 
 		await provider.GetColorPresentationsAsync(request, TestContext.CancellationToken).ConfigureAwait(false);
@@ -193,7 +194,7 @@ public sealed class DocumentColorProviderTests
 			documentUri: s_documentUri,
 			documentText: Document,
 			range: new TextRange(11, 7),
-			color: RgbaColor.FromBytes(255, 0, 0)
+			color: RgbColor.FromArgb(ArgbColor.FromRgb(255, 0, 0))
 		);
 
 		IReadOnlyList<ColorPresentation> presentations = await provider
@@ -241,7 +242,7 @@ public sealed class DocumentColorProviderTests
 			documentUri: s_documentUri,
 			documentText: Document,
 			range: new TextRange(11, 7),
-			color: RgbaColor.FromBytes(255, 128, 0)
+			color: RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0))
 		);
 
 		IReadOnlyList<ColorPresentation> presentations = await provider

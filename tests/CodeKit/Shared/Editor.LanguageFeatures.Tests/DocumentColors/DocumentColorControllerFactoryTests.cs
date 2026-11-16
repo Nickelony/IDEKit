@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit;
@@ -36,7 +37,7 @@ public sealed class DocumentColorControllerFactoryTests
 
 	private static readonly DocumentColorControllerOptions s_options = DocumentColorControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
 
-	private static readonly DocumentColor s_orange = new(new TextRange(11, 7), RgbaColor.FromBytes(255, 128, 0));
+	private static readonly DocumentColor s_orange = new(new TextRange(11, 7), RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)));
 
 	[TestMethod]
 	public void Create_AsksForTheDocument_AndDrawsTheAnswerWithoutChangingTheText()

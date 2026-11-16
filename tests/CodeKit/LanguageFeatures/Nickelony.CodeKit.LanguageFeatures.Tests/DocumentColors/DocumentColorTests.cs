@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
@@ -10,48 +11,46 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed class DocumentColorTests
 {
 	[TestMethod]
-	public void RgbaColor_StoresTheChannels_AndDefaultsToOpaque()
-	{
-		var color = new RgbaColor(1.0, 0.5, 0.0);
-
-		Assert.AreEqual(1.0, color.Red);
-		Assert.AreEqual(0.5, color.Green);
-		Assert.AreEqual(0.0, color.Blue);
-		Assert.AreEqual(1.0, color.Alpha);
-	}
-
-	[TestMethod]
 	[DataRow(-0.01)]
 	[DataRow(1.01)]
 	[DataRow(double.NaN)]
 	[DataRow(double.PositiveInfinity)]
-	public void RgbaColor_RejectsAChannelThatIsNotBetweenZeroAndOne(double channel)
+	public void DocumentColor_RejectsAChannelThatIsNotBetweenZeroAndOne(double channel)
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new RgbaColor(channel, 0.0, 0.0));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new RgbaColor(0.0, channel, 0.0));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new RgbaColor(0.0, 0.0, channel));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new RgbaColor(red: 0.0, green: 0.0, blue: 0.0, alpha: channel));
+		var range = new TextRange(0, 1);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(channel, 0.0, 0.0)));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(0.0, channel, 0.0)));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(0.0, 0.0, channel)));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, new RgbColor(Red: 0.0, Green: 0.0, Blue: 0.0, Alpha: channel)));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new DocumentColor(range, default) with { Color = new RgbColor(channel, 0.0, 0.0) });
 	}
 
 	[TestMethod]
-	public void RgbaColor_ConvertsToBytesAndBackWithoutLoss()
+	public void DocumentColor_AcceptsTheBoundsOfTheRangeAndTheDefaultColor()
 	{
-		for (int value = 0; value <= byte.MaxValue; value++)
-		{
-			var color = RgbaColor.FromBytes(red: (byte)value, green: (byte)(255 - value), blue: (byte)value, alpha: (byte)value);
+		var color = new RgbColor(Red: 1.0, Green: 0.5, Blue: 0.0, Alpha: 0.0);
 
-			Assert.AreEqual((byte)value, color.RedByte);
-			Assert.AreEqual((byte)(255 - value), color.GreenByte);
-			Assert.AreEqual((byte)value, color.BlueByte);
-			Assert.AreEqual((byte)value, color.AlphaByte);
-		}
-
-		Assert.AreEqual((byte)128, new RgbaColor(0.5, 0.0, 0.0).RedByte);
-		Assert.AreEqual(byte.MaxValue, RgbaColor.FromBytes(1, 2, 3).AlphaByte);
+		Assert.AreEqual(color, new DocumentColor(new TextRange(2, 3), color).Color);
+		Assert.AreEqual(default(RgbColor), new DocumentColor(new TextRange(2, 3), default).Color);
+		Assert.AreEqual(default(RgbColor), default(DocumentColor).Color);
 	}
 
 	[TestMethod]
-	public void RgbaColor_ComparesByChannels() => Assert.AreEqual(RgbaColor.FromBytes(255, 128, 0), RgbaColor.FromBytes(255, 128, 0));
+	public void DocumentColor_ComparesByRangeAndChannels()
+	{
+		var range = new TextRange(11, 7);
+
+		Assert.AreEqual(
+			new DocumentColor(range, RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0))),
+			new DocumentColor(range, RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)))
+		);
+
+		Assert.AreNotEqual(
+			new DocumentColor(range, RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0))),
+			new DocumentColor(range, RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 1)))
+		);
+	}
 
 	[TestMethod]
 	public void DocumentColorRequest_RejectsAMissingArgument()
@@ -67,7 +66,7 @@ public sealed class DocumentColorTests
 	public void ColorPresentationRequest_RejectsAMissingArgumentAndARangeBeyondTheText()
 	{
 		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.lua");
-		var color = RgbaColor.FromBytes(255, 0, 0);
+		var color = RgbColor.FromArgb(ArgbColor.FromRgb(255, 0, 0));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			_ = new ColorPresentationRequest(documentUri: null!, documentText: "text", range: new TextRange(0, 1), color)
@@ -86,6 +85,23 @@ public sealed class DocumentColorTests
 		Assert.AreEqual(new TextRange(1, 3), request.Range);
 		Assert.AreEqual(color, request.Color);
 		Assert.AreEqual(request, new ColorPresentationRequest(documentUri, documentText: "text", range: new TextRange(1, 3), color));
+	}
+
+	[TestMethod]
+	[DataRow(-0.01)]
+	[DataRow(1.01)]
+	[DataRow(double.NaN)]
+	public void ColorPresentationRequest_RejectsAChannelThatIsNotBetweenZeroAndOne(double channel)
+	{
+		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.lua");
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new ColorPresentationRequest(documentUri, documentText: "text", range: new TextRange(0, 1), color: new RgbColor(channel, 0.0, 0.0))
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new ColorPresentationRequest(documentUri, documentText: "text", range: new TextRange(0, 1), color: new RgbColor(Red: 0.0, Green: 0.0, Blue: 0.0, Alpha: channel))
+		);
 	}
 
 	[TestMethod]

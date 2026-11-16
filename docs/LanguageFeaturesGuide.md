@@ -483,8 +483,9 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - `IDocumentColorProvider` lists the pieces of text that stand for a color, such as a quoted hexadecimal literal, as
   `DocumentColor` values. An empty list says that the document has no color, and `null` says that the provider has no
   answer, so a host keeps the colors it shows.
-- A `DocumentColor` names a `TextRange` of the request text and an `RgbaColor` whose channels lie between 0 and 1, as the
-  protocol writes them. `RedByte` and its siblings give the byte channels of an engine.
+- A `DocumentColor` names a `TextRange` of the request text and an `RgbColor` of `Nickelony.Toolkit.ColorSpaces`
+  whose channels lie between 0 and 1, as the protocol writes them; the constructor rejects a channel outside that
+  range. `ToArgb` gives the byte channels of an engine.
 - `IColorPresentationProvider` lists the ways to write a color in place of the text that stands for it. Each
   `ColorPresentation` has a label and a `TextIncrementalEdit` against the request text, and may carry more edits, such as an
   import. A host asks for the presentations of the listed color, or of the color a picker chose, never for every listed

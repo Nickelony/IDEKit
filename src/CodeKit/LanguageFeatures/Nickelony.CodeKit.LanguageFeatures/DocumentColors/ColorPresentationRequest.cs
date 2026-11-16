@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
@@ -19,14 +20,17 @@ public sealed record ColorPresentationRequest
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="range"/> does not fit within <paramref name="documentText"/>.
+	/// <paramref name="range"/> does not fit within <paramref name="documentText"/>,
+	/// or <paramref name="color"/> has a channel outside 0 to 1.
 	/// </exception>
-	public ColorPresentationRequest(DocumentUri documentUri, string documentText, TextRange range, RgbaColor color)
+	public ColorPresentationRequest(DocumentUri documentUri, string documentText, TextRange range, RgbColor color)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		TextOffsetValidation.ValidateRange(textLength: documentText.Length, range, parameterName: nameof(range), rangeDescription: "color");
+
+		DocumentColorValidation.Validate(color, nameof(color));
 
 		DocumentUri = documentUri;
 		DocumentText = documentText;
@@ -44,5 +48,5 @@ public sealed record ColorPresentationRequest
 	public TextRange Range { get; }
 
 	/// <summary>The color to present.</summary>
-	public RgbaColor Color { get; }
+	public RgbColor Color { get; }
 }

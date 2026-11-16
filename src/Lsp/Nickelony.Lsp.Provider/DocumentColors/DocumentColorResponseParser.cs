@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -24,7 +25,7 @@ internal static class DocumentColorResponseParser
 			if (
 				ProtocolRangeConversion.TryGetOffsetRange(payload.Range, document.LineMap, out TextRange range)
 				&& payload.Color is { } color
-				&& TryGetColor(color, out RgbaColor converted)
+				&& TryGetColor(color, out RgbColor converted)
 			)
 			{
 				colors.Add(new DocumentColor(range, converted));
@@ -86,13 +87,13 @@ internal static class DocumentColorResponseParser
 	/// <summary>Converts a color to the protocol's color.</summary>
 	/// <param name="color">The color to convert.</param>
 	/// <returns>The color with its channels as numbers between 0 and 1.</returns>
-	internal static ColorPayload ToPayload(RgbaColor color) => new(Red: color.Red, Green: color.Green, Blue: color.Blue, Alpha: color.Alpha);
+	internal static ColorPayload ToPayload(RgbColor color) => new(Red: color.Red, Green: color.Green, Blue: color.Blue, Alpha: color.Alpha);
 
-	private static bool TryGetColor(ColorPayload payload, out RgbaColor color)
+	private static bool TryGetColor(ColorPayload payload, out RgbColor color)
 	{
 		if (payload is { Red: { } red, Green: { } green, Blue: { } blue, Alpha: { } alpha } && !HasNaN(red, green, blue, alpha))
 		{
-			color = new RgbaColor(red: Clamp(red), green: Clamp(green), blue: Clamp(blue), alpha: Clamp(alpha));
+			color = new RgbColor(Red: Clamp(red), Green: Clamp(green), Blue: Clamp(blue), Alpha: Clamp(alpha));
 			return true;
 		}
 

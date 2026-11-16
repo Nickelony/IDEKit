@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -212,7 +213,7 @@ public sealed class DrawnSurfaceKeyTests
 		var generator = new DocumentColorGenerator(editor.TextArea.TextView);
 
 		editor.TextArea.TextView.ElementGenerators.Add(generator);
-		generator.SetColors([new DocumentColor(new TextRange(11, 7), RgbaColor.FromBytes(255, 128, 0))]);
+		generator.SetColors([new DocumentColor(new TextRange(11, 7), RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)))]);
 
 		Assert.AreEqual(Color.FromRgb(0x80, 0x80, 0x80), ColorOf(SwatchBorderOf(editor)));
 

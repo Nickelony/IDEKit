@@ -1157,18 +1157,17 @@ Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentation.Edit.get -> 
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentation.Label.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest!
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.Color.get -> Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.ColorPresentationRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Text.TextRange range, Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor color) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.Color.get -> Nickelony.Toolkit.ColorSpaces.RgbColor
+Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.ColorPresentationRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Text.TextRange range, Nickelony.Toolkit.ColorSpaces.RgbColor color) -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.DocumentText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Color.get -> Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor
+Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Color.get -> Nickelony.Toolkit.ColorSpaces.RgbColor
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Color.init -> void
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor Color) -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.DocumentColor() -> void
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.DocumentColor(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor Color) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.DocumentColor(Nickelony.CodeKit.Text.TextRange range, Nickelony.Toolkit.ColorSpaces.RgbColor color) -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor other) -> bool
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Range.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Range.init -> void
@@ -1182,18 +1181,6 @@ Nickelony.CodeKit.LanguageFeatures.DocumentColors.IColorPresentationProvider
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.IColorPresentationProvider.GetColorPresentationsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentation!>!>!
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.IDocumentColorProvider
 Nickelony.CodeKit.LanguageFeatures.DocumentColors.IDocumentColorProvider.GetDocumentColorsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor>?>!
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.Alpha.get -> double
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.AlphaByte.get -> byte
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.Blue.get -> double
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.BlueByte.get -> byte
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor other) -> bool
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.Green.get -> double
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.GreenByte.get -> byte
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.Red.get -> double
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.RedByte.get -> byte
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.RgbaColor() -> void
-Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.RgbaColor(double red, double green, double blue, double alpha = 1) -> void
 override Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.ToString() -> string!
@@ -1201,20 +1188,14 @@ override Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.GetHash
 override Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest.ToString() -> string!
-override Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.GetHashCode() -> int
 static Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentationRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColorRequest? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.FromBytes(byte red, byte green, byte blue, byte alpha = 255) -> Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor
-static Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor left, Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor right) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.ToString() -> string
-~override Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.Equals(object obj) -> bool
-~override Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.ToString() -> string
 Nickelony.CodeKit.LanguageFeatures.LinkedEditing.ILinkedEditingRangeProvider
 Nickelony.CodeKit.LanguageFeatures.LinkedEditing.ILinkedEditingRangeProvider.GetLinkedEditingRangesAsync(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRanges?>!
 Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest
