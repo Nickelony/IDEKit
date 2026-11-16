@@ -48,8 +48,8 @@ internal sealed class ConnectionSession
 	internal CancellationToken EndedToken { get; }
 
 	/// <summary>Cancels <see cref="EndedToken"/>; a repeated call has no effect.</summary>
-	/// <exception cref="AggregateException">A callback registered on the token threw.</exception>
-	internal void MarkEnded() => _ended.Cancel();
+	/// <param name="reportFault">Reports the <see cref="AggregateException"/> of the callbacks that threw.</param>
+	internal void MarkEnded(Action<Exception> reportFault) => CallbackContainment.TryCancel(_ended, reportFault);
 
 	/// <summary>The connection generation this session was created for.</summary>
 	internal long ConnectionGeneration { get; }

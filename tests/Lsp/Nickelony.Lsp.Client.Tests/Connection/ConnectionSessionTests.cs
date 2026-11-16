@@ -25,8 +25,8 @@ public sealed class ConnectionSessionTests
 		int callbacks = 0;
 		using CancellationTokenRegistration registration = session.EndedToken.Register(() => callbacks++);
 
-		session.MarkEnded();
-		session.MarkEnded();
+		session.MarkEnded(static _ => { });
+		session.MarkEnded(static _ => { });
 
 		Assert.IsTrue(session.EndedToken.IsCancellationRequested);
 		Assert.AreEqual(1, callbacks);

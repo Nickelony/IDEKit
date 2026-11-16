@@ -222,19 +222,14 @@ internal sealed class SessionTeardown
 	// share nor answers a connection that is closing. A callback of the host that throws cannot skip the stages that follow.
 	private void EndSession(ConnectionSession session)
 	{
-		try
-		{
-			session.MarkEnded();
-		}
-		catch (Exception exception)
-		{
+		session.MarkEnded(exception =>
 			_logger.LogWarning(
 				exception,
 				"A cancellation callback of a host hook threw while language server connection generation {Generation} in workspace '{Workspace}' ended.",
 				session.ConnectionGeneration,
 				_roots.DisplayText
-			);
-		}
+			)
+		);
 	}
 
 	/// <summary>Releases the resources owned by a connection session and clears its connection state.</summary>
