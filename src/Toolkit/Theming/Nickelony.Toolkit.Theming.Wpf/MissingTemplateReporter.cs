@@ -17,14 +17,16 @@ public static class MissingTemplateReporter
 	private static readonly ConcurrentDictionary<(Type Type, string Part), bool> s_reportedParts = new();
 
 	/// <summary>
-	/// Writes one warning for the type of the control and the part when the template of a control lacks a part
-	/// that the control cannot work without, and nothing for a later control of the same type that lacks the same part.
+	/// Writes one warning per type of control and part, when its template lacks a part the control cannot work without.
 	/// </summary>
 	/// <param name="control">The control whose template was applied.</param>
 	/// <param name="partName">The <c>PART_</c> name that the template lacks.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="control"/> or <paramref name="partName"/> is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// A later control of the same type that lacks the same part writes nothing.
+	/// </remarks>
 	public static void ReportMissingPart(Control control, string partName)
 	{
 		ArgumentNullException.ThrowIfNull(control);
