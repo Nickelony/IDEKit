@@ -78,9 +78,7 @@ public sealed record CodeAction
 	/// </summary>
 	public string? Kind { get; }
 
-	/// <summary>
-	/// Indicates whether the provider marks this action as preferred among otherwise equivalent actions.
-	/// </summary>
+	/// <summary>Whether the provider marks this action as preferred among otherwise equivalent actions.</summary>
 	public bool IsPreferred { get; }
 
 	/// <summary>
