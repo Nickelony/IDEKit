@@ -81,8 +81,8 @@ started, as when a precondition throws it on a rerun before a retry.
   missing folder, an authorization error, a sharing violation that outlasted the retries, a precondition that
   threw an `IOException`, and an I/O error before the publish started. A destination that contradicts the mode
   or is a folder is detected before a byte is staged.
-- **`PublishStateUnknown` asks the caller to read the destination.** An I/O or platform error after the publish
-  started that the writer cannot classify as a failure that published nothing ends this way.
+- **`PublishStateUnknown` asks the caller to read the destination.** An I/O or platform error that the writer
+  cannot classify as a failure that published nothing ends this way, once the publish has started.
 - **`Unknown`, the zero value of `AtomicWriteOutcome`, is never the outcome of `WriteAsync`.**
 
 ## Modes
@@ -143,8 +143,8 @@ rename and sets nothing aside.
 
 When the destination path is free, the writer moves the staged file onto it, ignoring the caller's token, because a
 cancellation here would leave the destination missing. It runs the move again a bounded number of times while the
-destination stays free, so a sharing violation, or an access denied from a name that a delete holds pending, clears
-first.
+destination stays free, so a sharing violation, or an access denied from a name that a delete holds pending, can clear
+in the meantime.
 
 - **The move succeeds**, and the result is `Written`. The backup is removed.
 - **The move finds the destination occupied.** Its error, `ERROR_ALREADY_EXISTS`, proves that another writer
@@ -177,8 +177,8 @@ them, so the new content is never readable by more users than the old content wa
 publish. It applies the bits again after the publish, because the umask of the process can narrow a created file and the
 set-user-ID, set-group-ID and sticky bits are not part of a creation mode. The preservation is best effort: a failure
 to read or apply the bits does not turn a completed write into a failure, and a failure to apply them leaves the
-published file with the narrowed bits of its creation. Ownership and extended attributes are not carried across. A file created by `CreateNew` or by the create half of
-`ReplaceOrCreate` has no old file to copy from.
+published file with the narrowed bits of its creation. Ownership and extended attributes are not carried across.
+A file created by `CreateNew` or by the create half of `ReplaceOrCreate` has no old file to copy from.
 
 The publish replaces the directory entry, and the writer does not clear attributes first:
 
