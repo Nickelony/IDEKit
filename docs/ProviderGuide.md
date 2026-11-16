@@ -180,24 +180,28 @@ A member answers a request when it serves the document and offers the feature:
 | Feature | The answer |
 | --- | --- |
 | Completion items, code actions, document symbols, workspace symbols | The answers of the members, in member order. |
-| Inlay hints, inline completions, code lenses, document colors, inline values | The same, and `null` when no member answered. |
-| References, implementations, document highlights, document links, folding ranges | The same, and an entry that two members both answer appears once. |
+| Inlay hints, code lenses, document colors, inline values | The same, and `null` when no member answered. |
+| Inline completions | The same, and a suggestion with the same text, snippet flag and range that two members answer appears once. |
+| References, implementations, document highlights, folding ranges | The same, and an entry that two members both answer appears once. |
+| Document links | The same, and a link with the same range and target that two members answer appears once. A link without a target stays, because it resolves through its member. |
 | Diagnostics, diagnostics of unopened documents | The diagnostics of the members, in member order. |
-| Hover | The contents of the members that answered, joined, with the range of the first. |
+| Hover | The contents of the members that answered, joined, with the range of the first. The text of a plain-text hover is escaped when another member's hover is Markdown. |
 | Definition, type definition, declaration, signature help, selection ranges, rename, formatting, range formatting, on-type formatting, semantic tokens, linked editing, the items that prepare a call or type hierarchy | The answer of the first member that has one, in member order. |
 | Prepare rename | The first member that finds the name renameable, otherwise the first answer that is not unsupported. |
 | Color presentations, hierarchy expansions | The member that listed the color or the item. |
 | Will-save and will-run file operation edits | The edits of the members, as one edit that lists them in member order. |
-| Document synchronization, workspace folders, did-run file operations | Every member that serves the document. |
+| Document synchronization, workspace folders, did-run file operations | Every member that serves the document. A member that throws is logged, and the later members are told anyway. |
 | Workspace symbol readiness | Loading while a member is, and the wait ends when every member is ready. |
 | Capabilities | The union of the members, and the provider is available when a member is. |
 
 - **An item keeps its owner.** A completion item resolves through its own callback. A code action and its
   command belong to the member that offered them, and the composite resolves and runs them through that
-  member, and asks the members in order for a command it did not offer. A hierarchy item belongs to the member
-  that listed it, and the composite expands it through that member. The composite remembers the member of each
-  color range of a document until the document closes, so a presentation comes from the member that listed the
-  color. A request about an item or a range that no member listed goes to the members in order.
+  member, and asks the members in order for a command it did not offer. An inlay hint, a code lens, a document
+  link and a workspace symbol resolve through the member that listed them, and a hierarchy item belongs to the
+  member that listed it, and the composite expands it through that member. The composite remembers the member of
+  each color range of a document until the document closes, so a presentation comes from the member that listed
+  the color; a color request that ends after the document closed remembers nothing. A request about an item or a
+  range that no member listed goes to the members in order.
 - **The edits of one document address the same text.** Each member computes its edit against the text it was
   given, and the host that applies the merged edit checks the edits of one document together, so edits that
   overlap fail there and never apply half.
@@ -206,11 +210,10 @@ A member answers a request when it serves the document and offers the feature:
   no second read, and the oldest version that the members state, because the merged set describes the oldest
   text. `WorkspaceDiagnosticsUpdated` carries the lists of every member that serves the document the same way.
 - **The composite owns its members** and disposes them with itself.
-- **A resolver is an opt-in sibling.** `ILanguageServerFeatureProvider` holds every feature and source contract of
-  the provider, so the composite answers each of them, but the resolvers of inlay hints, code lenses, document
-  links and workspace symbols stay outside it, and the composite implements only the one of code actions. A hint,
-  a lens, a link or a symbol of a composite stays unresolved, and a host that needs the resolve passes the member
-  that lists the item to the controller.
+- **The composite implements every resolver of its items.** A code action, an inlay hint, a code lens, a document
+  link and a workspace symbol resolve through the member that listed them, and an item that no member listed
+  goes to the members in order until one resolves it, so a host passes the composite to the controller and never
+  picks a member.
 
 ### Embedded languages
 

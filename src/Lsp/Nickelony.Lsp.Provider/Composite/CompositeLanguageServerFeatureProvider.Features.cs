@@ -23,9 +23,7 @@ namespace Nickelony.Lsp.Provider;
 public sealed partial class CompositeLanguageServerFeatureProvider
 	: ICompletionTriggerCharacters,
 		ISignatureHelpTriggerCharacters,
-		IOnTypeFormattingTriggerCharacters,
-		ICodeActionResolver,
-		ICodeActionCommandRunner
+		IOnTypeFormattingTriggerCharacters
 {
 	/// <inheritdoc/>
 	/// <remarks>
@@ -56,7 +54,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		foreach ((ILanguageServerFeatureProvider member, CompletionItem item) in offered)
 		{
 			if (item.Command is { } command)
-				_owners.AddOrUpdate(command, member);
+				_owners.Own(command, member);
 		}
 
 		return [.. offered.Select(static offer => offer.Item)];
@@ -201,53 +199,9 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			.ConfigureAwait(false);
 
 		foreach ((ILanguageServerFeatureProvider member, CodeAction action) in offered)
-			Own(action, member);
+			_owners.Own(action, member);
 
 		return [.. offered.Select(static offer => offer.Action)];
-	}
-
-	/// <inheritdoc/>
-	/// <remarks>
-	/// The resolve goes to the member that offered the action. An action no member offered goes to the members in order
-	/// until one resolves it, and comes back unchanged when none does.
-	/// </remarks>
-	async Task<CodeAction> ICodeActionResolver.ResolveAsync(CodeAction action, CancellationToken cancellationToken)
-	{
-		ArgumentNullException.ThrowIfNull(action);
-
-		if (_owners.TryGetValue(action, out ILanguageServerFeatureProvider? owner))
-			return await ResolveThroughAsync(owner, action, cancellationToken).ConfigureAwait(false);
-
-		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri: null, offers: null))
-		{
-			CodeAction resolved = await ResolveThroughAsync(member, action, cancellationToken).ConfigureAwait(false);
-
-			if (!ReferenceEquals(resolved, action))
-				return resolved;
-		}
-
-		return action;
-	}
-
-	/// <inheritdoc/>
-	/// <remarks>
-	/// The member that offered the command runs it. A command no member offered goes to the members in order
-	/// until one runs it.
-	/// </remarks>
-	async Task<bool> ICodeActionCommandRunner.TryRunAsync(CodeActionCommand command, CancellationToken cancellationToken)
-	{
-		ArgumentNullException.ThrowIfNull(command);
-
-		if (_owners.TryGetValue(command, out ILanguageServerFeatureProvider? owner))
-			return await RunThroughAsync(owner, command, cancellationToken).ConfigureAwait(false);
-
-		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri: null, offers: null))
-		{
-			if (await RunThroughAsync(member, command, cancellationToken).ConfigureAwait(false))
-				return true;
-		}
-
-		return false;
 	}
 
 	/// <inheritdoc/>
@@ -270,22 +224,22 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The symbols of every member that lists the feature, in member order. The query names no document, so a member
-	/// answers whatever documents it serves.
+	/// answers whatever documents it serves. A symbol resolves through the member that listed it.
 	/// </remarks>
-	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+	public async Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
 		WorkspaceSymbolRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		return _set.CollectListAsync(
-			documentUri: null,
-			offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
-			ask: member => member.GetWorkspaceSymbolsAsync(request, cancellationToken),
-			distinct: false,
-			cancellationToken
-		);
+		return await CollectOwnedAsync<WorkspaceSymbol>(
+				documentUri: null,
+				offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
+				ask: async member => await member.GetWorkspaceSymbolsAsync(request, cancellationToken).ConfigureAwait(false),
+				cancellationToken
+			)
+			.ConfigureAwait(false) ?? [];
 	}
 
 	/// <inheritdoc/>
@@ -345,23 +299,23 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The links of the members that answered, in member order, with a link that two members
-	/// answer listed once; <see langword="null"/> when no member answered.
+	/// The links of the members that answered, in member order, with a link that two members answer for the same range
+	/// and target listed once; <see langword="null"/> when no member answered. A link without a target resolves
+	/// through the member that listed it, so two such links of one range stay.
 	/// </remarks>
 	public async Task<IReadOnlyList<DocumentLink>?> GetDocumentLinksAsync(DocumentLinkRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		List<IReadOnlyList<DocumentLink>?> answers = await _set.CollectAsync(
+		IReadOnlyList<DocumentLink>? links = await CollectOwnedAsync(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsDocumentLinks,
 				ask: member => member.GetDocumentLinksAsync(request, cancellationToken),
-				fallback: null,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return JoinAnswered(answers, distinct: true);
+		return links is null ? null : WithoutRepeatedLinks(links);
 	}
 
 	/// <inheritdoc/>
@@ -508,7 +462,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri, offers: null))
-			member.OpenDocument(documentUri, documentText, documentVersion);
+			Notify(member, nameof(OpenDocument), () => member.OpenDocument(documentUri, documentText, documentVersion));
 	}
 
 	/// <inheritdoc/>
@@ -518,7 +472,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri, offers: null))
-			member.UpdateDocument(documentUri, documentText, documentVersion);
+			Notify(member, nameof(UpdateDocument), () => member.UpdateDocument(documentUri, documentText, documentVersion));
 	}
 
 	/// <inheritdoc/>
@@ -536,7 +490,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		if (_set.IsClosed)
 			return;
 
-		_ = _colorOwners.TryRemove(oldDocumentUri, out _);
+		_owners.ForgetDocument(oldDocumentUri);
 
 		foreach (ILanguageServerFeatureProvider member in _set.Members)
 		{
@@ -544,11 +498,11 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			bool servesNew = _set.Serves(member, newDocumentUri);
 
 			if (servesOld && servesNew)
-				member.RenameDocument(oldDocumentUri, newDocumentUri, documentText, documentVersion);
+				Notify(member, nameof(RenameDocument), () => member.RenameDocument(oldDocumentUri, newDocumentUri, documentText, documentVersion));
 			else if (servesOld)
-				member.CloseDocument(oldDocumentUri);
+				Notify(member, nameof(CloseDocument), () => member.CloseDocument(oldDocumentUri));
 			else if (servesNew)
-				member.OpenDocument(newDocumentUri, documentText, documentVersion);
+				Notify(member, nameof(OpenDocument), () => member.OpenDocument(newDocumentUri, documentText, documentVersion));
 		}
 	}
 
@@ -557,10 +511,10 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-		_ = _colorOwners.TryRemove(documentUri, out _);
+		_owners.ForgetDocument(documentUri);
 
 		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri, offers: null))
-			member.CloseDocument(documentUri);
+			Notify(member, nameof(CloseDocument), () => member.CloseDocument(documentUri));
 	}
 
 	/// <inheritdoc/>
@@ -569,7 +523,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(documentUri);
 
 		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri, offers: null))
-			member.SaveDocument(documentUri);
+			Notify(member, nameof(SaveDocument), () => member.SaveDocument(documentUri));
 	}
 
 	/// <inheritdoc/>
@@ -689,7 +643,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// The symbols of every member that lists the feature, in member order. The batches of the members reach
 	/// <paramref name="progress"/> one at a time, in the order they arrive.
 	/// </remarks>
-	public Task<IReadOnlyList<WorkspaceSymbol>> StreamWorkspaceSymbolsAsync(
+	public async Task<IReadOnlyList<WorkspaceSymbol>> StreamWorkspaceSymbolsAsync(
 		WorkspaceSymbolRequest request,
 		IProgress<IReadOnlyList<WorkspaceSymbol>> progress,
 		CancellationToken cancellationToken
@@ -700,13 +654,17 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		var forwarder = new BatchForwarder(progress);
 
-		return _set.CollectListAsync(
-			documentUri: null,
-			offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
-			ask: member => member.StreamWorkspaceSymbolsAsync(request, forwarder, cancellationToken),
-			distinct: false,
-			cancellationToken
-		);
+		// A batch reaches the host before the member answers, so the member owns its symbols from the batch on.
+		return await CollectOwnedAsync<WorkspaceSymbol>(
+				documentUri: null,
+				offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
+
+				ask: async member =>
+					await member.StreamWorkspaceSymbolsAsync(request, new OwningProgress(forwarder, _owners, member), cancellationToken).ConfigureAwait(false),
+
+				cancellationToken
+			)
+			.ConfigureAwait(false) ?? [];
 	}
 
 	/// <inheritdoc/>
@@ -740,26 +698,24 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The hints of the members that answered, in member order; <see langword="null"/> when no member answered.
+	/// A hint resolves through the member that listed it.
 	/// </remarks>
-	public async Task<IReadOnlyList<InlayHint>?> GetInlayHintsAsync(InlayHintRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<InlayHint>?> GetInlayHintsAsync(InlayHintRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		List<IReadOnlyList<InlayHint>?> answers = await _set.CollectAsync(
-				documentUri: request.DocumentUri,
-				offers: static capabilities => capabilities.SupportsInlayHints,
-				ask: member => member.GetInlayHintsAsync(request, cancellationToken),
-				fallback: null,
-				cancellationToken
-			)
-			.ConfigureAwait(false);
-
-		return JoinAnswered(answers, distinct: false);
+		return CollectOwnedAsync(
+			documentUri: request.DocumentUri,
+			offers: static capabilities => capabilities.SupportsInlayHints,
+			ask: member => member.GetInlayHintsAsync(request, cancellationToken),
+			cancellationToken
+		);
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The suggestions of the members that answered, in member order; <see langword="null"/> when no member answered.
+	/// The suggestions of the members that answered, in member order, with a suggestion that two members answer
+	/// for the same text and range listed once; <see langword="null"/> when no member answered.
 	/// </remarks>
 	public async Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(
 		InlineCompletionRequest request,
@@ -777,27 +733,24 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			)
 			.ConfigureAwait(false);
 
-		return JoinAnswered(answers, distinct: false);
+		return JoinAnswered(answers, distinct: false) is { } suggestions ? WithoutRepeatedSuggestions(suggestions) : null;
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The lenses of the members that answered, in member order; <see langword="null"/> when no member answered.
+	/// A lens resolves through the member that listed it.
 	/// </remarks>
-	public async Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		List<IReadOnlyList<CodeLens>?> answers = await _set.CollectAsync(
-				documentUri: request.DocumentUri,
-				offers: static capabilities => capabilities.SupportsCodeLenses,
-				ask: member => member.GetCodeLensesAsync(request, cancellationToken),
-				fallback: null,
-				cancellationToken
-			)
-			.ConfigureAwait(false);
-
-		return JoinAnswered(answers, distinct: false);
+		return CollectOwnedAsync(
+			documentUri: request.DocumentUri,
+			offers: static capabilities => capabilities.SupportsCodeLenses,
+			ask: member => member.GetCodeLensesAsync(request, cancellationToken),
+			cancellationToken
+		);
 	}
 
 	/// <inheritdoc/>
@@ -810,41 +763,42 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		List<(ILanguageServerFeatureProvider? Member, IReadOnlyList<DocumentColor>? Colors)> answers = await _set.CollectAsync<(
-			ILanguageServerFeatureProvider?,
-			IReadOnlyList<DocumentColor>?
-		)>(
-				documentUri: request.DocumentUri,
-				offers: static capabilities => capabilities.SupportsDocumentColors,
-				ask: async member => (member, await member.GetDocumentColorsAsync(request, cancellationToken).ConfigureAwait(false)),
-				fallback: (null, null),
-				cancellationToken
-			)
-			.ConfigureAwait(false);
+		CompositeOwnerTable.ColorRequest colorRequest = _owners.BeginColorRequest(request.DocumentUri);
 
-		var owners = new Dictionary<TextRange, ILanguageServerFeatureProvider>();
+		Dictionary<TextRange, ILanguageServerFeatureProvider>? owners = null;
 
-		foreach ((ILanguageServerFeatureProvider? member, IReadOnlyList<DocumentColor>? colors) in answers)
+		try
 		{
-			if (member is null)
-				continue;
+			List<(ILanguageServerFeatureProvider? Member, IReadOnlyList<DocumentColor>? Colors)> answers = await _set.CollectAsync<(
+				ILanguageServerFeatureProvider?,
+				IReadOnlyList<DocumentColor>?
+			)>(
+					documentUri: request.DocumentUri,
+					offers: static capabilities => capabilities.SupportsDocumentColors,
+					ask: async member => (member, await member.GetDocumentColorsAsync(request, cancellationToken).ConfigureAwait(false)),
+					fallback: (null, null),
+					cancellationToken
+				)
+				.ConfigureAwait(false);
 
-			foreach (DocumentColor color in colors ?? [])
-				owners.TryAdd(color.Range, member);
+			owners = [];
+
+			foreach ((ILanguageServerFeatureProvider? member, IReadOnlyList<DocumentColor>? colors) in answers)
+			{
+				if (member is null)
+					continue;
+
+				foreach (DocumentColor color in colors ?? [])
+					owners.TryAdd(color.Range, member);
+			}
+
+			return JoinAnswered([.. answers.Select(static answer => answer.Colors)], distinct: false);
 		}
-
-		IReadOnlyList<DocumentColor>? joined = JoinAnswered([.. answers.Select(static answer => answer.Colors)], distinct: false);
-
-		if (_set.IsClosed)
-			return joined;
-
-		_colorOwners[request.DocumentUri] = owners;
-
-		// A dispose that runs between the check and the write has cleared the table already, so the entry is dropped here.
-		if (_set.IsClosed)
-			_colorOwners.Clear();
-
-		return joined;
+		finally
+		{
+			// The table writes the owners only while the document stays open and the composite is not disposed.
+			_owners.CompleteColorRequest(colorRequest, owners);
+		}
 	}
 
 	/// <inheritdoc/>
@@ -862,10 +816,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		if (_set.IsClosed)
 			return [];
 
-		if (
-			_colorOwners.TryGetValue(request.DocumentUri, out Dictionary<TextRange, ILanguageServerFeatureProvider>? owners)
-			&& owners.TryGetValue(request.Range, out ILanguageServerFeatureProvider? owner)
-		)
+		if (_owners.TryGetColorOwner(request.DocumentUri, request.Range, out ILanguageServerFeatureProvider? owner))
 		{
 			return await _set.AskAsync(
 					member: owner,
@@ -1043,88 +994,50 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return [.. distinct ? joined.Distinct() : joined];
 	}
 
-	// Remembers that a member listed each item, so that an expansion of the item goes back to it.
-	private IReadOnlyList<HierarchyItem> Own(IReadOnlyList<HierarchyItem> items, ILanguageServerFeatureProvider member)
+	// A link that two members answer for the same range and target listed once. A link without a target resolves through its
+	// member, so it stays even when another member answers the same range.
+	private static List<DocumentLink> WithoutRepeatedLinks(IReadOnlyList<DocumentLink> links)
 	{
-		foreach (HierarchyItem item in items)
-			_owners.AddOrUpdate(item, member);
+		var seen = new HashSet<(TextRange Range, DocumentUri Target)>();
+		var kept = new List<DocumentLink>(links.Count);
 
-		return items;
-	}
-
-	// Asks the member that listed the item, or the members that serve its document in order for an item no member listed,
-	// and remembers the member that answered as the owner of the items of its answer.
-	private async Task<IReadOnlyList<TAnswer>?> ExpandAsync<TAnswer>(
-		HierarchyItem item,
-		Func<LanguageServerFeatureProviderCapabilities, bool> offers,
-		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TAnswer>?>> ask,
-		Func<TAnswer, HierarchyItem> itemOf,
-		CancellationToken cancellationToken
-	)
-	{
-		if (_set.IsClosed)
-			return null;
-
-		async Task<IReadOnlyList<TAnswer>?> AskOwningAsync(ILanguageServerFeatureProvider member)
+		foreach (DocumentLink link in links)
 		{
-			IReadOnlyList<TAnswer>? answer = await ask(member).ConfigureAwait(false);
-
-			foreach (TAnswer entry in answer ?? [])
-				_owners.AddOrUpdate(itemOf(entry), member);
-
-			return answer;
+			if (link.Target is not { } target || seen.Add((link.Range, target)))
+				kept.Add(link);
 		}
 
-		if (_owners.TryGetValue(item, out ILanguageServerFeatureProvider? owner))
-			return await _set.AskAsync(member: owner, ask: AskOwningAsync, fallback: null, cancellationToken).ConfigureAwait(false);
-
-		return await _set.FirstAsync(
-				documentUri: item.DocumentUri,
-				offers,
-				ask: AskOwningAsync,
-				isAnswer: static answer => answer is not null,
-				fallback: null,
-				cancellationToken
-			)
-			.ConfigureAwait(false);
+		return kept;
 	}
 
-	private async Task<CodeAction> ResolveThroughAsync(ILanguageServerFeatureProvider member, CodeAction action, CancellationToken cancellationToken)
+	// A suggestion that two members answer with the same text and range listed once, as the editors that merge inline
+	// completions drop a repeated suggestion.
+	private static List<InlineCompletionItem> WithoutRepeatedSuggestions(IReadOnlyList<InlineCompletionItem> suggestions)
 	{
-		if (member is not ICodeActionResolver resolver)
-			return action;
+		var seen = new HashSet<(string InsertText, TextRange? Range, bool IsSnippet)>();
+		var kept = new List<InlineCompletionItem>(suggestions.Count);
 
-		CodeAction resolved = await _set.AskAsync(
-				member,
-				ask: _ => resolver.ResolveAsync(action, cancellationToken),
-				fallback: action,
-				cancellationToken
-			)
-			.ConfigureAwait(false);
+		foreach (InlineCompletionItem suggestion in suggestions)
+		{
+			if (seen.Add((suggestion.InsertText, suggestion.Range, suggestion.IsSnippet)))
+				kept.Add(suggestion);
+		}
 
-		if (!ReferenceEquals(resolved, action))
-			Own(resolved, member);
-
-		return resolved;
+		return kept;
 	}
 
-	private Task<bool> RunThroughAsync(ILanguageServerFeatureProvider member, CodeActionCommand command, CancellationToken cancellationToken)
+	// Tells one member of a document call. A member that throws is logged and the later members are told anyway, as a member
+	// that throws in a request counts as its fallback.
+	private void Notify(ILanguageServerFeatureProvider member, string call, Action notify)
 	{
-		return member is ICodeActionCommandRunner runner
-			? _set.AskAsync(member, ask: _ => runner.TryRunAsync(command, cancellationToken), fallback: false, cancellationToken)
-			: Task.FromResult(false);
-	}
-
-	// Remembers which member offered an action, its command and its children, so that a resolve or a run goes back to it.
-	private void Own(CodeAction action, ILanguageServerFeatureProvider member)
-	{
-		_owners.AddOrUpdate(action, member);
-
-		if (action.Command is { } command)
-			_owners.AddOrUpdate(command, member);
-
-		foreach (CodeAction child in action.Children)
-			Own(child, member);
+		try
+		{
+			notify();
+		}
+		catch (Exception exception)
+		{
+			_set.LogNotificationFailure(call, member, exception);
+		}
 	}
 
 	// Reports the batches of every member to one progress one at a time, on the thread of the member that raises them.

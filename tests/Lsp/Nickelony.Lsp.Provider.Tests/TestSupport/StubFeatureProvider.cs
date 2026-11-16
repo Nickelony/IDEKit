@@ -33,7 +33,11 @@ internal sealed class StubFeatureProvider
 		ICodeActionCommandRunner,
 		ICompletionTriggerCharacters,
 		ISignatureHelpTriggerCharacters,
-		IOnTypeFormattingTriggerCharacters
+		IOnTypeFormattingTriggerCharacters,
+		ICodeLensResolver,
+		IInlayHintResolver,
+		IDocumentLinkResolver,
+		IWorkspaceSymbolResolver
 {
 	private readonly Dictionary<string, Func<object?[], object?>> _handlers = new(StringComparer.Ordinal);
 	private readonly List<string> _calls = [];
@@ -354,6 +358,18 @@ internal sealed class StubFeatureProvider
 
 	public Task<bool> TryRunAsync(CodeActionCommand command, CancellationToken cancellationToken = default) =>
 		Run(nameof(TryRunAsync), [command, cancellationToken], Task.FromResult(false));
+
+	Task<CodeLens> ICodeLensResolver.ResolveAsync(CodeLens lens, CancellationToken cancellationToken) =>
+		Run(nameof(ICodeLensResolver.ResolveAsync) + "CodeLens", [lens, cancellationToken], Task.FromResult(lens));
+
+	Task<InlayHint> IInlayHintResolver.ResolveAsync(InlayHint hint, CancellationToken cancellationToken) =>
+		Run(nameof(IInlayHintResolver.ResolveAsync) + "InlayHint", [hint, cancellationToken], Task.FromResult(hint));
+
+	Task<DocumentLink> IDocumentLinkResolver.ResolveAsync(DocumentLink link, CancellationToken cancellationToken) =>
+		Run(nameof(IDocumentLinkResolver.ResolveAsync) + "DocumentLink", [link, cancellationToken], Task.FromResult(link));
+
+	Task<WorkspaceSymbol> IWorkspaceSymbolResolver.ResolveAsync(WorkspaceSymbol symbol, CancellationToken cancellationToken) =>
+		Run(nameof(IWorkspaceSymbolResolver.ResolveAsync) + "WorkspaceSymbol", [symbol, cancellationToken], Task.FromResult(symbol));
 
 	IReadOnlyList<string> ICompletionTriggerCharacters.TriggerCharacters => Capabilities.CompletionTriggerCharacters;
 

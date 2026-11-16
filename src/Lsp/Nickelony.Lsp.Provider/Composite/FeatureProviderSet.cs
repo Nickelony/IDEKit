@@ -52,6 +52,9 @@ internal sealed class FeatureProviderSet
 
 	internal void LogDisposeFailure(Exception exception) => _logger.LogWarning(exception, "A member of the composite provider failed to dispose.");
 
+	internal void LogNotificationFailure(string call, ILanguageServerFeatureProvider member, Exception exception) =>
+		_logger.LogWarning(exception, "A member of the composite provider ({Member}) failed {Call}; the other members were told anyway.", member.GetType().Name, call);
+
 	/// <summary>Picks the members that serve the document and offer the feature, in member order.</summary>
 	/// <param name="documentUri">
 	/// The document, or <see langword="null"/> for a request that names none, which every member serves.

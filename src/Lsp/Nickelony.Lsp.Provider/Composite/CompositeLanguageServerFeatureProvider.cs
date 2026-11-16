@@ -1,7 +1,3 @@
-using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
-using Nickelony.CodeKit.Text;
-
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
@@ -27,11 +23,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider : ILanguageSe
 {
 	private readonly FeatureProviderSet _set;
 
-	// The member that offered each code action, command and hierarchy item, so a resolve, a run or an expansion goes back to the server that knows it.
-	private readonly ConditionalWeakTable<object, ILanguageServerFeatureProvider> _owners = [];
-
-	// The member that listed the color of each range, per document, so the presentations of a range come from the same member.
-	private readonly ConcurrentDictionary<DocumentUri, Dictionary<TextRange, ILanguageServerFeatureProvider>> _colorOwners = [];
+	// The member that listed each item and the color of each range, so a resolve, a run, an expansion or a presentation goes back to the server that knows it.
+	private readonly CompositeOwnerTable _owners = new();
 
 	/// <param name="providers">
 	/// The members, in the order that decides how their answers merge; the composite owns and disposes them.
