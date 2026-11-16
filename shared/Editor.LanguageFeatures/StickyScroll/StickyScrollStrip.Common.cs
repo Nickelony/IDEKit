@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -180,11 +181,19 @@ public sealed partial class StickyScrollStrip
 			((TextBlock)row.Child).FontFamily = fontFamily;
 
 #if AVALONIA
-		// The press is handled so the text area does not start a selection under the row, and the release is the click.
-		row.PointerPressed += (_, e) => e.Handled = true;
+		// The press is handled so the text area does not start a selection under the row, and the release is the click. Only the left button
+		// takes part, as in WPF, so a right or middle press reaches the text area and its context menu.
+		row.PointerPressed += (_, e) =>
+		{
+			if (e.GetCurrentPoint(row).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
+				e.Handled = true;
+		};
 
 		row.PointerReleased += (_, e) =>
 		{
+			if (e.InitialPressMouseButton != MouseButton.Left)
+				return;
+
 			e.Handled = true;
 			HeaderClicked?.Invoke(this, new HeaderClickedEventArgs(header));
 		};

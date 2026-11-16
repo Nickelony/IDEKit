@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Text;
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -105,6 +106,77 @@ public sealed class StickyScrollStripTests
 			Assert.AreSame(strip.Rows, FindPart(strip, StickyScrollStrip.RowsHostPartName).Content);
 	}
 
+#if AVALONIA
+	[TestMethod]
+	public void Row_PressAndReleaseOfTheLeftButton_RaisesHeaderClicked()
+	{
+		StickyScrollStrip strip = CreateStripWithOneHeader();
+		int clicks = 0;
+
+		strip.HeaderClicked += (_, _) => clicks++;
+
+		Border row = RowsOf(strip).Single();
+
+		Assert.IsTrue(RaisePress(row, PointerUpdateKind.LeftButtonPressed).Handled);
+		Assert.IsTrue(RaiseRelease(row, MouseButton.Left).Handled);
+		Assert.AreEqual(1, clicks);
+	}
+
+	[TestMethod]
+	[DataRow(PointerUpdateKind.RightButtonPressed, MouseButton.Right)]
+	[DataRow(PointerUpdateKind.MiddleButtonPressed, MouseButton.Middle)]
+	public void Row_PressAndReleaseOfAnotherButton_RaisesNoClickAndLeavesTheEventsToTheEditor(PointerUpdateKind kind, MouseButton button)
+	{
+		StickyScrollStrip strip = CreateStripWithOneHeader();
+		int clicks = 0;
+
+		strip.HeaderClicked += (_, _) => clicks++;
+
+		Border row = RowsOf(strip).Single();
+
+		Assert.IsFalse(RaisePress(row, kind).Handled);
+		Assert.IsFalse(RaiseRelease(row, button).Handled);
+		Assert.AreEqual(0, clicks);
+	}
+
+	private static IReadOnlyList<Border> RowsOf(StickyScrollStrip strip) => [.. strip.Rows.Children.OfType<Border>()];
+
+	private static PointerPressedEventArgs RaisePress(Border row, PointerUpdateKind kind)
+	{
+		var press = new PointerPressedEventArgs(
+			source: row,
+			pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+			rootVisual: row,
+			rootVisualPosition: default,
+			timestamp: 0UL,
+			properties: new PointerPointProperties(RawInputModifiers.None, kind),
+			modifiers: KeyModifiers.None
+		);
+
+		row.RaiseEvent(press);
+
+		return press;
+	}
+
+	private static PointerReleasedEventArgs RaiseRelease(Border row, MouseButton button)
+	{
+		var release = new PointerReleasedEventArgs(
+			source: row,
+			pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+			rootVisual: row,
+			rootVisualPosition: default,
+			timestamp: 0UL,
+			properties: default,
+			modifiers: KeyModifiers.None,
+			initialPressMouseButton: button
+		);
+
+		row.RaiseEvent(release);
+
+		return release;
+	}
+
+#endif // AVALONIA
 	[TestMethod]
 	public void ShowHeaders_AgainAndAgain_NeverAppliesTheTemplateAgain()
 	{
