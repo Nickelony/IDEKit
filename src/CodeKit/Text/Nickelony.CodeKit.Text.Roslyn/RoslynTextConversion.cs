@@ -9,10 +9,11 @@ namespace Nickelony.CodeKit.Text.Roslyn;
 /// <para>
 /// A span and a change address offsets,
 /// as <see cref="TextRange"/> and <see cref="TextIncrementalEdit"/> do, so they convert without the text.
-/// A line position does not: Roslyn ends a line at U+0085, U+2028 and U+2029 too, not only at a line feed,
-/// a carriage return and their pair, so its line numbers differ from a host's, which counts only those three,
-/// as soon as a document holds one of them. A line position converts through the offset of the <see cref="SourceText"/>
-/// it was counted in, and the <see cref="TextLineMap"/> gives the other side its own numbers.
+/// A line position does not: Roslyn also ends a line at U+0085, U+2028, and U+2029, not only at a line feed,
+/// a carriage return, or their pair. Its line numbers therefore differ from a host's, which counts only the line feed,
+/// the carriage return, and their pair, as soon as a document holds one of the three extra characters. A line position
+/// converts through the offset of the <see cref="SourceText"/> it was counted in, and the <see cref="TextLineMap"/>
+/// gives the other side its own numbers.
 /// </para>
 /// <para>
 /// Both sides count a character as one UTF-16 code unit.
