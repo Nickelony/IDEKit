@@ -28,27 +28,55 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// with each answer as Markdown that grows while it streams.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The view renders the Markdown of an answer block by block: a block that closed is rendered once, and the block
-/// that still grows is rendered again at most once for each turn of the dispatcher, however many chunks
-/// arrived in it. A message that scrolls out of view loses its elements and builds them again from the model
+/// that still grows is rendered again at most once for each turn of the dispatcher, however many chunks arrived in it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A message that scrolls out of view loses its elements and builds them again from the model
 /// when it scrolls back, so the cost of a long transcript follows the messages in view.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The view keeps the end of the list in view while the answer grows, until the user scrolls up, and follows the end
-/// again when the user scrolls back down or sends a message. The view belongs to the thread of the elements,
-/// as does the transcript it shows.
-/// </para>
-/// <para>
-/// The view is a lookless control.
-/// It creates its list of messages and the scroll viewer around it itself, because they virtualize
-/// and keep the end in view, so a test or a host drives the view without a template. The default template
-/// names the part <c>PART_MessagesHost</c>, a content presenter that shows the list, and a template that lacks
-/// it shows no message. The background is the key <see cref="MarkdownResourceKeys.ChatTranscriptViewBackground"/>,
-/// and the frame, the colors and the metrics of a message are the keys that start with <c>ChatTranscriptViewMessage</c>
-/// and the Markdown keys. A switch of the theme variant restyles every message with no render, because an element
-/// of a message refers to a key and holds no brush.
-/// </para>
+/// again when the user scrolls back down or sends a message.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The view belongs to the thread of the elements, as does the transcript it shows.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The view is a lookless control. It creates its list of messages and the scroll
+/// viewer around it itself, because they virtualize and keep the end in view, so a test or a host drives the view
+/// without a template.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template names the part <c>PART_MessagesHost</c>, a content presenter that shows the list,
+/// and a template that lacks it shows no message.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The background is the key <see cref="MarkdownResourceKeys.ChatTranscriptViewBackground"/>. The frame,
+/// the colors and the metrics of a message are the keys that start with <c>ChatTranscriptViewMessage</c>
+/// and the Markdown keys.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A switch of the theme variant restyles every message without a new render, because an element of a message refers
+/// to a key and holds no brush.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class ChatTranscriptView
 {
