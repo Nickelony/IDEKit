@@ -43,7 +43,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </para>
 /// <para>
 /// The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup">language-features guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup">language-features completion popup</see>
 /// lists the keys the popup consumes and the rules that close it.
 /// </para>
 /// </remarks>

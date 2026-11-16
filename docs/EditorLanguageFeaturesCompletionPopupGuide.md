@@ -5,30 +5,32 @@ rules that show, size, and close it, the requests and late answers that refresh 
 
 ## The completion popup
 
-The completion list is shown in a `CompletionPopup`, a popup that stays open when the user clicks elsewhere. The
-rules below close it, each applied by the owner the table names. The popup refuses the keyboard focus, so the text
-area keeps it, and the mouse wheel over the editor scrolls the list. `ConfigurePopup` hands the host the popup, and
-its `CompletionList` carries the font, the item template and the other list settings
-(`popup.CompletionList.FontSize = editor.FontSize`). A popup closes once and is never shown again.
+The completion list is shown in a `CompletionPopup`, a popup that stays open when the user clicks elsewhere.
+The table below lists the rules that close it and the owner that applies each rule. The popup refuses the
+keyboard focus, so the text area keeps it, and the mouse wheel over the editor scrolls the list.
+`ConfigurePopup` hands the host the popup. Its `CompletionList` carries the font, the item template and the
+other list settings, for example `popup.CompletionList.FontSize = editor.FontSize`. A closed popup is never
+shown again.
 
-The popup sits below the line that holds the start of the replaced text, with its left edge at that start, and above
-the line when it does not fit below. It places itself again when the editor scrolls, and closes when the line leaves
-the view. The bindings differ where the engines do:
+The popup sits below the line that holds the start of the replaced text, with its left edge at that start. It
+sits above the line when it does not fit below. It places itself again when the editor scrolls, and it closes
+when the line leaves the view. The bindings differ where the engines do:
 
 | | WPF | Avalonia |
 | --- | --- | --- |
-| Host | A `Popup` window of its own, which the popup places itself against the work area of the monitor that holds the line, so a window on a second monitor, at any scaling, is placed against its own monitor | A `Popup` that Avalonia shows as a window of its own, which flips and slides inside the work area of the screen, so the popup can leave the editor's window. Where the platform has only overlays, such as a single-view lifetime, the popup sits in the overlay layer of the editor's window and never leaves it |
-| Font | The system message font, so a host that wants the editor's font sets it in `ConfigurePopup` | The font of the application, which a host sets in `ConfigurePopup` the same way |
-| Window moves | The popup places itself again, and checks its line again when the window resizes | The popup moves with its window, and checks its line again when the window resizes |
+| Host | A `Popup` window of its own. The popup places itself against the work area of the monitor that holds the line, so a window on a second monitor, at any scaling, is placed against its own monitor. | A `Popup` that Avalonia shows as a window of its own. It flips and slides inside the work area of the screen, so it can leave the editor's window. Where the platform has only overlays, such as a single-view lifetime, the popup sits in the overlay layer of the editor's window and never leaves it. |
+| Font | The system message font, so a host that wants the editor's font sets it in `ConfigurePopup`. | The font of the application, which a host sets in `ConfigurePopup` the same way. |
+| Window moves | The popup places itself again, and checks its line again when the window resizes. | The popup moves with its window, and checks its line again when the window resizes. |
 
-While the popup is open, the text area offers each preview key press to its list before any command binding runs:
+While the popup is open, the text area offers each preview key press to its list before any command binding
+runs:
 
 - Up, Down, Page Up, Page Down, Home and End move the selection, and Enter and Tab insert the selected item.
 - Esc closes the popup.
-- Every other key, typed characters and Backspace included, reaches the editor, and the caret it moves filters the
-  list by the text between the start of the range and the caret.
+- Every other key, typed characters and Backspace included, reaches the editor. The caret that the key moves
+  filters the list by the text between the start of the range and the caret.
 
-A click on an item selects it and a double click inserts it, in every binding. Setting
+A click on an item selects it, and a double click inserts it, in every binding. Setting
 `CompletionPresentationOptions.AcceptOnSingleClick` makes a single click insert it instead.
 
 The commit characters of the selected item insert it as the character is typed, through the policy that
@@ -47,100 +49,105 @@ The popup closes by these rules:
 | An item is inserted by Enter, Tab, a click or a commit character; the popup closes before the item completes | `CompletionPopup` |
 | The filtered list is empty and `DismissWhenEmpty` is on | `CompletionPresenter` |
 
-A close by any rule except the empty list ends the completion session: the presenter invalidates the controller's
-requests, so the answer of a request in flight does not reopen the popup.
+A close by any rule except the empty list ends the completion session. The presenter invalidates the
+controller's requests, so the answer of a request in flight does not reopen the popup.
 
 ## Completion popup sizing and tooltips
 
-The completion popup sizes to its items under its own item template, font and chrome, and the
-`CompletionPopupOptions` of the presentation set the limits. The font is the one the list carries when the presenter
-measures it, and a host sets it in `ConfigurePopup`. On WPF the list carries the system message font, not the font of
-the editor, so the first open measures the font that the open popup draws:
+The completion popup sizes to its items under its own item template, font and chrome. The
+`CompletionPopupOptions` of the presentation set the limits. The presenter measures the font that the list
+carries, and a host sets that font in `ConfigurePopup`. On WPF the list carries the system message font, not
+the font of the editor, so the first open measures the font that the open popup draws:
 
-- The presenter lays the items out in a probe list that copies the item template, the item container style,
-  the font, the border and the scroll bar rules of the popup's list, so each of them is part of the width.
-- `MinWidth` and `MaxWidth` clamp the measured width, both including the popup chrome; the presenter
+- The presenter lays the items out in a probe list. The probe copies the item template, the item container
+  style, the font, the border and the scroll bar rules of the popup's list, so each of them is part of the
+  width.
+- `MinWidth` and `MaxWidth` clamp the measured width, both including the popup chrome. The presenter
   constructor rejects a presentation whose `MaxWidth` is smaller than `MinWidth`.
-- `MaxHeight` caps the content-driven height and decides whether the list needs a scroll bar.
-- The probe holds a bounded number of items, the ones with the longest display text, because a list lays out
-  a template instance for each item it shows.
-- A list at or below the bound is measured whole, so the cost of an open or a refresh does not grow with the
+- `MaxHeight` caps the content-driven height, and it decides whether the list needs a scroll bar.
+- The probe holds a bounded number of items, the ones with the longest display text, because a list lays out a
+  template instance for each item it shows.
+- A list at or below that bound is measured whole, so the cost of an open or a refresh does not grow with the
   length of the list.
-- The display text of an item is its displayed content, and a host whose template shows more, such as a detail
+- The display text of an item is its displayed content. A host whose template shows more, such as a detail
   beside the label, supplies `GetDisplayInfo` so that those items are among the measured ones.
 
-All numeric options are validated. The popup frame takes its colors and border from the keys of
-`LanguageFeaturesResourceKeys` that start with `CompletionPresenterPopup`, so a switch of the theme variant restyles an
-open popup and a host overrides a key to change the frame. `ConfigurePopup`
-runs before the presenter sizes the popup, on every open and on every in-place refresh, so an item
-template, a font or a border that the hook sets reaches the width, and a host that needs an exact width sets
-`MinWidth` and `MaxWidth` to it. On Avalonia the probe sits in the overlay layer of the editor's visual root
-for the duration of the measurement, because a list lays out its items only while it is attached.
+All numeric options are validated. The popup frame takes its colors and border from the
+`LanguageFeaturesResourceKeys` keys that start with `CompletionPresenterPopup`. A switch of the theme variant
+therefore restyles an open popup, and a host overrides a key to change the frame.
 
-The presenter owns the tooltip of the popup (see [the completion tooltip](#the-completion-tooltip)). Its
-resolve debouncer is created at construction and each selection change arms it, so `ResolveDescriptionAsync`
-descriptions work even when nothing schedules a request. A selection change shows the description of the selected
-item at once, without waiting for the debounce. String descriptions render in a wrapping `TextBlock`, and null
-descriptions keep the tooltip hidden.
+`ConfigurePopup` runs before the presenter sizes the popup, on every open and on every in-place refresh. An
+item template, a font or a border that the hook sets therefore reaches the width. A host that needs an exact
+width sets `MinWidth` and `MaxWidth` to that width. On Avalonia the probe sits in the overlay layer of the
+editor's visual root for the duration of the measurement, because a list lays out its items only while it is
+attached.
+
+The presenter owns the tooltip of the popup, which [the completion tooltip](#the-completion-tooltip)
+describes. Its resolve debouncer is created at construction, and each selection change arms it, so
+`ResolveDescriptionAsync` descriptions work even when nothing schedules a request. A selection change shows
+the description of the selected item at once, without waiting for the debounce. String descriptions render in
+a wrapping `TextBlock`, and `null` descriptions keep the tooltip hidden.
 
 Without a `ResolveDescriptionAsync` hook, the tooltip resolves the selected item of the default
-`CompletionItemAdapter` itself, so the documentation that a language server sends with `completionItem/resolve`
-reaches the tooltip with no host code:
+`CompletionItemAdapter` itself. The documentation that a language server sends with `completionItem/resolve`
+therefore reaches the tooltip with no host code:
 
-- The resolve runs once the debounce settles, so it covers the selected item only, and it calls the item's own
+- The resolve runs once the debounce settles. It covers the selected item only, and it calls the item's own
   resolve callback. An item without a callback, and an item of a host's own completion data, resolve nothing.
-- Each item resolves at most once per list, and its commit shares the result: reselecting it shows the kept result and
-  sends no second request. A failed or canceled resolve is not kept, so the next selection asks again.
-- The resolved item's Documentation replaces what the tooltip shows, by its kind. A resolved item without
-  documentation leaves the shown description in place.
-- A failed resolve leaves the shown description in place and is logged as the tooltip's other failures are; a resolve
-  that a newer selection canceled is not.
-- A set hook wins, and the item's callback then never runs.
+- Each item resolves at most once per list. Its commit shares the result, so reselecting it shows the kept
+  result and sends no second request. A failed or canceled resolve is not kept, so the next selection asks
+  again.
+- The resolved item's `Documentation` replaces the shown description, rendered by its kind. A resolved item
+  without documentation leaves the shown description in place.
+- A failed resolve leaves the shown description in place, and it is logged as the tooltip's other failures
+  are. A resolve that a newer selection canceled is not.
+- When `ResolveDescriptionAsync` is set, it wins, and the item's callback never runs.
 
 A Markdown documentation renders through the host's Markdown renderer, as a hover does, because the binding
 references no renderer:
 
 ```csharp
-// markdownTheme is host code; MarkdownRenderer is the binding's Markdown renderer.
+// markdownTheme and MarkdownRenderer are host code, because the binding references no Markdown renderer.
 var hooks = new CompletionPresenterHooks
 {
     BuildMarkdownContent = markdown => MarkdownRenderer.CreateContent(markdown, markdownTheme)
 };
 ```
 
-- The default adapter's `Description` stays the Markdown text, and the tooltip reads the documentation with
-  its kind beside it. The returned element replaces the editor's text in the same selection change, so the raw
-  Markdown is never drawn.
-- A documentation of the plain-text kind, an item that is not a `CompletionItemAdapter`, and a tooltip without the
-  hook show their text in the wrapping `TextBlock`. So does a Markdown documentation whose builder returns `null` or throws,
-  and the failure is logged.
-- A resolved documentation follows the same rule by its kind, whether the item resolved itself or a
-  `ResolveDescriptionAsync` result is a `MarkupContent`, so a host resolver returns the resolved item's `Documentation`.
-- The element is built once per documentation: the selection change builds it, and the debounced pass and the
-  resolved result reuse it while the documentation is the same, until the popup closes.
+- The default adapter's `Description` stays the Markdown text. The tooltip reads the documentation with its
+  kind beside it. The returned element replaces the text in the same selection change, so the raw Markdown is
+  never drawn.
+- A documentation of the plain-text kind, an item that is not a `CompletionItemAdapter`, and a tooltip without
+  the hook show their text in the wrapping `TextBlock`. So does a Markdown documentation whose builder returns
+  `null` or throws, and the failure is logged.
+- A resolved documentation follows the same rule by its kind. That holds whether the item resolved itself or a
+  `ResolveDescriptionAsync` result is a `MarkupContent`, so a host resolver returns the resolved item's
+  `Documentation`.
+- The element is built once per documentation. The selection change builds it, and the debounced pass and the
+  resolved result reuse it while the documentation stays the same, until the popup closes.
 - `CurrentPresentation.TooltipContent` reports what the tooltip was given: the `MarkupContent` of a Markdown
-  documentation while the hook is set, a `MarkupContent` that a host resolver returned, and the item's text
-  otherwise.
+  documentation while the hook is set, a `MarkupContent` that a host resolver returned, and otherwise the
+  item's text.
 
-The tooltip is placed by `CompletionPresentationOptions.TooltipPlacement` and `TooltipHorizontalOffset`, which apply
-unconditionally to the item list the tooltip is anchored to. Its colors, border and padding are the keys of
-`LanguageFeaturesResourceKeys` that start with `CompletionPresenterTooltip`.
+The tooltip is placed by `CompletionPresentationOptions.TooltipPlacement` and `TooltipHorizontalOffset`. They
+always apply to the item list that the tooltip is anchored to. The colors, border and padding of the tooltip
+are the `LanguageFeaturesResourceKeys` keys that start with `CompletionPresenterTooltip`.
 
-`ConfigureTooltip` runs after the placement, so a host can make a final change to the tooltip. It runs
-only when a popup opens, not when an open popup refreshes in place.
+`ConfigureTooltip` runs after the placement, so a host can make a final change to the tooltip. It runs only
+when a popup opens, not when an open popup refreshes in place.
 
-After an open, the best-matching item is selected. A preselected item (LSP's `preselect`) that survived
-filtering wins and is scrolled into view, because the engine's selected-item setter does not scroll. The
-flag is read through `ICompletionPreselection`, which the default adapter implements.
+After a popup opens, the best-matching item is selected. A preselected item (LSP's `preselect`) that survived
+filtering wins and is scrolled into view, because the engine's selected-item setter does not scroll. The flag
+is read through `ICompletionPreselection`, which the default adapter implements.
 
-`PopupClosed` on the presenter's `PopupPresenter` is raised exactly once per shown popup, whether
-it closes through `Close`, `Dispose`, or being replaced by a popup for a new range.
+`PopupClosed` on the presenter's `PopupPresenter` is raised exactly once per shown popup. That holds whether
+the popup closes through `Close`, through `Dispose`, or by being replaced with a popup for a new range.
 
 ## Completion requests and decisions
 
-Create the presenter and then the controller on the editor thread, and let the `using` declarations dispose them
-in reverse order at the end of the scope. A decision the host computes outside a request is applied with
-`CompletionPresenter.ApplyDirective`.
+Create the presenter and then the controller on the editor thread, and let the `using` declarations dispose
+them in reverse order at the end of the scope. A decision that the host computes outside a request is applied
+with `CompletionPresenter.ApplyDirective`.
 
 ```csharp
 // Also import the binding's Completion namespace.
@@ -159,81 +166,88 @@ using CompletionController controller = CompletionControllerFactory.Create(
 bool applied = await controller.RequestAsync();
 ```
 
-`RequestAsync` starts the request as the latest one with a snapshot of the document and the caret, and the
-kernel computes the `CompletionSessionDirective` from the provider's items and the word before the caret. A
+`RequestAsync` starts the request as the latest one, with a snapshot of the document and the caret. The kernel
+then computes the `CompletionSessionDirective` from the provider's items and the word before the caret. A
 superseded or canceled result is discarded, and so is a result that arrives after the `ContextVersionProvider`
-value changed. A result that arrives after typing follows the
-[late-answer rule](#answers-that-arrive-after-typing).
+value changed. A result that arrives after typing follows the [late-answer
+rule](#answers-that-arrive-after-typing).
 
-It applies the decision on the editor thread through the dispatcher, even when the continuation already runs
-there.
+`RequestAsync` applies the decision on the editor thread through the dispatcher, even when the continuation
+already runs there.
 
-Cancellation and provider or callback failure are contained and report `false` rather than throwing, and a
+Cancellation and provider or callback failure are contained, and they report `false` rather than throwing. A
 failure is also logged.
 
 A host that runs its own request steps, such as extra provider round trips or several sources, puts them in
-its `ICompletionProvider`, which receives the request's token, or passes a kernel with its own
-`CompletionWordLocator` and `CompletionItemFilter`. A failed request leaves an open popup as it is. An answer
-without items closes it, because a popup that keeps the items of an earlier position commits the wrong text; set
-`CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the popup. An answer whose items the word
-filtered out leaves the popup as it is under either setting, unless the presenter does not filter its list
-(`FiltersList` is `false`), because that list would keep items that no longer match the word. A close that
-`CompletionPresenter` performs while it applies an answer, such as opening, replacing or emptying the popup, keeps a
-request that newer typing scheduled, so a server that truncates its list is asked again for the word typed since; a
-close by the user, and `CompletionPresenter.Dismiss`, cancel that request.
+its `ICompletionProvider`, which receives the request's token. A host can instead pass a kernel with its own
+`CompletionWordLocator` and `CompletionItemFilter`.
+
+A failed request leaves an open popup as it is. An answer without items closes the popup, because a popup that
+keeps the items of an earlier position commits the wrong text. Set
+`CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the popup.
+
+An answer whose items the word filtered out leaves the popup as it is under either setting, unless the
+presenter does not filter its list (`FiltersList` is `false`). That list would keep items that no longer match
+the word, so the answer closes it then.
+
+A close that `CompletionPresenter` performs while it applies an answer, such as opening, replacing or emptying
+the popup, keeps a request that newer typing scheduled. A server that truncates its list is therefore asked
+again for the word typed since. A close by the user, and `CompletionPresenter.Dismiss`, cancel that request.
 
 `ApplyDirective` maps the decision's items through the `CompletionItemFactory` hook when it is set, and
-through the built-in `CompletionItemAdapter` otherwise, so plain label/description/insert-text items
-need no host mapper. A host that already holds shared `CompletionItem` instances wraps them with
+through the built-in `CompletionItemAdapter` otherwise. Plain label, description and insert-text items
+therefore need no host mapper. A host that already holds shared `CompletionItem` instances wraps them with
 `CompletionSessionDirective.Open(items, replacementRange)` and calls `ApplyDirective`.
 
-`ApplyDirective` throws `InvalidOperationException` when the factory returns `null` for an item, so a
-host maps only shapes it can present.
+`ApplyDirective` throws `InvalidOperationException` when the factory returns `null` for an item. A host
+therefore maps only shapes that it can present.
 
-An empty item list reports `false` without mapping anything. A `NoMatches` decision, whose `AllItemsFilteredOut` is
-`true`, reports `false`: the current word filtered every candidate out and the user is still typing, so the
-popup stays as it is, unless the presenter does not filter its list (`FiltersList` is `false`), which the decision
-closes.
+An empty item list reports `false` without mapping anything. A `NoMatches` decision, whose
+`AllItemsFilteredOut` is `true`, also reports `false`. The current word filtered every candidate out, and the
+user is still typing, so the popup stays as it is. The popup stays as it is, unless the presenter does not
+filter its list (`FiltersList` is `false`). In that case the decision closes the popup.
 
-The decision's item set is the shared session kernel's answer for the typed word. The engine's list
-re-filters and ranks the same collection for display. The default adapter exposes the item's `FilterText`
-as the engine's filter key, so both matchers read the same text.
+The decision's item set is the shared session kernel's answer for the typed word. The engine's list re-filters
+and ranks the same collection for display. The default adapter exposes the item's `FilterText` as the engine's
+filter key, so both matchers read the same text.
 
-The split is deliberate: the kernel owns session decisions, and the engine owns list presentation, which is why
-both filters must agree on the same key.
+The split is deliberate. The kernel owns the session decisions, and the engine owns the list presentation.
+That is why both filters must agree on the same key.
 
 ## Answers that arrive after typing
 
-A provider can answer after the user typed on: a trigger character requests at once, and the letters typed
-right after it arrive before the server answers. `RequestAsync` therefore compares the answer's word with the word
-at the caret when the answer arrives, using the kernel's `CompletionWordLocator`, as VS Code does:
+A provider can answer after the user has typed on. A trigger character requests at once, and the letters typed
+right after it arrive before the server answers. `RequestAsync` therefore compares the answer's word with the
+word at the caret when the answer arrives. It uses the kernel's `CompletionWordLocator`, as VS Code does:
 
-- **The answer stays valid** while the word at the caret starts where the answer's word started, reaches at least
-  as far as it did, still begins with its text, and follows the same text on its line.
-- **It then opens on the word as it stands now**: the popup spans the text typed since the request, and the
-  kernel filters the answer's items by that word again with its configured filter, so the list holds the items
-  that match it, whichever filter the engine applies. An answer that no item matches any more is a `NoMatches`
-  decision.
-- **For example,** an answer for `string.` with `re` typed after it opens the items that match `re`, and with the
-  caret moved back between `r` and `e` it opens those that match `r`.
-- **Any other change discards the answer.** A space or a line terminator after the word, a move to another word,
-  a move back into the word the answer was computed for, and an edit before the word fail the test. An edit before
-  the word on its line fails it even when it keeps the length of the text, so `a.fo` replaced by `b.fo` discards
-  the answer for `a.fo`.
-  `RequestAsync` reports `false` and leaves an open popup alone.
-- **A commit replaces the typed text too.** When an item's range ends before the caret, the commit replaces from the
-  range start up to the caret and never past the live completion segment's end, so `string.` plus `re` and the
-  item `rep` commit `string.rep`.
-- **The insert range of an `InsertReplaceEdit` keeps the text after the caret** when the segment spans the whole
-  word. A range that reaches the caret or passes it is used as is.
+- **The answer stays valid** while the word at the caret starts where the answer's word started, reaches
+  at least as far as it did, still begins with its text, and follows the same text on its line.
+- **It then opens on the word as it stands now.** The popup spans the text typed since the request, and the
+  kernel filters the answer's items by that word again, with its configured filter. The list then holds the
+  items that match the word, whichever filter the engine applies.
+  - An answer that no item matches any more is a `NoMatches` decision.
+  - For example, an answer for `string.` with `re` typed after it opens the items that match `re`. With the
+    caret moved back between `r` and `e`, it opens those that match `r`.
+- **Any other change discards the answer.** A space or a line terminator after the word fails the test, and so
+  does a move to another word.
+  - A move back into the word the answer was computed for fails it too, and so does an edit before the word.
+  - An edit before the word on its line fails it even when it keeps the length of the text, so `a.fo` replaced
+    by `b.fo` discards the answer for `a.fo`.
+  - `RequestAsync` reports `false` and leaves an open popup alone.
+- **A commit replaces the typed text too.** When an item's range ends before the caret, the commit replaces
+  from the range start up to the caret. It never reaches past the live completion segment's end, so `string.`
+  plus `re` and the item `rep` commit `string.rep`.
+- **The insert range of an `InsertReplaceEdit` keeps the text after the caret** when the segment spans the
+  whole word. A range that reaches the caret or passes it is used as is.
 
-`ApplyDirective` applies the decision it is given and checks none of this, so a host that applies its own
-decisions discards a stale one itself.
+`ApplyDirective` applies the decision it is given and checks none of this. A host that applies its own
+decisions therefore discards a stale one itself.
 
 ### Carrying edits through the typing
 
-`FormattingService.FormatDocumentAsync` reports a document that changed while the provider worked as `Stale`. A
-host that passes an `EditorChangeTracker` of the editor lets the answer's edits move through the typing instead:
+`FormattingService.FormatDocumentAsync` reports a document that changed while the provider worked as `Stale`.
+A host that passes an `EditorChangeTracker` of the editor lets the answer's edits move through the typing
+instead:
 
 ```csharp
 using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
@@ -241,55 +255,61 @@ using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 FormattingOutcome outcome = await formatting.FormatDocumentAsync(editor.GetCodeEditor(), provider, documentUri, options, changeTracker: changeTracker);
 ```
 
-The tracker records each change of the document in an engine-free `ChangeTracker` of `Nickelony.CodeKit.Text`, and
-`ChangeTracker.TryMap` moves a prepared batch from the version a request captured to the text now:
+The tracker records each change of the document in an engine-free `ChangeTracker` of `Nickelony.CodeKit.Text`.
+`ChangeTracker.TryMap` moves a prepared batch from the version that a request captured to the text now:
 
-- **An edit moves** with a change before it, so a formatting answer for line 10 still lands on line 10's text after a
-  line is typed above.
-- **Text typed at either end of an edit stays outside it**, so the edit keeps replacing the same text. Text typed at
-  the offset of an empty edit moves the edit after the typed text.
-- **A change that overlaps the replaced text refuses the whole batch**, and the outcome is `Stale` as without a tracker.
+- **An edit moves** with a change before it, so a formatting answer for line 10 still lands on line 10's text
+  after a line is typed above.
+- **Text typed at either end of an edit stays outside it**, so the edit keeps replacing the same text. Text
+  typed at the offset of an empty edit moves the edit after the typed text.
+- **A change that overlaps the replaced text refuses the whole batch**, and the outcome is `Stale`, as it is
+  without a tracker.
 - **A document the editor swaps resets the tracker**, so every earlier version is refused.
 
-A mapped edit replaces the same text, but its surroundings changed, so an answer that depends on them, such as a
-rename, keeps the refusal. The service therefore maps only where a host opts in, and it refuses a moved edit whose
-replaced text differs from the text it replaced in the request. The check compares text only, and formatting edits mostly
-replace whitespace that recurs everywhere, so a tracker that missed a change can still move an edit onto other whitespace.
-A long-lived tracker grows with every change until `ChangeTracker.Discard` forgets the versions no request can still ask for.
+A mapped edit replaces the same text, but its surroundings changed. An answer that depends on them, such as a
+rename, therefore keeps the refusal. The service maps an edit only where a host opts in. It refuses a moved
+edit whose replaced text differs from the text that it replaced in the request.
+
+The check compares text only. Formatting edits mostly replace whitespace that recurs everywhere, so a tracker
+that missed a change can still move an edit onto other whitespace. A long-lived tracker grows with every
+change until `ChangeTracker.Discard` forgets the versions that no request can still ask for.
 
 ## Refreshing an open popup
 
-`OpenOrRefresh(items, replacementRange)` takes the range the chosen item replaces; the shared
-`CompletionSessionDirective` type carries the same range on every decision that has items, so
-`ApplyDirective` never receives a partially populated decision.
+`OpenOrRefresh(items, replacementRange)` takes the range that the chosen item replaces. The shared
+`CompletionSessionDirective` type carries the same range on every decision that has items, so `ApplyDirective`
+never receives a partially populated decision.
 
-When a popup is open and the requested range starts where the open popup starts, the popup
-is refreshed in place. Its end offset and item list are updated, and the list is re-filtered for the new
-query, even when the query did not change, including the empty query. The initial selection is
-re-established, with no close/reopen flash and no second `PopupClosed` report.
+When a popup is open and the requested range starts where the open popup starts, the popup is refreshed in
+place. Its end offset and item list are updated, and the list is re-filtered for the new query. That holds
+even when the query did not change, including the empty query. The initial selection is re-established, with
+no close and reopen flash and no second `PopupClosed` report.
 
 Offsets beyond the document end are clamped.
 
-A refreshed popup whose filtered list is empty closes itself when the popup option `DismissWhenEmpty` is enabled; the
-call still reports `true`, because the refresh was applied.
+A refreshed popup whose filtered list is empty closes itself when the popup option `DismissWhenEmpty` is on.
+The call still reports `true`, because the refresh was applied.
 
-A different start offset starts a new session: the old popup closes (reporting the closure) and a new
-one opens for the new range.
+A different start offset starts a new session. The old popup closes, reporting the closure, and a new one
+opens for the new range.
 
-- A `null` entry in the item collection is dropped, because a `null` item would throw inside the list's filtering and
-  rendering.
-- An empty collection reports `false` without opening or refreshing a popup, and so does a text area without a
+- A `null` entry in the item collection is dropped, because a `null` item would throw inside the list's
+  filtering and rendering.
+- An empty collection reports `false` without opening or refreshing a popup. So does a text area without a
   document, because the replacement range cannot be anchored.
-- After an open, the initial selection is established on the dispatcher at `ContextIdle` priority, and a refresh
+- After an open, the initial selection is established on the dispatcher at `ContextIdle` priority. A refresh
   re-selects synchronously as part of its re-filtering.
 - A preselected item that survived the filtering wins over the best match and is scrolled into view.
 
 ## The completion tooltip
 
-The `CompletionPopup` creates the tooltip that shows the documentation of the selected item and exposes it as
-`Tooltip`. The popup styles the tooltip by key on WPF and by a style class on Avalonia, and the presenter is its only
-writer: it places the tooltip, shows a description when the selection changes, and replaces it with the resolved
-documentation when the debounce settles. The tooltip closes with the popup. On Avalonia the tooltip is a `ToolTip`
-control in a popup of its own, placed against the list: a window of its own, nested in the popup window of the
-list, or an overlay popup where the list sits in the overlay layer. When there is no room on that side of the list,
-the engine places the tooltip on the other side.
+The `CompletionPopup` creates the tooltip that shows the documentation of the selected item, and it exposes
+the tooltip as `Tooltip`. The popup styles the tooltip by key on WPF and by a style class on Avalonia. The
+presenter is the only writer of the tooltip. It places the tooltip, shows a description when the selection
+changes, and replaces the description with the resolved documentation when the debounce settles. The tooltip
+closes with the popup.
+
+On Avalonia the tooltip is a `ToolTip` control in a popup of its own, placed against the list. That popup is a
+window of its own, nested in the popup window of the list, or an overlay popup where the list sits in the
+overlay layer. When there is no room on that side of the list, the engine places the tooltip on the other
+side.

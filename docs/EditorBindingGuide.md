@@ -307,7 +307,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   sets out.
 - **The completion popup and its tooltip exist in every binding.** Each binding hosts the list of its engine in a
   `CompletionPopup` that it owns, with the tooltip pipeline, the options and the hooks that go with it, so a Markdown
-  documentation renders in both. The [language-features guide](EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup)
+  documentation renders in both. The [language-features completion popup](EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup)
   describes them.
 
 ## 5. Sharing source and documentation between bindings
