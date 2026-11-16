@@ -79,8 +79,9 @@ public sealed class SelectionRangeController : IDisposable
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
 	/// The method returns <see langword="false"/> when the provider has no range that holds the selection,
-	/// when the selection is the outermost range, and when the text or the selection changed while the provider worked.
-	/// A fault of the provider reaches the caller.
+	/// when the selection is the outermost range, when the text or the selection changed while the provider worked,
+	/// and when the controller was disposed or its document replaced meanwhile. A fault of the provider reaches
+	/// the caller.
 	/// </remarks>
 	public async Task<bool> ExpandAsync(CancellationToken cancellationToken = default)
 	{
@@ -108,7 +109,7 @@ public sealed class SelectionRangeController : IDisposable
 				.GetSelectionRangesAsync(new SelectionRangeRequest(_documentUri, text, selection.Offset), cancellationToken)
 				.ConfigureAwait(true);
 
-			if (_isDocumentReplaced || !string.Equals(_getText(), text, StringComparison.Ordinal) || _getSelection() != selection)
+			if (_isDocumentReplaced || _isDisposed || !string.Equals(_getText(), text, StringComparison.Ordinal) || _getSelection() != selection)
 				return false;
 		}
 

@@ -118,6 +118,17 @@ public sealed class SelectionRangeControllerTests
 	}
 
 	[TestMethod]
+	public async Task AnAnswerAfterTheControllerWasDisposed_SelectsNothing()
+	{
+		var host = new Host { Selection = new TextRange(15, 0) };
+
+		host.Provider.OnAsk = host.Controller.Dispose;
+
+		Assert.IsFalse(await host.Controller.ExpandAsync(TestContext.CancellationToken));
+		Assert.AreEqual(new TextRange(15, 0), host.Selection);
+	}
+
+	[TestMethod]
 	public async Task AProviderWithoutARangeThatHoldsTheSelection_ChangesNothing()
 	{
 		var host = new Host { Selection = new TextRange(15, 0) };
