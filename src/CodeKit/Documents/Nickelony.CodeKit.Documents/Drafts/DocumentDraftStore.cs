@@ -35,7 +35,7 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 /// </item>
 /// </list>
 /// The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#drafts">document store guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#drafts">document store guide</see>
 /// owns the file rules,
 /// and the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#autosave-and-drafts">document views guide</see>

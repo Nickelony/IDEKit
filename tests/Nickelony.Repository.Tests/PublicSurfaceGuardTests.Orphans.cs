@@ -922,12 +922,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.TextFiles: CharsetKind",
-			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreFileSystemGuide)."
 		),
 
 		(
 			"Toolkit.TextFiles: IndentStyle",
-			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreGuide)."
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreFileSystemGuide)."
 		),
 
 		(
@@ -1117,17 +1117,17 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents: DocumentReplacementFailureCodes",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
+			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreConcurrencyGuide)."
 		),
 
 		(
 			"CodeKit.Documents: DocumentReplacementTargetOutcome",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
+			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreConcurrencyGuide)."
 		),
 
 		(
 			"CodeKit.Documents: DocumentReplacementTargetResult",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
+			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreConcurrencyGuide)."
 		),
 
 		("CodeKit.Documents: FileReadResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from ReadAsync."),

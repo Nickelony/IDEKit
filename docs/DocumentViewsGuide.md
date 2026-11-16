@@ -403,7 +403,7 @@ if (published.Snapshot is { } snapshot)
 - **A commit that fails keeps the new encoding on the document.** A character the encoding cannot represent fails
   the commit with the `InvalidEncoding` failure code, so the host replaces the previous format back or discards.
 - **A reload with another encoding needs a clean document.** The coordinator's `ReloadAsync` takes the request that
-  the [document store guide](DocumentStoreGuide.md#encoding) describes, and a document with unsaved changes answers
+  the [document store guide](DocumentStoreFileSystemGuide.md#encoding) describes, and a document with unsaved changes answers
   `UnsavedChanges`, so the host saves or discards before it asks again.
 
 ## Unsynchronized state
@@ -710,7 +710,7 @@ so a document keeps the user's text in two cases:
 
 `ViewSynchronization` maps each document the replacements
 reached or the views blocked to its view synchronization, so a host sees a view that held edits or did not follow.
-Either way an earlier document keeps its confirmed change. The [change-set applier](DocumentStoreGuide.md#the-document-change-set-applier)
+Either way an earlier document keeps its confirmed change. The [change-set applier](DocumentStoreConcurrencyGuide.md#the-document-change-set-applier)
 owns the replacement rules, from version chaining to cancellation.
 
 A replaced document that no view shows has its change in the store and nowhere a user sees it. The option
@@ -1182,7 +1182,7 @@ foreach (DocumentDraft draft in found.Drafts)
 - **The restorer deletes no draft.** The synchronizer deletes it when the document is saved, and a host that gives a draft
   up deletes it through `DocumentDraftStore.DeleteAsync`.
 
-The [document store guide](DocumentStoreGuide.md#drafts) describes the draft files.
+The [document store guide](DocumentStoreConcurrencyGuide.md#drafts) describes the draft files.
 
 ## Tabs and editor groups
 

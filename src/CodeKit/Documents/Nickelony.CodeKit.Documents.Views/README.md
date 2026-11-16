@@ -39,7 +39,7 @@ string scriptFolder = Path.Combine(Path.GetTempPath(), "document-store", "script
 string scriptPath = Path.Combine(scriptFolder, "main.lua");
 
 // Create the destination folder first; the store stages every commit through a temporary file
-// beside the target (https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#the-atomic-write).
+// beside the target (https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreFileSystemGuide.md#the-atomic-write).
 Directory.CreateDirectory(scriptFolder);
 
 IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();

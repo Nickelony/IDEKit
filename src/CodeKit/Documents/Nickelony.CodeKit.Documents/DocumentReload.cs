@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Documents;
 /// An <paramref name="Encoding"/> re-reads a clean document whose file
 /// did not change, so a host can reopen a file with another encoding. A document with unsaved changes is never re-read,
 /// so its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#encoding">document store guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreFileSystemGuide.md#encoding">document store guide</see>
 /// describes how the encoding interacts with the byte-order mark and the candidates of the open.
 /// </remarks>
 public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, TextEncoding? Encoding = null);

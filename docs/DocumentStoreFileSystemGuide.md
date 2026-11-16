@@ -1,0 +1,279 @@
+# Document store file systems
+
+This page owns the `IDocumentFileSystem` seam for storage other than the local disk, and the file rules that the [document store](DocumentStoreGuide.md) applies to each read and write.
+
+## Custom file systems
+
+`DocumentStore` is the one implementation of `IDocumentStore`. A host that needs other storage
+implements `IDocumentFileSystem`, which the store calls for every disk operation.
+
+`LocalDocumentFileSystem` is the `IDocumentFileSystem` for local disk paths; the store decodes and encodes the
+bytes with the stateless `TextFileCodec`.
+
+Hosts override individual members with `DocumentFileSystemDecorator`, which forwards every member to an
+inner implementation. `LocalDocumentFileSystem` is the intended inner implementation; a decorator that
+changes the forwarding guarantees changes them for the document store too.
+
+Implementations need not run asynchronous work: synchronous I/O in a completed task is fine, and callers must
+not assume off-thread completion. An implementation should await with `ConfigureAwait(false)`, because a host
+can block its thread on a store call (for example a synchronous open) and a continuation that captured that
+thread's context would deadlock.
+
+### The atomic write
+
+`WriteFileAsync` owns the atomic write: it stages the bytes in a temporary file beside the destination,
+re-validates against `expectedStamp`, publishes the temporary file, and removes it on every path. It is one
+member on purpose. Splitting those steps across members would move their ordering guarantees onto each caller.
+The default staging name is `.{guid}.tmp`, which a host watcher ignores; an implementation that differs must
+document its pattern. An optional metadata pre-probe rejects a stale destination without staging.
+
+The default implementation stages, flushes and publishes through `AtomicFileWriter` of
+`Nickelony.Toolkit.AtomicFiles`, which an application with no document store takes alone, and adds the check
+against `expectedStamp` around it. The write publishes a new file, so on Windows the replace of an existing file
+keeps its attributes and access control entries when the file system can merge them and otherwise saves the content
+without them, as [the atomic files guide](AtomicFilesGuide.md#the-replacement-is-a-new-file) describes. On a
+Unix-like system the write restores the old file mode (the executable bit) best-effort; ownership and extended
+attributes are not preserved. A write goes through a symlink at the destination to its target and keeps the link,
+and a move carries the link itself. The stamp of a link describes the file behind it, because a stamp records the bytes
+a read returns.
+
+- A write whose destination appears after a missing-stamp check, or whose destination is removed between
+  the check and the publish, reports `ExternalFileConflict`.
+- A folder where a missing file was expected reports `DestinationExists`.
+- A write of a not-yet-existing file into a folder that does not exist reports `Failed` with the
+  `WriteFailed` failure code, because the library never creates folders; a host creates the folder
+  before a commit or a save-as.
+- A token canceled before the destination is touched reports `Canceled`.
+- A throw after the destination may have been touched reports `ReplacementStateUnknown`.
+- A publish that another process keeps locked through every [retry](#sharing-and-lock-violations) reports
+  `Failed` with `WriteFailed`, because nothing was published.
+- A replace that removed the destination but could not move the temporary file into place is completed by
+  moving that file onto the free destination.
+- When that move fails too, the result is `ReplacementStateUnknown`, and the temporary file, which then holds the
+  only copy of the new content, is kept and named in the failure.
+
+Nothing sweeps leftovers. A process crash during a write, or a process that holds the temporary file open past
+the cleanup's retries, leaves the `.{guid}.tmp` file beside the destination, and a crash or a failed rollback
+during a case-only move leaves the file at `<sourcePath>.{guid}.rename`.
+A host that needs a clean tree removes them itself.
+
+The write flushes the staged bytes to the device before it publishes them, but it does not fsync the directory
+that the publishing replace or move changes. A power loss shortly after a reported write can therefore leave the
+previous content at the destination, with the temporary file beside it.
+
+### Stamp cost and consistency
+
+Stamp capture reads and hashes the whole file (SHA-256), so large files and network shares pay that cost
+on every commit, rename, save-as, delete, reload, and conflict resolution. A clean no-op commit skips stamp
+capture because no write occurs.
+
+A host that needs cheaper stamps keeps one stamp computation across every stamp-producing member, because
+the store compares stamps across those sources: overriding a single member mixes stamp vocabularies and
+turns cross-source comparisons into spurious external conflicts.
+
+The store compares `FileStamp` values for equality and reads the existence and folder flags; it does not
+interpret the hash or timestamp, and it re-captures the stamp after a write when the write result does not
+report one. The full-content hash is deliberately not replaced by an mtime-plus-size fast path: it is what
+detects a rewrite that keeps the previous last-write time (a coarse timestamp or a network share).
+
+### Case-only moves
+
+The store passes the `DocumentIdentity` of its `DocumentStoreOptions` to each `MoveAsync` and `MoveDirectoryAsync` of the
+file system. A move on a case-insensitive volume routes a case-only move through an intermediate path because the
+destination resolves to the source file; a move on a case-sensitive volume treats the spellings as distinct paths. A
+file system that decorates another passes the policy on to it.
+
+### Sharing and lock violations
+
+On Windows, a scanner or an indexer that opens a file briefly makes a replace, a move or a delete fail with a
+sharing or lock violation, which leaves every file under its own name. `LocalDocumentFileSystem` runs such an
+operation again a bounded number of times after short delays:
+
+- The write's publish, `MoveAsync`, `MoveDirectoryAsync` and `DeleteAsync` check their precondition again
+  before each retry, so a path that changed in between reports `ExternalFileConflict` or `DestinationExists`
+  instead of being overwritten.
+- The steps of a case-only move after the first one, and the removal of the temporary file, retry in place
+  without observing the token, because a cancellation there would leave a file under its temporary name.
+- `DeleteDirectoryAsync` is not retried, because a recursive delete that fails midway has already removed part
+  of the tree.
+- An access-denied failure is not retried, because it also means a real permission failure, which a retry
+  would only delay.
+
+### Encoding
+
+A document records the `TextEncoding` it was read with in its `TextFileFormat`, and a save writes that encoding.
+`TextEncoding`, the codec, `TextFileFormat` and the line-terminator types belong to the
+[`Nickelony.Toolkit.TextFiles`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/README.md)
+package, which an application with no document store takes alone. A `TextEncoding` is a value keyed by
+code page. The presets, such as `TextEncoding.Utf8`, need no factory; `TextEncoding.FromCodePage(932)` makes any
+other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and UTF-7 are rejected.
+
+A host that wants the encoding, the line ending, the indentation and the final newline that a project asks for reads them with
+`EditorConfigReader.Read` of the same package, which returns an `EditorConfigSettings` with an `IndentStyle`, a `LineTerminatorStyle`
+and a `CharsetKind`, and leaves a setting `null` where no `.editorconfig` file sets it. The store applies none of them: a host maps them onto
+`DocumentOpenOptions` itself, and a host with an editor applies the final newline, the trailing whitespace and
+the line ending to the text before a save with the [save pass](EditorUsageGuide.md#save-pass).
+
+The stateless `TextFileCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
+character the encoding cannot represent fails a save, both with the `InvalidEncoding` failure code. A Windows
+single-byte code page also refuses the bytes and characters it leaves undefined, which the runtime would otherwise
+pass through as a control or private-use character; the remarks of `TextEncoding` state the rule and the set. The
+DOS, Mac and multi-byte code pages keep the runtime's own strictness.
+
+A file without a byte-order mark can be in any encoding, so the open options list the candidates:
+
+1. A UTF-8 or UTF-16 byte-order mark decides the encoding whatever the candidates are, and a UTF-32 mark fails
+   the decode.
+2. Otherwise, the first of `DocumentOpenOptions.NoBomEncodings` that decodes the bytes strictly wins,
+   and the document records it. The default list holds UTF-8 alone.
+3. When no candidate decodes the bytes, the open or reload fails with `InvalidEncoding`, and nothing is tracked
+   or changed.
+
+```csharp
+Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); // once, during startup
+
+DocumentOpenOptions options = DocumentOpenOptions.Default with
+{
+    NoBomEncodings = [TextEncoding.Utf8, TextEncoding.FromCodePage(1250)],
+};
+```
+
+A host that opens every file the same way sets the options once on the store. An open without options of its own
+uses `DocumentStoreOptions.OpenDefaults`, and an open that passes `DocumentOpenOptions` replaces those defaults as a
+whole:
+
+```csharp
+var storeOptions = new DocumentStoreOptions { OpenDefaults = options };
+
+await using var store = new DocumentStore(new LocalDocumentFileSystem(), storeOptions);
+
+DocumentOpenResult opened = await store.OpenAsync(path); // decodes with the candidates above
+```
+
+List only the encodings the host's files use, because every candidate after UTF-8 also claims files that are
+really in another code page. A single-byte code page accepts nearly every byte sequence, so it ends the search
+and a candidate after it never runs, and a multi-byte code page such as Shift-JIS accepts many sequences that are
+Windows-1250 text. With `[Utf8, <code page>]`, a UTF-8 file with one bad byte opens entirely in the code page, and a
+save writes it back in that code page.
+
+A recorded format is the format the store reads back with. A commit or a save-as that persists a no-BOM encoding
+other than the one the document decoded with makes that encoding the document's only candidate, so an external
+rewrite of the file in the same encoding decodes with it.
+
+A save in the encoding the document decoded with leaves the
+candidates as they are, and so does the first write of a document opened from a missing path in the encoding of
+`NewFileFormat`, so that encoding should be one of the candidates. A plain reload of a file whose stamp the store already tracks, such
+as the host's own save, reports `Unchanged` without decoding.
+
+A host reopens a document with another encoding through the reload request, which decodes the file's bytes
+with that encoding instead of the candidates:
+
+```csharp
+var request = new DocumentReloadRequest(snapshot.Identity, TextEncoding.FromCodePage(1250));
+DocumentReloadResult result = await store.ReloadAsync(request, cancellationToken);
+```
+
+- The reload re-reads a file that did not change, and reports `Unchanged` only when the text and format it
+  decodes match the document's.
+- A byte-order mark still decides the encoding, and a reopen never overrides one: a Windows-1252 file that starts
+  with the bytes of a UTF-8 mark cannot be reopened as Windows-1252.
+- When the requested encoding decoded the bytes, which the recorded format shows by naming it without a mark, it
+  becomes the document's only candidate, so a later reload without one, such as a file watcher's, decodes with it
+  first.
+- A reload that a mark decided leaves the candidates as they were, and another reload with an encoding replaces
+  the choice.
+- A document with unsaved changes is never re-read, because adopting the disk would discard them. Its reload with an
+  encoding reports `UnsavedChanges` even when the file did not change, so the host saves or discards first. A reload
+  without an encoding keeps the usual outcomes.
+- The file system must return the file's bytes. A read that returns decoded content fails the reload with
+  `ReadFailed` and the `EncodingNotApplicable` failure code, and changes nothing, so a custom file system that
+  decodes inside its read cannot reopen a document with another encoding.
+
+When the chosen encoding cannot decode a later version of the file, the reload fails with `InvalidEncoding` and
+the document keeps its text. It does not fall back to the candidates of the open, because those would show the file in
+an encoding the user did not choose, and a save would write that text back over the file. The host reopens with
+another encoding instead.
+
+A host saves a document in another encoding by replacing its format and committing, because a commit writes the
+encoding that the document records:
+
+```csharp
+TextFileFormat format = snapshot.FileFormat with { Encoding = TextEncoding.Utf16LittleEndian, HasBom = true };
+
+DocumentSnapshot changed = store.Replace(new(snapshot.Identity, snapshot.Content, format)).Snapshot!;
+var committed = await store.CommitAsync(new(changed.Identity, changed.OnDiskStamp), cancellationToken);
+```
+
+- The replacement marks the document dirty, because the format is part of the logical state, and `Discard` restores
+  the format of the file.
+- A byte-order mark exists only for UTF-8 and UTF-16, so `HasBom` is `false` for any other encoding.
+- A character the encoding cannot represent fails the commit with `WriteFailed` and the `InvalidEncoding` failure
+  code. The file stays as it was and the document keeps the new format as an unsaved change, so the host replaces
+  the previous format back or discards.
+- A host with views publishes their pending edits first, as the [views guide](DocumentViewsGuide.md#changing-the-encoding-of-a-document-with-views)
+  shows.
+
+`TextFileFormat.EncodingDisplayName` names a format for a status bar: "UTF-8", "UTF-8 with BOM", "UTF-16 LE" and
+"UTF-16 BE" with or without the byte-order mark, "Windows-1250" to "Windows-1258" and "Windows-874" for the
+Windows single-byte code pages, and the runtime's name for any other encoding, such as "Japanese (Shift-JIS)".
+
+The library never registers the code-page provider, because that is a process-wide side effect: the host calls
+`Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)` once during startup. `FromCodePage` throws a
+`NotSupportedException` that names the provider when the process cannot resolve the encoding. An open, a reload, a
+conflict resolution or a save that needs an encoding the process has not resolved reports the `EncodingUnavailable`
+failure code and changes nothing. `TextEncoding.Windows1252` is such an encoding before the host registers the
+provider, and registering recovers, because nothing is cached for the failure. A direct call of
+`TextFileCodec.Decode` or `Encode` throws `EncodingUnavailableException`, a `NotSupportedException`, instead.
+
+### Line terminators
+
+`TextFileFormat.LineTerminatorStyle` records the style that the store found in the decoded text on read: `Lf`, `CrLf`,
+`Cr`, `Mixed` for a text with more than one, and `None` for a text without a line terminator. The store never
+recomputes it and the codec never detects or applies it, so a host that changes the terminators replaces the
+content and the style together:
+
+```csharp
+string converted = LineTerminatorNormalizer.NormalizeToLineFeeds(snapshot.Content);
+var format = snapshot.FileFormat with { LineTerminatorStyle = LineTerminatorStyle.Lf };
+
+store.Replace(new(snapshot.Identity, converted, format));
+```
+
+- A commit writes the content as it is, so the next save writes the terminators of the content.
+- The replacement marks the document dirty, whether the content or only the style differs from the file, and
+  `Discard` restores both. A replacement with the content and the style the document already has changes
+  nothing.
+- A view publishes the style of the text it holds, so a host with an editor converts the editor text and calls
+  nothing else; the [views guide](DocumentViewsGuide.md#an-editor-view) describes the publication.
+- `GetDisplayName` of `LineTerminatorStyle` names a style for a status bar: "LF", "CRLF", "CR" and "Mixed". A text
+  without a line terminator reads as the terminator that the editors insert for its first new line, which is
+  the platform's.
+
+### A trash decorator
+
+```csharp
+sealed class TrashFileSystem(IDocumentFileSystem inner) : DocumentFileSystemDecorator(inner)
+{
+    public List<string> TrashedPaths { get; } = [];
+
+    public override async Task<FileDeleteResult> DeleteAsync(
+        string path,
+        FileStamp expectedStamp,
+        CancellationToken cancellationToken = default
+    )
+    {
+        FileStamp actual = await Inner.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
+
+        if (actual != expectedStamp)
+            return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, actual);
+
+        TrashedPaths.Add(path); // a host moves the file to its trash or recycle bin here
+
+        return new FileDeleteResult(FileDeleteOutcome.Deleted);
+    }
+}
+```
+
+An override must still validate `expectedStamp` before it touches the file, or the trash move loses the
+store's conflict guarantee. `DeleteDirectoryAsync` follows the same deletion policy and forwards to the inner
+file system until the decorator overrides it as well.
