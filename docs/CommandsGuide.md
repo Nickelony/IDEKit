@@ -234,7 +234,7 @@ Console.WriteLine((await RunText("""rooms.rotate {"quarterTurns":1,"room":[2]}""
 
 A missing selection reported as an `InvalidOperationException` ends as `Failed`, which an agent reads as a defect in
 the host and cannot act on. Like every outcome enum, `CommandRunOutcome` can grow, so a `switch` over it keeps a
-default branch ([growth routes](ArchitectureGuide.md#growth-routes)).
+default branch ([growth routes](ArchitectureEvolutionGuide.md#growth-routes)).
 
 ### Availability
 

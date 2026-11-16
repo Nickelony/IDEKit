@@ -7,7 +7,7 @@ two suites share lives under `tests/CodeKit/` the same way.
 This guide says when a piece is shared that way, how a shared file is shaped, and which pieces stay
 per-binding. The tier model and the pieces a binding reuses and writes are in the [editor binding
 guide](EditorBindingGuide.md), and the [architecture guide](ArchitectureGuide.md) owns the reasons, in its
-[one home for a rule](ArchitectureGuide.md#one-home-for-a-rule) and
+[one home for a rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule) and
 [internals](ArchitectureGuide.md#internals) sections.
 
 ## 1. Levers for sharing
@@ -22,7 +22,7 @@ Prefer A, then B, then C. Lever A removes the duplicate type entirely; lever B r
 file; lever C leaves both files and removes only the repeated text.
 
 A type moves down a tier when it names no engine type. The [one-home
-rule](ArchitectureGuide.md#one-home-for-a-rule) says where a rule that two families need lives.
+rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule) says where a rule that two families need lives.
 
 Lever A extends to shared helpers:
 
@@ -35,7 +35,7 @@ Lever A extends to shared helpers:
   public API of `Nickelony.CodeKit.Text` for the same reason.
 - A helper that a package outside `CodeKit` needs lives in a `Nickelony.Toolkit.*` package that both reference, with
   its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
-  `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
+  `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule)).
 - A helper that only the language-features bindings use, such as `CompletionPopupSizing`, is editor source of its
   slice: it sits in `shared/Editor.LanguageFeatures/Completion/` and declares the binding namespace in its `#if`
   header.
@@ -309,7 +309,7 @@ shared too:
 
 - `LineStatusMarginBase`'s source-subscription and coalesced-invalidation state machine, its marker walk and
   its icon placement rules name no engine type, so the [one-home
-  rule](ArchitectureGuide.md#one-home-for-a-rule) decides where each lives. Each twin keeps the engine-bound
+  rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule) decides where each lives. Each twin keeps the engine-bound
   parts, such as its property registration, the font-size and arranged-width reads, dispatcher binding, and
   paint entry point.
 - `DocumentFormatterService` takes the new caret and selection from the public `EditorSelectionMapper` of

@@ -307,7 +307,7 @@ T1](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#tests) defines
 ## Shared source
 
 No language-server package links shared source. The client takes the local-path rules from the public API of
-`Nickelony.Toolkit.LocalPaths` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)). A project
+`Nickelony.Toolkit.LocalPaths` ([one home for a rule](ArchitectureNamespacesGuide.md#one-home-for-a-rule)). A project
 that sees a package's internals through `InternalsVisibleTo`, such as its test project, must not link a copy
 of one of that package's files either. Such a project would see two copies of each linked internal type. The
 compiler then warns CS0436 at every use and binds to the project's own copy, which is a type distinct from the

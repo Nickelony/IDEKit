@@ -40,7 +40,7 @@ per-feature notes that do not belong on a signature.
 
 ## Vocabulary policy
 
-- An enum vocabulary is closed, unless the [growth routes](ArchitectureGuide.md#growth-routes) open it. A class-based
+- An enum vocabulary is closed, unless the [growth routes](ArchitectureEvolutionGuide.md#growth-routes) open it. A class-based
   vocabulary is open: it accepts custom identifiers, and unrecognized values are mapped at the payload or protocol
   boundary.
 - **The completion taxonomy mirrors the protocol's `CompletionItemKind`**: every protocol kind has a

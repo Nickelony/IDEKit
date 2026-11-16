@@ -17,7 +17,7 @@ Two parts have their own pages:
 ## Layers
 
 The namespaces depend on each other in one direction, from the root outward, as the
-[namespace rule](ArchitectureGuide.md#namespaces) requires:
+[namespace rule](ArchitectureNamespacesGuide.md#namespaces) requires:
 
 - `Nickelony.CodeKit.Documents.Failures` holds the failure record, the failure codes, and the encoding
   exception that every other namespace shares, and it references none of them.

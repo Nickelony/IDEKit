@@ -86,7 +86,7 @@ table row and the table cell are records of their own and not blocks:
   item's first paragraph.
 
 The node types are open: a later release can add one, so a `switch` over blocks, inlines or the nodes of the
-render plan keeps a default branch, as the [growth routes](ArchitectureGuide.md#growth-routes) say.
+render plan keeps a default branch, as the [growth routes](ArchitectureEvolutionGuide.md#growth-routes) say.
 
 A code block's `NormalizedCode` is the text to show: it has line feeds only and no final line feed, whereas
 `Code` holds the source text. Every block also carries the `SourceText` it was parsed from, except the thematic

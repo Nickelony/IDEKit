@@ -36,7 +36,7 @@ A batch never depends on a later one. An entry that needs another, or a conditio
 line, and an entry in Waiting on a trigger names its trigger on a `Trigger` line.
 
 No open entry outside the groups In the 1.0 plan and Plan for 2.0 needs a breaking change under the
-[evolution policy](docs/ArchitectureGuide.md#evolution-after-publication). Each of them adds public surface in
+[evolution policy](docs/ArchitectureEvolutionGuide.md#evolution-after-publication). Each of them adds public surface in
 an additive form, such as an overload, an init-only option, a default interface member, a sibling interface or
 a new tool of the agent bridge; or it fixes behavior that a document already states; or it touches tests,
 documents, samples, tooling or internals only. So each can land in a minor or patch release after publication.

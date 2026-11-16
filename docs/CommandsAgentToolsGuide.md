@@ -12,7 +12,7 @@ This page owns the tools that an agent sees, how a command describes itself to a
 | `query_command` | Runs the command `id` the same way, but only when its kind is `Query`. The tool is annotated read-only, so a client can allow it without allowing `run_command`. An `Action` answers `Refused` and names `run_command`. |
 
 An MCP client lists the tools at run time, so a later release can add a tool, as the
-[growth routes](ArchitectureGuide.md#growth-routes) say.
+[growth routes](ArchitectureEvolutionGuide.md#growth-routes) say.
 
 A call with a key that the schema of the tool does not list, such as `argument` for `arguments`, is an
 `InvalidArguments` error that names the keys the tool takes, and it echoes at most the first five unknown keys. A call

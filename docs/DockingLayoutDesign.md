@@ -356,7 +356,7 @@ keeps closing after the user kept a document.
 
 ### 4.9 Evolution and what stays out
 
-The shape follows the [evolution rules](ArchitectureGuide.md#evolution-after-publication):
+The shape follows the [evolution rules](ArchitectureEvolutionGuide.md#evolution-after-publication):
 
 - **A new type or member is additive**, and so is a new optional `init` property of a state record. The
   records have no positional parameter and no `required` member, so they grow by an optional property.

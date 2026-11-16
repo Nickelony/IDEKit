@@ -53,8 +53,9 @@
 
 ## Architecture
 
-`docs/ArchitectureGuide.md` owns the family, tier, slice, namespace, shared-primitive, one-home and internals rules
-and the reason for each, and the `Repository` guard tests check the ones a test can read from the repository's files.
+`docs/ArchitectureGuide.md` owns the family, tier, slice and internals rules and the reason for each. The namespace,
+shared-primitive and one-home rules and their reasons live in [`docs/ArchitectureNamespacesGuide.md`](docs/ArchitectureNamespacesGuide.md),
+and the `Repository` guard tests check the ones a test can read from the repository's files.
 Read it before adding a project, a project reference, a namespace, a `shared/` folder or an `InternalsVisibleTo`
 grant. A package joins the family whose question it answers: `CodeKit` for what only means something next to a code
 editor, `Lsp` for what speaks the Language Server Protocol, and `Toolkit` for what an application with no code editor
@@ -101,7 +102,8 @@ To regenerate a baseline:
 
 At a release, move the entries in each `PublicAPI.Unshipped.txt` into its `PublicAPI.Shipped.txt`, and leave
 the unshipped file with only its `#nullable enable` header. After publication, a change to a shipped member follows
-the evolution rules of `docs/ArchitectureGuide.md`, which say which changes are additive and which are breaking.
+the evolution rules of [`docs/ArchitectureEvolutionGuide.md`](docs/ArchitectureEvolutionGuide.md),
+which say which changes are additive and which are breaking.
 
 ## Editor bindings
 

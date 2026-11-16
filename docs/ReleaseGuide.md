@@ -7,8 +7,8 @@ result of the step before it.
 1. **Choose the version.** Set `VersionPrefix` and `VersionSuffix` in
    [`Directory.Build.props`](https://github.com/Nickelony/Toolkit/blob/main/Directory.Build.props).
    - Every package takes that one version and depends on the others at exactly that version, as the
-     [versions section](ArchitectureGuide.md#versions) says.
-   - The classes of the [evolution table](ArchitectureGuide.md#evolution-after-publication) decide whether the number
+     [versions section](ArchitectureEvolutionGuide.md#versions) says.
+   - The classes of the [evolution table](ArchitectureEvolutionGuide.md#evolution-after-publication) decide whether the number
      is a major, a minor or a patch.
    - For a stable release, delete the `VersionSuffix` line, and `Version` is the prefix alone.
    - Remove `--prerelease` from every `dotnet add package Nickelony.*` line of the package readmes,

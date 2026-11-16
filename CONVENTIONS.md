@@ -17,7 +17,9 @@ CA2007 for rule C13, is named by its id. A reviewer checks each part that no gua
   casing and prefix rules of identifiers, which surface as `IDE1006` in the IDE and in `dotnet format`. Neither
   a rule here nor a code comment restates or fights them.
 - [`AGENTS.md`](AGENTS.md) owns the documentation rules, and the [architecture guide](docs/ArchitectureGuide.md)
-  owns the tier, slice, shared-primitive, one-home and internals rules and the reasons for the namespace rules.
+  owns the tier, slice and internals rules and their reasons. The namespace, shared-primitive and one-home rules
+  live on the [namespaces page](docs/ArchitectureNamespacesGuide.md), and the evolution rules live on the
+  [evolution page](docs/ArchitectureEvolutionGuide.md).
 
 ## Identifiers
 
@@ -249,7 +251,7 @@ code shares, and any other verb keeps its plain English meaning.
 
 ## Namespaces
 
-The Namespaces section of the [architecture guide](docs/ArchitectureGuide.md#namespaces) gives the reason for the
+The Namespaces section of the [architecture guide](docs/ArchitectureNamespacesGuide.md#namespaces) gives the reason for the
 folder-derived and the flat outcome below.
 
 | Rule | Kept by |

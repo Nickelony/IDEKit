@@ -6,7 +6,7 @@ a new file needs no project edit, and nothing here builds on its own. Test sourc
 projects compile lives under `tests/`, in its family's folder. The
 [editor sharing guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md) says when a
 piece belongs in a home and how a shared file is shaped, and the
-[architecture guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule)
+[architecture guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureNamespacesGuide.md#one-home-for-a-rule)
 gives the reason.
 
 ## Homes

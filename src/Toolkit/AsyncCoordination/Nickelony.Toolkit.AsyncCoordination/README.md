@@ -72,7 +72,7 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request
 rules and for stopping, containment and observation, and the [architecture
-guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule) for why
+guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureNamespacesGuide.md#one-home-for-a-rule) for why
 the package stands alone.
 
 ## License

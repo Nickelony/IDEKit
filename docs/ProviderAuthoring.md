@@ -188,7 +188,7 @@ semantic-token sources:
 It also exposes the standard LSP implementation of the feature members, each handed to an internal provider of
 its slice. The class is sealed, so a language shapes the features only through the profile (Lua adds no contract
 additions). A feature added after publication arrives as a sibling interface of the provider and not as a new base
-of `ILanguageServerFeatureProvider`, as the [evolution rules](ArchitectureGuide.md#evolution-after-publication)
+of `ILanguageServerFeatureProvider`, as the [evolution rules](ArchitectureEvolutionGuide.md#evolution-after-publication)
 say.
 
 Diagnostics are optional: a profile that supplies no `DiagnosticMappingPolicy` exposes none, and the provider

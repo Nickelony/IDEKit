@@ -63,7 +63,7 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// base interface would add abstract members to every implementer, so a feature added later arrives as a sibling
 /// interface that the provider also implements. A decorator or a fake that does not implement it stays valid,
 /// as the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#evolution-after-publication">evolution rules</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureEvolutionGuide.md#evolution-after-publication">evolution rules</see>
 /// allow.
 /// </para>
 /// </remarks>
