@@ -44,8 +44,8 @@
   any package of a group. A package that stands alone sits directly below `src/Toolkit/`.
 - `samples/` - the runnable sample hosts, one per editor engine, over the source they share in `shared/Samples/`. A sample
   is neither packed nor referenced by a library.
-- `benchmarks/` - the BenchmarkDotNet project for the hot paths of the Text, Editor and KeyBindings packages
-  (`benchmarks/README.md`). It is neither packed nor run by `dotnet test`.
+- `benchmarks/` - the BenchmarkDotNet project for the hot paths of the Text, Editor, TextDiff and KeyBindings
+  packages (`benchmarks/README.md`). It is neither packed nor run by `dotnet test`.
 - `shared/` - product source that more than one project compiles. `docs/` - the guides, published as a DocFX
   site (`docs/docfx.json`). `tests/` - the test projects, which mirror `src/` (`tests/CodeKit/`, `tests/Lsp/`,
   `tests/Toolkit/`), and the test source that several of them compile, in its family's folder: helpers in a

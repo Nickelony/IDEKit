@@ -1,7 +1,8 @@
 # Benchmarks
 
-BenchmarkDotNet benchmarks for the hot paths of `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor` and
-`Nickelony.Toolkit.KeyBindings`. The project is neither packed nor run by `dotnet test`.
+BenchmarkDotNet benchmarks for the hot paths of `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor`,
+`Nickelony.Toolkit.TextDiff` and `Nickelony.Toolkit.KeyBindings`. The project is neither packed nor run by
+`dotnet test`.
 
 ## Run
 
@@ -25,8 +26,8 @@ compare the JSON, or the `Mean` and `Allocated` columns of the Markdown report.
 
 ## Shape
 
-- The folders follow the packages: `Text/`, `Editor/` and `KeyBindings/`. One class measures one component, and a
-  `[Params]` property sets the document size or the catalog size.
+- The folders follow the packages: `Text/`, `Editor/`, `TextDiff/` and `KeyBindings/`. One class measures
+  one component, and a `[Params]` property sets the document size or the catalog size.
 - `Support/Workloads.cs` builds every document, so all classes measure the same text shapes.
 - A benchmark class is public and unsealed, because BenchmarkDotNet derives its runnable type from it.
 - `QuoteRunBenchmarks` grows the input by a factor of four per step, so a quadratic cost shows as a mean sixteen
