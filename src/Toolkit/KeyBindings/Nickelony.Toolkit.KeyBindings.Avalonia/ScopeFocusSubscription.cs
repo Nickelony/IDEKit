@@ -60,9 +60,11 @@ internal sealed class ScopeFocusSubscription : IDisposable
 		ObserveWindow(null);
 	}
 
-	// The visual tree of a popup ends at its host, which reaches the Popup only through the logical tree, and a context menu or a flyout
-	// reaches the element it belongs to only through its placement target. A walk that stopped at the visual root would take a menu item of
-	// the scope for a stranger. The walk ends at a window, whose logical parent leads back into its own visual tree.
+	// The visual tree of a popup ends at its host, which reaches the Popup only through the logical tree. A context menu or a flyout
+	// reaches the element it belongs to only through its placement target.
+
+	// A walk that stopped at the visual root would take a menu item of the scope for a stranger. The walk ends at a window, whose
+	// logical parent leads back into its own visual tree.
 	private static StyledElement? ParentOf(StyledElement node)
 	{
 		if (node.Parent is Popup owner)

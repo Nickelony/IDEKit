@@ -60,24 +60,34 @@ public static class KeyBindingDispatcherExtensions
 	/// <paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
+	/// <para>The method filters before it converts.</para>
+	/// <list type="bullet">
+	/// <item><description>
+	/// An event that another handler already marked handled is never dispatched, because the caller owns the input route and
+	/// respecting its decision is the only safe policy.
+	/// </description></item>
+	/// <item><description><paramref name="options"/> decides which further events are skipped, AltGr by default.</description></item>
+	/// <item><description>The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyPress"/> apply to what remains.</description></item>
+	/// <item><description>
+	/// A press that an input method processed dispatches only while a modifier other than Shift is held, because an unmodified key
+	/// during a composition belongs to the input method.
+	/// </description></item>
+	/// <item><description>A dead key dispatches by its place alone.</description></item>
+	/// <item><description>
+	/// A repeat that the gate ignores never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/>
+	/// decides what the call reports for it.
+	/// </description></item>
+	/// <item><description>
+	/// Avalonia's <see cref="KeyEventArgs"/> exposes no auto-repeat flag, so the adapter ignores repeats only through
+	/// <paramref name="repeatGate"/>. Without a gate, every repeat dispatches.
+	/// </description></item>
+	/// <item><description>The AltGr filter acts on Windows only.</description></item>
+	/// </list>
 	/// <para>
-	/// The method filters before it converts: an event that another handler already marked handled is never dispatched, because the caller
-	/// owns the input route and respecting its decision is the only safe policy, and <paramref name="options"/> decides which further events are
-	/// skipped (AltGr by default). The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyPress"/> apply to what remains. A press that an
-	/// input method processed dispatches only while a modifier other than Shift is held, because an unmodified key during a composition belongs to the
-	/// input method. A dead key dispatches by its place alone.
-	/// </para>
-	/// <para>
-	/// A repeat that the gate ignores never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> decides
-	/// what the call reports for it.
-	/// </para>
-	/// <para>
-	/// Avalonia's <see cref="KeyEventArgs"/> exposes no auto-repeat flag,
-	/// so the adapter ignores repeats only through <paramref name="repeatGate"/>; without a gate, every repeat dispatches. The AltGr filter acts
-	/// on Windows only. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see> owns
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see> owns
 	/// the repeat and AltGr rules.
-	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled']/*"/>
 	/// </para>
+	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled']/*"/>
 	/// </remarks>
 	public static KeyStrokeDispatchOutcome HandleKeyDown(
 		this IKeyBindingDispatcher dispatcher,
@@ -127,10 +137,10 @@ public static class KeyBindingDispatcherExtensions
 	/// passes <see langword="null"/>.
 	/// </param>
 	/// <returns>
-	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a gesture was recognized, the command can run,
-	/// and the command was handed to the run callback. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>,
-	/// for events that are already handled, presses of a touch or a pen, and gestures no command that can run
-	/// is bound to.
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a gesture was recognized,
+	/// the command can run, and the command
+	/// was handed to the run callback; otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/> for an event
+	/// that is already handled, a touch or pen press, or a gesture that no runnable command is bound to.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.

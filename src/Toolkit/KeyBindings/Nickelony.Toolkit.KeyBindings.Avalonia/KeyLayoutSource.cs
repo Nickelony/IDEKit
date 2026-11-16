@@ -10,23 +10,51 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Avalonia has no call that lists a layout. On Windows the source asks the operating system for the layout
-/// of the UI thread that created it, reading the virtual key of each place of the position set and the label
-/// of each punctuation cap, and it reads again when the handle of the layout differs on a read of <see cref="Current"/>
-/// or on a key press of its scope.
+/// Avalonia has no call that lists a layout, so the source reads it in one of two ways.
 /// </para>
-/// <para>
-/// On macOS and Linux the source learns the layout from the presses of its scope. It records the pair of place
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// On Windows, the source asks the operating system for the layout of the UI thread that created it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It reads the virtual key of each place of the position set and the label of each punctuation cap, and it reads
+/// again when the handle of the layout differs on a read of <see cref="Current"/> or on a key press of its scope.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// On macOS and Linux, the source learns the layout from the presses of its scope. It records the pair of place
 /// and key of each unmodified press, and the label of a punctuation key from the <see cref="KeyEventArgs.KeySymbol"/>
-/// of that press. A place it has not seen answers <see langword="null"/>, never the US key, so the conflict
-/// check treats the place as positional and the display shows the canonical text. A pair that contradicts a stored pair
-/// means the layout changed, so the source drops every stored pair, keeps the new one and raises <see cref="Changed"/>.
+/// of that press.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A place it has not seen answers <see langword="null"/>, never the US key, so the conflict check treats the place
+/// as positional and the display shows the canonical text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A pair that contradicts a stored pair means the layout changed, so the source drops every stored pair, keeps the new
+/// one and raises <see cref="Changed"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A label learned from a press reaches a menu at its next rebuild, because the source raises no event for it.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Create the source on the UI thread and pass it as <see cref="KeyBindingServiceOptions.LayoutSource"/>.
 /// It holds a handler on the scope until <see cref="Dispose"/>.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class KeyLayoutSource : IKeyLayoutSource, IDisposable
 {
