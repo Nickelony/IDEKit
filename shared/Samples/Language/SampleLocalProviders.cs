@@ -13,10 +13,11 @@ using Nickelony.CodeKit.LanguageFeatures.Folding;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The providers of the sample that need no language server: the words of the open documents, the folds by markers,
-/// brackets and indentation, an outline from regular expressions, and the marks of the word at the caret.
+/// The providers of the sample that need no language server.
 /// </summary>
 /// <remarks>
+/// The providers are the words of the open documents, the folds by markers, brackets and indentation, an outline from
+/// regular expressions, and the marks of the word at the caret.
 /// A document gets these providers while no language server answers its language, and the server
 /// replaces all of them when it starts, so no feature is answered twice. The words and the folds of Lua follow
 /// its language configuration; the other languages are described here, in code.

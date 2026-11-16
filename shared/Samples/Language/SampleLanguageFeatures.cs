@@ -158,15 +158,15 @@ internal sealed record SampleLanguageFeatures(
 		new(DocumentSymbols: new MarkdownHeadingSymbolProvider(), Folding: new MarkdownHeadingFoldingProvider());
 
 	/// <summary>
-	/// The providers for a document of a language that no language server answers:
-	/// the words of the open documents, the folds, the outline from regular expressions and the marks of the word
-	/// at the caret, which the library provides for a host with no server.
+	/// The providers for a document of a language that no language server answers.
 	/// </summary>
 	/// <param name="kind">The language of the document.</param>
 	/// <param name="otherDocuments">
 	/// Returns the texts of the open documents of the language, whose words the completion offers.
 	/// </param>
 	/// <remarks>
+	/// The providers are the words of the open documents, the folds, the outline from regular expressions and the marks of the
+	/// word at the caret, which the library provides for a host with no server.
 	/// The sample picks one answerer for each language: a language whose server runs gets <see cref="FromServer"/>,
 	/// and any other gets these providers, so a server never answers beside them.
 	/// </remarks>
