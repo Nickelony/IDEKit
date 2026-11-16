@@ -41,7 +41,8 @@ public interface IKeyBindingService : IKeyBindingResolver
 {
 	/// <summary>
 	/// Raised after the runtime maps are rebuilt by an <see cref="ApplyAsync"/>, <see cref="ResetAsync"/>,
-	/// or <see cref="ResetAllAsync"/> operation.
+	/// <see cref="ResetAllAsync"/> or <see cref="ReloadAsync"/> operation, and after a change of the keyboard layout
+	/// rebuilds the display text.
 	/// </summary>
 	/// <remarks>
 	/// The event data names the command

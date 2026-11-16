@@ -227,7 +227,8 @@ public sealed class KeyBindingDispatcherChainTests
 
 		KeyStrokeDispatchOutcome outcome = chain.Dispatch(Ctrl(KeyCode.Q), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, outcome);
+		Assert.AreEqual(new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.Q)), chain.AbandonedChord);
 		Assert.IsEmpty(globalRan);
 		Assert.IsEmpty(editorRan);
 		Assert.IsFalse(editorDispatcher.HasPendingChord);

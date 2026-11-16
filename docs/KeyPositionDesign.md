@@ -140,7 +140,8 @@ of live readings that doubles with each stroke.
 3. A probe that completes a bound chord whose command can run dispatches it.
 4. Otherwise, a probe that is a strict prefix of a bound chord with a command that can run becomes the pending
    chord, and the call reports `Pending`.
-5. When no probe settles, the call reports `NotHandled` and drops the buffer.
+5. When no probe settles, the call drops the buffer and reports `Abandoned` if a chord was buffered, otherwise
+   `NotHandled`.
 
 The character reading settles first, whether it completes a chord or only continues one, before the position
 reading is tried. These rules follow:

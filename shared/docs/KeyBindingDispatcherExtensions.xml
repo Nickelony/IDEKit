@@ -4,9 +4,9 @@
 		<member name="KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled">
 			<para>
 			  The method does not mark the event handled, whether it dispatches or not. The caller sets
-			  the event's <c>Handled</c> property for both <see cref="KeyStrokeDispatchOutcome.Dispatched" />
-			  and <see cref="KeyStrokeDispatchOutcome.Pending" />, so a host that runs several handlers keeps control
-			  of the consumption order while a buffered chord still consumes the stroke.
+			  the event's <c>Handled</c> property for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled" />,
+			  so a host that runs several handlers keeps control of the consumption order while a buffered chord still
+			  consumes the stroke, and a stroke that breaks a chord in progress reaches no control.
 			</para>
 		</member>
 

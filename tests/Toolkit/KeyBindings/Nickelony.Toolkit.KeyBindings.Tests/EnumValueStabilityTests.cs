@@ -216,8 +216,15 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((KeyModifiers.None, 0), (KeyModifiers.Alt, 1), (KeyModifiers.Control, 2), (KeyModifiers.Shift, 4), (KeyModifiers.Meta, 8));
 
 	[TestMethod]
-	public void KeyStrokeDispatchOutcomeValues_AreStable() =>
-		AssertPinnedValues((KeyStrokeDispatchOutcome.NotHandled, 0), (KeyStrokeDispatchOutcome.Pending, 1), (KeyStrokeDispatchOutcome.Dispatched, 2));
+	public void KeyStrokeDispatchOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(KeyStrokeDispatchOutcome.NotHandled, 0),
+			(KeyStrokeDispatchOutcome.Pending, 1),
+			(KeyStrokeDispatchOutcome.Dispatched, 2),
+			(KeyStrokeDispatchOutcome.Abandoned, 3)
+		);
+	}
 
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,

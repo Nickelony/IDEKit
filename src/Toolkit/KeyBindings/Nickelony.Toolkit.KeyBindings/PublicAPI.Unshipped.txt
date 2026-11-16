@@ -9,6 +9,7 @@ Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter.Profile.get -> Nick
 Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher
 Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher.CancelPendingChord() -> void
 Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher.Dispatch(Nickelony.Toolkit.KeyBindings.KeyPress keyPress, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
+Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome.Abandoned = 3 -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!>!
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.SaveAsync(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
@@ -53,6 +54,7 @@ Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.FormerCommandIds.init -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.KeyBindingDescriptor(string! commandId, Nickelony.Toolkit.KeyBindings.KeyBindingRemappingPolicy remappingPolicy, params Nickelony.Toolkit.KeyBindings.KeyChord[]! defaultBindings) -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingDescriptor.RemappingPolicy.get -> Nickelony.Toolkit.KeyBindings.KeyBindingRemappingPolicy
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.AbandonedChord.get -> Nickelony.Toolkit.KeyBindings.KeyChord
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.CancelPendingChord() -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.Dispatch(Nickelony.Toolkit.KeyBindings.KeyPress keyPress, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.HasPendingChord.get -> bool
@@ -60,6 +62,7 @@ Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.KeyBindingDispatcher(Nickelon
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.PendingChord.get -> Nickelony.Toolkit.KeyBindings.KeyChord
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.PendingContext.get -> string?
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.AbandonedChord.get -> Nickelony.Toolkit.KeyBindings.KeyChord
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.CancelPendingChord() -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.Dispatch(Nickelony.Toolkit.KeyBindings.KeyPress keyPress, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.HasPendingChord.get -> bool

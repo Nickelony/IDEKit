@@ -22,10 +22,12 @@ public interface IKeyBindingDispatcher
 	/// passes <see langword="null"/>.
 	/// </param>
 	/// <returns>
-	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when the press completed a bound chord and its command
-	/// was handed to the run callback, <see cref="KeyStrokeDispatchOutcome.Pending"/> when the press started
-	/// or continued a chord, or <see cref="KeyStrokeDispatchOutcome.NotHandled"/> when it did neither. The caller marks
-	/// the input event consumed for the first two.
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when the press
+	/// completed a bound chord and its command was handed
+	/// to the run callback, <see cref="KeyStrokeDispatchOutcome.Pending"/> when the press started or continued a chord,
+	/// <see cref="KeyStrokeDispatchOutcome.Abandoned"/> when it could not continue the chord in progress,
+	/// or <see cref="KeyStrokeDispatchOutcome.NotHandled"/> when it did none of these. The caller marks the input event
+	/// consumed for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/>.
 	/// </returns>
 	KeyStrokeDispatchOutcome Dispatch(KeyPress keyPress, string? context);
 

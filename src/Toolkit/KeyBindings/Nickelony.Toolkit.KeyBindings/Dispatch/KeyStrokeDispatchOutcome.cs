@@ -4,9 +4,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// Classifies what <see cref="KeyBindingDispatcher.Dispatch(KeyPress, string?)"/> did with a key press.
 /// </summary>
 /// <remarks>
-/// The set is closed because a dispatcher gives one of three answers: the stroke left no trace, it joined a chord,
-/// or it completed one. A priority chain needs no more to decide whether to offer the stroke to the next dispatcher,
-/// so a <see langword="switch"/> over the outcome needs no default branch.
+/// The set is closed because a dispatcher gives one of four answers: the stroke left no trace, it joined a chord,
+/// it completed one, or it broke one in progress. A priority chain needs no more to decide whether to offer the stroke
+/// to the next dispatcher, so a <see langword="switch"/> over the outcome needs no default branch.
 /// </remarks>
 public enum KeyStrokeDispatchOutcome
 {
@@ -29,4 +29,14 @@ public enum KeyStrokeDispatchOutcome
 	/// also reports this outcome for the repeat of a consumed press, which hands nothing to the callback.
 	/// </remarks>
 	Dispatched = 2,
+
+	/// <summary>The stroke could not continue the chord in progress, which the dispatcher dropped.</summary>
+	/// <remarks>
+	/// The stroke is consumed: it belongs to the combination the user began, so typing it or running
+	/// the control's own binding for it would act on half of a chord. A host shows the dropped combination
+	/// from the dispatcher's <see cref="KeyBindingDispatcher.AbandonedChord"/>. Only a stroke that follows a buffered
+	/// chord reports it; a stroke that starts a chord, or follows a chord that a context change or a gesture ended,
+	/// reports <see cref="NotHandled"/> when it binds nothing.
+	/// </remarks>
+	Abandoned = 3,
 }

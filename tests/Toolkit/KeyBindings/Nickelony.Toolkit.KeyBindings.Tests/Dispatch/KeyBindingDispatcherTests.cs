@@ -198,7 +198,7 @@ public sealed class KeyBindingDispatcherTests
 
 		Assert.AreEqual(KeyChord.MaxStrokeCount, dispatcher.PendingChord.Strokes.Length);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(stroke, null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, dispatcher.Dispatch(stroke, null));
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
 

@@ -89,9 +89,45 @@ public sealed class KeyBindingDispatcherChordTests
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.None), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_WrongSecondStroke_ExposesTheDroppedCombination()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> _, List<string> _) = CreateDispatcher(CreateChordService());
+		var wrongStroke = new KeyStroke(KeyCode.S, KeyModifiers.None);
+
+		Assert.IsFalse(dispatcher.AbandonedChord.IsInitialized);
+
+		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
+		dispatcher.Dispatch(wrongStroke, null);
+
+		Assert.AreEqual(new KeyChord(Ctrl(KeyCode.K), wrongStroke), dispatcher.AbandonedChord);
+	}
+
+	[TestMethod]
+	public void Dispatch_WrongSecondStrokeBoundToAnotherCommandOfTheCatalog_IsConsumedAndRunsNothing()
+	{
+		// Ctrl+K, Ctrl+X is no command. Ctrl+X alone is bound, but it must not run, and the host must not hand the press to the
+		// control, which would cut the selection from half of a chord.
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
+
+		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, dispatcher.Dispatch(Ctrl(KeyCode.Z), null));
+		Assert.IsEmpty(ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_AStrokeWithNoChordInProgress_IsStillNotHandledWhenNothingIsBound()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> _, List<string> _) = CreateDispatcher(CreateChordService());
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.None), null));
+		Assert.IsFalse(dispatcher.AbandonedChord.IsInitialized);
 	}
 
 	[TestMethod]
@@ -103,7 +139,7 @@ public sealed class KeyBindingDispatcherChordTests
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.Z), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
 
@@ -131,7 +167,7 @@ public sealed class KeyBindingDispatcherChordTests
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
 	}
@@ -164,7 +200,7 @@ public sealed class KeyBindingDispatcherChordTests
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.S), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
 	}
@@ -234,7 +270,7 @@ public sealed class KeyBindingDispatcherChordTests
 		// The host's conditions changed between the strokes, so the continuation is asked again and the chord ends.
 		canRun = false;
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
 	}

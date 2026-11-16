@@ -345,7 +345,7 @@ public sealed class KeyPositionDispatchTests
 		(KeyBindingDispatcher dispatcher, List<string> ran, FakeKeyboard keyboard) = Create(catalog, TestKeyLayouts.Qwertz);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(keyboard.Press(KeyCode.K, KeyModifiers.Control), null));
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(keyboard.Press(KeyCode.X, KeyModifiers.Control), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, dispatcher.Dispatch(keyboard.Press(KeyCode.X, KeyModifiers.Control), null));
 		Assert.IsFalse(dispatcher.HasPendingChord);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(keyboard.Press(KeyCode.S, KeyModifiers.Control), null));

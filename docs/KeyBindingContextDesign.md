@@ -106,9 +106,9 @@ that chord resolves to the command of the context.
 - **A mode change drops a pending chord.** Checking the buffered strokes again in the new mode would resurrect a
   chord the user never started there, and the meaning of the strokes is mode-specific by assumption.
 - **The chain returns the outcome of the pending dispatcher directly.** The tempting rule, in which a `NotHandled`
-  outcome continues into the priority walk, is unsound: a wrong continuation stroke reports `NotHandled` too, and it
-  must end the chord rather than reach a lower-priority context. A buffered chord whose context has become inactive is
-  abandoned first, so a mode change never swallows the stroke.
+  outcome continues into the priority walk, is unsound: a wrong continuation stroke must end the chord rather than
+  reach a lower-priority context, and the dispatcher reports it as `Abandoned`, which is final. A buffered chord whose
+  context has become inactive is abandoned first, so a mode change never swallows the stroke.
 - **Conflict analysis compares co-active bindings only.** `Replace` never reaches across contexts, because two
   different tokens are never co-active, and a chord owned by a command in another context is no conflict.
 - **A claim that collides with a preserved entry is a conflict in every context.** A preserved entry has no

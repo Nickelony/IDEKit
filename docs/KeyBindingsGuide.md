@@ -160,7 +160,8 @@ settles one reading per press, so a pending chord is always one chord and never 
 2. Within a tier it probes the reading by character before the reading by position.
 3. A probe that completes a bound chord of a command that can run dispatches it. Otherwise, a probe that is a
    strict prefix of such a chord becomes the pending chord.
-4. When no probe settles, the call reports `NotHandled` and drops the buffer.
+4. When no probe settles, the call drops the buffer and reports `Abandoned` if a chord was buffered, otherwise
+   `NotHandled`.
 
 A binding of the active context therefore beats an always-active binding of the other kind of stroke, and
 where both readings of one press are bound in one tier, the binding by character runs. `PendingChord` shows
@@ -916,7 +917,7 @@ An ignored repeat still reaches the focused control unless the host marks it han
 binds gestures of its own, so a held `Control+Z` would run the host command once and the control's undo on every
 repeat. `ConsumeRepeatOfConsumedPress` (on by default) prevents it:
 
-- **A repeat of a consumed press reports the press's outcome**, `Dispatched` or `Pending`, so the host's
+- **A repeat of a consumed press reports the press's outcome**, `Dispatched`, `Pending` or `Abandoned`, so the host's
   `!= NotHandled` check marks it handled. The command does not run again and a pending chord does not advance.
 - **The repeat of the stroke that completed a chord** reports `Dispatched`, like the press that completed it.
 - **A repeat of a press that dispatched nothing** reports `NotHandled`, so a held unbound key still types.
@@ -1078,9 +1079,12 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   never steal a chord continuation. The
   [design note](KeyBindingContextDesign.md#3-decisions) says why the chain returns that dispatcher's outcome
   directly and when it abandons a stale buffer.
-- A stroke that does not continue the pending chord ends it and is dropped: the call reports `NotHandled`, and a
-  command bound to that stroke on its own does not run, so the user presses it again. A context change between two
-  strokes differs, because the dispatcher then drops the buffer and dispatches the stroke as a fresh one.
+- A stroke that does not continue the pending chord ends it and is consumed: the call reports `Abandoned`, so the
+  stroke is not typed, a command bound to it on its own does not run, and the control's own binding for it does not
+  act on half of a chord. `AbandonedChord` of the dispatcher or of the chain holds the dropped combination, wrong
+  stroke last, for a status message such as "(Ctrl+K, B) is not a command". The user presses the stroke again
+  to use it alone. A context change between two strokes differs, because the dispatcher then drops the buffer and
+  dispatches the stroke as a fresh one.
 - A condition that can vary independently of a mode - a popup being open, a read-only document - belongs in
   the `CanRunCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
   because the token is a single value. [Two commands on one chord](#two-commands-on-one-chord) shows how that

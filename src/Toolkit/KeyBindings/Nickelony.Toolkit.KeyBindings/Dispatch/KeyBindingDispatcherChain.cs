@@ -52,6 +52,13 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 		}
 	}
 
+	/// <summary>
+	/// The chord that the latest <see cref="KeyStrokeDispatchOutcome.Abandoned"/> outcome
+	/// of the chain dropped, with the stroke that could not continue it last, or the <see langword="default"/> chord
+	/// before the first abandonment.
+	/// </summary>
+	public KeyChord AbandonedChord { get; private set; }
+
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The chain discards the chord of every dispatcher it holds.
@@ -74,10 +81,11 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 	/// </returns>
 	/// <remarks>
 	/// A press that continues a chord goes to the dispatcher that started it and that outcome is final,
-	/// so a lower-priority context cannot steal the continuation; a buffered chord whose context has since become
-	/// inactive is abandoned and the press is dispatched as fresh. With no pending chord the chain stops at the first
-	/// dispatcher that dispatches the press or starts a chord; a command that is bound but cannot run does not swallow
-	/// the press.
+	/// so a lower-priority context cannot steal the continuation, and a press that cannot continue it reports
+	/// <see cref="KeyStrokeDispatchOutcome.Abandoned"/> instead of reaching another dispatcher; a buffered chord
+	/// whose context has since become inactive is abandoned and the press is dispatched as fresh. With no pending chord
+	/// the chain stops at the first dispatcher that dispatches the press or starts a chord; a command that is bound
+	/// but cannot run does not swallow the press.
 	/// </remarks>
 	public KeyStrokeDispatchOutcome Dispatch(KeyPress keyPress, string? context)
 	{
@@ -87,7 +95,14 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 				continue;
 
 			if (string.Equals(dispatcher.PendingContext, context, StringComparison.Ordinal))
-				return dispatcher.Dispatch(keyPress, context);
+			{
+				KeyStrokeDispatchOutcome continuation = dispatcher.Dispatch(keyPress, context);
+
+				if (continuation == KeyStrokeDispatchOutcome.Abandoned)
+					AbandonedChord = dispatcher.AbandonedChord;
+
+				return continuation;
+			}
 
 			// The chord was started in a context that has since become inactive, so its strokes cannot be
 			// completed here. Abandoning the buffer lets the ordinary priority walk below dispatch the

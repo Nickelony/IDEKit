@@ -5,18 +5,19 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public sealed class KeyStrokeDispatchOutcomeTests
 {
 	[TestMethod]
-	public void Values_AreNotHandledPendingAndDispatchedFromZero()
+	public void Values_AreNotHandledPendingDispatchedAndAbandonedFromZero()
 	{
 		(KeyStrokeDispatchOutcome Outcome, int Value)[] expected =
 		[
 			(KeyStrokeDispatchOutcome.NotHandled, 0),
 			(KeyStrokeDispatchOutcome.Pending, 1),
 			(KeyStrokeDispatchOutcome.Dispatched, 2),
+			(KeyStrokeDispatchOutcome.Abandoned, 3),
 		];
 
 		foreach ((KeyStrokeDispatchOutcome outcome, int value) in expected)
 			Assert.AreEqual(value, (int)outcome);
 
-		Assert.HasCount(3, Enum.GetNames<KeyStrokeDispatchOutcome>());
+		Assert.HasCount(4, Enum.GetNames<KeyStrokeDispatchOutcome>());
 	}
 }
