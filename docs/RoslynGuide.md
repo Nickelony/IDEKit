@@ -226,7 +226,7 @@ The profile turns that command into the edit of the item, so the host commits it
   which changes nothing beyond the word.
 
 Another command of a completion item runs through `workspace/executeCommand` when the server lists it, and is dropped
-otherwise. The [language features guide](LanguageFeaturesGuide.md#completion-resolve-lifecycle-and-merge-rules) owns the
+otherwise. The [language features guide](LanguageFeaturesCompletionGuide.md#completion-resolve-lifecycle-and-merge-rules) owns the
 merge rules.
 
 ## Code lenses
@@ -322,7 +322,7 @@ The Roslyn language server answers `workspace/symbol` with ranges, so it adverti
 a host resolves nothing. It searches the files of the loaded projects, opened or not. Its container name is a
 description such as `in Widget (project Probe (net8.0))`, not the name of the containing symbol, and an empty query
 lists nothing. It streams the symbols under the partial-result token that a [streaming
-search](LanguageFeaturesGuide.md#workspace-symbols) sends, in `$/progress` notifications that carry one symbol each,
+search](LanguageFeaturesNotesGuide.md#workspace-symbols) sends, in `$/progress` notifications that carry one symbol each,
 and answers the request with an empty list.
 
 ## Project-load progress

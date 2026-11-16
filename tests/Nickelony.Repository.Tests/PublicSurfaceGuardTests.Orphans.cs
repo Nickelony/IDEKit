@@ -992,7 +992,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: SnippetExpander",
-			"scenario: A host whose snippets use variables passes SnippetExpander.WithVariables(...).Expand as the ExpandSnippet hook of the completion adapter (LanguageFeaturesGuide)."
+			"scenario: A host whose snippets use variables passes SnippetExpander.WithVariables(...).Expand as the ExpandSnippet hook of the completion adapter (LanguageFeaturesCompletionGuide)."
 		),
 
 		(
