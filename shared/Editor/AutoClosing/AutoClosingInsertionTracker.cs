@@ -47,11 +47,12 @@ internal sealed class AutoClosingInsertionTracker
 		// the whole document session.
 		tracking.RetireStaleEntries();
 
-		// The anchor marks the start of the inserted closing text and must follow it across edits. The
-		// default movement moves an anchor behind text inserted exactly at its position, which is where the
-		// caret sits while the user types inside the pair; a BeforeInsertion anchor would stay in front of the
-		// typed text and stop marking the closing text. It keeps the default (SurviveDeletion = false): an
-		// anchor whose text is gone has nothing left to mark, and RetireStaleEntries prunes it.
+		// The anchor marks the start of the inserted closing text and must follow it across edits. The default movement
+		// moves an anchor behind text inserted exactly at its position, which is where the caret sits while the user types
+		// inside the pair; a BeforeInsertion anchor would stay in front of the typed text and stop marking the closing text.
+		//
+		// It keeps the default (SurviveDeletion = false): an anchor whose text is gone has nothing left to mark, and
+		// RetireStaleEntries prunes it.
 		TextAnchor anchor = document.CreateAnchor(offset);
 		anchor.MovementType = AnchorMovementType.Default;
 

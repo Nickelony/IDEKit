@@ -31,25 +31,31 @@ namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 /// for the pairs configured through <see cref="AutoClosingOptions"/>.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Resolution is delegated to the editor-neutral <see cref="AutoClosingPlanner"/>: this service snapshots the document,
-/// hands the snapshot and its insertion-tracking callback to the resolver, and applies the resolved action
-/// as document edits. The pairs from <see cref="AutoClosingOptions.Pairs"/> are evaluated in order, and the resolution
-/// gates are documented on <see cref="TryPlanAction"/>. The caret and selection are applied to the editor's document.
-/// </para>
-/// <para>
-/// Typing existing closing text and Backspace pair deletion follow
-/// <see cref="AutoClosingOptions.ClosingTextSkipTracking"/> and <see cref="AutoClosingOptions.PairDeletionTracking"/>.
-/// Each defaults to <see cref="AutoClosingTrackingMode.TrackedOnly"/>, so they apply only to closing text this service
-/// inserted and tracks per document. Text written through any other path is not tracked, so typing over it inserts
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The editor-neutral <see cref="AutoClosingPlanner"/> resolves
+/// each input from the document snapshot and the tracking callback, and this service applies the result as edits,
+/// with its caret and selection. The pairs of <see cref="AutoClosingOptions.Pairs"/> are evaluated in order,
+/// and <see cref="TryPlanAction"/> documents the gates.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="AutoClosingOptions.ClosingTextSkipTracking"/> and <see cref="AutoClosingOptions.PairDeletionTracking"/>
+/// each default to <see cref="AutoClosingTrackingMode.TrackedOnly"/>, so they act only on closing text this service
+/// inserted and tracks per document. Text written through any other path is untracked, so typing over it inserts
 /// normally and Backspace is left to the editor.
-/// </para>
-/// <para>
-/// Compose one instance per editor; insertion tracking is kept per document, so different documents
-/// never share tracking state. The applying members accept the same optional <see cref="ITextEditTarget"/>
-/// as the other editing helpers and apply the typed pair (or the deleted pair) through it as one batch, so a single
-/// undo removes the pair; a skip action only moves the caret.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Compose one instance per editor; tracking is per document, so documents never share it. The applying members take
+/// the same optional <see cref="ITextEditTarget"/> as the other editing helpers and apply the typed or deleted pair
+/// through it as one batch, so one undo removes it. A skip action only moves the caret.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class AutoClosingService
 {
@@ -324,10 +330,13 @@ public sealed class AutoClosingService
 	}
 
 	/// <summary>
-	/// Inserts the typed text and the closing text as one edit (through the supplied target when one is provided),
-	/// keeping the caret between them; with the built-in target the pair travels as one undo step, so a single undo
-	/// removes or restores the whole pair.
+	/// Inserts the typed text and the closing text as one edit, through the supplied target when one is provided,
+	/// and keeps the caret between them.
 	/// </summary>
+	/// <remarks>
+	/// With the built-in target, the pair travels as one undo step, so a single undo removes or restores
+	/// the whole pair.
+	/// </remarks>
 	private AppliedAutoClosing ApplyInsertAction(
 		TextEditor editor,
 		TextInputEventArgs e,
