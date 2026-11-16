@@ -41,6 +41,11 @@ internal sealed class ProviderLifecycleCoordinator
 
 	private readonly SemaphoreSlim _startLock = new(1, 1);
 
+	// The restart that every caller of a down connection shares, so a caller that is canceled leaves the wait and the restart goes on for the
+	// callers that remain. The field is read and written under its own lock, and the task clears it as it ends.
+	private readonly object _sharedRestartGate = new();
+	private Task<bool>? _sharedRestart;
+
 	// Snapshots whose post-restart reopen did not run to completion. Written and read under the startup lock; the
 	// lock-free view in PendingReopenDocuments is for tests, so the field is volatile.
 	private volatile IReadOnlyList<MirroredDocumentSnapshot>? _pendingReopenDocuments;
@@ -136,14 +141,17 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Run this outside a document lane:
-	/// a restart replays tracked documents by queueing per-document scheduler operations, and queueing scheduler
-	/// work from inside an operation is rejected by the scheduler and would deadlock the operation's
-	/// own lane while it waits on the startup lock. Document operations observe the connection readiness snapshot
-	/// instead of starting the connection themselves. A caller writes provider state only for an attempt it owns,
-	/// which begins once the caller holds the startup lock and finds no completed start to join. A caller canceled
-	/// earlier writes nothing, so a start that completed while it waited stays ready. A canceled owner
-	/// marks the provider unavailable unless its own start had already completed. A restart shields the startup
-	/// from the cancellation of the token.
+	/// a restart replays tracked documents by queueing per-document scheduler operations,
+	/// and queueing scheduler work from inside an operation is rejected by the scheduler
+	/// and would deadlock the operation's own lane while it waits on the startup lock. Document operations observe
+	/// the connection readiness snapshot instead of starting the connection themselves. A caller writes provider
+	/// state only for an attempt it owns, which begins once the caller holds the startup lock and finds no completed
+	/// start to join. A caller canceled earlier writes nothing, so a start that completed while it waited stays ready.
+	/// A canceled owner marks the provider unavailable unless its own start had already completed. A restart,
+	/// which is a start after an earlier one completed while the client is down, is one task that every caller
+	/// of the down connection shares, because it replays the tracked documents for all of them. The token ends
+	/// only the caller's wait for it: a canceled caller throws, and the restart goes on until it completes,
+	/// fails or the provider is disposed.
 	/// </remarks>
 	internal async Task<bool> EnsureConnectionStartedAsync(CancellationToken cancellationToken)
 	{
@@ -159,8 +167,80 @@ internal sealed class ProviderLifecycleCoordinator
 		if (await TryReuseHealthyConnectionAsync(client, fastPathDisposeAwareCts.Token).ConfigureAwait(false))
 			return true;
 
-		CancellationToken startupCancellationToken = ResolveStartupCancellationToken(client, cancellationToken);
+		if (_startupState.HasCompletedStartupOnce && !client.IsReady)
+			return await JoinSharedRestartAsync(client, cancellationToken).ConfigureAwait(false);
 
+		return await StartAsync(client, observesLockWait: true, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// Waits for the restart that the callers of a down connection share, and starts it when none runs.
+	/// </summary>
+	/// <param name="client">The client whose session the restart replaces.</param>
+	/// <param name="cancellationToken">A token that can end the wait of this caller.</param>
+	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The restart runs with no caller token, so only disposal ends it. A caller that is canceled leaves the wait,
+	/// and a caller that arrives while the restart runs joins it, so the replay of the tracked documents runs once.
+	/// </remarks>
+	private async Task<bool> JoinSharedRestartAsync(ILanguageServerClient client, CancellationToken cancellationToken)
+	{
+		// A caller that is canceled before it joins owns no restart, so it does not start one.
+		cancellationToken.ThrowIfCancellationRequested();
+
+		Task<bool> restart;
+
+		lock (_sharedRestartGate)
+			restart = _sharedRestart ??= Task.Run(() => RunSharedRestartAsync(client), CancellationToken.None);
+
+		// Observation seam (unset in production): fires as this caller reaches the restart that it waits for.
+		_testHooks.StartupLockWaitObserver?.Invoke();
+
+		try
+		{
+			return await restart.WaitAsync(cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (_disposal.IsDisposed)
+		{
+			return false;
+		}
+	}
+
+	private async Task<bool> RunSharedRestartAsync(ILanguageServerClient client)
+	{
+		try
+		{
+			return await StartAsync(client, observesLockWait: false, CancellationToken.None).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (LogUnobservedFailure(exception))
+		{
+			throw;
+		}
+		finally
+		{
+			lock (_sharedRestartGate)
+				_sharedRestart = null;
+		}
+	}
+
+	// A restart that fails after every caller left has nobody to throw to, so the failure is logged; the callers that remain receive it too.
+	private bool LogUnobservedFailure(Exception exception)
+	{
+		if (!_disposal.IsDisposed)
+		{
+			_logger.LogDebug(
+				exception,
+				"The {DisplayName} language server restart for workspace '{Workspace}' ended with an exception.",
+				_providerDisplayName,
+				_workspaceRootsDisplayText
+			);
+		}
+
+		return false;
+	}
+
+	private async Task<bool> StartAsync(ILanguageServerClient client, bool observesLockWait, CancellationToken startupCancellationToken)
+	{
 		using var disposeAwareStartupCts = CancellationTokenSource.CreateLinkedTokenSource(startupCancellationToken, _disposal.Token);
 
 		CancellationToken effectiveStartupCancellationToken = disposeAwareStartupCts.Token;
@@ -171,7 +251,8 @@ internal sealed class ProviderLifecycleCoordinator
 		try
 		{
 			// Observation seam (unset in production): fires as this caller reaches the startup lock.
-			_testHooks.StartupLockWaitObserver?.Invoke();
+			if (observesLockWait)
+				_testHooks.StartupLockWaitObserver?.Invoke();
 
 			// Serialize startup and restart work so concurrent callers share one recovery flow.
 			await _startLock.WaitAsync(effectiveStartupCancellationToken).ConfigureAwait(false);
@@ -552,17 +633,6 @@ internal sealed class ProviderLifecycleCoordinator
 
 		return true;
 	}
-
-	/// <summary>Chooses the token that governs a start: none for a restart; otherwise, the caller's token.</summary>
-	/// <remarks>
-	/// A restart is a start after an earlier one completed, while the client is down. It is shared recovery work
-	/// that replays the tracked documents for every caller, so one caller's cancellation does not abandon it halfway;
-	/// only disposal ends it, because the start links the dispose token to the chosen one. The state is read
-	/// before the startup lock is taken, so a caller that queues behind a restart is shielded as well when it found
-	/// the client down.
-	/// </remarks>
-	private CancellationToken ResolveStartupCancellationToken(ILanguageServerClient client, CancellationToken cancellationToken) =>
-		_startupState.HasCompletedStartupOnce && !client.IsReady ? CancellationToken.None : cancellationToken;
 
 	/// <summary>
 	/// Joins the start that completed while the caller waited for the startup lock, and reports whether it did.

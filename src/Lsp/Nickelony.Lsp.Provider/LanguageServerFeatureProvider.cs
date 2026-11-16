@@ -358,7 +358,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <summary>
 	/// Restarts the language server on request, also when the provider stopped starting it after repeated failures.
 	/// </summary>
-	/// <param name="cancellationToken">A token that can cancel the restart.</param>
+	/// <param name="cancellationToken">
+	/// A token that can end the wait for the restart, though not the restart itself once the session has ended.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the server is ready afterwards; otherwise, <see langword="false"/>.
 	/// </returns>
@@ -374,10 +376,12 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// after it learned of a persistent <see cref="StartupFailure"/> from the server, without recreating the provider.
 	/// </para>
 	/// <para>
-	/// The call takes its turn with the other starts. Requests in flight on the ended session
-	/// fail like those of a server that exited. A provider that has no server, because its executable path was blank,
-	/// or that was disposed returns <see langword="false"/>, and only a new provider with a valid path recovers
-	/// the first one.
+	/// The call takes its turn with the other starts. A canceled token ends the wait
+	/// for that turn before the session ends. After that, the restart is shared work that replays the tracked documents
+	/// for every caller, so a canceled token makes the call throw while the restart goes on. Requests in flight
+	/// on the ended session fail like those of a server that exited. A provider that has no server,
+	/// because its executable path was blank, or that was disposed returns <see langword="false"/>, and only a new
+	/// provider with a valid path recovers the first one.
 	/// </para>
 	/// </remarks>
 	public Task<bool> RestartServerAsync(CancellationToken cancellationToken = default) =>

@@ -130,8 +130,8 @@ A start runs these phases in order, and each member documents the state it fence
    caller queues on the startup lock and again under it.
 2. `TryReuseHealthyConnectionAsync` restores workspace watching on a started, ready connection without taking
    the lock.
-3. `ResolveStartupCancellationToken` makes a restart ignore its caller's cancellation, and disposal still ends
-   it.
+3. `JoinSharedRestartAsync` makes every caller of a down connection wait for one restart that runs without a
+   caller token, so a canceled caller leaves the wait and the restart goes on for the others; disposal ends it.
 4. `TryJoinCompletedStartAsync` joins a start that completed while the caller waited for the lock.
 5. `PrepareReopen` captures the documents a restart owes, or resumes the remainder of an interrupted replay.
 6. `EnsureClientStartedAsync` starts the client if needed and reads the connection generation of its session.

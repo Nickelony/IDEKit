@@ -151,7 +151,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task EnsureConnectionStartedAsync_WhenTheCallerCancelsDuringARestart_CompletesTheRestart()
+	public async Task EnsureConnectionStartedAsync_WhenTheCallerCancelsDuringARestart_LeavesWhileTheRestartCompletes()
 	{
 		using var fixture = new TestHost();
 		using var callerSource = new CancellationTokenSource();
@@ -163,14 +163,22 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		fixture.ReopenCalls.Clear();
 		fixture.RequiredClient.IsReady = false;
 
-		// The caller gives up as it reaches the startup lock.
+		// The caller gives up as it joins the restart, which the other callers of the down connection share.
 		fixture.TestHooks.StartupLockWaitObserver = callerSource.Cancel;
 
-		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(callerSource.Token).ConfigureAwait(false));
+		await Assert
+			.ThrowsAsync<OperationCanceledException>(() => fixture.Coordinator.EnsureConnectionStartedAsync(callerSource.Token))
+			.ConfigureAwait(false);
 
-		Assert.HasCount(1, fixture.ReopenCalls);
-		Assert.IsNull(fixture.Coordinator.PendingReopenDocuments);
+		// The restart replays the tracked documents for every caller, so it goes on without this one.
+		Assert.IsTrue(
+			await TestPolling
+				.ForConditionAsync(() => fixture.ReopenCalls.Count == 1 && fixture.Coordinator.PendingReopenDocuments is null, TestPolling.DefaultTimeout)
+				.ConfigureAwait(false)
+		);
+
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, fixture.StartupState.State);
+		Assert.IsNull(fixture.Coordinator.PendingReopenDocuments);
 	}
 
 	[TestMethod]
