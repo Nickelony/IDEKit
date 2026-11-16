@@ -313,4 +313,56 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsInstanceOfType<ArgumentNullException>(result.Exception);
 		Assert.IsFalse(client.IsReady);
 	}
+
+	[TestMethod]
+	public async Task EnsureStartedAsync_OnARestart_AnswersAConfigurationRequestWithTheSettingsOfTheRestart()
+	{
+		string version = "old";
+		bool holdSessionStart = false;
+
+		var releaseSessionStart = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		LanguageServerClientOptions options = s_defaultClientOptions with
+		{
+			SettingsFactory = () => CreateExampleSettings(version),
+
+			SessionStartNotificationsFactory = (_, cancellationToken) =>
+			{
+				if (holdSessionStart)
+					releaseSessionStart.Task.Wait(cancellationToken);
+
+				return [];
+			},
+		};
+
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(options).ConfigureAwait(false);
+
+		await scripted.Client.StopAsync(CancellationToken.None).ConfigureAwait(false);
+
+		// The host changes a setting while the server is down, and the server that starts next reads it.
+		version = "new";
+		holdSessionStart = true;
+
+		Task<LanguageServerStartupResult> start = scripted.Client.EnsureStartedAsync(CancellationToken.None);
+
+		await TestPolling.UntilAsync(() => scripted.Attempts.Count > 1, TestPolling.DefaultTimeout, "The restart should open a second connection.").ConfigureAwait(false);
+
+		ScriptedStartupAttempt attempt = scripted.Attempts[1];
+		int initializeId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
+
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(initializeId, ReadyCapabilitiesJson));
+		await WaitForWrittenTextAsync(attempt.Recording, "\"method\":\"initialized\"").ConfigureAwait(false);
+
+		// A server pulls its configuration as soon as it reads the initialized notification, before the session-start notifications go out.
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildRequest(900, "workspace/configuration", """{"items":[{"section":"example.runtime"}]}"""));
+
+		string written = await WaitForWrittenTextAsync(attempt.Recording, "\"id\":900").ConfigureAwait(false);
+
+		releaseSessionStart.TrySetResult();
+		Assert.IsTrue((await start.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
+
+		JsonElement answer = ReadResponse(written, id: 900).GetProperty("result")[0];
+
+		Assert.AreEqual("new", answer.GetProperty("version").GetString());
+	}
 }

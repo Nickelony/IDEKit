@@ -37,9 +37,11 @@ process reports the exit, so the attempt waits a short grace for the exit code, 
 does not wait. A server that exceeded an output bound reports that bound instead, and a server's error answer
 to a request stays that answer even when the process exits after it.
 
-`HandshakeRunner` completes the handshake of an activated session: the initialize request, the capability
-capture, the `initialized` notification, the host's session-start notifications, the settings push and the
-readiness publication. Each publication is fenced on the connection generation, so a session that was
+`HandshakeRunner` completes the handshake of an activated session: the refresh of the settings snapshot, the
+initialize request, the capability capture, the `initialized` notification, the host's session-start notifications,
+the settings push and the readiness publication. The first refresh comes before the initialize request, so a
+configuration request that the server sends right after `initialized` is answered with the settings of this start.
+Each publication is fenced on the connection generation, so a session that was
 invalidated meanwhile is not reported as ready. `SessionStartNotificationBuilder` runs the host's factory and
 serializes the payloads before anything is sent, so a factory or payload fault is logged and the start goes on
 without those notifications.

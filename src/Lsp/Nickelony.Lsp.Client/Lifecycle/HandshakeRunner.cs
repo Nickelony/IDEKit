@@ -9,10 +9,11 @@ namespace Nickelony.Lsp.Client;
 /// of its generation.
 /// </summary>
 /// <remarks>
-/// The steps are the initialize request, the capture of the negotiated capabilities, the initialized notification,
-/// the host's session-start notifications, the settings push, the readiness publication and the trace
-/// level that the host set meanwhile. Each publication is fenced on the connection generation, so a session
-/// that was invalidated while the handshake ran is not reported as ready.
+/// The steps are the refresh of the settings snapshot, the initialize request,
+/// the capture of the negotiated capabilities, the initialized notification, the host's session-start notifications,
+/// the settings push, the readiness publication and the trace level that the host set meanwhile.
+/// Each publication is fenced on the connection generation, so a session that was invalidated while the handshake ran
+/// is not reported as ready.
 /// </remarks>
 internal sealed class HandshakeRunner
 {
@@ -55,7 +56,7 @@ internal sealed class HandshakeRunner
 	}
 
 	/// <summary>
-	/// Completes the post-activation handshake sequence: initialize request, capability capture,
+	/// Completes the post-activation handshake sequence: settings refresh, initialize request, capability capture,
 	/// initialized notification, session-start notifications, settings push, and readiness publication.
 	/// </summary>
 	/// <param name="session">The activated connection session.</param>
@@ -73,6 +74,10 @@ internal sealed class HandshakeRunner
 		WorkspaceFoldersSnapshot advertisedRoots = _roots.Snapshot;
 		InitializeParams initializeParameters = _initializeParamsBuilder.Build(advertisedRoots);
 		TraceValue initializedTraceLevel = initializeParameters.Trace ?? TraceValue.Off;
+
+		// A server may pull its configuration as soon as it reads the initialized notification, before the settings push below, so the cache
+		// already holds the settings of this start, and a change the host made while the server was down is not answered from the last session.
+		_ = _settingsCache.RefreshFromProvider();
 
 		InitializeResponse? initializeResponse = await _protocolSender
 			.SendRequestCoreAsync<InitializeResponse>(
