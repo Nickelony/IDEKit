@@ -12,22 +12,28 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The first query starts the work:
-/// a watcher per root, then one walk of every root on a pool thread. A change that a watcher reports while the walk
-/// runs is held back and re-checked after the walk is installed. After that, the tracker never walks to answer a query,
-/// because every created, deleted or moved file or folder is applied to the list as it is reported. The watchers,
-/// their replacement and their retry belong to a <see cref="RootFolderWatchSupervisor"/>, which asks this tracker
-/// to walk again after a replacement and to drop the files of a root that is gone.
+/// The first query starts a watcher per root and one walk of every root on a pool thread. A change that a watcher
+/// reports during the walk is checked again after the walk is installed. After that, the tracker never walks
+/// to answer a query, because each created, deleted or moved file or folder is applied
+/// as it is reported. <see cref="RootFolderWatchSupervisor"/> owns the watchers, and it asks this tracker to walk
+/// again after a replacement and to drop the files of a root that is gone.
 /// </para>
 /// <para>
 /// A change is applied by asking the file system what is at the path now, never by trusting the kind of the report,
-/// so reports that arrive late or out of order cannot leave a stale file behind.
+/// so late or out-of-order reports cannot leave a stale file behind.
 /// </para>
 /// <para>
-/// Three locks nest in one order. The walk lock admits one walk, or the drop of a root, at a time. The reconcile lock
-/// serializes the application of changes with the installation of a walk. The state lock guards the list
-/// and is never held while the file system is read.
+/// Three locks nest in one order:
 /// </para>
+/// <list type="bullet">
+/// <item><description>The walk lock admits one walk, or the drop of a root, at a time.</description></item>
+/// <item>
+/// <description>The reconcile lock serializes the application of changes with the installation of a walk.</description>
+/// </item>
+/// <item>
+/// <description>The state lock guards the list and is never held while the file system is read.</description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class FileListTracker : IDisposable
 {
@@ -611,7 +617,7 @@ internal sealed class FileListTracker : IDisposable
 		return shownFolders[folder] = filter.GetVisibility(entry, relativePath) == FileTreeEntryVisibility.Shown;
 	}
 
-	// A report spells the path as the change named it, which after a rename that only changed the casing is the old spelling, so the name on disk wins.
+	// A report spells the path as the change named it, which after a casing-only rename is the old spelling, so the name on disk wins.
 	// The uncached resolver lists on every call, so it sees the rename and is safe to share between threads; where a folder holds several
 	// spellings of the name, it takes the one the report named.
 	private string ToSpellingOnDisk(string path)

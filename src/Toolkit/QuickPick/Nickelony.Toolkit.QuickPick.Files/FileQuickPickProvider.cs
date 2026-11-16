@@ -18,14 +18,14 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// the other files.
 /// </para>
 /// <para>
-/// The first query walks the roots on a pool thread, so the first list can take a moment and the query
-/// reports a busy state meanwhile. After that, the list follows a file watcher per root and a query never walks;
+/// The first query walks the roots on a pool thread, so the first list can take a moment
+/// while the query reports a busy state. After that, the list follows a file watcher per root, and a query never walks.
 /// <see cref="FilesChanged"/> tells the host to call <c>QuickPickController.RequestRefresh</c>. The list holds
 /// at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
 /// </para>
 /// <para>
 /// The provider is thread-safe apart from what <see cref="IQuickPickProvider"/> asks of the dispatcher thread.
-/// A query that is still running when the provider is disposed ends as canceled. Dispose the provider when the host
+/// A query that is still running when the provider is disposed ends as canceled, so dispose the provider when the host
 /// closes the quick pick for good, which stops the watchers.
 /// </para>
 /// <para>
@@ -45,9 +45,9 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 	/// <param name="rootPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
 	/// <param name="pathComparison">
-	/// The comparison that decides which paths are one file and how the casing
-	/// of a glob reads. Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the identity policy the host gives
-	/// its document store, so the file list and the documents cannot disagree about which paths are one file.
+	/// The comparison that decides which paths are one file and how a glob's casing reads.
+	/// Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the identity policy the host's document store uses,
+	/// so the list and the documents agree on which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
 	/// Opens a file, with the line and column typed after its name,
@@ -59,17 +59,16 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">
-	/// Receives the diagnostics
-	/// of the file watchers that the default watcher factory creates, such as a start, a root that cannot be watched
-	/// and a failure it recovers from, or <see langword="null"/> to log none. A host that sets
+	/// Receives the diagnostics of the watchers that the default factory creates, such as a start,
+	/// a root that cannot be watched, and a recovered failure; or <see langword="null"/> to log none. A host that sets
 	/// <see cref="FileQuickPickOptions.CreateWatcher"/> passes a logger to its own watchers.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives each failure the provider contained: a watcher that failed or could not start,
-	/// a folder walk that threw, a handler of <see cref="FilesChanged"/>, or <paramref name="listOpenTabs"/>.
-	/// It must not throw, and it runs on the thread that met the failure: a pool thread for a watcher,
-	/// a walk or a handler, and the dispatcher thread for <paramref name="listOpenTabs"/>, so it touches no UI.
-	/// A <see langword="null"/> value drops the failures.
+	/// Receives each contained failure,
+	/// from a watcher, a folder walk, a handler of <see cref="FilesChanged"/>, or <paramref name="listOpenTabs"/>.
+	/// It must not throw. It runs on the thread that met the failure, which is a pool thread for a watcher,
+	/// a walk or a handler, and the dispatcher thread for <paramref name="listOpenTabs"/>, so it touches no UI;
+	/// a <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="rootPaths"/> or <paramref name="openFileAsync"/> is <see langword="null"/>.

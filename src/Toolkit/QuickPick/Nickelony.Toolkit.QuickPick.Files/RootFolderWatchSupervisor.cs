@@ -7,14 +7,31 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// and starts again one that could not start.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A watcher that fails while it runs is replaced at once, and a walk
-/// of the roots follows the replacement, because the changes made while the root had no watcher are unknown.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A watcher that fails while it runs is replaced at once, and a walk of the roots follows the replacement,
+/// because the changes made while the root had no watcher are unknown.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A watcher that cannot start is tried again by a later query, no sooner than <see cref="RetryInterval"/>
-/// after the last attempt of that root. A failure with the same outcome and exception as the one the root reported last
-/// is not reported again. A root that does not exist when its watcher fails or cannot start is reported as missing,
-/// so its owner drops the files it listed.
-/// </para>
+/// after the last attempt of that root.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A failure with the same outcome and exception as the one the root reported last is not reported again.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A root that does not exist when its watcher fails or cannot start is reported as missing, so its owner drops
+/// the files it listed.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
 /// The list needs file names, its own folder filter and its bound, and it reconciles by walking
 /// its roots again. It therefore does not use <see cref="FileWatchSupervisor"/>, which reconciles through a snapshot
