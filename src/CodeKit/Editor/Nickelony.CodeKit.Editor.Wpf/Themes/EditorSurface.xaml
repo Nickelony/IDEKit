@@ -53,7 +53,8 @@
 										</RepeatButton>
 									</Track.IncreaseRepeatButton>
 									<Track.Thumb>
-										<Thumb MinHeight="28" MinWidth="28">
+										<!-- The thumb keeps a least length along the bar and none across it, so it never grows past the thickness of the bar. -->
+										<Thumb x:Name="Thumb" MinHeight="28">
 											<Thumb.Template>
 												<ControlTemplate TargetType="{x:Type Thumb}">
 													<Border
@@ -87,6 +88,8 @@
 							<ControlTemplate.Triggers>
 								<Trigger Property="Orientation" Value="Horizontal">
 									<Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+									<Setter TargetName="Thumb" Property="MinHeight" Value="0" />
+									<Setter TargetName="Thumb" Property="MinWidth" Value="28" />
 								</Trigger>
 							</ControlTemplate.Triggers>
 						</ControlTemplate>

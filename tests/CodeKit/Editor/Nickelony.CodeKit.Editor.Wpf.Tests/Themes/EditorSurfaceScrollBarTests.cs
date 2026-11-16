@@ -76,6 +76,32 @@ public sealed class EditorSurfaceScrollBarTests
 	}
 
 	[TestMethod]
+	public void ApplyStyle_KeepsTheThumbOfEachBarWithinItsTrack_AcrossTheBar()
+	{
+		string text = string.Join("\n", Enumerable.Range(1, 200).Select(line => $"line {line} " + new string('x', 400)));
+
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(text, static editor => editor.Width = 300.0);
+		using HostWindow window = hostWindow;
+
+		EditorSurface.ApplyStyle(editor);
+
+		(ScrollViewer viewer, ScrollBar vertical) = ScrollBarsOf(editor);
+		var horizontal = (ScrollBar)viewer.Template.FindName("PART_HorizontalScrollBar", viewer);
+
+		editor.UpdateLayout();
+
+		Assert.AreEqual(Visibility.Visible, horizontal.Visibility);
+
+		Thumb verticalThumb = Descendants<Thumb>(vertical).First();
+		Thumb horizontalThumb = Descendants<Thumb>(horizontal).First();
+
+		Assert.AreEqual(vertical.ActualWidth, verticalThumb.ActualWidth, "The vertical thumb spans the bar, no more.");
+		Assert.AreEqual(horizontal.ActualHeight, horizontalThumb.ActualHeight, "The horizontal thumb spans the bar, no more.");
+		Assert.IsGreaterThanOrEqualTo(28.0, verticalThumb.ActualHeight, "The vertical thumb keeps its length.");
+		Assert.IsGreaterThanOrEqualTo(28.0, horizontalThumb.ActualWidth, "The horizontal thumb keeps its length.");
+	}
+
+	[TestMethod]
 	public void ApplyStyle_GivesTheScrollBarsNoArrows()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(200));
