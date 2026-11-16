@@ -89,7 +89,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 	}
 
-	public FileAssociationResult Clear(string extension, string identifier)
+	public FileAssociationResult Clear(string extension, string openWith, string identifier)
 	{
 		string packagePath = Path.Combine(_packagesDirectory, $"{identifier}.xml");
 		string desktopPath = Path.Combine(_applicationsDirectory, $"{identifier}.desktop");

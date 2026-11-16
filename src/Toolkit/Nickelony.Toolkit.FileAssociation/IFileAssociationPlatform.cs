@@ -10,8 +10,11 @@ internal interface IFileAssociationPlatform
 
 	FileAssociationResult Set(FileAssociationRequest request);
 
-	/// <summary>Removes the association that the identifier names, and no other registration.</summary>
-	FileAssociationResult Clear(string extension, string identifier);
+	/// <summary>
+	/// Removes the association that the identifier names when <paramref name="openWith"/> is the program
+	/// it opens files with, and no other registration.
+	/// </summary>
+	FileAssociationResult Clear(string extension, string openWith, string identifier);
 
 	/// <summary>Finds the executable the operating system opens files of the extension with.</summary>
 	/// <returns>

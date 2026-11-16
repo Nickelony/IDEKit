@@ -207,7 +207,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		_ = Platform().Set(FileAssociationTestHelpers.Request());
 		int before = _runner.CommandLines.Count;
 
-		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
+		FileAssociationResult result = Platform().Clear(".prj2", FileAssociationTestHelpers.Executable, Identifier);
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
 		Assert.IsFalse(File.Exists(DesktopPath));
@@ -225,7 +225,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		_ = Platform().Set(FileAssociationTestHelpers.Request(".prj2"));
 		_ = Platform().Set(FileAssociationTestHelpers.Request(".wad2"));
 
-		_ = Platform().Clear(".prj2", Identifier);
+		_ = Platform().Clear(".prj2", FileAssociationTestHelpers.Executable, Identifier);
 
 		Assert.IsTrue(File.Exists(Path.Combine(path1: _dataHome, path2: "mime", path3: "packages", path4: "Tomb_Editor.wad2.xml")));
 		Assert.IsTrue(File.Exists(Path.Combine(_dataHome, "applications", "Tomb_Editor.wad2.desktop")));
@@ -234,7 +234,7 @@ public sealed class LinuxFileAssociationPlatformTests
 	[TestMethod]
 	public void Clear_NothingWasSet_ReportsUnchangedAndRunsNoTool()
 	{
-		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
+		FileAssociationResult result = Platform().Clear(".prj2", FileAssociationTestHelpers.Executable, Identifier);
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
 		Assert.IsEmpty(_runner.CommandLines);
@@ -259,7 +259,7 @@ public sealed class LinuxFileAssociationPlatformTests
 
 		File.WriteAllText(otherEntry, "[Desktop Entry]\nType=Application\nExec=/usr/bin/code %F\n");
 
-		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
+		FileAssociationResult result = Platform().Clear(".prj2", FileAssociationTestHelpers.Executable, Identifier);
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
 		Assert.IsEmpty(_runner.CommandLines);
@@ -276,7 +276,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		_ = Platform().Set(FileAssociationTestHelpers.Request());
 		File.WriteAllText(otherEntry, "[Desktop Entry]\nType=Application\nExec=/usr/bin/code %F\n");
 
-		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
+		FileAssociationResult result = Platform().Clear(".prj2", FileAssociationTestHelpers.Executable, Identifier);
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
 		Assert.IsFalse(File.Exists(DesktopPath));

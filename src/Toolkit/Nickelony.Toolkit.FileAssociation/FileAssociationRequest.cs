@@ -20,6 +20,19 @@ public sealed record FileAssociationRequest
 	private const int MaxIdentifierLength = 64;
 	private const int MaxIconNameLength = 128;
 
+	private static readonly HashSet<string> s_reservedIdentifiers = new(StringComparer.OrdinalIgnoreCase)
+	{
+		"AllFilesystemObjects",
+		"Applications",
+		"CLSID",
+		"Directory",
+		"Drive",
+		"Folder",
+		"Interface",
+		"SystemFileAssociations",
+		"TypeLib",
+	};
+
 	private readonly string _extension = string.Empty;
 	private readonly string _openWith = string.Empty;
 	private readonly string _description = string.Empty;
@@ -107,8 +120,8 @@ public sealed record FileAssociationRequest
 	/// and the extension.
 	/// </summary>
 	/// <exception cref="ArgumentException">
-	/// The value is longer than 64 characters or holds a character other than a letter, a digit, <c>.</c>,
-	/// <c>_</c> or <c>-</c>.
+	/// The value is longer than 64 characters, holds a character other than a letter, a digit, <c>.</c>,
+	/// <c>_</c> or <c>-</c>, starts with a dot, or names a key that the system keeps, such as <c>CLSID</c>.
 	/// </exception>
 	public string? Identifier
 	{
@@ -179,9 +192,11 @@ public sealed record FileAssociationRequest
 		string name = $"{Path.GetFileNameWithoutExtension(openWith)}.{extension[1..]}";
 		char[] characters = [.. name.Select(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' ? character : '_')];
 
-		return characters.Length > MaxIdentifierLength
+		string composed = characters.Length > MaxIdentifierLength
 			? new string(characters, characters.Length - MaxIdentifierLength, MaxIdentifierLength)
 			: new string(characters);
+
+		return ValidateIdentifier(composed, nameof(openWith));
 	}
 
 	private static string ValidateIdentifier(string value, string parameterName)
@@ -194,6 +209,10 @@ public sealed record FileAssociationRequest
 			if (!(char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-'))
 				throw new ArgumentException($"The identifier '{value}' holds the character '{character}'.", parameterName);
 		}
+
+		// A name that starts with a dot is the key of an extension, and a reserved name is a key that the system keeps.
+		if (value[0] == '.' || s_reservedIdentifiers.Contains(value))
+			throw new ArgumentException($"The identifier '{value}' is the key of an extension or a key that the system keeps.", parameterName);
 
 		return value;
 	}

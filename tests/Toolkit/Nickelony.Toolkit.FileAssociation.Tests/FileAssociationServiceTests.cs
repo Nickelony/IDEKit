@@ -105,6 +105,41 @@ public sealed class FileAssociationServiceTests
 	}
 
 	[TestMethod]
+	public void Clear_AnotherCopyOfTheExecutableThatResolvesTheSameIdentifier_LeavesTheRegistrationOfTheFirstCopy()
+	{
+		var registry = new FakeFileClassStore();
+		FileAssociationService service = Windows(registry);
+
+		string portable = Path.Combine(Path.GetTempPath(), "portable", "Tomb Editor.exe");
+
+		_ = service.Set(FileAssociationTestHelpers.Request());
+		registry.ChooseProgram(".prj2", "Tomb_Editor.prj2");
+
+		FileAssociationResult result = service.Clear(".prj2", portable);
+
+		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
+		Assert.AreEqual(0, registry.NotifyCount - 1, "Only the Set told the shell.");
+		Assert.AreEqual("Tomb_Editor.prj2", registry.GetValue(".prj2", string.Empty));
+		Assert.AreEqual("Tomb_Editor.prj2", registry.GetUserChoice(".prj2"));
+
+		Assert.AreEqual(
+			$"\"{FileAssociationTestHelpers.Executable}\" \"%1\"",
+			registry.GetValue(@"Tomb_Editor.prj2\shell\open\command", string.Empty)
+		);
+	}
+
+	[TestMethod]
+	public void Clear_AReservedKeyAsTheIdentifier_ThrowsBeforeTheRegistryIsTouched()
+	{
+		var registry = new FakeFileClassStore();
+		FileAssociationService service = Windows(registry);
+
+		Assert.ThrowsExactly<ArgumentException>(() => service.Clear(".prj2", FileAssociationTestHelpers.Executable, ".txt"));
+		Assert.ThrowsExactly<ArgumentException>(() => service.Clear(".prj2", FileAssociationTestHelpers.Executable, "CLSID"));
+		Assert.AreEqual(0, registry.NotifyCount);
+	}
+
+	[TestMethod]
 	public void GetAssociatedExecutable_AnInvalidExtension_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => Windows(new FakeFileClassStore()).GetAssociatedExecutable(".a b"));
 

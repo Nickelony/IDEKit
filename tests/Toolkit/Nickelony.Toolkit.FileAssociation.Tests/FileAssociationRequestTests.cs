@@ -101,6 +101,33 @@ public sealed class FileAssociationRequestTests
 	}
 
 	[TestMethod]
+	[DataRow(".txt")]
+	[DataRow(".")]
+	[DataRow("CLSID")]
+	[DataRow("clsid")]
+	[DataRow("Applications")]
+	[DataRow("Directory")]
+	public void Identifier_OfAnExtensionKeyOrAReservedKey_Throws(string identifier)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new FileAssociationRequest
+			{
+				Extension = ".a",
+				OpenWith = FileAssociationTestHelpers.Executable,
+				Description = "A",
+				Identifier = identifier,
+			}
+		);
+	}
+
+	[TestMethod]
+	public void ResolveIdentifier_OfAnExecutableWhoseNameIsOnlyItsExtension_Throws()
+	{
+		FileAssociationRequest request = FileAssociationTestHelpers.Request(executable: Path.Combine(Path.GetTempPath(), "apps", ".exe"));
+		Assert.ThrowsExactly<ArgumentException>(() => request.ResolveIdentifier());
+	}
+
+	[TestMethod]
 	public void ResolveIdentifier_WithoutAnIdentifier_JoinsTheExecutableNameAndTheExtension() =>
 		Assert.AreEqual("Tomb_Editor.prj2", FileAssociationTestHelpers.Request().ResolveIdentifier());
 

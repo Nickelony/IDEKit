@@ -11,7 +11,7 @@ internal sealed class MacFileAssociationPlatform : IFileAssociationPlatform
 
 	public FileAssociationResult Set(FileAssociationRequest request) => new(FileAssociationOutcome.DeclaredAtBuildTime);
 
-	public FileAssociationResult Clear(string extension, string identifier) => new(FileAssociationOutcome.DeclaredAtBuildTime);
+	public FileAssociationResult Clear(string extension, string openWith, string identifier) => new(FileAssociationOutcome.DeclaredAtBuildTime);
 
 	public string? GetAssociatedExecutable(string extension) => null;
 }

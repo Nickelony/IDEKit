@@ -58,7 +58,9 @@ A machine-wide association is never touched, so it applies again after a `Clear`
 - **`Clear` removes this application's registration only.** It resets the default of the extension when the default
   names the identifier, deletes the identifier's own registration, and deletes a choice that names the identifier.
   A choice that names another program stays, because it is the user's. Another program's registration of the same
-  extension, such as an editor that serves several extensions, stays as well.
+  extension, such as an editor that serves several extensions, stays as well. The clear acts only when the open
+  command of the identifier names the executable passed, so a second copy of one executable name, which resolves
+  the same identifier, cannot remove the registration of the first.
 
 `GetAssociatedExecutable` follows the choice of the shell first, then the merged classes of the user and the machine.
 

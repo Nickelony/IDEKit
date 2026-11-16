@@ -62,10 +62,14 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		}
 	}
 
-	public FileAssociationResult Clear(string extension, string identifier)
+	public FileAssociationResult Clear(string extension, string openWith, string identifier)
 	{
 		try
 		{
+			// Another copy of the executable, such as a portable one, resolves the same identifier and registers its own command.
+			if (!OpensWith(identifier, openWith))
+				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
+
 			bool removed = false;
 
 			// The default of the extension may name another program's identifier, which this application never registered.
@@ -104,6 +108,15 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		return registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is { Length: > 0 } command
 			? ExecutableCommandLine.ExtractExecutable(command)
 			: null;
+	}
+
+	// Whether the registration of an identifier opens files with the executable, which is how this application tells its own from another's.
+	private bool OpensWith(string identifier, string openWith)
+	{
+		if (registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is not { } command)
+			return false;
+
+		return ExecutableCommandLine.ExtractExecutable(command) is { } executable && string.Equals(executable, openWith, StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsRegistryFailure(Exception exception) =>

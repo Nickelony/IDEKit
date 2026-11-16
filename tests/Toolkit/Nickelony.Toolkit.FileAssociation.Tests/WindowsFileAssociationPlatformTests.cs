@@ -144,7 +144,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
 		_registry.ChooseProgram(".prj2", "Tomb_Editor.prj2");
 
-		FileAssociationResult result = Platform.Clear(".prj2", "Tomb_Editor.prj2");
+		FileAssociationResult result = Platform.Clear(".prj2", FileAssociationTestHelpers.Executable, "Tomb_Editor.prj2");
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
 		Assert.AreEqual(0, _registry.KeyCount);
@@ -158,7 +158,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
 		_registry.ChooseProgram(".prj2", @"Applications\notepad.exe");
 
-		FileAssociationResult result = Platform.Clear(".prj2", "Tomb_Editor.prj2");
+		FileAssociationResult result = Platform.Clear(".prj2", FileAssociationTestHelpers.Executable, "Tomb_Editor.prj2");
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
 		Assert.AreEqual(@"Applications\notepad.exe", _registry.GetUserChoice(".prj2"));
@@ -168,7 +168,7 @@ public sealed class WindowsFileAssociationPlatformTests
 	[TestMethod]
 	public void Clear_NothingAssociated_ReportsUnchanged()
 	{
-		FileAssociationResult result = Platform.Clear(".prj2", "Tomb_Editor.prj2");
+		FileAssociationResult result = Platform.Clear(".prj2", FileAssociationTestHelpers.Executable, "Tomb_Editor.prj2");
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
 		Assert.AreEqual(0, _registry.NotifyCount);
@@ -180,7 +180,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request(".prj2"));
 		_ = Platform.Set(FileAssociationTestHelpers.Request(".wad2"));
 
-		_ = Platform.Clear(".prj2", "Tomb_Editor.prj2");
+		_ = Platform.Clear(".prj2", FileAssociationTestHelpers.Executable, "Tomb_Editor.prj2");
 
 		Assert.IsNull(_registry.GetValue(".prj2", string.Empty));
 		Assert.AreEqual("Tomb_Editor.wad2", _registry.GetValue(".wad2", string.Empty));
@@ -191,7 +191,7 @@ public sealed class WindowsFileAssociationPlatformTests
 	{
 		RegisterAnotherProgram();
 
-		FileAssociationResult result = Platform.Clear(".lua", "Tomb_Editor.lua");
+		FileAssociationResult result = Platform.Clear(".lua", FileAssociationTestHelpers.Executable, "Tomb_Editor.lua");
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
 		Assert.AreEqual(0, _registry.NotifyCount);
@@ -207,7 +207,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request(".lua"));
 		RegisterAnotherProgram();
 
-		FileAssociationResult result = Platform.Clear(".lua", "Tomb_Editor.lua");
+		FileAssociationResult result = Platform.Clear(".lua", FileAssociationTestHelpers.Executable, "Tomb_Editor.lua");
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
 		Assert.IsNull(_registry.GetValue(@"Tomb_Editor.lua\shell\open\command", string.Empty));
@@ -221,7 +221,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request(".lua"));
 		_registry.SetValue(@".lua\OpenWithProgids", "VSCode.lua", string.Empty);
 
-		_ = Platform.Clear(".lua", "Tomb_Editor.lua");
+		_ = Platform.Clear(".lua", FileAssociationTestHelpers.Executable, "Tomb_Editor.lua");
 
 		Assert.IsNull(_registry.GetValue(".lua", string.Empty));
 		Assert.AreEqual(string.Empty, _registry.GetValue(@".lua\OpenWithProgids", "VSCode.lua"));
