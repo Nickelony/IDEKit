@@ -40,7 +40,7 @@ popup.Open(anchor: new Rect(x, y, width, height));
 
 - **A drag changes only the live color.** `Commit` makes it the committed `Color`, and `Cancel` gives the committed color back, so Enter, the OK button and a click outside the popup commit while Escape and the Cancel button restore.
 - **The picker is a set of lookless parts.** `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker` and `ColorPickerButton` take their look from the keys of `ColorPickerResourceKeys` and from a control theme, and `ColorPicker` reads its texts from `ColorPickerLabels`.
-- **The recent colors and the palettes are `ColorPalette` lists.** `Recent` updates at each commit, and a palette that is editable lets a person store a color in a slot with Ctrl and a click.
+- **The recent colors and the palettes are `ColorPalette` lists.** `Recent` updates at each commit, and a palette that is editable lets the user store a color in a slot with Ctrl and a click.
 - **An intensity above 1 is optional.** Set `MaxIntensity` to let a color go past normal brightness, and split a color above 1 with `RgbColor.SplitIntensity` before it goes into the picker.
 - **A host that includes nothing gets a warning.** A control with no template logs one warning for its type through the Avalonia logger, and the warning names the theme to include.
 - **High contrast is a variant.** The `HighContrast` variant of `Nickelony.Toolkit.Theming.Avalonia` selects the third entry of each theme dictionary, which a host sets when the platform asks for high contrast.
