@@ -38,9 +38,9 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <remarks>
 	/// <para>
 	/// The coordinator runs every action that touches its state or a view
-	/// member through <see cref="IUiDispatcher.InvokeAsync"/>, and never blocks while it waits, except for the event
-	/// subscription and the members of a view that implements <see cref="IDocumentDispatcherView"/>
-	/// with another dispatcher, which run on that dispatcher.
+	/// member through <see cref="IUiDispatcher.InvokeAsync"/>, except the event subscription and the members of a view
+	/// that implements <see cref="IDocumentDispatcherView"/> with another dispatcher, which run on that dispatcher,
+	/// and it never blocks while it waits.
 	/// </para>
 	/// <list type="bullet">
 	/// <item>
