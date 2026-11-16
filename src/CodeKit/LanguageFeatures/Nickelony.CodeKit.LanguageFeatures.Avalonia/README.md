@@ -66,18 +66,20 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
 
 - The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
-- The controllers are hook-driven, with the host hooks grouped in dedicated hook types, and they run on the
-  editor's UI thread. Key gestures and popup precedence stay in the host.
+- The controllers are hook-driven, with the host hooks grouped in dedicated hook types, and they are created and
+  used on the editor's UI thread. Key gestures and popup precedence stay in the host.
 - Completion and the presenter overload of `SignatureHelpControllerFactory` open on typed characters.
 - A host that starts every completion request itself sets `CompletionTriggerPolicy.Manual` on
   `CompletionControllerOptions.Triggers`. One that turns typing triggers off at run time answers
   `CompletionScopes.None` from `ScopeAt`.
 - Controllers accept an optional `Microsoft.Extensions.Logging.ILogger` and default to `NullLogger`; a
-  provider failure inside a controller-owned pipeline is reported as a not-applied result instead of thrown.
-- A presenter takes its settings as one `presentation` argument, the `...PresentationOptions` record of its
-  feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as `CompletionPresenterPopupBackground`,
-  which a host overrides in the resources of its application, as the [editor and
-  drawn-surface keys](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingEditorKeysGuide.md) lists.
+  provider failure inside a controller-owned pipeline is logged and reported as a not-applied result instead of
+  thrown.
+- The completion, hover and code-action presenters take their settings as one `presentation` argument, the
+  `...PresentationOptions` record of their feature, and the signature-help presenter takes the function that builds
+  its content. A presenter's look is a key of `LanguageFeaturesResourceKeys`, such as
+  `CompletionPresenterPopupBackground`, which a host overrides in the resources of its application, as the
+  [editor and drawn-surface keys](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingEditorKeysGuide.md) lists.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature payload.
 - The controllers whose request logic names no engine type come from
   `Nickelony.CodeKit.LanguageFeatures.Controllers`. This package adds the factories that read the control and
