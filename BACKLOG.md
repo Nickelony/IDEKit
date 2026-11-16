@@ -305,8 +305,8 @@ cycle.
 The WPF `MotionPreference` raises `Changed` when the person turns animations off in Windows, and the Avalonia one raises it
 only when the host sets its override, so a running animation keeps going until the host asks again.
 
-Done when changing the setting in Windows raises `Changed` once in the Avalonia sample head, and the two bindings expose
-the same members.
+Done when changing the setting in Windows raises `Changed` once in the Avalonia sample head, and the WPF and Avalonia heads raise it
+when the person changes the setting.
 
 ### THEMING-11 - Read a `.tmTheme` property list as a token theme
 **Value 20 · M · feature · Nickelony.CodeKit.Themes**

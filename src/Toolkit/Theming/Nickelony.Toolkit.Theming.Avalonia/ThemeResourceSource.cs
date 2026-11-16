@@ -35,13 +35,16 @@ public sealed class ThemeResourceSource<T>
 	/// <paramref name="owner"/>, <paramref name="key"/> or <paramref name="fallback"/> is <see langword="null"/>.
 	/// </exception>
 	public ThemeResourceSource(Control owner, string key, T fallback)
-		: this(Observe(owner, key), fallback) { }
+		: this(
+			(owner ?? throw new ArgumentNullException(nameof(owner)))
+				.GetResourceObservable(key ?? throw new ArgumentNullException(nameof(key))),
+
+			fallback
+		) { }
 
 	// The seam of the constructor: the stream of values that the resource takes, which a test replaces.
 	internal ThemeResourceSource(IObservable<object?> resource, T fallback)
 	{
-		ArgumentNullException.ThrowIfNull(resource);
-
 		if (fallback is null)
 			throw new ArgumentNullException(nameof(fallback));
 
@@ -71,14 +74,6 @@ public sealed class ThemeResourceSource<T>
 
 	/// <summary>The resolved resource, or the fallback while no resource answers.</summary>
 	public T Value { get; private set; }
-
-	private static IObservable<object?> Observe(Control owner, string key)
-	{
-		ArgumentNullException.ThrowIfNull(owner);
-		ArgumentNullException.ThrowIfNull(key);
-
-		return owner.GetResourceObservable(key);
-	}
 
 	// Avalonia reports UnsetValue before the owner is attached and the value on attach, so UnsetValue is no answer.
 	private void Accept(object? resolved)

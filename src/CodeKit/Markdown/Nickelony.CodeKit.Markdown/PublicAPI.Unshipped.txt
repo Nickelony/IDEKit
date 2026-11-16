@@ -808,7 +808,7 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.IsUnderlined.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.IsUnderlined.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.init -> void
-const Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.MaxNestingDepth = 64 -> int
+static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.MaxNestingDepth.get -> int
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown, System.Collections.Generic.IReadOnlySet<string!>! supportedSchemes, string! imagePlaceholderText = "image") -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
 Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlock
 Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlock.<Clone>$() -> Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlock!

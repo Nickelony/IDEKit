@@ -33,7 +33,7 @@ public static class MarkdownDocumentModelBuilder
 	/// <summary>
 	/// The number of levels of nested blocks and inlines the model keeps; deeper content becomes plain text.
 	/// </summary>
-	public const int MaxNestingDepth = 64;
+	public static int MaxNestingDepth => 64;
 
 	// The text of an image that has no URL, which MarkdownRenderOptions offers a host to replace.
 	internal const string DefaultImagePlaceholderText = "image";
