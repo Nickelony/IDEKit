@@ -80,9 +80,9 @@ The reference implementation is [`Nickelony.Lsp.Lua`](https://github.com/Nickelo
 - **Startup is lazy, and every failure has a fallback.** The first request, open or update starts the server, and a close or a save never does. A provider constructed with no server path still constructs, reports a persistent startup failure, and returns each request's documented fallback value.
 - **A hard startup failure lasts until a restart on request.** After `HardStartupFailureThreshold` consecutive startup failures, or `MaxServerRestarts` restarts in `ServerRestartWindow`, the provider stays in its failed state until `RestartServerAsync` starts the server again or the provider is recreated.
 - **The profile's `Launch` holds the process settings.** The provider launches the executable through a
-  `StdioLanguageServerTransport` with them, so a host overrides one setting with
-  `profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }` and keeps the package's
-  arguments.
+  `StdioLanguageServerTransport` with them.
+- **A host overrides one setting and keeps the package's arguments.** For example,
+  `profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }`.
 - **Events are raised on the thread that reports the change.** A pull-diagnostics report raises the same event
   from the pull task, so handlers must tolerate either path.
 - **Push-diagnostics delivery is serialized per client.** The diagnostic mapping and every
@@ -90,15 +90,17 @@ The reference implementation is [`Nickelony.Lsp.Lua`](https://github.com/Nickelo
   must not block.
 - **A server's own messages reach the host through `LanguageServerFeatureProviderHooks`.** The hooks receive a
   message to show, a question with actions, work-done progress and an edit that the server asks the host to apply,
-  as shared models; an unset hook keeps the default of its message. See the
-  [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md#server-messages).
+  as shared models.
+- **An unset hook keeps the default of its message.** The
+  [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md#server-messages)
+  shows the host side.
 - **A burst of edits refreshes semantic tokens and diagnostics once.** The provider waits `RefreshDebounceDelay`
   after the last change of a document, then requests both; an open refreshes at once, and a zero delay requests
   at every change.
 - **The framework tunables are in `LanguageServerFeatureProviderOptions`.** A server that indexes a workspace
-  while it starts can exceed the request timeout on a slow-but-healthy run. Consecutive request timeouts
-  restart the connection, which discards the server's warm-up work. Raise `RequestTimeout`, or set
-  `RequestTimeoutRestartThreshold` to zero to disable timeout-driven restarts.
+  while it starts can exceed the request timeout on a slow-but-healthy run.
+- **Consecutive request timeouts restart the connection, which discards the server's warm-up work.** Raise
+  `RequestTimeout`, or set `RequestTimeoutRestartThreshold` to zero to disable timeout-driven restarts.
 
 The [provider framework guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md) owns the options, the host hooks, the behavior every provider shares, and the limitations. The [provider internals guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md) owns the machinery behind the provider, and the [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the host-facing lifecycle, threading, and disposal contract.
 
