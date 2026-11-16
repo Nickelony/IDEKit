@@ -2,7 +2,7 @@
 
 `Nickelony.Toolkit.TextDiff` compares two texts line by line, finds the changed words inside the changed lines, hands
 back hunks that a host stages or reverts one at a time, and merges two edits of one base text. It references nothing
-and names no editor, so an application that compares two files, reviews a change or merges a settings file takes it
+and names no editor, so an application that compares two files, reviews a change or merges a settings file can use it
 alone. The text model, the document views and the diff views of the editor bindings build on its one search.
 
 ```csharp
