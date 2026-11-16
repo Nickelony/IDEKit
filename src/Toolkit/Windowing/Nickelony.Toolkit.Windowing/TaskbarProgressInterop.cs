@@ -39,9 +39,9 @@ internal static class TaskbarProgressInterop
 		}
 	}
 
-	// The calls answer an HRESULT that says nothing a host could act on: the shell drops a call made before the taskbar button exists, and a
-	// button that is gone has nothing to show. A value call comes first, because it also switches an indeterminate or empty bar to the normal one,
-	// and the state call that follows then sets the color the host asked for.
+	// The calls answer an HRESULT that says nothing a host could act on: the shell drops a call made before the button exists, and a gone
+	// button has nothing to show. A value call comes first, because it also switches an indeterminate or empty bar to the normal one, and
+	// the state call then sets the color the host asked for.
 	private static void Show(ITaskbarList list, nint window, TaskbarProgressState state, double fraction)
 	{
 		int flag = state switch
