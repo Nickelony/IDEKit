@@ -41,8 +41,8 @@ public sealed class CompletionItem
 	internal CodeActionCommand? _command;
 
 	/// <summary>
-	/// Initializes a new instance of the <see cref="CompletionItem"/> class that uses the supplied label
-	/// and the default value for every optional field.
+	/// Creates a <see cref="CompletionItem"/> that uses the supplied label and the default value
+	/// for every optional field.
 	/// </summary>
 	/// <param name="label">The display label shown in the completion list.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
@@ -52,9 +52,7 @@ public sealed class CompletionItem
 		Label = label;
 	}
 
-	/// <summary>
-	/// Initializes a new instance of the <see cref="CompletionItem"/> class that copies the state of an existing item.
-	/// </summary>
+	/// <summary>Creates a <see cref="CompletionItem"/> that copies the state of an existing item.</summary>
 	/// <param name="source">The item whose state is copied.</param>
 	internal CompletionItem(CompletionItem source)
 	{
@@ -153,7 +151,7 @@ public sealed class CompletionItem
 	/// </remarks>
 	public static IComparer<CompletionItem> SortTextComparer { get; } = Comparer<CompletionItem>.Create(CompareBySortText);
 
-	/// <summary>Indicates whether the producer requested this item to be preselected.</summary>
+	/// <summary>Whether the producer requested this item to be preselected.</summary>
 	/// <remarks>
 	/// The library stores the flag only; selecting and positioning the preselected item is host behavior.
 	/// A producer's derived <see cref="Priority"/> may also reflect the flag, so <see cref="Priority"/> ordering alone

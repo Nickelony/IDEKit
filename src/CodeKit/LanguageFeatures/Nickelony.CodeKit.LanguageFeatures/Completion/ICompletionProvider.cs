@@ -13,8 +13,8 @@ public interface ICompletionProvider
 	/// <param name="request">The completion request.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The candidate completion items, or an empty list when none apply. Never <see langword="null"/>:
-	/// a task that produces <see langword="null"/> violates the contract,
+	/// The candidate completion items, or an empty
+	/// list when none apply. Never <see langword="null"/>: a <see langword="null"/> result violates the contract,
 	/// and the consumer throws <see cref="InvalidOperationException"/>. The list must not be mutated after the call,
 	/// because the consumer can retain it.
 	/// </returns>
