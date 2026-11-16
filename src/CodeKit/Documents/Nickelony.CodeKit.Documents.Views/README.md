@@ -102,28 +102,32 @@ shows a complete editor view and its publish delay.
 
 - **The coordinator owns no thread.** Every view member except the `ApplyRequested` subscription runs on the dispatcher
   that the constructor receives, unless the view implements `IDocumentDispatcherView`, which gets its calls on a
-  dispatcher of its own. The [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher) states what the constructor's dispatcher
-  must do.
+  dispatcher of its own. The
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher)
+  states what the constructor's dispatcher must do.
 - **The dispatcher must serialize view access.** The dispatcher can be entered from arbitrary threads, and again from
   inside a dispatched action, so a dispatcher whose views are not thread-safe or reentrancy-safe must queue the
   actions itself.
 - **A view call returns a task.** A view that completes inside the call keeps each coordinator step atomic. A view that
   completes later is awaited without blocking, and the
-  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-that-complete-later) states what
-  stays closed meanwhile.
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-that-complete-later)
+  states what stays closed meanwhile.
 - **Blocking is per operation.** An operation that destroys a document, and a host replacement, report `Blocked`
   while a view holds state that the operation would lose. A recovery operation ignores an earlier synchronization
   failure so it can be retried, and an identity-only operation never blocks on view state.
 - **A view that implements `IDocumentDeleteLeaseView` gets a barrier** around a file delete or a folder move. A file
   or folder delete closes and detaches the views it captured, so closing a view must be idempotent.
 - **The package ships more collaborators.** Each has a page that owns it:
-  [undo history, review and autosave with drafts](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md),
+  [undo history, review and autosave with
+  drafts](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md),
   [tabs and editor groups](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsTabsGuide.md), and
-  [mirroring documents to a language server](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server).
+  [mirroring documents to a language
+  server](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server).
 
-The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md) owns implementing a view, the dispatcher, the blocking policy,
-delete leases and identity changes. The [view lifecycle and concurrency guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure)
-owns reuse and closure. The [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the document store itself.
+The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md) owns implementing a view,
+the dispatcher, the blocking policy, delete leases and identity changes. The [view lifecycle and concurrency
+guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure) owns reuse and closure.
+The [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the document store itself.
 
 ## License
 
