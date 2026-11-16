@@ -138,26 +138,29 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   to the host's own requests do not.
 - `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for them,
   and they may take as long as the answer needs.
-- `ShowDocument` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when it is one,
-  whether it is for an external program such as a web browser, and the selection. A host that opens a tab for the
-  document answers `true`; a host that confines the server refuses a URI it does not open. `TelemetryEvent` receives
-  the JSON payload of each telemetry event.
+- `ShowDocument` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when it is
+  one, whether it is for an external program such as a web browser, and the selection.
+- A host that opens a tab for the document answers `true`; a host that confines the server refuses a URI it
+  does not open.
+- `TelemetryEvent` receives the JSON payload of each telemetry event.
 - `ServerMessages` maps the method name of an extension message that the server sends, such as one of the Razor or ESLint
   servers, to a handler that receives the raw parameters and returns the result; the
   [client guide](ClientGuide.md#host-hooks) owns its rules.
 - `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by `DocumentUri`, and a host that
   tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
   plans it against the text its documents hold.
-- An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEdit` hook unless
-  `LanguageServerFeatureProviderOptions.ApplyResourceOperations` is set. A host that sets it receives the create, rename
-  and delete steps in `WorkspaceEdit.Changes`, in the order the server sent them, and applies them with
-  `WorkspaceEditApplier`. The option also advertises the operations and the `abort` failure handling to the server,
-  so a host that sets it must stop at the first step that fails.
-- A server that `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits` told that annotations are welcome may mark
-  the changes of its edit as needing confirmation. The annotations arrive in `TextEdit.Annotation` and
-  `ResourceOperation.Annotation`, and `WorkspaceEditApplier` asks through `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync`
-  before it changes anything. A host answers the server that the edit was applied only when `WorkspaceEditApplyResult.Confirmation`
-  is `NotRequired` or `Accepted`.
+- An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEdit` hook
+  unless `LanguageServerFeatureProviderOptions.ApplyResourceOperations` is set.
+- A host that sets it receives the create, rename and delete steps in `WorkspaceEdit.Changes`, in the order
+  the server sent them, and applies them with `WorkspaceEditApplier`.
+- The option also advertises the operations and the `abort` failure handling to the server, so a host that
+  sets it must stop at the first step that fails.
+- A server that `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits` told that annotations are welcome
+  may mark the changes of its edit as needing confirmation. The annotations arrive in `TextEdit.Annotation`
+  and `ResourceOperation.Annotation`, and `WorkspaceEditApplier` asks through
+  `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync` before it changes anything.
+- A host answers the server that the edit was applied only when `WorkspaceEditApplyResult.Confirmation` is
+  `NotRequired` or `Accepted`.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
 - When the `ApplyWorkspaceEdit` hook throws, the server hears only that the host did not apply the edit.
@@ -173,19 +176,24 @@ first can report the problem itself.
 
 A start that fails, such as one for a missing executable, is reported once as transient and once more as
 persistent when the failure threshold is reached. `StartupFailure.Message` is provider-defined text, and
-`IsPersistent` is `true` when the host must intervene, for example by recreating the provider with a valid path.
-Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and not on the message: a failed start is
-`StartFailed`, a provider with no client is `ClientUnavailable`, and a server that started and died more often
-than `MaxServerRestarts` allows within `ServerRestartWindow`, or that the provider restarted that often because its
-requests kept timing out, is `RestartLimitReached`, which is persistent.
-A host that offers a restart after a persistent failure calls `RestartServerAsync` on the provider: it ends the running session,
-clears the restart budget and the count of failed starts, and starts the server again with the tracked documents opened on the new
-session, so the provider is not recreated. The call returns whether the server is ready afterwards, and a failure of the new
-start is reported again.
-`Exception` holds the exception that the failed attempt raised, when there was one. A host that words the failure
-itself reads `ServerDisplayName`, `LanguageDisplayName`, `IsPersistent` and `ConsecutiveFailures` instead of showing
-the message, and it leaves the failure messages of the profile at their defaults, because a blank message suppresses
-its report and the event with it. `WorkspaceFileWatchFailure` carries a code and an exception the same way.
+`IsPersistent` is `true` when the host must intervene, for example by recreating the provider with a valid
+path.
+
+Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and not on the message. A failed
+start is `StartFailed`, a provider with no client is `ClientUnavailable`, and a server that started and died
+more often than `MaxServerRestarts` allows within `ServerRestartWindow`, or that the provider restarted that
+often because its requests kept timing out, is `RestartLimitReached`, which is persistent.
+
+A host that offers a restart after a persistent failure calls `RestartServerAsync` on the provider: it ends
+the running session, clears the restart budget and the count of failed starts, and starts the server again
+with the tracked documents opened on the new session, so the provider is not recreated. The call returns
+whether the server is ready afterwards, and a failure of the new start is reported again.
+
+`Exception` holds the exception that the failed attempt raised, when there was one. A host that words the
+failure itself reads `ServerDisplayName`, `LanguageDisplayName`, `IsPersistent` and `ConsecutiveFailures`
+instead of showing the message, and it leaves the failure messages of the profile at their defaults, because a
+blank message suppresses its report and the event with it. `WorkspaceFileWatchFailure` carries a code and an
+exception the same way.
 
 ```csharp
 var provider = new LanguageServerFeatureProvider(
