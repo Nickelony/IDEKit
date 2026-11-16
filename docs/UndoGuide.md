@@ -128,11 +128,12 @@ first". The history never undoes the blocking entries on its own.
 A blocked spanning entry offers three ways out, and the host chooses:
 
 - **Undo the blocking entries** as many times as `BlockingEntryCount` says, and try again.
-- **`UndoHereOnlyAsync`** undoes the part that belongs to this history. It is available for a group whose
-  children touch it alone, and the rest of the children stay as an entry of each other history, below
-  the entries that blocked them. A child that touches several histories keeps them together, and the call is
-  refused for any of them. The part is checked before anything is cut, so a part that is blocked is
-  refused and leaves the step whole.
+- **`UndoHereOnlyAsync`** undoes the part that belongs to this history. It is available for a group in which no
+  child ties this history to another history. The rest of the children stay as an entry of each other history,
+  below the entries that blocked them, and a child that touches several histories keeps them together. A group that
+  ties this history to another through a child is refused, and so is any other spanning entry, because its change
+  cannot be cut. The part is checked before anything is cut, so a part that is blocked is refused and leaves the
+  step whole.
 - **`DiscardNewest`** drops the newest entry from every history it spans without running it, and records a
   described barrier in each of them. The entries older than it are cleared, and the entries above it stay.
 
@@ -160,7 +161,7 @@ that the file holds.
 
 `RecordBarrier` is for an operation that cannot be reverted, such as a permanent delete. It empties both
 lists, and the description is what the host shows when the list ends there: `NothingToApply` carries "Nothing
-to undo after" and the description. `Clear` forgets every entry with no barrier, as a host does when it closes
+to undo after" and the description. `Clear` forgets every entry and any barrier, as a host does when it closes
 the folder.
 
 An undo or a redo returns an `UndoResult`, and a canceled token never throws:
@@ -182,13 +183,14 @@ about a refusal.
 
 `UndoHistoryOptions.MaxDepth` keeps at most 100 entries by default and drops the oldest first. A group counts
 as one, and zero keeps nothing, which turns the history of one context off. `MaxEstimatedBytes` evicts the
-oldest entries beyond a budget that the entries estimate, and it keeps the newest entry alone.
+oldest entries beyond a budget that the entries estimate, and it keeps the newest entry even when that entry
+alone is larger.
 
 - **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads.
 - **Runs continue on the context of the caller**, so an entry that touches an editor resumes where it started.
 - **A run waits for the run before it on the same history**, and runs on other histories do not wait. A
   spanning entry takes the lanes of its histories in the order of their creation.
-- **A record from outside waits for a run in flight on its history** and applies when the run ends. A record
+- **A record from outside is held while a run is in flight on its history** and applies when the run ends. A record
   made in the async flow of the run belongs to the running entry and adds no step, and
   `UndoTracker.RunningEntry` names that entry. Once the run ended, no flow sees it, not even one that the run forked.
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
