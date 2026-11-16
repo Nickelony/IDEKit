@@ -62,10 +62,11 @@ A list shows data through a template, so a row is a model and one template for e
 is the worked case:
 
 - **The row model holds what the template needs.** The presenter maps each `QuickPickRow` to a
-  `QuickPickRowModel` with the kind (`QuickPickRowKind`: item, separator or message), the text, the resolved icon, the
-  highlight runs, and the deprecated and disabled states. The default theme draws one template for each kind: the default
-  `ItemTemplate` picks it in Avalonia, and WPF leaves `ItemTemplate` unset and gives the list a template selector, so a row
-  is templated once and the host's `ItemTemplate` still wins.
+  `QuickPickRowModel` with the kind (`QuickPickRowKind`: item, separator or message), the text, the icon, the
+  highlight runs, and the deprecated and disabled states.
+- **The default theme picks a template for each kind.** Avalonia's default `ItemTemplate` picks the template
+  of a row's kind. WPF binds the list's `ItemTemplate` to the box's, which is unset by default, and gives the
+  list a template selector, so a row is templated once and a host's `ItemTemplate` still wins.
 - **The presenter resolves the icon.** `ResolveIcon` is a host hook, and a data template cannot call a hook, so the
   model carries the resolved image. The model calls the hook when a template first reads `Icon`, so a long list pays for
   the rows it realizes.
@@ -86,8 +87,10 @@ is the worked case:
 A part is named `PART_` followed by its role in Pascal case, with the same name in every engine: `PART_Input`,
 `PART_List`, `PART_BusyBar`. The constant is `{Role}PartName`. The default template names a type for each
 part, and a host's template may use any type that derives from it, so a host can swap a `TextBox` for its own.
-The role never ends in a type word such as `Button` or `Box`, because that word names the default type and not the
-role: the previous-match button of every control is `PART_Previous`, and a guard rejects a role with a type suffix.
+
+The role never ends in a type word such as `Button` or `Box`, because that word names the default type and not
+the role. The previous-match button of the find bar is `PART_Previous`, and `LooklessParityGuardTests` rejects
+a role with a type suffix.
 
 ### 5.2 States
 
@@ -101,19 +104,18 @@ engine reflects it:
 | `HasText` | `Trigger Property="HasText"` | pseudo-class `:has-text` |
 | An enum `Kind` with `Error` and `Warning` | One trigger for each value | `:error`, `:warning` |
 | `IsMouseOver`, `IsEnabled` (false), `IsSelected` | The same properties | `:pointerover`, `:disabled`, `:selected` |
-| `IsKeyboardFocusWithin` | The same property | `:focus-within` |
 
 - **The pseudo-class is the property name in lower case with hyphens, without an `Is` prefix.** `IsBusy`
   becomes `:busy`, and `HasRows` keeps its prefix as `:has-rows`. A WPF trigger of a state tests for `True`, and the
   default value of the part is the one the state leaves.
 - **The engine's own states keep the engine's own names.** The table maps the ones the controls use.
-- **Triggers carry WPF states.** `VisualStateManager` needs `GoToState` calls in code and a state group in
-  every template, and it buys transitions that no control here uses.
-- **A look that needs two states is a multi-trigger in WPF and a compound selector in Avalonia.** A selected row of
-  the tree list looks one way while the list has the keyboard focus and another while it has none, so WPF reads
-  `IsSelected` and `IsSelectionActive` as the conditions of one `MultiTrigger`, and Avalonia selects `^:selected:selection-active`. The
-  parity guard reads each property of a condition as a state of its own, and a state may stand alone or in a compound
-  selector that starts at the control.
+- **WPF uses triggers and no visual states.** `VisualStateManager` needs `GoToState` calls in code and a state
+  group in every template, and it buys transitions that no control here uses.
+- **A look that needs two states is a multi-trigger in WPF and a compound selector in Avalonia.** A selected
+  tree-list row looks one way while the list has keyboard focus and another while it has none. WPF reads
+  `IsSelected` and `IsSelectionActive` as the conditions of one `MultiTrigger`, and Avalonia selects
+  `^:selected:selection-active`. The parity guard reads each property of a condition as a state of its own,
+  and a state may stand alone or in a compound selector that starts at the control.
 
 ### 5.3 Resource keys
 
@@ -199,7 +201,7 @@ Each package that holds a lookless control declares one static class, `{Package}
 - **The namespace-cycle guard does not count the imports of a holder.** The holder names the owner type of each
   key and each owner reads its keys through the holder, so in a package with a namespace for each feature it is a
   registry and no dependency.
-- **A shared test reaches a key through the holder.**
+- **A shared test reaches a key through the holder.** Section 11.1 shows the call.
 - **The holder also exposes the `Uri` of the package's theme files**, so a host's include spells no pack or
   `avares://` string (section 6.3).
 
@@ -226,4 +228,4 @@ A type name whose last word the vocabulary table lacks is added to the table in 
 ### 5.6 Properties that replace a record
 
 A member of a theme record becomes the standard property of the same name when the base class has one, and
-otherwise a property named for what it sets. Section 10 maps each record.
+otherwise a property named for what it sets. Section 10 names the home of each member.
