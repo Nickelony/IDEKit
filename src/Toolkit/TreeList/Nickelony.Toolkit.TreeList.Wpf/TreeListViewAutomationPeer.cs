@@ -22,7 +22,7 @@ internal sealed class TreeListViewAutomationPeer(TreeListView owner) : Framework
 	IRawElementProviderSimple[] ISelectionProvider.GetSelection() =>
 		[.. GetSelectedPeers().Select(ProviderFromPeer).OfType<IRawElementProviderSimple>()];
 
-	/// <summary>Gets the peers of the rows on screen that are selected.</summary>
+	/// <summary>Returns the peers of the rows on screen that are selected.</summary>
 	internal List<AutomationPeer> GetSelectedPeers()
 	{
 		List<AutomationPeer> selected = [];
@@ -36,10 +36,13 @@ internal sealed class TreeListViewAutomationPeer(TreeListView owner) : Framework
 		return selected;
 	}
 
+	/// <inheritdoc/>
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Tree;
 
+	/// <inheritdoc/>
 	protected override string GetClassNameCore() => nameof(TreeListView);
 
+	/// <inheritdoc/>
 	protected override List<AutomationPeer>? GetChildrenCore()
 	{
 		List<AutomationPeer> children = [];

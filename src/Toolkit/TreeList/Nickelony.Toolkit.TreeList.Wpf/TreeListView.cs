@@ -42,7 +42,7 @@ public sealed partial class TreeListView : Control
 
 	static TreeListView() => DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeListView), new FrameworkPropertyMetadata(typeof(TreeListView)));
 
-	/// <summary>The height of every row; defaults to <c>22</c>.</summary>
+	/// <summary>The height of every row, in device-independent pixels; defaults to <c>22</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is not positive or not finite.</exception>
 	public double RowHeight
 	{
@@ -50,7 +50,7 @@ public sealed partial class TreeListView : Control
 		set => SetValue(RowHeightProperty, value);
 	}
 
-	/// <summary>The indent of each level of the tree; defaults to <c>16</c>.</summary>
+	/// <summary>The indent of each level of the tree, in device-independent pixels; defaults to <c>16</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double IndentWidth
 	{

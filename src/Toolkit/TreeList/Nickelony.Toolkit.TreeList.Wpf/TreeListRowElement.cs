@@ -83,7 +83,7 @@ public sealed partial class TreeListRowElement : Control
 	}
 
 	/// <summary>
-	/// What the decoration of the row makes of it, such as <see cref="TreeListDecorationKind.Dimmed"/>;
+	/// The kind that the decoration of the row makes of it, such as <see cref="TreeListDecorationKind.Dimmed"/>;
 	/// the list sets it.
 	/// </summary>
 	public TreeListDecorationKind DecorationKind

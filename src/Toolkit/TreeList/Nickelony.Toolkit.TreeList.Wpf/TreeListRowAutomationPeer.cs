@@ -102,31 +102,42 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
 			RaisePropertyChangedEvent(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty, before, after);
 	}
 
+	/// <inheritdoc/>
 	protected override AutomationControlType GetAutomationControlTypeCore() =>
 		Item is null ? AutomationControlType.Text : AutomationControlType.TreeItem;
 
+	/// <inheritdoc/>
 	protected override string GetClassNameCore() => nameof(TreeListRowElement);
 
+	/// <inheritdoc/>
 	protected override string GetNameCore() => Element.Row?.Descriptor.Label ?? string.Empty;
 
 	// The position and the size come from the model, not from the rows on screen, because the rows of a virtualized list that scrolled out of the viewport have no element.
+	/// <inheritdoc/>
 	protected override int GetPositionInSetCore() => Item is { PositionInSet: > 0 } row ? row.PositionInSet : -1;
 
+	/// <inheritdoc/>
 	protected override int GetSizeOfSetCore() => Item is { SizeOfSet: > 0 } row ? row.SizeOfSet : -1;
 
+	/// <inheritdoc/>
 	protected override string GetAutomationIdCore() => Item?.Key?.ToString() ?? string.Empty;
 
+	/// <inheritdoc/>
 	protected override bool IsKeyboardFocusableCore() => Item is not null;
 
+	/// <inheritdoc/>
 	protected override bool HasKeyboardFocusCore() => Item is { IsFocused: true } && Element.View.IsKeyboardFocusWithin;
 
 	// An element that shows no row is a spare of the list, so it is no part of what assistive technology reads.
+	/// <inheritdoc/>
 	protected override bool IsControlElementCore() => Element.Row is not null;
 
+	/// <inheritdoc/>
 	protected override bool IsContentElementCore() => Element.Row is not null;
 
 	// The pieces of a row are drawn text, which the name of the item already says. The rows that nest under this one are its children, so
 	// a client derives the level of a row from the number of tree items above it.
+	/// <inheritdoc/>
 	protected override List<AutomationPeer>? GetChildrenCore()
 	{
 		if (Element.Placement.Rows.Count == 0)
