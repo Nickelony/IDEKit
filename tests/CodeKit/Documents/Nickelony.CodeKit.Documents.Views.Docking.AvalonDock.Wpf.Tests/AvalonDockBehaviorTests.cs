@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -347,6 +348,55 @@ public sealed class AvalonDockBehaviorTests
 		AvalonDockTestHost.Settle();
 
 		Assert.AreEqual(1, scene.Detached);
+	}
+
+	[TestMethod]
+	public async Task AFloatingWindowThatClosed_HoldsNoHandlerOfThePresenter()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		_ = scene.Open("a");
+
+		EditorTab b = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+
+		_ = scene.Layout.Float(b);
+		AvalonDockTestHost.Settle();
+
+		System.Windows.Window window = Assert.ContainsSingle(scene.Attached);
+
+		Assert.IsGreaterThan(0, PresenterHandlersOf(window).Count);
+
+		scene.DocumentOf("b").DockAsDocument();
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual(1, scene.Detached);
+		Assert.IsEmpty(PresenterHandlersOf(window));
+	}
+
+	// The handlers that the presenter's assembly owns on the window: the routed ones of SizeChanged and the delegates of the events that Window keeps in fields.
+	private static List<Delegate> PresenterHandlersOf(System.Windows.Window window)
+	{
+		var handlers = new List<Delegate>();
+
+		object? store = typeof(System.Windows.UIElement).GetProperty("EventHandlersStore", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window);
+
+		if (store?.GetType().GetMethod("GetRoutedEventHandlers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.Invoke(
+				store,
+				[System.Windows.FrameworkElement.SizeChangedEvent]
+			) is System.Windows.RoutedEventHandlerInfo[] routed)
+		{
+			handlers.AddRange(routed.Select(info => info.Handler));
+		}
+
+		foreach (string name in new[] { "Closed", "LocationChanged", "StateChanged" })
+		{
+			if (typeof(System.Windows.Window).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(window) is Delegate field)
+				handlers.AddRange(field.GetInvocationList());
+		}
+
+		return [.. handlers.Where(handler => handler.Method.DeclaringType?.Assembly == typeof(EditorAvalonDockPresenter).Assembly)];
 	}
 
 	private static IEnumerable<T> FindVisual<T>(System.Windows.DependencyObject root)

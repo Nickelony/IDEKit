@@ -487,6 +487,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			return;
 
 		void HandleBoundsChanged(object? source, EventArgs changed) => Request();
+		void HandleSizeChanged(object source, SizeChangedEventArgs changed) => Request();
+		void HandleClosed(object? source, EventArgs closed) => Detach();
 
 		var dragging = DependencyPropertyDescriptor.FromProperty(LayoutFloatingWindowControl.IsDraggingProperty, typeof(LayoutFloatingWindowControl));
 
@@ -505,7 +507,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		host.PreviewMouseRightButtonDown += HandleTabRightPress;
 		host.LocationChanged += HandleBoundsChanged;
-		host.SizeChanged += (source, changed) => Request();
+		host.SizeChanged += HandleSizeChanged;
 		host.StateChanged += HandleBoundsChanged;
 
 		dragging.AddValueChanged(host, HandleDragging);
@@ -519,7 +521,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 			host.PreviewMouseRightButtonDown -= HandleTabRightPress;
 			host.LocationChanged -= HandleBoundsChanged;
+			host.SizeChanged -= HandleSizeChanged;
 			host.StateChanged -= HandleBoundsChanged;
+			host.Closed -= HandleClosed;
 
 			dragging.RemoveValueChanged(host, HandleDragging);
 
@@ -528,7 +532,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		_windowCleanups[host] = Detach;
 
-		host.Closed += (_, _) => Detach();
+		host.Closed += HandleClosed;
 	}
 
 	private void HandleWindowClosed(object? sender, LayoutFloatingWindowControlClosedEventArgs e) => Request();
