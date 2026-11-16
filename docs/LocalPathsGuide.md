@@ -3,8 +3,9 @@
 `Nickelony.Toolkit.LocalPaths` gives a local file-system path one spelling and one identity, so every part of an
 application agrees on which paths are the same file. It normalizes a path, compares two paths by a case rule the host
 chooses, tests whether a path lies below a folder, finds the casing of a path on disk, and converts a path to a `file:`
-URI and back. It tells a link from the other entries of a folder, and it names a document that is not a file by URI. This
-guide owns the case policy, the identity rule, the link test, the URI rules and the document identity. The package references nothing, so a host with no editor can use it as it is.
+URI and back. It tells a link from the other entries of a folder, and it names a document that is not a file by URI.
+This guide owns the case policy, the identity rule, the link test, the URI rules and the document identity. The package
+references nothing, so a host with no editor can use it as it is.
 
 ## Example
 
