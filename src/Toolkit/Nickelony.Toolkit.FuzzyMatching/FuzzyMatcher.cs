@@ -3,18 +3,40 @@ using System.Buffers;
 namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>
-/// Scores candidates against one query as a subsequence match and reports the matched characters, as the quick open
-/// of VS Code does.
+/// Scores candidates against one query as a subsequence match, the way VS Code's
+/// Quick Open does, and reports the matched characters.
 /// </summary>
 /// <remarks>
-/// The scores are those of the fuzzy scorer of VS Code, with these differences. A description joins
-/// the label with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/> and directly in <see cref="FuzzyMatchMode.Text"/>,
-/// whatever the platform. The query keeps a trailing <c>#</c>, which VS Code's scorer drops,
-/// because a host removes the prefix of a mode before it passes the query. A candidate is compared one UTF-16
-/// unit at a time, with the invariant lower case. A pair of query piece and candidate whose product of lengths
-/// exceeds about four million characters never matches. The matcher is immutable and safe to call from several threads.
+/// <para>
+/// The scores are those of the fuzzy scorer of VS Code, with these differences:
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A description joins the label with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/>
+/// and directly in <see cref="FuzzyMatchMode.Text"/>, whatever the platform.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The query keeps a trailing <c>#</c>, which VS Code's scorer drops, because a host removes the prefix of a mode
+/// before it passes the query.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A candidate is compared one UTF-16 unit at a time, using the invariant lower case.</description>
+/// </item>
+/// <item>
+/// <description>
+/// A query piece never matches a candidate whose length times the length of the piece exceeds about four million.
+/// </description>
+/// </item>
+/// </list>
+/// <para>
+/// The matcher is immutable and safe to call from several threads.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md">fuzzy matching guide</see>
 /// describes the bonuses, the preparation of the query and the order that breaks a tie.
+/// </para>
 /// </remarks>
 public sealed class FuzzyMatcher : IFuzzyMatcher
 {
@@ -40,6 +62,9 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 	[ThreadStatic]
 	private static PositionSet? s_positions;
 
+	/// <summary>
+	/// Creates a matcher for the pieces of <paramref name="query"/>, which must all match a candidate.
+	/// </summary>
 	/// <param name="query">The text to look for. Whitespace separates pieces that must all match.</param>
 	/// <param name="mode">How the matcher reads the label and the description of a candidate.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
@@ -73,7 +98,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public int Score(string label) => Score(label, description: null);
 
-	/// <summary>Scores a candidate.</summary>
+	/// <summary>Scores a candidate by its label and its secondary text, such as a folder path.</summary>
 	/// <param name="label">
 	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
 	/// </param>
@@ -90,7 +115,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null, kind: out _);
 	}
 
-	/// <summary>Scores a candidate and reports which part of it the query matched.</summary>
+	/// <summary>Scores a candidate and reports the kind of its match, which a host compares before the score.</summary>
 	/// <param name="label">
 	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
 	/// </param>
@@ -307,7 +332,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 			return single;
 		}
 
-		// Every piece must match, the scores and the bands add, and the matched characters of the pieces merge.
+		// Every piece must match. The scores and the bands add up, and the matched characters of the pieces merge.
 		PositionSet scratch = s_positions ??= new PositionSet();
 
 		List<int>? labelUnion = labelPositions is null ? null : scratch.LabelUnion;
@@ -346,7 +371,8 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 		return total;
 	}
 
-	// A sum of 0 matched the description only, a sum below the prefix band matched the label, and a sum of at least the prefix band matched a label that starts with the query or pieces whose bands add up to it.
+	// A sum of 0 means that the description matched alone. A sum below the prefix band means that the label matched. A sum of at least
+	// the prefix band means that a label starts with the query, or that pieces of the query add up to the band between them.
 	private static FuzzyMatchKind KindOfBands(long bands)
 	{
 		if (bands == 0)

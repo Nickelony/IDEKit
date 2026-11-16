@@ -7,11 +7,11 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// or as a substring.
 /// </summary>
 /// <remarks>
-/// The query
-/// is a prefix of the text, a run of word starts or a contiguous substring, whichever holds first, all ignoring case.
-/// The search for word starts backtracks, so a step budget bounds it, and a text that exhausts the budget
-/// has no word-start match while the substring form can still match it. A query longer than 512 characters skips
-/// the word-start form, because the search recurses once per query character, so it is a prefix or a substring. The
+/// The query matches as a prefix of the text, as a run of word starts or as a contiguous substring,
+/// whichever holds first. All three forms ignore case. The search for word starts backtracks,
+/// so a step budget bounds it, and a text that exhausts the budget has no word-start
+/// match while the substring form can still match it. A query longer than 512 characters skips the word-start form,
+/// because that search recurses once per query character. Such a query matches only as a prefix or a substring. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see>
 /// describes the three forms.
 /// </remarks>
@@ -25,8 +25,10 @@ public static class WordMatcher
 	// A query and a text up to this length are lowercased into stack buffers, so a miss allocates nothing.
 	private const int StackBufferLength = 256;
 
-	/// <summary>Matches a query against a text.</summary>
-	/// <param name="query">The text to look for, which is not empty.</param>
+	/// <summary>
+	/// Matches a query against a text in the first form that holds, and reports the matched characters.
+	/// </summary>
+	/// <param name="query">The text to look for; an empty query matches nothing.</param>
 	/// <param name="text">The text to look in.</param>
 	/// <param name="ranges">
 	/// The matched characters of <paramref name="text"/>, ascending,

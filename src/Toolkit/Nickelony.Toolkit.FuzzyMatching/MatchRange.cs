@@ -3,6 +3,9 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// <summary>A run of consecutive matched characters of a candidate: a zero-based UTF-16 offset and a length.</summary>
 public readonly record struct MatchRange
 {
+	/// <summary>
+	/// Creates a range that starts at <paramref name="offset"/> and spans <paramref name="length"/> characters.
+	/// </summary>
 	/// <param name="offset">The zero-based UTF-16 offset of the first matched character.</param>
 	/// <param name="length">The number of matched characters, in UTF-16 code units.</param>
 	/// <exception cref="ArgumentOutOfRangeException">

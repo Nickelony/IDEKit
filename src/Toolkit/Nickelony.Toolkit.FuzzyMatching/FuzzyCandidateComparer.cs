@@ -1,17 +1,37 @@
 namespace Nickelony.Toolkit.FuzzyMatching;
 
-/// <summary>Orders matched candidates best first, by the rule of the quick open of VS Code.</summary>
+/// <summary>Orders matched candidates best first, by the rules of VS Code's Quick Open.</summary>
 /// <typeparam name="T">The type of the items to order.</typeparam>
 /// <remarks>
 /// <para>
-/// A better kind orders first, then a higher score, then the tiebreak of the host. The first rule below that tells
-/// two candidates apart decides the rest: a more compact match of the label, a shorter label, a match in the label,
-/// a shorter distance between the first and the last matched character, a shorter text, and the label
-/// that sorts first, ignoring case. Two candidates that no rule tells apart compare equal, so a stable sort keeps
-/// the order of the host.
+/// A better kind orders first, then a higher score, then the tiebreak
+/// of the host. After those, the first of these rules that tells two candidates apart decides:
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A more compact match of the label, for candidates of the <see cref="FuzzyMatchKind.Label"/> kind.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A shorter label, for candidates of the <see cref="FuzzyMatchKind.Label"/> kind or a higher one.
+/// </description>
+/// </item>
+/// <item><description>A match in the label, before a match in the description alone.</description></item>
+/// <item>
+/// <description>
+/// A shorter distance between the first and the last matched character, when both candidates have a match.
+/// </description>
+/// </item>
+/// <item><description>A shorter text, which is the label and the description together.</description></item>
+/// <item><description>The label that sorts first, ignoring case.</description></item>
+/// </list>
+/// <para>
+/// Two candidates that no rule tells apart compare equal, so a stable sort keeps the order of the host.
 /// </para>
 /// <para>
-/// The comparer holds nothing but its two arguments, so it is safe to call from several threads when they are.
+/// The comparer holds only its two arguments, so it is thread-safe when the select function and the tiebreak are.
 /// </para>
 /// </remarks>
 public sealed class FuzzyCandidateComparer<T> : IComparer<T>
@@ -19,6 +39,9 @@ public sealed class FuzzyCandidateComparer<T> : IComparer<T>
 	private readonly Func<T, FuzzyCandidate> _select;
 	private readonly IComparer<T>? _tiebreak;
 
+	/// <summary>
+	/// Creates a comparer that orders items by the candidate that <paramref name="select"/> reads from each one.
+	/// </summary>
 	/// <param name="select">Reads the candidate of an item.</param>
 	/// <param name="tiebreak">
 	/// Orders two items of equal kind and score before the remaining rules, as the recency of an item

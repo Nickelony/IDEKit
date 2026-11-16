@@ -19,7 +19,7 @@ public static class ApproximateMatcher
 	// The working rows live on the stack up to this size and come from the shared pool beyond it.
 	private const int MaxStackInts = 1024;
 
-	// The cost and the start of the previous row and of the current row.
+	// Each query position takes four values: the cost and the start of the previous row, and of the current row.
 	private const int RowCount = 4;
 
 	/// <summary>Finds the best approximate occurrence of a query in a text.</summary>
@@ -27,7 +27,11 @@ public static class ApproximateMatcher
 	/// The characters to look for, which may differ from their occurrence in <paramref name="text"/> by typos.
 	/// </param>
 	/// <param name="text">The text to search, which the occurrence may start in and end in at any offset.</param>
-	/// <param name="comparison">How characters compare, one UTF-16 unit at a time.</param>
+	/// <param name="comparison">
+	/// The comparison,
+	/// which is <see cref="StringComparison.Ordinal"/> or <see cref="StringComparison.OrdinalIgnoreCase"/>.
+	/// Each character compares as one UTF-16 unit.
+	/// </param>
 	/// <returns>
 	/// The distance and the range of <paramref name="text"/> that the best occurrence covers. The range is empty
 	/// at offset 0 when it covers no character, and it counts UTF-16 units, so it can end between the halves
@@ -80,7 +84,7 @@ public static class ApproximateMatcher
 	}
 
 	// The table of the Levenshtein distance has a row per text character and a column per query character. Only the previous row is needed, so two
-	// rows of costs live here, each with the start of the best alignment that reaches the cell, so the range needs no traceback.
+	// rows of costs live here, each with the start of the best alignment that reaches its cell. The range then needs no traceback.
 	private static ApproximateMatch Search(string query, string text, bool ignoreCase, Span<int> rows)
 	{
 		int width = query.Length + 1;

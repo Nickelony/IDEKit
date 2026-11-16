@@ -5,6 +5,7 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// </summary>
 public readonly record struct FuzzyCandidate
 {
+	/// <summary>Creates a candidate from its texts and the score, kind and extent that a match gave them.</summary>
 	/// <param name="label">The primary text of the candidate.</param>
 	/// <param name="description">The secondary text of the candidate, or <see langword="null"/> for none.</param>
 	/// <param name="score">The score of the match; <c>0</c> for a candidate the query did not match.</param>
@@ -22,7 +23,7 @@ public readonly record struct FuzzyCandidate
 		Extent = extent;
 	}
 
-	/// <summary>Takes the score, the kind and the extent from a match.</summary>
+	/// <summary>Creates a candidate whose score, kind and extent come from <paramref name="match"/>.</summary>
 	/// <param name="label">The primary text of the candidate.</param>
 	/// <param name="description">The secondary text of the candidate, or <see langword="null"/> for none.</param>
 	/// <param name="match">The match that <see cref="IFuzzyMatcher.TryMatch"/> returned for the two texts.</param>

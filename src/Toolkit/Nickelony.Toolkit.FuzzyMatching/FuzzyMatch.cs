@@ -15,6 +15,9 @@ public readonly record struct FuzzyMatch
 	private readonly IReadOnlyList<MatchRange>? _labelRanges;
 	private readonly IReadOnlyList<MatchRange>? _descriptionRanges;
 
+	/// <summary>
+	/// Creates a match from its score, its kind and the matched ranges of each part of the candidate.
+	/// </summary>
 	/// <param name="score">
 	/// The rank of the match. A higher score is a better match, and the score of a match is always positive.
 	/// </param>

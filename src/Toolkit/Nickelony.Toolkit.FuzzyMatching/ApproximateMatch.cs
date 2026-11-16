@@ -11,6 +11,9 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// </remarks>
 public readonly record struct ApproximateMatch
 {
+	/// <summary>
+	/// Creates an occurrence that costs <paramref name="distance"/> and covers <paramref name="range"/>.
+	/// </summary>
 	/// <param name="distance">The cost of the occurrence, which is not negative.</param>
 	/// <param name="range">The characters of the text that the occurrence covers.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="distance"/> is negative.</exception>
@@ -23,8 +26,8 @@ public readonly record struct ApproximateMatch
 	}
 
 	/// <summary>
-	/// The cost of the occurrence, where <c>0</c> is an exact occurrence that starts a word; a lower distance
-	/// is a better match.
+	/// The cost of the occurrence, where <c>0</c> is an exact occurrence that starts at the start of the text
+	/// or after whitespace; a lower distance is a better match.
 	/// </summary>
 	public int Distance { get; }
 

@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.FuzzyMatching
 
-**Fuzzy matching and scoring of text** for any caller: a subsequence matcher with the scoring of the quick open of VS Code, the word matcher of its command palette, and an approximate matcher that tolerates a typo.
+**Fuzzy matching and scoring of text** for any caller: a subsequence matcher scored like VS Code's Quick Open, the word matcher of its Command Palette, and an approximate matcher that tolerates a typo.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.FuzzyMatching.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.FuzzyMatching)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

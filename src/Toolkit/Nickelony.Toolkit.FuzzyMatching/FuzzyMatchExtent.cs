@@ -10,6 +10,9 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// </remarks>
 public readonly record struct FuzzyMatchExtent
 {
+	/// <summary>
+	/// Creates an extent from the spans of the matched characters of the label and of the description.
+	/// </summary>
 	/// <param name="label">The span of the matched characters of the label.</param>
 	/// <param name="description">The span of the matched characters of the description.</param>
 	public FuzzyMatchExtent(MatchRange label, MatchRange description)
