@@ -51,7 +51,7 @@ A window asks for the rows of its viewport when `StateChanged` is raised and rep
 - **A filter on type matches by substring or fuzzily, and a source can decorate rows.** `SetFilterMode` makes the filter match the characters of the text in order, as a quick open does, and the rows carry the matched ranges; `ITreeListDecorationSource` supplies a kind, a badge and a tooltip by key, and repaints without a reload. The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns both.
 - **The controller belongs to the thread that created it.** A source may raise a change on another thread, and the controller applies it on the creating thread through its synchronization context, which the constructor requires unless it receives a dispatcher.
 
-The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the source contract, the drag-and-drop model and how the file operations undo.
+The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the source contract and the drag-and-drop model.
 
 ## License
 

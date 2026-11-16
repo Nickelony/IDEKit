@@ -1,0 +1,228 @@
+#nullable enable
+Nickelony.Toolkit.FileOperations.FileConflict
+Nickelony.Toolkit.FileOperations.FileConflict.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileConflict!
+Nickelony.Toolkit.FileOperations.FileConflict.Deconstruct(out string! SourcePath, out string! DestinationPath, out bool DestinationIsFolder) -> void
+Nickelony.Toolkit.FileOperations.FileConflict.DestinationIsFolder.get -> bool
+Nickelony.Toolkit.FileOperations.FileConflict.DestinationIsFolder.init -> void
+Nickelony.Toolkit.FileOperations.FileConflict.DestinationPath.get -> string!
+Nickelony.Toolkit.FileOperations.FileConflict.DestinationPath.init -> void
+Nickelony.Toolkit.FileOperations.FileConflict.Equals(Nickelony.Toolkit.FileOperations.FileConflict? other) -> bool
+override Nickelony.Toolkit.FileOperations.FileConflict.Equals(object? obj) -> bool
+Nickelony.Toolkit.FileOperations.FileConflict.FileConflict(string! SourcePath, string! DestinationPath, bool DestinationIsFolder) -> void
+override Nickelony.Toolkit.FileOperations.FileConflict.GetHashCode() -> int
+Nickelony.Toolkit.FileOperations.FileConflict.SourcePath.get -> string!
+Nickelony.Toolkit.FileOperations.FileConflict.SourcePath.init -> void
+override Nickelony.Toolkit.FileOperations.FileConflict.ToString() -> string!
+static Nickelony.Toolkit.FileOperations.FileConflict.operator !=(Nickelony.Toolkit.FileOperations.FileConflict? left, Nickelony.Toolkit.FileOperations.FileConflict? right) -> bool
+static Nickelony.Toolkit.FileOperations.FileConflict.operator ==(Nickelony.Toolkit.FileOperations.FileConflict? left, Nickelony.Toolkit.FileOperations.FileConflict? right) -> bool
+Nickelony.Toolkit.FileOperations.FileConflictPolicy
+Nickelony.Toolkit.FileOperations.FileConflictPolicy.Cancel = 3 -> Nickelony.Toolkit.FileOperations.FileConflictPolicy
+Nickelony.Toolkit.FileOperations.FileConflictPolicy.KeepBoth = 0 -> Nickelony.Toolkit.FileOperations.FileConflictPolicy
+Nickelony.Toolkit.FileOperations.FileConflictPolicy.Overwrite = 2 -> Nickelony.Toolkit.FileOperations.FileConflictPolicy
+Nickelony.Toolkit.FileOperations.FileConflictPolicy.Skip = 1 -> Nickelony.Toolkit.FileOperations.FileConflictPolicy
+Nickelony.Toolkit.FileOperations.FileNamePolicy
+Nickelony.Toolkit.FileOperations.FileNamePolicy.Comparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.ForCurrentPlatform.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists) -> string!
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.Linux.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.MacOS.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
+Nickelony.Toolkit.FileOperations.FileNamePolicy.NamesAreEqual(string! left, string! right) -> bool
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.Portable.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
+Nickelony.Toolkit.FileOperations.FileNamePolicy.Style.get -> Nickelony.Toolkit.FileOperations.FileNameStyle
+Nickelony.Toolkit.FileOperations.FileNamePolicy.Validate(string! name) -> Nickelony.Toolkit.FileOperations.FileOperationIssue?
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.Windows.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
+Nickelony.Toolkit.FileOperations.FileNameStyle
+Nickelony.Toolkit.FileOperations.FileNameStyle.Linux = 1 -> Nickelony.Toolkit.FileOperations.FileNameStyle
+Nickelony.Toolkit.FileOperations.FileNameStyle.MacOS = 2 -> Nickelony.Toolkit.FileOperations.FileNameStyle
+Nickelony.Toolkit.FileOperations.FileNameStyle.Portable = 3 -> Nickelony.Toolkit.FileOperations.FileNameStyle
+Nickelony.Toolkit.FileOperations.FileNameStyle.Windows = 0 -> Nickelony.Toolkit.FileOperations.FileNameStyle
+Nickelony.Toolkit.FileOperations.FileNestingPolicy
+Nickelony.Toolkit.FileOperations.FileNestingPolicy.Comparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+static Nickelony.Toolkit.FileOperations.FileNestingPolicy.Default.get -> Nickelony.Toolkit.FileOperations.FileNestingPolicy!
+static Nickelony.Toolkit.FileOperations.FileNestingPolicy.DefaultRules.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileNestingRule!>!
+Nickelony.Toolkit.FileOperations.FileNestingPolicy.FileNestingPolicy(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileOperations.FileNestingRule!>! rules, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? comparison = null) -> void
+Nickelony.Toolkit.FileOperations.FileNestingPolicy.GetFollowingNames(System.Collections.Generic.IReadOnlyCollection<string!>! names, string! parentName, string! newParentName) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Toolkit.FileOperations.FileNestingPolicy.GetParentCandidates(string! name) -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FileNestingPolicy.GetParents(System.Collections.Generic.IReadOnlyCollection<string!>! names) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Toolkit.FileOperations.FileNestingPolicy.Rules.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileNestingRule!>!
+Nickelony.Toolkit.FileOperations.FileNestingRule
+Nickelony.Toolkit.FileOperations.FileNestingRule.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileNestingRule!
+Nickelony.Toolkit.FileOperations.FileNestingRule.Children.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FileNestingRule.Children.init -> void
+Nickelony.Toolkit.FileOperations.FileNestingRule.Deconstruct(out string! Parent, out System.Collections.Generic.IReadOnlyList<string!>! Children) -> void
+Nickelony.Toolkit.FileOperations.FileNestingRule.Equals(Nickelony.Toolkit.FileOperations.FileNestingRule? other) -> bool
+override Nickelony.Toolkit.FileOperations.FileNestingRule.Equals(object? obj) -> bool
+Nickelony.Toolkit.FileOperations.FileNestingRule.FileNestingRule(string! Parent, System.Collections.Generic.IReadOnlyList<string!>! Children) -> void
+override Nickelony.Toolkit.FileOperations.FileNestingRule.GetHashCode() -> int
+Nickelony.Toolkit.FileOperations.FileNestingRule.Parent.get -> string!
+Nickelony.Toolkit.FileOperations.FileNestingRule.Parent.init -> void
+override Nickelony.Toolkit.FileOperations.FileNestingRule.ToString() -> string!
+static Nickelony.Toolkit.FileOperations.FileNestingRule.operator !=(Nickelony.Toolkit.FileOperations.FileNestingRule? left, Nickelony.Toolkit.FileOperations.FileNestingRule? right) -> bool
+static Nickelony.Toolkit.FileOperations.FileNestingRule.operator ==(Nickelony.Toolkit.FileOperations.FileNestingRule? left, Nickelony.Toolkit.FileOperations.FileNestingRule? right) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationIssue
+Nickelony.Toolkit.FileOperations.FileOperationIssue.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileOperationIssue!
+Nickelony.Toolkit.FileOperations.FileOperationIssue.Deconstruct(out Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity Severity, out string! Message) -> void
+Nickelony.Toolkit.FileOperations.FileOperationIssue.Equals(Nickelony.Toolkit.FileOperations.FileOperationIssue? other) -> bool
+override Nickelony.Toolkit.FileOperations.FileOperationIssue.Equals(object? obj) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationIssue.FileOperationIssue(Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity Severity, string! Message) -> void
+override Nickelony.Toolkit.FileOperations.FileOperationIssue.GetHashCode() -> int
+Nickelony.Toolkit.FileOperations.FileOperationIssue.Message.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationIssue.Message.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationIssue.Severity.get -> Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity
+Nickelony.Toolkit.FileOperations.FileOperationIssue.Severity.init -> void
+override Nickelony.Toolkit.FileOperations.FileOperationIssue.ToString() -> string!
+static Nickelony.Toolkit.FileOperations.FileOperationIssue.operator !=(Nickelony.Toolkit.FileOperations.FileOperationIssue? left, Nickelony.Toolkit.FileOperations.FileOperationIssue? right) -> bool
+static Nickelony.Toolkit.FileOperations.FileOperationIssue.operator ==(Nickelony.Toolkit.FileOperations.FileOperationIssue? left, Nickelony.Toolkit.FileOperations.FileOperationIssue? right) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity
+Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity.Error = 0 -> Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity
+Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity.Warning = 1 -> Nickelony.Toolkit.FileOperations.FileOperationIssueSeverity
+Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationKind.Copy = 3 -> Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationKind.CreateFile = 1 -> Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationKind.CreateFolder = 0 -> Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationKind.Delete = 4 -> Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationKind.Move = 2 -> Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationKind.Restore = 5 -> Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationOutcome.Canceled = 3 -> Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationOutcome.Completed = 1 -> Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationOutcome.Failed = 4 -> Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationOutcome.Partial = 2 -> Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationOutcome.Refused = 5 -> Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationOutcome.Unknown = 0 -> Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationPlan
+Nickelony.Toolkit.FileOperations.FileOperationPlan.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileOperationPlan!
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Deconstruct(out string! Label, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>! Steps) -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Equals(Nickelony.Toolkit.FileOperations.FileOperationPlan? other) -> bool
+override Nickelony.Toolkit.FileOperations.FileOperationPlan.Equals(object? obj) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationPlan.FileOperationPlan(string! Label, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>! Steps) -> void
+override Nickelony.Toolkit.FileOperations.FileOperationPlan.GetHashCode() -> int
+Nickelony.Toolkit.FileOperations.FileOperationPlan.IsEmpty.get -> bool
+Nickelony.Toolkit.FileOperations.FileOperationPlan.IsRefused.get -> bool
+Nickelony.Toolkit.FileOperations.FileOperationPlan.IsReversible.get -> bool
+Nickelony.Toolkit.FileOperations.FileOperationPlan.IsReversible.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Issue.get -> Nickelony.Toolkit.FileOperations.FileOperationIssue?
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Issue.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Label.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Label.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlan.ResultPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FileOperationPlan.ResultPaths.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Steps.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>!
+Nickelony.Toolkit.FileOperations.FileOperationPlan.Steps.init -> void
+override Nickelony.Toolkit.FileOperations.FileOperationPlan.ToString() -> string!
+static Nickelony.Toolkit.FileOperations.FileOperationPlan.operator !=(Nickelony.Toolkit.FileOperations.FileOperationPlan? left, Nickelony.Toolkit.FileOperations.FileOperationPlan? right) -> bool
+static Nickelony.Toolkit.FileOperations.FileOperationPlan.operator ==(Nickelony.Toolkit.FileOperations.FileOperationPlan? left, Nickelony.Toolkit.FileOperations.FileOperationPlan? right) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationPlanner
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.FileOperationPlanner(Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileOperations.FileNamePolicy? namePolicy = null, Nickelony.Toolkit.FileOperations.FileNestingPolicy? nesting = null) -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.FindTransferConflicts(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, bool isCopy) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflict!>!
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.GetFolderOf(string! path) -> string?
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.NamePolicy.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.PlanCreate(string! parentFolder, string! rawInput, bool isFolder) -> Nickelony.Toolkit.FileOperations.FileOperationPlan!
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.PlanDelete(System.Collections.Generic.IReadOnlyList<string!>! paths, bool toTrash = false) -> Nickelony.Toolkit.FileOperations.FileOperationPlan!
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.PlanRename(string! path, string! newName) -> Nickelony.Toolkit.FileOperations.FileOperationPlan!
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.PlanTransfer(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.FileOperations.FileTransferMode mode, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileOperations.FileConflictPolicy>? resolutions = null) -> Nickelony.Toolkit.FileOperations.FileOperationPlan!
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.WithListingCache(System.TimeSpan lifetime, System.TimeProvider? timeProvider = null) -> Nickelony.Toolkit.FileOperations.FileOperationPlanner!
+Nickelony.Toolkit.FileOperations.FileOperationResult
+Nickelony.Toolkit.FileOperations.FileOperationResult.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileOperationResult!
+Nickelony.Toolkit.FileOperations.FileOperationResult.ChangedFolders.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FileOperationResult.ChangedFolders.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationResult.CompletedSteps.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>!
+Nickelony.Toolkit.FileOperations.FileOperationResult.CompletedSteps.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationResult.Deconstruct(out Nickelony.Toolkit.FileOperations.FileOperationOutcome Outcome, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>! CompletedSteps, out System.Collections.Generic.IReadOnlyList<string!>! ChangedFolders) -> void
+Nickelony.Toolkit.FileOperations.FileOperationResult.Equals(Nickelony.Toolkit.FileOperations.FileOperationResult? other) -> bool
+override Nickelony.Toolkit.FileOperations.FileOperationResult.Equals(object? obj) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationResult.FileOperationResult(Nickelony.Toolkit.FileOperations.FileOperationOutcome Outcome, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>! CompletedSteps, System.Collections.Generic.IReadOnlyList<string!>! ChangedFolders) -> void
+override Nickelony.Toolkit.FileOperations.FileOperationResult.GetHashCode() -> int
+Nickelony.Toolkit.FileOperations.FileOperationResult.Message.get -> string?
+Nickelony.Toolkit.FileOperations.FileOperationResult.Message.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationResult.Outcome.get -> Nickelony.Toolkit.FileOperations.FileOperationOutcome
+Nickelony.Toolkit.FileOperations.FileOperationResult.Outcome.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationResult.ResultPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FileOperationResult.ResultPaths.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationResult.Succeeded.get -> bool
+override Nickelony.Toolkit.FileOperations.FileOperationResult.ToString() -> string!
+static Nickelony.Toolkit.FileOperations.FileOperationResult.operator !=(Nickelony.Toolkit.FileOperations.FileOperationResult? left, Nickelony.Toolkit.FileOperations.FileOperationResult? right) -> bool
+static Nickelony.Toolkit.FileOperations.FileOperationResult.operator ==(Nickelony.Toolkit.FileOperations.FileOperationResult? left, Nickelony.Toolkit.FileOperations.FileOperationResult? right) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationService
+Nickelony.Toolkit.FileOperations.FileOperationService.CreateAsync(string! parentFolder, string! rawInput, bool isFolder, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
+Nickelony.Toolkit.FileOperations.FileOperationService.DeleteAsync(System.Collections.Generic.IReadOnlyList<string!>! paths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
+Nickelony.Toolkit.FileOperations.FileOperationService.DeletePermanentlyAsync(System.Collections.Generic.IReadOnlyList<string!>! paths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
+Nickelony.Toolkit.FileOperations.FileOperationService.FileOperationService(Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileOperations.FileNamePolicy? namePolicy = null, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.IFileOperationParticipant!>? participants = null, Nickelony.Toolkit.FileOperations.IFileConflictResolver? conflictResolver = null, Nickelony.Toolkit.Undo.UndoHistory? history = null, Nickelony.Toolkit.FileOperations.IFileTrash? trash = null, Nickelony.Toolkit.FileOperations.FileNestingPolicy? nesting = null) -> void
+Nickelony.Toolkit.FileOperations.FileOperationService.FoldersChanged -> System.EventHandler<Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs!>?
+Nickelony.Toolkit.FileOperations.FileOperationService.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.Toolkit.FileOperations.FileOperationService.Planner.get -> Nickelony.Toolkit.FileOperations.FileOperationPlanner!
+Nickelony.Toolkit.FileOperations.FileOperationService.RenameAsync(string! path, string! newName, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
+Nickelony.Toolkit.FileOperations.FileOperationService.TransferAsync(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.FileOperations.FileTransferMode mode, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
+Nickelony.Toolkit.FileOperations.FileOperationStep
+Nickelony.Toolkit.FileOperations.FileOperationStep.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileOperationStep!
+Nickelony.Toolkit.FileOperations.FileOperationStep.Deconstruct(out Nickelony.Toolkit.FileOperations.FileOperationKind Kind, out string! FilePath) -> void
+Nickelony.Toolkit.FileOperations.FileOperationStep.Equals(Nickelony.Toolkit.FileOperations.FileOperationStep? other) -> bool
+override Nickelony.Toolkit.FileOperations.FileOperationStep.Equals(object? obj) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationStep.FileOperationStep(Nickelony.Toolkit.FileOperations.FileOperationKind Kind, string! FilePath) -> void
+Nickelony.Toolkit.FileOperations.FileOperationStep.FilePath.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationStep.FilePath.init -> void
+override Nickelony.Toolkit.FileOperations.FileOperationStep.GetHashCode() -> int
+Nickelony.Toolkit.FileOperations.FileOperationStep.Kind.get -> Nickelony.Toolkit.FileOperations.FileOperationKind
+Nickelony.Toolkit.FileOperations.FileOperationStep.Kind.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationStep.OnlyIfEmpty.get -> bool
+Nickelony.Toolkit.FileOperations.FileOperationStep.OnlyIfEmpty.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationStep.Overwrite.get -> bool
+Nickelony.Toolkit.FileOperations.FileOperationStep.Overwrite.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationStep.SourcePath.get -> string?
+Nickelony.Toolkit.FileOperations.FileOperationStep.SourcePath.init -> void
+override Nickelony.Toolkit.FileOperations.FileOperationStep.ToString() -> string!
+Nickelony.Toolkit.FileOperations.FileOperationStep.ToTrash.get -> bool
+Nickelony.Toolkit.FileOperations.FileOperationStep.ToTrash.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationStep.TrashToken.get -> string?
+Nickelony.Toolkit.FileOperations.FileOperationStep.TrashToken.init -> void
+static Nickelony.Toolkit.FileOperations.FileOperationStep.operator !=(Nickelony.Toolkit.FileOperations.FileOperationStep? left, Nickelony.Toolkit.FileOperations.FileOperationStep? right) -> bool
+static Nickelony.Toolkit.FileOperations.FileOperationStep.operator ==(Nickelony.Toolkit.FileOperations.FileOperationStep? left, Nickelony.Toolkit.FileOperations.FileOperationStep? right) -> bool
+Nickelony.Toolkit.FileOperations.FileTransferMode
+Nickelony.Toolkit.FileOperations.FileTransferMode.Copy = 1 -> Nickelony.Toolkit.FileOperations.FileTransferMode
+Nickelony.Toolkit.FileOperations.FileTransferMode.Move = 0 -> Nickelony.Toolkit.FileOperations.FileTransferMode
+Nickelony.Toolkit.FileOperations.FolderFileTrash
+Nickelony.Toolkit.FileOperations.FolderFileTrash.CanRestore(string! token) -> bool
+Nickelony.Toolkit.FileOperations.FolderFileTrash.FolderFileTrash(Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem! fileSystem, string! trashFolder) -> void
+Nickelony.Toolkit.FileOperations.FolderFileTrash.MoveToTrash(string! path) -> string!
+Nickelony.Toolkit.FileOperations.FolderFileTrash.Restore(string! token, string! path) -> void
+Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs
+Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs.CreatedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs.DeletedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs.FolderPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs.FoldersChangedEventArgs(System.Collections.Generic.IReadOnlyList<string!>! folderPaths, System.Collections.Generic.IReadOnlyList<string!>! createdPaths, System.Collections.Generic.IReadOnlyList<string!>! deletedPaths, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>! steps) -> void
+Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs.Steps.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileOperationStep!>!
+Nickelony.Toolkit.FileOperations.IFileConflictResolver
+Nickelony.Toolkit.FileOperations.IFileConflictResolver.ResolveAsync(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflict!>! conflicts, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflictPolicy>!>!
+Nickelony.Toolkit.FileOperations.IFileOperationParticipant
+Nickelony.Toolkit.FileOperations.IFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.Toolkit.FileOperations.IFileOperationParticipant.FailedAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.Toolkit.FileOperations.IFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Nickelony.Toolkit.FileOperations.IFileTrash
+Nickelony.Toolkit.FileOperations.IFileTrash.CanRestore(string! token) -> bool
+Nickelony.Toolkit.FileOperations.IFileTrash.MoveToTrash(string! path) -> string!
+Nickelony.Toolkit.FileOperations.IFileTrash.Restore(string! token, string! path) -> void
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.Copy(string! sourcePath, string! destinationPath, bool overwrite) -> void
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.CreateDirectory(string! path) -> void
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.CreateFile(string! path) -> void
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.FileExists(string! path) -> bool
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.GetFileLength(string! path) -> long
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Copy(string! sourcePath, string! destinationPath, bool overwrite) -> void
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.CreateDirectory(string! path) -> void
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.CreateFile(string! path) -> void
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.DirectoryExists(string! path) -> bool
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.FileExists(string! path) -> bool
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetFileLength(string! path) -> long
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
+static Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Instance.get -> Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem!
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.LocalWritableFileTreeFileSystem() -> void
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadText(string! filePath) -> string?

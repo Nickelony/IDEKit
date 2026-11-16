@@ -1,0 +1,56 @@
+namespace Nickelony.Toolkit.FileOperations;
+
+/// <summary>
+/// Takes part in each step of a file operation, so a document store can follow a rename or refuse a delete
+/// without a dependency on this package.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A participant of an editor host vetoes the delete of a file with unsaved changes, applies the edits
+/// a language server offers before a rename, re-keys the open documents after a move and closes them after a delete.
+/// With no participant, an operation is a plain file operation. Participants run in the order they were registered
+/// and one step at a time. A delete into the trash is a <see cref="FileOperationKind.Delete"/> step
+/// with <see cref="FileOperationStep.ToTrash"/> set, so a participant that follows deletes follows it too, and the undo
+/// of that delete is a <see cref="FileOperationKind.Restore"/> step.
+/// </para>
+/// <para>
+/// A participant that wants the unsaved content of a copy reads it through the host's own document store,
+/// which the package does not know. The package <c>Nickelony.CodeKit.Documents.Views.TreeList</c> supplies
+/// a participant for a host with a <c>Nickelony.CodeKit.Documents</c> store.
+/// </para>
+/// <para>
+/// The members run on a pool thread, never on the thread that called the service, so a participant marshals
+/// to the UI thread to touch an object of it. A participant that throws from <see cref="PrepareAsync"/> refuses
+/// the step with the message of the exception. One that throws from <see cref="CompleteAsync"/> ends the operation
+/// after that step, which stays in the result and the undo history because it ran.
+/// </para>
+/// </remarks>
+public interface IFileOperationParticipant
+{
+	/// <summary>Runs before a step changes the disk.</summary>
+	/// <param name="operationStep">The step about to run.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <returns>
+	/// The reason to refuse the step, or <see langword="null"/> to let it run. A refused step stops the operation.
+	/// </returns>
+	ValueTask<string?> PrepareAsync(FileOperationStep operationStep, CancellationToken cancellationToken);
+
+	/// <summary>Runs after a step changed the disk.</summary>
+	/// <param name="operationStep">The step that ran.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	ValueTask CompleteAsync(FileOperationStep operationStep, CancellationToken cancellationToken);
+
+	/// <summary>
+	/// Runs when a step that <see cref="PrepareAsync"/> accepted does not run, so the participant rolls
+	/// back what it prepared.
+	/// </summary>
+	/// <param name="operationStep">The step that did not run.</param>
+	/// <param name="failure">
+	/// Why it did not run: the failure of the step, the exception of a participant, or an exception that carries
+	/// the reason another participant refused the step with.
+	/// </param>
+	/// <param name="cancellationToken">
+	/// A token that is never canceled, so the rollback can finish after a canceled operation.
+	/// </param>
+	ValueTask FailedAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken);
+}

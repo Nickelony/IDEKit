@@ -48,6 +48,8 @@
       href: ThemingGuide.md
     - name: Spaced panels
       href: SpacedPanelsGuide.md
+    - name: File operations
+      href: FileOperationsGuide.md
     - name: Tree list
       href: TreeListGuide.md
     - name: Drag and drop

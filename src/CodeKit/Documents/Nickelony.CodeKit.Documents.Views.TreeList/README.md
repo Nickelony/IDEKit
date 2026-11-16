@@ -1,12 +1,12 @@
 # Nickelony.CodeKit.Documents.Views.TreeList
 
-**The join between the file explorer of a tree list and the open documents of a store**: a rename in the explorer re-keys the document and moves its tab, a delete closes it, and a delete of unsaved text is refused.
+**The join between the file operations of a host and the open documents of a store**: a rename re-keys the document and moves its tab, a delete closes it, and a delete of unsaved text is refused.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.TreeList.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views.TreeList)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.CodeKit.Documents.Views` and `Nickelony.Toolkit.TreeList.Files`, and no UI-framework package. The store changes the file of a document itself, so the explorer moves and deletes those files through the view coordinator that keeps the documents and their views in step.
+The package references `Nickelony.CodeKit.Documents.Views` and `Nickelony.Toolkit.FileOperations`, and no UI-framework package. The store changes the file of a document itself, so a rename, a move and a delete of those files go through the view coordinator that keeps the documents and their views in step.
 
 ## Getting started
 
@@ -16,7 +16,7 @@ dotnet add package Nickelony.CodeKit.Documents.Views.TreeList --prerelease
 
 ```csharp
 using Nickelony.CodeKit.Documents.Views.TreeList;
-using Nickelony.Toolkit.TreeList.Files;
+using Nickelony.Toolkit.FileOperations;
 
 var fileSystem = new DocumentWritableFileTreeFileSystem(coordinator);
 
@@ -41,7 +41,7 @@ FileOperationResult result = await service.RenameAsync(path, "renamed.txt", Canc
 - **A delete of unsaved text is refused with the name of the document.** The participant asks the coordinator to publish the pending edits of each view first, so text a view has not handed to the store counts. A host that wants to delete anyway discards the document first.
 - **The hooks are the host's follow-ups, and `tabs` above stands for the host's own object.** `Created` opens a new file, `Moved` carries what the host keeps by path, `Deleting` runs before a delete takes something away, `Deleted` runs after it, and `DeleteFailed` runs when a delete that `Deleting` saw did not happen. Each is optional.
 
-The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md#files) owns the file operations, and the [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the store.
+The [file operations guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FileOperationsGuide.md#participants) owns the participant contract, and the [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the store.
 
 ## License
 

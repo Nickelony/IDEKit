@@ -349,14 +349,14 @@ public sealed class FileTreeSourceTests
 		_ = await service.TransferAsync(
 			sourcePaths: [moved],
 			targetFolder: target,
-			effect: TransferEffects.Move,
+			mode: FileTransferMode.Move,
 			cancellationToken: CancellationToken.None
 		);
 
 		_ = await service.TransferAsync(
 			sourcePaths: [copied],
 			targetFolder: target,
-			effect: TransferEffects.Copy,
+			mode: FileTransferMode.Copy,
 			cancellationToken: CancellationToken.None
 		);
 

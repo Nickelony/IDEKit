@@ -1,0 +1,506 @@
+namespace Nickelony.Toolkit.FileOperations;
+
+/// <summary>
+/// Turns a request to create, rename, move, copy or delete into the plan of the steps that do it, reading the disk
+/// and changing nothing.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A name typed for a creation follows the syntax of code editors: both slashes separate segments on every system,
+/// every segment but the last is a folder that is reused when it exists and created when it does not, a trailing slash
+/// makes the last segment a folder too, and a leading slash, a segment of dots and a segment that exists
+/// as a file are refused. Nothing is trimmed silently.
+/// </para>
+/// <para>
+/// A move, a copy and a delete act on the roots of the paths given: an item below another given item is carried
+/// along with it. A folder is never moved or copied into itself, and a move into its own folder changes nothing.
+/// </para>
+/// <para>
+/// With a <see cref="FileNestingPolicy"/>, the rename of a file also renames the files
+/// that nest under it, so they keep their place. A nested file whose new name is taken or invalid keeps its name,
+/// and the plan carries a warning that says so.
+/// </para>
+/// </remarks>
+public sealed class FileOperationPlanner
+{
+	private readonly IFileTreeFileSystem _fileSystem;
+	private readonly FileNestingPolicy? _nesting;
+
+	/// <summary>Creates a planner.</summary>
+	/// <param name="fileSystem">The file system the plans are made against.</param>
+	/// <param name="namePolicy">
+	/// The naming rules, or <see langword="null"/> for the rules of the current platform.
+	/// </param>
+	/// <param name="nesting">
+	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename
+	/// of one item.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
+	public FileOperationPlanner(IFileTreeFileSystem fileSystem, FileNamePolicy? namePolicy = null, FileNestingPolicy? nesting = null)
+	{
+		ArgumentNullException.ThrowIfNull(fileSystem);
+
+		_fileSystem = fileSystem;
+		NamePolicy = namePolicy ?? FileNamePolicy.ForCurrentPlatform;
+		_nesting = nesting;
+	}
+
+	/// <summary>The naming rules of the planner.</summary>
+	public FileNamePolicy NamePolicy { get; }
+
+	/// <summary>
+	/// Creates a planner over the same file system that remembers each folder it lists for a short time.
+	/// </summary>
+	/// <param name="lifetime">How long a listing stays valid.</param>
+	/// <param name="timeProvider">The clock of the lifetime, or <see langword="null"/> for the system clock.</param>
+	/// <returns>
+	/// A planner for the name check of an edit box, which runs on every key. Its plans can be as stale as the lifetime,
+	/// so an operation is planned by the planner of the service.
+	/// </returns>
+	public FileOperationPlanner WithListingCache(TimeSpan lifetime, TimeProvider? timeProvider = null) =>
+		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), NamePolicy, _nesting);
+
+	/// <summary>Plans the creation of a file or a folder, and of the folders above it that do not exist.</summary>
+	/// <param name="parentFolder">The folder that receives the new item.</param>
+	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
+	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="parentFolder"/> or <paramref name="rawInput"/> is <see langword="null"/>.
+	/// </exception>
+	public FileOperationPlan PlanCreate(string parentFolder, string rawInput, bool isFolder)
+	{
+		ArgumentNullException.ThrowIfNull(parentFolder);
+		ArgumentNullException.ThrowIfNull(rawInput);
+
+		string text = rawInput.Replace('\\', '/');
+
+		if (text.StartsWith('/'))
+			return Refuse("Create", "A name cannot start with a slash; type a path relative to the folder.");
+
+		string[] segments = text.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+		if (segments.Length == 0)
+			return Refuse("Create", "Type a name.");
+
+		FileOperationIssue? warning = null;
+
+		foreach (string segment in segments)
+		{
+			FileOperationIssue? issue = segment is "." or ".."
+				? new FileOperationIssue(FileOperationIssueSeverity.Error, $"\"{segment}\" is not a valid name.")
+				: NamePolicy.Validate(segment);
+
+			if (issue is { Severity: FileOperationIssueSeverity.Error })
+				return Refuse("Create", issue.Message);
+
+			warning ??= issue;
+		}
+
+		bool lastIsFolder = isFolder || text.EndsWith('/');
+		List<FileOperationStep> steps = [];
+		string current = parentFolder;
+
+		for (int index = 0; index < segments.Length; index++)
+		{
+			string segment = segments[index];
+			bool isLast = index == segments.Length - 1;
+			FileTreeEntry? existing = FindEntry(current, segment);
+
+			if (existing is { } entry)
+			{
+				if (isLast)
+					return Refuse("Create", $"\"{segment}\" already exists in this folder.");
+
+				if (!entry.IsDirectory)
+					return Refuse("Create", $"\"{segment}\" is a file, so it cannot hold \"{segments[index + 1]}\".");
+
+				current = entry.FilePath;
+				continue;
+			}
+
+			current = Combine(current, segment);
+			steps.Add(new FileOperationStep(!isLast || lastIsFolder ? FileOperationKind.CreateFolder : FileOperationKind.CreateFile, current));
+		}
+
+		return new FileOperationPlan($"Create {segments[^1]}", steps) { Issue = warning, ResultPaths = [current] };
+	}
+
+	/// <summary>Plans the rename of a file or a folder within its folder.</summary>
+	/// <param name="path">The item.</param>
+	/// <param name="newName">The new name: one segment, because a slash would move the item.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// A rename that only changes the case on a case-insensitive file system goes through a temporary name.
+	/// A file that the nesting policy of the planner puts under the item takes the new name that its rule gives,
+	/// after the item, so an undo puts them all back.
+	/// </remarks>
+	public FileOperationPlan PlanRename(string path, string newName)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		ArgumentNullException.ThrowIfNull(newName);
+
+		string name = Path.GetFileName(path);
+		string? parent = Path.GetDirectoryName(path);
+
+		if (parent is null)
+			return Refuse("Rename", "A root cannot be renamed.");
+
+		if (newName.Contains('/', StringComparison.Ordinal) || newName.Contains('\\', StringComparison.Ordinal))
+			return Refuse("Rename", "A name cannot contain a slash. Move the item to put it in another folder.");
+
+		FileOperationIssue? issue = NamePolicy.Validate(newName);
+
+		if (issue is { Severity: FileOperationIssueSeverity.Error })
+			return Refuse("Rename", issue.Message);
+
+		if (string.Equals(name, newName, StringComparison.Ordinal))
+			return new FileOperationPlan($"Rename {name}", []) { Issue = issue };
+
+		string destination = Combine(parent, newName);
+		FileTreeEntry? sibling = FindEntry(parent, newName);
+
+		if (sibling is { } other && !NamePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.FilePath), Path.GetFullPath(path)))
+			return Refuse("Rename", $"\"{newName}\" already exists in this folder.");
+
+		List<FileOperationStep> steps = [];
+
+		AddRename(steps, folder: parent, path, destination, viaTemporaryName: sibling is not null);
+
+		FileOperationIssue? nestedIssue = AddFollowingRenames(steps, folder: parent, name, newName);
+
+		return new FileOperationPlan($"Rename {name} to {newName}", steps) { Issue = issue ?? nestedIssue, ResultPaths = [destination] };
+	}
+
+	/// <summary>Finds the items that a move or a copy would put where another item is.</summary>
+	/// <param name="sourcePaths">The items to move or copy.</param>
+	/// <param name="targetFolder">The folder that receives them.</param>
+	/// <param name="isCopy">
+	/// Whether the items are copied, which gives an item that lands in its own folder a new name and no conflict.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="sourcePaths"/> or <paramref name="targetFolder"/> is <see langword="null"/>.
+	/// </exception>
+	public IReadOnlyList<FileConflict> FindTransferConflicts(IReadOnlyList<string> sourcePaths, string targetFolder, bool isCopy)
+	{
+		ArgumentNullException.ThrowIfNull(sourcePaths);
+		ArgumentNullException.ThrowIfNull(targetFolder);
+
+		List<FileConflict> conflicts = [];
+
+		foreach (string source in GetRoots(sourcePaths))
+		{
+			string name = Path.GetFileName(source);
+			bool sameFolder = SamePath(Path.GetDirectoryName(source), targetFolder);
+
+			if (sameFolder)
+				continue;
+
+			if (FindEntry(targetFolder, name) is { } existing)
+				conflicts.Add(new FileConflict(source, existing.FilePath, existing.IsDirectory));
+		}
+
+		return conflicts;
+	}
+
+	/// <summary>Plans the move or the copy of items into a folder.</summary>
+	/// <param name="sourcePaths">The items.</param>
+	/// <param name="targetFolder">The folder that receives them.</param>
+	/// <param name="mode">Whether the items move or are copied.</param>
+	/// <param name="resolutions">
+	/// What happens to each item that lands on an existing one, by the path of the item that moves or copies;
+	/// an item with no entry keeps both.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="sourcePaths"/> or <paramref name="targetFolder"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// An item whose name an earlier item of the same call already takes keeps both, whatever its resolution says,
+	/// because overwriting would destroy that earlier item.
+	/// </remarks>
+	public FileOperationPlan PlanTransfer(
+		IReadOnlyList<string> sourcePaths,
+		string targetFolder,
+		FileTransferMode mode,
+		IReadOnlyDictionary<string, FileConflictPolicy>? resolutions = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(sourcePaths);
+		ArgumentNullException.ThrowIfNull(targetFolder);
+
+		bool copy = mode == FileTransferMode.Copy;
+		string verb = copy ? "Copy" : "Move";
+
+		if (!_fileSystem.DirectoryExists(targetFolder))
+			return Refuse(verb, $"The folder \"{Path.GetFileName(targetFolder)}\" does not exist.");
+
+		List<FileOperationStep> steps = [];
+		List<string> results = [];
+		HashSet<string> planned = new(NamePolicy.Comparison.Comparer);
+		bool reversible = true;
+
+		foreach (string source in GetRoots(sourcePaths))
+		{
+			string name = Path.GetFileName(source);
+			bool isFolder = _fileSystem.DirectoryExists(source);
+
+			if (isFolder && LocalPath.IsDirectoryOrDescendant(LocalPath.Normalize(targetFolder), LocalPath.Normalize(source), NamePolicy.Comparison))
+				return Refuse(verb, $"The folder \"{name}\" cannot be {(copy ? "copied" : "moved")} into itself.");
+
+			bool sameFolder = SamePath(Path.GetDirectoryName(source), targetFolder);
+
+			if (sameFolder && !copy)
+				continue;
+
+			string destinationName = name;
+			bool overwrite = false;
+			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isFolder) : FindEntry(targetFolder, name);
+
+			if (existing is { } entry)
+			{
+				FileConflictPolicy policy = FileConflictPolicy.KeepBoth;
+
+				if (!sameFolder && resolutions is not null && resolutions.TryGetValue(source, out FileConflictPolicy resolved))
+					policy = resolved;
+
+				// An earlier item of this call lands on the name already, and overwriting would destroy it.
+				if (policy == FileConflictPolicy.Overwrite && planned.Contains(Combine(targetFolder, name)))
+					policy = FileConflictPolicy.KeepBoth;
+
+				if (policy == FileConflictPolicy.Skip)
+					continue;
+
+				if (policy == FileConflictPolicy.Cancel)
+					return Refuse(verb, "The operation was canceled.");
+
+				if (policy == FileConflictPolicy.Overwrite && entry.IsDirectory != isFolder)
+					return Refuse(verb, $"\"{name}\" cannot replace an item of another kind.");
+
+				if (policy == FileConflictPolicy.Overwrite)
+				{
+					overwrite = true;
+					reversible = false;
+				}
+				else
+				{
+					destinationName = FileNamePolicy.GetUniqueName(
+						name,
+						candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate))
+					);
+				}
+			}
+			else if (planned.Contains(Combine(targetFolder, name)))
+			{
+				destinationName = FileNamePolicy.GetUniqueName(
+					name,
+					candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate))
+				);
+			}
+
+			string destination = Combine(targetFolder, destinationName);
+
+			_ = planned.Add(destination);
+			results.Add(destination);
+
+			steps.Add(
+				new FileOperationStep(copy ? FileOperationKind.Copy : FileOperationKind.Move, destination)
+				{
+					SourcePath = source,
+					Overwrite = overwrite,
+				}
+			);
+		}
+
+		string label = steps.Count == 1 ? $"{verb} {Path.GetFileName(steps[0].SourcePath ?? string.Empty)}" : $"{verb} {steps.Count} items";
+
+		return new FileOperationPlan(label, steps) { ResultPaths = results, IsReversible = reversible };
+	}
+
+	/// <summary>Plans the delete of items, for good or into the trash.</summary>
+	/// <param name="paths">The items to delete.</param>
+	/// <param name="toTrash">
+	/// Whether the items move into a trash, which makes the plan reversible; a delete for good is not. Only a service
+	/// that has a trash runs such a plan.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
+	public FileOperationPlan PlanDelete(IReadOnlyList<string> paths, bool toTrash = false)
+	{
+		ArgumentNullException.ThrowIfNull(paths);
+
+		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationKind.Delete, path) { ToTrash = toTrash })];
+		string label = steps.Length == 1 ? $"Delete {Path.GetFileName(steps[0].FilePath)}" : $"Delete {steps.Length} items";
+
+		return new FileOperationPlan(label, steps) { IsReversible = toTrash };
+	}
+
+	/// <summary>Builds the plan that reverts steps that ran.</summary>
+	/// <param name="label">The label of the operation that ran.</param>
+	/// <param name="completedSteps">The steps that ran, in order.</param>
+	/// <returns>The inverse steps in reverse order, or <see langword="null"/> when a step cannot be reverted.</returns>
+	internal static FileOperationPlan? CreateInverse(string label, IReadOnlyList<FileOperationStep> completedSteps)
+	{
+		List<FileOperationStep> inverse = [];
+
+		foreach (FileOperationStep step in completedSteps.Reverse())
+		{
+			switch (step.Kind)
+			{
+				case FileOperationKind.CreateFolder:
+				case FileOperationKind.CreateFile:
+					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.FilePath) { OnlyIfEmpty = true });
+					break;
+
+				case FileOperationKind.Move when !step.Overwrite && step.SourcePath is not null:
+					inverse.Add(new FileOperationStep(FileOperationKind.Move, step.SourcePath) { SourcePath = step.FilePath });
+					break;
+
+				case FileOperationKind.Copy when !step.Overwrite:
+					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.FilePath));
+					break;
+
+				case FileOperationKind.Delete when step.ToTrash && step.TrashToken is { } token:
+					inverse.Add(new FileOperationStep(FileOperationKind.Restore, step.FilePath) { TrashToken = token });
+					break;
+
+				default:
+					return null;
+			}
+		}
+
+		return new FileOperationPlan($"Undo {label}", inverse);
+	}
+
+	/// <summary>Finds the folder that a paste into an item targets.</summary>
+	/// <param name="path">The item.</param>
+	/// <returns>
+	/// The item itself when it is a folder, otherwise the folder above it, or <see langword="null"/> when the path
+	/// has no parent.
+	/// </returns>
+	public string? GetFolderOf(string path) => _fileSystem.DirectoryExists(path) ? path : Path.GetDirectoryName(path);
+
+	// A rename that only changes the case of a name on a case-insensitive file system leaves the name taken, so it goes through a temporary name.
+	private static void AddRename(List<FileOperationStep> steps, string folder, string path, string destination, bool viaTemporaryName)
+	{
+		if (!viaTemporaryName)
+		{
+			steps.Add(new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = path });
+			return;
+		}
+
+		string temporary = Combine(folder, $".{Guid.NewGuid():N}.rename");
+
+		steps.Add(new FileOperationStep(FileOperationKind.Move, temporary) { SourcePath = path });
+		steps.Add(new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = temporary });
+	}
+
+	// Renames the files that nest under a renamed file, each by the name its rule gives. A file whose new name is invalid or taken by another item keeps
+	// its name, and the first of them is the warning of the plan.
+	private FileOperationIssue? AddFollowingRenames(List<FileOperationStep> steps, string folder, string name, string newName)
+	{
+		if (_nesting is null)
+			return null;
+
+		IReadOnlyList<FileTreeEntry> entries = ReadFolderOrEmpty(folder);
+		string[] files = [.. entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)];
+
+		if (!files.Contains(name, NamePolicy.Comparison.Comparer))
+			return null;
+
+		HashSet<string> taken = new(NamePolicy.Comparison.Comparer) { newName };
+		FileOperationIssue? warning = null;
+
+		foreach ((string nestedName, string renamed) in _nesting.GetFollowingNames(files, name, newName))
+		{
+			bool isSameFile = NamePolicy.NamesAreEqual(nestedName, renamed);
+			bool isTaken = taken.Contains(renamed) || (!isSameFile && entries.Any(entry => NamePolicy.NamesAreEqual(entry.Name, renamed)));
+
+			FileOperationIssue? problem = NamePolicy.Validate(renamed);
+
+			if (isTaken || problem is { Severity: FileOperationIssueSeverity.Error })
+			{
+				warning ??= new FileOperationIssue(
+					FileOperationIssueSeverity.Warning,
+
+					!isTaken && problem is { } invalid
+						? $"\"{nestedName}\" keeps its name: {invalid.Message}"
+						: $"\"{nestedName}\" keeps its name, because \"{renamed}\" exists."
+				);
+
+				continue;
+			}
+
+			_ = taken.Add(renamed);
+			AddRename(steps, folder, path: Combine(folder, nestedName), destination: Combine(folder, renamed), viaTemporaryName: isSameFile);
+		}
+
+		return warning;
+	}
+
+	private IReadOnlyList<FileTreeEntry> ReadFolderOrEmpty(string folder)
+	{
+		try
+		{
+			return _fileSystem.ReadFolder(folder);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return [];
+		}
+	}
+
+	private static FileOperationPlan Refuse(string label, string message) =>
+		new(label, []) { Issue = new FileOperationIssue(FileOperationIssueSeverity.Error, message) };
+
+	private static string Combine(string folder, string name) => LocalPath.Normalize(Path.Combine(folder, name));
+
+	private bool SamePath(string? left, string right) =>
+		left is not null && NamePolicy.Comparison.Comparer.Equals(LocalPath.Normalize(left), LocalPath.Normalize(right));
+
+	private FileTreeEntry? FindEntry(string folder, string name)
+	{
+		IReadOnlyList<FileTreeEntry> entries;
+
+		try
+		{
+			entries = _fileSystem.ReadFolder(folder);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return null;
+		}
+
+		foreach (FileTreeEntry entry in entries)
+		{
+			if (NamePolicy.NamesAreEqual(entry.Name, name))
+				return entry;
+		}
+
+		return null;
+	}
+
+	// An item below another item of the list moves, copies or deletes with it, so only the roots of the list take a step.
+	private List<string> GetRoots(IReadOnlyList<string> paths)
+	{
+		List<string> roots = [];
+		string[] normalized = [.. paths.Select(LocalPath.Normalize)];
+
+		for (int index = 0; index < normalized.Length; index++)
+		{
+			bool covered = false;
+
+			for (int other = 0; other < normalized.Length && !covered; other++)
+			{
+				covered =
+					other != index
+					&& !NamePolicy.Comparison.Comparer.Equals(normalized[index], normalized[other])
+					&& LocalPath.IsDirectoryOrDescendant(normalized[index], normalized[other], NamePolicy.Comparison);
+			}
+
+			if (!covered && !roots.Contains(normalized[index], NamePolicy.Comparison.Comparer))
+				roots.Add(normalized[index]);
+		}
+
+		return roots;
+	}
+}

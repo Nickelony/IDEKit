@@ -109,6 +109,17 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
+	public void Validate_OfANameThatOnlyWarns_MapsTheWarningToTheTreeListIssue()
+	{
+		using FileTreeTestHost host = new(namePolicy: FileNamePolicy.Linux);
+
+		TreeListEditIssue? issue = host.Policy.Validate(new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Create, ".config"));
+
+		Assert.AreEqual(TreeListEditSeverity.Warning, issue?.Severity);
+		Assert.IsFalse(string.IsNullOrEmpty(issue?.Message));
+	}
+
+	[TestMethod]
 	public void Validate_OnEveryKeyOfOneName_ReadsTheFolderOnce()
 	{
 		using FileTreeTestHost host = new();

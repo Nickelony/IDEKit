@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.FileOperations;
 using System.IO;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.DragAndDrop;

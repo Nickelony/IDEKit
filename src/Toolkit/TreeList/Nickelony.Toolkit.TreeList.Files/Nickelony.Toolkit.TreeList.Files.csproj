@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>UI-framework-neutral file source and file operations for a Nickelony tree list: the files of a folder kept current by a watcher, compact folders, file nesting, JetBrains-style nested creation, name validation, move, copy and rename plans with conflicts, and undo.</Description>
+		<Description>UI-framework-neutral file source and explorer rules for a Nickelony tree list: the files of a folder kept current by a watcher, compact folders, file nesting, and the drop, inline rename and clipboard rules over the file operations of Nickelony.Toolkit.FileOperations.</Description>
 		<PackageTags>tree;file-explorer;file-system;rename;drag-and-drop;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
@@ -11,10 +11,10 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\DragAndDrop\Nickelony.Toolkit.DragAndDrop\Nickelony.Toolkit.DragAndDrop.csproj" />
-		<ProjectReference Include="..\..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
+		<ProjectReference Include="..\..\Nickelony.Toolkit.FileOperations\Nickelony.Toolkit.FileOperations.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
-		<ProjectReference Include="..\..\Undo\Nickelony.Toolkit.Undo\Nickelony.Toolkit.Undo.csproj" />
+		<ProjectReference Include="..\..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
 	</ItemGroup>
 

@@ -316,7 +316,7 @@ A sentence cut below its subject and verb saves a word and costs the reader a se
 ```
 
 ```csharp
-// Before (src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files/FileConflict.cs)
+// Before (src/Toolkit/Nickelony.Toolkit.FileOperations/FileConflict.cs)
 /// <param name="DestinationPath">The path that is taken.</param>
 
 // After

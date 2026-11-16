@@ -585,7 +585,8 @@ the core and the engine packages.
 - **The tree list defers a Control press.** A Control press on a selected row of a multi-selection waits, as Explorer's
   does, and the release that started no drag toggles the row (section 6.2).
 - **The files package uses the core types.** `FileTreePolicy` is an `IDropPolicy` and an `IDragSourcePolicy`, casts
-  `DropRequest.TargetItem` and keeps its rules, and `FileOperationService` takes `TransferEffects`. A host policy for a
+  `DropRequest.TargetItem` and keeps its rules, and it maps the effect of a drop to the `FileTransferMode` that
+  `FileOperationService` takes, so the file operations reference no drag and drop. A host policy for a
   tree list works on a list box too.
 - **A drag between a tree list and a list box works.** Both are under one hub, so a row dragged from the tree list
   is a session that a `ListDropPolicy` reads with `TryGetItems<T>`, and a list item dropped on a tree list is the

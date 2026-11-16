@@ -180,28 +180,13 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.TreeList.Files: FileNameStyle",
-			"scenario: A host that stores its files on one known system checks names by the rules of that system instead of the portable ones (TreeListGuide)."
+			"Toolkit.FileOperations: FileNameStyle",
+			"scenario: A host that stores its files on one known system checks names by the rules of that system instead of the portable ones (FileOperationsGuide)."
 		),
 
 		(
-			"Toolkit.TreeList.Files: FileOperationPlan",
-			"scenario: A host previews what a creation, a rename or a delete would do, and shows the reason of a refusal before it runs anything (TreeListGuide)."
-		),
-
-		(
-			"Toolkit.TreeList.Files: FileOperationPlanner",
-			"scenario: A host asks the planner for the steps of an operation and reads them without running them (TreeListGuide)."
-		),
-
-		(
-			"Toolkit.TreeList.Files: FolderFileTrash",
-			"scenario: A host that keeps deleted items in a trash folder of its own gives the service a FolderFileTrash, so a delete undoes (TreeListGuide)."
-		),
-
-		(
-			"Toolkit.TreeList.Files: FoldersChangedEventArgs",
-			"scenario: A host with a second view of a folder reloads the folders that an operation of the explorer changed (TreeListGuide)."
+			"Toolkit.FileOperations: FolderFileTrash",
+			"scenario: A host that keeps deleted items in a trash folder of its own gives the service a FolderFileTrash, so a delete undoes (FileOperationsGuide)."
 		),
 
 		(

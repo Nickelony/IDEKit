@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.TreeList.Files;
+using Nickelony.Toolkit.FileOperations;
 
 namespace Nickelony.CodeKit.Documents.Views.TreeList;
 

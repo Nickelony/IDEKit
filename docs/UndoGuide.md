@@ -199,7 +199,7 @@ oldest entries beyond a budget that the entries estimate, and it keeps the newes
 The histories of the other packages live in the same tracker, so one undo order serves all of them:
 
 - **A tree of files.** `FileOperationService` takes an `UndoHistory` and records each operation in it, and the
-  [tree list guide](TreeListGuide.md#undo) describes what refuses an undo.
+  [file operations guide](FileOperationsGuide.md#undo) describes what refuses an undo.
 - **An editor document.** `DocumentHistoryTracker` keeps one history for each document that a view shows, and an
   `EditorUndoRecorder` mirrors the undo stack of the editor into it. The
   [document views guide](DocumentViewsGuide.md#undo-and-redo-of-a-document) owns the rules, and its

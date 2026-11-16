@@ -92,7 +92,7 @@ public sealed class FileClipboardService
 			.TransferAsync(
 				sourcePaths: snapshot.Paths,
 				targetFolder: folder,
-				effect: isCut ? TransferEffects.Move : TransferEffects.Copy,
+				mode: isCut ? FileTransferMode.Move : FileTransferMode.Copy,
 				cancellationToken
 			)
 			.ConfigureAwait(false);

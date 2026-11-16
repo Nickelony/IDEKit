@@ -1,30 +1,30 @@
 #nullable enable
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.<Clone>$() -> Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks!
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Created.get -> System.Func<Nickelony.Toolkit.TreeList.Files.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Created.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Created.init -> void
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Deleted.get -> System.Func<Nickelony.Toolkit.TreeList.Files.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Deleted.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Deleted.init -> void
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.DeleteFailed.get -> System.Func<Nickelony.Toolkit.TreeList.Files.FileOperationStep!, System.Exception!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.DeleteFailed.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Exception!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.DeleteFailed.init -> void
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Deleting.get -> System.Func<Nickelony.Toolkit.TreeList.Files.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Deleting.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Deleting.init -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.DocumentFileOperationHooks() -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Equals(Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks? other) -> bool
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Moved.get -> System.Func<Nickelony.Toolkit.TreeList.Files.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Moved.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks.Moved.init -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.TreeList.Files.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant.DocumentFileOperationParticipant(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationHooks? hooks = null) -> void
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant.FailedAsync(Nickelony.Toolkit.TreeList.Files.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.TreeList.Files.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant.FailedAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.Copy(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.CreateDirectory(string! path) -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.CreateFile(string! path) -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.DirectoryExists(string! path) -> bool
-Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.DocumentWritableFileTreeFileSystem(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem? inner = null) -> void
+Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.DocumentWritableFileTreeFileSystem(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem? inner = null) -> void
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.FileExists(string! path) -> bool
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
 Nickelony.CodeKit.Documents.Views.TreeList.DocumentWritableFileTreeFileSystem.GetFileLength(string! path) -> long

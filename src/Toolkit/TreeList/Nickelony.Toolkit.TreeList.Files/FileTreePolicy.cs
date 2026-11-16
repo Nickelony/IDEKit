@@ -89,7 +89,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 				? planner.PlanRename(item.FilePath, request.Text)
 				: planner.PlanCreate(GetParentFolder(request), request.Text, request.IsContainer);
 
-		return plan.Issue;
+		return plan.Issue is { } issue ? ToEditIssue(issue) : null;
 	}
 
 	/// <inheritdoc/>
@@ -208,7 +208,12 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 			return TransferResult.Canceled();
 
 		FileOperationResult result = await _service
-			.TransferAsync(sourcePaths: sources, targetFolder: target, effect: decision.Effect, cancellationToken)
+			.TransferAsync(
+				sourcePaths: sources,
+				targetFolder: target,
+				mode: decision.Effect == TransferEffects.Copy ? FileTransferMode.Copy : FileTransferMode.Move,
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 
 		object[] arrived = [.. result.ResultPaths];
@@ -223,6 +228,9 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 			_ => TransferResult.Failed(result.Message ?? "The operation did not complete."),
 		};
 	}
+
+	private static TreeListEditIssue ToEditIssue(FileOperationIssue issue) =>
+		new(issue.Severity == FileOperationIssueSeverity.Error ? TreeListEditSeverity.Error : TreeListEditSeverity.Warning, issue.Message);
 
 	// The disk changed, so the folders that the name check remembered are old.
 	private void ForgetListings() => Volatile.Write(ref _namePlanner, _service.Planner.WithListingCache(s_listingLifetime));

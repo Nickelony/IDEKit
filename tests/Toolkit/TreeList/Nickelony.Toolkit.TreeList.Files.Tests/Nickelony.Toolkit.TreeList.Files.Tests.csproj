@@ -16,6 +16,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\TestSupport\FakeWritableFileTree.cs" Link="TestSupport\FakeWritableFileTree.cs" />
+		<Compile Include="..\..\TestSupport\ScriptedConflictResolver.cs" Link="TestSupport\ScriptedConflictResolver.cs" />
 		<Compile Include="..\..\..\TestSupport\FakePumpedUiThread.cs" Link="TestSupport\FakePumpedUiThread.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\TestSupport\OwnerThreadTestClassAttribute.cs" Link="TestSupport\OwnerThreadTestClassAttribute.cs" />
@@ -36,8 +38,10 @@
 		<Using Include="Nickelony.Toolkit.DragAndDrop" />
 		<Using Include="Nickelony.Toolkit.DragAndDrop.Adapters" />
 		<Using Include="Nickelony.Toolkit.FileEnumeration" />
+		<Using Include="Nickelony.Toolkit.FileOperations" />
 		<Using Include="Nickelony.Toolkit.FileWatching" />
 		<Using Include="Nickelony.Toolkit.LocalPaths" />
+		<Using Include="Nickelony.Toolkit.Testing" />
 		<Using Include="Nickelony.Toolkit.TreeList" />
 		<Using Include="Nickelony.Toolkit.Undo" />
 	</ItemGroup>

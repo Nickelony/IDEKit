@@ -91,6 +91,8 @@ command and a runnable example.
   [atomic files guide](AtomicFilesGuide.md).
 - To watch the files of a folder and receive them as coalesced batches of changes, read the
   [file watching guide](FileWatchingGuide.md).
+- To create, rename, move, copy and delete files with a plan first, a conflict question, a trash and undo, read the
+  [file operations guide](FileOperationsGuide.md).
 - To run an external process to completion and capture its output, read the [subprocess guide](SubprocessGuide.md).
 - To keep asynchronous work consistent with latest-request gates, a debouncer and a UI-dispatcher contract, read the
   [async coordination guide](AsyncCoordinationGuide.md).

@@ -1,7 +1,7 @@
+using Nickelony.Toolkit.FileOperations;
 using System.IO;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.TreeList;
-using Nickelony.Toolkit.TreeList.Files;
 using Nickelony.Toolkit.Undo;
 
 #if AVALONIA

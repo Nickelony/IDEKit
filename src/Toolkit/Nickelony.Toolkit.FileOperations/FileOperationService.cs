@@ -1,0 +1,242 @@
+namespace Nickelony.Toolkit.FileOperations;
+
+/// <summary>
+/// The host-facing facade of the file operations: it plans an operation, asks the user about conflicts, runs the steps
+/// through the participants, records the undo entry and tells the host which folders changed.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The methods run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host
+/// that updates a window from the event marshals to its UI thread. An operation that cannot be undone,
+/// such as a permanent delete or a move that replaces an item, records a barrier in the undo history,
+/// because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/>
+/// deletes into the trash instead, and that delete undoes. The entry of an operation joins the group that is open
+/// in the calling flow, so an operation that a command runs is part of the step of that command.
+/// </para>
+/// </remarks>
+public sealed class FileOperationService
+{
+	private readonly IWritableFileTreeFileSystem _fileSystem;
+	private readonly FileOperationRunner _runner;
+	private readonly IFileConflictResolver? _conflictResolver;
+	private readonly IFileTrash? _trash;
+
+	/// <summary>Creates a service.</summary>
+	/// <param name="fileSystem">The file system to change.</param>
+	/// <param name="namePolicy">
+	/// The naming rules, or <see langword="null"/> for the rules of the current platform.
+	/// </param>
+	/// <param name="participants">The participants that follow each step, or <see langword="null"/> for none.</param>
+	/// <param name="conflictResolver">
+	/// Settles the conflicts of a move or a copy, or <see langword="null"/> to keep both items.
+	/// </param>
+	/// <param name="history">
+	/// The undo history to record in, or <see langword="null"/> for the history of a tracker that the service creates.
+	/// </param>
+	/// <param name="trash">
+	/// Receives the items that <see cref="DeleteAsync"/> removes, so the delete can be undone,
+	/// or <see langword="null"/> to delete for good.
+	/// </param>
+	/// <param name="nesting">
+	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename
+	/// of one item.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
+	public FileOperationService(
+		IWritableFileTreeFileSystem fileSystem,
+		FileNamePolicy? namePolicy = null,
+		IReadOnlyList<IFileOperationParticipant>? participants = null,
+		IFileConflictResolver? conflictResolver = null,
+		UndoHistory? history = null,
+		IFileTrash? trash = null,
+		FileNestingPolicy? nesting = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(fileSystem);
+
+		_fileSystem = fileSystem;
+		_runner = new FileOperationRunner(fileSystem, participants, trash);
+		_conflictResolver = conflictResolver;
+		_trash = trash;
+
+		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting);
+		History = history ?? new UndoTracker().CreateHistory(this);
+	}
+
+	/// <summary>Raised after an operation, an undo or a redo changed the content of folders.</summary>
+	public event EventHandler<FoldersChangedEventArgs>? FoldersChanged;
+
+	/// <summary>
+	/// The planner the service plans with, which a policy also uses to check a name while the user types.
+	/// </summary>
+	public FileOperationPlanner Planner { get; }
+
+	/// <summary>The operations that can be undone and redone.</summary>
+	public UndoHistory History { get; }
+
+	/// <summary>Creates a file or a folder, and the folders above it that do not exist.</summary>
+	/// <param name="parentFolder">The folder that receives the item.</param>
+	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
+	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	public Task<FileOperationResult> CreateAsync(string parentFolder, string rawInput, bool isFolder, CancellationToken cancellationToken) =>
+		RunAsync(Planner.PlanCreate(parentFolder, rawInput, isFolder), cancellationToken);
+
+	/// <summary>
+	/// Renames a file or a folder, and the files nested under a file when the service has a nesting policy.
+	/// </summary>
+	/// <param name="path">The item.</param>
+	/// <param name="newName">The new name.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken) =>
+		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
+
+	/// <summary>
+	/// Moves or copies items into a folder, asking the resolver what to do with an item that lands on an existing one.
+	/// </summary>
+	/// <param name="sourcePaths">The items.</param>
+	/// <param name="targetFolder">The folder that receives them.</param>
+	/// <param name="mode">Whether the items move or are copied.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	public async Task<FileOperationResult> TransferAsync(
+		IReadOnlyList<string> sourcePaths,
+		string targetFolder,
+		FileTransferMode mode,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(sourcePaths);
+		ArgumentNullException.ThrowIfNull(targetFolder);
+
+		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, targetFolder, mode == FileTransferMode.Copy);
+		Dictionary<string, FileConflictPolicy>? resolutions = null;
+
+		if (conflicts.Count > 0 && _conflictResolver is not null)
+		{
+			IReadOnlyList<FileConflictPolicy> answers;
+
+			try
+			{
+				answers = await _conflictResolver.ResolveAsync(conflicts, cancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				return CreateCanceledResult();
+			}
+
+			if (answers.Count != conflicts.Count || answers.Contains(FileConflictPolicy.Cancel))
+				return CreateCanceledResult();
+
+			resolutions = new Dictionary<string, FileConflictPolicy>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
+
+			for (int index = 0; index < conflicts.Count; index++)
+				resolutions[conflicts[index].SourcePath] = answers[index];
+		}
+
+		return await RunAsync(Planner.PlanTransfer(sourcePaths, targetFolder, mode, resolutions), cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// Deletes items into the trash when the service has one, so the delete undoes; otherwise, deletes them for good.
+	/// </summary>
+	/// <param name="paths">The items.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
+		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
+
+	/// <summary>
+	/// Deletes items for good, whether or not the service has a trash, which empties the undo history.
+	/// </summary>
+	/// <param name="paths">The items.</param>
+	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
+		RunAsync(Planner.PlanDelete(paths), cancellationToken);
+
+	private static FileOperationResult CreateCanceledResult() =>
+		new(FileOperationOutcome.Canceled, [], []) { Message = "The operation was canceled." };
+
+	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
+	{
+		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken).ConfigureAwait(false);
+
+		if (result.CompletedSteps.Count > 0)
+		{
+			RecordHistory(plan, result);
+			RaiseFoldersChanged(result);
+		}
+
+		return result;
+	}
+
+	private void RecordHistory(FileOperationPlan plan, FileOperationResult result)
+	{
+		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps) : null;
+		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
+
+		if (inverse is null || copies is null)
+		{
+			History.RecordBarrier(plan.Label);
+			return;
+		}
+
+		History.Record(
+			new FileOperationUndoEntry(
+				forward: plan with
+				{
+					Steps = result.CompletedSteps,
+				},
+
+				inverse,
+				runner: _runner,
+				fileSystem: _fileSystem,
+				trash: _trash,
+				changed: RaiseFoldersChanged,
+				pathComparer: Planner.NamePolicy.Comparison.Comparer,
+				copies
+			)
+		);
+	}
+
+	private void RaiseFoldersChanged(FileOperationResult result)
+	{
+		if (result.CompletedSteps.Count == 0)
+			return;
+
+		List<string> created = [];
+		List<string> deleted = [];
+
+		foreach (FileOperationStep step in result.CompletedSteps)
+		{
+			switch (step.Kind)
+			{
+				case FileOperationKind.Delete:
+					deleted.Add(step.FilePath);
+					break;
+
+				case FileOperationKind.Move:
+					created.Add(step.FilePath);
+
+					if (step.SourcePath is not null)
+						deleted.Add(step.SourcePath);
+
+					break;
+
+				default:
+					// A copy leaves its source in place, so it expects no deletion; a restore brings the item back to its path.
+					created.Add(step.FilePath);
+					break;
+			}
+		}
+
+		FoldersChanged?.Invoke(
+			this,
+
+			new FoldersChangedEventArgs(
+				folderPaths: result.ChangedFolders,
+				createdPaths: created,
+				deletedPaths: deleted,
+				steps: result.CompletedSteps
+			)
+		);
+	}
+}

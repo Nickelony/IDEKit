@@ -151,22 +151,11 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
   keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, a rename edits the
   name of the deepest folder, and a new sibling splits the row on the next reload.
-- **Nesting puts a generated file under its source.** `FileTreeSourceOptions.Nesting` takes a `FileNestingPolicy`, a
-  list of `FileNestingRule` values that each give a parent name and the names that nest under it: `*.razor` with
-  `${capture}.razor.cs` puts `Counter.razor.cs` under `Counter.razor`, where the `*` matches at least one character and
-  `${capture}` repeats it. A parent without a `*`, such as `appsettings.json`, names one file, and a child may use `*`
-  for any text, as in `appsettings.*.json`. `FileNestingPolicy.Default` covers .NET markup and designer files, T4
-  templates, the outputs of TypeScript, JavaScript and the style preprocessors, the environment files of
-  `appsettings.json` and the lock files of `package.json`, and a host adds rules to `FileNestingPolicy.DefaultRules`.
-  Nesting is one level: a file whose parent is nested goes under that parent's parent, a file with two parents goes under
-  the one of the earlier rule, and files whose parents go round in a circle nest under none. The nested files are the
-  child rows of the file item and come with the listing of its folder, so they need no read of their own.
-- **A rename carries the nested files.** With the same policy given to `FileOperationService`, renaming `Counter.razor`
-  to `Clicker.razor` also renames `Counter.razor.cs` and the files nested under that, as one undoable operation. A nested
-  file whose new name is taken or invalid keeps its name and the plan warns, and a file that a rule names without a
-  capture, such as `package-lock.json`, stays. A move, a copy and a delete act on the rows selected, so a host that wants
-  the nested files along selects them too. `GetAncestorKeys` ends with the file that a nested file goes under, which takes a
-  read of its folder.
+- **Nesting puts a generated file under its source.** `FileTreeSourceOptions.Nesting` takes a `FileNestingPolicy`,
+  whose [rules](FileOperationsGuide.md#nested-files) say that `Counter.razor.cs` goes under `Counter.razor`. The nested
+  files are the child rows of the file item and come with the listing of its folder, so they need no read of their own.
+  A move, a copy and a delete act on the rows selected, so a host that wants the nested files along selects them too.
+  `GetAncestorKeys` ends with the file that a nested file goes under, which takes a read of its folder.
 - **The filter reaches the whole folder.** `FileTreeSource` implements `ITreeListFilterSource`, so a filter text finds a
   name in a folder that no row opened. The first search reads every folder below the root into an index, on a pool
   thread, and the reloads of folders, the tree's own and the watcher's, keep the index current; `Refresh` of the whole
@@ -187,23 +176,12 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   same path does. A moved or renamed item keeps its expanded and selected items below it, because `Follow` reports the
   move as a `Replaced` change with a key map before it reloads. A watcher that fails while it runs is replaced after a short pause, the whole tree reloads because
   the failed watcher dropped its changes, and `FileWatchFailed` is raised.
-- **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file, both
-  slashes separate on every system, a trailing slash makes the last segment a folder, and a leading slash, a segment
-  of dots and a segment that is a file in the middle are refused. A name is never trimmed.
-- **A name is checked per file system.** `FileNamePolicy` has a preset for each `FileNameStyle`, Windows, Linux, macOS and a
-  portable one: it refuses the reserved device names and a trailing dot on Windows, counts bytes on Linux, warns about the
-  colon on macOS, and compares names by the case and normalization rules of the system. The check of a name typed in the
-  box runs on every key, so the policy reads each folder once for a few seconds, and the operation plans again against the
-  disk.
-- **A plan comes first.** `FileOperationPlanner` returns a `FileOperationPlan`, the steps of an operation or the reason it
-  is refused, reading the disk and changing nothing. `FileOperationService` carries the steps out one at a time and stops at
-  the first that fails, is refused or is canceled.
-- **The folders that changed are reported.** `FoldersChanged` carries a `FoldersChangedEventArgs` with the folders an
-  operation touched, on the thread that ran it, so a second view of a folder reloads it.
-- **A move or copy settles conflicts once.** `FileOperationService` collects the items that land on existing ones and
-  asks the `IFileConflictResolver` a single time; the answer, given per item, is to keep both under the next free name,
-  skip, overwrite or cancel. Two items of one name never overwrite each other: the second keeps both, whatever its answer.
-  A folder is never moved or copied into itself, and a move into the folder the item is in changes nothing.
+- **The operations are the `FileOperationService` of [`Nickelony.Toolkit.FileOperations`](FileOperationsGuide.md).** A
+  creation, a rename, a move, a copy and a delete are planned before they run, checked by the naming rules of a file
+  system, settled once for the conflicts and recorded for undo. `FileTreePolicy` maps a refusal of the plan to the
+  `TreeListEditIssue` of the edit box, and the effect of a drop to a `FileTransferMode`. The check of a name typed in the
+  box runs on every key, so the policy reads each folder once for a few seconds, and the operation plans again against
+  the disk.
 - **A move can ask first.** `FileTreePolicy.ConfirmMove` receives the items and the folder of a drag that would move
   them, once for each drop and before the conflict question, and an answer of `false` cancels the drop and changes
   nothing. A copy never asks, and neither does a move from another application, because that application deletes its
@@ -215,24 +193,13 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   the undo apply, and a paste of cut files empties the clipboard once they moved. Files that a file manager put there
   paste as a copy, or as a move when it cut them. The cut flag travels in the format of the system, and a system with
   none, such as macOS, hands a cut back as a copy, so the service remembers its own cut.
-- **A document store joins through a participant.** `IFileOperationParticipant` sees each step before and after it
-  runs and can refuse it, so an editor host keeps open documents in step with a rename and keeps unsaved ones from a delete,
-  without this package knowing the store. The package `Nickelony.CodeKit.Documents.Views.TreeList` does that for a host with
-  a document store: `DocumentWritableFileTreeFileSystem` moves and deletes the file of an open document through the view
-  coordinator, so the document is re-keyed and its views follow or close, and `DocumentFileOperationParticipant` refuses
-  a delete that would lose unsaved text, edits that a view has not published included. A host reacts to a create, a move
-  and a delete through the `DocumentFileOperationHooks` it gives the participant.
-- **A delete goes to the trash when the service has one.** `DeleteAsync` hands each item to the `IFileTrash` that the
-  service was given, and `DeletePermanentlyAsync` deletes for good. `FolderFileTrash` keeps the items in a folder, one
-  subfolder for each delete, which should lie outside the folder the tree shows. The recycle bin of a system needs native
-  code for each system to restore an item, so the package leaves it to a host that implements `IFileTrash` over it. A
-  participant sees a trashed delete as a `Delete` step with `ToTrash` set, and its undo as a `Restore` step.
-- **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move, a copy and a delete
-  into the trash as an entry of its `UndoHistory`. A permanent delete and a move that overwrites record a barrier
-  instead, because an undo of an older entry would act on a state that is gone. The undo of a copy deletes the copy, so
-  the entry blocks it once a file of the copy was edited or a file was added to it. The undo of a trashed delete is
-  blocked while the name or the folder above it is taken or gone, and obsolete, so the history drops the entry, once the
-  trash lost the item.
+- **A document store joins through a participant.** `Nickelony.CodeKit.Documents.Views.TreeList` keeps the open
+  documents in step with a rename or a move in the explorer, closes them after a delete, and refuses a delete that would
+  lose unsaved text; the [file operations guide](FileOperationsGuide.md#participants) describes the participant.
+- **A delete goes to the trash when the service has one, and undo reverts what ran.** The
+  [file operations guide](FileOperationsGuide.md#the-trash) owns the trash, and its
+  [undo section](FileOperationsGuide.md#undo) owns what an undo refuses. A folder for the trash should lie outside the
+  folder the tree shows.
 
 A drop on the tree follows the zones of a sorted tree: a folder takes the items, a file passes them to its folder, and
 empty space means the root. A drag inside the tree moves, files from the system copy, and Control turns a move into a copy.
@@ -291,16 +258,3 @@ shared source, so both answer the same way. The view is a lookless control that 
 The WPF and Avalonia [samples](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) show the explorer
 over a real folder, with nested creation, inline rename, undo and a conflict question, and two lists of different item
 types that copy items between them.
-
-## Undo
-
-`FileOperationService.History` is an `UndoHistory` of [`Nickelony.Toolkit.Undo`](UndoGuide.md), the one history type
-of the toolkit. A host passes the history of its tracker to the service, so the operations of the tree undo in the
-order of the typing and the commands around them, and a service built without one creates its own. The service
-records each operation in the group that is open in the calling flow, so an operation that a command runs is a part
-of the step of that command.
-
-An undo or a redo of an operation ends in one of three ways that the [undo guide](UndoGuide.md#barriers-and-failures)
-describes: a run that was canceled before its first step is `Canceled`, one whose first step was refused or failed is
-`Refused` and keeps the entry, and one that stopped after a step is `Failed` and sets a barrier, because the disk was
-changed halfway. The [undo history design](UndoHistoryDesign.md) records the reasons.

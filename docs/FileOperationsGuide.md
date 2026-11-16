@@ -1,0 +1,117 @@
+# File operations guide
+
+`Nickelony.Toolkit.FileOperations` creates, renames, moves, copies and deletes files and folders for any
+application. It plans each operation before it touches the disk, settles name conflicts once, lets a document store
+join each step, and records every operation in an undo history. The package draws nothing and references no tree
+list, no drag and drop and no UI framework, so a menu command or a script takes it alone. The
+[tree list guide](TreeListGuide.md#files) shows the file tree that runs on it.
+
+## Example
+
+```csharp
+using Nickelony.Toolkit.FileOperations;
+
+var service = new FileOperationService(LocalWritableFileTreeFileSystem.Instance);
+
+// "a/b/c.txt" creates both folders and the file as one undoable operation.
+await service.CreateAsync(@"C:\Projects\Sample", "a/b/c.txt", isFolder: false, CancellationToken.None);
+await service.RenameAsync(@"C:\Projects\Sample\a\b\c.txt", "d.txt", CancellationToken.None);
+await service.TransferAsync(
+    [@"C:\Projects\Sample\a\b\d.txt"], @"C:\Projects\Sample", FileTransferMode.Move, CancellationToken.None);
+
+await service.History.UndoAsync();
+```
+
+## Plans
+
+- **A plan comes first.** `FileOperationPlanner` returns a `FileOperationPlan`, the steps of an operation or the
+  reason it is refused, reading the disk and changing nothing. `FileOperationService` carries the steps out one at a
+  time and stops at the first that fails, is refused or is canceled.
+- **A refusal or a warning is a `FileOperationIssue`.** Its severity is `Error` when the plan has no steps and
+  `Warning` when the plan runs and the user should read the message, such as a nested file that kept its name.
+- **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file,
+  both slashes separate on every system, a trailing slash makes the last segment a folder, and a leading slash, a
+  segment of dots and a segment that is a file in the middle are refused. A name is never trimmed.
+- **A name is checked per file system.** `FileNamePolicy` has a preset for each `FileNameStyle`, Windows, Linux, macOS
+  and a portable one: it refuses the reserved device names and a trailing dot on Windows, counts bytes on Linux, warns
+  about the colon on macOS, and compares names by the case and normalization rules of the system. A check on every key
+  of an edit box reads each folder through `FileOperationPlanner.WithListingCache`, and the operation plans again
+  against the disk.
+- **The disk is a seam.** `IWritableFileTreeFileSystem` adds the changing members to the reading ones of
+  `Nickelony.Toolkit.FileEnumeration`, so a host with a virtual or remote file system supplies its own, and
+  `LocalWritableFileTreeFileSystem` works on the local disk.
+
+## Move, copy and conflicts
+
+`FileTransferMode.Move` moves the items and `FileTransferMode.Copy` copies them. A move, a copy and a delete act on
+the roots of the paths given: an item below another given item goes along with it. A folder is never moved or copied
+into itself, and a move into the folder the item is in changes nothing.
+
+`FileOperationService` collects the items that land on existing ones and asks the `IFileConflictResolver` a single
+time. The answer, given per item as a `FileConflictPolicy`, is to keep both under the next free name, skip,
+overwrite or cancel. Two items of one name never overwrite each other: the second keeps both, whatever its answer.
+With no resolver, every conflict keeps both.
+
+## Nested files
+
+`FileNestingPolicy` lists `FileNestingRule` values that each give a parent name and the names that nest under it:
+`*.razor` with `${capture}.razor.cs` puts `Counter.razor.cs` under `Counter.razor`, where the `*` matches at least one
+character and `${capture}` repeats it. A parent without a `*`, such as `appsettings.json`, names one file, and a child
+may use `*` for any text, as in `appsettings.*.json`. `FileNestingPolicy.Default` covers .NET markup and designer files,
+T4 templates, the outputs of TypeScript, JavaScript and the style preprocessors, the environment files of
+`appsettings.json` and the lock files of `package.json`, and a host adds rules to `FileNestingPolicy.DefaultRules`.
+Nesting is one level: a file whose parent is nested goes under that parent's parent, a file with two parents goes under
+the one of the earlier rule, and files whose parents go round in a circle nest under none.
+
+The service takes the same policy as a file tree does, and renaming
+`Counter.razor` to `Clicker.razor` also renames `Counter.razor.cs` and the files nested under that, as one undoable
+operation. A nested file whose new name is taken or invalid keeps its name and the plan warns, and a file that a rule
+names without a capture, such as `package-lock.json`, stays. A move, a copy and a delete act on the items given, so a
+host that wants the nested files along passes them too. The [tree list guide](TreeListGuide.md#files) shows how the
+rows nest.
+
+## Participants
+
+An `IFileOperationParticipant` sees each step before and after it runs and can refuse it. An editor host keeps open
+documents in step with a rename and keeps unsaved ones from a delete, and the package knows no store. The members run
+on a pool thread, one step at a time, in the order of registration. `Nickelony.CodeKit.Documents.Views.TreeList`
+supplies the participant and the file system for a host with a `Nickelony.CodeKit.Documents` store: a move or a delete
+goes through the view coordinator, so the document is re-keyed and its views follow or close, and a delete that would
+lose unsaved text, edits that a view has not published included, is refused.
+
+## The trash
+
+`DeleteAsync` hands each item to the `IFileTrash` that the service was given, and `DeletePermanentlyAsync` deletes for
+good. `FolderFileTrash` keeps the items in a folder, one subfolder for each delete, which should lie outside any folder
+a file tree shows. The recycle bin of a system needs native code for each system to restore an item, so the package
+leaves it to a host that implements `IFileTrash` over it. A participant sees a trashed delete as a `Delete` step with
+`ToTrash` set, and its undo as a `Restore` step.
+
+## Undo
+
+`FileOperationService.History` is an `UndoHistory` of [`Nickelony.Toolkit.Undo`](UndoGuide.md), the one history type of
+the toolkit. A host passes the history of its tracker to the service, so the operations undo in the order of the
+typing and the commands around them, and a service built without one creates its own. The service records each
+operation in the group that is open in the calling flow, so an operation that a command runs is a part of the step of
+that command.
+
+- **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move, a copy and a
+  delete into the trash as an entry of its history.
+- **A barrier replaces an entry that cannot revert.** A permanent delete and a move that overwrites record a barrier,
+  because an undo of an older entry would act on a state that is gone.
+- **The undo of a copy can be blocked.** It deletes the copy, so the entry blocks it once a file of the copy was edited
+  or a file was added to it.
+- **The undo of a trashed delete can be blocked.** It waits while the name or the folder above it is taken or gone, and
+  it is obsolete, so the history drops the entry, once the trash lost the item.
+
+An undo or a redo of an operation ends in one of three ways that the [undo guide](UndoGuide.md#barriers-and-failures)
+describes: a run that was canceled before its first step is `Canceled`, one whose first step was refused or failed is
+`Refused` and keeps the entry, and one that stopped after a step is `Failed` and sets a barrier, because the disk was
+changed halfway. The [undo history design](UndoHistoryDesign.md) records the reasons.
+
+## Reporting changes
+
+`FoldersChanged` carries a `FoldersChangedEventArgs` with the folders an operation, an undo or a redo touched, the items
+that appeared and disappeared, and the steps that ran. It is raised on the thread that ran the operation, a pool thread,
+so a host that updates a window from it marshals to its UI thread. A file tree reloads the folders from it, and a second
+view of a folder does the same.

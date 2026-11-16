@@ -458,7 +458,7 @@ Done when each refusal sets the flag from what the history did, a test pins a bl
 the sample says that the step is gone.
 
 ### UNDO-4 - Check a redo of a tree operation before it moves anything
-**Value 40 · S · design · Nickelony.Toolkit.TreeList.Files**
+**Value 40 · S · design · Nickelony.Toolkit.FileOperations**
 
 `FileOperationUndoEntry` has a check for the undo and none for the redo, so the redo of a move of several items onto a
 name that was taken since runs, stops after a step and sets a barrier, where the undo answers blocked before it changes

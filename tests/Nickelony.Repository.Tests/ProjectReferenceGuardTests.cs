@@ -110,7 +110,7 @@ public sealed class ProjectReferenceGuardTests
 			["CodeKit.Documents.Views", "CodeKit.Documents.Views.Docking", "Toolkit.AsyncCoordination", "Toolkit.Windowing", "Toolkit.Windowing.Wpf"]
 		),
 
-		("CodeKit.Documents.Views.TreeList", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TreeList.Files"]),
+		("CodeKit.Documents.Views.TreeList", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.FileOperations", "Toolkit.LocalPaths"]),
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
 		("Toolkit.Subprocess.Windows", []),
 		("Toolkit.FileAssociation", ["Toolkit.Subprocess"]),
@@ -125,6 +125,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.UserPipes", []),
 		("Toolkit.SingleInstance", ["Toolkit.AsyncCoordination", "Toolkit.UserPipes"]),
 		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
+		("Toolkit.FileOperations", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.Undo"]),
 		("Toolkit.FileSearch", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TextFiles", "Toolkit.TextSearch"]),
 		("Toolkit.TextSearch", []),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),
@@ -207,7 +208,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"Toolkit.TreeList.Files",
-			["Toolkit.TreeList", "Toolkit.DragAndDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.Undo"]
+			["Toolkit.TreeList", "Toolkit.DragAndDrop", "Toolkit.FileEnumeration", "Toolkit.FileOperations", "Toolkit.FileWatching", "Toolkit.LocalPaths"]
 		),
 
 		("Toolkit.Theming", []),

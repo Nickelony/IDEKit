@@ -890,8 +890,9 @@ No editor binding package references the document store, so an editor-only host 
 A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views` and, for AvalonEdit or
 AvaloniaEdit, the `EditorDocumentView` of `Nickelony.CodeKit.Documents.Views.Wpf` or `.Avalonia`; another editor control derives
 its view from `DocumentTextViewBase`, which the
-[document views guide](DocumentViewsGuide.md#an-editor-view) covers. A host with a file explorer built on
-`Nickelony.Toolkit.TreeList.Files` adds `Nickelony.CodeKit.Documents.Views.TreeList`, so a rename or a delete in the explorer
-re-keys or closes the open documents, as the [tree list guide](TreeListGuide.md#files) describes. The
+[document views guide](DocumentViewsGuide.md#an-editor-view) covers. A host that runs its file operations with
+`Nickelony.Toolkit.FileOperations`, such as a file explorer built on `Nickelony.Toolkit.TreeList.Files`, adds
+`Nickelony.CodeKit.Documents.Views.TreeList`, so a rename or a delete re-keys or closes the open documents, as the
+[file operations guide](FileOperationsGuide.md#participants) describes. The
 [root README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-notes-and-non-goals)
 states the package boundary.

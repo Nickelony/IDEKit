@@ -420,16 +420,20 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The rows, the selection, the keyboard, the inline edit and the zones of a drop of a tree or a list
   are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes the async coordination, the drag
   and drop core and the fuzzy matching of the filter on type, whose matched ranges a row carries.
-  `Nickelony.Toolkit.TreeList.Files` adds the file source and the file operations over the file enumeration, the
-  file watching and the local-path rules, and records each operation as an entry of `Nickelony.Toolkit.Undo`. A
-  document store joins an operation through a participant contract, so the package takes no `CodeKit` package.
-  `Nickelony.CodeKit.Documents.Views.TreeList` is the home of the join for a host with a document store: a file system
-  that moves and deletes through the view coordinator, so open documents are re-keyed and closed, and a participant that
-  refuses to delete unsaved text. It takes the coordinator, the one entry to the store and its views, and sits among the
-  `Documents.Views` packages for that reason. The `TreeListView` and `TreeListRowElement` of `Nickelony.Toolkit.TreeList.Wpf`
-  and `Nickelony.Toolkit.TreeList.Avalonia`, their key holder `TreeListResourceKeys` and the shared halves of the view, the
-  row and the boxes are one source that both compile. The theme files stay per engine, and each package references
-  the theming leaf of its engine.
+  `Nickelony.Toolkit.TreeList.Files` adds the file source over the file enumeration, the file watching and the
+  local-path rules, and drives the file operations of `Nickelony.Toolkit.FileOperations`. The `TreeListView` and
+  `TreeListRowElement` of `Nickelony.Toolkit.TreeList.Wpf` and `Nickelony.Toolkit.TreeList.Avalonia`, their key holder
+  `TreeListResourceKeys` and the shared halves of the view, the row and the boxes are one source that both compile. The
+  theme files stay per engine, and each package references the theming leaf of its engine.
+- The planning, the name rules, the conflicts, the trash and the undo entries of the create, rename, move, copy and
+  delete of files are in `Nickelony.Toolkit.FileOperations`, which takes the file enumeration, the local-path rules and
+  `Nickelony.Toolkit.Undo` and references no tree list and no drag and drop, so a host with a menu command and no tree
+  takes it alone; `TreeList.Files` maps the effect of a drop to the `FileTransferMode` that the service takes, and
+  the issue of a plan to the issue of an edit box. A document store joins an operation through a participant contract,
+  so the package takes no `CodeKit` package. `Nickelony.CodeKit.Documents.Views.TreeList` is the home of the join for a
+  host with a document store: a file system that moves and deletes through the view coordinator, so open documents are
+  re-keyed and closed, and a participant that refuses to delete unsaved text. It takes the coordinator, the one entry
+  to the store and its views, and sits among the `Documents.Views` packages for that reason.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes

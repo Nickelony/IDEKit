@@ -10,7 +10,8 @@ internal sealed class FileTreeTestHost : IDisposable
 		FileTreeSourceOptions? options = null,
 		IFileConflictResolver? resolver = null,
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove = null,
-		FileNestingPolicy? nesting = null
+		FileNestingPolicy? nesting = null,
+		FileNamePolicy? namePolicy = null
 	)
 	{
 		Tree = new FakeWritableFileTree(TestPaths.Root, ignoreCase: true);
@@ -18,7 +19,7 @@ internal sealed class FileTreeTestHost : IDisposable
 
 		Service = new FileOperationService(
 			fileSystem: Tree,
-			namePolicy: FileNamePolicy.Windows,
+			namePolicy: namePolicy ?? FileNamePolicy.Windows,
 			participants: null,
 			conflictResolver: resolver,
 			nesting: nesting
