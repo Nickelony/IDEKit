@@ -40,8 +40,9 @@ closes, and the held refreshes all take its `Comparer`. The workspace watchers a
 `FileDefault`.
 
 A host with a case-sensitive store sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`, or
-declares the volume in `Volumes`, because the platform default is an operating-system assumption, not a probe
-of the volume. A case-only rename is a rename exactly where the volume that holds the file is case-sensitive.
+declares the volume in `Volumes`, because the platform default (case-insensitive on Windows and macOS, ordinal
+elsewhere) is an operating-system assumption, not a probe of the volume. A case-only rename is a rename
+exactly where the volume that holds the file is case-sensitive.
 
 The provider hands the same instance to the client it creates, and the client rejects duplicate workspace
 roots and coalesces its diagnostics payloads under it. A host that builds the client itself sets
