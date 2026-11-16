@@ -21,5 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// </remarks>
 public interface ISemanticTokenStyleResolver
 {
+	/// <summary>Returns the style that draws the token, or a style without formatting to leave it unstyled.</summary>
+	/// <param name="token">The token to style.</param>
 	TextRunStyle Resolve(SemanticToken token);
 }
