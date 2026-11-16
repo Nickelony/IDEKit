@@ -40,6 +40,12 @@ internal interface IItemsLayout : IDropTargetLayout
 	/// <summary>Whether the items are laid out along the horizontal axis.</summary>
 	bool IsHorizontal { get; }
 
+	/// <summary>
+	/// Forgets the rows that the layout measured, so the next read measures them again. The attacher calls
+	/// it at the start of each pointer, drag or key event, which then reads the rows once.
+	/// </summary>
+	void Invalidate();
+
 	/// <summary>Gets the row under the pointer, or <see langword="null"/> over none.</summary>
 	/// <param name="x">The horizontal position relative to the control.</param>
 	/// <param name="y">The vertical position relative to the control.</param>

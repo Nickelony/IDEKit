@@ -151,6 +151,8 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 		_press = null;
 
+		_layout.Invalidate();
+
 		if (
 			!input.IsPrimaryDown
 			|| ItemsControlSeam.IsInteractive(input.Source, _element)
@@ -236,6 +238,8 @@ internal sealed class DragAndDropAttacher : IDisposable
 			return false;
 		}
 
+		_layout.Invalidate();
+
 		// The selected items move among their siblings, so they are the ones that the list of the first of them holds.
 		if (_layout.GetSelectedItems() is not { Count: > 0 } selected || _layout.GetListOf(selected[0]) is not { } list)
 			return false;
@@ -263,6 +267,8 @@ internal sealed class DragAndDropAttacher : IDisposable
 		// A leave that was posted before this event is a hand-over from one item to the next, not the end of the hover.
 		_epoch++;
 		_lastInput = input;
+
+		_layout.Invalidate();
 
 		if (!TryBuildRequest(input, out DropTargetRequest request) || GetTarget() is not { } target)
 			return TransferEffects.None;
@@ -298,6 +304,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		_epoch++;
 
 		StopTick();
+		_layout.Invalidate();
 
 		if (!TryBuildRequest(input, out DropTargetRequest request) || GetTarget() is not { } target)
 		{
@@ -389,6 +396,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 	private void HandleTick()
 	{
+		_layout.Invalidate();
 		_target?.Tick();
 
 		double step = _target?.State.AutoScrollStep ?? 0.0;
@@ -434,6 +442,8 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 	private void StartDrag(PendingInput press)
 	{
+		_layout.Invalidate();
+
 		IList? origin = null;
 		IReadOnlyList<int>? originIndexes = null;
 		IReadOnlyList<object> items;

@@ -26,8 +26,9 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// <para>
 /// The zones are the ones of the tree list, from <see cref="DropZoneCalculator"/>: a leaf splits at half its height,
 /// and a node that holds items takes the middle half inside. A pointer left of the item under it lands
-/// beside the nearest ancestor whose last row that item is. The rows are measured again for every pointer event.
-/// The members belong to the UI thread.
+/// beside the nearest ancestor whose last row that item is. The rows are measured once for each pointer event,
+/// because measuring a row reads its template, and <see cref="Invalidate"/> starts the next event. The members belong
+/// to the UI thread.
 /// </para>
 /// </remarks>
 internal sealed class TreeItemsLayout(Element element) : IItemsLayout
@@ -35,6 +36,8 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	private const double FallbackIndent = 19.0;
 
 	private readonly List<TreeRow> _rows = [];
+
+	private bool _isLoaded;
 
 	/// <inheritdoc/>
 	public bool IsItemsControl => true;
@@ -107,8 +110,13 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		if (IndexOf(key) is >= 0 and var index)
 			ItemsControlSeam.ExpandRow(element, _rows[index].Container);
 
+		Invalidate();
+
 		return Task.CompletedTask;
 	}
+
+	/// <inheritdoc/>
+	public void Invalidate() => _isLoaded = false;
 
 	/// <inheritdoc/>
 	public ItemBounds? FindItemAt(double x, double y)
@@ -210,6 +218,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	{
 		// The containers of items that a move put in place exist only after the next layout.
 		element.UpdateLayout();
+		Invalidate();
 
 		LoadRows();
 
@@ -259,6 +268,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	{
 		// The containers of items that arrived are made at the next layout, so the rows are measured after it.
 		element.UpdateLayout();
+		Invalidate();
 
 		LoadRows();
 
@@ -277,7 +287,14 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		return ancestors;
 	}
 
-	private void LoadRows() => ItemsControlSeam.GetTreeRows(element, _rows);
+	private void LoadRows()
+	{
+		if (_isLoaded)
+			return;
+
+		ItemsControlSeam.GetTreeRows(element, _rows);
+		_isLoaded = true;
+	}
 
 	// The row under the pointer and how far down it the pointer is; a pointer above the first row or below the last takes that row at its edge.
 	private (int Index, double Fraction) FindRow(double y)

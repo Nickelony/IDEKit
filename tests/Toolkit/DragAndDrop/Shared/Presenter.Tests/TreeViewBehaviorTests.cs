@@ -22,6 +22,25 @@ public sealed class TreeViewBehaviorTests
 	private const double Lower = 0.9;
 
 	[TestMethod]
+	public void TheLayoutOfATree_MeasuresItsRowsOnceUntilTheNextEventStarts()
+	{
+		using DragAndDropTreeTestHost host = new();
+
+		TreeItemsLayout layout = new(host.Tree);
+		int rowCount = host.RowNames().Count;
+
+		_ = layout.FindItemAt(x: 10.0, y: 10.0);
+
+		host.Expand("b");
+
+		Assert.IsNull(layout.GetBounds(rowCount), "The rows that the event measured stand until the next event.");
+
+		layout.Invalidate();
+
+		Assert.IsNotNull(layout.GetBounds(rowCount));
+	}
+
+	[TestMethod]
 	public void ADropAfterANodeAtTheTopLevel_MovesTheNodeOutOfItsParent_AndSelectsIt()
 	{
 		using DragAndDropTreeTestHost host = new();

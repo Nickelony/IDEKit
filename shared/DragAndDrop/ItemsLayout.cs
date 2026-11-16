@@ -68,6 +68,12 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 	public Task ExpandAsync(object key) => Task.CompletedTask;
 
 	/// <inheritdoc/>
+	public void Invalidate()
+	{
+		// A flat list measures its realized containers at each read, which costs one pass over the visible items.
+	}
+
+	/// <inheritdoc/>
 	public ItemBounds? FindItemAt(double x, double y)
 	{
 		ItemsControlSeam.GetRealizedBounds(element, _realized);
