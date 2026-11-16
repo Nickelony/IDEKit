@@ -31,21 +31,33 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 /// Shows the folds of a folding controller in the folding margin of a text area, over the editor's own folding manager.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A new set of folds updates the manager's sections instead of replacing them: a fold that starts where an earlier
-/// one started keeps its state, so the folds a user collapsed stay collapsed. The sections are anchored
-/// to the document, so they follow edits made before the next set arrives.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A new set of folds updates the manager's sections instead of replacing them. A fold that starts where an earlier
+/// one started keeps its state, so the folds a user collapsed stay collapsed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The sections are anchored to the document, so they follow edits made before the next set arrives.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The presenter owns the manager and the margin it installs. The manager is valid for the document
 /// it was installed over, so the owner disposes the presenter before the text area shows another document.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The text that stands for a folded block
 /// takes its color from <see cref="EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground"/>. The engine holds
 /// that brush in one static member that no style reaches, so the presenter reads the key through the text view
-/// and assigns the member when the key changes. The member is shared by every editor of the process.
-/// </para>
+/// and assigns the member when the key changes. Every editor of the process shares the member.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class FoldingPresenter : IDisposable
 {
