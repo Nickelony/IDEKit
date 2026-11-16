@@ -27,23 +27,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
 /// Draws the inlay hints of a document between its characters, without changing the text the document holds.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A hint takes horizontal space in front of the character at its offset and owns no offset of its own, so the caret,
-/// the selection and the text of the document never see it. The caret moves from one side of a hint
-/// to the other in the same key press that moves it over the next character, and a click on the hint puts the caret
-/// at the offset the hint stands before.
-/// </para>
-/// <para>
+/// the selection and the text of the document never see it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The caret crosses a hint in the key press that moves it over the next character, and a click on the hint puts
+/// the caret at the offset the hint stands before.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The generator anchors each hint to the document it was set for, so an edit moves the hint with the text
-/// until the next answer replaces the hints. The host removes the generator from the text view before the view
-/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
+/// until the next answer replaces the hints.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The host removes the generator from the text view before the view is torn down.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The generator is single-threaded: call its members from the thread that owns the view.
 /// The controller of <see cref="InlayHintControllerFactory"/> sets the hints.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The text of a hint is italic and takes the color
 /// of the key <see cref="LanguageFeaturesResourceKeys.InlayHintGeneratorForeground"/>, which the text view resolves,
 /// so a switch of the theme variant redraws the hints. A <see cref="Style"/> that the host assigns outranks the key.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLineTransformer
 {
