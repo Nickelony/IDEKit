@@ -14,12 +14,12 @@ namespace Nickelony.Lsp.Roslyn;
 /// The server sends the nested menu of an issue
 /// ("Suppress or configure issues") as the command <c>roslyn.client.nestedCodeAction</c>, and a fix-all action
 /// as the command <c>roslyn.client.fixAllCodeAction</c>. Neither is in the server's <c>executeCommandProvider</c>,
-/// because the client interprets the argument of the command, which holds the data of the action.
+/// because the client interprets its argument, which holds the action's data.
 /// </para>
 /// <para>
 /// A nested menu lists its actions flat, and the path of each action names
 /// the groups above it, such as <c>Suppress or configure issues</c>, <c>Suppress CS0168</c>, and <c>in Source</c>.
-/// The builder groups the actions by that path into submenus. An action resolves through <c>codeAction/resolve</c>
+/// The builder groups them by that path into submenus. An action resolves through <c>codeAction/resolve</c>
 /// with its own data. A fix-all action becomes a submenu with one action for each scope that the server lists,
 /// and an action of it resolves through <c>codeAction/resolveFixAll</c> with the scope.
 /// </para>

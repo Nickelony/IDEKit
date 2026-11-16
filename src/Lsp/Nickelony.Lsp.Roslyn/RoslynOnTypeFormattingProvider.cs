@@ -15,8 +15,7 @@ namespace Nickelony.Lsp.Roslyn;
 /// It answers the request <c>textDocument/_vs_onAutoInsert</c> instead, which writes the documentation
 /// comment skeleton after <c>///</c>, and answers nothing where it has no edit for the character. This provider sends
 /// that request for a character of <see cref="AutoInsertTriggerCharacters"/> and hands every other request
-/// to the provider it wraps, so a host that attaches this provider in place of the wrapped one gets the server's edits
-/// and no other change.
+/// to the provider it wraps, so attaching this provider in place of the wrapped one changes nothing else.
 /// </para>
 /// <para>
 /// The server answers a snippet when the edit places the caret, as it does for the skeleton, where <c>$0</c> marks
