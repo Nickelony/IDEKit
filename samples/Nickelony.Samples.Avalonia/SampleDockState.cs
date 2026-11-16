@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nickelony.CodeKit.Documents.Views.Docking;
 using Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.WorkspaceState;
@@ -11,12 +12,18 @@ namespace Nickelony.Samples.Avalonia;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The editor layout is saved as the <see cref="EditorLayoutState"/>
-/// that <see cref="EditorLayout.Capture"/> writes, and the panels as the records of the dock, because the serializers
-/// of Dock read back neither. The tabs themselves come from the state of the tabs, which opens each remembered
-/// file in one group, so a restore moves those tabs into the groups and windows of the saved state
-/// and arranges them. A file that a saved group names and that has no open tab leaves its place empty, and a document
-/// that stood in several groups keeps its tab in the first one.
+/// The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes,
+/// and the panels as the records of the dock, because the serializers of Dock read back neither. The tabs themselves
+/// come from the state of the tabs, which opens each remembered file in one group, so a restore moves those tabs
+/// into the groups and windows of the saved state and arranges them. A file that a saved group names and that has no
+/// open tab leaves its place empty, and a document that stood in several groups keeps its tab in the first one.
+/// </para>
+/// <para>
+/// A person saves the arrangement under a name, switches between the saved layouts
+/// and deletes one, and <see cref="Layouts"/> keeps them in the same file. A switch keeps what the person arranged
+/// in the saved layout that it leaves, and applies the other one the way a restore applies the saved state.
+/// The default layout is the arrangement the sample started with, which no switch changes, so choosing it brings
+/// back a panel that the person hid or moved.
 /// </para>
 /// <para>
 /// Every member runs on the UI thread.
@@ -46,6 +53,9 @@ internal sealed class SampleDockState
 		workbench.Tabs.Layout.Changed += (_, _) => Save();
 	}
 
+	/// <summary>The layouts that a person saved by name, which the Layout menu lists.</summary>
+	internal DockingLayoutStore Layouts { get; private set; } = new();
+
 	/// <summary>Reads the state and arranges the open tabs and the panels by it.</summary>
 	/// <remarks>
 	/// <para>
@@ -56,7 +66,7 @@ internal sealed class SampleDockState
 	/// <para>
 	/// Two outcomes report to the status bar, because the person loses something. A file that could not be opened
 	/// or read may be intact, so it stays as it is and nothing is written over it. A saved arrangement
-	/// that could not be applied is replaced at the next save.
+	/// that could not be applied is replaced at the next save, and the layouts that the person saved by name are kept.
 	/// </para>
 	/// </remarks>
 	internal async Task RestoreAsync()
@@ -68,6 +78,8 @@ internal sealed class SampleDockState
 
 		if (read.Outcome == WorkspaceStateReadOutcome.Read && read.Value is { Version: SampleDockLayout.CurrentVersion } state)
 		{
+			Layouts = new DockingLayoutStore(state.Layouts);
+
 			try
 			{
 				SampleLayoutArranger.Arrange(_workbench.Tabs.Layout, state.Editors);
@@ -86,6 +98,10 @@ internal sealed class SampleDockState
 				$"The remembered layout could not be read ({read.Exception?.Message ?? "unknown reason"}); it stays as it is."
 			);
 		}
+
+		// The default layout is the arrangement that the sample starts with, so a switch back to it has a state to apply.
+		if (Layouts.Default is null && Layouts.ActiveName is null)
+			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), CapturePanelsText());
 
 		_isRestored = true;
 
@@ -110,6 +126,8 @@ internal sealed class SampleDockState
 	/// </remarks>
 	internal Task SaveAsync()
 	{
+		KeepSavedLayout();
+
 		Save();
 
 		_isStopped = true;
@@ -117,12 +135,24 @@ internal sealed class SampleDockState
 		return _pending;
 	}
 
+	// A saved layout holds its panels as text, so the records of the dock are written as JSON text and read back from it.
+	private string CapturePanelsText() =>
+		JsonSerializer.Serialize(_dock.CapturePanels(), SampleDockSerialization.Default.IReadOnlyListDockedPanelState);
+
+	private void RestorePanels(string panels) =>
+		_dock.RestorePanels(JsonSerializer.Deserialize(panels, SampleDockSerialization.Default.IReadOnlyListDockedPanelState) ?? []);
+
 	private void Save()
 	{
 		if (!_isRestored || !_mayWrite || _isStopped)
 			return;
 
-		var layout = new SampleDockLayout(SampleDockLayout.CurrentVersion, _workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
+		var layout = new SampleDockLayout(
+			Version: SampleDockLayout.CurrentVersion,
+			Editors: _workbench.Tabs.Layout.Capture(),
+			Panels: _dock.CapturePanels(),
+			Layouts: Layouts.Capture()
+		);
 
 		_pending = WriteAsync(_pending, layout);
 	}
@@ -139,5 +169,74 @@ internal sealed class SampleDockState
 
 		if (result.Outcome is WorkspaceStateWriteOutcome.Failed or WorkspaceStateWriteOutcome.PublishStateUnknown)
 			_workbench.StatusBar.Report($"The layout could not be remembered: {result.Exception?.Message}");
+	}
+
+	/// <summary>Saves the arrangement that stands now under a name, and makes it the layout in force.</summary>
+	/// <param name="name">The name; a name that a saved layout has replaces that layout.</param>
+	internal void SaveLayout(string name)
+	{
+		_ = Layouts.Save(name, _workbench.Tabs.Layout.Capture(), CapturePanelsText());
+		Save();
+	}
+
+	/// <summary>
+	/// Keeps what a person arranged in the layout in force, and applies another one: a saved layout by its name,
+	/// or the default layout.
+	/// </summary>
+	/// <param name="name">The name of a saved layout, or <see langword="null"/> for the default layout.</param>
+	/// <returns><see langword="false"/> when no saved layout has the name, and the layout in force stays.</returns>
+	internal bool SwitchLayout(string? name)
+	{
+		// Choosing the layout in force again restores what was saved, so what stands now is not saved over it.
+		if (!string.Equals(name, Layouts.ActiveName, StringComparison.OrdinalIgnoreCase))
+			KeepSavedLayout();
+
+		if (!Layouts.TrySwitch(name, out DockingNamedLayout? layout))
+			return false;
+
+		Apply(layout);
+		Save();
+
+		return true;
+	}
+
+	/// <summary>Deletes the saved layout in force, and applies the default layout.</summary>
+	/// <returns><see langword="false"/> while the default layout is in force, which cannot be deleted.</returns>
+	internal bool DeleteLayout()
+	{
+		if (Layouts.ActiveName is not { } name || !Layouts.Delete(name))
+			return false;
+
+		_ = Layouts.TrySwitch(name: null, out DockingNamedLayout? layout);
+
+		Apply(layout);
+		Save();
+
+		return true;
+	}
+
+	// A saved layout in force takes what the person arranged since it was applied. The default layout takes nothing, because it is the arrangement the sample
+	// started with and a switch back to it is how a person undoes their arrangement.
+	private void KeepSavedLayout()
+	{
+		if (Layouts.ActiveName is not null)
+			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), CapturePanelsText());
+	}
+
+	// A layout that the person never saved for the default leaves the arrangement as it stands.
+	private void Apply(DockingNamedLayout? layout)
+	{
+		if (layout is null)
+			return;
+
+		try
+		{
+			SampleLayoutArranger.Arrange(_workbench.Tabs.Layout, layout.Editors);
+			RestorePanels(layout.Panels);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_workbench.StatusBar.Report($"The layout could not be applied ({exception.Message}); it stays as it is.");
+		}
 	}
 }

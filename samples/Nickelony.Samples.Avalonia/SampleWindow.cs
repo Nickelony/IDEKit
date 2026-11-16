@@ -1225,6 +1225,7 @@ internal sealed class SampleWindow : Window
 		Menu menu = CommandSurfaceEmitter.CreateMenu(Workbench.Commands.Surface);
 
 		KeepExit(menu);
+		KeepLast(menu, CreateLayoutMenu());
 
 		return menu;
 	}
@@ -1248,6 +1249,114 @@ internal sealed class SampleWindow : Window
 		menu.Items.CollectionChanged += (_, _) => Add();
 
 		Add();
+	}
+
+	// The surface writes the menu bar again when it is rebuilt, so the menu that only this window has is put after the menus of the surface each time.
+	private static void KeepLast(Menu menu, MenuItem item)
+	{
+		bool isMoving = false;
+
+		void Put()
+		{
+			if (isMoving || (menu.Items.Count > 0 && ReferenceEquals(menu.Items[^1], item)))
+				return;
+
+			isMoving = true;
+
+			menu.Items.Remove(item);
+			_ = menu.Items.Add(item);
+
+			isMoving = false;
+		}
+
+		menu.Items.CollectionChanged += (_, _) => Put();
+
+		Put();
+	}
+
+	/// <summary>
+	/// The saved layouts and the commands that save, switch and delete them, which the window lists each time
+	/// the menu opens.
+	/// </summary>
+	internal SampleDockState DockState => _dockState;
+
+	/// <summary>The dock of the window, whose panels a test hides and shows.</summary>
+	internal EditorDockPresenter Dock => _dock;
+
+	/// <summary>The Layout menu, which a test opens.</summary>
+	internal MenuItem LayoutMenu { get; private set; } = new();
+
+	private MenuItem CreateLayoutMenu()
+	{
+		var menu = new MenuItem { Header = "_Layout" };
+
+		LayoutMenu = menu;
+
+		// A menu with no item shows no submenu, so one placeholder stands until the menu opens and lists the layouts.
+		_ = menu.Items.Add(new MenuItem());
+
+		menu.SubmenuOpened += (_, _) => FillLayoutMenu(menu);
+
+		return menu;
+	}
+
+	private void FillLayoutMenu(MenuItem menu)
+	{
+		DockingLayoutStore layouts = DockState.Layouts;
+		menu.Items.Clear();
+
+		var defaults = new MenuItem
+		{
+			Header = "_Default layout",
+			ToggleType = MenuItemToggleType.CheckBox,
+			IsChecked = layouts.ActiveName is null,
+		};
+
+		defaults.Click += (_, _) => _ = DockState.SwitchLayout(name: null);
+		_ = menu.Items.Add(defaults);
+
+		if (layouts.Layouts.Count > 0)
+			_ = menu.Items.Add(new Separator());
+
+		foreach (DockingNamedLayout layout in layouts.Layouts)
+		{
+			string name = layout.Name;
+
+			var item = new MenuItem
+			{
+				Header = name.Replace("_", "__", StringComparison.Ordinal),
+				ToggleType = MenuItemToggleType.CheckBox,
+				IsChecked = string.Equals(name, layouts.ActiveName, StringComparison.OrdinalIgnoreCase),
+			};
+
+			item.Click += (_, _) => _ = DockState.SwitchLayout(name);
+
+			_ = menu.Items.Add(item);
+		}
+
+		_ = menu.Items.Add(new Separator());
+
+		var save = new MenuItem { Header = "_Save layout as..." };
+		var delete = new MenuItem { Header = "De_lete layout", IsEnabled = layouts.ActiveName is not null };
+
+		save.Click += (_, _) => _ = SaveLayoutAsAsync();
+		delete.Click += (_, _) => _ = DockState.DeleteLayout();
+
+		_ = menu.Items.Add(save);
+		_ = menu.Items.Add(delete);
+	}
+
+	private async Task SaveLayoutAsAsync()
+	{
+		string? name = await new SampleInputWindow(
+			title: "Save layout",
+			prompt: "Name of the layout",
+			accept: "_Save",
+			initialText: DockState.Layouts.ActiveName ?? string.Empty
+		).ShowDialog<string?>(this);
+
+		if (!string.IsNullOrWhiteSpace(name))
+			DockState.SaveLayout(name);
 	}
 
 	private MenuItem CreateMenuItem(SampleCommand command)
