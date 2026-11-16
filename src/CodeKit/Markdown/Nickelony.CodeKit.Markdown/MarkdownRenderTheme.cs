@@ -5,24 +5,41 @@ namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>Defines the fonts, sizes, colors, and layout settings for rendering Markdown content.</summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// <see cref="Default"/> is a self-contained baseline (the toolkit's default UI font, a Consolas/Courier New code font,
 /// and tooltip-sized limits) that sets no color. The typography and the metrics are explicit input, and the colors
 /// are optional.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A color left unset makes the bindings refer to a key of their Markdown theme (<c>MarkdownResourceKeys</c>),
 /// so the rendered content follows the theme variant of whatever shows it, such as a hover, a transcript or a preview,
-/// with no render. A color a host sets is an explicit override that never follows the variant, which a host
-/// that renders into a surface of its own passes.
-/// </para>
-/// <para>
+/// without a new render.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A color a host sets is an explicit override that never follows the variant. A host that renders into a surface
+/// of its own passes its colors explicitly for that reason.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Instances are immutable. A binding caches the brushes it derives from explicit colors (the code background
 /// and the border used by quotes, tables, thematic breaks, code blocks, and inline code) per theme instance,
-/// so a <c>with</c> expression produces a new instance with its own cache. The assigned heading-font-size
-/// scales are copied on assignment, and record equality still compares the copied list instance by reference,
-/// not its contents, so two themes with equal scales are not equal.
-/// </para>
+/// so a <c>with</c> expression produces a new instance with its own cache.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The assigned heading-font-size scales are copied on assignment, and record equality still compares the copied list
+/// instance by reference, not its contents, so two themes with equal scales are not equal.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed record MarkdownRenderTheme
 {
