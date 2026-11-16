@@ -6,9 +6,8 @@ capability negotiation, the protocol wire-shape conventions, and the client's li
 
 The lifecycle, threading, restart, failure-classification, and disposal contract is in the [consumer
 integration guide](ConsumerIntegration.md). The machinery behind those contracts is in the [client internals
-guide](ClientInternals.md). A host that wants editor-facing language features consumes a
-provider package such as
-[`Nickelony.Lsp.Lua`](https://www.nuget.org/packages/Nickelony.Lsp.Lua) instead.
+guide](ClientInternals.md). A host that wants editor-facing language features consumes a provider package such
+as [`Nickelony.Lsp.Lua`](https://www.nuget.org/packages/Nickelony.Lsp.Lua) instead.
 
 ## Position
 
@@ -25,8 +24,8 @@ instead of throwing for a URI whose path the rules reject, and for a file URI wi
 Windows authenticate to the machine a server named. A host whose workspace sits on a network share opts back in with
 that policy, and the empty and `localhost` authorities are local under either one.
 
-The stateful provider machinery - tracked documents, the operation scheduler, workspace watching, response
-mapping, and semantic-token decoding - lives in `Nickelony.Lsp.Provider`.
+`Nickelony.Lsp.Provider` holds the stateful provider machinery: tracked documents, the operation scheduler,
+workspace watching, response mapping, and semantic-token decoding.
 
 ## The transport seam
 
