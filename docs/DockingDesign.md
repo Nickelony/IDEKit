@@ -124,7 +124,7 @@ into operations of the layout, and the layout decides.
 - **A close of a window is one close.** The close command of an AvalonDock window raises `DocumentClosing`
   once per document in one turn, and `WindowClosing` of Dock cancels the window. The adapter collects the
   cancels of one dispatcher turn into one set of tabs and runs a single `CloseAsync` of that set, or
-  `CloseAreaAsync` for a window, so a `Keep` answer stops the rest and the person is asked once per unsaved
+  `CloseAreaAsync` for a window, so a `Keep` answer stops the rest and the user is asked once per unsaved
   document.
 
 ### 3.3 Deriving the operations
@@ -163,7 +163,7 @@ orientation inside another.
 
 ### 3.4 What it costs
 
-- **The adapter diffs after every edit.** A person keeps few tabs open, so the diff is cheap, and it replaces
+- **The adapter diffs after every edit.** The user keeps few tabs open, so the diff is cheap, and it replaces
   the fine-grained change events that a layout would otherwise grow.
 - **A repaired drop shows for a moment.** The library has already drawn the drop when the adapter moves the
   tab back, and a drop on the pin border of AvalonDock cannot be avoided.
@@ -293,7 +293,7 @@ public sealed class EditorTabCloser
 ### 4.1 Floating areas
 
 An area is a root arrangement with a place of its own. `MainArea` is the one the host draws in its window, and
-each floating area is a window that holds a group or a split of groups, so a person can split inside a
+each floating area is a window that holds a group or a split of groups, so the user can split inside a
 floating window as well.
 
 - **`Float` takes a tab or a group out of the arrangement.** The tab keeps its pin, its preview state and its
@@ -307,7 +307,7 @@ floating window as well.
   host that draws the main area from `Groups` draws `MainArea.Groups` instead.
 - **`ActiveGroup` may stand in a floating area**, and the window of that area has the focus then.
 
-Why the model needs it without AvalonDock or Dock: floating documents are a goal in their own right. A person
+Why the model needs it without AvalonDock or Dock: floating documents are a goal in their own right. The user
 puts a document in its own window, and every operation that walks the layout (find a tab, rename a document,
 close all, save) must see that tab. Without the concept each host keeps a second list of tabs that the layout
 cannot reason about.
@@ -336,7 +336,7 @@ group comes first would have no honest value.
 
 Why the model needs it without AvalonDock or Dock: three columns of editors are one split of three parts, and
 a layout of binary splits can only say them as a nest of two that no person arranged, which the sizes of a
-splitter drag then distort. A person who drags a splitter changes a size that must survive a redraw and a
+splitter drag then distort. The user who drags a splitter changes a size that must survive a redraw and a
 restart, so the layout keeps it.
 
 ### 4.4 Move a tab or a group
@@ -369,7 +369,7 @@ without making the group active, which a view needs for a pane that has no focus
   named twice throw `ArgumentException`.
 
 Why the model needs it without AvalonDock or Dock: layout presets ("two columns", "editor above output") and
-"reset the layout" reshape the groups a person already has without losing a tab, and a view of any kind needs
+"reset the layout" reshape the groups the user already has without losing a tab, and a view of any kind needs
 the same operation to apply an arrangement that it read from a window system or a settings file. `Restore`
 builds on it, and so does the derive step of the adapters.
 
@@ -407,7 +407,7 @@ rebuilds the layout from them.
   that exist, so a floating group saved on a monitor that is gone reopens on one that exists. The adapters
   convert between that rectangle and the numbers of a library through the windowing adapters (section 5.4).
 
-Why the model needs it without AvalonDock or Dock: the tabs a person had open, where they stood, which were
+Why the model needs it without AvalonDock or Dock: the tabs the user had open, where they stood, which were
 pinned and in which window are state worth restoring in any host. A restore that drops missing documents
 belongs with the rules that collapse an empty group, so it is an operation of the layout and not code of each
 host.
@@ -420,7 +420,7 @@ rest. A separate name keeps `CloseAllAsync(null)` unambiguous.
 
 Why the model needs it without AvalonDock or Dock: a window is a unit of closing in any view that has windows,
 and a host that closes the tabs of a window with one `CloseAsync` per tab asks in an order nobody chose and
-keeps closing after a person kept a document.
+keeps closing after the user kept a document.
 
 ### 4.9 Evolution and what stays out
 
@@ -540,7 +540,7 @@ the library shows and reports that it changed. The packages are in section 9.
   maximized window reads as the bounds it returns to, so a layout saved meanwhile reopens it at those bounds. A
   window that has no host window yet has only the numbers of the model, which the Dock adapter reads and writes
   as the same pixels and corrects through the host window once it opens.
-- **A person who resizes or moves a window raises no event of the library.** An edge resize, a snap and a move
+- **The user who resizes or moves a window raises no event of the library.** An edge resize, a snap and a move
   by the window system change the host window only, so the Dock adapter asks for a reconcile on the `Resized`
   and `PositionChanged` events of the host window, and the layout takes the new bounds before its next change
   would put the window back.
@@ -573,7 +573,7 @@ auto-hide and floating, and persists them, and the Dock adapter keeps their side
   it never reads a panel's geometry, so the host keeps its own panel classes.
 - **Dock panels are the host's to place.** A `DockedPanel` names its side, its share and whether it shows, the
   panel stands in a tool dock on that edge, and it neither floats nor pins. The host changes the side by
-  `RestorePanels`, and a person only reorders panels inside a tool dock.
+  `RestorePanels`, and the user only reorders panels inside a tool dock.
 - **A page that wants to be a tab is a document.** A settings page or a diff opens as a view in the layout
   like an editor does and follows the rules of a tab.
 
