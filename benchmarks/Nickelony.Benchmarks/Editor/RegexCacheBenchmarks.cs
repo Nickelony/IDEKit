@@ -14,21 +14,21 @@ public class RegexCacheBenchmarks
 {
 	private const string Line = "a short line with a value";
 
-	private SearchQuery[] _queries = [];
+	private RegexFindQuery[] _queries = [];
 
 	[Params(16, 256)]
 	public int PatternCount { get; set; }
 
 	[GlobalSetup]
 	public void Setup() =>
-		_queries = [.. Enumerable.Range(0, PatternCount).Select(index => new SearchQuery($"offset{index}|value", RegexOptions.CultureInvariant))];
+		_queries = [.. Enumerable.Range(0, PatternCount).Select(index => new RegexFindQuery($"offset{index}|value", RegexOptions.CultureInvariant))];
 
 	[Benchmark]
 	public int FindNextOverEveryPattern()
 	{
 		int found = 0;
 
-		foreach (SearchQuery query in _queries)
+		foreach (RegexFindQuery query in _queries)
 		{
 			if (FindReplaceOperations.FindNextMatch(Line, 0, query) is not null)
 				found++;

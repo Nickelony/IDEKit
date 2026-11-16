@@ -293,7 +293,7 @@ public sealed class FindController
 
 		try
 		{
-			Match? match = FindReplaceOperations.FindNextMatch(_text, range.Offset, CreateSearchQuery());
+			Match? match = FindReplaceOperations.FindNextMatch(_text, range.Offset, CreateRegexQuery());
 
 			return match is not null && match.Index == range.Offset && match.Length == range.Length
 				? new TextIncrementalEdit(range, ReplacementFor(match, replacement, preserveCase))
@@ -346,7 +346,7 @@ public sealed class FindController
 			Walk(
 				text: _text,
 				scope: _scope,
-				searchQuery: CreateSearchQuery(),
+				regexQuery: CreateRegexQuery(),
 				budget: _matchTimeout,
 				limit: int.MaxValue,
 
@@ -386,20 +386,11 @@ public sealed class FindController
 	// An invalid pattern and a timeout leave no matches to replace, while a refused replace-all leaves them.
 	private bool BlocksReplacement => FailureKind is FindFailureKind.InvalidPattern or FindFailureKind.TimedOut;
 
-	private SearchQuery CreateSearchQuery() => CreateSearchQuery(_query, _matchTimeout);
+	private RegexFindQuery CreateRegexQuery() => CreateRegexQuery(_query, _matchTimeout);
 
-	private static SearchQuery CreateSearchQuery(FindQuery query, TimeSpan attemptTimeout)
-	{
-		return new(
-			FindReplaceOperations.BuildPattern(query.Text, query.UseRegex, query.MatchWholeWord),
-			FindReplaceOperations.BuildRegexOptions(query.MatchCase),
-
-			// A regular expression takes no timeout shorter than a millisecond.
-			attemptTimeout < s_shortestAttempt
-				? s_shortestAttempt
-				: attemptTimeout
-		);
-	}
+	// A regular expression takes no timeout shorter than a millisecond.
+	private static RegexFindQuery CreateRegexQuery(FindQuery query, TimeSpan attemptTimeout) =>
+		RegexFindQuery.From(query, attemptTimeout < s_shortestAttempt ? s_shortestAttempt : attemptTimeout);
 
 	// Runs the query again over the text and keeps the current match when a match still starts at its offset.
 	private void Evaluate()
@@ -560,7 +551,7 @@ public sealed class FindController
 			hasMore = Walk(
 				text,
 				scope,
-				searchQuery: CreateSearchQuery(query, attemptTimeout),
+				regexQuery: CreateRegexQuery(query, attemptTimeout),
 				budget,
 				limit: MaxMatchCount,
 
@@ -590,7 +581,7 @@ public sealed class FindController
 	private static bool Walk(
 		string text,
 		TextRange? scope,
-		SearchQuery searchQuery,
+		RegexFindQuery regexQuery,
 		TimeSpan budget,
 		int limit,
 		Func<Match, bool> visit,
@@ -610,7 +601,7 @@ public sealed class FindController
 			if (watch.Elapsed > budget)
 				throw new RegexMatchTimeoutException();
 
-			Match? match = FindReplaceOperations.FindNextMatch(text, position, searchQuery);
+			Match? match = FindReplaceOperations.FindNextMatch(text, position, regexQuery);
 
 			if (match is null || match.Index + match.Length > end)
 				return false;

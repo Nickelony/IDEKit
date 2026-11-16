@@ -130,7 +130,7 @@ numeric argument checks. The [Text guide](TextGuide.md) owns the rules of each a
 inventory.
 
 `Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit` leaves that its bookmark stores and
-its editor context build on: the atomic write of a file, the local-path rules, the
+its editor context build on: the atomic write of a file, the local-path rules, the find pattern, the
 [workspace state](WorkspaceStateGuide.md) and the debouncer of the async coordination. Its types group by their
 reader. The [editor guide](EditorGuide.md) owns the rules of each area, and the namespaces are the inventory:
 
@@ -356,6 +356,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   decisions are in `Nickelony.Toolkit.TextDiff`. They name no editor, so an application that compares two files, reviews
   a change or merges a settings file takes the package alone, and the text model, the document views and the editor
   bindings build on the one search. The [text diff guide](TextDiffGuide.md) owns the rules.
+- The regular expression and the options that a find text and its case, whole-word and regular-expression switches
+  stand for, with one rule for LF and CRLF text, are in `Nickelony.Toolkit.TextSearch` (`FindPatternBuilder`). The
+  find bar of `Nickelony.CodeKit.Editor` (`RegexFindQuery.From`) and the search of `Nickelony.Toolkit.FileSearch` build
+  their expressions with it, so one query finds the same text in both, and a host that matches text for another job
+  takes the package alone.
 - The state of a workspace, which is the place of its state files, the key of each document in them and the whole-file
   read and write of a named file, is in `Nickelony.Toolkit.WorkspaceState`. A host with no code editor takes it alone
   to keep its tabs or its layout.

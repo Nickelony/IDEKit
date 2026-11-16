@@ -33,6 +33,7 @@ internal static class RepositoryModel
 		"src/Toolkit/Nickelony.Toolkit.ColorSpaces/",
 		"src/Toolkit/Nickelony.Toolkit.TextFiles/",
 		"src/Toolkit/Nickelony.Toolkit.TextDiff/",
+		"src/Toolkit/Nickelony.Toolkit.TextSearch/",
 		"src/Toolkit/Nickelony.Toolkit.WorkspaceState/",
 		"src/Toolkit/Nickelony.Toolkit.FileEnumeration/",
 		"src/Toolkit/Nickelony.Toolkit.FileSearch/",

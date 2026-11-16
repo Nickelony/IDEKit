@@ -9,7 +9,7 @@ namespace Nickelony.Benchmarks;
 public class FindReplaceBenchmarks
 {
 	private string _text = string.Empty;
-	private SearchQuery _query;
+	private RegexFindQuery _query;
 
 	[Params(1_000, 50_000)]
 	public int LineCount { get; set; }
@@ -18,7 +18,7 @@ public class FindReplaceBenchmarks
 	public void Setup()
 	{
 		_text = Workloads.Plain(LineCount);
-		_query = new SearchQuery("offset", RegexOptions.CultureInvariant);
+		_query = new RegexFindQuery("offset", RegexOptions.CultureInvariant);
 	}
 
 	[Benchmark]

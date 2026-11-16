@@ -151,8 +151,8 @@ policy: no policy interface replaces them until a second host needs rules the fl
 
 ## Find and replace
 
-`FindReplaceOperations` runs a `SearchQuery` over a string and has no document or UI dependency. The rules the
-signatures do not show:
+`FindReplaceOperations` runs a `RegexFindQuery` over a string and has no document or UI dependency.
+`RegexFindQuery.From` turns the `FindQuery` of a find box into one. The rules the signatures do not show:
 
 - **An empty pattern is no search text.** The helpers report no match instead of matching at every position, and
   `ReplaceAll` returns the text unchanged.
@@ -172,8 +172,9 @@ own:
 - **A CRLF is one line break.** `^` and `$` match at each line of LF and CRLF text, `\n` outside a class matches a whole
   CRLF, and a match never starts or ends between the CR and the LF of one line break, so a replacement never leaves a
   lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a b`. `.` and a class such as `\s` can still match a
-  CR, and a match that would end behind it gives way. `FindReplaceOperations.BuildPattern` and `BuildRegexOptions` carry
-  the rule for a host that builds its own query, and the search of a folder in `Nickelony.Toolkit.FileSearch` follows it.
+  CR, and a match that would end behind it gives way. `FindPatternBuilder` of `Nickelony.Toolkit.TextSearch` carries
+  the rule for a host that builds its own query, and the search of a folder in `Nickelony.Toolkit.FileSearch` builds
+  its expression with it.
 - **A find that cannot run is reported, not thrown.** A malformed or runaway pattern sets `FailureKind` and
   `FailureMessage` and leaves `Matches` empty.
 - **A slow search continues off the UI thread.** A controller made with a dispatcher gives a search `MatchBudget` on

@@ -372,17 +372,17 @@ Nickelony.CodeKit.Editor.FindReplace.FindQuery.Text.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindQuery.UseRegex.get -> bool
 Nickelony.CodeKit.Editor.FindReplace.FindQuery.UseRegex.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Deconstruct(out string! Pattern, out System.Text.RegularExpressions.RegexOptions Options, out System.TimeSpan MatchTimeout) -> void
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Equals(Nickelony.CodeKit.Editor.FindReplace.SearchQuery other) -> bool
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.MatchTimeout.get -> System.TimeSpan
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.MatchTimeout.init -> void
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Options.get -> System.Text.RegularExpressions.RegexOptions
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Options.init -> void
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Pattern.get -> string!
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Pattern.init -> void
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.SearchQuery() -> void
-Nickelony.CodeKit.Editor.FindReplace.SearchQuery.SearchQuery(string! Pattern, System.Text.RegularExpressions.RegexOptions Options, System.TimeSpan MatchTimeout = default(System.TimeSpan)) -> void
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.Deconstruct(out string! Pattern, out System.Text.RegularExpressions.RegexOptions Options, out System.TimeSpan MatchTimeout) -> void
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.Equals(Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.MatchTimeout.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.MatchTimeout.init -> void
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.Options.get -> System.Text.RegularExpressions.RegexOptions
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.Options.init -> void
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.Pattern.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.Pattern.init -> void
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.RegexFindQuery() -> void
+Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.RegexFindQuery(string! Pattern, System.Text.RegularExpressions.RegexOptions Options, System.TimeSpan MatchTimeout = default(System.TimeSpan)) -> void
 Nickelony.CodeKit.Editor.Formatting.IDocumentFormatter
 Nickelony.CodeKit.Editor.Formatting.IDocumentFormatter.FormatDocument(string! content) -> string?
 Nickelony.CodeKit.Editor.Formatting.TrimTrailingWhitespaceFormatter
@@ -680,7 +680,7 @@ override Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.ToString() -> string!
 override Nickelony.CodeKit.Editor.Diff.InlineDiffLine.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.FindReplace.FindQuery.GetHashCode() -> int
-override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.ToString() -> string!
@@ -773,15 +773,14 @@ static Nickelony.CodeKit.Editor.FindReplace.FindController.MaxMatchCount.get -> 
 static Nickelony.CodeKit.Editor.FindReplace.FindQuery.Empty.get -> Nickelony.CodeKit.Editor.FindReplace.FindQuery
 static Nickelony.CodeKit.Editor.FindReplace.FindQuery.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindQuery left, Nickelony.CodeKit.Editor.FindReplace.FindQuery right) -> bool
 static Nickelony.CodeKit.Editor.FindReplace.FindQuery.operator ==(Nickelony.CodeKit.Editor.FindReplace.FindQuery left, Nickelony.CodeKit.Editor.FindReplace.FindQuery right) -> bool
-static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildPattern(string! findText, bool useRegex, bool matchWholeWord) -> string!
-static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildRegexOptions(bool caseSensitive) -> System.Text.RegularExpressions.RegexOptions
-static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.CountMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> int
-static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindAllMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> System.Text.RegularExpressions.MatchCollection!
-static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindNextMatch(string! text, int startOffset, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> System.Text.RegularExpressions.Match?
-static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindPreviousMatch(string! text, int endOffset, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> System.Text.RegularExpressions.Match?
-static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.ReplaceAll(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query, string! replacement) -> string!
-static Nickelony.CodeKit.Editor.FindReplace.SearchQuery.operator !=(Nickelony.CodeKit.Editor.FindReplace.SearchQuery left, Nickelony.CodeKit.Editor.FindReplace.SearchQuery right) -> bool
-static Nickelony.CodeKit.Editor.FindReplace.SearchQuery.operator ==(Nickelony.CodeKit.Editor.FindReplace.SearchQuery left, Nickelony.CodeKit.Editor.FindReplace.SearchQuery right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.CountMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery query) -> int
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindAllMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery query) -> System.Text.RegularExpressions.MatchCollection!
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindNextMatch(string! text, int startOffset, Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery query) -> System.Text.RegularExpressions.Match?
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindPreviousMatch(string! text, int endOffset, Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery query) -> System.Text.RegularExpressions.Match?
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.ReplaceAll(string! text, Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery query, string! replacement) -> string!
+static Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.From(Nickelony.CodeKit.Editor.FindReplace.FindQuery query, System.TimeSpan matchTimeout = default(System.TimeSpan)) -> Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery
+static Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.operator !=(Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery left, Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.operator ==(Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery left, Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery right) -> bool
 static Nickelony.CodeKit.Editor.Formatting.TrimTrailingWhitespaceFormatter.Instance.get -> Nickelony.CodeKit.Editor.Formatting.TrimTrailingWhitespaceFormatter!
 static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Default.get -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions!
 static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.operator !=(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? right) -> bool
@@ -882,8 +881,8 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.ToString() -> string
 ~override Nickelony.CodeKit.Editor.FindReplace.FindQuery.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.FindReplace.FindQuery.ToString() -> string
-~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Equals(object obj) -> bool
-~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.ToString() -> string
+~override Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.FindReplace.RegexFindQuery.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Indentation.EnterAction.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Indentation.EnterAction.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Equals(object obj) -> bool

@@ -73,6 +73,7 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Tasks/Nickelony.Toolkit.Tasks.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.TextDiff/Nickelony.Toolkit.TextDiff.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.TextFiles/Nickelony.Toolkit.TextFiles.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.TextSearch/Nickelony.Toolkit.TextSearch.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.UserPipes/Nickelony.Toolkit.UserPipes.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.WorkspaceState/Nickelony.Toolkit.WorkspaceState.csproj" />
 	</Folder>
@@ -253,6 +254,7 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Tasks.Tests/Nickelony.Toolkit.Tasks.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextDiff.Tests/Nickelony.Toolkit.TextDiff.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests/Nickelony.Toolkit.TextFiles.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextSearch.Tests/Nickelony.Toolkit.TextSearch.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.UserPipes.Tests/Nickelony.Toolkit.UserPipes.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests/Nickelony.Toolkit.WorkspaceState.Tests.csproj" />
 	</Folder>

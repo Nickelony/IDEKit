@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The walk and the globs come from [`Nickelony.Toolkit.FileEnumeration`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.FileEnumeration/README.md), and the decoding of a file from `Nickelony.Toolkit.TextFiles`. The package names no editor, so a host with one connects the replacement to its editing path.
+The walk and the globs come from [`Nickelony.Toolkit.FileEnumeration`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.FileEnumeration/README.md), and the decoding of a file from `Nickelony.Toolkit.TextFiles`. The regular expression of a query comes from `Nickelony.Toolkit.TextSearch`, as the one of the find bar of an editor does, so one query finds the same text in both. The package names no editor, so a host with one connects the replacement to its editing path.
 
 ## Getting started
 
