@@ -7,13 +7,13 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// <remarks>
 /// <para>
 /// The surface is a model with no UI framework: the WPF and Avalonia emitters turn it into controls.
-/// It reads the catalog of the runner, so a menu lists exactly what the runner runs. A command is listed in the order
+/// It reads the runner's catalog, so a menu lists exactly what the runner runs. A command is listed in the order
 /// the catalog names it, and a menu or a toolbar takes its place in the order the catalog first names it.
 /// </para>
 /// <para>
 /// The surface refreshes the state of its commands when the runner raises <see cref="CommandRunner.StateChanged"/>,
 /// and rebuilds
-/// itself when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
+/// when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
 /// A runner with a dispatcher keeps a UI-bound surface on its thread for both, because the surface
 /// rebuilds there even when another thread changed the catalog. A runner without one leaves the surface on the thread
 /// that raised the event.

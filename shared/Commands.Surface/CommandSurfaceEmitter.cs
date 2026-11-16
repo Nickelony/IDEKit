@@ -29,38 +29,27 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A menu item binds to the <see cref="SurfaceCommand.Command"/> of its command, so the control enables
-/// and disables with the command, and the emitter copies the text, the shortcut and the checked state of the command
-/// onto it each time the command raises a change.
+/// A menu item binds to the <see cref="SurfaceCommand.Command"/>, so the control enables with it, and the emitter
+/// copies the text, the shortcut and the checked state onto the item whenever the command changes.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A checked item shows the state of the command and not a toggle of its own, so the check mark follows the host.
+/// The controls belong to the UI thread, so a host that raises notices or changes the catalog on another thread
+/// configures a dispatcher.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A menu that opens asks the surface to refresh, so a command whose availability the host changed
-/// without a notice is accurate on display. After a <see cref="CommandSurface.Rebuilt"/> the controls are written
-/// again from the new lists.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// The controls belong to the UI thread, and the surface refreshes and rebuilds on the thread
-/// of the runner's dispatcher, so a runner whose host raises notices or changes the catalog on another thread
-/// has a dispatcher configured.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// A control follows the surface from its creation until it leaves its window, so a window that closes does not stay
+/// A control follows the surface from its creation until it leaves its window, so a closed window does not stay
 /// alive through the surface. A control that is shown again is written from the surface at once, and a control
 /// that was never shown follows the surface until it is.
 /// </description>
 /// </item>
 /// </list>
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars">commands guide</see>
+/// states how a checked item and an open menu follow their command.
 /// </remarks>
 public static class CommandSurfaceEmitter
 {
