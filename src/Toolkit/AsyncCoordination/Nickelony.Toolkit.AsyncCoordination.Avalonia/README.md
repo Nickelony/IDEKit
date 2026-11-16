@@ -33,8 +33,8 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
 
 - **`FromCurrent` adapts the UI thread of the application**, which Avalonia names `Dispatcher.UIThread`, whichever
   thread calls it. `From` adapts any other Avalonia dispatcher.
-- **`Invoke` and `InvokeAsync` run inline on the dispatcher thread** and marshal from any other thread. `Post` and
-  `Schedule` never block the caller, and `Schedule` fires once on the dispatcher thread after the delay.
+- **`Invoke` and `InvokeAsync` run inline when the caller is already on the dispatcher thread** and marshal from any
+  other thread. `Post` and `Schedule` never block the caller, and `Schedule` fires once on the dispatcher thread after the delay.
 - **`Post` maps the neutral priorities to the Avalonia ones**, so queued callbacks run in the order of their priority.
 - **The editor bindings use this adapter.** A host that takes `Nickelony.CodeKit.LanguageFeatures.Avalonia` gets it
   through that package.

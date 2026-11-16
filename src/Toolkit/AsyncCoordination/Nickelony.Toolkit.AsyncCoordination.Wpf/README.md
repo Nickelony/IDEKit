@@ -33,8 +33,8 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
 - **`FromCurrent` adapts the dispatcher of the calling thread.** Call it on the UI thread, or pass the dispatcher of
   that thread to `From` from any thread. On a thread-pool thread that owns no dispatcher it throws
   `InvalidOperationException`, because a dispatcher created there would never be pumped.
-- **`Invoke` and `InvokeAsync` run inline on the dispatcher thread** and marshal from any other thread. `Post` and
-  `Schedule` never block the caller, and `Schedule` fires once on the dispatcher thread after the delay.
+- **`Invoke` and `InvokeAsync` run inline when the caller is already on the dispatcher thread** and marshal from any
+  other thread. `Post` and `Schedule` never block the caller, and `Schedule` fires once on the dispatcher thread after the delay.
 - **`Post` maps the neutral priorities to the WPF ones**, so queued callbacks run in the order of their priority.
 - **The editor bindings use this adapter.** A host that takes `Nickelony.CodeKit.LanguageFeatures.Wpf` gets it through
   that package.

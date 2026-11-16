@@ -28,10 +28,10 @@ public sealed class UiDispatcher : IUiDispatcher
 	private UiDispatcher(Dispatcher dispatcher) => _dispatcher = dispatcher;
 
 #if AVALONIA
-	/// <summary>An adapter over the current UI thread's dispatcher.</summary>
+	/// <summary>Returns an adapter over the dispatcher of the UI thread.</summary>
 	public static UiDispatcher FromCurrent() => new(Dispatcher.UIThread);
 #else
-	/// <summary>An adapter over the dispatcher of the calling thread.</summary>
+	/// <summary>Returns an adapter over the dispatcher of the calling thread.</summary>
 	/// <exception cref="InvalidOperationException">
 	/// The calling thread is a thread-pool thread that owns no dispatcher.
 	/// </exception>
