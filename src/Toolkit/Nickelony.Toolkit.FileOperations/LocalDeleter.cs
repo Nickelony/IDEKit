@@ -111,7 +111,7 @@ internal static class LocalDeleter
 			foreach (FileSystemInfo entry in new DirectoryInfo(folderPath).EnumerateFileSystemInfos().ToArray())
 			{
 				if (FileSystemLinkProbe.IsLink(entry.FullName, entry.Attributes))
-					TryDeleteLink(entry.FullName);
+					RemoveLinkIfPossible(entry.FullName);
 				else if (entry is DirectoryInfo)
 					PrepareRetry(entry.FullName);
 				else
@@ -124,7 +124,7 @@ internal static class LocalDeleter
 		}
 	}
 
-	private static void TryDeleteLink(string path)
+	private static void RemoveLinkIfPossible(string path)
 	{
 		try
 		{

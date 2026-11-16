@@ -3,16 +3,26 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <summary>Reads and changes the local disk through <see cref="System.IO"/>.</summary>
 /// <remarks>
 /// <para>
-/// A move of a folder to another volume copies it and then deletes the original. The volumes are told apart by the root
-/// of their paths, such as the drive letter, so a mount point inside one tree on Unix counts as the same volume.
+/// A move of a folder to another volume copies it and then deletes the original, and is refused when the folder
+/// holds a link. The volumes are told apart by the root of their paths, such as the drive letter, so a mount point
+/// inside one tree on Unix counts as the same volume.
 /// </para>
 /// <para>
-/// A delete clears the read-only attribute of a file that refuses
-/// it and tries again, as a file manager does, and never follows a link to do so.
+/// A delete clears the read-only attribute of a file that refuses it, removes a link of the folder
+/// as the item it is, and tries again, as a file manager does. It never follows a link to do so.
 /// </para>
 /// </remarks>
 public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSystem
 {
+	// No attribute is skipped, so the entries are those the file tree lists, hidden and system ones included, and an
+	// entry that cannot be read is an error instead of a gap.
+	private static readonly EnumerationOptions s_strictOptions = new()
+	{
+		IgnoreInaccessible = false,
+		ReturnSpecialDirectories = false,
+		AttributesToSkip = 0,
+	};
+
 	private readonly LocalFileTreeFileSystem _reader = LocalFileTreeFileSystem.Instance;
 	private readonly Func<string, string, bool> _areOnDifferentVolumes;
 
@@ -66,6 +76,10 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			File.Move(sourcePath, destinationPath, overwrite);
 			return;
 		}
+
+		// The refusal comes before the folder that is replaced is set aside, so a refused move changes nothing.
+		if (_areOnDifferentVolumes(sourcePath, destinationPath))
+			ThrowIfHoldsLink(sourcePath);
 
 		if (overwrite && Directory.Exists(destinationPath))
 			ReplaceFolder(destinationPath, () => MoveFolder(sourcePath, destinationPath));
@@ -132,12 +146,23 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		{
 			place();
 		}
+		catch (FolderSourceNotRemovedException)
+		{
+			// The new folder is in place and whole, so the old one is not put back, and its message is the one to report.
+			DeleteAside(aside);
+			throw;
+		}
 		catch (Exception failure)
 		{
 			Restore(aside, destinationPath, failure);
 			throw;
 		}
 
+		DeleteAside(aside);
+	}
+
+	private static void DeleteAside(string aside)
+	{
 		try
 		{
 			LocalDeleter.DeleteFolder(aside);
@@ -186,7 +211,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			// The original can be partly deleted by now, so the copy stays: it is the only whole one.
-			throw new IOException(
+			throw new FolderSourceNotRemovedException(
 				$"The folder \"{sourcePath}\" was copied to \"{destinationPath}\", but the original could not be removed: {exception.Message}",
 				exception
 			);
@@ -194,7 +219,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	}
 
 	// Copies a folder that does not exist yet, and removes what this call started when it fails, so no partial copy stays.
-	private void CopyFolder(string sourcePath, string destinationPath)
+	private static void CopyFolder(string sourcePath, string destinationPath)
 	{
 		if (Directory.Exists(destinationPath) || File.Exists(destinationPath))
 			throw new IOException($"\"{destinationPath}\" already exists.");
@@ -210,21 +235,53 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		}
 	}
 
-	// A link is skipped as the listing skips it, so the copy holds what the file tree shows.
-	private void CopyFolderContent(string sourcePath, string destinationPath)
+	// A link is skipped as the listing skips it, so the copy holds what the file tree shows. The listing is strict, so a
+	// folder that cannot be read fails the copy instead of leaving it short.
+	private static void CopyFolderContent(string sourcePath, string destinationPath)
 	{
 		_ = Directory.CreateDirectory(destinationPath);
 
-		foreach (FileTreeEntry entry in _reader.ReadFolder(sourcePath))
+		foreach (FileSystemInfo entry in EnumerateStrictly(sourcePath))
 		{
+			if (FileSystemLinkProbe.IsLink(entry.FullName, entry.Attributes))
+				continue;
+
 			string target = Path.Combine(destinationPath, entry.Name);
 
-			if (entry.IsDirectory)
-				CopyFolderContent(entry.FilePath, target);
+			if (entry is DirectoryInfo)
+				CopyFolderContent(entry.FullName, target);
 			else
-				File.Copy(entry.FilePath, target, overwrite: false);
+				File.Copy(entry.FullName, target, overwrite: false);
 		}
 	}
+
+	// A copy to another volume cannot carry a link: it would have to be created again there, which can need a privilege
+	// and can point outside the moved folder, and the delete of the original would remove it.
+	private static void ThrowIfHoldsLink(string folderPath)
+	{
+		if (FindLink(folderPath) is { } link)
+			throw new IOException($"The folder \"{folderPath}\" holds the link \"{link}\", which does not move to another volume.");
+	}
+
+	private static string? FindLink(string path)
+	{
+		if (FileSystemLinkProbe.IsLink(path, File.GetAttributes(path)))
+			return path;
+
+		foreach (FileSystemInfo entry in EnumerateStrictly(path))
+		{
+			if (FileSystemLinkProbe.IsLink(entry.FullName, entry.Attributes))
+				return entry.FullName;
+
+			if (entry is DirectoryInfo && FindLink(entry.FullName) is { } link)
+				return link;
+		}
+
+		return null;
+	}
+
+	private static IEnumerable<FileSystemInfo> EnumerateStrictly(string folderPath) =>
+		new DirectoryInfo(folderPath).EnumerateFileSystemInfos("*", s_strictOptions);
 
 	private static void RemovePartialCopy(string folderPath)
 	{

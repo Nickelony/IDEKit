@@ -297,7 +297,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		// The share mode lets the copy read the file and refuses the delete of it.
 		using (new FileStream(path: Path.Combine(source, "held.txt"), mode: FileMode.Open, access: FileAccess.Read, share: FileShare.Read))
 		{
-			IOException failure = Assert.ThrowsExactly<IOException>(() => crossVolume.Move(source, target, overwrite: false));
+			IOException failure = Assert.Throws<IOException>(() => crossVolume.Move(source, target, overwrite: false));
 			Assert.Contains(target, failure.Message);
 		}
 

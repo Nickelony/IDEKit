@@ -52,9 +52,12 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// nothing of its old content.
 	/// </param>
 	/// <remarks>
-	/// A move that fails leaves the item that <paramref name="overwrite"/> would have replaced
-	/// as it was. A move of a folder across volumes copies it and then deletes the original; when that delete fails,
-	/// the copy stays, because the original can be partly deleted by then, and the exception names both folders.
+	/// A move that fails leaves the item that <paramref name="overwrite"/>
+	/// would have replaced as it was, except in one case that follows. A move of a folder across volumes copies
+	/// it and then deletes the original. A folder that holds a link is refused before anything changes, because a link
+	/// does not move across volumes, and the exception names the link. When the delete of the original fails,
+	/// the copy stays, because the original can be partly deleted by then, the replaced item is gone, and the exception
+	/// names both folders.
 	/// </remarks>
 	void Move(string sourcePath, string destinationPath, bool overwrite);
 
@@ -67,9 +70,9 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// the copy fail.
 	/// </param>
 	/// <remarks>
-	/// A copy of a folder skips the links that a listing leaves out. A copy that fails removes what it created,
-	/// so the path of the copy is free again, and leaves the item that <paramref name="overwrite"/> would have replaced
-	/// as it was.
+	/// A copy of a folder skips the links that a listing leaves out, and fails when a folder
+	/// of it cannot be read, so it is never short. A copy that fails removes what it created, so the path of the copy
+	/// is free again, and leaves the item that <paramref name="overwrite"/> would have replaced as it was.
 	/// </remarks>
 	void Copy(string sourcePath, string destinationPath, bool overwrite);
 

@@ -60,14 +60,25 @@ so `my.folder` becomes `my.folder copy`, and puts it before the extension of a f
 
 - **A copy removes what it started.** A failed copy of a folder deletes the partial copy and puts a replaced folder
   back, so the path of the copy is free again.
+- **A move across volumes refuses a folder that holds a link.** A link does not move to another volume, because
+  creating it again there can need a privilege and can point outside the moved folder, and the delete of the original
+  would remove it. The step fails before anything changes, and the message names the link. A move on one volume keeps
+  its links.
 - **A move across volumes keeps the copy when the delete of the original fails.** The original can be partly deleted by
-  then, so the copy is the only whole one, and the message names both folders.
+  then, so the copy is the only whole one, and the message names both folders. A folder that the move replaced is gone
+  by then, because the copy stands in its place. The step reports `Failed` with no completed step, so
+  `FoldersChanged` is not raised although the copy is on the disk, and a retry after the lock is released keeps both
+  under the next free name.
+- **A copy reads every folder.** A folder that the user may not list fails the copy and removes the partial copy,
+  instead of leaving that folder empty.
 - **A delete of a folder is not undone halfway.** A delete that fails because another program holds a file, a permanent
   one or the trash of another volume, leaves the files it deleted before that file deleted, and reports `Failed` with
   no completed step, so the history keeps no entry and `FoldersChanged` is not raised. The host reloads the folder.
+  The undo of a copy, of a move across volumes and of a trashed delete runs the same delete and can end the same way.
 
-A delete clears the read-only attribute of a file that refuses it and tries again, as a file manager does, and never
-follows a link to do so.
+A delete clears the read-only attribute of a file that refuses it and removes the links of the folder, then tries again,
+as a file manager does. It removes a link as the item it is, so it never follows a link, and the target of a link is
+neither deleted nor changed.
 
 ## Nested files
 
@@ -126,7 +137,8 @@ An undo or a redo of an operation ends in one of three ways that the [undo guide
 describes: a run that was canceled before its first step is `Canceled`, one whose first step was refused or failed is
 `Refused` and keeps the entry, and one that stopped after a step is `Failed` and sets a barrier, because the disk was
 changed halfway. A first step that failed leaves the disk as it was, except the delete of a folder that
-[fails halfway](#when-a-step-fails), which the undo of a copy runs. The [undo history design](UndoHistoryDesign.md)
+[fails halfway](#when-a-step-fails), which the undo of a copy runs, and the move of a folder whose original cannot be
+removed. The [undo history design](UndoHistoryDesign.md)
 records the reasons.
 
 ## Reporting changes
