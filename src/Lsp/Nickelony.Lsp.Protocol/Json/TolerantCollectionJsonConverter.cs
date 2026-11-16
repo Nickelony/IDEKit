@@ -27,10 +27,9 @@ internal sealed class TolerantCollectionJsonConverter<TElement> : JsonConverterF
 
 	/// <param name="logger">The logger used for malformed-payload diagnostics.</param>
 	/// <param name="requireArrayRoot">
-	/// Whether a root that is neither a JSON <see langword="null"/> nor an array must fail deserialization
-	/// with <see cref="JsonException"/> instead of degrading to an empty collection. Use this for edit-bearing members,
-	/// where an empty collection is a valid outcome ("nothing to apply") and would silently turn a malformed payload
-	/// into a successful no-op.
+	/// Whether a root that is neither a JSON <see langword="null"/> nor an array must fail with <see cref="JsonException"/>
+	/// instead of degrading to an empty collection. Use it for edit-bearing members, where an empty collection
+	/// is a valid outcome that would silently turn a malformed payload into a no-op.
 	/// </param>
 	/// <param name="isUsableElement">
 	/// A predicate that reports whether a bound element is usable, or <see langword="null"/> to accept

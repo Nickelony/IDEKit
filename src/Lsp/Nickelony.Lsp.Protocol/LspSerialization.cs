@@ -94,10 +94,9 @@ public static class LspSerialization
 			)
 		);
 
-		// A pull-diagnostics full report carries the same diagnostic entries as a push notification, so it applies
-		// the same skip-with-a-warning policy: one malformed diagnostic must not fail the whole report. Its items
-		// list keeps a strict root, because an empty full report is a legal "no diagnostics" outcome and degrading
-		// a malformed root to an empty list would turn a broken payload into a silent clear.
+		// A pull-diagnostics full report carries the same entries as a push notification, so it skips a malformed one with a
+		// warning, since one malformed diagnostic must not fail the report. Its items list keeps a strict root: an empty full report is a legal "no
+		// diagnostics" outcome, and a root that degrades to an empty list would turn a broken payload into a silent clear.
 		serializerOptions.Converters.Add(
 			new TolerantCollectionJsonConverter<DiagnosticPayload>(
 				logger,

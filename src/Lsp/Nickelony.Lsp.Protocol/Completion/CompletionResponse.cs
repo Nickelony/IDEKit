@@ -29,5 +29,6 @@ public sealed class CompletionResponse
 	/// </remarks>
 	public IReadOnlyList<CompletionItemPayload>? Items { get; }
 
+	/// <summary>Whether the server marked the completion list as incomplete.</summary>
 	public bool IsIncomplete { get; }
 }

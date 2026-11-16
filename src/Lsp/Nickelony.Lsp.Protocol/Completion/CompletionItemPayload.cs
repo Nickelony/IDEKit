@@ -72,6 +72,10 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? SortText { get; init; }
 
+	/// <summary>
+	/// Whether the client preselects the item when the list is shown; <see langword="null"/> when the server omitted
+	/// the <c>preselect</c> field.
+	/// </summary>
 	[JsonPropertyName("preselect")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? Preselect { get; init; }
@@ -109,7 +113,7 @@ public sealed record CompletionItemPayload
 	/// sent none.
 	/// </summary>
 	/// <remarks>
-	/// Mirrors the protocol's <c>additionalTextEdits</c> array - for example an import insertion belonging
+	/// Mirrors the protocol's <c>additionalTextEdits</c> array, such as an import insertion that belongs
 	/// to an auto-import completion. Every entry carries its own replacement text; a commit path applies the entries
 	/// together with the primary edit.
 	/// </remarks>

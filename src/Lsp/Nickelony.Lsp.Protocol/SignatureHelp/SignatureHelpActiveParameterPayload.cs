@@ -44,8 +44,10 @@ public readonly record struct SignatureHelpActiveParameterPayload
 	/// </summary>
 	public static SignatureHelpActiveParameterPayload Null { get; } = new(NullState, 0);
 
+	/// <summary>Whether the property was not sent, which is the default value of the type.</summary>
 	public bool IsAbsent => _state == 0;
 
+	/// <summary>Whether the server sent the property as a JSON <see langword="null"/>.</summary>
 	public bool IsNull => _state == NullState;
 
 	/// <summary>

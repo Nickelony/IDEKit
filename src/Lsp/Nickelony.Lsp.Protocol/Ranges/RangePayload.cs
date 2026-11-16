@@ -15,7 +15,7 @@ public readonly record struct RangePayload(
 	[property: JsonPropertyName("end")] PositionPayload End
 )
 {
-	/// <summary>Indicates whether the range ends before it starts.</summary>
+	/// <summary>Whether the range ends before it starts.</summary>
 	/// <remarks>
 	/// A reversed range is malformed: it identifies no content, so a reader that maps it to a model range rejects
 	/// it instead of reading it as the range between its endpoints.

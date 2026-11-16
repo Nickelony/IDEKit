@@ -7,8 +7,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Range">The affected document range.</param>
 /// <param name="Severity">
 /// The typed protocol severity, or <see langword="null"/> when the server omitted it. LSP leaves a missing
-/// severity to the client and this payload keeps it <see langword="null"/> instead of defaulting it, so a host
-/// can apply its own interpretation. An unknown protocol value stays representable as an unnamed
+/// severity to the client and this payload keeps it <see langword="null"/>
+/// instead of defaulting it, so a host can interpret it. An unknown protocol value stays representable as an unnamed
 /// <see cref="DiagnosticSeverity"/> value.
 /// </param>
 /// <param name="Message">The user-facing diagnostic message.</param>

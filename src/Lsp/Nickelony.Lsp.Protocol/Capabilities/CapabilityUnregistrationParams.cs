@@ -10,6 +10,9 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(CapabilityUnregistrationParamsJsonConverter))]
 public readonly record struct CapabilityUnregistrationParams(CapabilityUnregistrationPayload[]? Unregistrations);
 
+/// <summary>
+/// One registration that the server asks the client to remove, named by its <c>id</c> and its <c>method</c>.
+/// </summary>
 public readonly record struct CapabilityUnregistrationPayload(
 	[property: JsonPropertyName("id")] string? Id,
 	[property: JsonPropertyName("method")] string? Method
