@@ -295,8 +295,8 @@ public sealed class MergeSession
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A change that removes text touches every region it overlaps, and a change in a region that is no conflict
-	/// settles nothing.
+	/// A change that removes text touches every region it overlaps, and a change in a region that is no conflict moves
+	/// the regions behind it and settles nothing.
 	/// </description>
 	/// </item>
 	/// </list>
@@ -512,8 +512,6 @@ public sealed class MergeSession
 	// restores it.
 	private int GetLeadLength(int index, int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
-		// An undo that spans from the line before keeps that line out. Without such a start, text that holds marker lines stays with the
-		// conflict and other whole lines go before it.
 		if (offset != _bounds[index] || removedLength > 0 || insertedLength == 0 || !Result.Segments[index].IsConflict)
 			return 0;
 
@@ -527,6 +525,7 @@ public sealed class MergeSession
 
 		var lines = new TextLineEnumerator(inserted);
 
+		// The first line start that leaves a rendering decides the lead, so an undo that spans from the line before keeps that line out.
 		while (lines.MoveNext())
 		{
 			if (TryFindRendering(index, combined[lines.StartOffset..], out _))
@@ -536,6 +535,7 @@ public sealed class MergeSession
 		if (TryFindRendering(index, combined[insertedLength..], out _))
 			return insertedLength;
 
+		// Without such a start, text that holds marker lines stays with the conflict and other whole lines go before it.
 		return HasConflictMarker(inserted) ? 0 : insertedLength;
 	}
 
