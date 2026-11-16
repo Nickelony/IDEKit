@@ -89,7 +89,8 @@ public sealed class ErrorTracker
 	/// <exception cref="ArgumentNullException"><paramref name="exception"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// A host passes this method to each place where an exception ends, such as the <c>reportFault</c>
+	/// A host passes <see cref="Report"/>, an <see cref="Action{T}"/> of an exception,
+	/// to each place where an exception ends, such as the <c>reportFault</c>
 	/// parameter of <see cref="CallbackContainment"/> and <see cref="TaskFaultObserver"/>,
 	/// or a handler of <c>TaskScheduler.UnobservedTaskException</c> or <c>AppDomain.UnhandledException</c>.
 	/// The same exception reported twice, such as one that a dispatcher caught and that then faults its task,

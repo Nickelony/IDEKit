@@ -417,8 +417,8 @@ public sealed class LatestRequestGate
 		finally
 		{
 			// Both sources belong to the run and are released here. The linked source registers on the caller's token, and the run's own
-			// source backs the delegate's token. A host-driven source is never disposed: its handle exposes only the token. The field is
-			// cleared first, so a later cancel finds nothing, and a cancel that captured it just before absorbs the race.
+			// source backs the delegate's token. A host-driven source is never disposed, because its handle exposes only the token. The
+			// field is cleared before the release, so a later cancel finds nothing, and a cancel that captured it just before absorbs the race.
 			linkedCancellation?.Dispose();
 
 			lock (_sync)
