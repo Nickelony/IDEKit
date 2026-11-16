@@ -16,17 +16,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller asks once the text has stayed unchanged for the settle delay, and cancels the request in flight at the next edit or caret move.
-/// An answer that arrives after either is dropped, because its offsets and its caret describe text that is gone. A suggestion whose replaced
-/// text does not start with the text before the caret, and one that adds nothing the document does not hold, is left out, and an empty answer
-/// removes the suggestion on show. A request that fails keeps the suggestion on show and logs the failure, and an answer of
-/// <see langword="null"/> keeps it without a log entry.
+/// The controller asks a provider once the text has stayed unchanged for the settle delay. It cancels the request in flight at the next edit
+/// or caret move.
+/// </para>
+/// <list type="bullet">
+/// <item><description>An answer that arrives after an edit or a caret move is dropped, because its offsets and its caret describe text that is gone.</description></item>
+/// <item><description>A suggestion whose replaced text does not start with the text before the caret is left out, and so is one that adds nothing the document does not hold.</description></item>
+/// <item><description>An empty answer removes the suggestion on show.</description></item>
+/// <item><description>A request that fails keeps the suggestion on show and logs the failure. An answer of <see langword="null"/> keeps it without a log entry.</description></item>
+/// </list>
+/// <para>
+/// An edit that inserts, at the caret, text the suggestion continues with keeps the suggestion and shortens the shown text, so typing along asks nothing.
+/// Any other edit and any other caret move removes it, and an edit asks again after the settle delay.
 /// </para>
 /// <para>
-/// An edit that inserts, at the caret, text the suggestion continues with keeps the suggestion and shortens the shown text, so typing along
-/// asks nothing. Any other edit and any other caret move removes it, and an edit asks again after the settle delay. <see cref="AcceptAll"/>
-/// and <see cref="AcceptNextWord"/> insert the suggestion through the replace hook, <see cref="ShowNext"/> and <see cref="ShowPrevious"/> step
-/// through the answers, and <see cref="Dismiss"/> removes the suggestion.
+/// <see cref="AcceptAll"/> and <see cref="AcceptNextWord"/> insert the suggestion through the replace hook, <see cref="ShowNext"/> and <see cref="ShowPrevious"/>
+/// step through the answers, and <see cref="Dismiss"/> removes the suggestion.
 /// </para>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
