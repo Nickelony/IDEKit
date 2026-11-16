@@ -28,9 +28,7 @@ public enum LocalizationIssueKind
 /// <summary>Describes one issue that a localizer reports once.</summary>
 /// <param name="Kind">What went wrong.</param>
 /// <param name="Message">A sentence for a log or a status line.</param>
-/// <param name="Key">
-/// The key that was resolved, or <see langword="null"/> when the issue is not about one key.
-/// </param>
+/// <param name="Key">The key that was resolved, or <see langword="null"/> when the issue is not about one key.</param>
 /// <param name="Language">
 /// The language tag that the issue concerns, or <see langword="null"/> when there is none.
 /// </param>
