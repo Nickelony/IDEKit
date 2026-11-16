@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 /// so a test sees what the controller does with it. Like a real editor it accepts a read only on the thread
 /// of its dispatcher, so a controller that reads it elsewhere fails the test.
 /// </remarks>
-internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : ICodeActionSelectionSource
+internal sealed class FakeCodeActionEditorContextSource(IUiDispatcher dispatcher) : ICodeActionEditorContextSource
 {
 	private EventHandler? _changed;
 	private EventHandler? _documentReplaced;
@@ -47,7 +47,7 @@ internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : 
 	/// <summary>
 	/// Holds an optional replacement of the capture, for example to throw the way an editor in an invalid state does.
 	/// </summary>
-	public Func<CodeActionSelection?>? CaptureOverride { get; set; }
+	public Func<CodeActionEditorContext?>? CaptureOverride { get; set; }
 
 	/// <summary>
 	/// Holds an optional action that runs when the source is disposed, for example to throw the way a faulty host
@@ -86,7 +86,7 @@ internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : 
 	}
 
 	/// <inheritdoc/>
-	public CodeActionSelection? Capture()
+	public CodeActionEditorContext? Capture()
 	{
 		dispatcher.VerifyAccess();
 		CaptureCount++;
@@ -94,7 +94,7 @@ internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : 
 		if (CaptureOverride is { } capture)
 			return capture();
 
-		return DocumentText is null ? null : new CodeActionSelection(new StringTextSnapshot(DocumentText), CaretOffset, Selection);
+		return DocumentText is null ? null : new CodeActionEditorContext(new StringTextSnapshot(DocumentText), CaretOffset, Selection);
 	}
 
 	/// <inheritdoc/>

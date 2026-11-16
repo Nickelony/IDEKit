@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// addresses the text that was edited, and a document replacement unpins it and raises <see cref="DocumentReplaced"/>
 /// after the editor shows the new document. The events are raised on the editor's thread.
 /// </remarks>
-internal sealed class DiagnosticSelectionSource : ICodeActionSelectionSource
+internal sealed class DiagnosticSelectionSource : ICodeActionEditorContextSource
 {
 	private readonly CodeEditor _editor;
 
@@ -54,13 +54,13 @@ internal sealed class DiagnosticSelectionSource : ICodeActionSelectionSource
 			Changed?.Invoke(this, EventArgs.Empty);
 	}
 
-	public CodeActionSelection? Capture()
+	public CodeActionEditorContext? Capture()
 	{
 		// A diagnostic that reaches past the text addresses text the editor does not show, so the source reports no selection for it.
 		if (Diagnostic is not { } diagnostic || !_editor.HasDocument || diagnostic.Range.EndOffset > _editor.TextLength)
 			return null;
 
-		return new CodeActionSelection(_editor.CreateSnapshot(), diagnostic.Range.Offset, diagnostic.Range);
+		return new CodeActionEditorContext(_editor.CreateSnapshot(), diagnostic.Range.Offset, diagnostic.Range);
 	}
 
 	public void Dispose()

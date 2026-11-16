@@ -51,7 +51,7 @@ internal sealed class SampleCodeLenses : IDisposable
 			documentUri,
 			provider,
 			tryRunAsync: (command, cancellationToken) => RunAsync(provider, command, runCommand, cancellationToken),
-			display: new CodeLensDisplayOptions { LensesShown = lenses => Current = lenses },
+			display: new CodeLensPresentationOptions { LensesShown = lenses => Current = lenses },
 			logger: logger
 		);
 	}

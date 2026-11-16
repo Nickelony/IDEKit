@@ -38,7 +38,7 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	internal CodeActionTestHost(bool installSynchronizationContext = true)
 	{
 		Dispatcher = new FakePumpedDispatcher(installSynchronizationContext);
-		Source = new FakeCodeActionSelectionSource(Dispatcher);
+		Source = new FakeCodeActionEditorContextSource(Dispatcher);
 	}
 
 	/// <summary>The dispatcher the controller runs on; the test pumps it.</summary>
@@ -47,10 +47,10 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// <summary>
 	/// The selection source the controller reads; a test scripts the document, the caret, and the selection through it.
 	/// </summary>
-	internal FakeCodeActionSelectionSource Source { get; }
+	internal FakeCodeActionEditorContextSource Source { get; }
 
 	/// <summary>The contexts the controller asked the request builder about, in order.</summary>
-	internal List<CodeActionSelection> Contexts { get; } = [];
+	internal List<CodeActionEditorContext> Contexts { get; } = [];
 
 	/// <summary>The requests the controller passed to the provider, in order.</summary>
 	internal List<CodeActionRequest> Requests { get; } = [];
@@ -68,7 +68,7 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// Holds the request builder hook, which defaults to the selection range, or the caret offset when the selection
 	/// is empty.
 	/// </summary>
-	internal Func<CodeActionSelection, CodeActionRequest?> BuildRequest { get; set; } =
+	internal Func<CodeActionEditorContext, CodeActionRequest?> BuildRequest { get; set; } =
 		static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range);
 
 	/// <summary>Holds the provider behavior, which defaults to an immediately completing empty result.</summary>
@@ -114,7 +114,7 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 		ICodeActionProvider? provider = null
 	)
 	{
-		return new(selectionSource: Source, provider: provider ?? this, hooks: CreateHooks(), Dispatcher, options: options ?? s_fastOptions, logger);
+		return new(contextSource: Source, provider: provider ?? this, hooks: CreateHooks(), Dispatcher, options: options ?? s_fastOptions, logger);
 	}
 
 	/// <summary>Creates the hook set that records into this host.</summary>

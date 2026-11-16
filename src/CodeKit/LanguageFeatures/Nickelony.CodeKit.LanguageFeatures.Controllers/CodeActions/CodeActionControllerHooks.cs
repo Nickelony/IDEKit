@@ -30,6 +30,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// says.
 /// </remarks>
 public readonly record struct CodeActionControllerHooks(
-	Func<CodeActionSelection, CodeActionRequest?> BuildRequest,
+	Func<CodeActionEditorContext, CodeActionRequest?> BuildRequest,
 	Func<CodeAction, CancellationToken, Task> ExecuteActionAsync
 );

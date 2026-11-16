@@ -351,12 +351,12 @@ public sealed class CodeLensGeneratorTests
 	);
 
 	[TestMethod]
-	public void CodeLensDisplayOptions_DefaultToANinetyPercentScaleAndTheFontOfTheEditor()
+	public void CodeLensPresentationOptions_DefaultToANinetyPercentScaleAndTheFontOfTheEditor()
 	{
-		Assert.AreEqual(0.9, CodeLensDisplayOptions.Default.FontScale);
-		Assert.IsNull(CodeLensDisplayOptions.Default.FontFamily);
-		Assert.AreEqual(1.0, (CodeLensDisplayOptions.Default with { FontScale = 1.0 }).FontScale);
-		Assert.AreEqual(2.0, (CodeLensDisplayOptions.Default with { FontScale = 2.0 }).FontScale);
+		Assert.AreEqual(0.9, CodeLensPresentationOptions.Default.FontScale);
+		Assert.IsNull(CodeLensPresentationOptions.Default.FontFamily);
+		Assert.AreEqual(1.0, (CodeLensPresentationOptions.Default with { FontScale = 1.0 }).FontScale);
+		Assert.AreEqual(2.0, (CodeLensPresentationOptions.Default with { FontScale = 2.0 }).FontScale);
 	}
 
 	[TestMethod]
@@ -365,8 +365,8 @@ public sealed class CodeLensGeneratorTests
 	[DataRow(2.01)]
 	[DataRow(double.NaN)]
 	[DataRow(double.PositiveInfinity)]
-	public void CodeLensDisplayOptions_RejectAFontScaleOutOfRange(double scale) =>
-		Assert.Throws<ArgumentOutOfRangeException>(() => _ = new CodeLensDisplayOptions { FontScale = scale });
+	public void CodeLensPresentationOptions_RejectAFontScaleOutOfRange(double scale) =>
+		Assert.Throws<ArgumentOutOfRangeException>(() => _ = new CodeLensPresentationOptions { FontScale = scale });
 
 	[TestMethod]
 	public void Create_PassesTheFontScaleAndFamilyOfTheDisplayOptionsToTheGenerator()
@@ -380,7 +380,7 @@ public sealed class CodeLensGeneratorTests
 				DocumentUri,
 				provider: new ScriptedProvider(),
 				tryRunAsync: (_, _) => Task.FromResult(true),
-				display: new CodeLensDisplayOptions { FontScale = 0.75, FontFamily = "Consolas" },
+				display: new CodeLensPresentationOptions { FontScale = 0.75, FontFamily = "Consolas" },
 
 				options: CodeLensControllerOptions.Default with
 				{
@@ -567,7 +567,7 @@ public sealed class CodeLensGeneratorTests
 				DocumentUri,
 				provider,
 				tryRunAsync: (_, _) => Task.FromResult(true),
-				display: new CodeLensDisplayOptions { Style = style, LensesShown = lenses => shown = lenses },
+				display: new CodeLensPresentationOptions { Style = style, LensesShown = lenses => shown = lenses },
 
 				options: CodeLensControllerOptions.Default with
 				{

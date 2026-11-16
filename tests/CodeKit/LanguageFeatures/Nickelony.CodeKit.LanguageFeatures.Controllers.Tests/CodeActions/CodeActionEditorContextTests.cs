@@ -7,15 +7,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 /// Verifies the code-action editor-state context: storage, offset-only equality, and construction guards.
 /// </summary>
 [TestClass]
-public sealed class CodeActionSelectionTests
+public sealed class CodeActionEditorContextTests
 {
-	private static CodeActionSelection Create(string text = "text", int caretOffset = 2, TextRange? selection = null) =>
+	private static CodeActionEditorContext Create(string text = "text", int caretOffset = 2, TextRange? selection = null) =>
 		new(new StringTextSnapshot(text), caretOffset, selection ?? new TextRange(1, 2));
 
 	[TestMethod]
 	public void Constructor_StoresEditorState()
 	{
-		CodeActionSelection context = Create();
+		CodeActionEditorContext context = Create();
 
 		Assert.AreEqual("text", context.GetText());
 		Assert.AreEqual(4, context.Snapshot.TextLength);
@@ -26,7 +26,7 @@ public sealed class CodeActionSelectionTests
 	[TestMethod]
 	public void Equality_ComparesOffsetsOnly()
 	{
-		CodeActionSelection context = Create();
+		CodeActionEditorContext context = Create();
 
 		Assert.AreEqual(context, Create());
 		Assert.AreNotEqual(context, Create(caretOffset: 3));
@@ -37,7 +37,7 @@ public sealed class CodeActionSelectionTests
 	[TestMethod]
 	public void Equality_ExcludesTheSnapshot()
 	{
-		CodeActionSelection context = Create();
+		CodeActionEditorContext context = Create();
 
 		Assert.AreEqual(context, Create(text: "other"));
 		Assert.AreEqual(context.GetHashCode(), Create(text: "other").GetHashCode());
@@ -45,7 +45,7 @@ public sealed class CodeActionSelectionTests
 
 	[TestMethod]
 	public void Constructor_NullSnapshot_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionSelection(null!, caretOffset: 0, range: default));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionEditorContext(null!, caretOffset: 0, range: default));
 
 	[TestMethod]
 	public void Constructor_OffsetsOutsideTheSnapshot_ThrowTheNamedParameter()
@@ -66,7 +66,7 @@ public sealed class CodeActionSelectionTests
 	[TestMethod]
 	public void ToString_DoesNotReadTheText()
 	{
-		CodeActionSelection context = Create();
-		Assert.DoesNotContain("text", context.ToString());
+		CodeActionEditorContext context = Create(text: "document body");
+		Assert.DoesNotContain("document body", context.ToString());
 	}
 }

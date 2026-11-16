@@ -84,7 +84,7 @@ internal sealed class SampleCodeActions : IDisposable
 		_controller.Dispose();
 	}
 
-	private CodeActionRequest BuildRequest(CodeActionSelection selection) => new(_documentUri, selection.GetText(), selection.Range);
+	private CodeActionRequest BuildRequest(CodeActionEditorContext selection) => new(_documentUri, selection.GetText(), selection.Range);
 
 	/// <summary>Applies the edit of an action, which an action that carries only a command has none of.</summary>
 	/// <param name="action">The action the controller handed to the hook.</param>

@@ -1138,7 +1138,7 @@ find/replace feature.
 
 Trigger: a measurement on a large document, or a host report of large-file typing latency.
 
-`CodeActionSelection` carries a document snapshot, so a settled request whose builder reads no text copies
+`CodeActionEditorContext` carries a document snapshot, so a settled request whose builder reads no text copies
 nothing. A builder that builds a `CodeActionRequest` reads the text with `GetText`, which copies the whole
 document once per settled request because `CodeActionRequest.DocumentText` is a string. A one-off measurement
 on a real `TextDocument`, not reproducible in the repository, puts the copy at ~2x the UTF-16 size (24.4 MB

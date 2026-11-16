@@ -75,7 +75,7 @@ public static partial class CodeLensControllerFactory
 		DocumentUri documentUri,
 		ICodeLensProvider provider,
 		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
-		CodeLensDisplayOptions? display = null,
+		CodeLensPresentationOptions? display = null,
 		CodeLensControllerOptions? options = null,
 		ILogger? logger = null
 	)

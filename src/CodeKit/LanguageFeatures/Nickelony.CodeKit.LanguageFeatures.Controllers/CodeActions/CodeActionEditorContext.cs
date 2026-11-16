@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// The document is an <see cref="ITextSnapshot"/>, so building the context copies no text; a host maps the context
 /// to the <c>CodeActionRequest</c> a provider sees.
 /// </remarks>
-public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
+public sealed class CodeActionEditorContext : IEquatable<CodeActionEditorContext>
 {
 	/// <param name="snapshot">The document snapshot the offsets refer to.</param>
 	/// <param name="caretOffset">The zero-based offset of the caret.</param>
@@ -19,7 +19,7 @@ public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 	/// <paramref name="caretOffset"/> is negative or greater than the snapshot length,
 	/// or <paramref name="range"/> extends beyond the end of the snapshot.
 	/// </exception>
-	public CodeActionSelection(ITextSnapshot snapshot, int caretOffset, TextRange range)
+	public CodeActionEditorContext(ITextSnapshot snapshot, int caretOffset, TextRange range)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 
@@ -69,22 +69,23 @@ public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 	/// The snapshot is excluded, so two contexts built from different documents that share the same offsets
 	/// compare equal.
 	/// </remarks>
-	public bool Equals(CodeActionSelection? other) => other is not null && CaretOffset == other.CaretOffset && Range == other.Range;
+	public bool Equals(CodeActionEditorContext? other) => other is not null && CaretOffset == other.CaretOffset && Range == other.Range;
 
 	/// <inheritdoc/>
-	public override bool Equals(object? obj) => Equals(obj as CodeActionSelection);
+	public override bool Equals(object? obj) => Equals(obj as CodeActionEditorContext);
 
 	/// <summary>Determines whether two contexts are equal by value.</summary>
 	/// <param name="left">The left context.</param>
 	/// <param name="right">The right context.</param>
 	/// <returns><see langword="true"/> when the contexts are equal; otherwise, <see langword="false"/>.</returns>
-	public static bool operator ==(CodeActionSelection? left, CodeActionSelection? right) => left is null ? right is null : left.Equals(right);
+	public static bool operator ==(CodeActionEditorContext? left, CodeActionEditorContext? right) =>
+		left is null ? right is null : left.Equals(right);
 
 	/// <summary>Determines whether two contexts are unequal by value.</summary>
 	/// <param name="left">The left context.</param>
 	/// <param name="right">The right context.</param>
 	/// <returns><see langword="true"/> when the contexts are unequal; otherwise, <see langword="false"/>.</returns>
-	public static bool operator !=(CodeActionSelection? left, CodeActionSelection? right) => !(left == right);
+	public static bool operator !=(CodeActionEditorContext? left, CodeActionEditorContext? right) => !(left == right);
 
 	/// <inheritdoc/>
 	public override int GetHashCode() => HashCode.Combine(CaretOffset, Range);
@@ -93,5 +94,5 @@ public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 	/// <remarks>
 	/// Excludes the snapshot, so the diagnostic string never reads the text.
 	/// </remarks>
-	public override string ToString() => $"CodeActionSelection {{ CaretOffset = {CaretOffset}, Range = {Range} }}";
+	public override string ToString() => $"CodeActionEditorContext {{ CaretOffset = {CaretOffset}, Range = {Range} }}";
 }

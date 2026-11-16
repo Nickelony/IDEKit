@@ -37,7 +37,7 @@ public sealed class DiagnosticSelectionSourceTests
 
 		source.Pin(s_second);
 
-		CodeActionSelection? selection = source.Capture();
+		CodeActionEditorContext? selection = source.Capture();
 
 		Assert.IsNotNull(selection);
 		Assert.AreEqual(new TextRange(4, 3), selection.Range);

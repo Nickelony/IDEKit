@@ -10,12 +10,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// shows the new document, so the controller that reacts finds the new document in place. The events are raised
 /// on the editor's thread.
 /// </remarks>
-internal sealed class CodeActionSelectionSource : ICodeActionSelectionSource
+internal sealed class CodeActionEditorContextSource : ICodeActionEditorContextSource
 {
 	private readonly CodeEditor _editor;
 
 	/// <param name="editor">The editor whose context the source reports.</param>
-	internal CodeActionSelectionSource(CodeEditor editor)
+	internal CodeActionEditorContextSource(CodeEditor editor)
 	{
 		_editor = editor;
 
@@ -31,7 +31,7 @@ internal sealed class CodeActionSelectionSource : ICodeActionSelectionSource
 
 	public int? CaretLineNumber => _editor.HasDocument ? _editor.GetLineNumber(Math.Clamp(_editor.CaretOffset, 0, _editor.TextLength)) : null;
 
-	public CodeActionSelection? Capture()
+	public CodeActionEditorContext? Capture()
 	{
 		if (!_editor.HasDocument)
 			return null;
@@ -41,7 +41,7 @@ internal sealed class CodeActionSelectionSource : ICodeActionSelectionSource
 		ITextSnapshot snapshot = _editor.CreateSnapshot();
 		int caretOffset = Math.Clamp(_editor.CaretOffset, 0, _editor.TextLength);
 
-		return new CodeActionSelection(snapshot, caretOffset, _editor.Selection.Length == 0 ? new TextRange(caretOffset, 0) : _editor.Selection);
+		return new CodeActionEditorContext(snapshot, caretOffset, _editor.Selection.Length == 0 ? new TextRange(caretOffset, 0) : _editor.Selection);
 	}
 
 	public void Dispose()

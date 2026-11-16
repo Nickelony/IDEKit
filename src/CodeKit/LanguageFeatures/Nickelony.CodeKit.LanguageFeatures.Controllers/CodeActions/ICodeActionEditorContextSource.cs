@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// before it schedules the refresh.
 /// </para>
 /// </remarks>
-public interface ICodeActionSelectionSource : IChangeNotificationSource, IDisposable
+public interface ICodeActionEditorContextSource : IChangeNotificationSource, IDisposable
 {
 	/// <summary>Raised after the editor started showing another document.</summary>
 	event EventHandler? DocumentReplaced;
@@ -40,11 +40,11 @@ public interface ICodeActionSelectionSource : IChangeNotificationSource, IDispos
 	/// <returns>The context, or <see langword="null"/> when the editor has no document.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The editor reports a caret or selection that its document text does not contain,
-	/// which <see cref="CodeActionSelection"/> rejects.
+	/// which <see cref="CodeActionEditorContext"/> rejects.
 	/// </exception>
 	/// <remarks>
 	/// The controller logs a failure of this member, and it clears its published state unless a newer context change
 	/// already superseded the attempt.
 	/// </remarks>
-	CodeActionSelection? Capture();
+	CodeActionEditorContext? Capture();
 }

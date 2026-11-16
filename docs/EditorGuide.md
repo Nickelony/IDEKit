@@ -647,7 +647,7 @@ EditorContextSnapshot snapshot = context.Capture();
   `IsDocumentExposed`. A hidden document appears nowhere and is never the active one.
 - **Positions are zero-based.** Lines and characters count UTF-16 code units, the end of a range is exclusive,
   and the visible lines are `null` until the editor has been laid out.
-- **The diagnostics are the ones the editor shows.** `DiagnosticsContextSource` of
+- **The diagnostics are the ones the editor shows.** `ContextDiagnosticsSource` of
   `Nickelony.CodeKit.LanguageFeatures.Controllers` reads the controller of each document, so a diagnostic sits
   where an edit moved its text and one whose text an edit removed is left out.
 - **The change notice fires once.** `Changed` runs on the dispatcher thread after a caret, selection, scroll,

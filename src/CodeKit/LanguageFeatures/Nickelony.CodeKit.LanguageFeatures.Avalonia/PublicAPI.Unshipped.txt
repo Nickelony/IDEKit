@@ -298,25 +298,25 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHook
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingServiceExtensions
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbsControllerFactory.Create(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController! symbols, Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar! bar, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs.BreadcrumbsController!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting.FormattingServiceExtensions.AttachOnTypeFormatting(this Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting.FormattingService! service, AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider! provider, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Func<Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!>! optionsFactory, System.Action<System.Exception!>? reportFault = null) -> System.IDisposable!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.CodeLensDisplayOptions() -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.FontFamily.get -> string?
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.FontFamily.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.FontScale.get -> double
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.FontScale.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.LensesShown.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>?
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.LensesShown.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle?
-Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.Style.init -> void
-override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.Equals(object? obj) -> bool
-override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.GetHashCode() -> int
-override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.ToString() -> string!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider! provider, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! tryRunAsync, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions? display = null, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController!
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensDisplayOptions!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.CodeLensPresentationOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.FontFamily.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.FontFamily.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.FontScale.get -> double
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.FontScale.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.LensesShown.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.LensesShown.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.Style.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider! provider, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! tryRunAsync, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions? display = null, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensPresentationOptions!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.FeaturePopupChrome.Content.get -> object?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.FeaturePopupChrome.Content.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp.SignatureHelpPresenter.SignatureHelpPresenter(AvaloniaEdit.Editing.TextArea! textArea, System.Func<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation!, Avalonia.Controls.Control?>! buildContent) -> void

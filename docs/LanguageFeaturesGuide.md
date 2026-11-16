@@ -20,7 +20,7 @@ per-feature notes that do not belong on a signature.
   code-action request (`CodeActionRequest`) for the requested range.
 - An offset member is named for what it addresses:
   - `CaretOffset` for a request made at the caret (`CompletionRequest`, `SignatureHelpRequest`,
-    `CodeActionSelection`);
+    `CodeActionEditorContext`);
   - `HoveredOffset` for a request made at the pointer (`HoverRequest`);
   - `SymbolOffset` for a symbol the request names (`ReferenceRequest`, `RenameRequest`, and the optional offset of
     `DefinitionRequest`).
@@ -281,7 +281,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 
 ### Code actions
 
-- `CodeActionSelection` is host request-policy input, not a provider contract: a host builds one from the
+- `CodeActionEditorContext` is host request-policy input, not a provider contract: a host builds one from the
   editor's document, caret, and selection for a request that settled after the debounce delay, and passes it
   to its request builder.
 - The selection carries an `ITextSnapshot`, so building it copies no text. A request builder that vetoes the

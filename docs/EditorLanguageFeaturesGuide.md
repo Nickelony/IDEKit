@@ -1142,7 +1142,7 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
     documentUri,
     languageServerProvider,
     tryRunAsync: (command, cancellationToken) => RunThroughTheWindowAsync(command, cancellationToken),
-    display: new CodeLensDisplayOptions { Style = lensStyle }   // optional: the look of the lens row
+    display: new CodeLensPresentationOptions { Style = lensStyle }   // optional: the look of the lens row
 );
 ```
 
@@ -1151,7 +1151,7 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   the text of its line, the document gains no line, and the caret crosses the row in the same key press that moves it over
   the next character. The row paints the background of the editor, so a selection or another highlight of the line stops
   at the text.
-- A lens is drawn smaller than the editor text, as Visual Studio Code draws it: `CodeLensDisplayOptions.FontScale` is the
+- A lens is drawn smaller than the editor text, as Visual Studio Code draws it: `CodeLensPresentationOptions.FontScale` is the
   share of the editor font size and defaults to `0.9`, and `FontFamily` names another family, or leaves the editor's with
   `null`. The row is as tall as the scaled text needs, and never shorter than the editor's line height times the scale or
   1.3 times the scaled font size, which is the line spacing floor that Visual Studio Code uses, so an editor with a tight
@@ -1166,7 +1166,7 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   text replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show, and an
   empty answer removes them.
 - A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server asks for new lenses.
-- `CodeLensDisplayOptions.Style` draws the lenses; the default is text in the color of the key
+- `CodeLensPresentationOptions.Style` draws the lenses; the default is text in the color of the key
   `CodeLensControllerFactoryLensForeground`, and `LensesShown` reports the lenses on show each time they change.
 - When the editor replaces its document, the controller removes the lenses and asks nothing more, so a host recreates it, as
   the [document rule](#one-controller-per-document) says.
@@ -1664,7 +1664,7 @@ controller takes its `IUiDispatcher` as a constructor argument, so a test can dr
 with a dispatcher of its own. Their factories pass the adapter of the text area's dispatcher (the `UiDispatcher` of
 `Nickelony.Toolkit.AsyncCoordination.Wpf` or `.Avalonia`) and verify the thread before they subscribe to the text area.
 
-A host that implements `ICodeActionSelectionSource` raises its two events on that dispatcher's thread, because the
+A host that implements `ICodeActionEditorContextSource` raises its two events on that dispatcher's thread, because the
 controller rejects a notification from another thread. The publication step runs on that dispatcher
 and checks once more that its request is still current, so a result that a newer request,
 `InvalidateRequests`, `CancelInFlightRequest`, disposal, a code-action context change, or for signature help

@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// Every member runs on the dispatcher thread of the controllers.
 /// </para>
 /// </remarks>
-public sealed class DiagnosticsContextSource : IContextDiagnosticsSource, IDisposable
+public sealed class ContextDiagnosticsSource : IContextDiagnosticsSource, IDisposable
 {
 	private readonly Dictionary<DocumentUri, DiagnosticsController> _controllers;
 
@@ -26,7 +26,7 @@ public sealed class DiagnosticsContextSource : IContextDiagnosticsSource, IDispo
 	/// The identity policy of the host, which decides whether two document URIs name one document.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
-	public DiagnosticsContextSource(DocumentIdentityPolicy identity)
+	public ContextDiagnosticsSource(DocumentIdentityPolicy identity)
 	{
 		ArgumentNullException.ThrowIfNull(identity);
 		_controllers = new Dictionary<DocumentUri, DiagnosticsController>(identity.Comparer);

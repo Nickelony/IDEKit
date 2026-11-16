@@ -11,13 +11,13 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>
-/// Coordinates code-action requests for an editor: it watches the context its selection source reports,
+/// Coordinates code-action requests for an editor: it watches the editor context that its source reports,
 /// debounces refresh requests, and publishes the available actions together with the line the indicator belongs to.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The controller owns the request policy and the provider answers it; the host owns
-/// the mapping from an editor context to a request. For every settled context the controller builds a <see cref="CodeActionSelection"/> and asks
+/// the mapping from an editor context to a request. For every settled context the controller builds a <see cref="CodeActionEditorContext"/> and asks
 /// the host's request builder which range (if any) to ask about; a <see langword="null"/> request vetoes the context. The context carries a lazily
 /// materialized snapshot of the document text, so a builder that does not read the text never copies the document; a host that reads it pays the copy
 /// once per settled request, and can raise <see cref="CodeActionControllerOptions.RequestDebounceDelay"/> to reduce how often that happens.
@@ -76,10 +76,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	)]
 	private static partial void LogCommandNotRun(ILogger logger, string command, string title);
 
-	private readonly ICodeActionSelectionSource _selectionSource;
+	private readonly ICodeActionEditorContextSource _contextSource;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly ICodeActionProvider _provider;
-	private readonly Func<CodeActionSelection, CodeActionRequest?> _buildRequest;
+	private readonly Func<CodeActionEditorContext, CodeActionRequest?> _buildRequest;
 	private readonly Func<CodeAction, CancellationToken, Task> _executeActionAsync;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
@@ -92,10 +92,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 	private int _indicatorLineNumber;
 
-	// The selection the published actions were requested for, whose snapshot text the actions address.
-	private CodeActionSelection? _publishedSelection;
+	// The context the published actions were requested for, whose snapshot text the actions address.
+	private CodeActionEditorContext? _publishedContext;
 
-	/// <param name="selectionSource">
+	/// <param name="contextSource">
 	/// The source of the editor context, which the controller owns once this constructor returns
 	/// and disposes in <see cref="Dispose"/>; when the constructor throws, the caller still owns it.
 	/// </param>
@@ -107,14 +107,14 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="selectionSource"/>, <paramref name="provider"/>,
+	/// <paramref name="contextSource"/>, <paramref name="provider"/>,
 	/// or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread of <paramref name="dispatcher"/>.
 	/// </exception>
 	public CodeActionController(
-		ICodeActionSelectionSource selectionSource,
+		ICodeActionEditorContextSource contextSource,
 		ICodeActionProvider provider,
 		CodeActionControllerHooks hooks,
 		IUiDispatcher dispatcher,
@@ -122,7 +122,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		ILogger? logger = null
 	)
 	{
-		ArgumentNullException.ThrowIfNull(selectionSource);
+		ArgumentNullException.ThrowIfNull(contextSource);
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(hooks.BuildRequest);
@@ -133,7 +133,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		CodeActionControllerOptions resolvedOptions = options ?? CodeActionControllerOptions.Default;
 
-		_selectionSource = selectionSource;
+		_contextSource = contextSource;
 		_dispatcher = dispatcher;
 		_provider = provider;
 		_buildRequest = hooks.BuildRequest;
@@ -143,8 +143,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_debouncer = new DispatcherDebouncer(resolvedOptions.RequestDebounceDelay, _dispatcher);
 		_markedLinesView = _markedLines.AsReadOnly();
 
-		selectionSource.Changed += HandleContextChanged;
-		selectionSource.DocumentReplaced += HandleDocumentReplaced;
+		contextSource.Changed += HandleContextChanged;
+		contextSource.DocumentReplaced += HandleDocumentReplaced;
 	}
 
 	/// <summary>
@@ -293,15 +293,15 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		_lifetime.Dispose();
 
-		_selectionSource.Changed -= HandleContextChanged;
-		_selectionSource.DocumentReplaced -= HandleDocumentReplaced;
+		_contextSource.Changed -= HandleContextChanged;
+		_contextSource.DocumentReplaced -= HandleDocumentReplaced;
 
 		_debouncer.Dispose();
 
 		Actions = [];
 		HasActions = false;
 
-		_publishedSelection = null;
+		_publishedContext = null;
 
 		_markedLines.Clear();
 
@@ -313,7 +313,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		finally
 		{
 			// The source is disposed last, so a handler that throws still releases it and a source that throws leaves the controller torn down.
-			_selectionSource.Dispose();
+			_contextSource.Dispose();
 		}
 	}
 
@@ -354,7 +354,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		// A published indicator whose line has moved off the caret line is stale immediately;
 		// movement inside the same line keeps it until the refreshed request replaces or clears it.
-		if (HasActions && (_selectionSource.CaretLineNumber ?? 0) != _indicatorLineNumber)
+		if (HasActions && (_contextSource.CaretLineNumber ?? 0) != _indicatorLineNumber)
 			ClearState();
 
 		ScheduleRequest();
@@ -385,7 +385,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			// The capture validates the caret and selection and can throw, so it runs inside the contained region: on the
 			// fire-and-forget debounced path a validation failure would otherwise escape as an unobserved fault instead of
 			// clearing the state and logging.
-			CodeActionSelection? context = _selectionSource.Capture();
+			CodeActionEditorContext? context = _contextSource.Capture();
 
 			if (context is null)
 			{
@@ -572,8 +572,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 	private void ReportHostCallbackFault(Exception exception) => LogHostCallbackFailed(_logger, exception);
 
-	// An action addresses the text of the selection its request was built from, and only the published set still has such a selection behind it.
-	private string? OfferedTextOf(CodeAction action) => _publishedSelection is { } selection && Offers(Actions, action) ? selection.GetText() : null;
+	// An action addresses the text of the context its request was built from, and only the published set still has such a context behind it.
+	private string? OfferedTextOf(CodeAction action) => _publishedContext is { } context && Offers(Actions, action) ? context.GetText() : null;
 
 	// A published action is one of the set or a descendant of one, because the user chooses an item of a submenu as readily as a top-level item.
 	private static bool Offers(IReadOnlyList<CodeAction> actions, CodeAction action)
@@ -591,7 +591,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	{
 		try
 		{
-			return _selectionSource.Capture() is { } current && string.Equals(current.GetText(), offeredText, StringComparison.Ordinal);
+			return _contextSource.Capture() is { } current && string.Equals(current.GetText(), offeredText, StringComparison.Ordinal);
 		}
 		catch (Exception exception)
 		{
@@ -608,7 +608,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			ClearState();
 	}
 
-	private void PublishActions(IReadOnlyList<CodeAction>? actions, CodeActionSelection selection)
+	private void PublishActions(IReadOnlyList<CodeAction>? actions, CodeActionEditorContext context)
 	{
 		// A misbehaving host delegate must not corrupt the published state or crash the dispatch pass.
 		if (actions is null)
@@ -638,8 +638,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		Actions = usable.AsReadOnly();
 		HasActions = true;
 
-		_publishedSelection = selection;
-		_indicatorLineNumber = _selectionSource.CaretLineNumber ?? 0;
+		_publishedContext = context;
+		_indicatorLineNumber = _contextSource.CaretLineNumber ?? 0;
 
 		_markedLines.Clear();
 
@@ -658,7 +658,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		Actions = [];
 		HasActions = false;
 
-		_publishedSelection = null;
+		_publishedContext = null;
 		_indicatorLineNumber = 0;
 
 		_markedLines.Clear();

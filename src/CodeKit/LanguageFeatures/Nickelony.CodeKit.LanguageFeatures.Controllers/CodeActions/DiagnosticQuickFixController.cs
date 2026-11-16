@@ -58,7 +58,7 @@ public sealed class DiagnosticQuickFixController : IDisposable
 		try
 		{
 			Controller = new CodeActionController(
-				selectionSource: _source,
+				contextSource: _source,
 				provider,
 				hooks: new CodeActionControllerHooks(BuildRequest, executeActionAsync),
 				dispatcher,
@@ -132,7 +132,7 @@ public sealed class DiagnosticQuickFixController : IDisposable
 		Controller.Dispose();
 	}
 
-	private CodeActionRequest? BuildRequest(CodeActionSelection selection)
+	private CodeActionRequest? BuildRequest(CodeActionEditorContext selection)
 	{
 		if (_source.Diagnostic is not { } diagnostic)
 			return null;

@@ -41,7 +41,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// <para>
 /// A line that holds lenses grows by a row, and the row
 /// above the text shows the lenses of the line side by side, starting above the first character that is not whitespace.
-/// The lens text is smaller than the editor's, by <see cref="CodeLensDisplayOptions.FontScale"/>,
+/// The lens text is smaller than the editor's, by <see cref="CodeLensPresentationOptions.FontScale"/>,
 /// and centered in a row that is as tall as that text needs. The row belongs to the visual line, so a line number
 /// keeps standing next to the text of its line and no line is added to the document. The row paints the background
 /// of the editor behind its lenses, so a highlight of the line, such as its selection, stops at the text. The row hides
@@ -79,7 +79,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 	// The style that the host assigned, which outranks the style of the key.
 	private TextRunStyle? _style;
 
-	private double _fontScale = CodeLensDisplayOptions.Default.FontScale;
+	private double _fontScale = CodeLensPresentationOptions.Default.FontScale;
 	private string? _fontFamilySource;
 
 	// The document the segments are anchored to; a null document anchors nothing.

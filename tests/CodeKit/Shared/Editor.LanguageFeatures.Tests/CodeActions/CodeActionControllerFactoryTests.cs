@@ -114,7 +114,7 @@ public sealed class CodeActionControllerFactoryTests
 
 		// The engine rejects an off-thread read of the text area with the same exception type, so the stack tells where the factory stopped: it
 		// refused the thread before it built the selection source, which would subscribe to the text area.
-		Assert.DoesNotContain("CodeActionSelectionSource", failure?.StackTrace ?? string.Empty);
+		Assert.DoesNotContain("CodeActionEditorContextSource", failure?.StackTrace ?? string.Empty);
 	}
 
 	[TestMethod]
@@ -123,7 +123,7 @@ public sealed class CodeActionControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("one\ntwo\nthree");
 
 		var provider = new RecordingProvider();
-		var contexts = new List<CodeActionSelection>();
+		var contexts = new List<CodeActionEditorContext>();
 
 		using CodeActionController controller = CreateController(editor, provider, contexts);
 
@@ -294,7 +294,7 @@ public sealed class CodeActionControllerFactoryTests
 
 	// The debounce delay is one millisecond, so a scheduled request runs within the pump of a test, and a negative check that pumps for a short
 	// window still sees a request that should not have been suppressed.
-	private static CodeActionController CreateController(TextEditor editor, ICodeActionProvider provider, List<CodeActionSelection>? contexts = null)
+	private static CodeActionController CreateController(TextEditor editor, ICodeActionProvider provider, List<CodeActionEditorContext>? contexts = null)
 	{
 		return CodeActionControllerFactory.Create(
 			editor: editor.GetCodeEditor(),
@@ -304,7 +304,7 @@ public sealed class CodeActionControllerFactoryTests
 		);
 	}
 
-	private static CodeActionControllerHooks CreateHooks(List<CodeActionSelection>? contexts = null)
+	private static CodeActionControllerHooks CreateHooks(List<CodeActionEditorContext>? contexts = null)
 	{
 		return new CodeActionControllerHooks(
 			BuildRequest: context =>

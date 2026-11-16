@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 /// is covered by the controller tests.
 /// </summary>
 [TestClass]
-public sealed class CodeActionSelectionSourceTests
+public sealed class CodeActionEditorContextSourceTests
 {
 	private const string Text = "one\ntwo\nthree";
 
@@ -19,11 +19,11 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		editor.SetSelection(2, 3);
 
-		CodeActionSelection? context = source.Capture();
+		CodeActionEditorContext? context = source.Capture();
 
 		Assert.IsNotNull(context);
 		Assert.AreEqual(Text, context.GetText());
@@ -36,13 +36,13 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		// The selection spans 2..5 while the caret sits at its start.
 		editor.SetSelection(2, 3);
 		editor.CaretOffset = 2;
 
-		CodeActionSelection? context = source.Capture();
+		CodeActionEditorContext? context = source.Capture();
 
 		Assert.IsNotNull(context);
 		Assert.AreEqual(2, context.CaretOffset);
@@ -54,11 +54,11 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		editor.CaretOffset = 5;
 
-		CodeActionSelection? context = source.Capture();
+		CodeActionEditorContext? context = source.Capture();
 
 		Assert.IsNotNull(context);
 		Assert.AreEqual(5, context.CaretOffset);
@@ -70,9 +70,9 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
-		CodeActionSelection? context = source.Capture();
+		CodeActionEditorContext? context = source.Capture();
 
 		editor.Edit(0, 0, "zero ");
 
@@ -86,7 +86,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor("one");
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		editor.ReplaceDocument(null);
 
@@ -98,7 +98,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		Assert.AreEqual(1, source.CaretLineNumber);
 
@@ -117,7 +117,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		int changedCount = 0;
 		source.Changed += (_, _) => changedCount++;
@@ -132,7 +132,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		int changedCount = 0;
 		source.Changed += (_, _) => changedCount++;
@@ -147,7 +147,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		editor.CaretOffset = editor.TextLength;
 
@@ -165,7 +165,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		int replacedCount = 0;
 		source.DocumentReplaced += (_, _) => replacedCount++;
@@ -184,7 +184,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		using var source = new CodeActionSelectionSource(editor);
+		using var source = new CodeActionEditorContextSource(editor);
 
 		int changedDuringHandler = 0;
 		string? capturedText = null;
@@ -210,7 +210,7 @@ public sealed class CodeActionSelectionSourceTests
 	{
 		var editor = new FakeBufferCodeEditor(Text);
 
-		var source = new CodeActionSelectionSource(editor);
+		var source = new CodeActionEditorContextSource(editor);
 
 		int changedCount = 0;
 		int replacedCount = 0;

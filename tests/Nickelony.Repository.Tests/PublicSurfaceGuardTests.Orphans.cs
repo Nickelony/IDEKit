@@ -976,7 +976,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Controllers: ICodeActionSelectionSource",
+			"CodeKit.LanguageFeatures.Controllers: ICodeActionEditorContextSource",
 			"scenario: A host that builds CodeActionController without the factory implements it to report the caret, the selection and the document (EditorLanguageFeaturesGuide)."
 		),
 

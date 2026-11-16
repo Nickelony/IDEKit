@@ -43,16 +43,16 @@ public static class CodeActionControllerFactory
 		// The source subscribes to the editor, so the thread check comes first and a call from another thread touches nothing.
 		dispatcher.VerifyAccess();
 
-		var selectionSource = new CodeActionSelectionSource(editor);
+		var contextSource = new CodeActionEditorContextSource(editor);
 
 		try
 		{
-			return new CodeActionController(selectionSource, provider, hooks, dispatcher, options, logger);
+			return new CodeActionController(contextSource, provider, hooks, dispatcher, options, logger);
 		}
 		catch
 		{
 			// The controller takes over the source only when its constructor returns, so a constructor that throws leaves the release to this catch.
-			selectionSource.Dispose();
+			contextSource.Dispose();
 			throw;
 		}
 	}

@@ -68,7 +68,7 @@ internal sealed class SampleEditorContext : IDisposable
 	private readonly SampleServerSet _servers;
 	private readonly SampleReviews _reviews;
 	private readonly string _root;
-	private readonly DiagnosticsContextSource _diagnostics = new(SampleDocuments.Identity);
+	private readonly ContextDiagnosticsSource _diagnostics = new(SampleDocuments.Identity);
 	private readonly Dictionary<SamplePane, EditorContextDocument> _contextDocuments = [];
 	private readonly Dictionary<DocumentUri, (DiagnosticsController Controller, EventHandler Stamp)> _attached = new(SampleDocuments.UriComparer);
 	private readonly Dictionary<DocumentUri, long> _stamps = new(SampleDocuments.UriComparer);

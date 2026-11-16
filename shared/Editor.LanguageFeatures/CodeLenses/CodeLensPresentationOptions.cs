@@ -15,14 +15,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// Groups what a host sets on the lens row that <see cref="CodeLensControllerFactory"/> draws, and the callback
 /// that reports the lenses on show.
 /// </summary>
-public sealed record CodeLensDisplayOptions
+public sealed record CodeLensPresentationOptions
 {
 	private const double MaxFontScale = 2.0;
 
 	private readonly double _fontScale = 0.9;
 
 	/// <summary>The options the factory uses when the host passes none.</summary>
-	public static CodeLensDisplayOptions Default { get; } = new();
+	public static CodeLensPresentationOptions Default { get; } = new();
 
 	/// <summary>
 	/// How a lens is drawn, or <see langword="null"/> for the text that takes the color

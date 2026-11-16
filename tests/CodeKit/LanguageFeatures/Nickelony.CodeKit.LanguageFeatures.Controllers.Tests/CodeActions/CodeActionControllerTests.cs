@@ -29,7 +29,7 @@ public sealed partial class CodeActionControllerTests
 
 		host.RunToCompletion(controller.RequestAsync());
 
-		CodeActionSelection context = host.Contexts[^1];
+		CodeActionEditorContext context = host.Contexts[^1];
 
 		Assert.AreEqual("one\ntwo\nthree", context.GetText());
 		Assert.AreEqual(new TextRange(2, 3), context.Range);
@@ -380,14 +380,14 @@ public sealed partial class CodeActionControllerTests
 	{
 		using var host = new CodeActionTestHost();
 
-		ICodeActionSelectionSource selectionSource = host.Source;
+		ICodeActionEditorContextSource contextSource = host.Source;
 		ICodeActionProvider provider = host;
 		CodeActionControllerHooks hooks = host.CreateHooks();
 		IUiDispatcher dispatcher = host.Dispatcher;
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(selectionSource: null!, provider, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(selectionSource, provider: null!, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(selectionSource, provider, hooks, dispatcher: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(contextSource: null!, provider, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(contextSource, provider: null!, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(contextSource, provider, hooks, dispatcher: null!));
 	}
 
 	[TestMethod]
@@ -395,14 +395,14 @@ public sealed partial class CodeActionControllerTests
 	{
 		using var host = new CodeActionTestHost();
 
-		ICodeActionSelectionSource selectionSource = host.Source;
+		ICodeActionEditorContextSource contextSource = host.Source;
 		ICodeActionProvider provider = host;
 		IUiDispatcher dispatcher = host.Dispatcher;
 
 		// The hooks are a value type, so a host that smuggles in a null delegate (or a default value) still gets a guarded failure naming the
 		// offending hook.
 		ArgumentNullException Reject(CodeActionControllerHooks hooks) =>
-			Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(selectionSource, provider, hooks, dispatcher));
+			Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(contextSource, provider, hooks, dispatcher));
 
 		string? requestParameter = Reject(
 			new CodeActionControllerHooks(BuildRequest: null!, ExecuteActionAsync: static (_, _) => Task.CompletedTask)
@@ -424,11 +424,11 @@ public sealed partial class CodeActionControllerTests
 	{
 		using var host = new CodeActionTestHost();
 
-		ICodeActionSelectionSource selectionSource = host.Source;
+		ICodeActionEditorContextSource contextSource = host.Source;
 		CodeActionControllerHooks hooks = host.CreateHooks();
 		IUiDispatcher dispatcher = host.Dispatcher;
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(selectionSource, provider: null!, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(contextSource, provider: null!, hooks, dispatcher));
 
 		// The controller owns the source only once its constructor returns, and it subscribes at the very end, so a rejected call leaves both the
 		// disposal and the (absent) subscriptions to the caller.
