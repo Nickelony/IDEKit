@@ -38,7 +38,8 @@ public sealed class DocumentStore : IDocumentStore
 	/// <summary>Creates a store that performs its file operations through a file system.</summary>
 	/// <param name="fileSystem">The file system that performs the reads, writes, moves, and deletes.</param>
 	/// <param name="options">
-	/// The options that the store and its consumers share; defaults to <see cref="DocumentStoreOptions.Default"/>.
+	/// The options that the store shares with the file system and the reload coordinator;
+	/// defaults to <see cref="DocumentStoreOptions.Default"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	/// <remarks>

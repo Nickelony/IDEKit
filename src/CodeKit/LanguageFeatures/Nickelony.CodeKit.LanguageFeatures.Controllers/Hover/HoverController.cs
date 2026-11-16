@@ -269,7 +269,7 @@ public sealed partial class HoverController : IDisposable
 			LogHoverRequestFailed(_logger, exception);
 
 			// The failure callback logs and applies the fallback of an admitted request, so this path logs only the failure of a superseded one.
-			
+
 			// A failure before any request was admitted, such as a throwing state or request builder, has no request to own the display decision.
 			// The failing evaluation is the newest, so it supersedes the outstanding request, and the fallback shows only when a hovered offset was resolved.
 			if (!requestStarted && hoveredOffset is { } failedOffset)

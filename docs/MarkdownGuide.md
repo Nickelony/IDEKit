@@ -235,7 +235,8 @@ headings, thematic breaks, and code blocks and the bottom margins of paragraphs,
 table cells suppress the vertical spacing of their content and tight lists render their items compactly.
 
 The theme also sets the list indent, the quote bar thickness, the table cell and inline code padding, and the
-corner radius and border thickness of a code block. Table borders have no theme property.
+corner radius and border thickness of a code block. The quote padding and the table borders are fixed and have no
+theme property.
 
 Every table cell draws its border on all four sides, because a WPF `Table` cannot collapse borders and the
 bindings render one layout plan, so an interior grid line reads twice as thick as an outer edge.
@@ -370,8 +371,7 @@ becomes an openable link. The open still runs only through the host's callbacks,
 its callback which local paths it opens.
 
 `CodeBlockFocus` lets a code block take keyboard focus (`Focusable`) or be a Tab stop (`TabStop`), which gives keyboard
-selection and copy of its read-only text; `None` is the default. The theme sets the geometry of a quote bar, a list indent,
-a code block's corner radius and border, and the padding of a table cell and of inline code.
+selection and copy of its read-only text; `None` is the default.
 
 ## Wheel chaining
 

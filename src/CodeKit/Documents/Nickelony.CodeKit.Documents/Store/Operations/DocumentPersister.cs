@@ -98,7 +98,7 @@ internal sealed class DocumentPersister
 		CancellationToken cancellationToken
 	)
 	{
-		// An undefined choice must not silently take the UseDisk branch, which would discard the
+		// An undefined choice must not silently take the ResolveWithDisk branch, which would discard the
 		// caller's unsaved logical content without an explicit decision.
 		if (request.Mode is not (DocumentConflictResolutionMode.ResolveWithLogical or DocumentConflictResolutionMode.ResolveWithDisk))
 			throw new ArgumentOutOfRangeException(nameof(request), request.Mode, "The conflict resolution mode is not a defined value.");

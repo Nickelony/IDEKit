@@ -54,7 +54,8 @@ internal sealed class DocumentOpener
 	/// reports <c>InvalidPath</c>.
 	/// </param>
 	/// <param name="options">
-	/// The format of a new document, and the candidate encodings for an existing file without a byte-order mark.
+	/// Whether a missing path opens as a new document, the format of a new document, and the candidate encodings
+	/// for an existing file without a byte-order mark.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the open.</param>
 	/// <returns>The outcome and, when a document is open, its snapshot.</returns>

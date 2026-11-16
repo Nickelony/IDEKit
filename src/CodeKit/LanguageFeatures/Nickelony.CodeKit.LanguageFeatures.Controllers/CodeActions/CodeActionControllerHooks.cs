@@ -22,15 +22,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="BuildRequest"/> runs on the dispatcher thread for every settled context
-/// and for <see cref="CodeActionController.RequestAsync"/>. A <see langword="null"/> result vetoes a document the host
-/// does not serve, or a caret position it does not ask about.
+/// <see cref="BuildRequest"/> runs on the dispatcher thread for every settled
+/// context and for <see cref="CodeActionController.RequestAsync"/>. A <see langword="null"/> result vetoes the request,
+/// for example for a document the host does not serve or a caret position it does not ask about.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The hook applies the edit only. The provider runs the action's command after the hook returns,
-/// and not when the hook throws.
+/// <see cref="ExecuteActionAsync"/> applies the edit only. The provider runs the action's command
+/// after the hook returns, and not when the hook throws.
 /// </description>
 /// </item>
 /// <item>
@@ -42,7 +42,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </item>
 /// <item>
 /// <description>
-/// The token is canceled when the controller is disposed, so a host can stop work
+/// The token of <see cref="ExecuteActionAsync"/> is canceled when the controller is disposed, so a host can stop work
 /// that would otherwise outlive the controller. A failure of the hook is contained and logged.
 /// </description>
 /// </item>

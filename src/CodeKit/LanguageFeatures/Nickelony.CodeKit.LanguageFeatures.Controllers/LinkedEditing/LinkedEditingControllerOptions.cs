@@ -28,8 +28,8 @@ public sealed record LinkedEditingControllerOptions
 	}
 
 	/// <summary>
-	/// The regular expression that an edited range has to match when the provider names no pattern;
-	/// defaults to <c>[\p{L}\p{N}_-]*</c>.
+	/// The regular expression that the whole content of an edited range has to match when the provider
+	/// names no pattern; defaults to <c>[\p{L}\p{N}_-]*</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is not a valid regular expression.</exception>

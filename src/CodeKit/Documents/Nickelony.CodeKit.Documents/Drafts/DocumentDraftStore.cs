@@ -189,6 +189,7 @@ public sealed class DocumentDraftStore
 			byte[] bytes = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
 			DocumentDraftFile? file = JsonSerializer.Deserialize(bytes, DocumentDraftSerialization.Default.DocumentDraftFile);
 
+			// A file that holds a document URI that is not valid is reported by its path as well.
 			if (file is null || !DocumentUri.TryParse(file.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? documentUri))
 				return null;
 
@@ -220,8 +221,8 @@ public sealed class DocumentDraftStore
 		}
 		catch (Exception)
 		{
-			// A file that does not parse, holds a document URI that is not valid, names an encoding the process cannot resolve, or cannot
-			// be opened is reported by its path, so the caller can act on it.
+			// A file that does not parse, names an encoding the process cannot resolve, or cannot be opened is reported by its path,
+			// so the caller can act on it.
 			return null;
 		}
 	}

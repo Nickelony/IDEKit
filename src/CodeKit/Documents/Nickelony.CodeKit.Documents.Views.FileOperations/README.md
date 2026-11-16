@@ -38,7 +38,7 @@ FileOperationResult result = await service.RenameAsync(path, "renamed.txt", Canc
 
 - **Only a file that a document tracks goes through the coordinator.** A file nobody opened and the creation and the copy of a file are plain work of the inner file system, the local disk unless the host gives another.
 - **A move that replaces an item carries the documents along.** The document of the moved file, or the documents below the moved folder, follow it onto the replaced path with their unsaved text. A move is refused, and nothing changes, whatever it moves, when a document shows the item it would replace or an item below it, and a failed move leaves the replaced item where it was.
-- **The members run on a pool thread.** `FileOperationService` runs every step there, and the coordinator reaches the views through its dispatcher, so a call from the UI thread would wait on itself.
+- **The members block, so they run on a pool thread.** `FileOperationService` runs every step there, and the coordinator reaches the views through its dispatcher, so a call from the UI thread would wait on itself.
 - **A delete of unsaved text is refused with the name of the document.** The participant asks the coordinator to publish the pending edits of each view first, so text a view has not handed to the store counts. A host that wants to delete anyway discards the document first.
 - **The hooks are optional follow-ups of the host.** `Created` opens a new file, `Moved` carries what the host keeps by path, `Deleting` runs before a delete takes something away, `Deleted` runs after it, and `DeleteFailed` runs when a delete that `Deleting` saw did not happen. The `tabs` and `bookmarks` in the example stand for the host's own objects.
 
