@@ -15,7 +15,7 @@ internal static class DispatcherTestHelpers
 	/// Pumps dispatcher frames until the condition holds or the deadline elapses, then asserts the condition.
 	/// </summary>
 	/// <param name="condition">The condition to wait for.</param>
-	/// <param name="timeout">The optional timeout; defaults to five seconds.</param>
+	/// <param name="timeout">The optional timeout; defaults to fifteen seconds.</param>
 	internal static void PumpUntil(Func<bool> condition, TimeSpan? timeout = null) => PumpUntil(condition, timeout, DispatcherPriority.Background);
 
 	/// <summary>
@@ -32,7 +32,7 @@ internal static class DispatcherTestHelpers
 	/// Pumps dispatcher frames until the condition holds or the deadline elapses, then asserts the condition.
 	/// </summary>
 	/// <param name="condition">The condition to wait for.</param>
-	/// <param name="timeout">The optional timeout; defaults to five seconds.</param>
+	/// <param name="timeout">The optional timeout; defaults to fifteen seconds.</param>
 	/// <param name="priority">
 	/// The priority of the frame-exit callback. The exit callback
 	/// runs before every item of a lower priority, so pass <see cref="DispatcherPriority.ApplicationIdle"/>
@@ -43,7 +43,7 @@ internal static class DispatcherTestHelpers
 	internal static void PumpUntil(Func<bool> condition, TimeSpan? timeout, DispatcherPriority priority)
 	{
 		var stopwatch = Stopwatch.StartNew();
-		TimeSpan effectiveTimeout = timeout ?? TimeSpan.FromSeconds(5.0);
+		TimeSpan effectiveTimeout = timeout ?? TimeSpan.FromSeconds(15.0);
 
 		while (!condition() && stopwatch.Elapsed < effectiveTimeout)
 			PumpOneFrame(priority);

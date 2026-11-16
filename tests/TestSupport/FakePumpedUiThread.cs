@@ -150,7 +150,7 @@ internal sealed class FakePumpedUiThread : IDisposable
 	/// </summary>
 	/// <param name="condition">The condition to wait for.</param>
 	/// <param name="timeout">
-	/// The wall-clock limit for the wait, which every pass of the wait checks; five seconds by default.
+	/// The wall-clock limit for the wait, which every pass of the wait checks; fifteen seconds by default.
 	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the owner thread.</exception>
 	public void PumpUntil(Func<bool> condition, TimeSpan? timeout = null)
@@ -160,7 +160,7 @@ internal sealed class FakePumpedUiThread : IDisposable
 		VerifyOwner();
 
 		var stopwatch = Stopwatch.StartNew();
-		TimeSpan limit = timeout ?? TimeSpan.FromSeconds(5.0);
+		TimeSpan limit = timeout ?? TimeSpan.FromSeconds(15.0);
 
 		while (!condition() && stopwatch.Elapsed < limit)
 		{

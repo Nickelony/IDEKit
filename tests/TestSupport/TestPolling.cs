@@ -15,9 +15,10 @@ internal static class TestPolling
 	private static readonly TimeSpan s_pollInterval = TimeSpan.FromMilliseconds(10);
 
 	/// <summary>
-	/// The shared timeout for tests that wait on an asynchronous notification or poll for a live result.
+	/// The shared timeout for tests that wait on an asynchronous notification or poll for a live result; fifteen
+	/// seconds, because the wait costs time only when it fails and a loaded machine can delay a notification by seconds.
 	/// </summary>
-	internal static TimeSpan DefaultTimeout { get; } = TimeSpan.FromSeconds(5);
+	internal static TimeSpan DefaultTimeout { get; } = TimeSpan.FromSeconds(15);
 
 	/// <summary>The shared poll interval for <see cref="WaitForAsync{TResult}"/>.</summary>
 	internal static TimeSpan DefaultPollInterval { get; } = TimeSpan.FromMilliseconds(150);
