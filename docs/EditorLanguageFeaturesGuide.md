@@ -17,9 +17,9 @@ Each feature group has its own page:
 - The [actions page](EditorLanguageFeaturesActionsGuide.md) owns the features that act on the text: inline
   completions, code lenses, linked editing, and code actions with their quick fixes.
 
-Both bindings bind the language-feature controllers and services to their engine's editor, one feature per
-namespace, as [feature slices](#feature-slices) describes. Each binding differs from the other only where its
-engine does, and the text names each difference where it applies. The tier model is in the [editor binding
+Both bind the language-feature controllers and services to their engine's editor, one feature per namespace,
+as [feature slices](#feature-slices) describes. Each binding differs from the other only where its engine
+does, and the text names each difference where it applies. The tier model is in the [editor binding
 guide](EditorBindingGuide.md), and the shared-source rules are in the [editor sharing
 guide](EditorSharingGuide.md). A running sample of the wiring on this page is
 [`SampleLanguageSession`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguageSession.cs),
@@ -114,10 +114,11 @@ var marks = new WordDocumentHighlightProvider(configuration.WordPattern);
 - **Each pattern runs with its own match timeout.** A pattern that runs past its timeout ends its scan, and
   the answer keeps what that scan found by then.
 - **A language has one answerer.** A host gives a language its server or these providers and not both, because
-  merging two answers would list a word, a fold or a mark twice. The
-  [sample](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleServerSet.cs) picks
-  one answerer per language. It replaces a language's providers when that language's server starts, and when
-  the sample returns the language to these providers.
+  merging two answers would list a word, a fold or a mark twice.
+  - The [sample](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleServerSet.cs)
+    picks one answerer per language.
+  - It replaces a language's providers when that language's server starts, and when the sample returns the
+    language to these providers.
 
 ## Host wiring
 
@@ -198,9 +199,10 @@ The presenters own these details, which a host would otherwise get wrong:
 - The anchor follows an edit that comes before it, and it follows the view's scrolling. An Avalonia popup
   whose line scrolls out of view stays against the nearest edge of the text area.
 - `HoverPresentationOptions.KeepOpenOverPopup` lets the pointer move onto the hover popup, to select its text
-  or to follow a link in it. A hide that arrives while the pointer crosses waits a short grace period. Every
-  decision that arrives while the pointer is over the popup leaves it as it is, and the popup closes once the
-  pointer has left both the popup and the text.
+  or to follow a link in it.
+  - A hide that arrives while the pointer crosses waits a short grace period.
+  - Every decision that arrives while the pointer is over the popup leaves it as it is.
+  - The popup closes once the pointer has left both the popup and the text.
 - `HoverPresentationOptions.AnchorAtPointer` opens the popup under the pointer instead of under the hovered
   range. The popup then stays where it opened when the view scrolls. Both options default to `false`.
 - A popup closes on Esc, when the text area loses keyboard focus, when its window deactivates, and when the
