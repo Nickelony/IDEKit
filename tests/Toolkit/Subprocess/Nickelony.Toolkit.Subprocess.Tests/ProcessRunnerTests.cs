@@ -494,11 +494,14 @@ public sealed class ProcessRunnerTests
 	[TestCategory(TestCategories.Performance)]
 	public void Run_BothStreamsHeld_BoundsTheCaptureByASingleDrainPeriod()
 	{
+		// The runner waits on the system clock, so a fake clock cannot drive the drain. One period against two sequential periods differ
+		// by a full period, and a period of a second puts the bound midway between them with a gap that load does not close.
+		var drainGracePeriod = TimeSpan.FromSeconds(1);
 		var handle = new FakeProcessHandle { HoldsCapturedOutput = true };
 
 		var runner = new ProcessRunner(
 			new FakeProcessHandleFactory(_ => handle),
-			new ProcessRunnerOptions { TerminationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromMilliseconds(300) }
+			new ProcessRunnerOptions { TerminationGracePeriod = s_grace, OutputDrainGracePeriod = drainGracePeriod }
 		);
 
 		var stopwatch = Stopwatch.StartNew();
@@ -520,13 +523,13 @@ public sealed class ProcessRunnerTests
 		Assert.IsNull(result.StandardError);
 
 		Assert.IsGreaterThanOrEqualTo(
-			TimeSpan.FromMilliseconds(250),
+			drainGracePeriod * 0.8,
 			stopwatch.Elapsed,
 			$"The capture ended before the drain grace period: {stopwatch.Elapsed}."
 		);
 
 		Assert.IsLessThan(
-			TimeSpan.FromMilliseconds(550),
+			drainGracePeriod * 1.5,
 			stopwatch.Elapsed,
 			$"The captures did not share one drain grace period: {stopwatch.Elapsed}."
 		);
