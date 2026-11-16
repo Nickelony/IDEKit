@@ -38,8 +38,8 @@ internal enum CommandMcpApprovalOutcome
 /// </summary>
 /// <remarks>
 /// A question has its own token, which the session or the loss of its last
-/// waiting call cancels, so a call that gives up does not cancel a question that another call still waits for.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#ask-the-user-first">guide</see>
+/// waiting call cancels, so a call that gives up does not cancel a question that another call still waits for. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#ask-the-user-first">guide</see>
 /// states the rest of the policy: what an allowance and a refusal remember, the bounded wait and the one turn
 /// of the callback.
 /// </remarks>

@@ -116,7 +116,8 @@ public sealed record CommandMcpServerOptions
 	/// </description>
 	/// </item>
 	/// </list>
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#ask-the-user-first">guide</see>
+	/// The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#ask-the-user-first">guide</see>
 	/// states the rest.
 	/// </remarks>
 	public Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? ApproveAsync { get; init; }
