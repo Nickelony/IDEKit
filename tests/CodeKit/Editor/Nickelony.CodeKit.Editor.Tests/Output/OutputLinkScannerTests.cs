@@ -216,6 +216,9 @@ public sealed class OutputLinkScannerTests
 	[DataRow(@"   at Game.Run() in \\?\UNC\evil.example\share\x.cs:line 3", DisplayName = "an extended UNC path")]
 	[DataRow(@"\\.\pipe\x.cs(1,1)", DisplayName = "a device path")]
 	[DataRow(@"   at Game.Run() in \\?\C:\x.cs:line 3", DisplayName = "an extended drive path")]
+	[DataRow(@"   at Game.Run() in \??\UNC\evil.example\share\x.cs:line 3", DisplayName = "an NT UNC path")]
+	[DataRow(@"   at Game.Run() in \??\GLOBALROOT\Device\Mup\evil.example\share\x.cs:line 3", DisplayName = "an NT path through the redirector")]
+	[DataRow(@"   at Game.Run() in \??\C:\x.cs:line 3", DisplayName = "an NT drive path")]
 	public void Scan_ANetworkOrDevicePathOfAHostThatIsNotAllowed_IsNoLinkAndNeverTestedOnDisk(string line)
 	{
 		List<string> tested = [];
@@ -249,6 +252,7 @@ public sealed class OutputLinkScannerTests
 	{
 		List<string> tested = [];
 
+		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "??", "GLOBALROOT", "C:").Scan(@"   at Game.Run() in \??\GLOBALROOT\Device\Mup\files.example\x.cs:line 3"));
 		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "pipe", "C:").Scan(@"\\.\pipe\x.cs(1,1)"));
 		Assert.IsEmpty(RecordingScanner(tested, ".", "?", "pipe", "C:").Scan(@"   at Game.Run() in \\?\C:\x.cs:line 3"));
 		Assert.IsEmpty(tested);

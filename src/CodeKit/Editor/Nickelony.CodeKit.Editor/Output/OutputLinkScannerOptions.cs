@@ -28,9 +28,9 @@ public sealed record OutputLinkScannerOptions
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// Output can echo any path, and testing a UNC path makes the machine contact its host,
-	/// which can block for many seconds and send the user's credentials to a host that the output chose.
-	/// A UNC path whose host is not listed is no link and is never passed to <see cref="FileExists"/>.
-	/// A device path (<c>\\.\</c> or <c>\\?\</c>) is no link whatever the list holds, except an extended UNC
+	/// which can block for many seconds and send the user's credentials to a host that the output chose. A UNC path
+	/// whose host is not listed is no link and is never passed to <see cref="FileExists"/>. A device path (<c>\\.\</c>,
+	/// <c>\\?\</c> or the NT spelling <c>\??\</c>) is no link whatever the list holds, except an extended UNC
 	/// path (<c>\\?\UNC\host\share</c>), which counts as a UNC path of its host. The test reads the written spelling,
 	/// so it holds on every platform.
 	/// </remarks>

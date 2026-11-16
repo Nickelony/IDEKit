@@ -30,7 +30,7 @@ public static class LocalPath
 	/// system resolves to a device (<c>c:\NUL</c>) throw. The check asks the operating system and keeps
 	/// no list of device names. An extended-length path (<c>\\?\C:\a.lua</c>, <c>\\?\UNC\server\share\a.lua</c>)
 	/// returns as the standard path of the same file, and one that names a volume without a drive letter
-	/// or a share throws.
+	/// or a share throws, as does an NT path (<c>\??\C:\a.lua</c>).
 	/// </remarks>
 	public static string Normalize(string path) => Normalize(path, nameof(path));
 
@@ -411,9 +411,13 @@ public static class LocalPath
 	}
 
 	// GetFullPath resolves a reserved name such as c:\NUL to \\.\NUL, so the prefix tells a device from a file. The root holds the volume
-	// identifier, so a colon after it separates a stream name.
+	// identifier, so a colon after it separates a stream name. The NT spelling \??\ leaves GetFullPath unchanged and reaches the same volumes
+	// and shares as the extended-length form, but the file URI of a path cannot carry it, so it is no file path.
 	private static void ThrowIfNotAFilePathOnWindows(string fullPath)
 	{
+		if (fullPath.StartsWith(@"\??\", StringComparison.Ordinal))
+			throw new NotSupportedException("The path is an NT path, which is not a file path.");
+
 		if (fullPath.StartsWith(@"\\.\", StringComparison.Ordinal))
 			throw new NotSupportedException("The path names a device, which is not a file path.");
 

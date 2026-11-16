@@ -38,8 +38,8 @@ compares the result with a `LocalPathComparisonPolicy`.
   devices depends on the Windows version.
 - **An extended-length path is its standard path.** On Windows `Normalize` returns `\\?\C:\a.lua` as `C:\a.lua` and
   `\\?\UNC\server\share\a.lua` as `\\server\share\a.lua`, so both spellings of a file are one identity and the text
-  of its file URI reads back to the same path. A `\\?\` path that names a volume without a drive letter or a share is
-  no file path, and `Normalize` throws `NotSupportedException` for it.
+  of its file URI reads back to the same path. A `\\?\` path that names a volume without a drive letter or a share, and
+  an NT path (`\??\C:\a.lua`), is no file path, and `Normalize` throws `NotSupportedException` for it.
 - **`LocalPath` never reads the disk.** Only `LocalPathResolver` does.
 
 ## The case policy

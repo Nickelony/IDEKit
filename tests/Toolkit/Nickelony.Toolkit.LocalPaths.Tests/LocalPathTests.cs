@@ -71,6 +71,9 @@ public sealed class LocalPathTests
 	[DataRow(@"c:\folder\..\NUL")]
 	[DataRow(@"\\.\NUL")]
 	[DataRow(@"\\.\COM1")]
+	[DataRow(@"\??\C:\a.lua")]
+	[DataRow(@"\??\UNC\server\share\a.lua")]
+	[DataRow(@"\??\GLOBALROOT\Device\Mup\server\share\a.lua")]
 	public void Normalize_OnWindows_ForAPathInTheDeviceNamespace_ThrowsNotSupportedException(string path) =>
 		Assert.ThrowsExactly<NotSupportedException>(() => LocalPath.Normalize(path));
 

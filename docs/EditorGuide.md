@@ -762,7 +762,8 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
   or `//host/share/File.cs` makes the machine contact that host, which blocks for many seconds when the host does not
   answer and can send the user's credentials to a host that the output chose. The scanner never passes such a path to
   `FileExists` unless `OutputLinkScannerOptions.AllowedUncHosts` names the host, compared without regard to case.
-  A device path (`\\.\` or `\\?\`) is never a link, except that `\\?\UNC\host\share` counts as a path of its host.
+  A device path (`\\.\`, `\\?\` or the NT spelling `\??\`) is never a link, except that `\\?\UNC\host\share` counts as
+  a path of its host.
   The rule reads the spelling of the output, so it holds on every platform.
 - **A link never overlaps another.** The web address wins over a path inside it, then the stack frame, the compiler
   message, the `path:line` form and the path alone. Punctuation that ends a sentence or closes a bracket after a
