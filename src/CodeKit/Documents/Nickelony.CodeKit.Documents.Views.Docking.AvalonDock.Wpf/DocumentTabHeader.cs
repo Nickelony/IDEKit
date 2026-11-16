@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// and builds the header template that reads them.
 /// </summary>
 /// <remarks>
-/// AvalonDock has no pinned, preview or unsaved state of a document, so the target sets these properties from the tab
-/// of the layout and the header template shows a pin in front of the title of a pinned tab, the title of a preview
+/// AvalonDock has no pinned, preview or unsaved state of a document. The target sets these properties from the tab
+/// of the layout, and the header template shows a pin in front of the title of a pinned tab, the title of a preview
 /// tab in italics, and a marker behind the title of a tab with unsaved text.
 /// </remarks>
 internal static class DocumentTabHeader

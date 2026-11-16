@@ -42,13 +42,13 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The presenter turns the document navigator of AvalonDock off, so Ctrl+Tab stays with the key bindings of the host.
+/// The presenter turns off the document navigator of AvalonDock, so Ctrl+Tab stays with the host's key bindings.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A reconcile waits while a floating window is dragged or a mouse button is held, because the move loop of the window
-/// system pumps the dispatcher while the library is half done.
+/// A reconcile waits while a floating window is dragged or a mouse button is held, because the window system's move
+/// loop pumps the dispatcher.
 /// </description>
 /// </item>
 /// <item><description>A presenter belongs to the UI thread.</description></item>
@@ -385,8 +385,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		style.Setters.Add(new Setter(Control.TemplateProperty, s_paneTemplate));
 
-		// The foreground is the key of the strip, because the theme of the library may color its own tab item. The padding and the margin are those of
-		// the generic theme, which the tab template expects. The header holds no text a screen reader reads as the tab's name, so the tab uses the
+		// The foreground is the key of the strip, because the theme of the library may color its own tab item. The padding and margin are the generic theme's,
+		// which the tab template expects. The header holds no text a screen reader reads as the tab's name, so the tab uses the
 		// title of its document as its name.
 		if (FindSetterValue(baseStyle, ItemsControl.ItemContainerStyleProperty) is Style containerStyle)
 		{

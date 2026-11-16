@@ -483,7 +483,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		}
 	}
 
-	// Makes the window from the area's first document, shaped to the arrangement of the area. The library makes the control only for a document
+	// Makes the window from the area's first document, shaped to the area's arrangement. The library makes the control only for a document
 	// leaving a pane, so the document is staged first. The presenter shows the window itself, because LayoutContent.Float queues the show, so a window
 	// that the next change closes in the same turn is never shown after it closed.
 	private void CreateWindow(DockingAreaSnapshot floating, DockingMap map)

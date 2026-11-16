@@ -36,7 +36,8 @@ window.Content = dock.Root;
 - **The layout owns the editor area.** A drag, a float, a dock back and a splitter are proposals that become operations of the layout, so the rules of pinned tabs, the preview tab and the order of use keep holding.
 - **A close goes through the closer.** A tab closes through the `EditorTabCloser`, which asks before unsaved text goes, and a floating window closes as one operation.
 - **The tab strip never reorders the model.** The panel of AvalonDock moves the selected tab of an overflowing strip to the front, so the presenter replaces the template of the pane with one whose strip scrolls instead.
-- **A panel is no tab of the layout.** AvalonDock owns its side, its size, auto-hide and floating, and `CapturePanels` returns the text that AvalonDock writes for them. `RestorePanels` reattaches each panel by its id, drops what the application does not offer, adds a panel the saved text lacks, and sets the minimum sizes again, so the minimums of the application hold whatever the saved text carries. The tabs of the editor area never come from that text.
+- **A panel is no tab of the layout.** AvalonDock owns its side, its size, auto-hide and floating, and `CapturePanels` returns the text that AvalonDock writes for them.
+- **A restore reattaches the panels.** `RestorePanels` reattaches each panel by its id, drops what the application does not offer, adds a panel the saved text lacks, and sets the minimum sizes again, so the minimums of the application hold whatever the saved text carries. The tabs of the editor area never come from that text.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **The tab strip and the tabs follow theme keys.** `EditorAvalonDockResourceKeys` names them, and a host merges its `DarkThemeUri` dictionary for a dark look. The title bars of the panels, the drop overlays and the floating windows stay with `DockingManager.Theme`.
 
