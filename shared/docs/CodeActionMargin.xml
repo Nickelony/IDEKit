@@ -7,26 +7,47 @@
 			  menu when a left-button press lands on that line.
 			</summary>
 			<remarks>
-			  <para>
-			    A <see cref="CodeActionPresenter" /> creates the margin over its <see cref="CodeActionController" />:
-			    the controller reports the indicator's line and raises a change notification
-			    when the available actions change, so a connected margin invalidates itself without further host calls.
-			  </para>
-			  <para>
-			    A left-button press on the indicator's
-			    line opens the actions menu below the click, aligned with the text view's left edge; a press on a row
-			    without the indicator does nothing. The margin reserves the base class's standard width and the icon
-			    scales with the margin's font size, so the margin width stays proportional to the text when the editor
-			    font changes.
-			  </para>
-			  <para>
-			    The icon's brush and geometry are replaceable through the inherited properties.
-			    The brush is the key <see cref="LanguageFeaturesResourceKeys.CodeActionMarginIconBrush" />,
-			    which the margin resolves through itself, so a switch of the theme variant repaints the icon,
-			    and a brush that the host assigns to <see cref="LineStatusIconMarginBase.IconBrush" />,
-			    or a style setter, outranks the key. The left-press gesture is the library default and can be turned
-			    off with <see cref="OpensOnLeftClick" />.
-			  </para>
+			  <list type="bullet">
+			    <item>
+			      <description>
+			        A <see cref="CodeActionPresenter" /> creates the margin over its
+			        <see cref="CodeActionController" />. The controller reports the indicator's line and raises a change
+			        notification when the available actions change, so a connected margin invalidates itself without
+			        further host calls.
+			      </description>
+			    </item>
+			    <item>
+			      <description>
+			        A left-button press on the indicator's line opens the actions menu below the click, aligned with the
+			        text view's left edge. A press on a row without the indicator does nothing.
+			      </description>
+			    </item>
+			    <item>
+			      <description>
+			        The margin reserves the base class's standard width, and the icon scales with the margin's font
+			        size, so the margin width stays proportional to the text when the editor font changes.
+			      </description>
+			    </item>
+			    <item>
+			      <description>
+			        The icon's brush and geometry are replaceable through the inherited properties.
+			      </description>
+			    </item>
+			    <item>
+			      <description>
+			        The brush is the key <see cref="LanguageFeaturesResourceKeys.CodeActionMarginIconBrush" />, which
+			        the margin resolves through itself, so a switch of the theme variant repaints the icon. A brush that
+			        the host assigns to <see cref="LineStatusIconMarginBase.IconBrush" />, or a style setter, outranks
+			        the key.
+			      </description>
+			    </item>
+			    <item>
+			      <description>
+			        The left-press gesture is the library default and can be turned off with
+			        <see cref="OpensOnLeftClick" />.
+			      </description>
+			    </item>
+			  </list>
 			</remarks>
 		</member>
 
