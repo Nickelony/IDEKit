@@ -96,8 +96,8 @@ public sealed record WorkspaceEditApplierOptions
 	/// such as the group of a command run, and otherwise opens one named <see cref="UndoDescription"/>.
 	/// A recorder of the view of a document records the change of that document, and one entry
 	/// records the change of the files that no recorder carries, with the created files and the renames. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#undoing-an-edit-across-files">document views guide</see>
-	/// owns the rules.
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#undoing-an-edit-across-files">undoing an edit across files</see>
+	/// section owns the rules.
 	/// </remarks>
 	public DocumentHistoryTracker? Histories { get; init; }
 

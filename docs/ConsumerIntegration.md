@@ -225,8 +225,8 @@ update holds none; the [document lease semantics](ProviderAuthoring.md#document-
 
 A host that keeps its documents in a document store with attached views makes none of these calls itself: a
 `DocumentSynchronizer` turns the changes of the tracked documents into them, because the provider is its
-`IDocumentSynchronizationTarget`. The [document views guide](DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server)
-shows the wiring.
+`IDocumentSynchronizationTarget`. The [mirroring documents to a language server](DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server)
+section shows the wiring.
 
 Each request record carries the `DocumentUri` of the document and the current document text, and each request
 method accepts a `CancellationToken`. A provider of `Nickelony.Lsp` serves the schemes of its profile, `file`

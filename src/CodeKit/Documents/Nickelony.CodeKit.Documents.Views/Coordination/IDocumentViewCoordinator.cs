@@ -49,8 +49,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// It is also raised when a document is edited
 	/// in a view that holds its edits back. The coordinator raises the changes on its dispatcher, one at a time
 	/// and in the order the operations made them, and a handler fault never changes the outcome of an operation. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server">document views guide</see>
-	/// describes the kinds and the timing of the raise.
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server">mirroring documents to a language server</see>
+	/// section describes the kinds and the timing of the raise.
 	/// </remarks>
 	event EventHandler<AttachedDocumentChangedEventArgs>? AttachedDocumentChanged;
 
