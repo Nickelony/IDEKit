@@ -577,6 +577,28 @@ reports the fault to the tracker.
 Done when a throwing check leaves the step on its list with a refusal that carries the message, and a test pins the
 fault report.
 
+### CLIENT-61 - Round-trip a strict real server in the real-process tests
+**Value 35 · M · test · Nickelony.Lsp.Client**
+
+The real-process tests run a fake server that this repository wrote, so a server that is strict about the wire shape
+(a tower-lsp server such as Biome or Deno rejects a `params` member on `shutdown` and `exit`) shows its first
+disagreement to a host and not to a test. A test that starts a strict real server, runs the handshake, one request
+and the stop, pins the interop of the wire.
+
+Done when the real-process tests start such a server where one is installed, skip with the reason where none is,
+and pass the handshake, one request, the graceful `shutdown` and `exit`, and a restart.
+
+### CLIENT-62 - Wait for the queued disposal of a failed session before a fixed-port restart connects
+**Value 30 · S · design · Nickelony.Lsp.Client**
+
+Suspected and not reproduced. `StartupCoordinator` disposes a session inline only when it detaches the session itself. After a
+JSON-RPC disconnect that left the process alive, the detached session waits in the queue of `FailedSessionDisposer`,
+so a restart through `TcpLanguageServerTransport.Launch` can begin while the old server still holds its fixed port during
+the exit grace. The restart then waits, bounded, for `QueuedDisposalTask` before the transport connects.
+
+Done when a test with a server that holds a fixed port through its exit grace shows the restart connecting to the new
+server, or a measurement shows the race cannot occur and the entry is deleted.
+
 ### UNDO-7 - Remove the histories that GetHistory made for files that were never opened
 **Value 30 · S · perf · Nickelony.CodeKit.Documents.Views**
 
