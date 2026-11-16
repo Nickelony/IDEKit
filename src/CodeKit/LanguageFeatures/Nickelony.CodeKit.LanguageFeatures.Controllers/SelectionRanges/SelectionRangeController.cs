@@ -9,15 +9,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="ExpandAsync"/> asks the provider for the chain of ranges that enclose the selection and selects the first
-/// one that is larger than the selection. The chain is kept, so the next expansion of the selection that the controller
-/// made steps along it without another request, and <see cref="Shrink"/> restores the selection before each expansion,
-/// one step back at a time.
+/// <see cref="ExpandAsync"/> asks the provider for the chain of ranges that enclose the selection,
+/// and it selects the first one that is larger than the selection. The chain is kept, so the next expansion steps
+/// along it without another request, and <see cref="Shrink"/> restores the selection one step back at a time.
 /// </para>
 /// <para>
-/// A selection that the user changed, an edit reported through <see cref="HandleTextChanged"/> and a document replaced
-/// through <see cref="HandleDocumentReplaced"/> end the steps, because the kept chain and the kept selections describe
-/// a state the editor left. A step whose answer arrives after the text or the selection changed selects nothing.
+/// The steps end when the user changes the selection, when an edit is reported through <see cref="HandleTextChanged"/>,
+/// or when the document is replaced through <see cref="HandleDocumentReplaced"/>, because the kept chain
+/// and selections describe a state the editor left. A step whose answer arrives after the text or the selection changed
+/// selects nothing.
 /// </para>
 /// <para>
 /// The controller serves one document,
@@ -171,7 +171,8 @@ public sealed class SelectionRangeController : IDisposable
 
 	/// <summary>Reports that the editor shows another document, which retires the controller.</summary>
 	/// <remarks>
-	/// The id of a controller is fixed, so the controller ends the steps and selects nothing more.
+	/// The controller serves one document URI, so once the editor shows another document, it ends the steps and selects
+	/// nothing more.
 	/// </remarks>
 	public void HandleDocumentReplaced()
 	{
