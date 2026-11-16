@@ -6,6 +6,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// </remarks>
 public sealed record WorkspaceFileWatchFailure
 {
+	/// <summary>
+	/// Creates a failure with its code, its message and the root folder that it applies to, when it has one.
+	/// </summary>
 	/// <param name="code">One of the <see cref="ProviderFailureCodes"/> values, which a host branches on.</param>
 	/// <param name="message">The human-readable description of the failure for display or logging.</param>
 	/// <param name="workspaceRootFolderPath">

@@ -31,25 +31,22 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The provider implements each feature interface it extends, so a consumer of one feature depends on that feature's
-/// interface and mocks it alone, and a host reads a feature without a type test. A feature the server pushes,
-/// such as diagnostics (<see cref="IDiagnosticsSource"/>), semantic tokens (<see cref="ISemanticTokensSource"/>)
-/// or the diagnostics of unopened documents (<see cref="IWorkspaceDiagnosticsSource"/>), is a source,
-/// and <see cref="ILanguageServerCapabilitiesSource"/> publishes the advertised capabilities. The documents a host
-/// mirrors to the server arrive through <see cref="IDocumentSynchronizationTarget"/>.
+/// The provider implements each feature interface it extends,
+/// so a consumer mocks only the interface of the feature it reads. Diagnostics (<see cref="IDiagnosticsSource"/>),
+/// semantic tokens (<see cref="ISemanticTokensSource"/>) and the diagnostics
+/// of unopened documents (<see cref="IWorkspaceDiagnosticsSource"/>) are sources that the server pushes.
+/// The <see cref="ILanguageServerCapabilitiesSource"/> publishes the advertised capabilities, and the documents a host
+/// mirrors arrive through <see cref="IDocumentSynchronizationTarget"/>.
 /// </para>
 /// <para>
-/// A resolver, such as <see cref="ICodeActionResolver"/> or <see cref="IInlayHintResolver"/>,
-/// stays an opt-in sibling that a consumer reads with a type test, for example <c>provider as ICodeActionResolver</c>,
-/// because resolving an item depends on the server that offered it. The base interfaces do not grow after publication,
-/// because a new base interface would add abstract members to every implementer. A language feature added later arrives
-/// as a sibling interface that the provider also implements, and a consumer reads it the same way, so a decorator
-/// or a fake that does not implement it stays valid.
+/// A resolver, such as <see cref="ICodeActionResolver"/>, is an opt-in sibling that a consumer reads with a type test,
+/// because resolving an item depends on the server that offered it. A feature added after publication follows the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#evolution-after-publication">evolution rules</see>.
 /// </para>
 /// <para>
-/// A document is identified by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/>, and a call about a document
-/// whose scheme the provider does not serve is logged and returns its documented fallback. A feature the server
-/// does not advertise returns its documented fallback rather than failing.
+/// A document is identified by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/>. A call about a document
+/// whose scheme the provider does not serve is logged and returns its documented fallback, as does a feature
+/// that the server does not advertise.
 /// </para>
 /// </remarks>
 public interface ILanguageServerFeatureProvider
@@ -95,7 +92,7 @@ public interface ILanguageServerFeatureProvider
 		IFileOperationTarget,
 		ISemanticTokenRangeTarget
 {
-	/// <summary>Indicates whether a ready language-server session is available to serve requests.</summary>
+	/// <summary>Whether a ready language-server session is available to serve requests.</summary>
 	/// <remarks>
 	/// This is <see langword="false"/> before lazy startup, while the provider is starting or restarting,
 	/// when no session is available, and after disposal. Decide whether to issue a request with this property.

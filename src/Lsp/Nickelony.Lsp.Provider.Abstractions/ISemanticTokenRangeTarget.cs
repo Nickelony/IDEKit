@@ -30,8 +30,8 @@ public interface ISemanticTokenRangeTarget
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that completes once the tokens were stored and announced, or the request was skipped:
-	/// the document is not tracked, the server answers no range request, the provider has no running server,
-	/// or the full result of the tracked text is held.
+	/// the document is not tracked, the server has no range request, no server runs, or the full result of the tracked
+	/// text is held.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">

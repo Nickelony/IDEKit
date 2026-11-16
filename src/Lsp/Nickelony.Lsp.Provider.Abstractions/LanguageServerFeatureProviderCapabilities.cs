@@ -3,27 +3,22 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <summary>Describes which features the connected language server advertises, as one immutable snapshot.</summary>
 /// <remarks>
 /// <para>
-/// A flag is <see langword="false"/>
-/// before the first successful start, while the provider is not available, and after disposal,
-/// so a host reads the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/>
-/// instead of treating <see langword="false"/> as final. A feature the server
-/// does not advertise returns its documented fallback rather than failing. The provider sends no request
+/// A flag is <see langword="false"/> before the first successful start,
+/// while the provider is not available, and after disposal. A host therefore reads the snapshot
+/// again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/>. The provider sends no request
 /// for a feature whose flag is <see langword="false"/>, except hover, definition, completion and signature help,
 /// which it sends anyway, so for those a flag gates presentation, not the request.
 /// </para>
 /// <para>
-/// The snapshot
-/// carries a flag for each feature a host can offer or hide. The trigger characters tell a host which typed characters
-/// open completion and signature help, which differ by server. The concrete <c>LanguageServerFeatureProvider</c>
+/// The trigger characters tell a host which typed characters open completion and signature help. The concrete provider
 /// also answers them through <see cref="CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters"/>
 /// and <see cref="CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters"/>,
-/// which the editor controllers read. A decorator or a fake of <see cref="ILanguageServerFeatureProvider"/> answers
-/// neither unless it implements them itself, so it opens no completion on the server's characters.
+/// which the editor controllers read, so a decorator or a fake of <see cref="ILanguageServerFeatureProvider"/> opens
+/// no completion on the server's characters unless it implements them itself.
 /// </para>
 /// <para>
-/// Equality compares every flag and each trigger-character list by content, element by element in order,
-/// so a host that reads the snapshot again after a change event compares it with the one it kept to learn
-/// whether anything changed.
+/// Equality compares every flag and each trigger-character list by content, in order, so a host compares a reread
+/// snapshot with the one it kept to learn whether anything changed.
 /// </para>
 /// </remarks>
 public sealed record LanguageServerFeatureProviderCapabilities
@@ -31,98 +26,98 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>The snapshot of a provider that is not available: no feature is advertised.</summary>
 	public static LanguageServerFeatureProviderCapabilities None { get; } = new();
 
-	/// <summary>Indicates whether the server advertises hover.</summary>
+	/// <summary>Whether the server advertises hover.</summary>
 	public bool SupportsHover { get; init; }
 
-	/// <summary>Indicates whether the server advertises definition lookup.</summary>
+	/// <summary>Whether the server advertises definition lookup.</summary>
 	public bool SupportsDefinition { get; init; }
 
-	/// <summary>Indicates whether the server advertises type definition lookup.</summary>
+	/// <summary>Whether the server advertises type definition lookup.</summary>
 	public bool SupportsTypeDefinition { get; init; }
 
-	/// <summary>Indicates whether the server advertises declaration lookup.</summary>
+	/// <summary>Whether the server advertises declaration lookup.</summary>
 	public bool SupportsDeclaration { get; init; }
 
-	/// <summary>Indicates whether the server advertises implementation lookup.</summary>
+	/// <summary>Whether the server advertises implementation lookup.</summary>
 	public bool SupportsImplementation { get; init; }
 
-	/// <summary>Indicates whether the server advertises signature help.</summary>
+	/// <summary>Whether the server advertises signature help.</summary>
 	public bool SupportsSignatureHelp { get; init; }
 
-	/// <summary>Indicates whether the server advertises find references.</summary>
+	/// <summary>Whether the server advertises find references.</summary>
 	public bool SupportsReferences { get; init; }
 
-	/// <summary>Indicates whether the server advertises document highlights.</summary>
+	/// <summary>Whether the server advertises document highlights.</summary>
 	public bool SupportsDocumentHighlight { get; init; }
 
-	/// <summary>Indicates whether the server advertises selection ranges.</summary>
+	/// <summary>Whether the server advertises selection ranges.</summary>
 	public bool SupportsSelectionRange { get; init; }
 
-	/// <summary>Indicates whether the server advertises document links.</summary>
+	/// <summary>Whether the server advertises document links.</summary>
 	public bool SupportsDocumentLinks { get; init; }
 
-	/// <summary>Indicates whether the server advertises inlay hints.</summary>
+	/// <summary>Whether the server advertises inlay hints.</summary>
 	public bool SupportsInlayHints { get; init; }
 
-	/// <summary>Indicates whether the server advertises inline completions.</summary>
+	/// <summary>Whether the server advertises inline completions.</summary>
 	public bool SupportsInlineCompletion { get; init; }
 
-	/// <summary>Indicates whether the server advertises code lenses.</summary>
+	/// <summary>Whether the server advertises code lenses.</summary>
 	public bool SupportsCodeLenses { get; init; }
 
-	/// <summary>Indicates whether the server advertises document colors.</summary>
+	/// <summary>Whether the server advertises document colors.</summary>
 	public bool SupportsDocumentColors { get; init; }
 
-	/// <summary>Indicates whether the server advertises linked editing ranges.</summary>
+	/// <summary>Whether the server advertises linked editing ranges.</summary>
 	public bool SupportsLinkedEditing { get; init; }
 
-	/// <summary>Indicates whether the server advertises inline values.</summary>
+	/// <summary>Whether the server advertises inline values.</summary>
 	public bool SupportsInlineValues { get; init; }
 
-	/// <summary>Indicates whether the server advertises the call hierarchy.</summary>
+	/// <summary>Whether the server advertises the call hierarchy.</summary>
 	public bool SupportsCallHierarchy { get; init; }
 
-	/// <summary>Indicates whether the server advertises the type hierarchy.</summary>
+	/// <summary>Whether the server advertises the type hierarchy.</summary>
 	public bool SupportsTypeHierarchy { get; init; }
 
-	/// <summary>Indicates whether the server advertises rename.</summary>
+	/// <summary>Whether the server advertises rename.</summary>
 	public bool SupportsRename { get; init; }
 
-	/// <summary>Indicates whether the server advertises the check that precedes a rename.</summary>
+	/// <summary>Whether the server advertises the check that precedes a rename.</summary>
 	/// <remarks>
 	/// A host asks the provider to prepare a rename whatever this flag says: a server without it is answered
 	/// with the identifier at the offset. The flag tells a host whether the server vets the position.
 	/// </remarks>
 	public bool SupportsPrepareRename { get; init; }
 
-	/// <summary>Indicates whether the server advertises completion.</summary>
+	/// <summary>Whether the server advertises completion.</summary>
 	public bool SupportsCompletion { get; init; }
 
-	/// <summary>Indicates whether the server advertises code actions.</summary>
+	/// <summary>Whether the server advertises code actions.</summary>
 	public bool SupportsCodeActions { get; init; }
 
-	/// <summary>Indicates whether the server advertises document symbols.</summary>
+	/// <summary>Whether the server advertises document symbols.</summary>
 	public bool SupportsDocumentSymbols { get; init; }
 
-	/// <summary>Indicates whether the server advertises workspace symbols.</summary>
+	/// <summary>Whether the server advertises workspace symbols.</summary>
 	public bool SupportsWorkspaceSymbols { get; init; }
 
-	/// <summary>Indicates whether the server advertises document formatting.</summary>
+	/// <summary>Whether the server advertises document formatting.</summary>
 	public bool SupportsFormatting { get; init; }
 
-	/// <summary>Indicates whether the server advertises formatting of a range.</summary>
+	/// <summary>Whether the server advertises formatting of a range.</summary>
 	public bool SupportsRangeFormatting { get; init; }
 
-	/// <summary>Indicates whether the server advertises formatting as a character is typed.</summary>
+	/// <summary>Whether the server advertises formatting as a character is typed.</summary>
 	public bool SupportsOnTypeFormatting { get; init; }
 
-	/// <summary>Indicates whether the server advertises folding ranges.</summary>
+	/// <summary>Whether the server advertises folding ranges.</summary>
 	public bool SupportsFoldingRanges { get; init; }
 
-	/// <summary>Indicates whether the server advertises the semantic tokens of a whole document.</summary>
+	/// <summary>Whether the server advertises the semantic tokens of a whole document.</summary>
 	public bool SupportsSemanticTokensFull { get; init; }
 
-	/// <summary>Indicates whether the server advertises the semantic tokens of a range of a document.</summary>
+	/// <summary>Whether the server advertises the semantic tokens of a range of a document.</summary>
 	public bool SupportsSemanticTokensRange { get; init; }
 
 	/// <summary>The characters that the server opens completion on when they are typed.</summary>

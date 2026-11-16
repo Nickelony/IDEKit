@@ -5,6 +5,7 @@ public sealed record StartupFailure
 {
 	private readonly int _consecutiveFailures;
 
+	/// <summary>Creates a failure with its code, its message and whether the provider stopped retrying.</summary>
 	/// <param name="code">One of the <see cref="ProviderFailureCodes"/> values, which a host branches on.</param>
 	/// <param name="message">The human-readable description of the failure for display or logging.</param>
 	/// <param name="isPersistent">
