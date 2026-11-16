@@ -235,6 +235,22 @@ elsewhere; and a dialog size shows the old and the new colors side by side, as t
 Done when each runs in both sample heads under the light, dark and high-contrast themes, and the eyedropper reports
 where a platform offers none.
 
+### EDITOR-163 - Rescan the brackets of an edit without reading the whole document
+**Value 60 · L · perf · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+`BracketPairColorizer` copies `TextDocument.Text` and runs `BracketOperations.Scan` over all of it on each edit while pair
+coloring or match highlighting is on. A scan costs about 3.5 ms for a 60 KB file and 117 ms with 2 MiB of allocation for a
+2 MB file, on the UI thread, so a host that raises the colorizer's `MaxTextLength` default of 200,000 pays that per keystroke.
+Visual Studio Code keeps its bracket pairs incrementally, at a cost in proportion to the edit. The shape is to keep the token
+list with a checkpoint at the start of some lines whose scanner state is plain code (the state needs the open-bracket stack),
+rescan from the checkpoint before the first changed offset, and stop where the new state equals the old one at the same
+line, shifting the later tokens by the edit's length difference. `CommentScanner` is a `ref struct` over one span, so the
+checkpoint needs its state exposed. The colorizer then switches to the incremental entry point.
+
+Done when an edit in the middle of a megabyte document costs time in proportion to the edited lines plus the later tokens'
+shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
+`MaxTextLength` can rise without a per-keystroke cost that grows with the document.
+
 ### EDITOR-232 - Move, select and delete by camel hump
 **Value 60 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
@@ -579,6 +595,17 @@ recorder finds no single-character change and each keystroke is a step of its ow
 recorder joins the updates that insert or delete the same character at the same relative place of each linked range.
 
 Done when typing a word into a snippet placeholder with linked copies undoes in one step in every binding.
+
+### EDITOR-263 - Move the problems of a document through an edit without two full texts
+**Value 30 · M · perf · Nickelony.CodeKit.Editor**
+
+`ProblemTracker.HandleTextChanged` builds a `TextLineMap` of the text before and of the text after each edit, so a host
+materializes both full strings per keystroke, which costs about 11 ms in a 2 MB document with one problem. A move API over
+the edits themselves, or over two snapshots, would map each problem through the changes and read no more of the text than
+the lines the edit touches.
+
+Done when a host feeds the edits of the editor to the tracker without building a string of the whole document, and a test
+compares the moved problems with those of `HandleTextChanged` after random edits.
 
 ### EDITOR-250 - Step through earlier queries in the query box of the find bar
 **Value 30 · S · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -1272,23 +1299,6 @@ new init-only option or a hook of the profile, so it adds to the surface and bre
 
 Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching, and a profile of a large solution decides
 whether the project-wide source needs a pull schedule of its own.
-
-### EDITOR-163 - Rescan the brackets of an edit without reading the whole document
-**Value 35 · L · perf · measurement-gated · Nickelony.CodeKit.Editor.Wpf/Avalonia**
-
-Trigger: a host raises `MaxTextLength`, or reports typing latency in a large file.
-
-`BracketPairColorizer` copies `TextDocument.Text` and runs `BracketOperations.Scan` over all of it on each edit while pair
-coloring or match highlighting is on. `BracketScanBenchmarks` puts one scan at 2.4 ms and 513 KB for 197,000 characters and at
-11.9 ms and 2,049 KB for a megabyte, on the UI thread. The colorizer's `MaxTextLength` default of 200,000 bounds that cost; a
-host that raises it pays it per keystroke. The shape is to keep the token list with a checkpoint at the start of some lines
-whose scanner state is plain code (the state needs the open-bracket stack), rescan from the checkpoint before the first
-changed offset, and stop where the new state equals the old one at the same line, shifting the later tokens by the edit's
-length difference. `CommentScanner` is a `ref struct` over one span, so the checkpoint needs its state exposed.
-
-Done when an edit in the middle of a megabyte document costs time in proportion to the edited lines plus the later tokens'
-shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
-`MaxTextLength` can rise without a per-keystroke cost that grows with the document.
 
 ### KEYS-35 - Add a tier to the dispatcher chain at run time
 **Value 35 · S · feature · Nickelony.Toolkit.KeyBindings**
