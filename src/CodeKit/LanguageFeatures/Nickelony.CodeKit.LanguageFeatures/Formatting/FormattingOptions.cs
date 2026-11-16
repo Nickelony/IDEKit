@@ -18,7 +18,7 @@ public sealed record FormattingOptions
 	/// </summary>
 	public static FormattingOptions Default { get; } = new();
 
-	/// <summary>The width of a tab in spaces. A value less than one uses <see cref="DefaultTabSize"/>.</summary>
+	/// <summary>The width of a tab in spaces; a value less than one uses <see cref="DefaultTabSize"/>.</summary>
 	public int TabSize
 	{
 		get => _tabSize;

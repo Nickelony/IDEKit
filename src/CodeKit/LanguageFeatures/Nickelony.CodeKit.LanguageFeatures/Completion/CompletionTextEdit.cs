@@ -36,6 +36,7 @@ public readonly record struct CompletionTextEdit
 		NewText = newText;
 	}
 
+	/// <summary>The range that the commit inserts the text into, as zero-based UTF-16 offsets.</summary>
 	public TextRange InsertRange { get; }
 
 	/// <summary>

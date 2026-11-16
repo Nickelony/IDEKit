@@ -42,6 +42,6 @@ public sealed record ReferenceRequest
 	/// <summary>The zero-based UTF-16 offset of the symbol within <see cref="DocumentText"/>.</summary>
 	public int SymbolOffset { get; }
 
-	/// <summary>Indicates whether the symbol declaration is part of the result when the provider has it.</summary>
+	/// <summary>Whether the symbol declaration is part of the result when the provider has it.</summary>
 	public bool IncludeDeclaration { get; }
 }

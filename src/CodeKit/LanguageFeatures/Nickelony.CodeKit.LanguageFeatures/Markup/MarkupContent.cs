@@ -11,7 +11,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Markup;
 /// </remarks>
 public sealed record MarkupContent
 {
-	/// <summary>Initializes a new instance of the <see cref="MarkupContent"/> class.</summary>
+	/// <summary>
+	/// Creates a <see cref="MarkupContent"/> from its text and the kind that says how a host reads it.
+	/// </summary>
 	/// <param name="value">The text; plain text is trimmed.</param>
 	/// <param name="kind">How a host interprets <paramref name="value"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>

@@ -39,8 +39,10 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 		Range = range;
 	}
 
+	/// <summary>The severity of the diagnostic; an unknown value passes through unchanged.</summary>
 	public DiagnosticSeverity Severity { get; }
 
+	/// <summary>The message that the diagnostic shows, which is never blank.</summary>
 	public string Message { get; }
 
 	/// <summary>

@@ -69,7 +69,7 @@ public sealed class HierarchyItem
 		init => _detail = OptionalTextNormalizer.Normalize(value);
 	}
 
-	/// <summary>Indicates whether the symbol is deprecated, which a host draws struck through.</summary>
+	/// <summary>Whether the symbol is deprecated, which a host draws struck through.</summary>
 	public bool IsDeprecated { get; init; }
 
 	/// <summary>The opaque provider payload, which the provider reads again when it expands the item.</summary>

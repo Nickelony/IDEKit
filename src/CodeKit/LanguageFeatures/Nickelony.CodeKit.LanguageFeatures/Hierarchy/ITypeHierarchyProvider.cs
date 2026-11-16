@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 /// Implementations must be safe to call from any thread and must not touch UI state.
 /// Implementations reject a <see langword="null"/> argument with <see cref="ArgumentNullException"/>, and each call
 /// observes the supplied cancellation token. A host prepares the items at a symbol once and expands an item
-/// when a person opens it, so a provider never computes more than the level it is asked for.
+/// when the user opens it, so a provider never computes more than the level it is asked for.
 /// </remarks>
 public interface ITypeHierarchyProvider
 {

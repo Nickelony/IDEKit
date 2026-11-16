@@ -33,6 +33,6 @@ internal abstract class IdentifierJsonConverter<TKind> : JsonConverter<TKind>
 	/// <summary>Resolves a non-blank identifier to its kind.</summary>
 	protected abstract TKind FromIdentifier(string identifier);
 
-	/// <summary>Gets the identifier of a kind.</summary>
+	/// <summary>Returns the identifier that the JSON form writes for a kind.</summary>
 	protected abstract string GetIdentifier(TKind kind);
 }

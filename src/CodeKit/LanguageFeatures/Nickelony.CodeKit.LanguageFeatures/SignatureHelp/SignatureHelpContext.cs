@@ -9,10 +9,10 @@ public sealed class SignatureHelpContext
 {
 	/// <param name="triggerKind">The action that caused signature help to be triggered.</param>
 	/// <param name="triggerCharacter">
-	/// The character that triggered signature help.
-	/// The value is retained only for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>, because it is undefined
-	/// for the other trigger kinds. An empty value is treated as absent, and any other value is kept verbatim,
-	/// a space included, because the LSP requires the character with that kind.
+	/// The character that triggered signature help,
+	/// kept only for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>, because the LSP leaves
+	/// it undefined for the other kinds. An empty value is absent; any other value is kept verbatim, a space included,
+	/// because the LSP requires the character for that kind.
 	/// </param>
 	/// <param name="isRetrigger">
 	/// <see langword="true"/> when signature help was already showing when it was triggered;
@@ -55,7 +55,7 @@ public sealed class SignatureHelpContext
 	/// </summary>
 	public string? TriggerCharacter { get; }
 
-	/// <summary>Indicates whether signature help was already showing when it was triggered.</summary>
+	/// <summary>Whether signature help was already showing when it was triggered.</summary>
 	public bool IsRetrigger { get; }
 
 	/// <summary>The currently active signature help payload, when available.</summary>

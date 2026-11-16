@@ -48,8 +48,10 @@ public readonly record struct SignatureActiveParameterSelection
 		return new(IndexState, index);
 	}
 
+	/// <summary>Whether the selection names a parameter index.</summary>
 	public bool IsSpecified => _state == IndexState;
 
+	/// <summary>Whether the selection leaves no parameter active.</summary>
 	public bool IsNone => _state == NoneState;
 
 	/// <summary>

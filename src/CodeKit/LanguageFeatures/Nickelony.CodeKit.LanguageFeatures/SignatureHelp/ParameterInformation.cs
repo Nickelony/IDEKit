@@ -21,9 +21,9 @@ public sealed class ParameterInformation
 	/// Optional parameter documentation with its markup kind; blank content is treated as absent.
 	/// </param>
 	/// <param name="range">
-	/// The exact range of the parameter within its signature label, or <see langword="null"/> when the provider
-	/// supplied only a plain label. When the range is present a host highlights the active parameter
-	/// by this offset range; when it is absent the label is located by search.
+	/// The exact range of the parameter in its signature label, or <see langword="null"/> when the provider
+	/// gave only a plain label. A host highlights this offset range when it is present, and otherwise searches
+	/// for the label.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public ParameterInformation(string label, MarkupContent? documentation = null, TextRange? range = null)

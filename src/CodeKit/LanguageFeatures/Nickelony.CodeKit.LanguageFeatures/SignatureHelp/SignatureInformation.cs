@@ -73,7 +73,7 @@ public sealed class SignatureInformation
 	public IReadOnlyList<ParameterInformation> Parameters { get; }
 
 	/// <summary>
-	/// The active parameter selection this signature carries. The payload uses its own selection
+	/// The active parameter selection this signature carries; the payload uses its own selection
 	/// instead when this one is <see cref="SignatureActiveParameterSelection.NotSpecified"/>.
 	/// </summary>
 	internal SignatureActiveParameterSelection ActiveParameterSelection { get; }

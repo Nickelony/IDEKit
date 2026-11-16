@@ -19,8 +19,8 @@ public interface IRenameProvider
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A result that states how the check ended: the symbol's range and placeholder, a position that cannot be renamed
-	/// together with the explanation of the language server, a provider that cannot prepare a rename,
-	/// a request that got no answer, or a canceled request.
+	/// with the server's explanation, a provider that cannot prepare a rename, a request with no answer,
+	/// or a canceled request.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>

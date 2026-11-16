@@ -29,12 +29,11 @@ public static class DiagnosticRangeConversion
 	/// </param>
 	/// <param name="length">
 	/// The length in UTF-16 code units, or <see langword="null"/> to cover the rest of the line; a negative value
-	/// counts as zero.
+	/// counts as zero, and a length that runs past the line stops at its end.
 	/// </param>
 	/// <returns>
-	/// The range on the line, which excludes the line terminator. A line past the end of the text yields an empty
-	/// range at the end of the text, a character past the end of its line yields an empty range at the end of the line,
-	/// and a length that runs past the line stops at the line end.
+	/// The range on the line, without its terminator. A line past the end yields an empty range at the end of the text,
+	/// and a character past its line yields an empty range at the end of that line.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="lineMap"/> is <see langword="null"/>.</exception>
 	/// <remarks>

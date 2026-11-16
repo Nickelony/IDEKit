@@ -61,8 +61,8 @@ public sealed class SignatureHelpInformation
 	}
 
 	/// <summary>
-	/// Initializes a new instance of the <see cref="SignatureHelpInformation"/> class from an owned signature snapshot.
-	/// Used internally to change the active signature without copying the array again.
+	/// Creates a <see cref="SignatureHelpInformation"/> from an owned signature snapshot, so the active-signature
+	/// change avoids copying the array again.
 	/// </summary>
 	private SignatureHelpInformation(
 		ReadOnlyCollection<SignatureInformation> signatures,
@@ -81,6 +81,7 @@ public sealed class SignatureHelpInformation
 	/// <summary>The zero-based index of the active signature within <see cref="Signatures"/>.</summary>
 	public int ActiveSignatureIndex { get; }
 
+	/// <summary>The signature at <see cref="ActiveSignatureIndex"/>.</summary>
 	public SignatureInformation ActiveSignature => Signatures[ActiveSignatureIndex];
 
 	/// <summary>

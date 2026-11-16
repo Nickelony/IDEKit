@@ -76,6 +76,7 @@ public sealed class SemanticToken : IEquatable<SemanticToken>
 	/// <summary>The zero-based range the token spans.</summary>
 	public TextRange Range { get; }
 
+	/// <summary>The semantic token type, such as <c>function</c>, or a custom name a producer supplies.</summary>
 	public string Type { get; }
 
 	/// <summary>The owned snapshot of semantic token modifiers.</summary>

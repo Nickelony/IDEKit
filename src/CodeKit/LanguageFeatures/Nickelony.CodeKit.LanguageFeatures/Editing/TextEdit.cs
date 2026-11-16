@@ -21,8 +21,10 @@ public sealed record TextEdit
 		NewText = newText;
 	}
 
+	/// <summary>The line and character range that the edit replaces.</summary>
 	public TextPositionRange Range { get; }
 
+	/// <summary>The text that replaces <see cref="Range"/>; an empty string deletes the range.</summary>
 	public string NewText { get; }
 
 	/// <summary>

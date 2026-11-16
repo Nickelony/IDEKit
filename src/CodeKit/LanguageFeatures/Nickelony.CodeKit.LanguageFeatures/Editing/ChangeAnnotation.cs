@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
-/// <summary>Describes why a language server makes a change and whether the person must confirm it first.</summary>
+/// <summary>Describes why a language server makes a change and whether the user must confirm it first.</summary>
 /// <remarks>
 /// An annotation rides on a <see cref="TextEdit"/> or a <see cref="ResourceOperation"/>
 /// of a <see cref="WorkspaceEdit"/>. Several changes can carry annotations of one label,
@@ -24,7 +24,7 @@ public sealed record ChangeAnnotation
 	public string? Description { get; init; }
 
 	/// <summary>
-	/// Whether the person must confirm the change before it is applied; <see langword="false"/> by default.
+	/// Whether the user must confirm the change before it is applied; <see langword="false"/> by default.
 	/// </summary>
 	public bool NeedsConfirmation { get; init; }
 }

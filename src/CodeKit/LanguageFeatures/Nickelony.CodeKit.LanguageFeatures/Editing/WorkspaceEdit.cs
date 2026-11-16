@@ -55,10 +55,10 @@ public sealed record WorkspaceEdit
 	/// </remarks>
 	public IReadOnlyList<ChangeAnnotationGroup> AnnotationGroups => _annotationGroups;
 
-	/// <summary>Whether an annotation of the edit asks the person to confirm it before it is applied.</summary>
+	/// <summary>Whether an annotation of the edit asks the user to confirm it before it is applied.</summary>
 	public bool NeedsConfirmation => _annotationGroups.Any(static group => group.NeedsConfirmation);
 
-	/// <summary>Indicates whether applying this edit set can change a document or a file.</summary>
+	/// <summary>Whether applying this edit set can change a document or a file.</summary>
 	/// <remarks>
 	/// <see langword="true"/> when at least one edit inserts replacement text or covers a non-empty range,
 	/// or when a file operation is present; a no-op edit (empty replacement text over an empty range)
