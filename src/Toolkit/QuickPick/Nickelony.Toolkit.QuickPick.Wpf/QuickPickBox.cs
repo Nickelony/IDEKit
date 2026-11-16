@@ -3,6 +3,7 @@ using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
+/// <summary>The lookless control of a quick pick: an input over a virtualized list of rows.</summary>
 public sealed partial class QuickPickBox : Control
 {
 	/// <summary>Identifies the <see cref="Rows"/> dependency property.</summary>
@@ -193,7 +194,7 @@ public sealed partial class QuickPickBox : Control
 	/// <summary>Whether the input holds text, so the placeholder hides.</summary>
 	public bool HasText => (bool)GetValue(HasTextProperty);
 
-	/// <summary>Gets the runs of text that the text block draws.</summary>
+	/// <summary>Returns the runs of text that the text block draws.</summary>
 	/// <param name="element">The text block.</param>
 	public static IReadOnlyList<(string Text, bool IsBold)>? GetHighlightRuns(TextBlock element)
 	{
