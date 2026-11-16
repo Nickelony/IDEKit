@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
+using Avalonia.Threading;
 
 namespace Nickelony.Toolkit.Windowing.Avalonia;
 
@@ -23,7 +24,7 @@ namespace Nickelony.Toolkit.Windowing.Avalonia;
 /// </remarks>
 public static class WindowExtensions
 {
-	// The bounds that each window had when it was last read in the normal state, which is what a window that is maximized or minimized returns to.
+	// The bounds that each window had last in the normal state, which is what a window that is maximized or minimized returns to.
 	private static readonly ConditionalWeakTable<Window, NormalBounds> s_normalBounds = [];
 
 	/// <summary>Gets the native handle of a window.</summary>
@@ -92,28 +93,21 @@ public static class WindowExtensions
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Avalonia reports no restore bounds, so the adapter remembers what it read while the window
-	/// was in the normal state, and what <see cref="FitToScreens"/> set afterward. A window that is first read
+	/// Avalonia reports no restore bounds, so the adapter follows the position
+	/// and the size of the window while it is in the normal state from the first call of <see cref="GetBounds"/>
+	/// or <see cref="FitToScreens"/> on, and remembers what <see cref="FitToScreens"/> set. A window that is first read
 	/// maximized has nothing to remember and returns its current frame.
 	/// </remarks>
 	public static WindowBounds GetBounds(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
-		NormalBounds remembered = s_normalBounds.GetOrCreateValue(window);
+		NormalBounds remembered = GetNormalBounds(window);
 
 		if (window.WindowState is not WindowState.Normal && remembered.Value is { } normal)
 			return normal;
 
-		Size size = window.FrameSize ?? window.ClientSize;
-		double scaling = window.DesktopScaling;
-
-		var bounds = new WindowBounds(
-			X: window.Position.X,
-			Y: window.Position.Y,
-			Width: (int)Math.Round(size.Width * scaling),
-			Height: (int)Math.Round(size.Height * scaling)
-		);
+		WindowBounds bounds = Measure(window);
 
 		if (window.WindowState is WindowState.Normal)
 			remembered.Value = bounds;
@@ -176,13 +170,62 @@ public static class WindowExtensions
 		window.Width = Math.Max(0, (plan.Bounds.Width / scaling) - frame.Width);
 		window.Height = Math.Max(0, (plan.Bounds.Height / scaling) - frame.Height);
 
-		s_normalBounds.GetOrCreateValue(window).Value = plan.Bounds;
+		GetNormalBounds(window).Value = plan.Bounds;
 
 		return plan;
 	}
 
+	private static NormalBounds GetNormalBounds(Window window) => s_normalBounds.GetValue(window, static created => new NormalBounds(created));
+
+	private static WindowBounds Measure(Window window)
+	{
+		Size size = window.FrameSize ?? window.ClientSize;
+		double scaling = window.DesktopScaling;
+
+		return new WindowBounds(
+			X: window.Position.X,
+			Y: window.Position.Y,
+			Width: (int)Math.Round(size.Width * scaling),
+			Height: (int)Math.Round(size.Height * scaling)
+		);
+	}
+
+	// The bounds of a window in the normal state. The window reports a move or a resize before it reports that it was maximized, so the read waits
+	// until the events of that change ran, and a window that is no longer normal keeps the bounds it had.
 	private sealed class NormalBounds
 	{
+		private readonly Window _window;
+
+		private bool _isReadPending;
+
+		internal NormalBounds(Window window)
+		{
+			_window = window;
+
+			window.PositionChanged += (_, _) => ScheduleRead();
+			window.Resized += (_, _) => ScheduleRead();
+		}
+
 		internal WindowBounds? Value { get; set; }
+
+		private void ScheduleRead()
+		{
+			if (_isReadPending)
+				return;
+
+			_isReadPending = true;
+
+			Dispatcher.UIThread.Post(
+				() =>
+				{
+					_isReadPending = false;
+
+					if (_window.WindowState is WindowState.Normal)
+						Value = Measure(_window);
+				},
+
+				DispatcherPriority.Background
+			);
+		}
 	}
 }

@@ -74,8 +74,9 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 - **An Avalonia window that is not shown has no frame yet.** The size it gets is the size of the client area, and the
   next `GetBounds` reads the frame.
 - **An Avalonia window remembers the bounds it had in the normal state.** Avalonia reports no restore bounds, so
-  `GetBounds` keeps what it read while the window was normal and what `FitToScreens` set, and returns that while the
-  window is maximized, minimized or full screen. A window that is first read maximized returns its current frame.
+  the first `GetBounds` or `FitToScreens` call starts to follow the position and the size of the window while it is
+  normal, and `GetBounds` returns what it followed while the window is maximized, minimized or full screen. A window
+  that is first read maximized returns its current frame.
 
 ## Asking for attention
 

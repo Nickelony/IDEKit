@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace Nickelony.Toolkit.Windowing.Avalonia.Tests;
 
@@ -51,6 +52,40 @@ public sealed class WindowExtensionsTests
 		{
 			WindowFitPlan plan = window.FitToScreens(new WindowBounds(X: 0, Y: 0, Width: 90000, Height: 90000));
 			Assert.IsTrue(plan.Bounds.Width < 90000 && plan.Bounds.Height < 90000);
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void GetBounds_OfAWindowMovedAndResizedThenMaximized_ReturnsWhereTheUserLeftIt()
+	{
+		Window window = NewWindow();
+		window.Show();
+
+		try
+		{
+			window.FitToScreens(new WindowBounds(X: 10, Y: 20, Width: 400, Height: 300));
+
+			// The user drags the window and resizes it, and the host reads nothing until it closes.
+			window.Position = new PixelPoint(300, 200);
+			window.Width = 600;
+			window.Height = 500;
+
+			Dispatcher.UIThread.RunJobs();
+
+			window.WindowState = WindowState.Maximized;
+
+			Dispatcher.UIThread.RunJobs();
+
+			WindowBounds bounds = window.GetBounds();
+
+			Assert.AreEqual(300, bounds.X);
+			Assert.AreEqual(200, bounds.Y);
+			Assert.AreEqual((int)Math.Round(600 * window.DesktopScaling), bounds.Width);
+			Assert.AreEqual((int)Math.Round(500 * window.DesktopScaling), bounds.Height);
 		}
 		finally
 		{
