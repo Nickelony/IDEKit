@@ -245,7 +245,7 @@ public sealed class FindController
 	/// Makes the first match that starts at or after an offset current, wrapping to the first match of the text.
 	/// </summary>
 	/// <param name="offset">
-	/// The zero-based offset to search from, such as the start of the selection while a person types a query.
+	/// The zero-based offset to search from, such as the start of the selection while the user types a query.
 	/// </param>
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	public TextRange? MoveToNearest(int offset)

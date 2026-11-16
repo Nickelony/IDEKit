@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </remarks>
 public readonly record struct RegexFindQuery(string Pattern, RegexOptions Options, TimeSpan MatchTimeout = default)
 {
-	/// <summary>Creates the regular-expression form of what a person typed into a find box.</summary>
+	/// <summary>Creates the regular-expression form of what the user typed into a find box.</summary>
 	/// <param name="query">The find text and its switches.</param>
 	/// <param name="matchTimeout">
 	/// The maximum time for a single match attempt; defaults to <see cref="TimeSpan.Zero"/>,
