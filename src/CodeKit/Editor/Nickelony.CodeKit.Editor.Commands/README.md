@@ -51,10 +51,10 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
   default) is refused.
 - **A drive-relative path is checked like any other.** `C:..` is one, and `editor.getContext` leaves out a
   document outside the folders. The check follows no symbolic link.
-- **A hook adds a command.** Only `OpenDocumentAsync` is required, and the factory leaves out each command
-  whose hook is not set. `editor.runCommand` needs `RunEditorCommandAsync`, which decides what an id means.
-  The bridge's approval covers `editor.runCommand`, not the id it names, so the callback answers `false` for
-  an id that closes, reverts or deletes.
+- **A hook adds a command.** Only `OpenDocumentAsync` is required; the factory omits each command whose
+  hook is unset. `editor.runCommand` needs `RunEditorCommandAsync`, which decides an id's meaning. The
+  bridge's approval covers `editor.runCommand`, not the id it names, so the callback answers `false` for an id
+  that closes, reverts or deletes.
 - **A diagnostics answer names the document version** it was computed for, so an agent
   compares it with its edit's version before it trusts an empty list. With `GetDocumentVersionAsync`,
   `editor.getContext` and `editor.proposeChange` use the same numbering.
