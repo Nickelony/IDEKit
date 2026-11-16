@@ -25,7 +25,7 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
 - **A score of `0` means no match.** `Score` returns a positive number for a match, and the number has no unit, so
   it ranks candidates and is not a percentage. An empty query, or one of whitespace, matches nothing, and `IsEmpty`
   tells a host to show every candidate instead.
-- **`Score` allocates nothing for a candidate of ordinary length.** The overload with `out kind` reports the
+- **`Score` allocates nothing for a candidate of ordinary length.** `Score(label, description, out kind)` reports the
   `FuzzyMatchKind` without building ranges. The overload with `out extent` also reports the span from the first to
   the last matched character of the label and of the description, which the tie-break below needs. `TryMatch`
   builds the ranges to highlight and carries the kind in `FuzzyMatch.Kind`, so a host calls it for the candidates
