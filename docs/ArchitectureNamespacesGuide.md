@@ -183,8 +183,8 @@ nothing:
   `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per
   run, and a host that shows progress for its own work takes it alone.
 - The menus and toolbars of a command catalog are in `Nickelony.Toolkit.Commands.Surface`, which references
-  `Nickelony.Toolkit.Commands` only and takes the shortcut text as a hook. So `Commands` and `KeyBindings`
-  still reach neither the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
+  `Nickelony.Toolkit.Commands` only and takes the shortcut text as a hook. So neither `Commands` nor
+  `KeyBindings` reaches the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
   `Nickelony.Toolkit.Commands.Surface.Avalonia` is one source that both compile.
 - The undo and redo of an application, with one history per context, groups that one user action fills,
   entries that span several histories, a saved point and barriers, is in `Nickelony.Toolkit.Undo`. It
@@ -242,7 +242,7 @@ nothing:
   lookless control logs when its template lacks an essential part, the HighContrast theme variant, and the
   `ThemeResourceSource` that a drawn surface reads its theme resources through are in
   `Nickelony.Toolkit.Theming.Avalonia` and `Nickelony.Toolkit.Theming.Wpf`. `Theming.Wpf` holds only the part
-  warning and the source.
+  warning, the source and `MotionPreference`.
 - The leaves are `Toolkit` packages, because the controls of the `Toolkit` packages and of the editor bindings
   both need them, and a `Toolkit` package references no `CodeKit` package. They ship no theme and no key,
   since a key has one home, the package of its owner type. The editor bindings reference the leaf of their
