@@ -18,7 +18,7 @@ the shared values takes the `CodeKit` packages alone.
 dotnet add package Nickelony.Lsp.Provider.Abstractions --prerelease
 ```
 
-A host consumes the contract, whatever provider backs it:
+A host consumes the contract, whatever backs it:
 
 ```csharp
 using Nickelony.CodeKit.Text;
@@ -51,13 +51,13 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
 ## Remarks
 
 - **Documents are named by `DocumentUri`.** Requests, location results, and events use the same word.
-- **Document identity follows the profile.** The provider serves the URI schemes that its profile lists,
-  `file` by default, and it compares paths under the platform's [case
+- **Document identity follows the profile.** The provider serves the URI schemes its profile lists, `file` by
+  default, and compares paths under the platform's [case
   rule](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md#options).
 - **A URI the provider does not serve is ignored:** the member is a no-op or returns its documented fallback,
   and diagnostics for an untracked document are dropped.
-- **The supplied text is authoritative:** a request synchronizes the tracked document to its text, so it works
-  without a prior `OpenDocument`.
+- **The supplied text is authoritative:** a request synchronizes the tracked document to it, so no prior
+  `OpenDocument` is needed.
 - **The document members belong to `IDocumentSynchronizationTarget`.** The provider inherits them from that
   contract in `Nickelony.CodeKit.LanguageFeatures`. An editor host with a `DocumentViewCoordinator` hands the
   provider to a `DocumentSynchronizer` instead of calling them.
@@ -65,15 +65,16 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
   calls `WillSaveDocumentAsync` of `IWillSaveTarget`, which `Nickelony.CodeKit.LanguageFeatures` owns.
 - **Payloads are owned snapshots.** The edit collections, event-args lists, and modifier lists are copied on
   construction, so a provider may reuse or mutate its source.
-- **Requests carry zero-based UTF-16 offsets.** A request rejects an offset outside its document text. The
-  location results carry zero-based line and character positions.
+- **Requests carry zero-based UTF-16 offsets.** The provider maps them to protocol positions, and a request
+  rejects an offset outside its document text. The location results carry zero-based line and character
+  positions.
 - **Names separate the editor model from `LanguageServer*`.** A type without the prefix is the protocol-free
   editor model. `LanguageServer*` names the lifecycle and capability types, and a failure payload is named for
   what failed.
 - **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
   `false` before the first successful start.
-- **Read the snapshot again after `CapabilitiesChanged`**, compare it with the last one read (snapshots with
-  the same content are equal), and decide on `IsAvailable` whether a request goes out.
+- **Read the snapshot again after `CapabilitiesChanged`**, compare it with the last one read (equal content
+  means an equal snapshot), and decide on `IsAvailable` whether a request goes out.
 
 The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md)
 owns the lifecycle, threading, and disposal contract.
