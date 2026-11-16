@@ -12,17 +12,17 @@ themselves.
 - **Offsets** are zero-based UTF-16 code-unit indexes, so a surrogate pair counts as two units.
 - **Line numbers** are one-based on the line-numbered surfaces (snapshots);
   `TextLineMap` and `DiagnosticAnchorResolver` use zero-based line indexes.
-- **Line lengths and end offsets exclude the terminator.** LF, CRLF, and lone CR terminate a line, and CRLF
+- **Line lengths and end offsets** exclude the terminator. LF, CRLF, and lone CR terminate a line, and CRLF
   counts as one terminator.
 - **A text's line terminator style** comes from `LineTerminatorDetector` of `Nickelony.Toolkit.TextFiles`, which reports `Mixed` for a text
   with more than one terminator and `None` for one with none. `GetDisplayName` names a style for a status bar, and
   for `None` the platform's terminator, which the editor engines insert for the first new line.
-- **A plan converts the line terminators of a snapshot without copying it.** `LineTerminatorPlanner` returns one
-  edit per terminator of another style, so a binding applies a conversion as one batch. `Mixed` and `None` name no
+- **A line terminator plan** comes from `LineTerminatorPlanner`, which returns one edit per terminator of another
+  style without copying the snapshot, so a binding applies a conversion as one batch. `Mixed` and `None` name no
   single terminator, so a plan for them throws.
 - **A blank line** is empty or holds only spaces and tabs. A `null` line text counts as blank where a member
   accepts it.
-- **Parameter vocabulary**: a raw text operand is `text`, a line's content is `lineText`, and a whole
+- **Parameter names** follow one vocabulary: a raw text operand is `text`, a line's content is `lineText`, and a whole
   document passed to a formatter is `content`.
 - **A `null` content argument** is empty for `StringTextSnapshot`, `TextLineSplitter.Split`,
   `TextLineMap.Build`, and `TextIncrementalEditCalculator.Compute`; every other content argument of the package
@@ -31,7 +31,7 @@ themselves.
   by reference.
 - **`TextTruncator.Truncate` cuts text for a log line** and appends `[cut: N characters]`, where N is the length of
   the whole text. The cut never splits a surrogate pair, and a `null` bound keeps the whole text.
-- **Identifier vocabulary**: "identifier" names the feature area, "token" names a resolved span
+- **Identifier names** follow one vocabulary: "identifier" names the feature area, "token" names a resolved span
   (`IdentifierOperations.FindTokenSpan`), and "word" names the caret-adjacent text that is being typed
   (`IdentifierOperations.GetWordEndingAt`).
 - **Payload record structs** (queries, requests, contexts, results) carry `null` text members on a `default`
