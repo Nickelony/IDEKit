@@ -74,8 +74,8 @@ changed. The packages are in section 9.
   `DockableMoved`, `DockableDocked`, `WindowAdded` and the others, and it cancels `DockableClosing` and
   `WindowClosing`. A window that a drop emptied closes without a question.
 - **Docks match by object.** The adapter keeps a dictionary from each `IDocumentDock` object to a group id,
-  and from each `IDockWindow` object to an area id. The `Id` of a dock that a drop creates is the library's
-  and not ours.
+  and from each `IDockWindow` object to an area id, because the `Id` of a dock that a drop creates is the
+  library's and not ours.
 - **The docks the adapter holds never collapse.** The library replaces a dock that is collapsable and left
   with one child by that child. It also removes the empty dock that a drop made. So the editor area, the
   center and the frame set `IsCollapsable` to false. Otherwise the adapter would read a dock that has left the
@@ -124,9 +124,9 @@ changed. The packages are in section 9.
   the focus.
 - **A host command that activates another group is not a click in a panel.** So the realize moves the focus to
   that group.
-- **A dock with no document is no focused pane.** No tab can make its group active. The focus that the library
-  keeps on the empty dock of the main area, while the active group stands in a window, would otherwise differ
-  from the layout after every realize.
+- **A dock with no document is no focused pane,** because no tab can make its group active. The focus that the
+  library keeps on the empty dock of the main area, while the active group stands in a window, would otherwise
+  differ from the layout after every realize.
 - **A realize runs the layout pass before it sets the focus.** The control of a rebuilt dock writes the active
   document of its dock to the model when the pass makes it. The library focuses the document that the last
   write named. The Dock adapter runs the pass inside the realize, where it ignores those events. So the focus
@@ -168,8 +168,8 @@ library owns.
   them beside the `EditorLayoutState` in the same state file.
 - **A restore runs in order:**
   1. The host reads the state, finds which documents still exist, and makes a view for each tab that remains.
-  2. For AvalonDock, the host loads the panel file first. The deserializer assigns a new `LayoutRoot` to the
-     manager, and the adapter realizes the layout into it when the manager raises `LayoutChanged`.
+  2. For AvalonDock, the host loads the panel file first, because the deserializer assigns a new `LayoutRoot`
+     to the manager, and the adapter realizes the layout into it when the manager raises `LayoutChanged`.
   3. The host calls `Restore` with a restorer that drops the others, and the adapter fits each floating window
      to the monitors.
   4. The adapter shows the editor layout again in the new root, so a host may also call `RestorePanels` after
