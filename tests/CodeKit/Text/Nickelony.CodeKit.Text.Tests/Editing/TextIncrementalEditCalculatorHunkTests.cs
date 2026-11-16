@@ -166,12 +166,14 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 		Assert.AreEqual(newText, Apply(oldText, edits));
 
 		// Ten times the lines cost about ten times the time; a diff that grows with the square of the lines costs a hundred times.
+		// The smaller diff takes about 1.4 ms, so a floor of 3 ms keeps one load spike on the larger run from failing a linear diff,
+		// while a quadratic one, about a hundred times the smaller diff, still breaks the bound of 90 ms.
 		AssertGrowsNoFasterThan(
 			createTexts: ConversionOfEveryLine,
 			smallerLineCount: 5_000,
 			largerLineCount: 50_000,
 			maximumFactor: 30,
-			floorMilliseconds: 1.0
+			floorMilliseconds: 3.0
 		);
 	}
 
