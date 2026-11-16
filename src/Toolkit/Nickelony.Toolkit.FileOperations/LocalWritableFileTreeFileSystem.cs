@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.FileOperations;
 /// of their paths, such as the drive letter, so a mount point inside one tree on Unix counts as the same volume.
 /// </para>
 /// <para>
-/// A delete clears the read-only attribute of a file that refuses it and tries again, as a file manager does, and never
-/// follows a link to do so.
+/// A delete clears the read-only attribute of a file that refuses
+/// it and tries again, as a file manager does, and never follows a link to do so.
 /// </para>
 /// </remarks>
 public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSystem

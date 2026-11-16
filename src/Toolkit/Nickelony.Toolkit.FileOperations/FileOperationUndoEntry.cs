@@ -15,8 +15,8 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// A run that was canceled before its first step ends as a cancellation, one whose first step was refused
 /// or failed ends as a refusal, and one that stopped after a step ends as a failure, so the history sets a barrier
-/// only when the disk was changed halfway. A first step that failed leaves the disk as it was, except the delete of a
-/// folder that fails halfway, which the undo of a copy runs and cannot roll back.
+/// only when the disk was changed halfway. A first step that failed leaves the disk as it was, except the delete
+/// of a folder that fails halfway, which the undo of a copy runs and cannot roll back.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationUndoEntry : IUndoEntry
