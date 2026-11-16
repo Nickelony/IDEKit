@@ -1,19 +1,23 @@
 # Commands guide
 
 `Nickelony.Toolkit.Commands` names the operations of an application once, so a key, a menu, a palette entry, a
-script and an AI agent all run the same command. A command has an id, a record for its arguments and a value for
-its answer, and a runner reports how each run ended instead of throwing. This guide owns the rules a host follows
-when it writes commands, and what breaks when it ignores one.
+script, and an AI agent all run the same command. A command has an id, a record for its arguments and a value
+for its answer, and a runner reports how each run ended instead of throwing. This page owns the rules a host
+follows when it writes commands, and what breaks when it ignores one.
+
+The commands are not WPF or Avalonia objects. A UI command object can wrap a run, but the operation lives in
+the catalog, where every surface finds it. The package references `Nickelony.Toolkit.AsyncCoordination` for
+the dispatcher contract and `Nickelony.Toolkit.Operations` for the progress of a run, so a host with no editor
+can take it as it is.
 
 Three pages hold the parts of a command that a surface or an agent reaches:
 
-- [Menus, presets and dynamic commands](CommandsSurfacesGuide.md) owns how keys, menus and toolbars reach a command, from its presets to the commands that come and go.
-- [Agent bridge](CommandsAgentBridgeGuide.md) owns the MCP server that serves the commands to an AI agent, with its approval, its shutdown, its connection and its threat model.
-- [Agent tools](CommandsAgentToolsGuide.md) owns the tools that an agent sees, the editor commands, the way a host adds a tool and the Lua script tool.
-
-These are not WPF or Avalonia commands. A UI command object can wrap a run, but the operation lives in the catalog,
-where every surface finds it. The package references `Nickelony.Toolkit.AsyncCoordination` for the dispatcher contract
-and `Nickelony.Toolkit.Operations` for the progress of a run, so a host with no editor takes it as it is.
+- [Menus, presets and dynamic commands](CommandsSurfacesGuide.md) owns how keys, menus and toolbars reach a
+  command, from its presets to the commands that come and go.
+- [Agent bridge](CommandsAgentBridgeGuide.md) owns the MCP server that serves the commands to an AI agent,
+  with its approval, its shutdown, its connection, and its threat model.
+- [Agent tools](CommandsAgentToolsGuide.md) owns the tools that an agent sees, the editor commands, the way a
+  host adds a tool, and the Lua script tool.
 
 ## Example
 
@@ -61,11 +65,14 @@ public sealed record RoomList(IReadOnlyList<int> Rooms);
 ```
 
 `Create` names the command and gives its handler, which receives the bound record, a context and the caller's
-token. `WithTitle` and `WithCategory` add the text that a palette or a shortcut editor shows, `WithDescription` the text
-that an agent reads, and `WithAvailability` the question a key or a menu asks before it runs the command. The runner returns
-the answer as JSON in `Value`, and the schema printed above is generated from the record. The code blocks of this guide
-continue this program and share its variables. A `using` line of a later block belongs at the top of the file and a
-type of a later block at the bottom, as C# requires of a program that starts with statements.
+token. `WithTitle` and `WithCategory` add the text that a palette or a shortcut editor shows,
+`WithDescription` adds the text that an agent reads, and `WithAvailability` supplies the question that a key
+or a menu asks before it runs the command. The runner returns the answer as JSON in `Value`.
+
+The code blocks of the four pages of the commands guide continue this program, so a block reads `rotate`,
+`selection` and `runner` as this example declares them. A `using` line of a later block belongs at the top of
+the file, and a type of a later block belongs at the bottom, as C# requires of a program that starts with
+statements.
 
 ```json
 {"type":"object","properties":{"quarterTurns":{"type":"integer","description":"Quarter turns. A negative value turns clockwise."},"rooms":{"type":["array","null"],"items":{"type":"integer"},"default":null,"description":"Room ids. Omit to use the selected rooms."}},"required":["quarterTurns"],"additionalProperties":false}
@@ -80,7 +87,7 @@ Every surface builds a `CommandRunRequest` and gives it to the runner:
 | Key, menu, palette | The id of a preset: `rooms.rotateClockwise`. |
 | Agent | The id `rooms.rotate` and the arguments as a JSON object. |
 | Text | The id, a space and the arguments on one line: `rooms.rotate {"rooms":[12,13],"quarterTurns":-1}`. |
-| Script | A script host, such as a Lua one, can build the same request from a table. The package ships no script binding, and the [script tool](CommandsAgentToolsGuide.md#batch-commands-with-a-script) of the agent bridge builds the request from a Lua table. |
+| Script | A script host, such as a Lua one, builds the same request from a table. The package ships no script binding, and the [Lua script tool](CommandsAgentToolsGuide.md#batch-commands-with-a-script) of the agent bridge does so for Lua. |
 
 ```csharp
 using System.Text.Json;
@@ -95,8 +102,9 @@ CommandRunRequest.TryParse("""rooms.rotate {"rooms":[12,13],"quarterTurns":-1}""
 Console.WriteLine(fromAgent == fromText); // True
 ```
 
-This package ships no agent bridge. [`Nickelony.Toolkit.Commands.Mcp`](CommandsAgentBridgeGuide.md#the-agent-bridge) serves the commands of a runner
-to an AI agent as far as a rule of the host exposes them, and refuses interactive commands and presets whatever the rule says.
+The [`Nickelony.Toolkit.Commands.Mcp`](CommandsAgentBridgeGuide.md#the-agent-bridge) package serves the
+commands of a runner to an AI agent, as far as a rule of the host exposes them, and it refuses interactive
+commands and presets whatever the rule says.
 
 ## The rules of a command
 
@@ -189,13 +197,16 @@ Console.WriteLine(shown.Value is null);                              // True
 public sealed record CaptureInfo(int Width, int Height);
 ```
 
-A command that answers only with success leaves an agent to read the state again to learn what happened. The
-context keeps the memory it is given, so a handler does not reuse the buffer, and a run keeps its attachments only
-when it completes.
+A command that answers only with success leaves an agent to read the state again to learn what changed. The
+context keeps the memory it is given, so a handler must not reuse the buffer, and a run keeps its attachments
+only when it completes.
 
-A host reads an answer back with `ReadValue<T>()`, which applies the rules that wrote it. A default `Deserialize` reads a
-member the answer lacks as zero and says nothing, while `ReadValue` throws a `JsonException`. A `CommandRunResult`
-compares by reference, so a host compares `Outcome` and the raw text of `Value`, as the replay below does.
+A host reads an answer back with `ReadValue<T>()`, which applies the rules that wrote it. A default
+`JsonSerializer.Deserialize` reads a member the answer lacks as its default, so it can return a wrong answer
+without failing. `ReadValue` throws a `JsonException` when the answer does not match the type.
+
+A `CommandRunResult` compares by reference, so a host compares `Outcome` and the raw text of `Value`, as the
+replay below does.
 
 ```csharp
 CaptureInfo? info = shot.ReadValue<CaptureInfo>();
@@ -210,10 +221,11 @@ the message of the example above. The run ends as `Unavailable`, and the caller 
 that comes from a failure, such as a refused write, keeps the failure as the inner exception, and the result reports it as
 `Exception`.
 
-A handler that rejects an argument which bound, such as the id of a room the level lacks, throws
-`CommandInvalidArgumentsException` with a reason that names the argument and says what to pass. The run ends as
-`InvalidArguments` and the caller reads the reason from `Message`, as for an argument that does not bind. Any other
-exception a handler throws ends the run as `Failed`, which tells the caller of a defect of the host.
+A handler that rejects an argument that bound, such as the id of a room the level lacks, throws
+`CommandInvalidArgumentsException` with a reason that names the argument and says what to pass. The run ends
+as `InvalidArguments`, and the caller reads the reason from `Message`, as for an argument that does not bind.
+Any other exception a handler throws ends the run as `Failed`, which tells the caller that the host has a
+defect.
 
 | Outcome | The run ended because | The caller |
 | --- | --- | --- |
@@ -232,9 +244,13 @@ Console.WriteLine((await RunText("""rooms.rotate {"quarterTurns":"x"}""")).Outco
 Console.WriteLine((await RunText("""rooms.rotate {"quarterTurns":1,"room":[2]}""")).Message);  // Invalid argument 'room': ...
 ```
 
-A missing selection reported as an `InvalidOperationException` ends as `Failed`, which an agent reads as a defect in
-the host and cannot act on. Like every outcome enum, `CommandRunOutcome` can grow, so a `switch` over it keeps a
-default branch ([growth routes](ArchitectureEvolutionGuide.md#growth-routes)).
+> [!WARNING]
+> A handler that reports a missing selection as an `InvalidOperationException` ends the run as `Failed`, which
+> an agent reads as a defect of the host and cannot act on. Throw `CommandUnavailableException` with a reason
+> instead.
+
+Like every outcome enum, `CommandRunOutcome` can grow, so a `switch` over it keeps a default branch ([growth
+routes](ArchitectureEvolutionGuide.md#growth-routes)).
 
 ### Availability
 
@@ -255,26 +271,28 @@ Console.WriteLine($"{keyResult.Outcome}: {keyResult.Message}");  // Unavailable:
 
 The check answers that question and no other:
 
-- A run that sends no arguments, or a JSON `null`, asks the check on the dispatcher thread before the undo step opens. A
-  reason ends the run as `Unavailable` with no undo step and no handler, and a check that throws ends it as `Failed`.
+- A run that sends no arguments, or a JSON `null`, asks the check before the undo step opens, on the
+  dispatcher thread when the runner has one. A reason ends the run as `Unavailable` with no undo step and no
+  handler, and a check that throws ends it as `Failed`.
 - A run that sends arguments skips the check, and the handler decides, because only the handler can tell whether the
   arguments name something that exists.
 - `CommandRunner.CanRun(id)` is `true` when the catalog holds the command, a request without arguments binds and the
   check names no reason. A check that throws counts as `true`, so the run starts and reports the fault through `Ran`.
 - A preset has the check of its target.
-- A key press and a palette listing ask the check, so it reads state and does no work.
+- A key press and a palette listing ask the check, so the check must read state and do no work.
 
 ### Reads are commands
 
-A command of kind `Query` reads state and changes nothing. The rooms, the sectors and the objects that an agent needs
-to see are `Query` commands, so it can check what it changed.
+A command of kind `Query` reads state and changes nothing. The rooms, the sectors and the objects that an
+agent needs to see are `Query` commands, so an agent can check what it changed.
 
-A run of a `Query` opens no undo step. A query that changes state therefore escapes the undo history.
+> [!WARNING]
+> A query that changes state escapes the undo history, because a run of a `Query` opens no undo step.
 
-A query answers with a bounded record, because an agent reads the answer into its context. The sample's
-[query commands](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleQueries.cs) read a
-document, its selection and its diagnostics: each takes the document as an optional path, cuts a long text or a long list
-to a parameter with a default, and sets a flag when it cut.
+A query answers with a bounded record, because an agent reads the answer into its context. The sample's [query
+commands](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleQueries.cs),
+`document.read` and `selection.read`, each take the document as an optional path. Each cuts a long text to a
+parameter with a default, and it sets a flag when it cuts.
 
 ### One run is one undo step
 
@@ -330,10 +348,10 @@ public sealed class UndoStep(Action close) : IDisposable
 and a host with a pump of its own passes the `SynchronizationContextDispatcher` of the example, created on the thread
 that runs the pump. A console program has no pump, so the example throws `InvalidOperationException` there.
 
-The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong to the
-step, so the user can undo them. A host that wants a command to be atomic rolls back inside the handler. A group that
-throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted, and when the run had already
-failed, the exception is an `AggregateException` of both faults.
+The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong
+to the step, so the user can undo them. A host that wants a command to be atomic rolls back inside the
+handler. A group that throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted,
+and when the result already carries an exception, the exception is an `AggregateException` of both faults.
 
 A host that keeps [undo histories](UndoGuide.md) passes `UndoCommandSet.CreateGroup` of
 [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) here, or `BeginGroup` of its `UndoTracker`, so one
@@ -341,11 +359,12 @@ command is one undo of everything it records: the typing it makes, the
 [workspace edits](DocumentViewsEditsGuide.md#undoing-an-edit-across-files) it applies across files, renames included, and the
 operations of a tree. The command that undoes a step opens no group itself.
 
-Without the factory, each edit of a command pushes an undo step of its own, and one command takes several undos to
-revert. The runner holds no queue, so overlapping runs open overlapping steps, and a queue in the runner would
-deadlock an interactive handler that waits for a dialog which runs an action. A host whose undo history cannot overlap
-serializes the calls it makes itself. The [agent bridge](CommandsAgentBridgeGuide.md#one-action-at-a-time) serializes its own, and a key press or a
-menu click during an agent's action still overlaps it.
+Without the factory, each edit of a command pushes an undo step of its own, and one command takes several
+undos to revert. The runner holds no queue, so overlapping runs open overlapping steps, and a queue in the
+runner would deadlock an interactive handler that waits for a dialog that runs an action. A host whose undo
+history cannot overlap serializes the calls it makes itself. The [agent
+bridge](CommandsAgentBridgeGuide.md#one-action-at-a-time) serializes its own, and a key press or a menu click
+during an agent's action still overlaps it.
 
 The [undo guide](UndoGuide.md#the-command-bridge) describes the package that supplies the factory and registers the undo
 and redo commands.
@@ -398,10 +417,11 @@ The arguments arrive as JSON and bind to the record with one set of rules, which
 | A constructor parameter without a default is required. | `{}` fails and names `quarterTurns`. |
 | A constructor that throws an `ArgumentException` refuses the value. | The run ends as `InvalidArguments` with the message of the exception. |
 
-Arguments that are no JSON object, such as an array, end as `InvalidArguments`. The text after the field name in the
-`Message` of the result is the wording of the serializer, which names the .NET type of the record. The
-[agent bridge](CommandsAgentToolsGuide.md#what-an-agent-sees) words an unknown member itself. The arguments type must serialize as a JSON object, so `Create` throws an
-`ArgumentException` for a number, a string or a list.
+Arguments that are no JSON object, such as an array, end as `InvalidArguments`. The text after the field name
+in the `Message` of the result is the wording of the serializer, which names the .NET type of the record. The
+bridge words an unknown member itself, as the [agent tools](CommandsAgentToolsGuide.md#what-an-agent-sees)
+page describes. The arguments type must serialize as a JSON object, so `Create` throws an `ArgumentException`
+for a number, a string or a list.
 
 `ParameterSchema` is a JSON Schema object that the package generates from the record on first read, so it cannot
 drift from the code:
@@ -411,17 +431,20 @@ drift from the code:
 - A command with no arguments and a preset give an object with no members.
 - A member with a converter of its own reads as an unconstrained schema that keeps its description.
 
-`ResultSchema` is the same kind of schema for the answer of a command, generated from its result type, and it is
-`null` for a command that answers with nothing. A preset has the schemas of its target.
+`ResultSchema` is generated from the result type of a command, and it is `null` for a command that answers
+with nothing. A preset has the result schema of its target.
 
-The package binds through reflection by default, so that path does not trim or run under native AOT. The overloads of
-`CommandDescriptor.Create` that take a `JsonTypeInfo<TArguments>` and a `JsonTypeInfo<TResult>` from a source-generated
-`JsonSerializerContext` bind, serialize and generate the schemas through that context instead. The options of the
-context then decide the rules, so it sets the ones the reflection path sets: camel-case names that match without
-regard to case, strict numbers, an error for an unmapped member, nullable annotations, required constructor
-parameters and string enums with camel-case names. The package depends on a newer `System.Text.Json` than the `net8.0`
-runtime ships, because the schema generator is not in that runtime, and no other package of the repository takes the
-dependency.
+The package binds through reflection by default, so that path does not trim or run under native AOT. The
+overloads of `CommandDescriptor.Create` that take a `JsonTypeInfo<TArguments>` and a `JsonTypeInfo<TResult>`
+from a source-generated `JsonSerializerContext` bind, serialize and generate the schemas through that context
+instead.
+
+The options of the context then decide the rules, so the context must set the same ones as the reflection
+path: camel-case names that match without regard to case, strict numbers, an error for an unmapped member,
+nullable annotations, required constructor parameters and string enums with camel-case names.
+
+The package depends on a newer `System.Text.Json` than the `net8.0` runtime ships, because the schema
+generator is not in that runtime, and no other package takes that dependency.
 
 ## Threads and the dispatcher
 
@@ -430,13 +453,14 @@ dependency.
 - With a dispatcher, the handler starts on the dispatcher thread whichever thread calls, so a bridge can call from
   any thread. The answer is serialized and the undo step closed on that thread too, while the arguments bind on the
   calling thread.
-- Without one, the handler starts on the calling thread, and the task of `RunAsync` is already complete when a handler
-  that never awaits returns, so a caller that cannot await reads the result at once.
+- Without one, the handler starts on the calling thread, and the task of `RunAsync` is already complete when a
+  handler that never awaits returns, so a caller that cannot await can read the result at once.
 - A handler continues wherever its own awaits resume.
 - A caller on the dispatcher thread runs inline and must not block that thread on the returned task, because the run may
   need the thread again to close its undo step.
-- `Start` on the dispatcher thread, or on a runner without a dispatcher, has run a handler that never awaits when it
-  returns. From another thread it returns once the work is queued, so code that needs the effect awaits `RunAsync`.
+- `Start` on the dispatcher thread, or on a runner without a dispatcher, has run a handler that never awaits
+  by the time it returns. From another thread it returns once the work is queued, so code that needs the
+  effect awaits `RunAsync`.
 - A dispatcher that refuses the work, as one does while it shuts down, ends the run as `Unavailable` and starts no handler.
 
 Cancellation belongs to the caller. A token canceled before the call gives `Canceled` even for an unknown id, and one
@@ -446,27 +470,31 @@ not a cancellation by the caller. `Start` passes no token.
 
 ## Ran: the single history
 
-`CommandRunner.Ran` is raised once for every run of `Start` and `RunAsync`, whatever the outcome, with the request and
-the result. It is the log panel, the macro recorder and the audit trail of the runner from one event, and it is the
+`CommandRunner.Ran` is raised once for every run of `Start` and `RunAsync`, whatever the outcome, with the
+request and the result. One event serves the log panel, the macro recorder and the audit trail, and it is the
 only place where a key press can see a failure, because `Start` returns nothing.
 
 - The event is raised after the result is final and the undo step closed, and before the task of `RunAsync` completes.
-- With a dispatcher it is raised on the dispatcher thread, also for a run that ends before its handler starts. If the
-  dispatcher refuses that visit, or the runner has none, it is raised on the thread that finished the run.
+- With a dispatcher it is raised on the dispatcher thread, also for a run that ends before its handler starts.
+  If the dispatcher refuses that visit, or the runner has no dispatcher, it is raised on the thread that
+  finished the run.
 - A subscriber that throws changes no result and reaches no caller. The runner contains the exception, hands it to
   `CommandRunnerOptions.ReportFault` when the host set one, and goes on to the next subscriber.
 - Subscribers can run on several threads at once when there is no dispatcher, because runs overlap.
 
 ## Started and operations
 
-`CommandRunner.Started` is raised once for every run whose command was found and whose arguments bound, immediately before
-its handler starts, and a run that ends earlier raises `Ran` alone. With a dispatcher it is raised in the same visit
-that starts the handler. A subscriber that throws is contained as for `Ran`.
+`CommandRunner.Started` is raised once for every run whose command was found and whose arguments bound. It
+comes before the availability check and the undo step, which follow in the same visit, so a run without
+arguments that the check refuses raises `Started` and then `Ran`. A run that ends before the runner starts it,
+such as an unknown command, a busy single run or a canceled token, raises `Ran` alone. With a dispatcher it is
+raised in the same visit that starts the handler, and a subscriber that throws is contained as for `Ran`.
 
-`CommandRunnerOptions.Operations` takes an `OperationTracker`. The runner then begins a cancelable operation for each
-such run, titled with the command title or its id, and `StartedEventArgs.OperationId` names it. A cancel request of
-the tracker cancels the token of the run, and the operation ends with the run: completed, canceled, or failed with the
-message of the result. The [operations guide](OperationsGuide.md) owns the tracker.
+`CommandRunnerOptions.Operations` takes an `OperationTracker`. The runner then begins a cancelable operation
+for each such run, titled with the command title or its id, and `StartedEventArgs.OperationId` names it. A
+cancel request of the tracker cancels the token of the run, and the operation ends with the run: completed,
+canceled, or failed with the message of the result. The [operations guide](OperationsGuide.md) owns the
+tracker.
 
 ### Report progress
 
@@ -491,7 +519,7 @@ the previous status line. Each report goes to two places:
 - **The caller of the run.** `CommandRunner.RunWithProgressAsync` takes an `IProgress<CommandProgress>` that receives each
   report on the thread that made it. The agent bridge passes the progress of the call it serves.
 
-A listener that throws never reaches the handler. A report with no listener costs nothing.
+An exception from a listener never reaches the handler, and a report with no listener costs nothing.
 
 ## The text form and replay
 
@@ -500,14 +528,14 @@ the id, a space and the arguments as compact JSON.
 
 - The text is one line. The arguments are ASCII, because the JSON escapes every control and non-ASCII character, so a
   string with spaces, quotes or line breaks survives a log file.
-- A request id holds no whitespace and no control character, and prints as it is, so a non-ASCII id stays
-  readable. The id of a descriptor is also at most `CommandDescriptor.MaxIdLength` characters long, which parsing
-  does not check. `CommandDescriptor.IsValidId` checks a string against both rules, and `Create` and the MCP bridge
-  apply it.
+- A request id holds no whitespace or control character, and prints as it is, so a non-ASCII id stays
+  readable. The id of a descriptor is at most `CommandDescriptor.MaxIdLength` characters long, which parsing
+  does not check. `CommandDescriptor.IsValidId` checks both rules, and `Create` and the agent bridge apply it.
 - `TryParse` never throws for text. It fails with a sentence that the user can read for an empty text, a second line,
   arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
 - It accepts any JSON value as the arguments, because the runner reports the arguments that are no object.
-- Two requests are equal when they print the same text. Whitespace in the source JSON does not matter, and member order does.
+- Two requests are equal when they print the same text. Whitespace in the source JSON does not matter, but
+  member order does.
 
 A replay parses the recorded text and runs the request against a fresh catalog:
 
@@ -538,9 +566,9 @@ foreach (RanEventArgs entry in recorded)
 }
 ```
 
-The replay has the same outcome, the same `Value` as JSON text and the same `Message`. The `Exception` of a failed run
-and the `Attachments` of a run have no text form, so a replay rebuilds both: the type of the exception and the name and
-media type of each attachment match, and the instance and the bytes do not.
+A replay has the same outcome, the same `Value` as JSON text and the same `Message`. The `Exception` of a
+failed run and the `Attachments` of a run have no text form, so a replay produces both again: an exception of
+the same type, and attachments with the same name and media type, but not the same instance or bytes.
 
 ## What stays out
 
@@ -548,12 +576,13 @@ media type of each attachment match, and the instance and the bytes do not.
   repository guard keeps it, as the [architecture guide](ArchitectureGuide.md#families) lists. Agents and scripts have
   no keyboard, and a host may run commands of its own. The
   [key bindings guide](KeyBindingsHostingGuide.md#connecting-to-the-commands) shows the one line that connects them.
-- The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo factory of
-  `CommandRunnerOptions` are the seams where the host supplies the thread and the history, and
-  [`Nickelony.Toolkit.Commands.Mcp`](CommandsAgentBridgeGuide.md#the-agent-bridge) is the agent bridge.
+- The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo factory
+  of `CommandRunnerOptions` are the seams where the host supplies the thread and the history.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
   [quick pick guide](QuickPickPaletteGuide.md#the-command-palette) describes it.
 - `CommandCatalog` is immutable. A host whose commands change while it runs uses
-  [`MutableCommandCatalog`](CommandsSurfacesGuide.md#commands-that-come-and-go), or implements `ICommandCatalog` and synchronizes it itself,
-  because the runner reads it on the thread of its caller and the bridge on pool threads. The runner looks the
-  command up once per run. A catalog that a menu follows implements `INotifyingCommandCatalog` too.
+  [`MutableCommandCatalog`](CommandsSurfacesGuide.md#commands-that-come-and-go), or implements
+  `ICommandCatalog` and synchronizes it itself, because the runner reads the catalog on the thread of its
+  caller and the bridge reads it on pool threads.
+- The runner looks up a command once per run, and a catalog that a menu follows implements
+  `INotifyingCommandCatalog` too.
