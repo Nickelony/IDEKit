@@ -107,10 +107,10 @@ public static class FindPatternBuilder
 		matchCase ? RegexOptions.Multiline : RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
 	// .NET anchors a multiline $ only before a line feed, so it never holds at the end of a CRLF line, and a \n matches the LF of a CRLF alone.
-	// The rewrite makes $ hold before a CRLF, and \n match the whole CRLF. An escaped $, or a $ in a character class, a (?#...) group comment
-	// or the # comment of an (?x) pattern, is text and stays as it is.
 	private static string RewriteLineTerminators(string pattern)
 	{
+		// The rewrite makes $ hold before a CRLF, and \n match the whole CRLF. An escaped $, or a $ in a character class, a (?#...) group comment or the # comment of an (?x) pattern, is text and stays as it is.
+		// comment or the # comment of an (?x) pattern, is text and stays as it is.
 		if (pattern.AsSpan().IndexOfAny(s_rewriteTriggers) < 0)
 			return pattern;
 
