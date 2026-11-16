@@ -12,8 +12,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// The layout of the rows of a tree view, which turns a pointer position into the place a drop lands before, after
-/// or inside a node.
+/// The layout of the rows of a tree view, which turns a pointer position into the place
+/// a drop lands before, after or inside a node.
 /// </summary>
 /// <param name="element">The tree view whose rows the layout measures.</param>
 /// <remarks>
@@ -26,8 +26,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// A node holds its children in the <c>ItemsSource</c> that a hierarchical template gives its container. A drop
-/// beside a node lands in the list of its parent, a drop inside lands in the list of the node, and a node
+/// A node holds its children in the <c>ItemsSource</c> that a hierarchical template gives its container.
+/// A drop beside a node lands in the list of its parent, a drop inside lands in the list of the node, and a node
 /// whose container has no such list takes no drop inside.
 /// </description>
 /// </item>
