@@ -14,19 +14,21 @@ namespace Nickelony.Toolkit.Localization;
 /// <para>
 /// A key is <c>{file}.{key inside the file}</c>, such as <c>TombEditor.MainWindow.Title</c>.
 /// A language loads with its parents and the fallback language of the options, so <c>pt-BR</c> finds
-/// a string in <c>pt-BR</c>, then <c>pt</c>, then <c>en</c>. Each file is flattened into a dictionary the first time
-/// a key names it, and a lookup afterwards takes no lock.
+/// a string in <c>pt-BR</c>, then <c>pt</c>, then <c>en</c>.
 /// </para>
 /// <para>
-/// A string that cannot be resolved shows the last segment of its key, and a defect
-/// is reported once through <see cref="IssueReported"/>: a missing key, a missing or broken file, a missing language
-/// and a placeholder that stayed unfilled. A lookup never throws for any of them. An instance is safe
-/// for concurrent lookups, and a language switch is atomic.
+/// A lookup never throws. A string that cannot be resolved shows the last segment of its key, and each defect
+/// is reported once through <see cref="IssueReported"/>. An instance is safe for concurrent lookups, and a language
+/// switch is atomic.
 /// </para>
 /// <para>
-/// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/>
-/// for <c>Item[]</c> and <c>Item</c> when the language changes, so a binding to it refreshes in WPF and in Avalonia.
-/// <see cref="Default"/> holds the instance that a markup extension reads.
+/// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <c>Item[]</c> and <c>Item</c>
+/// when the language changes, so a binding refreshes in WPF and in Avalonia. <see cref="Default"/> holds the instance
+/// that a markup extension reads.
+/// </para>
+/// <para>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LocalizationGuide.md">localization guide</see>
+/// covers the plurals, the placeholders and the reports.
 /// </para>
 /// </remarks>
 public sealed class Localizer : INotifyPropertyChanged
