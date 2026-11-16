@@ -35,7 +35,7 @@ public sealed class KillOnCloseJobObject : IDisposable
 
 	private EventHandler? _processExitHandler;
 
-	/// <summary>Initializes a job object that creates its native job on the first assignment.</summary>
+	/// <summary>Creates a job object whose native job is created on the first assignment.</summary>
 	public KillOnCloseJobObject() { }
 
 	/// <summary>
