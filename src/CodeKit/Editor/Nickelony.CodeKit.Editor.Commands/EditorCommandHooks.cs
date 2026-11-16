@@ -18,8 +18,11 @@ public sealed class EditorCommandHooks
 {
 	/// <summary>
 	/// Shows a document and returns the editor that shows it, or <see langword="null"/> when the host
-	/// cannot or will not show it. The callback opens the document when no editor shows it and makes it the active one.
+	/// cannot or will not show it.
 	/// </summary>
+	/// <remarks>
+	/// The callback opens the document when no editor shows it and makes it the active one.
+	/// </remarks>
 	public required Func<DocumentUri, CancellationToken, Task<CodeEditor?>> OpenDocumentAsync { get; init; }
 
 	/// <summary>
@@ -34,44 +37,46 @@ public sealed class EditorCommandHooks
 	/// <para>
 	/// A run that the callback starts is nested in the run of <c>editor.runCommand</c>.
 	/// The approval of the agent bridge covers that one command and neither asks about the id it names nor keeps
-	/// the turn of the actions for it, so the callback answers <see langword="false"/> for every id that the person
+	/// the turn of the actions for it, so the callback answers <see langword="false"/> for every id that the user
 	/// has not accepted with that approval, such as one that closes, reverts or deletes.
 	/// </para>
 	/// </remarks>
 	public Func<string, CancellationToken, Task<bool>>? RunEditorCommandAsync { get; init; }
 
 	/// <summary>
-	/// Reads the text of a document as the person would see it now, which is the unsaved
-	/// text of an open document and the file otherwise, or returns <see langword="null"/> when the host
-	/// cannot read it. Without it, the commands that work on the text of a document are left out.
+	/// Reads the text of a document as the user sees it now, or returns <see langword="null"/> when the host
+	/// cannot read it.
 	/// </summary>
 	/// <remarks>
-	/// The text of an open document includes the edits that the editor has not yet published to a document store,
-	/// so a change proposed against it leaves out nothing the person typed.
+	/// The text is the unsaved text of an open document and the file otherwise. Without this hook,
+	/// the commands that work on the text of a document are left out. The text of an open document includes
+	/// the edits that the editor has not yet published to a document store, so a change proposed against it leaves
+	/// out nothing the user typed.
 	/// </remarks>
 	public Func<DocumentUri, CancellationToken, Task<string?>>? ReadTextAsync { get; init; }
 
 	/// <summary>
 	/// Reads the version of the text of an open document as the host numbers it now, or returns <see langword="null"/>
-	/// when the host numbers no such document, or is <see langword="null"/> itself to report no versions.
+	/// when the host numbers no such document.
 	/// </summary>
 	/// <remarks>
+	/// The hook itself may be <see langword="null"/>, which reports no versions.
 	/// The number is the one that <see cref="DocumentDiagnostics.Version"/> names, so an agent that edited a document
 	/// compares the version that <c>editor.getContext</c> or <c>editor.proposeChange</c> reports with the version
 	/// of a diagnostics answer. The text it numbers includes the edits that the editor has not yet published
-	/// to a document store, so the version follows what the person sees.
+	/// to a document store, so the version follows what the user sees.
 	/// </remarks>
 	public Func<DocumentUri, CancellationToken, Task<long?>>? GetDocumentVersionAsync { get; init; }
 
 	/// <summary>
-	/// Reads the diagnostics of a document, open or not, or returns <see langword="null"/> when the host
-	/// has no answer for it, or <see langword="null"/> itself to leave out the command that reads the diagnostics
-	/// of a document.
+	/// Reads the diagnostics of a document, open or not, or returns <see langword="null"/> when the host has no answer
+	/// for it.
 	/// </summary>
 	/// <remarks>
-	/// The host decides what a document that is not open reports, because only a source that analyzes
-	/// the workspace knows. An empty answer for such a document means that the source holds no diagnostic,
-	/// not that the document was analyzed.
+	/// <see langword="null"/> itself leaves out the command that reads the diagnostics of a document. The host decides
+	/// what a document that is not open reports, because only a source that analyzes the workspace knows.
+	/// An empty answer for such a document means that the source holds no diagnostic, not that the document
+	/// was analyzed.
 	/// </remarks>
 	public Func<DocumentUri, CancellationToken, Task<DocumentDiagnostics?>>? ReadDiagnosticsAsync { get; init; }
 
@@ -85,12 +90,12 @@ public sealed class EditorCommandHooks
 	public Func<CancellationToken, Task<IReadOnlyList<DocumentDiagnostics>>>? ReadWorkspaceDiagnosticsAsync { get; init; }
 
 	/// <summary>
-	/// Returns the provider that lists the symbols of a document,
-	/// or <see langword="null"/> when none serves it, or <see langword="null"/> itself to leave out the command
-	/// that lists the symbols of a document. The hook needs <see cref="ReadTextAsync"/>.
+	/// Returns the provider that lists the symbols of a document, or <see langword="null"/> when none serves it.
 	/// </summary>
 	/// <remarks>
-	/// A host picks the provider by the language of the document, which is why the callback takes the document.
+	/// <see langword="null"/> itself leaves out the command that lists the symbols of a document.
+	/// The hook needs <see cref="ReadTextAsync"/>. A host picks the provider by the language of the document,
+	/// which is why the callback takes the document.
 	/// </remarks>
 	public Func<DocumentUri, IDocumentSymbolProvider?>? GetDocumentSymbolProvider { get; init; }
 
@@ -105,19 +110,22 @@ public sealed class EditorCommandHooks
 	public Func<IReadOnlyList<IWorkspaceSymbolProvider>>? GetWorkspaceSymbolProviders { get; init; }
 
 	/// <summary>
-	/// Shows a proposed change for the person to accept or reject and returns what the person decided for each document
-	/// once the review ends, or <see langword="null"/> to leave out the command that proposes a change.
-	/// The hook needs <see cref="ReadTextAsync"/>.
+	/// Shows a proposed change for the user to accept or reject, and returns what the user decided for each document
+	/// once the review ends.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The command waits for the answer, so the callback returns when the person
+	/// The command waits for the answer, so the callback returns when the user
 	/// has closed the review, not when it opens. A document that no editor shows may need opening before the review
 	/// can diff it, which is the host's to do. The documents of the request all differ from their current text.
 	/// </para>
 	/// <para>
 	/// The callback ends the review when its token is canceled, because an agent that gives up the call does not wait
-	/// for the person.
+	/// for the user.
+	/// </para>
+	/// <para>
+	/// <see langword="null"/> leaves out the command that proposes a change.
+	/// The hook needs <see cref="ReadTextAsync"/>.
 	/// </para>
 	/// </remarks>
 	public Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>>? ReviewChangeAsync { get; init; }

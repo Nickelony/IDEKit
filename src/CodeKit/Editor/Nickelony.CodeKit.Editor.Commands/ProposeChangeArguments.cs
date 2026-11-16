@@ -2,9 +2,7 @@ using System.ComponentModel;
 
 namespace Nickelony.CodeKit.Editor.Commands;
 
-/// <summary>
-/// The arguments of the command that proposes edits to one or more documents for the person to review.
-/// </summary>
+/// <summary>The arguments of the command that proposes edits to one or more documents for the user to review.</summary>
 /// <param name="Edits">The replacements, each applied to the proposal of its document after the ones before it.</param>
 /// <param name="Description">What the change does, for the title of the review.</param>
 internal sealed record ProposeChangeArguments(

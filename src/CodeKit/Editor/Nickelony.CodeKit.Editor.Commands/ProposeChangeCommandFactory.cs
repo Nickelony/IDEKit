@@ -4,7 +4,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands;
 
 /// <summary>
-/// Creates the command that proposes edits to documents and waits while the host lets the person review them.
+/// Creates the command that proposes edits to documents and waits while the host lets the user review them.
 /// </summary>
 /// <remarks>
 /// A review can last minutes, and a client that sent a progress token gives up on silence, so the command reports
@@ -116,7 +116,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 
 		foreach (DocumentReviewDecision decision in decisions)
 		{
-			// The version is read after the review, so it numbers the text with the hunks that the person accepted.
+			// The version is read after the review, so it numbers the text with the hunks that the user accepted.
 			long? version = hooks.GetDocumentVersionAsync is { } getVersion
 				? await getVersion(decision.DocumentUri, cancellationToken).ConfigureAwait(true)
 				: null;

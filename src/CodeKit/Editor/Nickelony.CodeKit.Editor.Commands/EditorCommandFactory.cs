@@ -6,7 +6,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands;
 
 /// <summary>
-/// Creates the commands that let an agent or a script read what the person sees in the editor, move around the open
+/// Creates the commands that let an agent or a script read what the user sees in the editor, move around the open
 /// documents and propose a change.
 /// </summary>
 /// <remarks>
@@ -61,7 +61,7 @@ public sealed class EditorCommandFactory
 	}
 
 	/// <summary>
-	/// How often <c>editor.proposeChange</c> repeats that it waits for the person, so a client that gives up on silence
+	/// How often <c>editor.proposeChange</c> repeats that it waits for the user, so a client that gives up on silence
 	/// keeps waiting.
 	/// </summary>
 	internal static TimeSpan DefaultReviewNoticeInterval { get; } = TimeSpan.FromSeconds(10);

@@ -12,12 +12,14 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// or the file.
 /// </param>
 /// <param name="Version">
-/// The version of the document text that the diagnostics were computed for, in the numbering the host
-/// gives its documents, or <see langword="null"/> when the host does not number them or the document is not open.
-/// A caller that edited the document compares it with the version of its edit: an older one means the analysis
-/// of the edit has not finished, so an empty list is not yet an answer.
+/// The version of the document text that the diagnostics were computed for, or <see langword="null"/> when the host
+/// does not number the document or the document is not open.
 /// </param>
 /// <param name="Diagnostics">
 /// The diagnostics placed by line and character in that text; the commands sort and cut them.
 /// </param>
+/// <remarks>
+/// A caller that edited the document compares <paramref name="Version"/> with the version of its edit:
+/// an older one means the analysis of the edit has not finished, so an empty list is not yet an answer.
+/// </remarks>
 public sealed record DocumentDiagnostics(DocumentUri DocumentUri, bool IsOpen, long? Version, IReadOnlyList<DiagnosticContext> Diagnostics);
