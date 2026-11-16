@@ -29,38 +29,96 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// and the match highlights.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The host places the bar over or beside the editor, for example in the top-right corner of a grid
-/// that holds the editor. The bar is hidden until <see cref="Open"/> shows it, and it lives as long as its editor:
-/// it subscribes to the editor and adds a <see cref="FindMatchRenderer"/> to its text view. The matching is the exact
-/// matching of <see cref="FindController"/>, and a malformed or runaway regular expression shows in the counter
-/// instead of throwing.
-/// </para>
-/// <para>
-/// While the bar is open, Enter and Shift+Enter in the query box select the next
-/// and the previous match, Enter in the replace box replaces the current match, Ctrl+Alt+Enter replaces every match,
-/// Esc closes the bar, and Alt+C, Alt+W, Alt+R, Alt+P and Alt+L toggle match case, whole word, regular expression,
-/// preserve case and the selection scope. With <see cref="HandlesEditorKeys"/>, Ctrl+F and Ctrl+H open the bar,
-/// F3 and Shift+F3 select the next and the previous match, and Esc closes the bar while the editor has the focus.
-/// A replacement is one edit batch, so it is one undo step and anchors in the document move per match.
-/// </para>
-/// <para>
-/// While the bar is open with a query typed, a burst of edits reads the whole text and evaluates the query
-/// over it once, at background priority, so the cost grows with the document: a text of tens of millions of characters
-/// pays a copy of it and several milliseconds of matching after each burst. Close the bar to stop that cost.
-/// </para>
-/// <para>
-/// The bar is a lookless control. Its default template names the parts <c>PART_FindInput</c>
-/// and <c>PART_ReplaceInput</c> (text boxes), <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>,
-/// <c>PART_PreserveCase</c>, <c>PART_SelectionScope</c> and <c>PART_ReplaceToggle</c> (toggle buttons),
-/// <c>PART_Previous</c>, <c>PART_Next</c>, <c>PART_Close</c>, <c>PART_Replace</c> and <c>PART_ReplaceAll</c> (buttons)
-/// and <c>PART_Summary</c> (a text block, which the bar makes a polite live region),
-/// and a template that lacks a part leaves its behavior off. The query, the replacement text and the switches
-/// live in the bar while the template lacks their parts, and move into the parts when the template is applied.
-/// The look is a key of <see cref="EditorResourceKeys"/> or a property of the control, and the states
-/// are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>. The call members run on the thread that owns
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The host places the bar over or beside the editor, for example in the top-right corner of a grid that holds
 /// the editor.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The bar is hidden until <see cref="Open"/> shows it, and it lives as long as its editor: it subscribes to the editor
+/// and adds a <see cref="FindMatchRenderer"/> to its text view.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The matching is the exact matching of <see cref="FindController"/>, and a malformed or runaway regular expression
+/// shows in the counter instead of throwing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// While the bar is open, Enter and Shift+Enter in the query box select the next and the previous match,
+/// and Enter in the replace box replaces the current match.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// While the bar is open, Ctrl+Alt+Enter replaces every match, and Alt+C, Alt+W, Alt+R, Alt+P and Alt+L
+/// toggle match case, whole word, regular expression, preserve case and the selection scope.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Esc closes the bar, whether the bar or the editor has the focus, and whether or not <see cref="HandlesEditorKeys"/>
+/// is set.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// With <see cref="HandlesEditorKeys"/>, Ctrl+F and Ctrl+H open the bar, and F3 and Shift+F3 select the next
+/// and the previous match, while the editor has the focus.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A replacement is one edit batch, so it is one undo step, and anchors in the document move per match.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// While the bar is open with a query typed, a burst of edits reads the whole text and evaluates the query
+/// over it once, at background priority.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The cost grows with the document: a text of tens of millions of characters pays a copy of it and several
+/// milliseconds of matching after each burst. Close the bar to stop that cost.
+/// </description>
+/// </item>
+/// <item><description>The bar is a lookless control.</description></item>
+/// <item>
+/// <description>
+/// Its default template names the text boxes <c>PART_FindInput</c> and <c>PART_ReplaceInput</c>,
+/// the toggle buttons <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>, <c>PART_PreserveCase</c>,
+/// <c>PART_SelectionScope</c> and <c>PART_ReplaceToggle</c>,
+/// and the buttons <c>PART_Previous</c>, <c>PART_Next</c>, <c>PART_Close</c>,
+/// <c>PART_Replace</c> and <c>PART_ReplaceAll</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The template also names <c>PART_Summary</c>, a text block that the bar makes a polite live region.
+/// A template that lacks a part leaves its behavior off.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The query, the replacement text and the switches live in the bar while the template lacks their parts,
+/// and move into the parts when the template is applied.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The look is a key of <see cref="EditorResourceKeys"/> or a property of the control, and the states
+/// are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>.
+/// </description>
+/// </item>
+/// <item><description>The call members run on the thread that owns the editor.</description></item>
+/// </list>
 /// </remarks>
 public partial class FindBar
 {

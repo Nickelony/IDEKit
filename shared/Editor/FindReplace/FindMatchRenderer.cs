@@ -30,15 +30,36 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// Highlights the matches of a <see cref="FindController"/> in a text view and marks its current match.
 /// </summary>
 /// <remarks>
-/// The renderer
-/// reads the match list on every pass and paints only the matches in the visible lines, so the cost follows the screen
-/// and not the document. It draws below the selection, so the selected current match shows through the selection brush.
-/// The matches are offsets of the text the controller holds, and a pass clamps them to the document, so a match
-/// list that lags behind an edit paints at most a stale highlight until the controller evaluates again. Both fills come
-/// from the keys <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/>
-/// and <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>, which the text view resolves,
-/// so a switch of the theme variant repaints the view. A brush that the host assigns outranks its key.
-/// The renderer is single-threaded, so call its members from the thread that owns the view.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The renderer reads the match list on every pass and paints only the matches in the visible lines, so the cost
+/// follows the screen and not the document.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It draws below the selection, so the selected current match shows through the selection brush.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The matches are offsets of the text the controller holds, and a pass clamps them to the document. A match list
+/// that lags behind an edit therefore paints at most a stale highlight until the controller evaluates again.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Both fills come from the keys <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/>
+/// and <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>, which the text view resolves, so a theme
+/// variant switch repaints the view.
+/// </description>
+/// </item>
+/// <item><description>A brush that the host assigns outranks its key.</description></item>
+/// <item>
+/// <description>The renderer is single-threaded, so call its members from the thread that owns the view.</description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class FindMatchRenderer : IBackgroundRenderer
 {
