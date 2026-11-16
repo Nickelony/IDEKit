@@ -260,7 +260,7 @@ transcript.Complete(answer);
 ```
 
 - **The model is the host's to drive.** `AddMessage`, `BeginAnswer`, `Append`, `Complete`, `Fail` and `Cancel`
-  change the transcript, and `MessagesChanged` says what changed. The person acts through the view, which raises
+  change the transcript, and `MessagesChanged` says what changed. The user acts through the view, which raises
   `CancelRequested` and `ToolCallDecided`, and the host answers them. A message that is not streaming takes no
   more chunks, so the host stops its stream before it cancels the message, and `Clear` throws while a message
   streams. `Cancel` and `Fail` raise a `ToolCallChanged` for each call they end.
@@ -281,11 +281,11 @@ transcript.Complete(answer);
 - **A code block offers actions.** `ChatCodeBlockHooks` gives the view the callbacks for insert and propose,
   and copy goes to the clipboard unless the host gives its own. The view shows a button for each callback the
   host gives.
-- **A tool call waits for the person.** `AddToolCall` with `requiresApproval` shows Approve and Deny buttons,
+- **A tool call waits for the user.** `AddToolCall` with `requiresApproval` shows Approve and Deny buttons,
   which call `Approve` and `Deny` and raise `ToolCallDecided`. The host moves the call on with
   `SetToolCallState`.
-- **The end stays in view.** While the transcript grows, the view scrolls to its end until the person scrolls
-  up, and follows the end again when the person scrolls back down, sends a message or calls `ScrollToEnd`.
+- **The end stays in view.** While the transcript grows, the view scrolls to its end until the user scrolls
+  up, and follows the end again when the user scrolls back down, sends a message or calls `ScrollToEnd`.
 - **A long transcript renders the messages in view.** A message that scrolls out of view drops its elements
   and builds them again from the model when it scrolls back.
 - **The words are replaceable.** `ChatTranscriptLabels` holds the English defaults of the names and buttons.
