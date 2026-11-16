@@ -16,8 +16,8 @@ public sealed record SemanticTokensControllerOptions
 	private readonly TimeSpan _rangeSettleDelay = TimeSpan.FromMilliseconds(150.0);
 
 	/// <summary>
-	/// The changes of the editor's text, which carry a set computed for an earlier version of the text
-	/// through the typing since; defaults to <see langword="null"/>, which applies every set as the text is now.
+	/// The changes of the editor's text, which carry a set computed for an earlier version
+	/// through the typing since; defaults to <see langword="null"/>, which applies each set to the current text.
 	/// </summary>
 	/// <remarks>
 	/// A source states the number that names the text the set describes,
@@ -30,9 +30,8 @@ public sealed record SemanticTokensControllerOptions
 	public ChangeTracker? Changes { get; init; }
 
 	/// <summary>
-	/// Maps the number that names the text of a set to the <see cref="ChangeTracker.Version"/>
-	/// of <see cref="Changes"/> at which the editor held that text, or <see langword="null"/> when the number
-	/// is that version already; defaults to <see langword="null"/>.
+	/// Maps the number of a set to the <see cref="ChangeTracker.Version"/> of <see cref="Changes"/> at which the editor
+	/// held that text; defaults to <see langword="null"/>, which takes the number as that version.
 	/// </summary>
 	/// <remarks>
 	/// <para>

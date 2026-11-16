@@ -205,9 +205,8 @@ public sealed class SemanticTokenSet
 	/// <summary>Finds the ranges in which this set paints differently from another one.</summary>
 	/// <param name="previous">The set that is shown now, or <see langword="null"/> when nothing is.</param>
 	/// <returns>
-	/// The ranges, in ascending order and apart from one another, that hold a token which one set
-	/// has and the other lacks, or has with another type or other modifiers. A comparison that finds more than 256
-	/// ranges reports the one range that spans them.
+	/// The ranges, in ascending order and apart from one another, where one set holds a token that the other lacks,
+	/// or holds it with another type or other modifiers. Past 256 ranges, it reports the one range that spans them.
 	/// </returns>
 	/// <remarks>
 	/// Both sets must describe the same text. The tokens match in paint order, so two tokens that paint in the opposite
