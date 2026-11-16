@@ -169,7 +169,7 @@ Each concept below has one word in every package.
 | **W14** In `Nickelony.Toolkit.KeyBindings` and its adapters, a public type name says `KeyBinding` and never starts with `Command`, because `Nickelony.Toolkit.Commands` owns the word; the member that joins a key binding to its command is the `CommandId`. | `TypeNameGuardTests` |
 | **W15** In the provider, `WorkspaceChange...` names the forwarding of file changes to the server (`WorkspaceChangeForwarder`, `WorkspaceChangeDispatcher`), `...Lease` names the ownership of a tracked document, and `reference` names only LSP code navigation. | review |
 | **W16** A file-system folder is `Folder` in a name (`RootFolderPath`, `ReadFolder`, `DestinationFolderPath`, `WorkingFolderPath`). A member that mirrors a BCL member keeps the BCL's word (`CreateDirectory`, `DirectoryExists`, `ProcessRunRequest.WorkingDirectory`, `IsDirectory` after `FileAttributes.Directory`), and a name that mirrors an LSP name keeps the LSP's (`IsFolder`). | review |
-| **W17** A surface the library draws over an editor in a toolkit popup is a popup (`CompletionPopup`, `CompletionPopupPresenter`, `IsPopupOpen`), and "window" names only a top-level window (`Nickelony.Toolkit.Windowing`, the host's `Window`). | review |
+| **W17** A surface the library draws in a toolkit popup, over an editor or any other element, is a popup (`CompletionPopup`, `CompletionPopupPresenter`, `IsPopupOpen`), and "window" names only a top-level window (`Nickelony.Toolkit.Windowing`, the host's `Window`). | review |
 
 ## Member names
 
@@ -202,6 +202,7 @@ code shares, and any other verb keeps its plain English meaning.
 | `Is`, `Has`, `Can`, `Should`, `Supports`, or a third-person verb such as `Contains`, `Matches` or `Conflicts` | answers a question and changes nothing | `bool` |
 | `To`, `From`, `With` | converts a value, or returns a copy with one member changed (`With`) | the value |
 | `Raise` | raises an event of its owner | nothing, or the task that completes once the event is raised |
+| `Invoke` | raises an event for its owner from a member that is internal or private, where `Raise` names the public or protected member that does so (`ServerMessageSubscriberSet.InvokeServerRefreshRequested`, `CommandRunner.InvokeStateChanged`) | nothing |
 | `Handle` | reacts to an event, a notification or an input that is routed to it, including the call by which a host tells its owner that something happened (`DiagnosticsController.HandleTextChanged`) | nothing, or what the routing asks for, such as whether it handled the input |
 | `On` | a framework override, a hook that a base type invokes, or a hook that an interface declares for its owner to invoke, which each implementer keeps | what the framework, the base or the owner asks for |
 | `Log` | writes a log event | nothing, or the reply to the server message it logs |
