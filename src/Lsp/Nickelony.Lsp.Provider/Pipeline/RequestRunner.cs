@@ -8,8 +8,8 @@ namespace Nickelony.Lsp.Provider;
 /// A collaborator internal to the provider framework:
 /// the feature providers and sources send their requests through it by way of <see cref="ProviderContext"/>.
 /// A request that can change state on the server is sent once, without a timeout or a retry,
-/// and a timeout counts toward the restart threshold of the connection. The full policy and its rationale live in
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
+/// and a timeout counts toward the restart threshold of the connection. The full policy and its rationale live in the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderRequestsInternals.md">provider request internals page</see>.
 /// </remarks>
 internal sealed class RequestRunner
 {
