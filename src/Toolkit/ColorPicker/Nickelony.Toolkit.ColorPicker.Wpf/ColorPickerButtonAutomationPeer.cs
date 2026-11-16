@@ -6,26 +6,29 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 /// <summary>
 /// Exposes a color picker button as a button whose value is its color as hex text, so a screen reader reads the color
-/// that the swatch shows.
+/// that the swatch shows, and whose popup is its expanded state.
 /// </summary>
 /// <remarks>
 /// The button draws a swatch and no text, so the name is the one that the host
 /// sets with <c>AutomationProperties.Name</c>, or the fallback name of the control. The value is read-only:
 /// the picker in the popup sets the color.
 /// </remarks>
-internal sealed class ColorPickerButtonAutomationPeer : ButtonAutomationPeer, IValueProvider
+internal sealed class ColorPickerButtonAutomationPeer : ButtonAutomationPeer, IValueProvider, IExpandCollapseProvider
 {
 	private readonly ColorPickerButton _button;
 
 	private string _announced;
+	private bool _wasOpen;
 
 	internal ColorPickerButtonAutomationPeer(ColorPickerButton owner)
 		: base(owner)
 	{
 		_button = owner;
 		_announced = owner.AutomationValueText;
+		_wasOpen = owner.IsPickerOpen;
 
 		owner.ColorChanged += HandleColorChanged;
+		owner.PickerOpenChanged += HandlePickerOpenChanged;
 	}
 
 	/// <inheritdoc/>
@@ -36,7 +39,25 @@ internal sealed class ColorPickerButtonAutomationPeer : ButtonAutomationPeer, IV
 
 	/// <inheritdoc/>
 	public override object? GetPattern(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.Value ? this : base.GetPattern(patternInterface);
+		patternInterface is PatternInterface.Value or PatternInterface.ExpandCollapse ? this : base.GetPattern(patternInterface);
+
+	/// <inheritdoc/>
+	ExpandCollapseState IExpandCollapseProvider.ExpandCollapseState =>
+		_button.IsPickerOpen ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
+
+	/// <inheritdoc/>
+	void IExpandCollapseProvider.Expand()
+	{
+		ThrowIfDisabled();
+		_button.OpenPicker();
+	}
+
+	/// <inheritdoc/>
+	void IExpandCollapseProvider.Collapse()
+	{
+		ThrowIfDisabled();
+		_button.ClosePicker();
+	}
 
 	/// <inheritdoc/>
 	void IValueProvider.SetValue(string value) => throw new InvalidOperationException("The color is set by the picker in the popup.");
@@ -46,6 +67,12 @@ internal sealed class ColorPickerButtonAutomationPeer : ButtonAutomationPeer, IV
 
 	/// <inheritdoc/>
 	protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : _button.Picker.Labels.ColorButton;
+
+	private void ThrowIfDisabled()
+	{
+		if (!_button.IsEnabled)
+			throw new ElementNotEnabledException();
+	}
 
 	private void HandleColorChanged(object? sender, EventArgs e)
 	{
@@ -59,5 +86,24 @@ internal sealed class ColorPickerButtonAutomationPeer : ButtonAutomationPeer, IV
 
 		if (ListenerExists(AutomationEvents.PropertyChanged))
 			RaisePropertyChangedEvent(ValuePatternIdentifiers.ValueProperty, previous, current);
+	}
+
+	private void HandlePickerOpenChanged(object? sender, EventArgs e)
+	{
+		bool isOpen = _button.IsPickerOpen;
+
+		if (isOpen == _wasOpen)
+			return;
+
+		_wasOpen = isOpen;
+
+		if (ListenerExists(AutomationEvents.PropertyChanged))
+		{
+			RaisePropertyChangedEvent(
+				ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty,
+				isOpen ? ExpandCollapseState.Collapsed : ExpandCollapseState.Expanded,
+				isOpen ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed
+			);
+		}
 	}
 }

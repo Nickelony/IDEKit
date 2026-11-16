@@ -111,8 +111,10 @@ and a test client reach the parts that pick the color and the swatches around th
   the caption of the group, and otherwise `ColorPickerLabels.SwatchGrid` of its `Labels`. WPF raises a focus event as the arrow keys move; Avalonia has no event for an item that no element draws, so a
   client reads `HasKeyboardFocus`.
 - **The button reads as its color.** `ColorPickerButton` is a button whose read-only value is the hex text of its color,
-  named by `AutomationProperties.Name` or by `ColorPickerLabels.ColorButton` of its `Picker`. The picker in the popup
-  changes the color.
+  in the format of the hex field of its `Picker` (with the alpha pair while `HasAlpha` is on), named by
+  `AutomationProperties.Name` or by `ColorPickerLabels.ColorButton` of its `Picker`. The picker in the popup changes the
+  color. The popup is the expanded state of the button: expanding it opens the popup, and collapsing it commits the live
+  color and closes the popup, as a click outside does.
 
 ## 4. Live and committed
 

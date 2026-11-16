@@ -12,9 +12,10 @@ namespace Nickelony.Toolkit.ColorPicker.Avalonia;
 /// Selecting the item chooses the swatch, and invoking it commits the swatch,
 /// as a click and a double click do. The item is the model of the swatch, so it stays valid while the template
 /// of the grid changes. Avalonia has no event for the focus of an item that no element draws, so a client reads
-/// the swatch of the keyboard from <c>HasKeyboardFocus</c>.
+/// the swatch of the keyboard from <c>HasKeyboardFocus</c>. The grid is the owner of the peer, because only a control
+/// peer converts its bounds to the screen coordinates that a client reads.
 /// </remarks>
-internal sealed class ColorSwatchAutomationPeer : AutomationPeer, ISelectionItemProvider, IInvokeProvider
+internal sealed class ColorSwatchAutomationPeer : ControlAutomationPeer, ISelectionItemProvider, IInvokeProvider
 {
 	private readonly ColorSwatchGrid _grid;
 	private readonly ColorSwatchModel _model;
@@ -23,6 +24,7 @@ internal sealed class ColorSwatchAutomationPeer : AutomationPeer, ISelectionItem
 	private bool _wasSelected;
 
 	internal ColorSwatchAutomationPeer(ColorSwatchGrid grid, ColorSwatchModel model, ColorSwatchGridAutomationPeer list)
+		: base(grid)
 	{
 		_grid = grid;
 		_model = model;

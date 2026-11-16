@@ -51,11 +51,17 @@ public sealed partial class ColorPickerButton
 	/// <summary>Whether the popup is open.</summary>
 	public bool IsPickerOpen => PickerPopup?.IsOpen == true;
 
-	/// <summary>The color as hex text, which a screen reader reads as the value of the button.</summary>
-	internal string AutomationValueText => Color.ToHex(includeAlpha: Color.A != 255);
+	/// <summary>
+	/// The color as hex text in the format of the hex field of the picker, which a screen reader reads as the value of
+	/// the button.
+	/// </summary>
+	internal string AutomationValueText => Color.ToHex(includeAlpha: Picker.HasAlpha);
 
 	/// <summary>Raised after <see cref="Color"/> changed, which the automation peer announces.</summary>
 	internal event EventHandler? ColorChanged;
+
+	/// <summary>Raised after the popup opened or closed, which the automation peer announces.</summary>
+	internal event EventHandler? PickerOpenChanged;
 
 	/// <summary>The swatch, or <see langword="null"/> while the template lacks it.</summary>
 	internal Border? SwatchPart { get; private set; }
@@ -80,7 +86,14 @@ public sealed partial class ColorPickerButton
 
 		Picker.Color = Color;
 		PickerPopup.Open();
+
+		PickerOpenChanged?.Invoke(this, EventArgs.Empty);
 	}
+
+	/// <summary>
+	/// Commits the live color and closes the popup, the way a click outside it does; does nothing while the popup is closed.
+	/// </summary>
+	internal void ClosePicker() => PickerPopup?.Close();
 
 	private void InitializeButton()
 	{
@@ -114,7 +127,12 @@ public sealed partial class ColorPickerButton
 
 	private void HandlePickerCanceled(object? sender, EventArgs e) => MarkClosed();
 
-	private void HandlePopupClosed(object? sender, EventArgs e) => MarkClosed();
+	private void HandlePopupClosed(object? sender, EventArgs e)
+	{
+		MarkClosed();
+
+		PickerOpenChanged?.Invoke(this, EventArgs.Empty);
+	}
 
 	// The popup ends with the commit or the cancel, but the event of its close can come later, so each of them marks the moment.
 	private void MarkClosed() => _closedAt = Environment.TickCount64;

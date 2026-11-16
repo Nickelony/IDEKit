@@ -296,6 +296,34 @@ public sealed class ColorAutomationTests
 		Assert.AreEqual("Recent", NameOf(grid));
 	}
 
+#if AVALONIA
+	// A client reads the screen rectangle that the peer converts from the one it reports, and a peer that is no control converts only when it says how.
+	[TestMethod]
+	public void EachSwatchItem_ReportsTheScreenBoundsOfItsSwatch_SoAClientCanLocateIt()
+	{
+		var grid = new ColorSwatchGrid
+		{
+			Palette = new ColorPalette("Basic", [ArgbColor.FromRgb(255, 0, 0), null, ArgbColor.FromRgb(0, 0, 255)]),
+			Columns = 3,
+		};
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
+
+		AutomationPeer[] items = ChildrenOf(grid);
+
+		foreach (AutomationPeer item in items)
+		{
+			global::Avalonia.Rect? screen = item.ToScreen(item.GetBoundingRectangle());
+
+			Assert.IsNotNull(screen);
+			Assert.IsGreaterThan(0.0, screen.Value.Width);
+			Assert.IsGreaterThan(0.0, screen.Value.Height);
+		}
+
+		Assert.IsGreaterThan(items[0].ToScreen(items[0].GetBoundingRectangle())!.Value.Left, items[1].ToScreen(items[1].GetBoundingRectangle())!.Value.Left);
+	}
+#endif // AVALONIA
+
 	[TestMethod]
 	public void TheSwatchGridAndItsEmptySwatch_TakeTheirFallbackNamesFromTheLabels()
 	{
@@ -410,17 +438,76 @@ public sealed class ColorAutomationTests
 
 		Assert.AreEqual("Button", ControlTypeOf(button));
 		Assert.AreEqual("Color", NameOf(button));
-		Assert.AreEqual(button.Color.ToHex(includeAlpha: false), value.Value);
+		Assert.AreEqual(button.Color.ToHex(includeAlpha: true), value.Value);
 		Assert.IsTrue(value.IsReadOnly);
 
 		button.Color = ArgbColor.FromRgb(0, 0, 255);
 
-		Assert.AreEqual(button.Color.ToHex(includeAlpha: false), value.Value);
+		Assert.AreEqual(button.Color.ToHex(includeAlpha: true), value.Value);
 
 		AutomationProperties.SetName(button, "Background");
 
 		Assert.AreEqual("Background", NameOf(button));
 	}
+
+	[TestMethod]
+	public void TheColorPickerButtonValue_HasTheFormatOfTheHexFieldOfItsPicker()
+	{
+		var button = new ColorPickerButton { Color = ArgbColor.FromRgb(255, 136, 0) };
+
+		IValueProvider value = ValueOf(button);
+
+		Assert.IsTrue(button.Picker.HasAlpha);
+		Assert.AreEqual("#FFFF8800", value.Value);
+
+		button.Picker.HasAlpha = false;
+
+		Assert.AreEqual("#FF8800", value.Value);
+	}
+
+	[TestMethod]
+	public void TheColorPickerButton_ExposesItsPopupAsExpandCollapse_AndExpandsAndCollapsesIt()
+	{
+		var button = new ColorPickerButton { Color = ArgbColor.FromRgb(255, 0, 0) };
+
+		using IDisposable scope = TestHost.Realize(button);
+
+		IExpandCollapseProvider pattern = ExpandCollapseOf(button);
+
+		Assert.AreEqual(ExpandCollapseState.Collapsed, pattern.ExpandCollapseState);
+
+		pattern.Expand();
+
+		Assert.IsTrue(button.IsPickerOpen);
+		Assert.AreEqual(ExpandCollapseState.Expanded, pattern.ExpandCollapseState);
+
+		pattern.Collapse();
+		ColorPickerTestHelpers.Pump(button);
+
+		Assert.IsFalse(button.IsPickerOpen);
+		Assert.AreEqual(ExpandCollapseState.Collapsed, pattern.ExpandCollapseState);
+	}
+
+#if !AVALONIA
+	// A WPF items control exposes its items to automation, named by the object of the item unless the container is named, and Avalonia exposes the
+	// container as raw with the template below it.
+	[TestMethod]
+	public void TheDefaultTemplateOfThePicker_NamesEachPaletteItemByThePaletteAndNotByItsTypeName()
+	{
+		var picker = new ColorPicker
+		{
+			Palettes = [new ColorPalette("Basic", [ArgbColor.FromRgb(255, 0, 0)]), new ColorPalette("Custom", [null], isEditable: true)],
+		};
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(picker, 300.0, 800.0);
+
+		AutomationPeer[] items = ChildrenOf(picker.PalettesPart!);
+
+		Assert.HasCount(2, items);
+		Assert.AreEqual("Basic", items[0].GetName());
+		Assert.AreEqual("Custom", items[1].GetName());
+	}
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void TheDefaultTemplateOfThePicker_NamesTheRecentGridFromTheLabels()
@@ -439,6 +526,8 @@ public sealed class ColorAutomationTests
 
 	private static IValueProvider ValueOf(Element element) => (IValueProvider)PeerOf(element);
 
+	private static IExpandCollapseProvider ExpandCollapseOf(Element element) => (IExpandCollapseProvider)PeerOf(element);
+
 	private static bool HasRangeValue(Element element) => PeerOf(element) is IRangeValueProvider;
 
 	private static AutomationPeer[] ChildrenOf(Element element) => [.. PeerOf(element).GetChildren()];
@@ -452,6 +541,9 @@ public sealed class ColorAutomationTests
 	private static IRangeValueProvider RangeOf(Element element) => (IRangeValueProvider)PeerOf(element).GetPattern(PatternInterface.RangeValue);
 
 	private static IValueProvider ValueOf(Element element) => (IValueProvider)PeerOf(element).GetPattern(PatternInterface.Value);
+
+	private static IExpandCollapseProvider ExpandCollapseOf(Element element) =>
+		(IExpandCollapseProvider)PeerOf(element).GetPattern(PatternInterface.ExpandCollapse);
 
 	private static bool HasRangeValue(Element element) => PeerOf(element).GetPattern(PatternInterface.RangeValue) is not null;
 
