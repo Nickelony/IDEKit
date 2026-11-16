@@ -217,9 +217,11 @@ a test or a host supplies the clock:
   what changed while the root was missing instead of replacing the snapshot with a new baseline.
 - Disabling watching through `IsEnabled`, or disposing the supervisor, ends the retries.
 
-A real watcher on a deleted root does not raise a watcher error on every platform, so a supervisor whose watcher
-looks active reports nothing there. The integration test of the deleted root ends inconclusive where the platform
-raises none.
+A real watcher on a deleted or renamed root does not raise a watcher error on every platform, and the native watchers
+keep reporting changes under paths that are gone. A watcher therefore checks that the root exists before it dispatches
+each batch, and a missing root drops the batch and counts as a watcher failure, so a supervisor recovers as it does
+from any failure and the retry above takes over. A root that is removed or renamed while nothing changes below it is
+noticed at the next change. The integration test of the deleted root ends inconclusive where the platform raises none.
 
 ## How a change travels
 

@@ -467,6 +467,48 @@ public sealed class FileWatcherTests
 	}
 
 	[TestMethod]
+	public async Task DispatchPendingChangesForTestAsync_WhenTheRootWasRenamed_ReportsAWatcherFailureAndDispatchesNothing()
+	{
+		using var folder = new TemporaryDirectory("FileWatcherRenamedRoot_");
+
+		string rootFolder = Path.Combine(folder.Path, "root");
+		string movedFolder = Path.Combine(folder.Path, "moved");
+
+		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
+
+		_ = Directory.CreateDirectory(rootFolder);
+
+		int dispatchCount = 0;
+		var watcherFailed = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		await using var watcher = new FileWatcher(
+			rootFolderPath: rootFolder,
+
+			dispatchAsync: (_, _) =>
+			{
+				dispatchCount++;
+				return Task.CompletedTask;
+			},
+
+			watchSpecifications,
+			onWatcherFailed: (_, exception) => watcherFailed.TrySetResult(exception)
+		);
+
+		Assert.AreEqual(FileWatcherStartOutcome.Started, watcher.Start().Outcome);
+
+		Directory.Move(rootFolder, movedFolder);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "a.ext"), FileChangeKind.Changed);
+
+		await DispatchPendingChangesForTestAsync(watcher).ConfigureAwait(false);
+
+		Exception? reported = await watcherFailed.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsInstanceOfType<DirectoryNotFoundException>(reported);
+		Assert.AreEqual(0, dispatchCount);
+		Assert.AreEqual(0, watcher.ActiveWatcherCount);
+	}
+
+	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchEscalates_StopsWatchingAndDropsTheBatch()
 	{
 		using var folder = new TemporaryDirectory("FileWatcherEscalationDrop_");

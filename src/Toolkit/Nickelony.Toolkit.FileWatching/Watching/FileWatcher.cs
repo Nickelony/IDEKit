@@ -307,7 +307,21 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	}
 
 	/// <summary>Dispatches any currently pending changes through the watcher's dispatcher.</summary>
-	internal Task DispatchPendingChangesAsync() => _dispatcher.DispatchPendingAsync();
+	/// <remarks>
+	/// A root folder that no longer exists, because it was deleted or renamed, keeps its native watchers running,
+	/// and they report changes under paths that are gone. A batch that finds the root missing is dropped and reported
+	/// as a watcher failure instead, so the owner replaces the watcher.
+	/// </remarks>
+	internal Task DispatchPendingChangesAsync()
+	{
+		if (_isDisposed || _changeDebouncer.IsEmpty || Directory.Exists(_rootFolderPath))
+			return _dispatcher.DispatchPendingAsync();
+
+		_ = _changeDebouncer.DrainBatch();
+		HandleWatcherFailure(new DirectoryNotFoundException($"The watched folder \"{_rootFolderPath}\" no longer exists."));
+
+		return Task.CompletedTask;
+	}
 
 	/// <summary>Stops all active watchers and reports the failure to the owner once.</summary>
 	/// <param name="exception">The watcher error, if one was provided.</param>
