@@ -1,5 +1,6 @@
 using System.IO;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Nickelony.Toolkit.MessageBox;
@@ -89,7 +90,8 @@ internal static class SampleMessageBoxes
 		return password.Length < 6 ? "The password needs at least six characters." : null;
 	}
 
-	private static void AddRow(Grid form, int row, string label, Control field)
+	// The caption names the field it sits beside, which the field would otherwise lack for automation.
+	internal static void AddRow(Grid form, int row, string label, Control field)
 	{
 		double gap = row == 0 ? 8.0 : 0.0;
 
@@ -101,6 +103,8 @@ internal static class SampleMessageBoxes
 		};
 
 		field.Margin = new Thickness(left: 0, top: 0, right: 0, bottom: gap);
+
+		AutomationProperties.SetLabeledBy(field, caption);
 
 		Grid.SetRow(caption, row);
 		Grid.SetRow(field, row);

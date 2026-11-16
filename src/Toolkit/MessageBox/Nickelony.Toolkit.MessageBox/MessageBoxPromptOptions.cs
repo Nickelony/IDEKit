@@ -10,6 +10,7 @@ namespace Nickelony.Toolkit.MessageBox;
 public sealed record MessageBoxPromptOptions
 {
 	private string _initialValue = string.Empty;
+	private string _clearLabel = "Clear";
 
 	/// <summary>The options with the default of every option: an empty field with no hint and no check.</summary>
 	public static MessageBoxPromptOptions Default { get; } = new();
@@ -26,6 +27,17 @@ public sealed record MessageBoxPromptOptions
 
 	/// <summary>The hint that an empty field shows; defaults to <see langword="null"/>, which shows none.</summary>
 	public string? Placeholder { get; init; }
+
+	/// <summary>
+	/// The name that assistive technology reads for a button in the template of the field, such as the button that
+	/// clears the text in a modern theme; defaults to "Clear".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ClearLabel
+	{
+		get => _clearLabel;
+		init => _clearLabel = value ?? throw new ArgumentNullException(nameof(ClearLabel));
+	}
 
 	/// <summary>
 	/// The check of the text, which returns <see langword="null"/> when the text

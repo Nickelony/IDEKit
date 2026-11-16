@@ -383,6 +383,29 @@ public sealed partial class MessageBoxContent
 		button.VerticalContentAlignment = VerticalButtonContentAlignment;
 	}
 
+#if AVALONIA
+	// A single underscore marks the access key of the next character and is not part of the name, and a double underscore stands for one underscore.
+	private static string RemoveAccessKeyMarkers(string label)
+	{
+		var name = new System.Text.StringBuilder(label.Length);
+
+		for (int index = 0; index < label.Length; index++)
+		{
+			if (label[index] != '_')
+			{
+				_ = name.Append(label[index]);
+			}
+			else if (index + 1 < label.Length && label[index + 1] == '_')
+			{
+				_ = name.Append('_');
+				index++;
+			}
+		}
+
+		return name.ToString();
+	}
+#endif // AVALONIA
+
 	private Button CreateButton(object content, MessageBoxButtonRoles roles, string? styleKey)
 	{
 		var button = new Button
@@ -394,6 +417,12 @@ public sealed partial class MessageBoxContent
 
 		ApplyButtonMetrics(button);
 		ApplyButtonStyle(button, styleKey);
+
+#if AVALONIA
+		// Avalonia reads the name of a button from its content as written, so the underscore of an access key would be read out.
+		if (content is string label)
+			AutomationProperties.SetName(button, RemoveAccessKeyMarkers(label));
+#endif // AVALONIA
 
 		return button;
 	}

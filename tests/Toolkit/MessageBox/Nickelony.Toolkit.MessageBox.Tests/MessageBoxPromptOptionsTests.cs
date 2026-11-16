@@ -11,6 +11,7 @@ public sealed class MessageBoxPromptOptionsTests
 		Assert.AreEqual(string.Empty, options.InitialValue);
 		Assert.IsNull(options.Placeholder);
 		Assert.IsNull(options.Validate);
+		Assert.AreEqual("Clear", options.ClearLabel);
 	}
 
 	[TestMethod]
@@ -34,6 +35,10 @@ public sealed class MessageBoxPromptOptionsTests
 	[TestMethod]
 	public void TheInitialValue_RejectsNull() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = MessageBoxPromptOptions.Default with { InitialValue = null! });
+
+	[TestMethod]
+	public void TheClearLabel_RejectsNull() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = MessageBoxPromptOptions.Default with { ClearLabel = null! });
 
 	[TestMethod]
 	public void TheResult_CarriesTheOutcomeOfTheButtonAndTheTextOfAnAcceptedPrompt()

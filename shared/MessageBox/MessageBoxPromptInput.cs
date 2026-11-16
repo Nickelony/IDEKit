@@ -1,12 +1,18 @@
 #if AVALONIA
+using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -21,9 +27,16 @@ internal sealed class MessageBoxPromptInput
 	private readonly TextBox _textBox;
 
 	/// <summary>Creates the field with the initial text, the hint and the check that the options carry.</summary>
-	internal MessageBoxPromptInput(MessageBoxPromptOptions prompt)
+	/// <param name="prompt">The options of the prompt.</param>
+	/// <param name="accessibleName">
+	/// The name that automation reads for the field, or <see langword="null"/> to leave it unnamed.
+	/// </param>
+	internal MessageBoxPromptInput(MessageBoxPromptOptions prompt, string? accessibleName)
 	{
-		_textBox = new TextBox { Text = prompt.InitialValue };
+		_textBox = new PromptTextBox(prompt.ClearLabel) { Text = prompt.InitialValue };
+
+		if (accessibleName is { Length: > 0 })
+			AutomationProperties.SetName(_textBox, accessibleName);
 
 		Element control = _textBox;
 
@@ -80,4 +93,51 @@ internal sealed class MessageBoxPromptInput
 		return layout;
 	}
 #endif // !AVALONIA
+
+	// A button in the template of a text box, such as the one that clears the text in a modern theme, shows a glyph and has no name of its own, so
+	// assistive technology would read the glyph. The box names each such button once its template is applied.
+	private sealed class PromptTextBox(string clearLabel) : TextBox
+	{
+#if AVALONIA
+		protected override Type StyleKeyOverride => typeof(TextBox);
+
+		protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+		{
+			base.OnApplyTemplate(e);
+
+			NameTemplateButtons();
+		}
+
+		private void NameTemplateButtons()
+		{
+			foreach (Button button in this.GetVisualDescendants().OfType<Button>())
+			{
+				if (string.IsNullOrEmpty(AutomationProperties.GetName(button)))
+					AutomationProperties.SetName(button, clearLabel);
+			}
+		}
+#else
+		public override void OnApplyTemplate()
+		{
+			base.OnApplyTemplate();
+
+			NameTemplateButtons(this);
+		}
+
+		private void NameTemplateButtons(DependencyObject parent)
+		{
+			int count = VisualTreeHelper.GetChildrenCount(parent);
+
+			for (int index = 0; index < count; index++)
+			{
+				DependencyObject child = VisualTreeHelper.GetChild(parent, index);
+
+				if (child is Button button && string.IsNullOrEmpty(AutomationProperties.GetName(button)))
+					AutomationProperties.SetName(button, clearLabel);
+
+				NameTemplateButtons(child);
+			}
+		}
+#endif // AVALONIA
+	}
 }

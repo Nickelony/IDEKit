@@ -75,6 +75,8 @@ Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Overlay = 2 -> Nickelony
 Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Window = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions!
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.ClearLabel.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.ClearLabel.init -> void
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Equals(Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? other) -> bool
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.InitialValue.get -> string!
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.InitialValue.init -> void

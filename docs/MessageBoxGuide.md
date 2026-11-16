@@ -133,6 +133,9 @@ if (result.Text is { } fileName)
   field in the color of `MessageBoxContentInputErrorForeground`. While it refuses, the OK button is disabled and Enter
   answers nothing. An empty string refuses the text and shows no message, which keeps an empty field quiet. The check runs
   on the UI thread after each change of the text.
+- **The field has a name for automation.** It takes the message when the message is text, otherwise `Placeholder`, then the
+  caption. A button without a name in the template of the field, such as the one that clears the text in a modern theme,
+  takes `ClearLabel`, which defaults to `Clear`.
 - **The prompt belongs to one call.** `MessageBoxPromptOptions` is an argument and not part of `DefaultOptions`, because the
   text, the hint and the check differ for every question. The labels, the presentation and the other options of the box apply
   to a prompt as to any other box, and `Labels.OK` names the accept button.
@@ -210,7 +213,8 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 
 `MessageBoxWindowOptions` holds what a box says and does, and no look:
 
-- **Texts.** `Labels` replaces the texts of the preset buttons, and an underscore before a letter marks the access key.
+- **Texts.** `Labels` replaces the texts of the preset buttons, and an underscore before a letter marks the access key. Automation
+  reads the name of a button without the underscore.
 - **Images.** `CustomIcon` shows an image for any box, also one without an icon, and `QuestionIconOverride`,
   `ErrorIconOverride`, `WarningIconOverride` and `InformationIconOverride` replace the icon of one kind. A WPF box draws
   the glyphs when `UsePathIcons` is set, and loads the modern system icons otherwise, only when the application manifest

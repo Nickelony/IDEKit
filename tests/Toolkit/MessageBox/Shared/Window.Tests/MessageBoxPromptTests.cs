@@ -2,7 +2,10 @@
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 
@@ -286,6 +289,65 @@ public sealed class MessageBoxPromptTests
 	}
 
 	[TestMethod]
+	public void ThePrompt_NamesItsFieldByItsMessage_AndItsButtonsWithoutTheAccessKey()
+	{
+		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = MessageBoxWindowTestHelpers.PresentPromptAsync(
+				owner,
+
+				options: MessageBoxWindowOptions.Default with
+				{
+					Presentation = MessageBoxPresentationMode.Overlay,
+					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "Ab__ort" },
+				},
+
+				prompt: MessageBoxPromptOptions.Default,
+				out MessageBoxContent content
+			);
+
+			Assert.AreEqual("Rename", NameOf(content.Buttons[0]));
+			Assert.AreEqual("Ab_ort", NameOf(content.Buttons[1]));
+			Assert.AreEqual("Name of the new file:", NameOf(FieldOf(content)));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ThePrompt_NamesAButtonOfTheTemplateOfItsField_ByTheClearLabel()
+	{
+		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = Present(
+				owner,
+				mode: MessageBoxPresentationMode.Overlay,
+
+				prompt: MessageBoxPromptOptions.Default with
+				{
+					ClearLabel = "Empty the field",
+				},
+
+				out MessageBoxContent content
+			);
+
+			Button clear = ReplaceTemplateWithAClearButton(FieldOf(content));
+
+			Assert.AreEqual("Empty the field", AutomationProperties.GetName(clear));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void ThePrompt_ShowsThePlaceholderOnlyWhileTheFieldIsEmpty()
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
@@ -318,6 +380,44 @@ public sealed class MessageBoxPromptTests
 		{
 			owner.Close();
 		}
+	}
+
+	private static string NameOf(Control element)
+	{
+#if AVALONIA
+		return ControlAutomationPeer.CreatePeerForElement(element).GetName();
+#else
+		return UIElementAutomationPeer.CreatePeerForElement(element).GetName();
+#endif // AVALONIA
+	}
+
+	// A template of the field with a button that has no name, as the button that clears the text in a modern theme.
+	private static Button ReplaceTemplateWithAClearButton(TextBox field)
+	{
+#if AVALONIA
+		field.Template = new FuncControlTemplate<TextBox>(
+			(_, scope) =>
+			{
+				var presenter = new TextPresenter();
+
+				scope.Register("PART_TextPresenter", presenter);
+
+				return new StackPanel { Children = { presenter, new Button { Content = "E894" } } };
+			}
+		);
+		field.ApplyTemplate();
+
+		return field.GetVisualDescendants().OfType<Button>().Single();
+#else
+		var button = new FrameworkElementFactory(typeof(Button));
+
+		button.SetValue(ContentControl.ContentProperty, "E894");
+
+		field.Template = new ControlTemplate(typeof(TextBox)) { VisualTree = button };
+		field.ApplyTemplate();
+
+		return MessageBoxWindowTestHelpers.Descendant<Button>(field)!;
+#endif // AVALONIA
 	}
 
 	private static string? RefuseSlashes(string text) => text.Contains('/', StringComparison.Ordinal) ? "A name has no slash." : null;
