@@ -116,7 +116,7 @@ internal sealed class SampleColorPickerWindow : Window
 
 		var left = new StackPanel { Width = 240, Margin = new Thickness(right: 14, left: 0, top: 0, bottom: 0) };
 
-		left.Children.Add(new TextBlock { Text = "A swatch button with a compact picker in a popup" });
+		left.Children.Add(new TextBlock { Text = "A swatch button with a compact picker in a popup", TextWrapping = TextWrapping.Wrap });
 
 		left.Children.Add(
 			new Border
@@ -127,7 +127,7 @@ internal sealed class SampleColorPickerWindow : Window
 			}
 		);
 
-		left.Children.Add(new TextBlock { Text = "A popup anchored to the swatch of a rectangle" });
+		left.Children.Add(new TextBlock { Text = "A popup anchored to the swatch of a rectangle", TextWrapping = TextWrapping.Wrap });
 
 		left.Children.Add(
 			new Border
