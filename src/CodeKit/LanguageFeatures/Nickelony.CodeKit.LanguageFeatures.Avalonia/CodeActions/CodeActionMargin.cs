@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using AvaloniaEdit.Rendering;
@@ -41,6 +42,8 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	internal CodeActionMargin(ILineStatusSource source, CodeActionPresenter presenter)
 		: base(LanguageFeaturesResourceKeys.CodeActionMarginIconBrush, s_fallbackIconBrush)
 	{
+		AutomationProperties.SetName(this, "Code actions");
+
 		_source = source;
 		_presenter = presenter;
 

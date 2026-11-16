@@ -1,5 +1,6 @@
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
+using Avalonia.Automation;
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
@@ -10,6 +11,7 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 #else
+using System.Windows.Automation;
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -39,6 +41,8 @@ internal sealed class MergeConflictMargin : LineStatusIconMarginBase
 	internal MergeConflictMargin(Geometry icon, Action<int> activate)
 		: base(EditorResourceKeys.DiffPanelActionIconBrush, s_fallbackIconBrush)
 	{
+		AutomationProperties.SetName(this, "Merge conflicts");
+
 		_activate = activate;
 
 		IconGeometry = icon;

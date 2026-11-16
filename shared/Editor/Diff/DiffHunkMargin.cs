@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIA
+using Avalonia.Automation;
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
@@ -12,6 +13,7 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 #else
+using System.Windows.Automation;
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -49,6 +51,8 @@ public sealed class DiffHunkMargin : LineStatusIconMarginBase
 	public DiffHunkMargin(Geometry icon, Func<DiffHunk, LineSpan> lines, Action<DiffHunk> activate)
 		: base(EditorResourceKeys.DiffPanelActionIconBrush, s_fallbackIconBrush)
 	{
+		AutomationProperties.SetName(this, "Diff hunks");
+
 		ArgumentNullException.ThrowIfNull(icon);
 		ArgumentNullException.ThrowIfNull(lines);
 		ArgumentNullException.ThrowIfNull(activate);

@@ -1,5 +1,6 @@
 #if AVALONIA
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -14,6 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -45,6 +47,23 @@ public sealed class CodeActionMarginTests
 		CodeActionMargin margin = presenter.Margin;
 
 		CodeActionTestHelpers.AssertDefaultIndicator(margin);
+	}
+
+	[TestMethod]
+	public void TheMargin_IsNamedCodeActionsForAutomation()
+	{
+		using var host = new CodeActionPresenterTestHost();
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+#if AVALONIA
+		AutomationPeer peer = ControlAutomationPeer.CreatePeerForElement(presenter.Margin);
+#else
+		AutomationPeer peer = UIElementAutomationPeer.CreatePeerForElement(presenter.Margin);
+#endif // AVALONIA
+
+		Assert.AreEqual("Code actions", peer.GetName());
 	}
 
 	[TestMethod]

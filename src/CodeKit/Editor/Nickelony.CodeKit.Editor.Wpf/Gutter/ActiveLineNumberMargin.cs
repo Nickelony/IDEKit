@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Editing;
@@ -10,6 +11,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Gutter;
 internal sealed partial class ActiveLineNumberMargin : LineNumberMargin
 {
 	private partial Brush GetNumberBrush() => (Brush)GetValue(Control.ForegroundProperty);
+
+	// A margin is a plain element, which has no peer unless it makes one, so its name would never reach automation.
+	protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnRender(DrawingContext drawingContext)

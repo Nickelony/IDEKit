@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
+using Avalonia.Automation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -17,6 +18,7 @@ using Pen = Avalonia.Media.IPen;
 namespace Nickelony.CodeKit.Editor.Avalonia.Folding;
 
 #else
+using System.Windows.Automation;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Folding;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -69,6 +71,8 @@ public sealed partial class FoldingChevronMargin
 	/// </summary>
 	public FoldingChevronMargin()
 	{
+		AutomationProperties.SetName(this, "Code folding");
+
 		_penSource = new ThemePenSource(
 			owner: this,
 			brushKey: EditorResourceKeys.FoldingChevronMarginBrush,

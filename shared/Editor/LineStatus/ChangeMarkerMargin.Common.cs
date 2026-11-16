@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
+using Avalonia.Automation;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
@@ -8,6 +9,7 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
+using System.Windows.Automation;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
@@ -31,6 +33,8 @@ public sealed partial class ChangeMarkerMargin
 	/// <include file="../../docs/ChangeMarkerMargin.xml" path="doc/members/member[@name='ChangeMarkerMargin']/*"/>
 	public ChangeMarkerMargin(ILineStatusSource markerSource)
 	{
+		AutomationProperties.SetName(this, "Changes");
+
 		ArgumentNullException.ThrowIfNull(markerSource);
 
 		_markerSource = markerSource;

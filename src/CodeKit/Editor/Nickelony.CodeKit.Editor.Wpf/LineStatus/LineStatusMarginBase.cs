@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -49,6 +50,10 @@ public abstract partial class LineStatusMarginBase : AbstractMargin
 	private partial double GetEditorFontSize() => (double)GetValue(TextBlock.FontSizeProperty);
 
 	private partial double GetArrangedWidth() => ActualWidth;
+
+	/// <inheritdoc/>
+	// A margin is a plain element, which has no peer unless it makes one, so its name would never reach automation.
+	protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnRender(DrawingContext drawingContext)

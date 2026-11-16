@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
+using Avalonia.Automation;
 using Avalonia;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -9,6 +10,7 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 
 #else
+using System.Windows.Automation;
 using System.Windows;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
@@ -35,6 +37,8 @@ public partial class BookmarkMargin
 	public BookmarkMargin(IBookmarkSource bookmarkSource, IBookmarkToggler bookmarkToggler)
 		: base(EditorResourceKeys.BookmarkMarginIconBrush, s_fallbackIconBrush)
 	{
+		AutomationProperties.SetName(this, "Bookmarks");
+
 		ArgumentNullException.ThrowIfNull(bookmarkSource);
 		ArgumentNullException.ThrowIfNull(bookmarkToggler);
 

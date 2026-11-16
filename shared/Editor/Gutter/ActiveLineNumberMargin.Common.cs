@@ -1,5 +1,6 @@
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
+using Avalonia.Automation;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
@@ -8,6 +9,7 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
 
 #else
+using System.Windows.Automation;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
@@ -33,6 +35,8 @@ internal sealed partial class ActiveLineNumberMargin
 	/// <param name="textArea">The text area whose caret line the margin marks.</param>
 	internal ActiveLineNumberMargin(TextArea textArea)
 	{
+		AutomationProperties.SetName(this, "Line numbers");
+
 		_textArea = textArea;
 		_activeSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive, s_fallbackActiveBrush);
 		_activeSource.Changed += (_, _) => InvalidateVisual();

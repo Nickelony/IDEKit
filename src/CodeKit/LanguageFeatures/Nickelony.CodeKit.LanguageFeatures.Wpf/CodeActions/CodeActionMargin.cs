@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.LineStatus;
@@ -48,6 +49,8 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	internal CodeActionMargin(ILineStatusSource source, CodeActionPresenter presenter)
 		: base(LanguageFeaturesResourceKeys.CodeActionMarginIconBrush, s_fallbackIconBrush)
 	{
+		AutomationProperties.SetName(this, "Code actions");
+
 		_source = source;
 		_presenter = presenter;
 

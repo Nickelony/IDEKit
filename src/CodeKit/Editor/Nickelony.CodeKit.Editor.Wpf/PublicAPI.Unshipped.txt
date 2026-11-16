@@ -241,6 +241,7 @@ override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnMous
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) -> void
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.MeasureOverride(System.Windows.Size availableSize) -> System.Windows.Size
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.OnTextViewChanged(ICSharpCode.AvalonEdit.Rendering.TextView! oldTextView, ICSharpCode.AvalonEdit.Rendering.TextView! newTextView) -> void
 override Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.GetHashCode() -> int
