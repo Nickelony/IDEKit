@@ -95,25 +95,48 @@ public static class SignatureHelpControllerFactory
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
 	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// While the popup is open,
-	/// a caret move schedules a <see cref="SignatureHelpTriggerKind.ContentChange"/> retrigger, so an answer
-	/// of <see langword="null"/> dismisses the popup once the caret left the call; a move before the offset that opened
-	/// the popup dismisses it at once. That offset is a text anchor, so an edit before the call, from this view
-	/// or another one, moves it with the text.
-	/// </para>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// While the popup is open, a caret move
+	/// schedules a <see cref="SignatureHelpTriggerKind.ContentChange"/> retrigger. An answer of <see langword="null"/>
+	/// then dismisses the popup once the caret left the call, and a move before the offset that opened the popup
+	/// dismisses it at once.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// That offset is a text anchor, so an edit before the call, from this view or another one, moves it with the text.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A popup that closes on its own and a <see cref="SignatureHelpPresenter.Hide"/> of the host
-	/// dismiss the controller, and so does a show the presenter refuses, on the next dispatcher turn unless a newer
-	/// show opened the popup, so <see cref="SignatureHelpController.CurrentPresentation"/> agrees with the popup.
-	/// </para>
-	/// <para>
+	/// dismiss the controller, and so does a show the presenter refuses. The dismissal comes on the next dispatcher
+	/// turn unless a newer show opened the popup, so <see cref="SignatureHelpController.CurrentPresentation"/> agrees
+	/// with the popup.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// When <paramref name="provider"/> implements <see cref="ISignatureHelpTriggerCharacters"/>, a typed trigger
 	/// character schedules a <see cref="SignatureHelpTriggerKind.TriggerCharacter"/> request, and so does a typed
-	/// retrigger character while the popup is open. A character is evaluated after its input applied,
-	/// whichever handler applied it, so an auto-closed parenthesis opens the popup. A host with its own typing rules
-	/// passes a provider without the interface and calls <see cref="SignatureHelpController.ScheduleRequest"/> itself.
-	/// </para>
+	/// retrigger character while the popup is open.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A character is evaluated after its input applied, whichever handler applied it, so an auto-closed parenthesis
+	/// opens the popup.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A host with its own typing rules passes a provider without the interface and calls
+	/// <see cref="SignatureHelpController.ScheduleRequest"/> itself.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public static SignatureHelpController Create(

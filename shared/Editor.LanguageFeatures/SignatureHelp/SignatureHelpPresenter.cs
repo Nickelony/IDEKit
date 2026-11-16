@@ -16,19 +16,38 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
 /// <summary>Shows a signature help answer in a popup below its request offset, with content the host builds.</summary>
 /// <remarks>
-/// <para>
-/// <see cref="Show"/> matches <see cref="SignatureHelpControllerHooks.ShowSignatureHelp"/>, and the presenter
-/// overload of <see cref="SignatureHelpControllerFactory"/> wires it to a controller. The popup closes on Esc,
-/// when the text area loses keyboard focus, when its window deactivates, when the text area replaces its document
-/// and when the toolkit closes it, and raises <see cref="Dismissed"/> for each of those; typed text leaves it open,
-/// because the call it describes goes on. A show while the window is inactive hides the popup instead, so the answer
-/// is dropped and the next trigger character asks again.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <see cref="Show"/> matches <see cref="SignatureHelpControllerHooks.ShowSignatureHelp"/>, and the presenter overload
+/// of <see cref="SignatureHelpControllerFactory"/> wires it to a controller.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The popup closes on Esc, when the text area loses keyboard focus, when its window deactivates, when the text area
+/// replaces its document, and when the toolkit closes it. It raises <see cref="Dismissed"/> for each of those.
+/// </description>
+/// </item>
+/// <item><description>Typed text leaves the popup open, because the call it describes goes on.</description></item>
+/// <item>
+/// <description>
+/// A show while the window is inactive hides the popup instead, so the answer is dropped and the next trigger character
+/// asks again.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code
-/// block of the content renders. The presenter must be created and used on the text area's thread, and the host
-/// disposes it with the editor.
-/// </para>
+/// block of the content renders.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The presenter must be created and used on the text area's thread, and the host disposes it with the editor.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class SignatureHelpPresenter : IDisposable
 {
@@ -63,14 +82,12 @@ public sealed class SignatureHelpPresenter : IDisposable
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
 	}
 
-	/// <summary>
-	/// Raised when the popup closed on its own: on Esc, on the focus loss of the text area, on the deactivation
-	/// of its window, on a document replacement or when the toolkit closed it.
-	/// </summary>
+	/// <summary>Raised when the popup closed on its own, such as on Esc or on a document replacement.</summary>
 	/// <remarks>
-	/// <see cref="Hide"/> and a show that hides the popup raise nothing, so a host that hides the popup
-	/// itself hears only the closes it did not make. A controller that the factory wired to the presenter is dismissed
-	/// on each of these closes before the event is raised.
+	/// The closes are Esc, the focus loss of the text area, the deactivation of its window, a document replacement,
+	/// and the toolkit closing the popup. <see cref="Hide"/> and a show that hides the popup raise nothing, so a host
+	/// that hides the popup itself hears only the closes it did not make. A controller that the factory wired
+	/// to the presenter is dismissed on each of these closes before the event is raised.
 	/// </remarks>
 	public event EventHandler? Dismissed;
 
