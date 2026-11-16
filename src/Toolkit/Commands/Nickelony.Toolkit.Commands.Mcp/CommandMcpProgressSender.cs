@@ -16,8 +16,9 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// </para>
 /// <para>
 /// The protocol requires each notification to carry a higher progress value than the one before. A fraction goes
-/// out as a percentage of 100, and a report whose value does not rise, such as a status line without a fraction,
-/// goes out as the next value above the last one.
+/// out as a percentage of 100, clamped to the range from 0 to 100, and a report whose value does not rise,
+/// such as a status line without a fraction, goes out as the next value above the last one. A report that cannot rise
+/// within 100 raises the total with it, so a notification never carries a progress above its total.
 /// </para>
 /// </remarks>
 internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken token, ILogger logger, CancellationToken cancellationToken)
@@ -84,7 +85,7 @@ internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken t
 	{
 		_hasFraction |= value.Fraction is not null;
 
-		float candidate = value.Fraction is { } fraction ? (float)(fraction * Percent) : 0;
+		float candidate = value.Fraction is { } fraction ? Math.Clamp((float)(fraction * Percent), 0, Percent) : 0;
 		float progress = _hasSent && candidate <= _last ? MathF.BitIncrement(_last) : candidate;
 
 		_hasSent = true;
@@ -93,7 +94,7 @@ internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken t
 		return new ProgressNotificationValue
 		{
 			Progress = progress,
-			Total = _hasFraction ? Percent : null,
+			Total = _hasFraction ? MathF.Max(Percent, progress) : null,
 			Message = value.Message,
 		};
 	}

@@ -54,6 +54,23 @@ public sealed class CommandMcpServerProgressTests
 		);
 	}
 
+	private static CommandDescriptor PastTheEnd()
+	{
+		return CommandDescriptor.Create<RecordingMcpCommands.RoomList>(
+			"test.pastTheEnd",
+			CommandKind.Action,
+
+			(context, _) =>
+			{
+				context.Report(1.7, "More than all.");
+				context.Report(1, "All again.");
+				context.Report(null, "Status at the end.");
+
+				return Task.FromResult(new RecordingMcpCommands.RoomList([9]));
+			}
+		);
+	}
+
 	private static async Task<FakeRawMcpClient.ProgressMessage[]> ReadProgressAsync(FakeRawMcpClient session, int count)
 	{
 		var messages = new List<FakeRawMcpClient.ProgressMessage>();
@@ -116,6 +133,27 @@ public sealed class CommandMcpServerProgressTests
 		Assert.IsNull(notifications[0].Total, "The total is withheld until a report gives a fraction.");
 		Assert.AreEqual(50f, notifications[2].Progress);
 		Assert.AreEqual(100f, notifications[3].Total);
+
+		for (int index = 1; index < notifications.Length; index++)
+			Assert.IsGreaterThan(notifications[index - 1].Progress, notifications[index].Progress);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_ReportsPastTheEnd_NeverSendAProgressAboveTheTotal()
+	{
+		await using var host = McpTestHost.Start([PastTheEnd()]);
+		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
+
+		await session.SendCallWithProgressAsync(requestId: 2, "run_command", "test.pastTheEnd");
+
+		FakeRawMcpClient.ProgressMessage[] notifications = await ReadProgressAsync(session, 3);
+
+		_ = await session.ReadAnswerAsync(requestId: 2);
+
+		Assert.AreEqual(100f, notifications[0].Progress, "A fraction above 1 is clamped to the whole.");
+
+		foreach (FakeRawMcpClient.ProgressMessage notification in notifications)
+			Assert.IsLessThanOrEqualTo(notification.Total!.Value, notification.Progress);
 
 		for (int index = 1; index < notifications.Length; index++)
 			Assert.IsGreaterThan(notifications[index - 1].Progress, notifications[index].Progress);
