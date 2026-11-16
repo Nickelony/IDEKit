@@ -4,18 +4,14 @@
 a check, or a script compiler reach the user as a list that navigates to their place. A **task** names a
 command with its arguments, folder, and environment. A **problem matcher** describes how each line of the
 output becomes a problem with a file, a place, a severity, and a code, as the `problemMatcher` of Visual
-Studio Code does. This guide covers the matcher model, the variables, the run, and the cycles of a background
+Studio Code does. This guide owns the matcher model, the variables, the run, and the cycles of a background
 task.
 
 The package references `Nickelony.Toolkit.Subprocess`, `Nickelony.Toolkit.LocalPaths`, and
 `Nickelony.Toolkit.AsyncCoordination`, and no UI framework and no editor package, so an application with no
 code editor can use it alone.
 
-## Getting started
-
-```sh
-dotnet add package Nickelony.Toolkit.Tasks --prerelease
-```
+## Example
 
 A task with one matcher runs a script compiler on the active file and shows the problems it prints:
 
@@ -164,12 +160,13 @@ is the one the task names, or else the workspace folder of the context, or else 
 - **The result says how it ended.** `TaskRunResult.Outcome` is a `TaskRunOutcome`: `Exited` with an
   `ExitCode`, `Canceled`, `StartFailed` with the `Exception`, or `UnresolvedVariables`. `Problems` holds the
   last set the run published.
-- **A background task needs its cycle patterns.** `RunAsync` rejects a `TaskDefinition` whose `IsBackground`
-  is set when no matcher has a `Background` pair, before anything starts.
+- **A background task needs its cycle patterns.** `RunAsync` rejects, with an `ArgumentException`, a
+  `TaskDefinition` whose `IsBackground` is set when no matcher has a `Background` pair, before anything starts.
 
 > [!WARNING]
-> A canceled run publishes nothing, because the output it read is incomplete, so the problems of the run
-> before it stay. A start that fails publishes nothing either.
+> A canceled run publishes no set at its end, because the output it read is incomplete, so the problems that
+> the host held before the cancellation stay, including the complete cycles that a background task published.
+> A start that fails publishes nothing either.
 
 ### Background tasks
 
