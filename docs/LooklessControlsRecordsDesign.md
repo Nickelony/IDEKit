@@ -8,37 +8,36 @@ page of each section.
 
 ## 10. The theme records
 
-The records go, because a record is a second place that a look lives in, and two places drift. A member that
-is look becomes a key and a standard property. A member that decides layout or behavior stays as a property or
-an option.
+A theme record is a second place that a look lives in, and two places drift, so a control has no record of its
+look. A member that is look becomes a key and a standard property. A member that decides layout or behavior
+stays as a property or an option.
 
-| Record | The look moves to | The other members go to |
+| Record | Where its look lives | Where its other members are |
 | --- | --- | --- |
-| `QuickPickTheme` | Keys and standard properties of `QuickPickBox`. The row template is the `ItemTemplate` of the box | `MaxVisibleRows`, `RowHeight` and `TopOffset` become properties of the box, and `Width` is its standard `Width`, which the presenter still clamps to the host through the `MaxWidth` of the box |
+| `QuickPickTheme` | Keys and standard properties of `QuickPickBox`. The row template is the `ItemTemplate` of the box | `MaxVisibleRows`, `RowHeight` and `TopOffset` are properties of the box, and `Width` is its standard `Width`, which the presenter still clamps to the host through the `MaxWidth` of the box |
 | `TreeListTheme` | Keys of `TreeListView` and `TreeListRowElement` for rows, selection, focus and edit, and the keys of the drag-and-drop packages for the drop line, the drop highlight and the preview | Nothing |
 | `FeaturePopupTheme` | Keys and standard properties of `FeaturePopupChrome` | `MaxWidth` is the standard property |
 | `CompletionWindowTheme` | Keys of the completion frame and a style for the engine's completion list | Nothing |
-| `CompletionTooltipTheme` | Keys on the tooltip style (WPF) | `Placement` and `HorizontalOffset` stay options of the completion presentation |
+| `CompletionTooltipTheme` | Keys on the tooltip style (WPF) | `TooltipPlacement` and `TooltipHorizontalOffset` are options of the completion presentation |
 | `CodeActionMenuTheme` | Keys on the menu style | Nothing |
 | `DiffTheme` | Keys of the diff and merge panels and of the highlights, margins and review blocks that read it | Nothing |
 | `EditorVisualPalette` | The keys of each drawn surface it names | Nothing |
 | `MessageBoxWindowOptions`, its look members | Properties and keys of `MessageBoxContent` | The content and behavior members stay |
 
-- **A record goes in the change that makes its last consumer read keys.** No change then leaves a record with
-  no job or a look with two homes. The consumers of `DiffTheme` are the highlight renderers, the diff and merge
-  margins, the review block generator, the highlights and action margins of the inline review presenter, and
-  the panels that push the record into them, so the change that converts the panels converts all of them.
-- **Every `with`-based customization becomes a key or a property.**
-  `FeaturePopupTheme.Default with { MaxWidth = 480 }` becomes a style that sets `MaxWidth`, or a key when the
-  value varies by variant.
+- **A record and its consumers change together.** A record is removed in the change that makes its last
+  consumer read keys, so no record is left without a job, and no look has two homes.
+- **A `with` on a record becomes a style or a key.** A host that set one member with `with` sets the standard
+  property in a style, or a key when the value varies by variant.
 - **The properties of a presenter or a panel that took a record go with it.** `QuickPickPresenter.Theme`,
-  `TreeListView.ViewTheme`, `DiffPanel.DiffTheme`, `MergePanel.DiffTheme`, `InlineReviewPresenter.Theme` and the
-  theme members of the presentation options are deleted from the surface, and the baselines list the removals.
+  `TreeListView.ViewTheme`, `DiffPanel.DiffTheme`, `MergePanel.DiffTheme`, `InlineReviewPresenter.Theme` and
+  the theme members of the presentation options are not members of the public surface, and the baselines list
+  their removal.
 - **`TextMateTokenTheme` and `ThemeCatalog<TTheme>` stay.** They hold syntax token data and a generic catalog,
   and no control look.
 - **`MarkdownRenderTheme` stays for typography and metrics**, with optional colors (section 8).
-- **The vocabulary rows follow the records.** The `...Theme` row narrows to the records that stay
-  (`MarkdownRenderTheme` and `TextMateTokenTheme`), and the `...Palette` row goes with `EditorVisualPalette`.
+- **The vocabulary rows follow the records.** The `...Theme` row names the records that stay,
+  `MarkdownRenderTheme` and `TextMateTokenTheme` among them, and no `...Palette` row is left, because
+  `EditorVisualPalette` is gone.
 - **The samples map each sample theme to a set of keys.** The sample host sets the keys on its application
   resources, so the sample exercises the override path that a host uses.
 
@@ -54,25 +53,28 @@ The options record keeps what a box says and does. The look moves to the content
 | `WindowStyleOverrideKey` | `ButtonsPanelBackground`, which exists in every engine once the look is a template |
 | A `ConfigureContent` hook that receives the content before the box shows | |
 
-- **A setting that one engine's record had alone becomes a property or key of the content in every engine.**
-  The WPF-only `MessagePanelPadding`, `ButtonsPanelPadding` and `ButtonsPanelBackground`, and the
-  Avalonia-only `MessagePanelToButtonsPanelSpacing`, `HorizontalButtonContentAlignment` and
-  `VerticalButtonContentAlignment`, move to the content, and the defaults differ in the theme of each engine.
-  `UsePathIcons`, `PlaysSound`, `SoundOverride` and `OwnerHandle` describe the WPF window and stay in the
-  record.
-- **The padding of the window is the standard `Padding` of the content.** A window with a padding of its own would
-  show its background around the bar of the buttons. Both themes give the content no padding and the message
-  panel 20, so the engines differ only in the sizes of the buttons, the icon gap and the button gap.
+- **A setting that one engine had alone is a property of the content in WPF and in Avalonia.** The settings
+  `MessagePanelPadding`, `ButtonsPanelPadding`, `ButtonsPanelBackground`, `MessagePanelToButtonsPanelSpacing`,
+  `HorizontalButtonContentAlignment` and `VerticalButtonContentAlignment` are properties of the content in
+  every engine, and their defaults differ by engine. `UsePathIcons`, `PlaysSound`, `SoundOverride` and
+  `OwnerHandle` describe the WPF window and stay in the record.
+- **The padding of the window is the standard `Padding` of the content.** A window with a padding of its own
+  would show its background around the bar of the buttons. By default the content has no padding and the
+  message panel has 20 on every side, so the engines differ only in the sizes of the buttons, the icon gap and
+  the button gap.
 - **`WindowStyleOverrideKey` stays**, beside `MessageBoxWindowStyle` (WPF) and `MessageBoxWindowStyleClass`
   (Avalonia). The window stays a `Window`, and a WPF implicit style matches the exact type, so a host's app-wide
   `Window` style never reaches `MessageBoxWindow` without it. It names a style the host owns, as
   `MessageBoxButton<TOutcome>.StyleKey` does for one button.
-- **`DefaultButtonStyleKey` and `ButtonStyleOverrideKey` go, and the buttons take their style from a key of the
-  content.** `MessageBoxContentButtonStyle` (WPF) is declared by `MessageBoxResourceKeys` and defined by the host, so a
-  host styles the buttons of a message box apart from its other buttons, as the original libraries allowed. WPF sets
-  it as a resource reference that keeps the style of the button type while no resource has it, and Avalonia adds
-  the style class `MessageBoxContentButtonStyleClass`, like every other style class of the families. The `StyleKey` of one `MessageBoxButton<TOutcome>` still wins for that button. The button that
-  answers Enter takes the `IsDefault` state that the platform button already styles.
+- **The buttons take their style from a key of the content.** The options have no `DefaultButtonStyleKey` or
+  `ButtonStyleOverrideKey`. `MessageBoxContentButtonStyle` (WPF) is declared by `MessageBoxResourceKeys` and
+  defined by the host, so a host styles the buttons of a message box apart from its other buttons, as the
+  original libraries allowed.
+- **A missing key leaves the button's own style in place.** WPF looks the key up and sets the button's style
+  only once a key resolves, so the style of the button type stays while no resource has it. Avalonia adds the
+  style class `MessageBoxContentButtonStyleClass`, like every other style class of the families. The
+  `StyleKey` of one `MessageBoxButton<TOutcome>` still wins for that button, and the button that answers Enter
+  takes the `IsDefault` state that the platform button already styles.
 - **The message box guide maps every original setting.** Its table of the original libraries names, for each
   setting, the key, the property of the content or the `ConfigureContent` call that replaces it, in the same
   change that removes the setting.
@@ -100,11 +102,11 @@ A box has one content and two ways to show it. `MessageBoxPresentationMode` has 
   the `OverlayLayer` in Avalonia. A lookless `MessageBoxOverlay` hosts the content and draws the caption and the
   frame that the platform draws around a window. It dims the window behind it, keeps keyboard focus inside the
   box, closes on Escape, exposes itself to automation as a dialog named by the caption, and is shown with
-  `ShowAsync` only.
-- **`Automatic` is the default.** It resolves to `Window` in WPF and on an Avalonia desktop lifetime, and to
-  `Overlay` where the lifetime has no windows, such as Avalonia's single-view lifetime on mobile or in the
-  browser. An explicit `Window` where no window can open shows an overlay, because a message box must be able
-  to ask its question wherever the host runs.
+  `ShowAsync` only. Where the box has no owner or no overlay layer, it shows in a window instead.
+- **`Automatic` is the default.** It resolves to `Window` in WPF and on an Avalonia desktop lifetime. In
+  Avalonia it resolves to `Overlay` where the owner is a top level that is no window, or where the lifetime is
+  single-view, such as on mobile or in the browser. There an explicit `Window` also shows an overlay, because
+  a message box must be able to ask its question wherever the host runs.
 - **The option lives in the options record.** It is behavior and not look, a call chooses it for one box, and
   the record already holds the members that say how a box shows (`WindowStartupLocation`, `ShowInTaskbar`,
   `Topmost`). The enum names no engine type, so it sits in the neutral `Nickelony.Toolkit.MessageBox` package
@@ -121,10 +123,10 @@ A box has one content and two ways to show it. `MessageBoxPresentationMode` has 
   content, and returns focus to the element that had it when the box closes.
 - **Both modes share one result path.** The call builds the `MessageBoxContent` from the options, runs
   `ConfigureContent`, and presents the content in the chosen host. The content turns a button, Enter or Escape
-  into one outcome through the roles of the button factory and raises it once. The window and the overlay only
-  display the content and close on that outcome, and `ShowAsync` returns it. The table of what a close answers
-  therefore holds for both, the options validate once, and a test of the answers runs against the content with
-  no window.
+  into one outcome through the roles of the button factory and raises it once.
+- **Both modes answer the same way.** The window and the overlay only display the content and close on that
+  outcome, and `ShowAsync` returns it. The table of what a close answers therefore holds for both, the options
+  validate once, and a test of the answers runs against the content with no window.
 
 ## 11. Tests
 
@@ -135,7 +137,7 @@ A helper pair in `tests/TestSupport` gives a shared test one call shape, as the 
 | Engine | `Realize(control)` | A host window |
 | --- | --- | --- |
 | WPF | `BeginInit`, `EndInit`, then `ApplyTemplate`. No window | Needed only by a test of a live variant switch, which carries the interactive-window category |
-| Avalonia | `ShowInHostWindow` on the headless platform, which attaches the control to a visual root | Always, and always available |
+| Avalonia | `ShowInHostWindow` of `AvaloniaToolkitTestHost`, on the headless platform, which attaches the control to a visual root | Always, and always available |
 
 - **An Avalonia test application includes the theme of the package under test.** `AvaloniaTestApp` of a family
   adds the `StyleInclude` for its packages, as the editor family already does for AvaloniaEdit.
@@ -173,8 +175,8 @@ A helper pair in `tests/TestSupport` gives a shared test one call shape, as the 
 | A row bound again on scroll | Never | A rebind sets properties and text. It sets no `Template`, `Theme` or `Style`. |
 | A streamed chat message | Once for the message | A token updates a part and does not apply the template again. |
 | A drag preview | Once for each drag | The drag start creates it, and the pointer moving does not. |
-| A sticky-scroll row, a breadcrumb separator | Never | They are plain elements rebuilt on scroll and caret moves, styled by a shared style. |
-| A text run or an inline element (inlay hint, code lens, color swatch, review row) | Never | The editor rebuilds them for each visual line, and the rows of a code lens or a review block are plain elements styled by one shared style. |
+| A sticky-scroll row, a breadcrumb separator | Never | They are plain elements rebuilt on scroll and caret moves, and their colors come from the strip, the bar or a key. |
+| A text run or an inline element (inlay hint, code lens, color swatch, review row) | Never | The editor rebuilds them for each visual line, and the rows of a code lens or a review block are plain elements that take their colors from keys or from the editor. |
 | A render pass, a colorizer call, a generator call | Never | They read cached fields from `ThemeResourceSource`. |
 
 - **A template is applied once for each control instance.** A recycled slot keeps its template.
