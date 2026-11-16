@@ -209,6 +209,66 @@ public sealed partial class WordCompletionProviderTests
 		Assert.AreSequenceEqual(["snapshot_word", "elsewhere_word"], [.. items.Select(item => item.Label)]);
 	}
 
+	[TestMethod]
+	public async Task TheListOfOtherDocuments_IsReadOnTheCallingThread()
+	{
+		int callingThread = -1;
+
+		var list = new ThreadRecordingList(["elsewhere_word"]);
+		var provider = new WordCompletionProvider(new WordCompletionOptions { OtherDocuments = () => list });
+		var request = new CompletionRequest(TestDocumentUris.NonFile, "snapshot_word\n", 14);
+
+		// A host may return a live list over documents that only the calling thread may read.
+		IReadOnlyList<CompletionItem> items = await Task.Factory.StartNew(
+			function: () =>
+			{
+				callingThread = Environment.CurrentManagedThreadId;
+				return provider.GetCompletionItemsAsync(request).GetAwaiter().GetResult();
+			},
+
+			cancellationToken: CancellationToken.None,
+			creationOptions: TaskCreationOptions.LongRunning,
+			scheduler: TaskScheduler.Default
+		);
+
+		Assert.AreSequenceEqual(["snapshot_word", "elsewhere_word"], [.. items.Select(item => item.Label)]);
+		Assert.IsNotEmpty(list.ReadThreads);
+		Assert.IsTrue(list.ReadThreads.All(thread => thread == callingThread), "The scan read the list on the thread pool.");
+	}
+
+	private sealed class ThreadRecordingList(string[] items) : IReadOnlyList<string>
+	{
+		private readonly System.Collections.Concurrent.ConcurrentQueue<int> _readThreads = new();
+
+		internal IReadOnlyCollection<int> ReadThreads => _readThreads;
+
+		public int Count
+		{
+			get
+			{
+				_readThreads.Enqueue(Environment.CurrentManagedThreadId);
+				return items.Length;
+			}
+		}
+
+		public string this[int index]
+		{
+			get
+			{
+				_readThreads.Enqueue(Environment.CurrentManagedThreadId);
+				return items[index];
+			}
+		}
+
+		public IEnumerator<string> GetEnumerator()
+		{
+			_readThreads.Enqueue(Environment.CurrentManagedThreadId);
+			return ((IEnumerable<string>)items).GetEnumerator();
+		}
+
+		System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+	}
+
 	private sealed class ThreadRecordingSnapshot(string text) : ITextSnapshot
 	{
 		private readonly StringTextSnapshot _inner = new(text);
