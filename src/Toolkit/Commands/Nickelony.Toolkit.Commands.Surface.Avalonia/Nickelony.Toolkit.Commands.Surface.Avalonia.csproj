@@ -18,6 +18,6 @@
 
 	<ItemGroup>
 		<!-- Shared with the WPF package; the AVALONIA define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
-		<Compile Include="..\..\..\..\shared\Commands\**\*.cs" LinkBase="." />
+		<Compile Include="..\..\..\..\shared\Commands.Surface\**\*.cs" LinkBase="." />
 	</ItemGroup>
 </Project>

@@ -158,7 +158,7 @@ internal static class RepositoryModel
 			FolderDerived: false
 		),
 
-		new(Folder: "shared/Commands", Kind: SharedHomeKind.Commands, Namespace: "Nickelony.Toolkit.Commands.Surface.{Engine}", FolderDerived: false),
+		new(Folder: "shared/Commands.Surface", Kind: SharedHomeKind.Commands, Namespace: "Nickelony.Toolkit.Commands.Surface.{Engine}", FolderDerived: false),
 		new(Folder: "shared/MessageBox", Kind: SharedHomeKind.MessageBox, Namespace: "Nickelony.Toolkit.MessageBox.{Engine}", FolderDerived: false),
 		new(Folder: "shared/TreeList", Kind: SharedHomeKind.TreeList, Namespace: "Nickelony.Toolkit.TreeList.{Engine}", FolderDerived: false),
 
