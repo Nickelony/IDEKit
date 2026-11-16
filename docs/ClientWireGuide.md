@@ -239,7 +239,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
   interface sees the same call.
 - **An extension method is named for the method it sends.** `Request{Name}Async` names the `LspMethodNames`
   constant it sends, so its number is the specification's (`RequestDocumentSymbolAsync`,
-  `RequestReferencesAsync`). A request they do not model goes through the generic member.
+  `RequestReferencesAsync`). A request that no extension method models goes through the generic member.
 - **A request or notification with no parameters carries no `params` member.** One sent with `null` parameters
   or an empty list, such as `shutdown` and `exit`, carries none, because a strict server rejects a `params`
   member for a method that takes none.
