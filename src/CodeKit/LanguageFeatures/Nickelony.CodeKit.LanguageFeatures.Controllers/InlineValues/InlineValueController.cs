@@ -16,17 +16,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller asks nothing until the host sets <see cref="Context"/>, which describes the stopped debugger. It then asks at once, and again after
-/// each edit or scroll settles. A scroll to lines that an answer for the current text and context, or a request in flight, already covers asks
-/// nothing. An answer that arrives after an edit is dropped, because its offsets describe text that is gone, so the shown values stay until the
-/// answer to the newest text arrives.
-/// A request that fails keeps the shown values and logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty
-/// answer removes the values of the requested range.
+/// The controller asks nothing until the host sets <see cref="Context"/>, which describes the stopped debugger. It then asks at once, and again
+/// after each edit or scroll settles.
 /// </para>
+/// <list type="bullet">
+/// <item><description>A scroll to lines that an answer for the current text and context, or a request in flight, already covers asks nothing.</description></item>
+/// <item><description>An answer that arrives after an edit is dropped, because its offsets describe text that is gone, so the shown values stay until the answer to the newest text arrives.</description></item>
+/// <item><description>A request that fails keeps the shown values and logs the failure. An answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes the values of the requested range.</description></item>
+/// </list>
 /// <para>
 /// The text of a value of kind <see cref="InlineValueKind.Text"/> is shown as it is. The controller asks the host's
-/// <see cref="InlineValueControllerHooks.EvaluateAsync"/> for the other kinds, one value at a time, and shows <c>name = result</c>. A provider that also
-/// implements <see cref="IFeatureRefreshSource"/> makes the controller ask again at once when the provider says its values are stale.
+/// <see cref="InlineValueControllerHooks.EvaluateAsync"/> for the other kinds, one value at a time, and shows <c>name = result</c>.
+/// </para>
+/// <para>
+/// A provider that also implements <see cref="IFeatureRefreshSource"/> makes the controller ask again at once when the provider says its values are stale.
 /// </para>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>

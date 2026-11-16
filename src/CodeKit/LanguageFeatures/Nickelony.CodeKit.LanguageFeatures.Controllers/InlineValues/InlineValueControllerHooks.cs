@@ -33,11 +33,11 @@ public sealed class InlineValueControllerHooks
 	public required Action<TextRange, IReadOnlyList<ResolvedInlineValue>> ShowValues { get; init; }
 
 	/// <summary>
-	/// The optional hook that asks the debugger for the content of a variable or the result
-	/// of an expression, which the controller calls for each value of kind <see cref="InlineValueKind.VariableLookup"/>
-	/// or <see cref="InlineValueKind.EvaluatableExpression"/>.
+	/// The optional hook that asks the debugger for the content of a variable or the result of an expression.
 	/// </summary>
 	/// <remarks>
+	/// The controller calls it for each value
+	/// of kind <see cref="InlineValueKind.VariableLookup"/> or <see cref="InlineValueKind.EvaluatableExpression"/>.
 	/// It returns the text of the result,
 	/// or <see langword="null"/> when the debugger has none, which leaves the value out. Without the hook,
 	/// the controller shows the values of kind <see cref="InlineValueKind.Text"/> only.
