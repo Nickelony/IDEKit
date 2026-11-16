@@ -203,8 +203,8 @@ public sealed class EditorUndoRecorder : IDisposable
 	/// and waits for the store.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the engine played the groups, or the entry has none left to play;
-	/// <see langword="false"/> when the engine stack and the history disagree. The call puts the stack
+	/// <see langword="true"/> when the engine played the groups, or the entry
+	/// has none left; <see langword="false"/> when the engine stack and the history disagree. The call puts the stack
 	/// back and degrades the entries, so the caller runs the text entry.
 	/// </returns>
 	/// <exception cref="UndoRefusedException">The editor changed since the check, or has no document.</exception>
