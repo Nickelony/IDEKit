@@ -13,8 +13,8 @@ public static class FileReloadCoordinatorExtensions
 	/// <param name="coordinator">The coordinator that reloads the files.</param>
 	/// <param name="batch">The batch a watcher dispatched.</param>
 	/// <returns>
-	/// The number of paths the call queued, before the coordinator drops a path it does not track
-	/// or has queued already.
+	/// The number of created and changed paths in the batch. The coordinator ignores a blank or already queued path,
+	/// and a pass skips a path the store does not track.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/> or <paramref name="batch"/> is <see langword="null"/>.

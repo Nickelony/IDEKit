@@ -21,11 +21,11 @@ public sealed class FileReloadHooks<TDecision>
 	/// </remarks>
 	public required Func<string, CancellationToken, Task<DocumentReloadResult>> ReloadDocument { get; init; }
 
-	/// <summary>
-	/// Asks the host for a reload decision for a conflicted document; the argument carries the conflict outcome,
-	/// the current snapshot, and the identity, and the callback may answer interactively or procedurally.
-	/// </summary>
+	/// <summary>Asks the host for a reload decision on a conflicted document, interactively or procedurally.</summary>
 	/// <remarks>
+	/// <para>
+	/// The argument carries the conflict outcome, the current snapshot, and the requested identity.
+	/// </para>
 	/// <para>
 	/// Required when <see cref="ResolveConflict"/> is supplied, because the resolver receives only the decision
 	/// this callback returns.

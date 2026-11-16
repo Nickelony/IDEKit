@@ -30,6 +30,10 @@ public sealed class FileReloadCoordinator<TDecision>
 
 	private TaskCompletionSource? _pass;
 
+	/// <summary>
+	/// Creates a coordinator that reloads the documents of <paramref name="documents"/>
+	/// through <paramref name="hooks"/>.
+	/// </summary>
 	/// <param name="documents">
 	/// The store whose documents the hooks reload; its identity policy decides which queued paths are duplicates,
 	/// and it tells which paths it tracks.
@@ -108,7 +112,7 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// The pass or the wait was canceled; the files not reloaded yet stay queued.
 	/// </exception>
 	/// <remarks>
-	/// Reloaded and unchanged results are not reported as failures.
+	/// Reloaded, unchanged and missing-file results are not reported as failures.
 	/// Only <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/>
 	/// or <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/> resolves a conflict;
 	/// any other outcome, including <see langword="null"/>, is reported as the original conflict result.
