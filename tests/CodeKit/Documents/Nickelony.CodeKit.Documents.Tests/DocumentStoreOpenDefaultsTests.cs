@@ -54,7 +54,6 @@ public sealed class DocumentStoreOpenDefaultsTests
 		string path = temp.GetFilePath("new.txt");
 
 		var newFileFormat = new TextFileFormat(TextEncoding.Utf8, HasBom: true, LineTerminatorStyle.CrLf);
-
 		var options = new DocumentStoreOptions { OpenDefaults = DocumentOpenOptions.Default with { NewFileFormat = newFileFormat } };
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem(), options);

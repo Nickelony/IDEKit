@@ -97,7 +97,6 @@ internal sealed class SampleSemanticTokens : IDisposable
 
 				var versions = new SampleEditorVersions(editor, _changes.Tracker);
 				_serverWatch = serverVersions.Watch(documentUri, versions.Note);
-
 				options = options with { Changes = _changes.Tracker, ChangesVersionOf = versions.Resolve };
 			}
 		}

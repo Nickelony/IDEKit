@@ -167,7 +167,6 @@ public sealed class BreadcrumbBarTests
 	public void Show_ThenASwitchToDark_RecolorsTheBarAndItsSegmentsWithoutBuildingThemAgain()
 	{
 		BreadcrumbBar bar = CreateBarWithTwoSegments();
-
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(bar);
 		Control firstSegment = bar.Segments.Children.OfType<Button>().First();
 

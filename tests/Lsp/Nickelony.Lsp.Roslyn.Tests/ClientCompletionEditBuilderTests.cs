@@ -19,9 +19,7 @@ public sealed class ClientCompletionEditBuilderTests
 
 		Assert.IsNotNull(edit);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(8, 4), new TextPosition(8, 13)), edit.Range);
-
 		Assert.AreEqual("public override global::System.String Describe()\r\n    {\r\n        return base.Describe();\r\n    }", edit.NewText);
-
 		Assert.IsFalse(edit.IsSnippet);
 		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResultCaret, edit.ResultingCaretOffset);
 	}

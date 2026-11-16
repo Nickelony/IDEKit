@@ -665,9 +665,10 @@ public sealed class ChangeReviewSession : IDisposable
 
 		return result.Outcome switch
 		{
+			// The document moved on, took another URI or closed between the check and the replacement, so the review looks at it again.
 			DocumentMutationOutcome.StaleDocument or DocumentMutationOutcome.StaleDocumentInstance or DocumentMutationOutcome.DocumentNotFound =>
 				await SyncAsync(state, cancellationToken).ConfigureAwait(false)
-					?? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri), // The document moved on, took another URI or closed between the check and the replacement, so the review looks at it again.
+					?? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri),
 
 			DocumentMutationOutcome.Canceled => new ChangeReviewResult(ChangeReviewOutcome.Canceled, state.DocumentUri),
 			_ => new ChangeReviewResult(ChangeReviewOutcome.Failed, state.DocumentUri),

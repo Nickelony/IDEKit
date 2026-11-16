@@ -193,8 +193,8 @@ public sealed class KeyBindingServiceLayoutTests
 	public async Task ApplyAsync_ReplaceOverAnOverrideByPosition_RemovesTheStrokeTheOwnerHolds()
 	{
 		var catalog = new KeyBindingCatalog([Describe("Find", Character(KeyCode.F)), Describe("Proposal", Character(KeyCode.F9, KeyModifiers.None))]);
-
 		var overrides = new KeyBindingOverrides();
+
 		overrides.Entries.Add(KeyBindingOverrideCodec.CreateEntry("Find", [new KeyChord(Position(KeyCode.Z)), new KeyChord(Character(KeyCode.G))]));
 
 		KeyBindingService service = Create(catalog, new FakeKeyboard(TestKeyLayouts.Azerty), overrides);

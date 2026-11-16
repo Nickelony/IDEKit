@@ -34,7 +34,6 @@ public sealed class ProjectLoadNotificationBuilderSyncedFolderTests
 	public void Build_ForTheSyncedFolder_OpensItsSolution()
 	{
 		using var synced = SyncedFolderTestHost.Enter();
-
 		string[] solutions = [.. Directory.EnumerateFiles(synced.Root).Where(path => Path.GetExtension(path) is ".sln" or ".slnx")];
 
 		if (solutions.Length != 1)

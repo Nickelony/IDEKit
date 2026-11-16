@@ -140,7 +140,6 @@ internal sealed class SnippetConstructScanner(string snippet)
 	private CloseIndexEntry EntryAt(CloseIndexTable table, int index)
 	{
 		int endIndex = table.EndIndex;
-
 		int inOptions = SnippetSyntaxProbe.IsOptionCharAt(snippet, index) ? table.At(index + 1).InOptions : (snippet[index] == '}' ? index : -1);
 
 		if (SnippetSyntaxProbe.IsEscapeAt(snippet, index, endIndex))

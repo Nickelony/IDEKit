@@ -149,7 +149,6 @@ public sealed class RequestedDocumentUriReplacerTests
 		var edit = new WorkspaceEdit([EditOf(TestDocumentUris.Of(s_requestPathInOtherCase))]);
 
 		WorkspaceEdit? caseInsensitive = RequestedDocumentUriReplacer.Replace(edit, RequestDocumentUri, comparer: s_insensitive);
-
 		WorkspaceEdit? caseSensitive = RequestedDocumentUriReplacer.Replace(edit, RequestDocumentUri, comparer: s_sensitive);
 
 		Assert.AreEqual(RequestDocumentUri, caseInsensitive!.DocumentEdits.Single().DocumentUri);

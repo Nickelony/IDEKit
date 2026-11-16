@@ -49,7 +49,6 @@ public sealed class SpacedWrapPanelTests
 		SpacedWrapPanel panel = Create(Orientation.Horizontal, 7).Layout(130, double.PositiveInfinity);
 
 		Assert.AreEqual("95x124", Desired(panel));
-
 		Assert.AreEqual("[0,0,40,24] [45,0,50,24] [0,32,40,28] [45,32,50,28] [0,68,40,28] [45,68,50,28] [0,104,40,20]", Slots(panel));
 	}
 
@@ -59,7 +58,6 @@ public sealed class SpacedWrapPanelTests
 		SpacedWrapPanel panel = Create(Orientation.Horizontal, 7).Layout(double.PositiveInfinity, double.PositiveInfinity);
 
 		Assert.AreEqual("340x28", Desired(panel));
-
 		Assert.AreEqual("[0,0,40,28] [45,0,50,28] [100,0,40,28] [145,0,50,28] [200,0,40,28] [245,0,50,28] [300,0,40,28]", Slots(panel));
 	}
 
@@ -69,7 +67,6 @@ public sealed class SpacedWrapPanelTests
 		SpacedWrapPanel panel = Create(Orientation.Vertical, 7).Layout(double.PositiveInfinity, 130);
 
 		Assert.AreEqual("129x95", Desired(panel));
-
 		Assert.AreEqual("[0,0,25,40] [0,45,25,50] [33,0,30,40] [33,45,30,50] [71,0,30,40] [71,45,30,50] [109,0,20,40]", Slots(panel));
 	}
 
@@ -80,7 +77,6 @@ public sealed class SpacedWrapPanelTests
 			.Layout(120, double.PositiveInfinity);
 
 		Assert.AreEqual("105x120", Desired(panel));
-
 		Assert.AreEqual("[0,0,50,24] [55,0,50,24] [0,32,50,24] [55,32,50,24] [0,64,50,24] [55,64,50,24] [0,96,50,24]", Slots(panel));
 	}
 
@@ -90,7 +86,6 @@ public sealed class SpacedWrapPanelTests
 		SpacedWrapPanel panel = Create(Orientation.Horizontal, 7, collapsed: 2).Layout(130, double.PositiveInfinity);
 
 		Assert.AreEqual("95x92", Desired(panel));
-
 		Assert.AreEqual("[0,0,40,24] [45,0,50,24] collapsed [0,32,50,24] [55,32,40,24] [0,64,50,28] [55,64,40,28]", Slots(panel));
 	}
 

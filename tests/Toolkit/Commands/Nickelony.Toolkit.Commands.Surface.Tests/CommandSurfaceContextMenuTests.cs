@@ -117,7 +117,6 @@ public sealed class CommandSurfaceContextMenuTests
 	public void CreateContextMenu_ACommandThatNeedsArguments_Throws()
 	{
 		var rotate = CommandDescriptor.Create<ArgumentsWithoutDefault, int>("rooms.rotate", CommandKind.Action, (_, _, _) => Task.FromResult(1));
-
 		using CommandSurface surface = CreateSurface(out _, rotate);
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => surface.CreateContextMenu(["rooms.rotate"]));

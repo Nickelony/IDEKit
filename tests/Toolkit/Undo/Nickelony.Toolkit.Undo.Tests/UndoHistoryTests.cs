@@ -25,7 +25,6 @@ public sealed class UndoHistoryTests
 		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome);
 		Assert.AreEqual("second", history.NextUndoDescription);
 		Assert.IsFalse(history.CanRedo);
-
 		Assert.AreSequenceEqual(["check-undo second", "undo second", "check-redo second", "redo second"], log);
 	}
 

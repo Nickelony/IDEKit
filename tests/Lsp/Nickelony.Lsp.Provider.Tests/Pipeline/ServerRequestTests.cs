@@ -11,7 +11,6 @@ public sealed class ServerRequestTests
 		using var client = new FakeLanguageServerClient { SendRequestHandler = (_, _, _) => Task.FromResult<object?>(null) };
 
 		var parameters = new TextDocumentPositionParams(new TextDocumentIdentifier("file:///a.test"), new PositionPayload(1, 2));
-
 		var request = ServerRequest.Create(LspMethodNames.Hover, parameters, LanguageServerClientExtensions.RequestHoverAsync);
 
 		HoverResponse? response = await request.Send(client, TestContext.CancellationToken);

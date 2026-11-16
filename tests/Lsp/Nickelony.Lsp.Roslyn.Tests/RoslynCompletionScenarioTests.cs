@@ -64,7 +64,6 @@ public sealed class RoslynCompletionScenarioTests
 		// The edit replaces "override " and the empty word, from the first character of the keyword.
 		Assert.AreEqual(new TextRange(139, 9), edit.InsertRange);
 		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResultCaret, edit.InsertRange.Offset + edit.CaretOffset);
-
 		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResult, Apply(RoslynCompletionTestHelpers.OverrideSource, edit));
 	}
 

@@ -1116,7 +1116,6 @@ internal sealed class SampleTabs : IDisposable
 			return;
 
 		pane.View.KeepViewText();
-
 		_statusBar.Report($"{pane.Title}: two views changed the same lines, and the later change replaced the side of the other view");
 	}
 

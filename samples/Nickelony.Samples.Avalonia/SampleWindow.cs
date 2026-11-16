@@ -846,7 +846,6 @@ internal sealed class SampleWindow : Window
 	private Grid CreateBuildSteps()
 	{
 		var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
-
 		var steps = new ListBox { ItemsSource = Workbench.DragLists.Steps, SelectionMode = SelectionMode.Multiple };
 
 		AutomationProperties.SetAutomationId(steps, "StepsList");

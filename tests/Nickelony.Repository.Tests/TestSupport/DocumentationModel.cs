@@ -106,7 +106,6 @@ internal static partial class DocumentationModel
 				continue;
 
 			string[] pageLines = File.ReadAllLines(page);
-
 			IEnumerable<(string Text, int Line)> scanned = IsFenceExempt(path) ? LinesOutsideFences(pageLines) : Lines(pageLines);
 
 			foreach ((string name, int line, string text) in PhraseHits(JoinedRuns(scanned), pagePhrases))

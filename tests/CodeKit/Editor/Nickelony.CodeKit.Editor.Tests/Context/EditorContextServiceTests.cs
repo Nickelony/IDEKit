@@ -146,9 +146,7 @@ public sealed class EditorContextServiceTests
 		Assert.AreEqual(0, snapshot.OpenDocuments[0].DiagnosticCount);
 		Assert.IsEmpty(snapshot.OpenDocuments[0].Diagnostics);
 		Assert.AreEqual(1, snapshot.OpenDocuments[1].DiagnosticCount);
-
 		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 3)), snapshot.OpenDocuments[1].Diagnostics[0].Range);
-
 		Assert.AreEqual(DiagnosticSeverity.Warning, snapshot.OpenDocuments[1].Diagnostics[0].Severity);
 	}
 

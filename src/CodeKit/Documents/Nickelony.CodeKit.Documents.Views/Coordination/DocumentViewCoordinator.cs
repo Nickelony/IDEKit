@@ -95,7 +95,6 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		);
 
 		_operations = new CoordinatorOperationRunner(owner: this, syncRoot: stateLock, stopGate, attachedChanges: _attachedChanges);
-
 		_teardown = new CoordinatorTeardown(syncRoot: stateLock, lifetime, stopGate, views: _views, dispatch, attachedChanges: _attachedChanges);
 
 		_destroy = new DestroyOperationRunner(
@@ -110,7 +109,6 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 		_recover = new RecoverOperationRunner(store: _store, views: _views, synchronizer, operations: _operations);
 		_follow = new FollowOperationRunner(store: _store, views: _views, synchronizer, deleteLeases, operations: _operations);
-
 		_publication = new PublicationRunner(store: _store, views: _views, synchronizer, dispatch, operations: _operations);
 	}
 

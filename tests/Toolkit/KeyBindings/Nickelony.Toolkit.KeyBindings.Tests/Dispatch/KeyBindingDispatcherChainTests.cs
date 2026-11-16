@@ -324,7 +324,6 @@ public sealed class KeyBindingDispatcherChainTests
 	{
 		// Each tier is a catalog of its own, so the same chord is no conflict, and the condition lives in the predicate of the higher tier.
 		var popupTier = new KeyBindingCatalog([new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R))]);
-
 		var editorTier = new KeyBindingCatalog([new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R))]);
 
 		bool isPopupOpen = false;

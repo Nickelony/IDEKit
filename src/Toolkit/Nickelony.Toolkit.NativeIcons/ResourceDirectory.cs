@@ -137,7 +137,6 @@ internal sealed class ResourceDirectory
 				Span<byte> slot = header[(DirectoryHeaderLength + (i * EntryLength))..];
 
 				BinaryPrimitives.WriteUInt32LittleEndian(slot, entry.Key.Name is { } name ? HighBit | (uint)nameOffsets[name] : (uint)entry.Key.Id);
-
 				BinaryPrimitives.WriteUInt32LittleEndian(slot[4..], TargetOf(entry, directoryOffsets, leafEntryOffsets));
 			}
 		}

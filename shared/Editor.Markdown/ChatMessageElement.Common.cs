@@ -462,7 +462,6 @@ internal sealed partial class ChatMessageElement
 	private void RefreshToolCalls()
 	{
 		ChatTranscriptLabels labels = Owner.Labels;
-
 		string signature = string.Join('\n', Message.ToolCalls.Select(call => $"{call.Id}|{call.State}|{call.Result.Length}"));
 
 		if (signature == _toolSignature)

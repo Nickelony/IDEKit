@@ -135,7 +135,6 @@ public sealed class MessageBoxWindowTests
 	public void CustomButtons_AnswerTheOutcomeTypeOfTheHost_AndTheCancelRoleAnswersWhenTheWindowCloses()
 	{
 		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, MessageBoxButtonRoles.Default), new("Discard", SaveKind.Discard)];
-
 		MessageBoxWindowOptions options = MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default);
 
 		MessageBoxWindow clicked = MessageBoxWindowTestHelpers.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
