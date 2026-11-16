@@ -713,8 +713,8 @@ public sealed partial class LooklessParityGuardTests
 			string? value = (string?)trigger.Attribute("Value");
 
 			if (value == "True" && property is not null)
-				yield return Kebab(MyRegex().Replace(property, string.Empty));
-			else if (value is not null && value != "False" && MyRegex1().IsMatch(value))
+				yield return Kebab(IsPrefix().Replace(property, string.Empty));
+			else if (value is not null && value != "False" && CapitalizedWord().IsMatch(value))
 				yield return Kebab(value);
 		}
 	}
@@ -723,7 +723,7 @@ public sealed partial class LooklessParityGuardTests
 	private static bool SelectsState(string avaloniaText, string state) =>
 		Regex.IsMatch(avaloniaText, $@"Selector=""\^[^""]*:{Regex.Escape(state)}(?![\w-])");
 
-	private static string Kebab(string value) => MyRegex2().Replace(value, "-$1").ToLowerInvariant();
+	private static string Kebab(string value) => InnerCapital().Replace(value, "-$1").ToLowerInvariant();
 
 	private sealed record LooklessPackage(
 		string Name,
@@ -768,11 +768,11 @@ public sealed partial class LooklessParityGuardTests
 	private static partial Regex PartNameConstant();
 
 	[GeneratedRegex("^Is(?=[A-Z])")]
-	private static partial Regex MyRegex();
+	private static partial Regex IsPrefix();
 
 	[GeneratedRegex("^[A-Z][a-z]+$")]
-	private static partial Regex MyRegex1();
+	private static partial Regex CapitalizedWord();
 
 	[GeneratedRegex("(?<!^)([A-Z])")]
-	private static partial Regex MyRegex2();
+	private static partial Regex InnerCapital();
 }

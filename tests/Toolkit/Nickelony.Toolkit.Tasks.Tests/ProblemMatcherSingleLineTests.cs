@@ -125,7 +125,11 @@ public sealed partial class ProblemMatcherSingleLineTests
 	[TestMethod]
 	public void HandleLine_AnUnknownSeverityWord_TakesTheDefaultSeverity()
 	{
-		var matcher = new ProblemMatcher { DefaultSeverity = ProblemSeverity.Warning, Patterns = [new ProblemPattern { Regex = MyRegex() }] };
+		var matcher = new ProblemMatcher
+		{
+			DefaultSeverity = ProblemSeverity.Warning,
+			Patterns = [new ProblemPattern { Regex = SeverityWordAndMessage() }],
+		};
 
 		ProblemMatch? problem = matcher.CreateSession().HandleLine("spooky: text");
 
@@ -139,7 +143,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 		var matcher = new ProblemMatcher
 		{
 			DefaultSeverity = ProblemSeverity.Information,
-			Patterns = [new ProblemPattern { Regex = MyRegex1() }],
+			Patterns = [new ProblemPattern { Regex = WholeLineMessage() }],
 		};
 
 		Assert.AreEqual(ProblemSeverity.Information, matcher.CreateSession().HandleLine("anything")?.Severity);
@@ -150,7 +154,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns = [new ProblemPattern { Regex = MyRegex1() }],
+			Patterns = [new ProblemPattern { Regex = WholeLineMessage() }],
 		};
 
 		Assert.AreEqual(ProblemSeverity.Error, matcher.CreateSession().HandleLine("anything")?.Severity);
@@ -164,7 +168,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns = [new ProblemPattern { Regex = MyRegex2() }],
+			Patterns = [new ProblemPattern { Regex = LineTokenAndMessage() }],
 		};
 
 		ProblemMatch? problem = matcher.CreateSession().HandleLine($"{text} text");
@@ -178,7 +182,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 	{
 		var matcher = new ProblemMatcher
 		{
-			Patterns = [new ProblemPattern { Regex = MyRegex3() }],
+			Patterns = [new ProblemPattern { Regex = OptionalCodeAndMessage() }],
 		};
 
 		ProblemMatchSession session = matcher.CreateSession();
@@ -258,13 +262,14 @@ public sealed partial class ProblemMatcherSingleLineTests
 	private static partial Regex SeverityAndMessage();
 
 	[GeneratedRegex(@"^(?<severity>\w+): (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex SeverityWordAndMessage();
 
 	[GeneratedRegex(@"^(?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex1();
+	private static partial Regex WholeLineMessage();
 
 	[GeneratedRegex(@"^(?<line>\S+) (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex2();
+	private static partial Regex LineTokenAndMessage();
+
 	[GeneratedRegex(@"^(?:\[(?<code>\w+)\] )?(?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex3();
+	private static partial Regex OptionalCodeAndMessage();
 }

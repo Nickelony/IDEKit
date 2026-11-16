@@ -49,7 +49,7 @@ public sealed partial class ProblemMatcherValidationTests
 	[TestMethod]
 	public void Patterns_TheMessageInAnEarlierPattern_IsEnough()
 	{
-		var header = new ProblemPattern { Regex = MyRegex() };
+		var header = new ProblemPattern { Regex = MessageBeforeColon() };
 		var detail = new ProblemPattern { Regex = LineNumber() };
 
 		var matcher = new ProblemMatcher { Patterns = [header, detail] };
@@ -116,5 +116,5 @@ public sealed partial class ProblemMatcherValidationTests
 	private static partial Regex LineNumber();
 
 	[GeneratedRegex("(?<message>.+):")]
-	private static partial Regex MyRegex();
+	private static partial Regex MessageBeforeColon();
 }

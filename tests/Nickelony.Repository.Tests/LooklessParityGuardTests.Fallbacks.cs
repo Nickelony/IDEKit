@@ -161,11 +161,11 @@ public sealed partial class LooklessParityGuardTests
 		string colorizer = File.ReadAllText(RepositoryPaths.Below("shared", "Editor", "Brackets", "BracketPairColorizer.cs"));
 		string holder = File.ReadAllText(RepositoryPaths.Below("shared", "Editor", "EditorResourceKeys.cs"));
 
-		HashSet<string> read = [.. MyRegex().Matches(colorizer).Select(match => match.Groups["key"].Value)];
+		HashSet<string> read = [.. BracketDepthKeyReference().Matches(colorizer).Select(match => match.Groups["key"].Value)];
 
 		HashSet<string> declared =
 		[
-			.. MyRegex1().Matches(holder)
+			.. BracketDepthKeyDeclaration().Matches(holder)
 				.Select(match => match.Groups["key"].Value),
 		];
 
@@ -176,7 +176,7 @@ public sealed partial class LooklessParityGuardTests
 			$"The colorizer reads {string.Join(", ", read.Order())} and the holder declares {string.Join(", ", declared.Order())}."
 		);
 
-		int highest = declared.Select(key => int.Parse(MyRegex2().Match(key).Value, CultureInfo.InvariantCulture)).Max();
+		int highest = declared.Select(key => int.Parse(Digits().Match(key).Value, CultureInfo.InvariantCulture)).Max();
 
 		Assert.AreEqual(declared.Count, highest, "The depth keys count from 1 with no gap.");
 	}
@@ -264,7 +264,7 @@ public sealed partial class LooklessParityGuardTests
 	// A color written as #RRGGBB or #AARRGGBB, as the theme files write it.
 	private static uint? ParseThemeColor(string? text)
 	{
-		if (text is null || !MyRegex3().IsMatch(text))
+		if (text is null || !HexThemeColor().IsMatch(text))
 			return null;
 
 		uint value = uint.Parse(text[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
@@ -328,13 +328,14 @@ public sealed partial class LooklessParityGuardTests
 	private static partial Regex FallbackFieldName();
 
 	[GeneratedRegex(@"EditorResourceKeys\.(?<key>BracketPairColorizerDepth\d+Brush)")]
-	private static partial Regex MyRegex();
+	private static partial Regex BracketDepthKeyReference();
 
 	[GeneratedRegex(@"public static ResourceKey (?<key>BracketPairColorizerDepth\d+Brush) ")]
-	private static partial Regex MyRegex1();
+	private static partial Regex BracketDepthKeyDeclaration();
 
 	[GeneratedRegex(@"\d+")]
-	private static partial Regex MyRegex2();
+	private static partial Regex Digits();
+
 	[GeneratedRegex("^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
-	private static partial Regex MyRegex3();
+	private static partial Regex HexThemeColor();
 }

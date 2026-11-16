@@ -74,7 +74,6 @@ public sealed partial class SignatureHelpControllerTests
 		var logger = new RecordingLogger();
 
 		using var host = new SignatureHelpTestHost { GetCurrentCaretOffset = () => throw new InvalidOperationException("The editor is closing.") };
-
 		using SignatureHelpController controller = host.CreateController(logger: logger);
 
 		controller.ScheduleRequest();

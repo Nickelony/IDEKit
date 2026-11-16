@@ -166,7 +166,6 @@ public sealed class LocalPathRelativeTests
 		Assert.AreEqual(@"sub\a.txt", relative);
 
 		Assert.IsTrue(LocalPath.TryGetRelativePath(normalizedPath: share, normalizedFolder: share, comparison: policy, relativePath: out relative));
-
 		Assert.AreEqual(string.Empty, relative);
 
 		Assert.IsFalse(

@@ -28,7 +28,7 @@ internal static partial class TestMatchers
 			Background = new BackgroundPatternPair
 			{
 				Begin = WatchStart(),
-				End = MyRegex(),
+				End = WatchEnd(),
 				ActiveOnStart = activeOnStart,
 			},
 		};
@@ -57,5 +57,5 @@ internal static partial class TestMatchers
 	private static partial Regex WatchStart();
 
 	[GeneratedRegex(@"^\[watch\] end", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex WatchEnd();
 }

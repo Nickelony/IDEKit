@@ -125,8 +125,8 @@ public sealed partial class ProblemMatcherMultiLineTests
 			Patterns =
 			[
 				new ProblemPattern { Regex = FileLabel() },
-				new ProblemPattern { Regex = MyRegex() },
-				new ProblemPattern { Regex = MyRegex1() },
+				new ProblemPattern { Regex = LineLabel() },
+				new ProblemPattern { Regex = ReasonLabel() },
 			],
 		};
 
@@ -145,8 +145,8 @@ public sealed partial class ProblemMatcherMultiLineTests
 		{
 			Patterns =
 			[
-				new ProblemPattern { Regex = MyRegex2() },
-				new ProblemPattern { Regex = MyRegex3() },
+				new ProblemPattern { Regex = SeverityWordAndMessage() },
+				new ProblemPattern { Regex = DetailLabel() },
 			],
 		};
 
@@ -183,13 +183,14 @@ public sealed partial class ProblemMatcherMultiLineTests
 	private static partial Regex FileLabel();
 
 	[GeneratedRegex(@"^at: (?<line>\d+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex LineLabel();
 
 	[GeneratedRegex(@"^why: (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex1();
+	private static partial Regex ReasonLabel();
 
 	[GeneratedRegex(@"^(?<severity>\w+): (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex2();
+	private static partial Regex SeverityWordAndMessage();
+
 	[GeneratedRegex(@"^detail: (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex3();
+	private static partial Regex DetailLabel();
 }

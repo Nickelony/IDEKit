@@ -49,7 +49,6 @@ public sealed class LanguageServerFeatureProviderRenameOntoTrackedTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidCloseMethod, 3, TestPolling.DefaultTimeout));
 
 		string[] expectedWire = ["didOpen b.test", "didOpen a.test", "didClose b.test", "didClose a.test", "didOpen b.test", "didClose b.test"];
-
 		Assert.AreSequenceEqual(expectedWire, DescribeWire(client));
 	}
 
@@ -79,7 +78,6 @@ public sealed class LanguageServerFeatureProviderRenameOntoTrackedTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidCloseMethod, 3, TestPolling.DefaultTimeout));
 
 		string[] expectedWire = ["didOpen a.test", "didOpen b.test", "didClose b.test", "didClose a.test", "didOpen b.test", "didClose b.test"];
-
 		Assert.AreSequenceEqual(expectedWire, DescribeWire(client));
 
 		JsonElement reopen = client.GetNotificationParameters(DidOpenMethod)[2].GetProperty("textDocument");

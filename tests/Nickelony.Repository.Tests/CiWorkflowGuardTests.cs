@@ -110,14 +110,14 @@ public sealed partial class CiWorkflowGuardTests
 	private static string LinuxJob()
 	{
 		string workflow = File.ReadAllText(RepositoryPaths.Below(".github", "workflows", "build.yml"));
-		Match start = MyRegex().Match(workflow);
+		Match start = LinuxJobHeader().Match(workflow);
 
 		Assert.IsTrue(
 			start.Success,
 			"build.yml holds no job named linux, so this guard reads nothing. If the job was renamed, update " + nameof(CiWorkflowGuardTests) + "."
 		);
 
-		Match next = MyRegex1().Match(workflow[(start.Index + start.Length)..]);
+		Match next = JobHeader().Match(workflow[(start.Index + start.Length)..]);
 
 		return next.Success ? workflow.Substring(start.Index, start.Length + next.Index) : workflow[start.Index..];
 	}
@@ -125,8 +125,8 @@ public sealed partial class CiWorkflowGuardTests
 	private static HashSet<string> Paths(Regex pattern, string text) => [.. pattern.Matches(text).Select(match => match.Groups["path"].Value)];
 
 	[GeneratedRegex(@"^  linux:\s*$", RegexOptions.Multiline)]
-	private static partial Regex MyRegex();
+	private static partial Regex LinuxJobHeader();
 
 	[GeneratedRegex(@"^  [a-z][a-z0-9-]*:\s*$", RegexOptions.Multiline)]
-	private static partial Regex MyRegex1();
+	private static partial Regex JobHeader();
 }

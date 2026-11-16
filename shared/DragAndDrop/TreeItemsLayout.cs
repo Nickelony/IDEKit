@@ -158,7 +158,6 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		DropPosition position = DropZoneCalculator.Resolve(hit, GetDescriptor(index, includeClosedAncestors: true), DropZonePolicy.Reorderable);
 
 		TreeRow target = position.TargetKey is int targetIndex && targetIndex >= 0 && targetIndex < _rows.Count ? _rows[targetIndex] : _rows[index];
-
 		IList? list = position.Placement is DropPlacementKind.Inside or DropPlacementKind.FirstChild ? target.ChildList : target.SiblingList;
 		int insertIndex = GetInsertIndex(list, target, position.Placement);
 
