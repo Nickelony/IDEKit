@@ -375,10 +375,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// after it learned of a persistent <see cref="StartupFailure"/> from the server, without recreating the provider.
 	/// </para>
 	/// <para>
-	/// The call takes its turn with the other starts. A canceled token ends the wait
-	/// for that turn before the session ends. After that, the restart is shared work that replays the tracked documents
-	/// for every caller, so a canceled token makes the call throw while the restart goes on. Requests in flight
-	/// on the ended session fail like those of a server that exited. A provider that has no server,
+	/// The call takes its turn with the other starts. A canceled token ends the wait for that turn
+	/// before the session ends. After that, neither the stop nor the start takes the token: the restart is shared work
+	/// that replays the tracked documents for every caller, so a canceled token makes the call throw while the restart
+	/// goes on and leaves a started server. A call that races disposal returns <see langword="false"/>.
+	/// Requests in flight on the ended session fail like those of a server that exited. A provider that has no server,
 	/// because its executable path was blank, or that was disposed returns <see langword="false"/>, and only a new
 	/// provider with a valid path recovers the first one.
 	/// </para>

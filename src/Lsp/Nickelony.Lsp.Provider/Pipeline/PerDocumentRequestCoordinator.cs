@@ -21,14 +21,14 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// A request that ends without settling its document runs again after a short wait while the document keeps the version
 /// it was requested for, once for each wait in <see cref="RetryDelays"/>. The request ends this way when the server
-/// rejected it (a server cancels a pending request with <c>ContentModified</c> when any workspace file changes).
-/// Without the retry, nothing would ask again until the document changes, and the cached payload would keep describing
-/// older text.
+/// rejected it (a server cancels a pending request with <c>ContentModified</c> when any workspace file changes),
+/// or when the semantic-token legend changed under it. Without the retry, nothing would ask
+/// again until the document changes, and the cached payload would keep describing older text.
 /// </para>
 /// <para>
 /// A request that timed out, or that the server answered with nothing, is final and is not retried.
-/// A retry of a timed-out request waits as long for a server that is slow, and each timeout counts
-/// toward the restart threshold, so one refresh would restart the server.
+/// A retry of a timed-out request waits as long for a server that is slow, and it would add another timeout
+/// to the streak toward the restart threshold.
 /// </para>
 /// </remarks>
 internal sealed class PerDocumentRequestCoordinator

@@ -42,7 +42,8 @@ internal sealed class ProviderLifecycleCoordinator
 	private readonly SemaphoreSlim _startLock = new(1, 1);
 
 	// The restart that every caller of a down connection shares, so a caller that is canceled leaves the wait and the restart goes on for the
-	// callers that remain. The field is read and written under its own lock, and the task clears it as it ends.
+	// callers that remain. The field is read and written under its own lock, and the restart clears it before it releases the startup lock, so a
+	// caller that takes the lock afterwards never joins a restart that already ended.
 	private readonly object _sharedRestartGate = new();
 	private Task<bool>? _sharedRestart;
 
@@ -170,7 +171,7 @@ internal sealed class ProviderLifecycleCoordinator
 		if (_startupState.HasCompletedStartupOnce && !client.IsReady)
 			return await JoinSharedRestartAsync(client, cancellationToken).ConfigureAwait(false);
 
-		return await StartAsync(client, observesLockWait: true, cancellationToken).ConfigureAwait(false);
+		return await StartAsync(client, observesLockWait: true, isSharedRestart: false, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -187,12 +188,35 @@ internal sealed class ProviderLifecycleCoordinator
 	{
 		// A caller that is canceled before it joins owns no restart, so it does not start one.
 		cancellationToken.ThrowIfCancellationRequested();
+		return await WaitForSharedRestartAsync(StartOrJoinSharedRestartAsync(client), cancellationToken).ConfigureAwait(false);
+	}
 
-		Task<bool> restart;
-
+	private Task<bool> StartOrJoinSharedRestartAsync(ILanguageServerClient client)
+	{
 		lock (_sharedRestartGate)
-			restart = _sharedRestart ??= Task.Run(() => RunSharedRestartAsync(client), CancellationToken.None);
+		{
+			if (_sharedRestart is { } running)
+				return running;
 
+			Task<bool> restart = Task.Run(() => RunSharedRestartAsync(client), CancellationToken.None);
+
+			// A restart that faults after every caller left would raise an unobserved task exception, so its fault is read here; the callers
+			// that remain still receive it from the task.
+			_ = restart.ContinueWith(
+				continuationAction: static task => _ = task.Exception,
+				cancellationToken: CancellationToken.None,
+				continuationOptions: TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+				scheduler: TaskScheduler.Default
+			);
+
+			_sharedRestart = restart;
+
+			return restart;
+		}
+	}
+
+	private async Task<bool> WaitForSharedRestartAsync(Task<bool> restart, CancellationToken cancellationToken)
+	{
 		// Observation seam (unset in production): fires as this caller reaches the restart that it waits for.
 		_testHooks.StartupLockWaitObserver?.Invoke();
 
@@ -210,16 +234,11 @@ internal sealed class ProviderLifecycleCoordinator
 	{
 		try
 		{
-			return await StartAsync(client, observesLockWait: false, CancellationToken.None).ConfigureAwait(false);
+			return await StartAsync(client, observesLockWait: false, isSharedRestart: true, cancellationToken: CancellationToken.None).ConfigureAwait(false);
 		}
 		catch (Exception exception) when (LogUnobservedFailure(exception))
 		{
 			throw;
-		}
-		finally
-		{
-			lock (_sharedRestartGate)
-				_sharedRestart = null;
 		}
 	}
 
@@ -239,7 +258,12 @@ internal sealed class ProviderLifecycleCoordinator
 		return false;
 	}
 
-	private async Task<bool> StartAsync(ILanguageServerClient client, bool observesLockWait, CancellationToken cancellationToken)
+	private async Task<bool> StartAsync(
+		ILanguageServerClient client,
+		bool observesLockWait,
+		bool isSharedRestart,
+		CancellationToken cancellationToken
+	)
 	{
 		using var disposeAwareStartupCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
 
@@ -340,6 +364,14 @@ internal sealed class ProviderLifecycleCoordinator
 		}
 		finally
 		{
+			// The shared restart ends here, before the lock is released, so a caller that takes the lock next starts its own restart instead of
+			// joining the one that finished.
+			if (isSharedRestart)
+			{
+				lock (_sharedRestartGate)
+					_sharedRestart = null;
+			}
+
 			if (startLockHeld)
 				_startLock.Release();
 		}
@@ -381,6 +413,8 @@ internal sealed class ProviderLifecycleCoordinator
 			return false;
 		}
 
+		Task<bool> restart;
+
 		try
 		{
 			_restartBudget.Reset();
@@ -389,13 +423,18 @@ internal sealed class ProviderLifecycleCoordinator
 			_startupState.ResetStartupFailures();
 
 			// The client ends a session that was marked unhealthy, which a start would end as well, and a ready one, which a restart on request ends.
-			// The start below finds the client down, so it replays the tracked documents on the new session.
-			await client.StopAsync(disposeAwareCts.Token).ConfigureAwait(false);
+			// The caller's token ended only the wait for the lock: from here the stop and the start belong to the restart, so a caller that is
+			// canceled midway leaves a started server and not a stopped one.
+			await client.StopAsync(_disposal.Token).ConfigureAwait(false);
 
 			_startupState.InvalidateStartupSucceeded();
 			SetProviderState(LanguageServerFeatureProviderState.Unavailable, notifyCapabilitiesChanged: true);
+
+			// The restart is created before the caller's cancellation is honored. It finds the client down, so it replays the tracked documents on
+			// the new session, and it waits for the lock that the finally block releases.
+			restart = StartOrJoinSharedRestartAsync(client);
 		}
-		catch (OperationCanceledException) when (_disposal.IsDisposed)
+		catch (Exception exception) when (_disposal.IsDisposed && exception is OperationCanceledException or ObjectDisposedException)
 		{
 			return false;
 		}
@@ -404,7 +443,7 @@ internal sealed class ProviderLifecycleCoordinator
 			_startLock.Release();
 		}
 
-		return await EnsureConnectionStartedAsync(cancellationToken).ConfigureAwait(false);
+		return await WaitForSharedRestartAsync(restart, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>

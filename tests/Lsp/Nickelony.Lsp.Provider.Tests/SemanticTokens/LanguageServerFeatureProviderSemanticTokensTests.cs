@@ -74,15 +74,20 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 	}
 
 	[TestMethod]
-	public async Task ALegendThatChangesWhileTheTokensAreInFlight_DropsTheAnswer()
+	public async Task ALegendThatChangesWhileTheTokensAreInFlight_DropsTheAnswerAndAsksAgainWithTheNewLegend()
 	{
 		string filePath = TestPaths.Script("test.test");
 
 		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
-		int updates = 0;
-		provider.SemanticTokensUpdated += (_, _) => Interlocked.Increment(ref updates);
+		var updates = new List<IReadOnlyList<SemanticToken>>();
+
+		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		{
+			lock (updates)
+				updates.Add(eventArgs.SemanticTokens);
+		};
 
 		client.BlockNextSemanticTokensFullRequest();
 		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
@@ -95,10 +100,16 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		client.ReleaseSemanticTokensFullRequest();
 
+		// Nothing restarted the session, so no replay refreshes the document: the provider asks again, and the new answer decodes with the new legend.
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.AreEqual(0, updates);
-		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
+		lock (updates)
+		{
+			Assert.HasCount(1, updates);
+			Assert.AreEqual("keyword", updates[0][0].Type);
+		}
 	}
 
 	[TestMethod]
@@ -295,7 +306,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 	}
 
 	[TestMethod]
-	public async Task SemanticTokensRefreshResponse_AfterTheNegotiatedSnapshotChanged_IsDroppedAndKeepsTheCachedTokens()
+	public async Task SemanticTokensRefreshResponse_AfterTheNegotiatedSnapshotChanged_IsDroppedAndAskedAgainWithTheNewLegend()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -337,11 +348,16 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		client.SemanticTokenTypes = ["function"];
 		client.ReleaseSemanticTokensFullRequest();
 
-		// The refresh has dropped the response once the provider holds no pending background task.
+		// The provider drops the response and asks again, and the answer to that request decodes with the new legend.
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 3, TestPolling.DefaultTimeout).ConfigureAwait(false));
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		lock (semanticTokenUpdates)
-			Assert.HasCount(1, semanticTokenUpdates);
+		{
+			Assert.HasCount(2, semanticTokenUpdates);
+			Assert.AreEqual("variable", semanticTokenUpdates[0][0].Type);
+			Assert.AreEqual("function", semanticTokenUpdates[1][0].Type);
+		}
 
 		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 		Assert.AreEqual(6, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset);

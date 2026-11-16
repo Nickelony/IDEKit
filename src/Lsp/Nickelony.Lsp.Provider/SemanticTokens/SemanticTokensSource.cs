@@ -177,14 +177,24 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		await Requests
 			.RunAsync(
 				document,
-				effectiveToken => RequestAndStoreAsync(document, client, capabilities, cancellationToken: effectiveToken),
+
+				// Each attempt reads the capabilities again, so an attempt that follows a change of the legend decodes with the new one.
+				effectiveToken =>
+				{
+					NegotiatedServerCapabilities current = client.NegotiatedCapabilities;
+
+					return SupportsSemanticTokens(current)
+						? RequestAndStoreAsync(document, client, capabilities: current, cancellationToken: effectiveToken)
+						: Task.FromResult(true);
+				},
+
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 	}
 
-	// Reports whether the document is settled: false when the server rejected the request, so the coordinator asks again while the document
-	// keeps its version. A request that timed out, or that the server answered with nothing, is final.
+	// Reports whether the document is settled: false when the server rejected the request or the legend changed under it, so the coordinator asks
+	// again while the document keeps its version. A request that timed out, or that the server answered with nothing, is final.
 	private async Task<bool> RequestAndStoreAsync(
 		MirroredDocumentSnapshot document,
 		ILanguageServerClient client,
@@ -202,10 +212,14 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 		// RequestRunner retries once across a connection restart, so the response may come from a later generation than
 		// the one that negotiated this legend. A restart replays every tracked document, which refreshes its tokens, so a response
-		// is dropped, instead of decoded with another generation's legend, unless the connection and the legend are still the ones the
-		// request started from. A registration that leaves the legend alone changes neither, so it keeps the response.
-		if (!IsSameLegendOnSameConnection(client, connectionGeneration, capabilities))
+		// is dropped and the document is settled, instead of decoded with another generation's legend, unless the connection and the legend are
+		// still the ones the request started from. A legend that changed on the same connection has no restart replay behind it, so the document
+		// is asked again. A registration that leaves the legend alone changes neither, so it keeps the response.
+		if (client.ConnectionGeneration != connectionGeneration)
 			return true;
+
+		if (!HasSameLegend(client, capabilities))
+			return false;
 
 		if (data is null)
 		{
@@ -396,7 +410,17 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		await RangeRequests
 			.RunAsync(
 				document,
-				token => RequestRangeAndStoreAsync(document, client, capabilities, startOffset, endOffset, cancellationToken: token),
+
+				// Each attempt reads the capabilities again, so an attempt that follows a change of the legend decodes with the new one.
+				token =>
+				{
+					NegotiatedServerCapabilities current = client.NegotiatedCapabilities;
+
+					return current.SupportsSemanticTokensRange && current.SemanticTokenTypes.Count > 0
+						? RequestRangeAndStoreAsync(document, client, capabilities: current, startOffset, endOffset, cancellationToken: token)
+						: Task.FromResult(true);
+				},
+
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -435,14 +459,12 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			)
 			.ConfigureAwait(false);
 
-		if (
-			_context.Disposal.IsDisposed
-			|| cancellationToken.IsCancellationRequested
-			|| !IsSameLegendOnSameConnection(client, connectionGeneration, capabilities)
-		)
-		{
+		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested || client.ConnectionGeneration != connectionGeneration)
 			return true;
-		}
+
+		// The legend changed on the connection the request started on, which no restart replay follows, so the range is asked again.
+		if (!HasSameLegend(client, capabilities))
+			return false;
 
 		if (result.Response?.Data is not { } data)
 			return IsFinalWithoutData(result);
@@ -471,13 +493,10 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		return true;
 	}
 
-	// The legend numbers the types and modifiers of a token stream, and the connection generation names the session the stream belongs to, so
-	// an answer is decoded only while both are the ones the request started from.
-	private static bool IsSameLegendOnSameConnection(ILanguageServerClient client, long startedGeneration, NegotiatedServerCapabilities started)
+	// The legend numbers the types and modifiers of a token stream, so an answer is decoded only while the legend is the one the request
+	// started from.
+	private static bool HasSameLegend(ILanguageServerClient client, NegotiatedServerCapabilities started)
 	{
-		if (client.ConnectionGeneration != startedGeneration)
-			return false;
-
 		NegotiatedServerCapabilities current = client.NegotiatedCapabilities;
 
 		return current.SemanticTokenTypes.SequenceEqual(started.SemanticTokenTypes)

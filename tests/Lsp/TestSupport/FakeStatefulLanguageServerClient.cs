@@ -240,6 +240,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public Action? BeforeReturningStartResult { get; set; }
 	public Action? BeforeReturningHoverResponse { get; set; }
 	public Action? BeforePublishingConnectionUnavailable { get; set; }
+
+	/// <summary>Runs when <see cref="StopAsync"/> is called, before it ends the session; it may throw as a stop that races disposal does.</summary>
+	public Action? BeforeStopping { get; set; }
 	public int StartCallCount { get; private set; }
 	public int MarkConnectionUnhealthyCallCount { get; private set; }
 	public int DisposeCallCount { get; private set; }
@@ -355,6 +358,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	{
 		ThrowIfDisposed();
 		StopCallCount++;
+		BeforeStopping?.Invoke();
 
 		// A stopped client holds no session, so a start issues the next generation, and a ready session is announced as lost like the real one.
 		if (IsReady)

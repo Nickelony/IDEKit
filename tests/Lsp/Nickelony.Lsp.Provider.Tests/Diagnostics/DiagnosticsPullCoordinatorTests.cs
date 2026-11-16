@@ -312,6 +312,84 @@ public sealed class DiagnosticsPullCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task Trigger_WhenTheRunnerRepeatsThePullOnANewSession_SendsNoResultIdOfTheEndedSession()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
+
+		var sent = new List<string?>();
+
+		fixture.Client.SendRequestHandler = (_, parameters, _) =>
+		{
+			sent.Add(((DocumentDiagnosticParams)parameters).PreviousResultId);
+
+			// The session ends under the first attempt, so the runner repeats the request on the session that replaced it.
+			if (sent.Count == 1)
+			{
+				fixture.Client.ConnectionGeneration++;
+				throw new LanguageServerConnectionSupersededException();
+			}
+
+			return Task.FromResult<object?>(FullReport("r2"));
+		};
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreSequenceEqual(["r1", null], sent);
+	}
+
+	[TestMethod]
+	public async Task Trigger_WhenTheServerStopsRegisteringASourceAndTheOtherAnswersUnchanged_ShowsOnlyTheRemainingSource()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
+
+		fixture.Client.DiagnosticIdentifiers = ["document"];
+
+		fixture.Client.SendRequestHandler = static (_, _, _) =>
+			Task.FromResult<object?>(new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "a", null));
+
+		int raisedBefore = fixture.Raised.Count;
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreSequenceEqual(["from document"], [.. stored[^1].Diagnostics!.Select(static item => item.Message)]);
+		Assert.AreEqual(raisedBefore + 1, fixture.Raised.Count, "The host is told that the dropped source's diagnostics are gone.");
+	}
+
+	[TestMethod]
+	public async Task Trigger_WhenTheServerStopsRegisteringTheOnlySourceThatReported_ShowsNoDiagnostics()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
+
+		fixture.Client.DiagnosticIdentifiers = ["document"];
+
+		fixture.Client.SendRequestHandler = static (_, _, _) =>
+			Task.FromResult<object?>(new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "a", null));
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.IsEmpty(stored[^1].Diagnostics!);
+	}
+
+	[TestMethod]
 	public void ApplyReportCore_AfterTheConnectionWasReplaced_DropsTheItemsOfTheEarlierSession()
 	{
 		var stored = new List<PublishDiagnosticsParams>();

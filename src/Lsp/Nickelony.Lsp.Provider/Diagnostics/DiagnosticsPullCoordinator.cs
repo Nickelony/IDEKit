@@ -161,7 +161,7 @@ internal sealed class DiagnosticsPullCoordinator
 		// A retry pulls only the sources that failed, so a source that answered is not asked again.
 		IReadOnlyList<string?> pending = _context.Client?.NegotiatedCapabilities.DiagnosticIdentifiers is { Count: > 0 } stated ? stated : [null];
 
-		RetainSources(document.DocumentUri, pending);
+		RetainSources(document, pending);
 
 		await _requests
 			.RunAsync(
@@ -234,19 +234,26 @@ internal sealed class DiagnosticsPullCoordinator
 		CancellationToken cancellationToken
 	)
 	{
+		// The parameters are built at each send, so an attempt that the runner repeats on a new session carries the result id of that session
+		// and not the one of the session that ended.
 		return _requestRunner.SendClassifiedAsync(
-			ServerRequest.Create(
+			new ServerRequest<DocumentDiagnosticReportPayload?>(
 				LspMethodNames.DocumentDiagnostic,
 
-				new DocumentDiagnosticParams(
-					new TextDocumentIdentifier(document.DocumentUri.ToString()),
-					GetResultId(document.DocumentUri, identifier)
-				)
-				{
-					Identifier = identifier,
-				},
+				(client, token) =>
+					LanguageServerClientExtensions.RequestDocumentDiagnosticAsync(
+						client,
 
-				LanguageServerClientExtensions.RequestDocumentDiagnosticAsync
+						new DocumentDiagnosticParams(
+							new TextDocumentIdentifier(document.DocumentUri.ToString()),
+							GetResultId(document.DocumentUri, identifier)
+						)
+						{
+							Identifier = identifier,
+						},
+
+						token
+					)
 			),
 
 			cancellationToken
@@ -381,13 +388,47 @@ internal sealed class DiagnosticsPullCoordinator
 		return sources.ConnectionGeneration == (_context.Client?.ConnectionGeneration ?? 0) ? sources.GetResultId(identifier) : null;
 	}
 
-	/// <summary>Forgets the sources of a document that the server no longer registers.</summary>
-	/// <param name="documentUri">The document.</param>
+	/// <summary>
+	/// Forgets the sources of a document that the server stopped registering, and shows the reports of the sources
+	/// that remain.
+	/// </summary>
+	/// <param name="document">The tracked document snapshot the pull runs for.</param>
 	/// <param name="identifiers">The identifiers of the sources the server registers now.</param>
-	private void RetainSources(DocumentUri documentUri, IReadOnlyList<string?> identifiers)
+	/// <remarks>
+	/// The remaining sources may answer that nothing changed, which would leave the diagnostics
+	/// of the dropped source in the shown report, so the merged report of the remaining sources is stored
+	/// and raised here. The state of an earlier session is skipped, because its reports are never shown again.
+	/// </remarks>
+	private void RetainSources(MirroredDocumentSnapshot document, IReadOnlyList<string?> identifiers)
 	{
-		if (_sources.TryGetValue(documentUri, out DocumentPullState? sources))
-			sources.Retain(identifiers);
+		if (
+			!_sources.TryGetValue(document.DocumentUri, out DocumentPullState? sources)
+			|| sources.ConnectionGeneration != (_context.Client?.ConnectionGeneration ?? 0)
+		)
+		{
+			return;
+		}
+
+		IReadOnlyList<Diagnostic>? diagnostics;
+		long applied;
+
+		lock (sources.Gate)
+		{
+			if (!sources.Retain(identifiers))
+				return;
+
+			var parameters = new PublishDiagnosticsParams(document.DocumentUri.ToString(), document.Version, sources.MergeRemaining());
+
+			diagnostics = _mapAndStore(parameters, document);
+
+			if (_context.Disposal.IsDisposed || diagnostics is null)
+				return;
+
+			applied = sources.MarkApplied();
+		}
+
+		if (sources.IsLatest(applied))
+			_raiseUpdated(document.HostDocumentUri, diagnostics, _context.Documents.GetVersionNumber(document.DocumentUri, document.Version));
 	}
 
 	/// <summary>The result id and last full report of each diagnostic source of one document.</summary>
@@ -405,10 +446,20 @@ internal sealed class DiagnosticsPullCoordinator
 
 		/// <summary>Drops the sources that are not in <paramref name="identifiers"/>.</summary>
 		/// <param name="identifiers">The identifiers of the sources that remain.</param>
-		internal void Retain(IReadOnlyList<string?> identifiers)
+		/// <returns>
+		/// <see langword="true"/> when a dropped source had reported diagnostics,
+		/// so the shown report changes; otherwise, <see langword="false"/>.
+		/// </returns>
+		internal bool Retain(IReadOnlyList<string?> identifiers)
 		{
 			lock (Gate)
-				_states.RemoveAll(state => !identifiers.Any(identifier => Key(identifier) == state.Key));
+			{
+				bool droppedReport = _states.Any(state => state.Items is not null && !IsRetained(state, identifiers));
+
+				_states.RemoveAll(state => !IsRetained(state, identifiers));
+
+				return droppedReport;
+			}
 		}
 
 		/// <summary>The lock that makes the merge, the store and the commit of one report a single step.</summary>
@@ -474,6 +525,32 @@ internal sealed class DiagnosticsPullCoordinator
 			}
 		}
 
+		/// <summary>Builds the diagnostics of the sources that hold a report.</summary>
+		/// <returns>The diagnostics of every source in order, which is empty when no source holds one.</returns>
+		internal List<DiagnosticPayload> MergeRemaining()
+		{
+			lock (Gate)
+			{
+				var merged = new List<DiagnosticPayload>();
+
+				foreach (SourceState state in _states)
+				{
+					if (state.Items is not null)
+						merged.AddRange(state.Items);
+				}
+
+				return merged;
+			}
+		}
+
+		/// <summary>Records a report that was stored without a source's new answer.</summary>
+		/// <returns>A sequence number that <see cref="IsLatest"/> compares with the newest commit.</returns>
+		internal long MarkApplied()
+		{
+			lock (Gate)
+				return ++_applied;
+		}
+
 		/// <summary>Records the report a source's accepted payload came from.</summary>
 		/// <param name="identifier">The identifier of the reporting source.</param>
 		/// <param name="resultId">The id the report carried.</param>
@@ -500,6 +577,9 @@ internal sealed class DiagnosticsPullCoordinator
 		}
 
 		private static string Key(string? identifier) => identifier ?? string.Empty;
+
+		private static bool IsRetained(SourceState state, IReadOnlyList<string?> identifiers) =>
+			identifiers.Any(identifier => Key(identifier) == state.Key);
 
 		private SourceState? Find(string? identifier) => _states.Find(state => state.Key == Key(identifier));
 

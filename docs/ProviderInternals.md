@@ -131,7 +131,10 @@ A start runs these phases in order, and each member documents the state it fence
 2. `TryReuseHealthyConnectionAsync` restores workspace watching on a started, ready connection without taking
    the lock.
 3. `JoinSharedRestartAsync` makes every caller of a down connection wait for one restart that runs without a
-   caller token, so a canceled caller leaves the wait and the restart goes on for the others; disposal ends it.
+   caller token, so a canceled caller leaves the wait and the restart goes on for the others; disposal ends it. The
+   restart clears its shared task before it releases the startup lock, so a caller that takes the lock next starts
+   a restart of its own and never joins one that ended. A restart that faults after every caller left has its fault
+   read, so no unobserved task exception reaches the host.
 4. `TryJoinCompletedStartAsync` joins a start that completed while the caller waited for the lock.
 5. `PrepareReopen` captures the documents a restart owes, or resumes the remainder of an interrupted replay.
 6. `EnsureClientStartedAsync` starts the client if needed and reads the connection generation of its session.
@@ -209,8 +212,10 @@ while the document keeps the version it was requested for. LuaLS, for one, rejec
 request with `ContentModified` when any workspace file changes, so without the retry a change to another
 document would leave the cached tokens describing older text until the next edit. A request that timed out, or
 that the server answered with `null`, is final and is not retried: the retry of a timeout waits as long for a
-slow server, and every timeout counts toward the restart threshold, so one refresh would end the session. A pull of
-several sources asks again only for the sources that the server rejected. The waits run on the provider's
+slow server, and a retry would add a timeout to the streak toward the restart threshold. The requests of one refresh,
+such as a pull and a semantic-token request, time out together and count as one (see the timeout bookkeeping under
+`RequestRunner`), so a slow first answer does not end the session. A pull of several sources asks again only for the
+sources that the server rejected. The waits run on the provider's
 `TimeProvider`, the one the refresh debouncer uses, so a test advances a fake clock instead of sleeping.
 
 ## `DocumentRefreshDebouncer`
@@ -271,6 +276,10 @@ deltas and the stored stream belongs to the current generation, and applies the 
 set replaces the stream. A delta that fails, answers nothing or sends edits that do not fit drops the stream, so the retry asks
 for the full set. The stream is kept even when the tracker declines the decoded tokens as stale, because the next delta names
 that result id.
+
+A full or range request whose answer arrives after the legend changed on the same connection drops the answer
+and asks again with the new legend, because no restart replay follows a legend change. An answer from a replaced
+connection is dropped without a new request, because the restart replays the document.
 
 A range request runs on a coordinator of its own, so a newer range request cancels only an earlier range request and never the
 refresh of the whole document. The source remembers the highest document version whose full or delta result the tracker
@@ -516,6 +525,10 @@ reaches the runner as a `ServerRequest`: the call through a typed request method
 - Timeout bookkeeping is per connection generation and resets when a request settles on its generation or a
   new generation finishes starting. A settlement from a superseded generation is ignored, so a late success
   cannot mask consecutive timeouts on the active one.
+- Timeouts of requests that waited together count once: a timeout whose request started before the last counted
+  timeout of its generation is not counted, so the pull and the token request that one document change sends add one
+  to the streak when a slow server answers neither. A server that answers nothing still ends the session, because
+  each request that starts after a counted timeout adds one.
 
 The `Provider/Pipeline` folder sends requests to the server under that policy, and
 `Nickelony.Toolkit.AsyncCoordination.Requests` decides which of an editor's own requests may publish. The
@@ -629,8 +642,13 @@ applies each report when it arrives, so the quick source of a document shows bef
 document keeps the result id and the last full report of every source. A full report of one source replaces that
 source's earlier report, and the payload that reaches the diagnostics cache holds the reports of all the sources in the
 order they first reported, so one source never erases another. An unchanged report keeps the report it refers to. A
-server with a single source gets its payload unchanged. The sources of a document apply one at a time, and a report that
-a newer report of another source already covers does not raise the update event.
+server with a single source gets its payload unchanged. The sources of a document apply one at a time, and a report
+that a newer report of another source already covers does not raise the update event.
+
+A pull drops the sources that the server stopped registering. When a dropped source had reported diagnostics, the
+merged report of the sources that remain is stored and raised at once, because the remaining sources may answer that
+nothing changed. A request that the runner repeats after a restart builds its parameters again, so it carries the
+result id of the new session and never the one of the ended session.
 
 ## Diagnostics version fence
 
