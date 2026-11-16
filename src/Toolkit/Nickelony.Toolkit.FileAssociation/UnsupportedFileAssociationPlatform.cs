@@ -9,7 +9,7 @@ internal sealed class UnsupportedFileAssociationPlatform : IFileAssociationPlatf
 
 	public FileAssociationResult Set(FileAssociationRequest request) => new(FileAssociationOutcome.Unsupported);
 
-	public FileAssociationResult Clear(string extension) => new(FileAssociationOutcome.Unsupported);
+	public FileAssociationResult Clear(string extension, string identifier) => new(FileAssociationOutcome.Unsupported);
 
 	public string? GetAssociatedExecutable(string extension) => null;
 }

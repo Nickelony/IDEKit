@@ -28,6 +28,19 @@ internal sealed class FakeFileClassStore : IFileClassStore
 		values[name] = value;
 	}
 
+	public bool DeleteValue(string path, string name)
+	{
+		if (!_keys.TryGetValue(path, out Dictionary<string, string>? values) || !values.Remove(name))
+			return false;
+
+		bool hasSubKey = _keys.Keys.Any(key => key.StartsWith(path + "\\", StringComparison.OrdinalIgnoreCase));
+
+		if (values.Count == 0 && !hasSubKey)
+			_ = _keys.Remove(path);
+
+		return true;
+	}
+
 	public bool DeleteTree(string path)
 	{
 		string[] doomed =

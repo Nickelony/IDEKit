@@ -37,7 +37,7 @@ Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.get -> Nickelony
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationService
 Nickelony.Toolkit.FileAssociation.FileAssociationService.CanApplyAtRunTime.get -> bool
-Nickelony.Toolkit.FileAssociation.FileAssociationService.Clear(string! extension) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
+Nickelony.Toolkit.FileAssociation.FileAssociationService.Clear(string! extension, string! openWith, string? identifier = null) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
 Nickelony.Toolkit.FileAssociation.FileAssociationService.FileAssociationService() -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationService.GetAssociatedExecutable(string! extension) -> string?
 Nickelony.Toolkit.FileAssociation.FileAssociationService.IsAssociatedWith(string! extension, string! executablePath) -> bool

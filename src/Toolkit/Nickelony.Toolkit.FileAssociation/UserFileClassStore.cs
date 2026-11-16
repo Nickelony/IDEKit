@@ -22,6 +22,24 @@ internal sealed class UserFileClassStore : IFileClassStore
 		key.SetValue(name, value, RegistryValueKind.String);
 	}
 
+	public bool DeleteValue(string path, string name)
+	{
+		using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(ClassesPath + path, writable: true))
+		{
+			if (key is null || key.GetValue(name, null) is null)
+				return false;
+
+			key.DeleteValue(name);
+
+			if (key.SubKeyCount > 0 || key.ValueCount > 0)
+				return true;
+		}
+
+		Registry.CurrentUser.DeleteSubKey(ClassesPath + path, throwOnMissingSubKey: false);
+
+		return true;
+	}
+
 	public bool DeleteTree(string path)
 	{
 		using RegistryKey? existing = Registry.CurrentUser.OpenSubKey(ClassesPath + path);

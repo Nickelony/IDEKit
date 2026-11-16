@@ -10,7 +10,8 @@ internal interface IFileAssociationPlatform
 
 	FileAssociationResult Set(FileAssociationRequest request);
 
-	FileAssociationResult Clear(string extension);
+	/// <summary>Removes the association that the identifier names, and no other registration.</summary>
+	FileAssociationResult Clear(string extension, string identifier);
 
 	/// <summary>Finds the executable the operating system opens files of the extension with.</summary>
 	/// <returns>

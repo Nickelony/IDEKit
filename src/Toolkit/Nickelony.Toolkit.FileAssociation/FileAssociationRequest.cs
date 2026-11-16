@@ -154,13 +154,29 @@ public sealed record FileAssociationRequest
 		return extension;
 	}
 
-	/// <summary>Composes the identifier that <see cref="Identifier"/> falls back to.</summary>
-	internal string ResolveIdentifier()
-	{
-		if (_identifier is not null)
-			return _identifier;
+	/// <summary>
+	/// Resolves the identifier of this request as <see cref="ResolveIdentifier(string, string, string?)"/> does.
+	/// </summary>
+	internal string ResolveIdentifier() => ResolveIdentifier(_openWith, _extension, _identifier);
 
-		string name = $"{Path.GetFileNameWithoutExtension(_openWith)}.{_extension[1..]}";
+	/// <summary>
+	/// Resolves the identifier that names an association: <paramref name="identifier"/> when given,
+	/// otherwise the one composed from the executable name and the extension.
+	/// </summary>
+	/// <param name="openWith">The full path of the executable.</param>
+	/// <param name="extension">The extension with its leading dot.</param>
+	/// <param name="identifier">The explicit identifier, or <see langword="null"/>.</param>
+	/// <returns>The identifier.</returns>
+	/// <exception cref="ArgumentException">The extension, the path or the identifier is not valid.</exception>
+	internal static string ResolveIdentifier(string openWith, string extension, string? identifier)
+	{
+		_ = ValidateExtension(extension, nameof(extension));
+		_ = ValidatePath(openWith, nameof(openWith));
+
+		if (identifier is not null)
+			return ValidateIdentifier(identifier, nameof(identifier));
+
+		string name = $"{Path.GetFileNameWithoutExtension(openWith)}.{extension[1..]}";
 		char[] characters = [.. name.Select(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' ? character : '_')];
 
 		return characters.Length > MaxIdentifierLength

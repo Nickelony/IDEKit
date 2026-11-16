@@ -53,20 +53,36 @@ public sealed class FileAssociationService
 	}
 
 	/// <summary>
-	/// Removes the association that the current user has for an extension, and on Windows leaves a choice
-	/// for another program alone.
+	/// Removes the association that this application registered for an extension, and leaves the registration
+	/// of every other program alone.
 	/// </summary>
 	/// <param name="extension">The extension with its leading dot, such as <c>.prj2</c>.</param>
+	/// <param name="openWith">The full path of the executable that <see cref="Set"/> registered.</param>
+	/// <param name="identifier">
+	/// The <see cref="FileAssociationRequest.Identifier"/> that <see cref="Set"/> used,
+	/// or <see langword="null"/> when the request left it unset.
+	/// </param>
 	/// <returns>
-	/// The result; <see cref="FileAssociationOutcome.Unchanged"/> when the user has no association for the extension.
+	/// The result; <see cref="FileAssociationOutcome.Unchanged"/> when this application has no association
+	/// for the extension.
 	/// </returns>
-	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>
-	public FileAssociationResult Clear(string extension)
+	/// <exception cref="ArgumentException">
+	/// <paramref name="extension"/> is not a valid extension,
+	/// <paramref name="openWith"/> is not a fully qualified path,
+	/// or <paramref name="identifier"/> is not a valid identifier.
+	/// </exception>
+	/// <remarks>
+	/// The identifier resolves as <see cref="Set"/> resolves it, so the same three
+	/// values name the same association. Windows resets the default of the extension only when it names the identifier,
+	/// deletes only the identifier's own registration, and leaves a choice that names another program.
+	/// Linux deletes only the desktop entry and the MIME package that carry the identifier.
+	/// </remarks>
+	public FileAssociationResult Clear(string extension, string openWith, string? identifier = null)
 	{
 		ArgumentNullException.ThrowIfNull(extension);
+		ArgumentNullException.ThrowIfNull(openWith);
 
-		FileAssociationRequest.ValidateExtension(extension, nameof(extension));
-		return _platform.Clear(extension);
+		return _platform.Clear(extension, FileAssociationRequest.ResolveIdentifier(openWith, extension, identifier));
 	}
 
 	/// <summary>Finds the executable that opens files of an extension.</summary>

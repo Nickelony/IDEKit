@@ -16,7 +16,7 @@ public sealed class FileAssociationServiceTests
 
 		Assert.IsFalse(service.CanApplyAtRunTime);
 		Assert.AreEqual(FileAssociationOutcome.DeclaredAtBuildTime, service.Set(FileAssociationTestHelpers.Request()).Outcome);
-		Assert.AreEqual(FileAssociationOutcome.DeclaredAtBuildTime, service.Clear(".prj2").Outcome);
+		Assert.AreEqual(FileAssociationOutcome.DeclaredAtBuildTime, service.Clear(".prj2", FileAssociationTestHelpers.Executable).Outcome);
 		Assert.IsNull(service.GetAssociatedExecutable(".prj2"));
 	}
 
@@ -27,7 +27,7 @@ public sealed class FileAssociationServiceTests
 
 		Assert.IsFalse(service.CanApplyAtRunTime);
 		Assert.AreEqual(FileAssociationOutcome.Unsupported, service.Set(FileAssociationTestHelpers.Request()).Outcome);
-		Assert.AreEqual(FileAssociationOutcome.Unsupported, service.Clear(".prj2").Outcome);
+		Assert.AreEqual(FileAssociationOutcome.Unsupported, service.Clear(".prj2", FileAssociationTestHelpers.Executable).Outcome);
 	}
 
 	[TestMethod]
@@ -64,8 +64,44 @@ public sealed class FileAssociationServiceTests
 	{
 		var registry = new FakeFileClassStore();
 
-		Assert.ThrowsExactly<ArgumentException>(() => Windows(registry).Clear("prj2"));
+		Assert.ThrowsExactly<ArgumentException>(() => Windows(registry).Clear("prj2", FileAssociationTestHelpers.Executable));
 		Assert.AreEqual(0, registry.NotifyCount);
+	}
+
+	[TestMethod]
+	public void Clear_AnInvalidExecutableOrIdentifier_ThrowsBeforeTheRegistryIsTouched()
+	{
+		var registry = new FakeFileClassStore();
+		FileAssociationService service = Windows(registry);
+
+		Assert.ThrowsExactly<ArgumentException>(() => service.Clear(".prj2", "Tomb Editor.exe"));
+		Assert.ThrowsExactly<ArgumentException>(() => service.Clear(".prj2", FileAssociationTestHelpers.Executable, "not valid"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => service.Clear(".prj2", null!));
+		Assert.AreEqual(0, registry.NotifyCount);
+	}
+
+	[TestMethod]
+	public void Clear_TheExecutableOfASet_RemovesTheAssociationTheSetDerived()
+	{
+		var registry = new FakeFileClassStore();
+		FileAssociationService service = Windows(registry);
+		_ = service.Set(FileAssociationTestHelpers.Request());
+
+		Assert.AreEqual(FileAssociationOutcome.Applied, service.Clear(".prj2", FileAssociationTestHelpers.Executable).Outcome);
+		Assert.AreEqual(0, registry.KeyCount);
+	}
+
+	[TestMethod]
+	public void Clear_AnExplicitIdentifier_RemovesTheAssociationOfThatIdentifierAndNoOther()
+	{
+		var registry = new FakeFileClassStore();
+		FileAssociationService service = Windows(registry);
+
+		_ = service.Set(FileAssociationTestHelpers.Request() with { Identifier = "TombEditor.Project" });
+
+		Assert.AreEqual(FileAssociationOutcome.Unchanged, service.Clear(".prj2", FileAssociationTestHelpers.Executable).Outcome);
+		Assert.AreEqual(FileAssociationOutcome.Applied, service.Clear(".prj2", FileAssociationTestHelpers.Executable, "TombEditor.Project").Outcome);
+		Assert.AreEqual(0, registry.KeyCount);
 	}
 
 	[TestMethod]

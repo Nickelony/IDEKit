@@ -36,13 +36,13 @@ public sealed class UserFileClassStoreTests
 			using (RegistryKey? key = Registry.CurrentUser.OpenSubKey($@"Software\Classes\{request.ResolveIdentifier()}\shell\open\command"))
 				Assert.AreEqual($"\"{FileAssociationTestHelpers.Executable}\" \"%1\"", key?.GetValue(string.Empty));
 
-			Assert.AreEqual(FileAssociationOutcome.Applied, service.Clear(extension).Outcome);
+			Assert.AreEqual(FileAssociationOutcome.Applied, service.Clear(extension, FileAssociationTestHelpers.Executable).Outcome);
 			Assert.IsNull(service.GetAssociatedExecutable(extension));
-			Assert.AreEqual(FileAssociationOutcome.Unchanged, service.Clear(extension).Outcome);
+			Assert.AreEqual(FileAssociationOutcome.Unchanged, service.Clear(extension, FileAssociationTestHelpers.Executable).Outcome);
 		}
 		finally
 		{
-			_ = service.Clear(extension);
+			_ = service.Clear(extension, FileAssociationTestHelpers.Executable);
 		}
 	}
 }

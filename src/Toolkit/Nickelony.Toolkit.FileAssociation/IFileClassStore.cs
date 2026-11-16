@@ -15,6 +15,13 @@ internal interface IFileClassStore
 
 	void SetValue(string path, string name, string value);
 
+	/// <summary>
+	/// Deletes a value from the user's hive, and the key too when that leaves it with no value and no subkey;
+	/// an empty name deletes the default value.
+	/// </summary>
+	/// <returns><see langword="true"/> when the value existed.</returns>
+	bool DeleteValue(string path, string name);
+
 	/// <summary>Deletes a key with everything below it from the user's hive.</summary>
 	/// <returns><see langword="true"/> when the key existed.</returns>
 	bool DeleteTree(string path);

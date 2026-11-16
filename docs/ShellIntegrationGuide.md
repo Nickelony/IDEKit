@@ -24,7 +24,7 @@ if (result.Outcome is FileAssociationOutcome.Failed)
     ShowError(result.Detail);
 
 bool associated = service.IsAssociatedWith(".prj2", @"C:\Program Files\Tomb Editor\TombEditor.exe");
-service.Clear(".prj2");
+service.Clear(".prj2", @"C:\Program Files\Tomb Editor\TombEditor.exe");
 ```
 
 One request model fits every platform, and the outcome says what the platform did with it.
@@ -55,8 +55,10 @@ A machine-wide association is never touched, so it applies again after a `Clear`
   become the program for the extension. `Set` then deletes a choice that names another program, so the association
   takes effect.
 - **A choice that names this association stays.** It is the user's yes, whatever the request says.
-- **`Clear` removes the extension, its identifier and a choice that names that identifier.** A choice that names another
-  program stays, because it is the user's.
+- **`Clear` removes this application's registration only.** It resets the default of the extension when the default
+  names the identifier, deletes the identifier's own registration, and deletes a choice that names the identifier.
+  A choice that names another program stays, because it is the user's. Another program's registration of the same
+  extension, such as an editor that serves several extensions, stays as well.
 
 `GetAssociatedExecutable` follows the choice of the shell first, then the merged classes of the user and the machine.
 
@@ -71,6 +73,8 @@ folder, and `xdg-mime default` makes the entry the default application of the ty
   [`IconThemeWriter`](#linux-icon-theme) installs, and wins over `IconPath`. A file manager picks the icon of a file from
   the icon theme, which the service does not install.
 - **The entry has `NoDisplay=true`.** It stays out of the application menu.
+- **`Clear` deletes the two files that carry the identifier.** A desktop entry or a MIME package of another program
+  stays, even when it declares the same glob.
 - **`Clear` leaves one line of `mimeapps.list`.** The line names a type that the clear deleted, and `xdg-mime` has no
   command to remove it.
 - **A missing tool is a `Failed` outcome.** `Detail` names the tool.

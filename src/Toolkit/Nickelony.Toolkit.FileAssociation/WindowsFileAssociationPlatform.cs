@@ -62,22 +62,21 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		}
 	}
 
-	public FileAssociationResult Clear(string extension)
+	public FileAssociationResult Clear(string extension, string identifier)
 	{
 		try
 		{
-			string? identifier = registry.GetValue(extension, string.Empty);
+			bool removed = false;
 
-			bool removed = registry.DeleteTree(extension);
+			// The default of the extension may name another program's identifier, which this application never registered.
+			if (string.Equals(registry.GetValue(extension, string.Empty), identifier, StringComparison.OrdinalIgnoreCase))
+				removed |= registry.DeleteValue(extension, string.Empty);
 
-			if (!string.IsNullOrEmpty(identifier))
-			{
-				removed |= registry.DeleteTree(identifier);
+			removed |= registry.DeleteTree(identifier);
 
-				// A choice that names the association removed here would point at nothing, and a choice that names another program is the user's.
-				if (string.Equals(registry.GetUserChoice(extension), identifier, StringComparison.OrdinalIgnoreCase))
-					removed |= registry.DeleteUserChoice(extension);
-			}
+			// A choice that names the association removed here would point at nothing, and a choice that names another program is the user's.
+			if (string.Equals(registry.GetUserChoice(extension), identifier, StringComparison.OrdinalIgnoreCase))
+				removed |= registry.DeleteUserChoice(extension);
 
 			if (!removed)
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);

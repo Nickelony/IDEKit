@@ -207,7 +207,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		_ = Platform().Set(FileAssociationTestHelpers.Request());
 		int before = _runner.CommandLines.Count;
 
-		FileAssociationResult result = Platform().Clear(".prj2");
+		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
 		Assert.IsFalse(File.Exists(DesktopPath));
@@ -225,7 +225,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		_ = Platform().Set(FileAssociationTestHelpers.Request(".prj2"));
 		_ = Platform().Set(FileAssociationTestHelpers.Request(".wad2"));
 
-		_ = Platform().Clear(".prj2");
+		_ = Platform().Clear(".prj2", Identifier);
 
 		Assert.IsTrue(File.Exists(Path.Combine(path1: _dataHome, path2: "mime", path3: "packages", path4: "Tomb_Editor.wad2.xml")));
 		Assert.IsTrue(File.Exists(Path.Combine(_dataHome, "applications", "Tomb_Editor.wad2.desktop")));
@@ -234,21 +234,59 @@ public sealed class LinuxFileAssociationPlatformTests
 	[TestMethod]
 	public void Clear_NothingWasSet_ReportsUnchangedAndRunsNoTool()
 	{
-		FileAssociationResult result = Platform().Clear(".prj2");
+		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
 		Assert.IsEmpty(_runner.CommandLines);
 	}
 
 	[TestMethod]
-	public void Clear_APackageThatIsNoXml_IsSkipped()
+	public void Clear_APackageAndAnEntryOfAnotherProgramThatDeclareTheSameGlob_AreLeftAlone()
 	{
 		string packages = Path.Combine(_dataHome, "mime", "packages");
-		_ = Directory.CreateDirectory(packages);
-		File.WriteAllText(Path.Combine(packages, "broken.xml"), "<not closed");
+		string applications = Path.Combine(_dataHome, "applications");
 
-		Assert.AreEqual(FileAssociationOutcome.Unchanged, Platform().Clear(".prj2").Outcome);
+		_ = Directory.CreateDirectory(packages);
+		_ = Directory.CreateDirectory(applications);
+
+		string otherPackage = Path.Combine(packages, "code-prj2.xml");
+		string otherEntry = Path.Combine(applications, "code-prj2.desktop");
+
+		File.WriteAllText(
+			otherPackage,
+			"<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\"><mime-type type=\"text/x-prj2\"><glob pattern=\"*.prj2\"/></mime-type></mime-info>"
+		);
+
+		File.WriteAllText(otherEntry, "[Desktop Entry]\nType=Application\nExec=/usr/bin/code %F\n");
+
+		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
+
+		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
+		Assert.IsEmpty(_runner.CommandLines);
+		Assert.IsTrue(File.Exists(otherPackage));
+		Assert.IsTrue(File.Exists(otherEntry));
 	}
+
+	[TestMethod]
+	public void Clear_AfterASetAndAnotherProgramsFiles_RemovesOnlyTheFilesOfTheIdentifier()
+	{
+		string applications = Path.Combine(_dataHome, "applications");
+		string otherEntry = Path.Combine(applications, "code-prj2.desktop");
+
+		_ = Platform().Set(FileAssociationTestHelpers.Request());
+		File.WriteAllText(otherEntry, "[Desktop Entry]\nType=Application\nExec=/usr/bin/code %F\n");
+
+		FileAssociationResult result = Platform().Clear(".prj2", Identifier);
+
+		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
+		Assert.IsFalse(File.Exists(DesktopPath));
+		Assert.IsFalse(File.Exists(PackagePath));
+		Assert.IsTrue(File.Exists(otherEntry));
+	}
+
+	[TestMethod]
+	public void EscapeValue_ALineBreakOrATab_IsEscapedSoItCannotStartAnotherKey() =>
+		Assert.AreEqual(@"a\\b\nInjected=1\r\t", LinuxFileAssociationPlatform.EscapeValue("a\\b\nInjected=1\r\t"));
 
 	[TestMethod]
 	public void GetAssociatedExecutable_WhenTheTypeAndTheDefaultAreKnown_ReadsTheExecKey()

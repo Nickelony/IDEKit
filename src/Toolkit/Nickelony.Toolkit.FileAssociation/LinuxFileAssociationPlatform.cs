@@ -12,8 +12,8 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// <remarks>
 /// The MIME type is <c>application/x-{identifier}</c> with one glob for the extension.
 /// The desktop entry carries <c>NoDisplay=true</c>, which keeps it out of the application menu. The default application
-/// is recorded in <c>mimeapps.list</c> by <c>xdg-mime</c>; clearing an association removes the files
-/// and leaves that line, which names a type that the clear deleted.
+/// is recorded in <c>mimeapps.list</c> by <c>xdg-mime</c>; clearing an association removes the two files that carry
+/// its identifier and leaves that line, which names a type that the clear deleted.
 /// </remarks>
 internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 {
@@ -89,26 +89,15 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 	}
 
-	public FileAssociationResult Clear(string extension)
+	public FileAssociationResult Clear(string extension, string identifier)
 	{
-		string pattern = $"*{extension}";
-		bool removed = false;
+		string packagePath = Path.Combine(_packagesDirectory, $"{identifier}.xml");
+		string desktopPath = Path.Combine(_applicationsDirectory, $"{identifier}.desktop");
 
 		try
 		{
-			if (!Directory.Exists(_packagesDirectory))
-				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
-
-			foreach (string package in Directory.EnumerateFiles(_packagesDirectory, "*.xml"))
-			{
-				if (!DeclaresGlob(package, pattern))
-					continue;
-
-				File.Delete(package);
-				File.Delete(Path.Combine(_applicationsDirectory, $"{Path.GetFileNameWithoutExtension(package)}.desktop"));
-
-				removed = true;
-			}
+			// Another program's package may declare the same glob, so only the files that carry this identifier are ours.
+			bool removed = DeleteIfExists(packagePath) | DeleteIfExists(desktopPath);
 
 			if (!removed)
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
@@ -180,7 +169,17 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 
 	private static string MimeTypeOf(string identifier) => $"application/x-{identifier.ToLowerInvariant()}";
 
-	private static string EscapeValue(string value) => value.Replace("\\", "\\\\", StringComparison.Ordinal);
+	/// <summary>
+	/// Escapes a value of a desktop entry key: a backslash, and the characters that would end the line.
+	/// </summary>
+	internal static string EscapeValue(string value)
+	{
+		return value
+			.Replace("\\", "\\\\", StringComparison.Ordinal)
+			.Replace("\n", "\\n", StringComparison.Ordinal)
+			.Replace("\r", "\\r", StringComparison.Ordinal)
+			.Replace("\t", "\\t", StringComparison.Ordinal);
+	}
 
 	private static string BuildDesktopEntry(FileAssociationRequest request, string mimeType)
 	{
@@ -225,29 +224,21 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		return $"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n{document}\n";
 	}
 
-	private static bool DeclaresGlob(string packagePath, string pattern)
-	{
-		try
-		{
-			return XDocument
-				.Load(packagePath)
-				.Descendants()
-				.Any(element =>
-					element.Name.LocalName == "glob"
-					&& string.Equals((string?)element.Attribute("pattern"), pattern, StringComparison.OrdinalIgnoreCase)
-				);
-		}
-		catch (System.Xml.XmlException)
-		{
-			return false;
-		}
-	}
-
 	private static string[] DefaultSystemDataDirectories()
 	{
 		return Environment.GetEnvironmentVariable("XDG_DATA_DIRS") is { Length: > 0 } configured
 			? [.. configured.Split(':', StringSplitOptions.RemoveEmptyEntries)]
 			: ["/usr/local/share", "/usr/share"];
+	}
+
+	private static bool DeleteIfExists(string path)
+	{
+		if (!File.Exists(path))
+			return false;
+
+		File.Delete(path);
+
+		return true;
 	}
 
 	private static bool WriteIfDifferent(string path, string content)

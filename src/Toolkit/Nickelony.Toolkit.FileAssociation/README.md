@@ -28,7 +28,7 @@ FileAssociationResult result = service.Set(new FileAssociationRequest
 });
 
 bool associated = service.IsAssociatedWith(".prj2", @"C:\Program Files\Tomb Editor\TombEditor.exe");
-service.Clear(".prj2");
+service.Clear(".prj2", @"C:\Program Files\Tomb Editor\TombEditor.exe");
 ```
 
 ## Remarks
@@ -36,6 +36,7 @@ service.Clear(".prj2");
 - **No administrator rights.** Windows writes below `HKEY_CURRENT_USER`, and Linux below the user's data directory.
 - **The outcome says what the platform did.** `Applied`, `Unchanged`, `DeclaredAtBuildTime`, `Unsupported`, `Failed` or `OverriddenByUserChoice`, and a refusal is in the result and is never thrown.
 - **The choice of the user wins on Windows.** `Set` leaves the program that the user picked in the Windows settings and reports `OverriddenByUserChoice`, unless the request sets `ReplacesUserChoice`.
+- **`Clear` removes only this application's registration.** It takes the extension, the executable and the optional identifier that `Set` used, and leaves another program's registration of the same extension alone.
 - **macOS writes nothing.** `CanApplyAtRunTime` is `false` there, and `InfoPlistDocumentTypeBuilder` renders `CFBundleDocumentTypes` and `UTExportedTypeDeclarations` from the same requests.
 - **Linux needs `xdg-mime` and `update-mime-database`.** A missing tool is a `Failed` outcome that names the tool.
 
