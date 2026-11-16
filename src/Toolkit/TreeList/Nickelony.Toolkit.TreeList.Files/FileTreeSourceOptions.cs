@@ -10,17 +10,18 @@ public sealed record FileTreeSourceOptions
 	private readonly TimeSpan _echoWindow = TimeSpan.FromSeconds(1.5);
 	private readonly int _maxFilterMatches = 500;
 
-	/// <summary>
-	/// The default options: compact folders, no root item, no filter, no nesting, and a 1.5-second echo window.
-	/// </summary>
+	/// <summary>The options with every default value.</summary>
 	public static FileTreeSourceOptions Default { get; } = new();
 
-	/// <summary>Whether a chain of folders that each hold exactly one folder shows as one row.</summary>
+	/// <summary>
+	/// Whether a chain of folders that each hold exactly one folder shows as one row;
+	/// defaults to <see langword="true"/>.
+	/// </summary>
 	public bool CompactFolders { get; init; } = true;
 
 	/// <summary>
-	/// Whether the root folder is the one top-level item, so its content sits
-	/// one level down; otherwise, its content is the top level.
+	/// Whether the root folder is the one top-level item, so its content sits one level down, or the content
+	/// is the top level; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool ShowRoot { get; init; }
 
@@ -40,27 +41,33 @@ public sealed record FileTreeSourceOptions
 	public Func<GitIgnoreFilter>? CreateGitIgnore { get; init; }
 
 	/// <summary>
-	/// Judges each entry after the globs and the ignore rules,
-	/// or <see langword="null"/> to judge none; a call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads
-	/// the folders that are open, keeping their expand state, selection and focus.
+	/// Judges each entry after the globs and the ignore rules, or <see langword="null"/> to judge none.
 	/// </summary>
 	/// <remarks>
-	/// A hidden entry stays out, and a dimmed entry is a row that the controller draws muted, as is every entry
-	/// below a dimmed folder. The source subscribes to the filter and lets go of it when it is disposed.
+	/// A call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads the folders that are open,
+	/// keeping their expand state, selection and focus. A hidden entry stays out, and a dimmed entry is a row
+	/// that the controller draws muted, as is every entry below a dimmed folder. The source subscribes to the filter
+	/// and lets go of it when it is disposed.
 	/// </remarks>
 	public FileTreeEntryFilter? EntryFilter { get; init; }
 
 	/// <summary>
 	/// The rules that nest a file under another file of its folder, or <see langword="null"/> to list every file
-	/// in its folder. The nested files become the child rows of the file they nest under.
+	/// in its folder.
 	/// </summary>
+	/// <remarks>
+	/// The nested files become the child rows of the file they nest under.
+	/// </remarks>
 	public FileNestingPolicy? Nesting { get; init; }
 
 	/// <summary>
 	/// The most matches that a search for a filter text returns, because the controller loads the folders
-	/// above each of them; the best matches come first.
+	/// above each of them; defaults to <c>500</c>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
+	/// <remarks>
+	/// The best matches come first.
+	/// </remarks>
 	public int MaxFilterMatches
 	{
 		get => _maxFilterMatches;
@@ -71,12 +78,12 @@ public sealed record FileTreeSourceOptions
 		}
 	}
 
-	/// <summary>How paths compare; the default is the assumption for the current platform.</summary>
+	/// <summary>How paths compare; defaults to <see cref="LocalPathComparisonPolicy.ForCurrentPlatform"/>.</summary>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
 	/// <summary>
-	/// How long a path that the tree itself changed stays expected, so the echo of its own change from the watcher
-	/// reloads nothing.
+	/// How long a path that the tree itself changed stays expected, so the echo of that change
+	/// from the watcher reloads nothing; defaults to 1.5 seconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	public TimeSpan EchoWindow

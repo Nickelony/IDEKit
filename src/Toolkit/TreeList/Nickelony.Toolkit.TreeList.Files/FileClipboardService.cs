@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// Cuts, copies and pastes the files of a tree through the clipboard of the operating system, and runs a paste
-/// through the same service call as a drop.
+/// Cuts, copies and pastes the files of a tree through the operating system clipboard,
+/// and pastes through the same service call as a drop.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,7 +22,7 @@ public sealed class FileClipboardService
 	// A system with no cut flag, such as macOS, hands a cut back as a copy, so the service remembers what it cut itself.
 	private HashSet<string>? _cutPaths;
 
-	/// <summary>Creates a service.</summary>
+	/// <summary>Creates a service that cuts, copies and pastes the files of the tree through the clipboard.</summary>
 	/// <param name="service">The service that carries out a paste.</param>
 	/// <param name="source">
 	/// The source of the tree, which names the folder that receives a paste when no item is focused.
@@ -72,7 +72,7 @@ public sealed class FileClipboardService
 
 	/// <summary>Brings the files of the clipboard into the folder of an item, as a drop on it does.</summary>
 	/// <param name="targetPath">
-	/// The focused item: a folder receives the files, a file passes them to its folder,
+	/// The path of the focused item: a folder receives the files, a file passes them to its folder,
 	/// and <see langword="null"/> means the root folder.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>

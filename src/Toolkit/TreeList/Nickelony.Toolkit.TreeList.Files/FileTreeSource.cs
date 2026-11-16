@@ -5,38 +5,35 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// by a file watcher.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Folders come before files and both are ordered by name. The key of an item is its path,
-/// compared by the rules of <see cref="FileTreeSourceOptions.PathComparison"/>. A folder is read on a pool thread
-/// when it expands, so a large or slow folder shows a loading row and not a frozen window.
-/// </para>
-/// <para>
-/// The source reports a change to its tree in two ways. <see cref="HandleFoldersChanged"/> tells it about the work
-/// of the tree itself, which it remembers for a moment so the watcher's
-/// echo of the same change, heard once, reloads nothing. The watcher started by <see cref="StartWatching"/>
-/// reports every other change, and the source reloads the folders that changed; a reload keeps the expand state,
-/// the selection and the focus of the items that survive. With compact folders on, a change also reloads the folder
-/// above the compact chain that holds it, because a new sibling splits a compact row.
-/// </para>
-/// <para>
-/// The filter of a controller over this source finds a name in any folder below the root, not only in the folders
-/// that the user opened: the first search reads the whole root folder into an index, which the reloads
-/// of folders keep current. See <see cref="FindMatchesAsync"/>.
-/// </para>
-/// <para>
-/// With <see cref="FileTreeSourceOptions.EntryFilter"/> set, the source judges each entry
-/// after the globs and the ignore rules, and a call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads the folders
-/// that were listed: the controller keeps the expand state, the selection and the focus of the items that stay,
-/// and a dimmed entry is a row that the controller draws muted.
-/// </para>
-/// <para>
-/// With <see cref="FileTreeSourceOptions.Nesting"/> set, a file that the rules nest under another file of its folder
-/// is the child row of that file and not a row of the folder. The listing of the folder carries the nested files,
-/// so the child rows need no read of their own.
-/// </para>
-/// <para>
-/// The event may be raised on any thread; give the controller a dispatcher so it applies the change on the UI thread.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Folders come before files, and both are ordered by name. The key of an item is its path, compared by the rules
+/// of <see cref="FileTreeSourceOptions.PathComparison"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A folder is read on a pool thread when it expands, so a large or slow folder shows a loading row.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="HandleFoldersChanged"/> reports the tree's own work, which the source remembers for a moment,
+/// so the watcher's echo reloads nothing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A reload keeps the expand state, selection and focus of the items that survive.
+/// With compact folders on, a change also reloads the folder above the compact chain that holds it, since a new sibling
+/// splits a compact row.
+/// </description>
+/// </item>
+/// </list>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md#files">tree list guide</see>
+/// owns <see cref="StartWatching"/>, <see cref="FileTreeSourceOptions.Nesting"/>,
+/// <see cref="FileTreeSourceOptions.EntryFilter"/> and the index of <see cref="FindMatchesAsync"/>.
 /// </remarks>
 public sealed class FileTreeSource
 	: ITreeListSource<FileTreeItem, string>,
@@ -69,7 +66,7 @@ public sealed class FileTreeSource
 
 	private bool _isDisposed;
 
-	/// <summary>Creates a source.</summary>
+	/// <summary>Creates a source that lists the root folder and follows its changes.</summary>
 	/// <param name="rootFolderPath">The root folder.</param>
 	/// <param name="fileSystem">The file system to list.</param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
@@ -125,11 +122,12 @@ public sealed class FileTreeSource
 
 	/// <summary>
 	/// Raised after the watcher failed while it was running, once the source reloaded everything and tried to start
-	/// a new watcher; the changes made while no watcher ran are not reported, so the reload is what brings them in.
+	/// a new watcher.
 	/// </summary>
 	/// <remarks>
-	/// The event may be raised on any thread. A host that finds the tree without live updates afterwards calls
-	/// <see cref="StartWatching"/> again.
+	/// The changes made while no watcher ran are not reported, so the reload
+	/// is what brings them in. The event may be raised on any thread. A host that finds the tree without live updates
+	/// afterwards calls <see cref="StartWatching"/> again.
 	/// </remarks>
 	public event EventHandler<FileWatchFailedEventArgs>? FileWatchFailed;
 
@@ -237,16 +235,17 @@ public sealed class FileTreeSource
 	/// <param name="cancellationToken">A token that can cancel the search.</param>
 	/// <returns>
 	/// The matches with the folders above them, the best first,
-	/// at most <see cref="FileTreeSourceOptions.MaxFilterMatches"/> of them: in the substring mode the names that start
-	/// with the text come first, and in the fuzzy mode the names that score highest do, with equal ranks in the order
-	/// of the tree. An entry that the path filter or the ignore rules leave out is not found.
+	/// at most <see cref="FileTreeSourceOptions.MaxFilterMatches"/> of them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The source was disposed.</exception>
 	/// <remarks>
-	/// The first call reads every folder below the root on a pool thread, which takes as long
-	/// as a walk of the folder; later calls search the index in memory. The reloads of folders keep the index current,
-	/// and <see cref="Refresh"/> of the whole tree drops it. A search that finds nothing returns an empty list.
+	/// In the substring mode the names that start with the text come first, and in the fuzzy
+	/// mode the names that score highest do, with equal ranks in the order of the tree. An entry that the path filter
+	/// or the ignore rules leave out is not found. The first call reads every folder below the root on a pool thread,
+	/// which takes as long as a walk of the folder; later calls search the index in memory. The reloads of folders keep
+	/// the index current, and <see cref="Refresh"/> of the whole tree drops it. A search that finds nothing returns
+	/// an empty list.
 	/// </remarks>
 	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(
 		TreeListFilterQuery query,
@@ -495,7 +494,7 @@ public sealed class FileTreeSource
 		return new Subscription(() => service.FoldersChanged -= Forward);
 	}
 
-	/// <summary>Stops the watcher.</summary>
+	/// <summary>Stops the watcher and the index, and cancels the reads of the index in flight.</summary>
 	public void Dispose()
 	{
 		IFileWatcher? watcher;
@@ -552,9 +551,9 @@ public sealed class FileTreeSource
 			ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>(folder));
 	}
 
-	// The watcher calls this under its own lock, so the recovery runs on another thread. A watcher whose start fails is not recovered:
-	// its start reports the failure to the caller of StartWatching, and a restart here would loop on a failure that persists. A failure that
-	// arrives while the start runs is kept, and the start recovers it when it ends in success, because the caller got no failure to act on.
+	// The watcher calls this under its lock, so the recovery runs on another thread. A watcher whose start fails is not recovered, because
+	// StartWatching reports that failure to its caller and a restart would loop. A failure during the start is kept, and the start recovers
+	// it on success, since the caller got no failure to act on.
 	private void HandleFileWatchFailed(IFileWatcher failed, Exception? error)
 	{
 		lock (_syncRoot)
@@ -895,6 +894,7 @@ public sealed class FileTreeSource
 
 	private sealed class Subscription(Action detach) : IDisposable
 	{
+		/// <summary>Stops the subscription.</summary>
 		public void Dispose() => detach();
 	}
 }

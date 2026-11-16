@@ -1,26 +1,32 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The rules of a file tree: which items can be renamed and dragged, what a drop on a folder
-/// does with the dragged items, files of the system and the items of another file tree, and how the typed name
-/// of a rename or a creation is checked and applied.
+/// The rules of a file tree: which items can be renamed and dragged, what a drop does with them, and how a typed name
+/// is checked.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A drop lands in the folder under the pointer, a drop on a file goes to its folder, and a drop
-/// on empty space goes to the root folder; a drop on one segment of a compact row goes to the folder of that segment.
-/// A drag inside the tree moves, files from the system copy, and the copy key of the coordinator options turns a move
-/// into a copy. A move into the folder the items are in already is refused.
-/// </para>
-/// <para>
-/// The work goes through the <see cref="FileOperationService"/>, so the undo history, the participants of the host
-/// and the conflict resolver apply to a drop as they do to a menu command.
-/// </para>
-/// <para>
-/// A host sets <see cref="ConfirmMove"/> to ask before a drag moves items. A copy never asks, and neither does a move
-/// that comes from another application, because that application deletes its originals once the drop reports a move,
-/// so a refusal afterwards would lose them.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A drop on a folder lands in it, a drop on a file goes to its folder, and a drop on empty space goes
+/// to the root folder; a segment of a compact row takes its own folder.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A drag inside the tree moves, and system files copy. The copy key of the coordinator options turns a move
+/// into a copy; a move into the folder that holds the items is refused. A host sets <see cref="ConfirmMove"/> to ask
+/// before a move.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The work goes through the <see cref="FileOperationService"/>, so the undo history, the host's participants
+/// and the conflict resolver apply to a drop as to a menu command.
+/// </description>
+/// </item>
+/// <item><description>System files and items of another file tree can be dropped as well.</description></item>
+/// </list>
 /// </remarks>
 public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, IDropPolicy, IDragSourcePolicy
 {
@@ -33,7 +39,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	// The check of a typed name runs on every key on the UI thread, so it reads a folder once for a few seconds; a commit starts a new one.
 	private FileOperationPlanner _namePlanner;
 
-	/// <summary>Creates a policy.</summary>
+	/// <summary>Creates a policy that plans and runs the operations of the tree through the service.</summary>
 	/// <param name="service">The service that plans and runs the operations.</param>
 	/// <param name="source">The source of the tree, which names the root folder.</param>
 	/// <param name="dragOptions">The keys that pick an effect, or <see langword="null"/> for the defaults.</param>
@@ -55,14 +61,15 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	public string SourceKind => "files";
 
 	/// <summary>
-	/// Asks whether a drag within the tree or between the trees of one hub may move its items,
-	/// or is <see langword="null"/> to move without asking; <see langword="false"/> cancels the drop
-	/// and changes nothing. The question runs once for each drop, on the thread of the tree and after the drop returned
-	/// to the system, so it may show a dialog.
+	/// Asks whether a drag may move its items, or is <see langword="null"/> to move without asking;
+	/// <see langword="false"/> cancels the drop and changes nothing.
 	/// </summary>
 	/// <remarks>
-	/// A host that lets the user stop the question answers <see langword="true"/> without asking, and keeps that choice
-	/// in its settings.
+	/// The question covers a drag within the tree or between the trees of one hub. It runs once for each drop,
+	/// on the thread of the tree and after the drop returned to the system, so it may show a dialog. A copy never asks,
+	/// and neither does a move that comes from another application, because that application deletes its originals
+	/// once the drop reports a move, so a refusal afterwards would lose them. A host that lets the user stop
+	/// the question answers <see langword="true"/> without asking, and keeps that choice in its settings.
 	/// </remarks>
 	public Func<FileMoveRequest, CancellationToken, Task<bool>>? ConfirmMove { get; init; }
 

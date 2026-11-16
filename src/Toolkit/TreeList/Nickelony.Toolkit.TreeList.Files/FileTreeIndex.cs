@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The names of every file and folder below a root folder, read once and kept current by the reloads of folders,
-/// so a filter text finds a name in a folder that no row has opened.
+/// The names of every file and folder below a root folder, kept current by folder reloads, so a filter finds names
+/// in folders no row has opened.
 /// </summary>
 /// <remarks>
 /// The index reads the folders on a pool thread when it is created, and a search waits on <see cref="Ready"/>.
@@ -120,8 +120,8 @@ internal sealed class FileTreeIndex : IDisposable
 	/// <param name="limit">The most matches to return.</param>
 	/// <param name="cancellationToken">A token that can cancel the search.</param>
 	/// <returns>
-	/// The best matches first, at most <paramref name="limit"/> of them: in the substring mode the names that start
-	/// with the text come first, and in the fuzzy mode the names that score highest do, with equal scores in the order
+	/// The best matches first, at most <paramref name="limit"/> of them: names that start with the text come
+	/// first in the substring mode, and the highest scores come first in the fuzzy mode, with equal scores in the order
 	/// of the tree.
 	/// </returns>
 	internal IReadOnlyList<FileTreeIndexMatch> Find(TreeListFilterQuery query, int limit, CancellationToken cancellationToken)
