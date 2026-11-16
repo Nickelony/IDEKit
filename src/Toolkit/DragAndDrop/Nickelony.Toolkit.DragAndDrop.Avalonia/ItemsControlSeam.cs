@@ -235,7 +235,7 @@ internal static class ItemsControlSeam
 
 	// The rows of a tree are its shown nodes in drawing order: a node shows its children only while it is expanded. The header of a node is the row, because
 	// the container of a node also holds the containers of its children.
-	internal static void GetTreeRows(Element element, List<TreeRowInfo> rows)
+	internal static void GetTreeRows(Element element, List<TreeRow> rows)
 	{
 		rows.Clear();
 
@@ -277,21 +277,21 @@ internal static class ItemsControlSeam
 	internal static IReadOnlyList<object> GetSelectedTreeItems(Element element) =>
 		element is TreeView { SelectedItems: { } selected } ? [.. selected.Cast<object?>().OfType<object>()] : [];
 
-	internal static void SelectRows(Element element, IReadOnlyList<TreeRowInfo> rows)
+	internal static void SelectRows(Element element, IReadOnlyList<TreeRow> rows)
 	{
 		if (element is not TreeView { SelectedItems: { } selected })
 			return;
 
 		selected.Clear();
 
-		foreach (TreeRowInfo row in rows)
+		foreach (TreeRow row in rows)
 		{
 			if (row.Item is { } item)
 				selected.Add(item);
 		}
 	}
 
-	private static void AddTreeRows(ItemsControl parent, IList? siblings, int depth, int parentRow, Element element, List<TreeRowInfo> rows)
+	private static void AddTreeRows(ItemsControl parent, IList? siblings, int depth, int parentRow, Element element, List<TreeRow> rows)
 	{
 		for (int position = 0; position < parent.ItemCount; position++)
 		{
@@ -314,7 +314,7 @@ internal static class ItemsControlSeam
 			int row = rows.Count;
 
 			rows.Add(
-				new TreeRowInfo(
+				new TreeRow(
 					item,
 					container,
 					depth,

@@ -211,7 +211,7 @@ internal static class ItemsControlSeam
 
 	// The rows of a tree are its shown nodes in drawing order: a node shows its children only while it is expanded. The header of a node is the row, because
 	// the container of a node also holds the containers of its children.
-	internal static void GetTreeRows(Element element, List<TreeRowInfo> rows)
+	internal static void GetTreeRows(Element element, List<TreeRow> rows)
 	{
 		rows.Clear();
 
@@ -247,7 +247,7 @@ internal static class ItemsControlSeam
 	// A tree view of WPF selects one node, so the selection holds at most one item.
 	internal static IReadOnlyList<object> GetSelectedTreeItems(Element element) => element is TreeView { SelectedItem: { } item } ? [item] : [];
 
-	internal static void SelectRows(Element element, IReadOnlyList<TreeRowInfo> rows)
+	internal static void SelectRows(Element element, IReadOnlyList<TreeRow> rows)
 	{
 		if (rows.Count > 0 && rows[0].Container is TreeViewItem node)
 			node.IsSelected = true;
@@ -260,7 +260,7 @@ internal static class ItemsControlSeam
 		int depth,
 		int parentRow,
 		Element element,
-		List<TreeRowInfo> rows
+		List<TreeRow> rows
 	)
 	{
 		for (int position = 0; position < parent.Items.Count; position++)
@@ -280,7 +280,7 @@ internal static class ItemsControlSeam
 			int row = rows.Count;
 
 			rows.Add(
-				new TreeRowInfo(
+				new TreeRow(
 					item,
 					container,
 					depth,

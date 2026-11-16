@@ -34,7 +34,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 {
 	private const double FallbackIndent = 19.0;
 
-	private readonly List<TreeRowInfo> _rows = [];
+	private readonly List<TreeRow> _rows = [];
 
 	/// <inheritdoc/>
 	public bool IsItemsControl => true;
@@ -89,7 +89,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		if (index < 0 || index >= _rows.Count)
 			return null;
 
-		TreeRowInfo row = _rows[index];
+		TreeRow row = _rows[index];
 
 		DropItemDescriptor descriptor = new(Key: index, Depth: row.Depth, IsContainer: row.ChildList is not null, IsExpanded: row.IsExpanded)
 		{
@@ -115,7 +115,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	{
 		LoadRows();
 
-		foreach (TreeRowInfo row in _rows)
+		foreach (TreeRow row in _rows)
 		{
 			if (y >= row.Bounds.Top && y < row.Bounds.Top + row.Bounds.Height)
 				return row.Bounds;
@@ -149,7 +149,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		DropHit hit = new(ItemIndex: index, fraction, Offset: x, SegmentIndex: -1, PointerLevel: level);
 		DropPosition position = DropZoneCalculator.Resolve(hit, GetDescriptor(index, includeClosedAncestors: true), DropZonePolicy.Reorderable);
 
-		TreeRowInfo target =
+		TreeRow target =
 			position.TargetKey is int targetIndex && targetIndex >= 0 && targetIndex < _rows.Count ? _rows[targetIndex] : _rows[index];
 
 		IList? list = position.Placement is DropPlacementKind.Inside or DropPlacementKind.FirstChild ? target.ChildList : target.SiblingList;
@@ -213,7 +213,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 
 		LoadRows();
 
-		foreach (TreeRowInfo row in _rows)
+		foreach (TreeRow row in _rows)
 		{
 			if (Equals(row.Item, item))
 				return row.SiblingList;
@@ -309,9 +309,9 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	// The step of one level and the left edge of the top level, read from the headers the tree draws.
 	private (double Step, double RootLeft) GetIndent()
 	{
-		TreeRowInfo first = _rows[0];
+		TreeRow first = _rows[0];
 
-		foreach (TreeRowInfo row in _rows)
+		foreach (TreeRow row in _rows)
 		{
 			if (row.Depth != first.Depth && row.Bounds.Left != first.Bounds.Left)
 			{
@@ -327,7 +327,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 
 	// A drop beside a node lands before or after it in the list that holds it, and a drop inside lands at the end of its children or, as the
 	// first child, at the start. An item that the list does not hold lands at the end.
-	private static int GetInsertIndex(IList? list, TreeRowInfo target, DropPlacementKind placement)
+	private static int GetInsertIndex(IList? list, TreeRow target, DropPlacementKind placement)
 	{
 		if (list is null)
 			return -1;

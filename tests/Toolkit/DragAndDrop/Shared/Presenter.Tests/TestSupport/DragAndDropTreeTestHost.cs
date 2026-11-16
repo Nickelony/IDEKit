@@ -117,7 +117,7 @@ internal sealed class DragAndDropTreeTestHost : IDisposable
 	/// <summary>Expands the node with the name, so the tree shows its children.</summary>
 	internal void Expand(string name)
 	{
-		TreeRowInfo row = RowOf(name);
+		TreeRow row = RowOf(name);
 
 		ItemsControlSeam.ExpandRow(Tree, row.Container);
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -126,9 +126,9 @@ internal sealed class DragAndDropTreeTestHost : IDisposable
 	internal bool IsExpanded(string name) => RowOf(name).IsExpanded;
 
 	/// <summary>Gets the row of a node as the tree shows it now.</summary>
-	internal TreeRowInfo RowOf(string name)
+	internal TreeRow RowOf(string name)
 	{
-		List<TreeRowInfo> rows = [];
+		List<TreeRow> rows = [];
 
 		ItemsControlSeam.GetTreeRows(Tree, rows);
 
@@ -140,7 +140,7 @@ internal sealed class DragAndDropTreeTestHost : IDisposable
 	/// <summary>Gets the names of the rows the tree shows, in order.</summary>
 	internal IReadOnlyList<string> RowNames()
 	{
-		List<TreeRowInfo> rows = [];
+		List<TreeRow> rows = [];
 
 		ItemsControlSeam.GetTreeRows(Tree, rows);
 

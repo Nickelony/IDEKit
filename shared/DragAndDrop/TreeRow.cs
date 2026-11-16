@@ -26,7 +26,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// <remarks>
 /// The seam builds the rows for every pointer event, so the record is a value type.
 /// </remarks>
-internal readonly record struct TreeRowInfo(
+internal readonly record struct TreeRow(
 	object? Item,
 	object Container,
 	int Depth,

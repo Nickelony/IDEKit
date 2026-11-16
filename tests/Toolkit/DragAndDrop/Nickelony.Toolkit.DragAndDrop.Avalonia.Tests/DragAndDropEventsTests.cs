@@ -217,7 +217,7 @@ public sealed class DragAndDropEventsTests
 			origin: roots
 		)!;
 
-		List<TreeRowInfo> rows = [];
+		List<TreeRow> rows = [];
 
 		ItemsControlSeam.GetTreeRows(tree, rows);
 
