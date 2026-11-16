@@ -1,6 +1,8 @@
 # Menus, presets and dynamic commands
 
-Keys, menus, toolbars and palettes run a command with no arguments, so this page owns the presets, names, changing catalogs and menus that reach a command; the [commands guide](CommandsGuide.md) owns the rules of a command.
+Keys, menus, toolbars and palettes run a command with no arguments, so this page owns the presets, the names,
+the changing catalogs, and the menus that reach a command. The [commands guide](CommandsGuide.md) owns the
+rules of a command.
 
 ## Presets
 
@@ -15,11 +17,13 @@ gives one of them a target with its arguments filled in:
   arguments, are refused when the descriptor is created.
 - The preset keeps the arguments out of key bindings, so a saved binding names an id and nothing else.
 
-`RunsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, for a command that
-takes no arguments and for one whose record gives every member a default, and a palette lists exactly those commands.
-`CommandRunner.CanRun` adds the availability check, so it is `true` for exactly the commands a key can start now. A key
-hook that asks it lets the stroke of any other command fall through, where a key bound to a command that needs arguments
-would get `InvalidArguments` on every press. The key path is `runner.Start`, which starts the command and returns:
+`RunsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, a command
+with no arguments, and a command whose record gives every member a default. The [command
+palette](QuickPickPaletteGuide.md#the-command-palette) lists those commands, except queries unless it includes
+them. `CommandRunner.CanRun` adds the availability check, so it is `true` for exactly the commands a key can
+start now. A key hook that asks it lets the stroke of any other command fall through. Otherwise, a key bound
+to a command that needs arguments gets `InvalidArguments` on every press. The key path is `runner.Start`,
+which starts the command and returns:
 
 ```csharp
 selection.Add(8);
@@ -44,9 +48,9 @@ CommandRunResult old = await renamedRunner.RunAsync(CommandRunRequest.Create("le
 Console.WriteLine($"{old.Outcome} {renamed.Id}"); // Completed rooms.rotate
 ```
 
-- **A former id resolves wherever the catalog does.** `RunAsync`, `CanRun`, a replay of a recorded request and the agent bridge
-  find the command by it, and a rule that hides the command hides it under its former ids too. A list shows the current id
-  only, and `Ran` reports the request as sent.
+- **A former id resolves wherever the catalog does.** `RunAsync`, `CanRun`, a recorded replay and the agent
+  bridge find the command by it, and a rule that hides the command hides it under its former ids too. A list
+  shows the current id only, and `Ran` reports the request as sent.
 - **A catalog refuses an ambiguous id.** The constructor, and `MutableCommandCatalog.Register`, throw when a former id is
   the id of another command or a former id of one. A host that implements `ICommandCatalog` resolves former ids the same way.
 - **Stored data follows the rename.** [Key binding overrides](KeyBindingsGuide.md#former-command-ids) and the recent entries of
@@ -63,7 +67,7 @@ other command in place:
 
 ```csharp
 var catalog = new MutableCommandCatalog();
-var runner = new CommandRunner(catalog);
+var pluginRunner = new CommandRunner(catalog);
 
 CommandDescriptor format = CommandDescriptor.CreateWithoutResult("acme.format", CommandKind.Action, (_, _) => Task.CompletedTask);
 
@@ -75,12 +79,13 @@ plugin.Dispose(); // "acme.format" is gone; disposing again does nothing
 - **The list is a snapshot.** `Descriptors` never changes after a caller got it, and each change swaps in a new
   list, so a menu or an agent that reads it on another thread sees a complete list.
 - **The event comes after the change.** `CommandsChanged` is raised after the new list is visible, outside the
-  catalog's lock and on the thread that registered or disposed, so a UI-bound subscriber marshals the call. A
-  subscriber that throws changes nothing: the later subscribers run, the change returns its handle, and the exception
-  goes to the `reportFault` callback of the constructor. The `CommandsChangedEventArgs` carry `AddedIds`,
-  `RemovedIds`, `ReplacedIds` and the `Contributor` that was given to `Register`, which is `null` when none was. Two
-  threads that change the catalog at once can raise their events in either order, so a subscriber that needs the
-  current state reads `Descriptors`.
+  catalog's lock and on the thread that registered or disposed, so a UI-bound subscriber marshals the call.
+- **Events can arrive out of order.** Two threads that change the catalog at once can raise their events in
+  either order, so a subscriber that needs the current state reads `Descriptors`.
+- **The event names what changed.** The `CommandsChangedEventArgs` carry `AddedIds`, `RemovedIds`,
+  `ReplacedIds` and the `Contributor` that was given to `Register`, which is `null` when none was.
+- **A subscriber that throws changes nothing.** The later subscribers run, the change returns its handle, and
+  the exception goes to the `reportFault` callback of the constructor.
 - **A clash throws and changes nothing.** `Register` applies the rules of `CommandCatalog`: it throws
   `ArgumentException` for an id that is in the catalog or twice in the batch, and for a former id that is the id or
   a former id of another command.
@@ -161,9 +166,11 @@ menuRunner.RaiseStateChanged("view.wordWrap");
 Console.WriteLine(item.IsChecked); // True
 ```
 
-- **Placement names a menu path or a toolbar.** `WithMenuPlacement("View/Text")` lists the command in the `Text` submenu
-  of the `View` menu, and `beginsGroup` puts a separator before it unless it is the first entry. Menus, submenus and
-  toolbars appear in the order the catalog first names them, and a command with no placement is in none of them.
+- **Placement names a menu path or a toolbar.** `WithMenuPlacement("View/Text")` lists the command in the
+  `Text` submenu of the `View` menu, and `beginsGroup` puts a separator before it unless it is the first
+  entry.
+- **The order follows the catalog.** Menus, submenus and toolbars appear in the order the catalog first names
+  them, and a command with no placement is in none of them.
 - **A command that needs arguments cannot be placed.** A menu item sends none, so `WithMenuPlacement` and
   `WithToolbarPlacement` refuse it; a preset of it is placed instead.
 - **The title stays plain text.** `WithAccessKey` names one letter or digit of it, and the surface marks its first
@@ -171,19 +178,23 @@ Console.WriteLine(item.IsChecked); // True
   that lacks the character carries no mark.
 - **The icon is a key.** `WithIcon` stores the host's key, and the icon factory that the host gives the emitter turns it
   into an image, so the library reads no resource.
-- **The checked state and the availability are polled.** `WithChecked` and `WithAvailability` are functions of the host,
-  so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseStateChanged` with the id of the command,
-  or without one when any may have changed; `StateChanged` is raised on the dispatcher thread when the runner has one.
-  The WPF and Avalonia emitters also refresh the surface when a menu opens.
-- **The shortcut and the translated title are hooks.** `CommandSurfaceHooks.GetShortcutText` takes the display text of the
-  host's key bindings, as the palette does, so `Commands` and `KeyBindings` still reference neither the other. The host
-  calls `CommandSurface.Refresh` when a binding or the language changes, and `Rebuild` for the menu headers.
-- **A catalog that changes implements `INotifyingCommandCatalog`.** The surface rebuilds and raises `Rebuilt` after the
-  catalog raises `CommandsChanged`, and an emitter writes its controls again. The rebuild runs on the dispatcher thread
-  of the runner when it has one, whichever thread changed the catalog, and a fault of it goes to the `reportFault`
-  callback of the surface.
-  [`MutableCommandCatalog`](#commands-that-come-and-go) is the implementation for a host that registers commands at
-  run time.
+- **The checked state and availability are polled.** `WithChecked` and `WithAvailability` are host functions,
+  so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseStateChanged` with a command
+  id, or without one when any may have changed. `StateChanged` is raised on the dispatcher thread when the
+  runner has one.
+- **The emitters refresh when a menu opens.** The WPF and Avalonia emitters refresh the surface when a menu
+  opens, so a state the host changed without a notice is read.
+- **The shortcut and the translated title are hooks.** `CommandSurfaceHooks.GetShortcutText` returns a
+  command's shortcut as display text from the host's key bindings, as the palette does, so `Commands` and
+  `KeyBindings` reference neither the other. The host calls `CommandSurface.Refresh` when a binding or the
+  language changes, and `Rebuild` for the menu headers.
+- **A catalog that changes implements `INotifyingCommandCatalog`.** The surface rebuilds and raises `Rebuilt`
+  after the catalog raises `CommandsChanged`, and an emitter writes its controls again.
+- **The rebuild runs on the dispatcher thread.** It runs there when the runner has one, whichever thread
+  changed the catalog, and a fault of it goes to the `reportFault` callback of the surface.
+
+[`MutableCommandCatalog`](#commands-that-come-and-go) is the implementation for a host that registers commands
+at run time.
 
 `Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia` write the model as controls from
 one shared source: `CommandSurfaceEmitter.CreateMenu(surface)` returns the menu bar and
@@ -244,8 +255,9 @@ NativeMenu.SetMenu(window, nativeMenu);
   into the same object.
 - **An item has no access key.** The text is the plain title with each underscore doubled, because the platform reads a lone
   underscore as a mark.
-- **The shortcut is a gesture.** The platform draws the key gesture of an item, such as `Cmd+S`, and not the display text of the
-  key bindings, so `NativeMenuOptions.GetGesture` maps a command id to the `KeyGesture` of its first binding.
+- **The shortcut is a gesture.** The platform draws the key gesture of an item, such as `Cmd+S`, and not the
+  display text of the key bindings, so `NativeMenuOptions.GetGesture` maps a command id to a `KeyGesture`,
+  such as the first chord of its key binding.
 - **The platform asks before it shows a menu.** The emitter refreshes the surface then, so a state the host changed without
   a notice is read.
 

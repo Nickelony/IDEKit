@@ -42,7 +42,7 @@ NativeMenu.SetMenu(window, nativeMenu);
 - **A native menu follows the surface.** `NativeMenuEmitter.Attach` fills a `NativeMenu` that the host owns, with the plain title of each command and the gesture that `NativeMenuOptions.GetGesture` maps, and writes it again after a rebuild.
 - **The toolbar is a `StackPanel`** of buttons, because Avalonia has no toolbar control.
 
-The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars) owns the rest.
+The [menus, presets and dynamic commands](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars) page owns the rest.
 
 ## License
 
