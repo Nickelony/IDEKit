@@ -357,6 +357,18 @@ found that without that rule every Cyrillic string of a Russian program is marke
 Done when the kind marks a confusable letter in an identifier, leaves a host's locale letters alone, and draws in
 every binding.
 
+### EDITOR-291 - Let a host exempt characters from the character marks
+**Value 35 · S · feature · Nickelony.CodeKit.Editor**
+
+`CharacterMarkOptions` switches whole kinds on and off, and a host cannot leave one character alone. A zero-width
+joiner or non-joiner between two characters that it joins, as in an emoji or an Indic sequence, is replaced by a box
+under the default options, which breaks the glyph. The options gain an allow-list of characters, as the
+`allowedCharacters` setting of Visual Studio Code has, and the scan leaves a joiner between two joinable characters
+unmarked. The table also gains U+200E, U+200F, U+061C and U+00AD.
+
+Done when an emoji joiner sequence in a string draws whole under the default options, a character on the list is
+unmarked, and the four added characters are marked.
+
 ### WS-69 - Leave online-only files alone in a search of many files
 **Value 45 · S · platform · Nickelony.Toolkit.FileSearch**
 
