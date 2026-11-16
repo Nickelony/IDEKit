@@ -11,6 +11,8 @@ public sealed record TreeListControllerOptions
 
 	private readonly string _loadingText = "Loading...";
 	private readonly string _errorText = "Failed to load";
+	private readonly string _accessibleName = "Tree list";
+	private readonly string _filterAccessibleName = "Filter";
 
 	/// <summary>The default options: extended selection and an 800-millisecond type-ahead pause.</summary>
 	public static TreeListControllerOptions Default { get; } = new();
@@ -44,5 +46,24 @@ public sealed record TreeListControllerOptions
 	{
 		get => _errorText;
 		init => _errorText = value ?? throw new ArgumentNullException(nameof(value));
+	}
+
+	/// <summary>
+	/// The name of the list for a screen reader, which a host overrides
+	/// on the view with <c>AutomationProperties.Name</c>; defaults to "Tree list".
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string AccessibleName
+	{
+		get => _accessibleName;
+		init => _accessibleName = value ?? throw new ArgumentNullException(nameof(value));
+	}
+
+	/// <summary>The name of the filter box for a screen reader; defaults to "Filter".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string FilterAccessibleName
+	{
+		get => _filterAccessibleName;
+		init => _filterAccessibleName = value ?? throw new ArgumentNullException(nameof(value));
 	}
 }

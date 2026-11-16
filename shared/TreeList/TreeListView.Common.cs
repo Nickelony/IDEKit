@@ -144,7 +144,7 @@ public sealed partial class TreeListView : IDisposable
 		};
 
 		TreeListSeam.SetFocusable(this);
-		TreeListSeam.SetAccessibleName(this, "Tree list");
+		TreeListSeam.SetAccessibleName(this, Controller.AccessibleName);
 
 		TreeListSeam.AttachKeyInput(this, _hooks);
 		TreeListSeam.AttachFocus(this, HandleFocusChanged);

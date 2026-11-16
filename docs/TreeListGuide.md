@@ -69,7 +69,8 @@ thousand children costs one splice and no rebuild.
 
 - **Selection follows the mode of `TreeListControllerOptions`.** A `TreeListSelectionMode` allows no selection, one row, or
   an extended selection that toggles a row with Control and extends from the anchor with Shift, over the visible rows.
-  Collapsing an item drops the selection below it.
+  Collapsing an item drops the selection below it. The same options hold the texts of the loading and error rows and
+  the screen-reader names of the list and the filter box, so a host translates them.
 - **A press on one of several selected rows waits.** `BeginPress` keeps the selection until the release, because the
   press may start a drag of all of them, and the copy key of `DragOptions` turns that drag into a copy. `CompletePress` then
   selects the row alone, or, for a Control press, toggles it. A press with Shift extends the range at once.

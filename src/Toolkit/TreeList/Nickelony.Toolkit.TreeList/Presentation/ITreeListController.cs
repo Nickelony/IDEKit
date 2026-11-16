@@ -45,6 +45,12 @@ public interface ITreeListController
 	/// </summary>
 	TreeListFilterMode FilterMode { get; }
 
+	/// <summary>The name of the list for a screen reader.</summary>
+	string AccessibleName { get; }
+
+	/// <summary>The name of the filter box for a screen reader.</summary>
+	string FilterAccessibleName { get; }
+
 	/// <summary>Gets the rows of a window of the list.</summary>
 	/// <param name="start">The index of the first row.</param>
 	/// <param name="count">The number of rows; fewer are returned at the end of the list.</param>

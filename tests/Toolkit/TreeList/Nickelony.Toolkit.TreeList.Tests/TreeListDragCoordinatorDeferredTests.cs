@@ -196,10 +196,11 @@ public sealed class TreeListDragCoordinatorDeferredTests
 
 		_ = Over(coordinator, row: 0);
 		answer.SetException(new IOException("The file is gone."));
-		await WaitForAsync(() => coordinator.State.Hint == "The file is gone.");
+		await WaitForAsync(() => coordinator.State.Hint == DragOptions.Default.CheckFailedText);
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 		Assert.HasCount(1, _faults);
+		Assert.AreEqual("The file is gone.", _faults[0].Message, "The message of the exception goes to the fault report, and the refusal shows a fixed text.");
 	}
 
 	[TestMethod]
@@ -241,7 +242,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		TransferEffects effect = Over(coordinator, row: 0);
 
 		Assert.AreEqual(TransferEffects.None, effect);
-		Assert.AreEqual("broken", coordinator.State.Hint);
+		Assert.AreEqual(DragOptions.Default.CheckFailedText, coordinator.State.Hint);
 		Assert.HasCount(1, _faults);
 	}
 

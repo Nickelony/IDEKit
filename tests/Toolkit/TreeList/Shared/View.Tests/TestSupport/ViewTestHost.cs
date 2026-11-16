@@ -28,7 +28,8 @@ internal sealed class ViewTestHost : IDisposable
 		double width = 400.0,
 		double height = 110.0,
 		Func<SystemDragRequest, Task<TransferEffects>>? startDrag = null,
-		DropZonePolicy zonePolicy = DropZonePolicy.Sorted
+		DropZonePolicy zonePolicy = DropZonePolicy.Sorted,
+		TreeListControllerOptions? options = null
 	)
 	{
 #if !AVALONIA
@@ -42,19 +43,20 @@ internal sealed class ViewTestHost : IDisposable
 		EditPolicy = new ScriptedEditPolicy();
 
 		Controller = new TreeListController<FakeViewNode, string>(
-			new DelegateTreeListSource<FakeViewNode, string>(
+			source: new DelegateTreeListSource<FakeViewNode, string>(
 				getKey: node => node.Name,
 				getRoots: () => Roots,
 				getChildren: node => node.Children,
 				keyComparer: StringComparer.Ordinal
 			),
 
-			new TreeListControllerHooks<FakeViewNode>
+			hooks: new TreeListControllerHooks<FakeViewNode>
 			{
 				DescribeItem = node => new TreeListItemDescriptor(node.Name) { IsContainer = node.Children.Count > 0 },
 			},
 
-			EditPolicy
+			EditPolicy,
+			options: options
 		);
 
 		Hub = hub ?? new DragHub();

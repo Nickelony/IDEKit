@@ -45,6 +45,8 @@ Nickelony.Toolkit.TreeList.ITreeListController.CompletePress(int rowIndex, Nicke
 Nickelony.Toolkit.TreeList.ITreeListController.CycleEditSelection() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.Edit.get -> Nickelony.Toolkit.TreeList.TreeListEditState?
 Nickelony.Toolkit.TreeList.ITreeListController.FilterText.get -> string?
+Nickelony.Toolkit.TreeList.ITreeListController.AccessibleName.get -> string!
+Nickelony.Toolkit.TreeList.ITreeListController.FilterAccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.ITreeListController.FocusIndex.get -> int
 Nickelony.Toolkit.TreeList.ITreeListController.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
 Nickelony.Toolkit.TreeList.ITreeListController.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, int pageSize) -> bool
@@ -133,6 +135,8 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Edit.get -> Nickelony
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandAsync(TKey key) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandSubtreeAsync(TKey key) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterText.get -> string?
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.AccessibleName.get -> string!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterAccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FindRowIndex(TKey key) -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FocusIndex.get -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetRowSnapshot(int index) -> Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>?
@@ -165,6 +169,10 @@ Nickelony.Toolkit.TreeList.TreeListControllerOptions.<Clone>$() -> Nickelony.Too
 Nickelony.Toolkit.TreeList.TreeListControllerOptions.Equals(Nickelony.Toolkit.TreeList.TreeListControllerOptions? other) -> bool
 Nickelony.Toolkit.TreeList.TreeListControllerOptions.ErrorText.get -> string!
 Nickelony.Toolkit.TreeList.TreeListControllerOptions.ErrorText.init -> void
+Nickelony.Toolkit.TreeList.TreeListControllerOptions.AccessibleName.get -> string!
+Nickelony.Toolkit.TreeList.TreeListControllerOptions.AccessibleName.init -> void
+Nickelony.Toolkit.TreeList.TreeListControllerOptions.FilterAccessibleName.get -> string!
+Nickelony.Toolkit.TreeList.TreeListControllerOptions.FilterAccessibleName.init -> void
 Nickelony.Toolkit.TreeList.TreeListControllerOptions.LoadingText.get -> string!
 Nickelony.Toolkit.TreeList.TreeListControllerOptions.LoadingText.init -> void
 Nickelony.Toolkit.TreeList.TreeListControllerOptions.SelectionMode.get -> Nickelony.Toolkit.TreeList.TreeListSelectionMode

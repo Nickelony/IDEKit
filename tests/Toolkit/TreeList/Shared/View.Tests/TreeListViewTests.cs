@@ -1,9 +1,11 @@
 #if AVALONIA
+using Avalonia.Automation;
 using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
+using System.Windows.Automation;
 using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
@@ -306,6 +308,25 @@ public sealed class TreeListViewTests
 		Assert.AreEqual(2, host.Controller.RowCount);
 		Assert.AreEqual(2, host.View.RealizedRowCount);
 	}
+
+	[TestMethod]
+	public void TheNamesOfTheListAndOfTheFilterBox_AreTheOptionsOfTheController()
+	{
+		using ViewTestHost defaults = new(Tree());
+
+		Assert.AreEqual("Tree list", ReadName(defaults.View));
+		Assert.AreEqual("Filter", ReadName(defaults.View.FilterBox.FilterBox));
+
+		using ViewTestHost named = new(
+			Tree(),
+			options: TreeListControllerOptions.Default with { AccessibleName = "Baum", FilterAccessibleName = "Suche" }
+		);
+
+		Assert.AreEqual("Baum", ReadName(named.View));
+		Assert.AreEqual("Suche", ReadName(named.View.FilterBox.FilterBox));
+	}
+
+	private static string? ReadName(Element element) => AutomationProperties.GetName(element);
 
 	[TestMethod]
 	public void EscapeInTheFilterBox_ClosesItAndShowsEveryRowAgain()

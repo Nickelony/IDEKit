@@ -39,7 +39,7 @@ internal sealed class TreeListFilterOverlay
 
 		TreeListSeam.SetVisible(FilterBox, false);
 		TreeListSeam.SetMargin(FilterBox, horizontal: Margin, vertical: Margin / 2.0);
-		TreeListSeam.SetAccessibleName(FilterBox, "Filter");
+		TreeListSeam.SetAccessibleName(FilterBox, controller.FilterAccessibleName);
 
 		TreeListSeam.AttachEditBox(
 			box: FilterBox,

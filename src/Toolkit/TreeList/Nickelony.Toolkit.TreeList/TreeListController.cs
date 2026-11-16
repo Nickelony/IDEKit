@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.AsyncCoordination.Threading;
+﻿using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Toolkit.TreeList;
 
@@ -44,15 +44,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private readonly ITreeListDecorationSource<TKey>? _decorationSource;
 	private readonly TreeListDecorationTracker<TKey>? _decorations;
 
-	private int _lastFocusIndex = -1;
-	private TreeListFilterMatcher? _filterMatcher;
-	private (bool HadFocus, TKey? Focus) _focusBeforeFilter;
-	private ValueTuple<TKey>? _focusOfFilter;
-	private FilteredRowList<TItem, TKey>? _filter;
-	private CancellationTokenSource? _filterSearch;
+	private readonly TreeListFilterTracker<TItem, TKey> _filter;
 
-	private bool _isFilterStale;
-	private bool _isBuildingFilter;
+	private int _lastFocusIndex = -1;
 
 	private bool _hasDeferredPress;
 	private InputModifiers _deferredPressModifiers;
@@ -125,6 +119,15 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			cancellationToken: _lifetime.Token
 		);
 
+		_filter = new TreeListFilterTracker<TItem, TKey>(
+			nodes: _nodes,
+			selection: _selection,
+			describe: hooks.DescribeItem,
+			source,
+			ReportFault,
+			lifetime: _lifetime.Token
+		);
+
 		if (editPolicy is not null)
 			_edit = new TreeListEditSession<TItem, TKey>(policy: editPolicy, nodes: _nodes, describe: hooks.DescribeItem, IndexOf);
 
@@ -169,10 +172,16 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public TreeListEditState? Edit => _edit?.GetState();
 
 	/// <inheritdoc/>
-	public string? FilterText { get; private set; }
+	public string? FilterText => _filter.Text;
 
 	/// <inheritdoc/>
-	public TreeListFilterMode FilterMode { get; private set; }
+	public TreeListFilterMode FilterMode => _filter.Mode;
+
+	/// <inheritdoc/>
+	public string AccessibleName => _options.AccessibleName;
+
+	/// <inheritdoc/>
+	public string FilterAccessibleName => _options.FilterAccessibleName;
 
 	/// <inheritdoc/>
 	public TreeListSelectionMode SelectionMode => _options.SelectionMode;
@@ -419,7 +428,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			return false;
 
 		// The new row sits in the tree as it is, and the filter would hide it.
-		CloseFilter();
+		_filter.Close();
 
 		bool opened = await _edit.BeginCreateAsync(parent, isContainer).ConfigureAwait(true);
 		Publish();
@@ -435,7 +444,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (_edit is null)
 			return false;
 
-		CloseFilter();
+		_filter.Close();
 
 		bool opened = await _edit.BeginCreateAsync(_nodes.Tree.Root, isContainer).ConfigureAwait(true);
 		Publish();
@@ -513,7 +522,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public void ToggleRow(int rowIndex)
 	{
 		// A filter shows every ancestor of a match expanded, so there is nothing to toggle until it clears.
-		if (_filter is not null || ItemNodeAt(rowIndex) is not { IsExpandable: true } node)
+		if (_filter.IsActive || ItemNodeAt(rowIndex) is not { IsExpandable: true } node)
 			return;
 
 		if (node.IsExpanded)
@@ -691,7 +700,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <inheritdoc/>
 	public void BeginFilter()
 	{
-		FilterText ??= string.Empty;
+		_filter.Open();
 		Publish();
 	}
 
@@ -715,7 +724,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (mode == FilterMode)
 			return;
 
-		FilterMode = mode;
+		_filter.Mode = mode;
 
 		// A mode that changes while no text filters has nothing to match yet, and the text that comes next reads the mode.
 		if (FilterText is { Length: > 0 } text)
@@ -724,131 +733,28 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private void ApplyFilter(string text)
 	{
-		if (_filter is null && text.Length > 0)
-		{
-			_focusBeforeFilter = (_selection.HasFocus, _selection.Focus);
-			_focusOfFilter = null;
-		}
-
-		FilterText = text;
-
-		_filter = text.Length == 0 ? null : _filter ?? new FilteredRowList<TItem, TKey>();
-		_filterMatcher = text.Length == 0 ? null : new TreeListFilterMatcher(new TreeListFilterQuery(text, FilterMode));
-		_isFilterStale = true;
-
-		CancelFilterSearch();
+		_filter.Apply(text);
 
 		// A focus on a hidden row leaves the keyboard with nothing to move, so the first match takes it; the selection stays as the user left it.
-		if (Filter is { Count: > 0 } filtered && FocusIndex < 0)
+		if (_filter.Rows is { Count: > 0 } filtered && FocusIndex < 0)
 		{
 			TKey first = filtered.GetNode(Math.Max(0, filtered.FirstMatchIndex)).Key;
 
 			_selection.SetFocus(first);
-			_focusOfFilter = ValueTuple.Create(first);
+			_filter.NoteFocusMoved(first);
 		}
 
 		Publish();
 
 		if (text.Length > 0)
-			StartFilterSearch(text);
+			_filter.StartSearch(text, _isDisposed);
 	}
 
 	/// <inheritdoc/>
 	public void ClearFilter()
 	{
-		CloseFilter();
+		_filter.Close();
 		Publish();
-	}
-
-	private void CloseFilter()
-	{
-		// A focus that the filter moved to its first match goes back to the row it left, or goes away when there was none, unless the user moved it since.
-		if (_focusOfFilter is { Item1: var auto } && _selection.IsFocus(auto))
-		{
-			if (_focusBeforeFilter is { HadFocus: true, Focus: { } before })
-				_selection.SetFocus(before);
-			else
-				_selection.ClearFocus();
-		}
-
-		_focusOfFilter = null;
-		FilterText = null;
-
-		_filter = null;
-		_filterMatcher = null;
-		_isFilterStale = false;
-
-		CancelFilterSearch();
-		RevealFocus();
-	}
-
-	// A source with an index finds the matches in folders that were never loaded; their ancestors load without expanding, so the rows of the matches
-	// appear as the loads finish and the expand state stays as the user left it.
-	private void StartFilterSearch(string text)
-	{
-		if (_source is not ITreeListFilterSource<TKey> finder || _isDisposed)
-			return;
-
-		var search = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-
-		_filterSearch = search;
-		_ = SearchFilterAsync(finder, new TreeListFilterQuery(text, FilterMode), search.Token);
-	}
-
-	private void CancelFilterSearch()
-	{
-		if (_filterSearch is not { } search)
-			return;
-
-		_filterSearch = null;
-
-		search.Cancel();
-		search.Dispose();
-	}
-
-	private async Task SearchFilterAsync(ITreeListFilterSource<TKey> finder, TreeListFilterQuery query, CancellationToken cancellationToken)
-	{
-		try
-		{
-			IReadOnlyList<TreeListFilterMatch<TKey>> matches = await finder.FindMatchesAsync(query, cancellationToken).ConfigureAwait(true);
-			await Task.WhenAll(matches.Select(match => LoadAncestorsAsync(match.AncestorKeys, cancellationToken))).ConfigureAwait(true);
-		}
-		catch (OperationCanceledException)
-		{
-			// The text changed, the filter closed or the controller was disposed, so nothing waits for these matches.
-		}
-		catch (Exception exception)
-		{
-			ReportFault(exception);
-		}
-	}
-
-	// Loads the levels top down, so each is in the tree before the next is looked up; a key that names no node, such as a folder inside a compact row, is skipped.
-	private async Task LoadAncestorsAsync(IReadOnlyList<TKey> ancestors, CancellationToken cancellationToken)
-	{
-		foreach (TKey ancestor in ancestors)
-		{
-			if (cancellationToken.IsCancellationRequested)
-				return;
-
-			if (_nodes.FindNode(ancestor) is { } node)
-				await _nodes.LoadChildrenAsync(node).ConfigureAwait(true);
-		}
-	}
-
-	// A focus that the user moved to a row inside a folder that is collapsed in the tree stays in view, so the filter does not take the place away.
-	private void RevealFocus()
-	{
-		if (!_selection.HasFocus || _selection.Focus is not { } focus || _nodes.FindNode(focus) is not { } node || _nodes.Tree.IndexOf(node) >= 0)
-			return;
-
-		Stack<RowNode<TItem, TKey>> ancestors = new();
-
-		for (RowNode<TItem, TKey>? ancestor = node.Parent; ancestor is { IsRoot: false }; ancestor = ancestor.Parent)
-			ancestors.Push(ancestor);
-
-		while (ancestors.Count > 0)
-			_ = _nodes.ExpandAsync(ancestors.Pop());
 	}
 
 	/// <summary>Stops listening to the source and cancels the loads in flight.</summary>
@@ -865,7 +771,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		_edit?.Cancel();
 
-		CancelFilterSearch();
+		_filter.CancelSearch();
 		_lifetime.Cancel();
 
 		_lifetime.Dispose();
@@ -887,7 +793,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 					IsSelected = _selection.IsSelected(node.Key),
 					IsFocused = _selection.IsFocus(node.Key),
 					Decoration = _decorations is { } decorations ? decorations.Resolve(node.Key, descriptor.Decoration) : descriptor.Decoration,
-					MatchRanges = _filter is not null && Filter is { } filter ? filter.GetMatchRanges(index) : [],
+					MatchRanges = Filter is { } filter ? filter.GetMatchRanges(index) : [],
 				};
 
 			case TreeListRowKind.Placeholder:
@@ -1025,7 +931,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (ItemNodeAt(focus) is not { } node)
 			return false;
 
-		if (_filter is null && node.IsExpandable && node.IsExpanded)
+		if (!_filter.IsActive && node.IsExpandable && node.IsExpanded)
 		{
 			CollapseNode(node);
 			return true;
@@ -1119,7 +1025,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private bool HandleExpandSubtree(int focus)
 	{
-		if (_filter is not null || ItemNodeAt(focus) is not { IsExpandable: true } node)
+		if (_filter.IsActive || ItemNodeAt(focus) is not { IsExpandable: true } node)
 			return false;
 
 		_ = _nodes.ExpandSubtreeAsync(node);
@@ -1320,42 +1226,14 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// The rows that the filter keeps,
 	/// rebuilt when the tree changed since; <see langword="null"/> while no text filters.
 	/// </summary>
-	private FilteredRowList<TItem, TKey>? Filter
-	{
-		get
-		{
-			if (_filter is { } filter && _filterMatcher is { } matcher && _isFilterStale)
-				RebuildFilter(filter, matcher);
-
-			return _filter;
-		}
-	}
+	private FilteredRowList<TItem, TKey>? Filter => _filter.Rows;
 
 	// The tree reports every change of its rows here. The walk of a filter loads children and so reports changes too, which need no answer: its
 	// own result already reflects them.
 	private void HandleStructureChanged()
 	{
-		if (_isBuildingFilter)
-			return;
-
-		_isFilterStale = true;
-		Publish();
-	}
-
-	private void RebuildFilter(FilteredRowList<TItem, TKey> filter, TreeListFilterMatcher matcher)
-	{
-		_isBuildingFilter = true;
-
-		try
-		{
-			filter.Build(_nodes, _hooks.DescribeItem, matcher);
-		}
-		finally
-		{
-			_isBuildingFilter = false;
-		}
-
-		_isFilterStale = false;
+		if (_filter.MarkStale())
+			Publish();
 	}
 
 	private int IndexOf(RowNode<TItem, TKey> node) => Filter is { } filter ? filter.IndexOf(node) : _nodes.Tree.IndexOf(node);
