@@ -8,14 +8,11 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A library changes its own arrangement first, during a drag or a command, so each edit
-/// of the library is a proposal: <see cref="Reconcile"/> reads what the library shows, turns it into operations
-/// of the layout, which applies its rules, and makes the library show the layout again when the layout differs,
-/// such as a tab that merged or a pin border that held. A change of the layout reaches the library
-/// through <see cref="Realize"/> on its own. The edits that the synchronizer makes are not read as new proposals,
-/// and a library edit that arrives while a reconcile is pending or held waits for it, because that reconcile reads
-/// the library first and repairs it afterward. A change of the layout that such a reconcile meets, such as a group
-/// the layout moved meanwhile, stays as the layout has it.
+/// A library edit is a proposal: <see cref="Reconcile"/> reads what the library shows,
+/// the layout applies its rules to it, and the library then shows the layout
+/// again where the two differ. A change of the layout reaches the library through <see cref="Realize"/> on its own. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md#how-an-edit-travels">docking guide</see>
+/// walks through each step.
 /// </para>
 /// <para>
 /// A synchronizer belongs to the thread of its library and of its layout.
