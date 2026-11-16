@@ -20,18 +20,18 @@ causes:
   `FoldingChevronMargin`, while the icons fill and close their figures.
 - The bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot reach an internal seam of
   `Editor`, so a second seam would repeat the figure calls for one use.
-- **An engine popup model** (`CompletionSeam`): the construction of the popup is the difference - each binding builds
-  its `CompletionPopup` over the `Popup` and the completion list of its engine, with the row template, the tooltip
-  host, the placement and the engine events that move and close it. The type, its session, its input handler, its
-  placement geometry and the tooltip pipeline are shared source, and the engine half of each partial type holds what
-  names an engine event or a popup member.
+- **An engine popup model** (`CompletionSeam`): the construction of the popup is the difference. Each binding
+  builds its `CompletionPopup` over the `Popup` and the completion list of its engine, with the row template,
+  the tooltip host, the placement and the engine events that move and close it. The type, its session, its
+  input handler, its placement geometry and the tooltip pipeline are shared source. The engine half of each
+  partial type holds what names an engine event or a popup member.
 
 The engine-typed **public** members that stay on purpose are the margin `*Property` fields, the diagnostics
 renderer, the Markdown facade, and the framework-typed host hooks; none can be re-shaped neutrally without losing the host-facing capability it
 exists for.
 
 The drawing and measurement pairs share their documentation blocks through `shared/docs/` fragments
-(lever C in section 3): every block such a pair holds in common has one copy, and only the engine-only
+(lever C of the [editor sharing guide](EditorSharingGuide.md#3-sharing-the-documentation-lever-c)): every block such a pair holds in common has one copy, and only the engine-only
 paragraphs and exceptions stay inline, so a forked pair carries each shared block once.
 
 The per-binding seam types (for example `CompletionSeam`) share their common member blocks the same
@@ -90,17 +90,17 @@ the same relative path, so a per-binding subclass sits beside its shared base:
 
 The AvaloniaEdit test projects state `<EditorEngine>Avalonia</EditorEngine>` exactly like the mirror libraries, which
 defines `AVALONIA` and adds the Avalonia test packages, and the shared body opens with the same `#if AVALONIA`
-header (lever B, section 2). The header carries the binding's `using`
+header (lever B, [section 2](EditorSharingGuide.md#2-the-shared-source-shape-lever-b)). The header carries the binding's `using`
 set and file-scoped `namespace`. What the test suites cannot share directly lives in the project file, as
 `Using` items with an `Alias`, so every file of the project reads the same way:
 
 - a `TestHost` alias (`WpfTestHost` / `AvaloniaTestHost`), so a call site reads `TestHost.CreateEditor(...)`
   in both builds;
-- a `TestClassAttribute` / `STATestClassAttribute` alias in the Avalonia projects that maps the WPF class
-  attribute onto `AvaloniaTestClassAttribute`
-  ([test layering](EditorBindingPatternsGuide.md#7-bring-up-order-and-test-layering)), so the attribute line and the
-  test-body shape stay identical. The WPF projects alias `STATestClassAttribute` to `WpfTestClassAttribute`, which runs
-  each test on an STA thread and shuts the dispatcher of that thread down when the test ends.
+- a `TestClassAttribute` / `STATestClassAttribute` alias in the Avalonia projects maps the WPF class attribute
+  onto `AvaloniaTestClassAttribute`, so the attribute line and the test-body shape stay identical, as section
+  7 of the [editor-binding patterns](EditorBindingPatternsGuide.md#7-bring-up-order-and-test-layering) page
+  sets out. The WPF projects alias `STATestClassAttribute` to `WpfTestClassAttribute`, which runs each test on
+  an STA thread and shuts the dispatcher of that thread down when the test ends.
 
 An alias of an engine type (`Brush`, `FontWeights`) stays in the header of the file that uses it.
 
@@ -117,7 +117,7 @@ public sealed class ...
 A shared test names no engine in prose or in a test name: write "the editor behavior" and
 `ApplyEdit_WithEditorTarget_...`, not "the AvalonEdit behavior" and `ApplyEdit_WithAvalonEditTarget_...`, so
 the bodies differ only where the engines do. A genuine API difference stays as a localized `#if` region
-until the file reaches the bound of section 2, step 2, and then it moves into a per-binding helper.
+until the file reaches the bound of [step 2 of the shared-source shape](EditorSharingGuide.md#2-the-shared-source-shape-lever-b), and then it moves into a per-binding helper.
 
 Where only a helper's *call shape* differs between the engines, the helper exposes one call shape in every
 binding, so the shared call site needs no `#if`. Give a helper for a new shared body the same treatment
