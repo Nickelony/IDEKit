@@ -41,7 +41,7 @@ string request = JsonSerializer.Serialize(
 - **The two option sets differ in sharing.** `ForMessages` builds a new instance on every call, and `ForPayloads` returns one shared, read-only instance with lower-camel member names, for the payloads a peer builds itself. Copy it with `new JsonSerializerOptions(options)` before changing it. The converters are internal.
 - **A few records keep an array member.** `SemanticTokensResponse.Data` is one of them, and the array is not copied, so treat it as read-only.
 
-See the [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#protocol-wire-shapes) for the wire-shape conventions and the choices behind them.
+See the [client wire guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientWireGuide.md#protocol-wire-shapes) for the wire-shape conventions and the choices behind them.
 
 ## License
 

@@ -337,7 +337,7 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
 - **A server chooses how much it sends.** A frame, a line of standard error and a message to log have no length
   of their own, so the client bounds each one and ends the session of a server that passes the bound of a frame or
   a line.
-- **A host raises a bound for a server that needs more.** The [client guide](ClientGuide.md#bounds-on-server-output)
+- **A host raises a bound for a server that needs more.** The [client wire guide](ClientWireGuide.md#bounds-on-server-output)
   names the options.
 - **A server names the files.** A `file://` URI with a remote authority, such as `file://server/share/a.lua`, can
   become the UNC path `\\server\share\a.lua` on Windows, and a UNC path can make Windows authenticate to the machine

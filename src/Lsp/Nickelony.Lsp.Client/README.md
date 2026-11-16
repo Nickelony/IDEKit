@@ -72,7 +72,7 @@ channel, such as one the host already spawned.
   `LspSerialization.ForPayloads()` before sending it.
 - **Positions are UTF-16 code units**, workspace folders change through `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync`, and dynamic registration is opt-in through `LanguageServerClientOptions.HonorDynamicRegistration`.
 
-The [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md) owns the transport seam, capability negotiation, the protocol wire-shape conventions, and the full limitation list. The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the lifecycle, threading, restart, failure-classification, and disposal contract. The [sample hosts](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) drive the Lua and Roslyn providers, which run over this client.
+The [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md) owns the transport seam and capability negotiation, and the [client wire guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientWireGuide.md) owns the protocol wire-shape conventions and the full limitation list. The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the lifecycle, threading, restart, failure-classification, and disposal contract. The [sample hosts](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) drive the Lua and Roslyn providers, which run over this client.
 
 ## License
 

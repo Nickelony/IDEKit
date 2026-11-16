@@ -149,12 +149,12 @@ public sealed class PublicCollectionGuardTests
 
 		(
 			"src/Lsp/Nickelony.Lsp.Protocol/SemanticTokens/SemanticTokensResponse.cs: SemanticTokensResponse.Data",
-			"A serializer DTO that ClientGuide names keeps an array member."
+			"A serializer DTO that ClientWireGuide names keeps an array member."
 		),
 
 		(
 			"src/Lsp/Nickelony.Lsp.Protocol/Workspace/WorkspaceConfigurationParams.cs: WorkspaceConfigurationParams.Items",
-			"A serializer DTO that ClientGuide names keeps an array member."
+			"A serializer DTO that ClientWireGuide names keeps an array member."
 		)
 	);
 
