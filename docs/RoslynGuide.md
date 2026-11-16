@@ -226,8 +226,8 @@ The profile turns that command into the edit of the item, so the host commits it
   which changes nothing beyond the word.
 
 Another command of a completion item runs through `workspace/executeCommand` when the server lists it, and is dropped
-otherwise. The [language features guide](LanguageFeaturesCompletionGuide.md#completion-resolve-lifecycle-and-merge-rules) owns the
-merge rules.
+otherwise. The [completion and editing payloads guide](LanguageFeaturesCompletionGuide.md#completion-resolve-lifecycle-and-merge-rules)
+owns the merge rules.
 
 ## Code lenses
 

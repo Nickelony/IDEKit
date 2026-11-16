@@ -518,7 +518,7 @@ public sealed class CompletionItem
 	/// The commit and edit
 	/// fields fall back to <paramref name="resolvedItem"/> only when unset. A merged copy carries no resolve callback,
 	/// and a merge that contributes nothing returns this item unchanged. The per-field rules are the table in the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesCompletionGuide.md#completion-resolve-lifecycle-and-merge-rules">language features guide</see>,
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesCompletionGuide.md#completion-resolve-lifecycle-and-merge-rules">completion and editing payloads guide</see>,
 	/// their single normative source.
 	/// </remarks>
 	public CompletionItem WithResolvedContent(CompletionItem resolvedItem)
