@@ -52,6 +52,10 @@ internal sealed class DocumentRequestPipeline(
 			if (!await lifecycle.TryEnsureStartedForOperationAsync(cancellationToken).ConfigureAwait(false))
 				return request.FallbackValue;
 
+			// The session that the document is synchronized on, read before the synchronization: a session that replaces it before the send
+			// does not hold the document, so the runner treats the change as a connection boundary.
+			long synchronizedGeneration = client.ConnectionGeneration;
+
 			// Evaluate the capability gate before synchronizing: synchronizing a document for a request the
 			// server can never answer would send avoidable open/close traffic for idle documents. A null gate
 			// means the request is always attempted; hover, definition, completion and signature help have no gate.
@@ -90,7 +94,7 @@ internal sealed class DocumentRequestPipeline(
 			// snapshots, so the retry is built again under the current URI.
 			(bool succeeded, TResponse? response) = await requestRunner
 				.SendOutcomeAsync(
-					request.BuildRequest(new TextDocumentIdentifier(serverDocumentUri.ToString()), position, document),
+					request: request.BuildRequest(new TextDocumentIdentifier(serverDocumentUri.ToString()), position, document),
 					cancellationToken,
 
 					buildRetry: () =>
@@ -99,7 +103,9 @@ internal sealed class DocumentRequestPipeline(
 						answeredDocument = new RequestedDocument(currentUri, documentText, context.LineTerminatorOperations);
 
 						return request.BuildRequest(new TextDocumentIdentifier(currentUri.ToString()), position, answeredDocument);
-					}
+					},
+
+					synchronizedGeneration
 				)
 				.ConfigureAwait(false);
 

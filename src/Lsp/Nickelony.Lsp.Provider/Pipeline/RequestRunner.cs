@@ -74,20 +74,26 @@ internal sealed class RequestRunner
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
 	/// <see cref="SendAsync{TResponse}(ServerRequest{TResponse}, TResponse, CancellationToken)"/> collapses
-	/// each outcome into the supplied fallback value, and this outcome path lets the provider framework itself tell
-	/// a real response apart from that fallback. The failure classification is identical.
+	/// each outcome into the supplied fallback value, and this outcome path lets the provider
+	/// framework itself tell a real response apart from that fallback. The failure classification is identical.
+	/// <paramref name="synchronizedGeneration"/> is the connection generation that the request's document
+	/// was synchronized on. A request that finds another generation current treats it as a connection boundary,
+	/// because the session that holds the document is gone: it does not send on the new session, and takes the single
+	/// retry after the connection restart instead.
 	/// </remarks>
 	internal async Task<(bool Succeeded, TResponse? Response)> SendOutcomeAsync<TResponse>(
 		ServerRequest<TResponse> request,
 		CancellationToken cancellationToken,
-		Func<ServerRequest<TResponse>>? buildRetry = null
+		Func<ServerRequest<TResponse>>? buildRetry = null,
+		long? synchronizedGeneration = null
 	)
 	{
 		RequestAttemptResult<TResponse> result = await SendCoreAsync(
 				request,
 				policy: RequestSendPolicy.Repeatable,
 				cancellationToken,
-				buildRetry
+				buildRetry,
+				synchronizedGeneration
 			)
 			.ConfigureAwait(false);
 
@@ -137,7 +143,8 @@ internal sealed class RequestRunner
 		ServerRequest<TResponse> request,
 		RequestSendPolicy policy,
 		CancellationToken cancellationToken,
-		Func<ServerRequest<TResponse>>? buildRetry = null
+		Func<ServerRequest<TResponse>>? buildRetry = null,
+		long? synchronizedGeneration = null
 	)
 	{
 		ILanguageServerClient? client = _client;
@@ -149,9 +156,26 @@ internal sealed class RequestRunner
 
 		long connectionGeneration = client.ConnectionGeneration;
 
-		RequestAttemptResult<TResponse> attempt = await _attempts
-			.SendAsync(client, request, connectionGeneration, isRetry: false, policy, cancellationToken)
-			.ConfigureAwait(false);
+		RequestAttemptResult<TResponse> attempt;
+
+		if (synchronizedGeneration is { } synchronized && synchronized != connectionGeneration)
+		{
+			_logger.LogDebug(
+				"The language server request '{Method}' for workspace '{Workspace}' was synchronized on connection generation {SynchronizedGeneration}, which generation {Generation} replaced before the send; retrying once on the new connection.",
+				request.Label,
+				_workspaceRootsDisplayText,
+				synchronized,
+				connectionGeneration
+			);
+
+			attempt = new(RequestAttemptOutcome.RetryConnection, default);
+		}
+		else
+		{
+			attempt = await _attempts
+				.SendAsync(client, request, connectionGeneration, isRetry: false, policy, cancellationToken)
+				.ConfigureAwait(false);
+		}
 
 		if (attempt.Outcome != RequestAttemptOutcome.RetryConnection)
 			return attempt;

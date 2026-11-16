@@ -982,6 +982,81 @@ public sealed class RequestRunnerTests
 		Assert.AreEqual(2, client.SendRequestCount);
 	}
 
+	[TestMethod]
+	public async Task SendOutcomeAsync_WhenAnotherSessionReplacedTheOneTheDocumentWasSynchronizedOn_SendsOnlyAfterTheRetryPreparedTheConnection()
+	{
+		var sentOnGeneration = new List<long>();
+
+		int ensureStartedCount = 0;
+		int retriesBuilt = 0;
+
+		var client = new FakeLanguageServerClient { ConnectionGeneration = 8 };
+
+		client.SendRequestHandler = (_, _, _) =>
+		{
+			sentOnGeneration.Add(client.ConnectionGeneration);
+			return Task.FromResult<object?>("answer");
+		};
+
+		RequestRunner runner = CreateRunner(
+			client,
+
+			ensureConnectionStartedAsync: _ =>
+			{
+				ensureStartedCount++;
+				return Task.FromResult(true);
+			}
+		);
+
+		// The document was synchronized on generation 7, and the session of generation 8 does not hold it unless the retry waits for the
+		// restart that reopens it.
+		(bool succeeded, string? response) = await runner
+			.SendOutcomeAsync(
+				request: TestRequests.Untyped<string>("textDocument/hover", new object()),
+				cancellationToken: CancellationToken.None,
+
+				buildRetry: () =>
+				{
+					retriesBuilt++;
+					return TestRequests.Untyped<string>("textDocument/hover", new object());
+				},
+
+				synchronizedGeneration: 7
+			)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(succeeded);
+		Assert.AreEqual("answer", response);
+		Assert.AreEqual(1, ensureStartedCount);
+		Assert.AreEqual(1, retriesBuilt);
+		Assert.AreSequenceEqual([8], sentOnGeneration, "The request is sent once, by the retry.");
+	}
+
+	[TestMethod]
+	public async Task SendOutcomeAsync_WhenTheSessionIsTheOneTheDocumentWasSynchronizedOn_SendsAtOnce()
+	{
+		int ensureStartedCount = 0;
+		var client = new FakeLanguageServerClient { ConnectionGeneration = 7, SendRequestHandler = (_, _, _) => Task.FromResult<object?>("answer") };
+
+		RequestRunner runner = CreateRunner(
+			client,
+
+			ensureConnectionStartedAsync: _ =>
+			{
+				ensureStartedCount++;
+				return Task.FromResult(true);
+			}
+		);
+
+		(bool succeeded, _) = await runner
+			.SendOutcomeAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), CancellationToken.None, synchronizedGeneration: 7)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(succeeded);
+		Assert.AreEqual(0, ensureStartedCount);
+		Assert.AreEqual(1, client.SendRequestCount);
+	}
+
 	// The per-document coordinator relies on these two contract tests: it logs a warning for every exception that reaches it, so a
 	// failure the runner stops converting would surface there.
 	[TestMethod]
