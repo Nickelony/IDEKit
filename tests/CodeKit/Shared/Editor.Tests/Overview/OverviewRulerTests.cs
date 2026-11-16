@@ -311,6 +311,78 @@ public sealed class OverviewRulerTests
 		Assert.AreEqual(MinimapOptions.Default.MaxColumns, ruler.BuildFrame(RulerHeight).StripLeft);
 	}
 
+	[TestMethod]
+	public void GetMinimapColumns_KeepsTheFullWidthInAWideHostAndBeforeTheFirstLayout()
+	{
+		Assert.AreEqual(120, OverviewRuler.GetMinimapColumns(hostWidth: 0.0, maxColumns: 120));
+		Assert.AreEqual(120, OverviewRuler.GetMinimapColumns(hostWidth: double.NaN, maxColumns: 120));
+		Assert.AreEqual(120, OverviewRuler.GetMinimapColumns(hostWidth: 800.0, maxColumns: 120));
+	}
+
+	[TestMethod]
+	public void GetMinimapColumns_InANarrowHostTakesAQuarterOfItLessTheStrip()
+	{
+		// A quarter of 240 is 60, and the 14 pixel strip takes its part of it.
+		Assert.AreEqual(46, OverviewRuler.GetMinimapColumns(hostWidth: 240.0, maxColumns: 120));
+	}
+
+	[TestMethod]
+	public void GetMinimapColumns_WhenTheHostLeavesTooFewColumns_HidesTheMinimap()
+	{
+		Assert.AreEqual(0, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 120));
+		Assert.AreEqual(10, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 10));
+	}
+
+	[TestMethod]
+	public void BuildFrame_InANarrowEditor_ShrinksTheMinimapSoItNeverCoversMostOfTheText()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 240.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+		var frame = ruler.BuildFrame(RulerHeight);
+
+		Assert.IsTrue(frame.ShowsMinimap);
+		Assert.IsLessThan(MinimapOptions.Default.MaxColumns, frame.StripLeft);
+		Assert.IsLessThanOrEqualTo(240.0 / 4.0, frame.StripLeft + 14.0);
+		Assert.AreEqual(frame.StripLeft, frame.MinimapWidth);
+	}
+
+	[TestMethod]
+	public void BuildFrame_InAVeryNarrowEditor_HidesTheMinimap()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 90.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+		var frame = ruler.BuildFrame(RulerHeight);
+
+		Assert.IsFalse(frame.ShowsMinimap);
+		Assert.AreEqual(0.0, frame.StripLeft);
+	}
+
+	[TestMethod]
+	public void BuildFrame_AfterTheEditorIsNarrowed_FollowsTheNewWidth()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 800.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+
+		Assert.AreEqual(MinimapOptions.Default.MaxColumns, ruler.BuildFrame(RulerHeight).StripLeft);
+
+		editor.Width = 240.0;
+		Settle(editor, hostWindow);
+
+		Assert.IsLessThan(MinimapOptions.Default.MaxColumns, ruler.BuildFrame(RulerHeight).StripLeft);
+	}
+
 	private static void RaiseCaptureLost(OverviewRuler ruler) =>
 #if AVALONIA
 		ruler.RaiseEvent(new PointerCaptureLostEventArgs(ruler, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true)));

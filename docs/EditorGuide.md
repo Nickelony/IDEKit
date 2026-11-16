@@ -224,6 +224,9 @@ drag. The facts the signatures do not show:
   follows the scroll proportionally, so the cost follows the lines of the window and not the document.
   `MinimapSurface` repaints only the lines that a scroll, an edit or a recolor touched, and `MinimapOptions` bounds it: a
   document with more lines than `MaxColoredLineCount` paints in one color and never asks for colors.
+- **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor and the
+  ruler share, so it paints fewer columns of each line in a narrow editor group and hides when too few are left. The
+  ruler follows the resize of the editor and of itself, so a host places it in a column beside the editor.
 - **A color source colors the minimap.** `ILineColorSource` answers the runs of a line, and `TextMateHighlightingSession`
   implements it over the tokens of its model, so the minimap shows the colors of every line and not only the lines on screen;
   a line the tokenizer has not reached paints in the plain color until `LineColorsChanged` repaints it.

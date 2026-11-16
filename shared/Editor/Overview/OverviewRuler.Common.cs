@@ -62,6 +62,13 @@ public partial class OverviewRuler
 	private const double StripWidth = 14.0;
 	private const double MinBandHeight = 6.0;
 
+	// The share of the width that the editor and the ruler take together that the minimap may use, so a narrow editor
+	// keeps its text.
+	private const double MaxMinimapShare = 0.25;
+
+	// The fewest minimap columns worth painting; a narrower share hides the minimap.
+	private const int MinMinimapColumns = 24;
+
 	private static readonly Brush s_fallbackBackground = new ArgbColor(A: 0x20, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 	private static readonly Brush s_fallbackViewportBrush = new ArgbColor(A: 0x38, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 	private static readonly Brush s_fallbackErrorBrush = new ArgbColor(A: 0xFF, R: 0xDC, G: 0x4C, B: 0x3C).ToBrush();
@@ -101,6 +108,7 @@ public partial class OverviewRuler
 	private FindController? _findMatches;
 	private IReadOnlyList<DiagnosticSegment> _diagnostics = [];
 	private bool _isMinimapShown;
+	private int _minimapColumns = MinimapOptions.Default.MaxColumns;
 	private TextDocument? _document;
 	private int _lastLineCount;
 
@@ -162,8 +170,13 @@ public partial class OverviewRuler
 		editor.TextArea.Caret.PositionChanged += (_, _) => RequestRender();
 		editor.DocumentChanged += (_, _) => HandleDocumentSwapped();
 
+		// The minimap shrinks with the host, which the editor and the ruler share, so either one resizing may change it.
+		editor.SizeChanged += (_, _) => UpdateMinimapColumns();
+		SizeChanged += (_, _) => UpdateMinimapColumns();
+
 		InitializeVisual();
 		HandleDocumentSwapped();
+		UpdateMinimapColumns();
 	}
 
 	/// <summary>The brush behind the ruler and the minimap; a transparent brush paints none.</summary>
@@ -275,6 +288,10 @@ public partial class OverviewRuler
 	/// <summary>
 	/// Whether the code minimap shows in front of the strip of marks; the default is <see langword="false"/>.
 	/// </summary>
+	/// <remarks>
+	/// The minimap takes at most a quarter of the width that the editor and the ruler share, so a narrow editor
+	/// keeps its text: the minimap shows fewer columns of each line, and it hides when too few are left.
+	/// </remarks>
 	public bool IsMinimapShown
 	{
 		get => _isMinimapShown;
@@ -285,6 +302,7 @@ public partial class OverviewRuler
 
 			_isMinimapShown = value;
 
+			UpdateMinimapColumns();
 			_surface.InvalidateAll();
 			RequestMeasure();
 		}
@@ -303,6 +321,7 @@ public partial class OverviewRuler
 			_surface = new MinimapSurface(value);
 			_rowBuffer = [];
 
+			UpdateMinimapColumns();
 			ReleaseBitmap();
 			RequestMeasure();
 		}
@@ -502,12 +521,50 @@ public partial class OverviewRuler
 		RequestRender();
 	}
 
+	/// <summary>Whether the minimap paints: it is shown, and the editor leaves it room.</summary>
+	private bool MinimapVisible => _isMinimapShown && _minimapColumns > 0;
+
 	/// <summary>The width the ruler takes: the strip, and the minimap in front of it when it shows.</summary>
-	private double ContentWidth => StripWidth + (_isMinimapShown ? _minimapOptions.MaxColumns : 0);
+	private double ContentWidth => StripWidth + (MinimapVisible ? _minimapColumns : 0);
+
+	/// <summary>
+	/// Returns how many columns of the minimap fit in a host, which the editor and the ruler fill together.
+	/// </summary>
+	/// <param name="hostWidth">
+	/// The width the editor and the ruler take together; zero or less when not yet laid out.
+	/// </param>
+	/// <param name="maxColumns">The columns the minimap paints at most.</param>
+	/// <returns>
+	/// <paramref name="maxColumns"/> when the host has no width yet or is wide, a smaller count in a narrow host,
+	/// and zero when the host leaves too few columns to paint.
+	/// </returns>
+	internal static int GetMinimapColumns(double hostWidth, int maxColumns)
+	{
+		if (!double.IsFinite(hostWidth) || hostWidth <= 0.0)
+			return maxColumns;
+
+		int room = (int)(hostWidth * MaxMinimapShare) - (int)StripWidth;
+		int columns = Math.Min(maxColumns, room);
+
+		return columns < Math.Min(MinMinimapColumns, maxColumns) ? 0 : columns;
+	}
+
+	private void UpdateMinimapColumns()
+	{
+		int columns = GetMinimapColumns(HostWidth, _minimapOptions.MaxColumns);
+
+		if (columns == _minimapColumns)
+			return;
+
+		_minimapColumns = columns;
+
+		if (_isMinimapShown)
+			RequestMeasure();
+	}
 
 	internal RulerFrame BuildFrame(double height)
 	{
-		var frame = new RulerFrame { StripLeft = _isMinimapShown ? _minimapOptions.MaxColumns : 0.0, ShowsMinimap = _isMinimapShown };
+		var frame = new RulerFrame { StripLeft = MinimapVisible ? _minimapColumns : 0.0, ShowsMinimap = MinimapVisible };
 
 		TextView textView = TextView;
 		TextDocument? document = textView.Document;
@@ -580,7 +637,7 @@ public partial class OverviewRuler
 
 		AddBands(frame, bands: MapMarks(lineNumbers: [_editor.TextArea.Caret.Line], lineCount, documentHeight, height), lane: 3, brush: CaretBrush);
 
-		if (_isMinimapShown)
+		if (MinimapVisible)
 			ShapeMinimap(frame, document, textView, height, scrollOffset, viewportHeight, documentHeight);
 
 		return frame;
@@ -673,7 +730,7 @@ public partial class OverviewRuler
 		_surface.Resize(windowLineCount);
 		_surface.ScrollTo(_dragFirstLine ?? OverviewRulerOperations.GetMinimapFirstLine(scrollFraction, document.LineCount, windowLineCount));
 
-		frame.MinimapWidth = _minimapOptions.MaxColumns;
+		frame.MinimapWidth = _minimapColumns;
 
 		DocumentLine? firstVisible = textView.GetDocumentLineByVisualTop(scrollOffset);
 		DocumentLine? lastVisible = textView.GetDocumentLineByVisualTop(scrollOffset + viewportHeight);
@@ -844,7 +901,7 @@ public partial class OverviewRuler
 		double documentHeight = textView.DocumentHeight;
 		double offset;
 
-		if (_isMinimapShown && (x < _minimapOptions.MaxColumns || _dragFirstLine is not null))
+		if (MinimapVisible && (x < _minimapColumns || _dragFirstLine is not null))
 		{
 			if (isStart)
 				_dragFirstLine = _surface.FirstLineIndex;

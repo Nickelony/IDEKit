@@ -22,6 +22,8 @@ public partial class OverviewRuler : Control
 
 	private double ViewportHeight => TextView.Bounds.Height;
 
+	private double HostWidth => _editor.Bounds.Width + Bounds.Width;
+
 	private void InitializeVisual()
 	{
 		ClipToBounds = true;
@@ -108,7 +110,8 @@ public partial class OverviewRuler : Control
 		if (dirtyRows is { RowCount: > 0 } rows)
 			CopyRows(_bitmap, rows.FirstRow, rows.RowCount);
 
-		var rectangle = new Rect(x: 0.0, y: 0.0, width: _surface.Width, height: _surface.Height);
+		// A narrow editor shows the first columns of each line, so the picture is cropped and never squeezed.
+		var rectangle = new Rect(x: 0.0, y: 0.0, width: Math.Min(frame.MinimapWidth, _surface.Width), height: _surface.Height);
 
 		context.DrawImage(_bitmap, rectangle, rectangle);
 
