@@ -31,26 +31,56 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// Shows two texts and the difference between them in editors: side by side, or inline in one read-only editor.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The original text is read-only, the modified text is editable unless <see cref="IsModifiedReadOnly"/> is set,
-/// and a change to either text computes the diff again after a short pause. The changed lines and words are tinted,
-/// and a gutter beside each editor offers one icon per hunk: the modified side reverts the hunk to the original lines,
-/// and the original side stages it, which copies the modified lines into the original text. The two editors scroll
-/// together by the line mapping of the diff.
-/// </para>
-/// <para>
-/// A revert or a stage is one change of the document, so one undo step undoes it. The panel configures its editors
-/// only for the diff, so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/>
-/// and the font and the other editor options with <see cref="ConfigureEditors"/>.
-/// </para>
-/// <para>
-/// The panel is a lookless control. The panel creates its three editors itself, so a test
-/// or a host configures them without a template, and the default template shows each in a content presenter
-/// that it names <c>PART_OriginalEditorHost</c>, <c>PART_ModifiedEditorHost</c> and <c>PART_InlineEditorHost</c>;
-/// a template that lacks a part shows no editor there. The state is <see cref="Layout"/>: a WPF template triggers
-/// on the value <c>Inline</c>, and an Avalonia theme selects the pseudo-class <c>:inline</c>. The look is a key
-/// of <see cref="EditorResourceKeys"/> that starts with <c>DiffPanel</c>, or a standard property of the control.
-/// </para>
+/// and a change to either text computes the diff again after a short pause.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The changed lines and words are tinted. A gutter beside each editor offers one icon per hunk: the modified side
+/// reverts the hunk to the original lines, and the original side stages it, which copies the modified lines
+/// into the original text.
+/// </description>
+/// </item>
+/// <item><description>The two editors scroll together by the line mapping of the diff.</description></item>
+/// <item>
+/// <description>A revert or a stage is one change of the document, so one undo step undoes it.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The panel configures its editors only for the diff, so a host sets the syntax
+/// highlighting of all of them with <see cref="SyntaxHighlighting"/> and the font and the other editor options
+/// with <see cref="ConfigureEditors"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The panel is a lookless control and creates its three editors itself, so a test or a host configures
+/// them without a template.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template shows each editor in a content presenter named <c>PART_OriginalEditorHost</c>,
+/// <c>PART_ModifiedEditorHost</c> and <c>PART_InlineEditorHost</c>. A template that lacks a part shows no editor there.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The state is <see cref="Layout"/>: a WPF template triggers on the value <c>Inline</c>, and an Avalonia theme selects
+/// the pseudo-class <c>:inline</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The look is a key of <see cref="EditorResourceKeys"/> that starts with <c>DiffPanel</c>, or a standard property
+/// of the control.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class DiffPanel
 {
@@ -146,7 +176,7 @@ public sealed partial class DiffPanel
 	/// </summary>
 	public TextEditor InlineEditor { get; } = new();
 
-	/// <summary>The latest diff between the two texts. It is empty until the first text is assigned.</summary>
+	/// <summary>The latest diff between the two texts, which is empty until the first text is assigned.</summary>
 	public DiffResult Result { get; private set; } = LineDiffer.Compare(string.Empty, string.Empty);
 
 	/// <summary>The original text, such as the saved text of a file or the text in the index.</summary>
@@ -173,7 +203,7 @@ public sealed partial class DiffPanel
 
 	/// <summary>
 	/// Whether the modified editor refuses input; a revert icon then only raises <see cref="HunkActionRequested"/>
-	/// and leaves the text alone. The default is <see langword="false"/>.
+	/// and leaves the text alone; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool IsModifiedReadOnly
 	{
@@ -182,7 +212,7 @@ public sealed partial class DiffPanel
 	}
 
 	/// <summary>
-	/// The options of the diff. The default compares exactly, allows one second and finds the changed words.
+	/// The options of the diff; defaults to comparing exactly, allowing one second and finding the changed words.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DiffOptions Options

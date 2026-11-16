@@ -70,7 +70,7 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 		_removedWord.Changed += HandleBrushChanged;
 	}
 
-	/// <summary>The runs to paint. Assigning them redraws the view.</summary>
+	/// <summary>The runs to paint; assigning them redraws the view.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DiffHighlightMap Highlights
 	{

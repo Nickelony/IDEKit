@@ -27,36 +27,72 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// and the result below.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <see cref="Load(string, string, string)"/> merges the three
-/// texts with <see cref="ThreeWayMerger"/>. The result editor starts with the merged text, and each conflict shows
-/// the conflict markers until it has a decision. The sides tint the lines and the words each changed against the base
-/// like a <see cref="DiffPanel"/> does, and a gutter icon beside each conflict of a side takes that side
-/// for the result.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <see cref="Load(string, string, string)"/> merges the three texts with <see cref="ThreeWayMerger"/>.
+/// The result editor starts with the merged text, and each conflict shows the conflict markers until it has a decision.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The sides tint the lines and the words that each changed against the base,
+/// as a <see cref="DiffPanel"/> does. A gutter icon beside each conflict of a side takes that side for the result.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="Resolve(MergeSegment, MergeResolution)"/> settles a conflict as one change of the result, so one undo
-/// step reopens it. The result editor is the source of truth: a manual edit that removes the conflict markers
-/// makes the conflict <see cref="MergeConflictState.Edited"/>, an edit that restores a rendering the panel knows
-/// restores that state, and <see cref="ResultText"/> holds exactly what the editor shows. Edits outside a conflict
+/// step reopens it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The result editor is the source of truth. A manual edit that removes the conflict markers
+/// makes the conflict <see cref="MergeConflictState.Edited"/>, and an edit that restores a rendering the panel knows
+/// restores that state. <see cref="ResultText"/> holds exactly what the editor shows, and edits outside a conflict
 /// never settle anything.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The panel configures its editors only for the merge, so a host sets the syntax
 /// highlighting of all of them with <see cref="SyntaxHighlighting"/> and the font and the other editor options
 /// with <see cref="ConfigureEditors"/>.
-/// </para>
-/// <para>
-/// The panel is a lookless control.
-/// It creates its four editors itself, so a test or a host configures them without a template, and the default template
-/// shows each in a content presenter that it names <c>PART_IncomingEditorHost</c>, <c>PART_CurrentEditorHost</c>,
-/// <c>PART_BaseEditorHost</c> and <c>PART_ResultEditorHost</c>, and it names
-/// the grid that holds the sides <c>PART_Sides</c>, whose fifth column holds the base and which the panel widens
-/// while <see cref="ShowBase"/> is set. A template that lacks a part shows no editor there. The captions are properties
-/// that the template binds, and the state is <see cref="ShowBase"/>: a WPF template triggers on it, and an Avalonia
-/// theme selects <c>:show-base</c>. The look is a key of <see cref="EditorResourceKeys"/>
-/// that starts with <c>MergePanel</c>, or a standard property of the control.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The panel is a lookless control and creates its four editors itself, so a test or a host configures
+/// them without a template. A template that lacks a part shows no editor there.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template
+/// shows each editor in a content presenter named <c>PART_IncomingEditorHost</c>, <c>PART_CurrentEditorHost</c>,
+/// <c>PART_BaseEditorHost</c> and <c>PART_ResultEditorHost</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The grid that holds the sides is <c>PART_Sides</c>. Its fifth column holds the base, which the panel widens
+/// while <see cref="ShowBase"/> is set.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The captions are properties that the template binds. The state is <see cref="ShowBase"/>: a WPF template
+/// triggers on it, and an Avalonia theme selects <c>:show-base</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The look is a key of <see cref="EditorResourceKeys"/> that starts with <c>MergePanel</c>, or a standard property
+/// of the control.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class MergePanel
 {

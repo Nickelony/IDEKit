@@ -58,7 +58,7 @@ internal sealed class MergeRegionRenderer : IBackgroundRenderer
 
 	/// <summary>
 	/// The runs to paint, in document order, with the state of the conflict
-	/// that each belongs to. Assigning them redraws the view.
+	/// that each belongs to; assigning them redraws the view.
 	/// </summary>
 	internal IReadOnlyList<(TextRange Range, MergeConflictState State)> Regions
 	{
