@@ -11,24 +11,14 @@ namespace Nickelony.Samples.Avalonia;
 /// and puts them back when the sample starts.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The editor layout is saved as the <see cref="EditorLayoutState"/>
-/// that <see cref="EditorLayout.Capture"/> writes, and the panels as the records of the dock, because the serializers
-/// of Dock read back neither. The tabs themselves come from the state of the tabs, which opens each remembered
-/// file in one group, so a restore moves those tabs into the groups and windows of the saved state
-/// and arranges them. A file that a saved group names and that has no open tab leaves its place empty, and a document
-/// that stood in several groups keeps its tab in the first one.
-/// </para>
-/// <para>
-/// A person saves the arrangement under a name, switches between the saved
-/// layouts and deletes one, and <see cref="Layouts"/> keeps them in the same file. A switch keeps what the person
-/// arranged in the saved layout that it leaves, and applies the other one the way a restore applies the saved state.
-/// The default layout is the arrangement the sample started with, which no switch changes, so choosing it brings
-/// back a panel that the person hid or moved.
-/// </para>
-/// <para>
-/// Every member runs on the UI thread.
-/// </para>
+/// <list type="bullet">
+/// <item><description>The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes, and the panels as dock records, because the serializers of Dock read back neither.</description></item>
+/// <item><description>The tabs come from the state of the tabs, which opens each remembered file in one group, and a restore moves them into the saved groups and windows.</description></item>
+/// <item><description>A group that names a file with no open tab stays empty, and a document in several groups keeps its tab in the first.</description></item>
+/// <item><description>The user saves the arrangement under a name and switches between the saved layouts, which <see cref="Layouts"/> keeps in the same file.</description></item>
+/// <item><description>A switch keeps what the user arranged in the layout it leaves and applies the other the way a restore does. The default layout is the arrangement the sample started with, which no switch changes, so choosing it brings back a panel the user hid or moved.</description></item>
+/// <item><description>Every member runs on the UI thread.</description></item>
+/// </list>
 /// </remarks>
 internal sealed class SampleDockState
 {
@@ -54,7 +44,7 @@ internal sealed class SampleDockState
 		workbench.Tabs.Layout.Changed += (_, _) => Save();
 	}
 
-	/// <summary>The layouts that a person saved by name, which the Layout menu lists.</summary>
+	/// <summary>The layouts that the user saved by name, which the Layout menu lists.</summary>
 	internal DockingLayoutStore Layouts { get; private set; } = new();
 
 	/// <summary>Reads the state and arranges the open tabs and the panels by it.</summary>
@@ -65,9 +55,9 @@ internal sealed class SampleDockState
 	/// and the file holds nothing the sample can read back.
 	/// </para>
 	/// <para>
-	/// Two outcomes report to the status bar, because the person loses something. A file that could not be opened
+	/// Two outcomes report to the status bar, because the user loses something. A file that could not be opened
 	/// or read may be intact, so it stays as it is and nothing is written over it. A saved arrangement
-	/// that could not be applied is replaced at the next save, and the layouts that the person saved by name are kept.
+	/// that could not be applied is replaced at the next save, and the layouts that the user saved by name are kept.
 	/// </para>
 	/// </remarks>
 	internal async Task RestoreAsync()
@@ -181,7 +171,7 @@ internal sealed class SampleDockState
 	}
 
 	/// <summary>
-	/// Keeps what a person arranged in the layout in force, and applies another one: a saved layout by its name,
+	/// Keeps what the user arranged in the layout in force, and applies another one: a saved layout by its name,
 	/// or the default layout.
 	/// </summary>
 	/// <param name="name">The name of a saved layout, or <see langword="null"/> for the default layout.</param>
@@ -216,15 +206,15 @@ internal sealed class SampleDockState
 		return true;
 	}
 
-	// A saved layout in force takes what the person arranged since it was applied. The default layout takes nothing, because it is the arrangement the sample
-	// started with and a switch back to it is how a person undoes their arrangement.
+	// A saved layout in force takes what the user arranged since it was applied. The default layout takes nothing, because it is the arrangement the sample
+	// started with and a switch back to it is how the user undoes their arrangement.
 	private void KeepSavedLayout()
 	{
 		if (Layouts.ActiveName is not null)
 			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), CapturePanelsText());
 	}
 
-	// A layout that the person never saved for the default leaves the arrangement as it stands.
+	// A layout that the user never saved for the default leaves the arrangement as it stands.
 	private void Apply(DockingNamedLayout? layout)
 	{
 		if (layout is null)

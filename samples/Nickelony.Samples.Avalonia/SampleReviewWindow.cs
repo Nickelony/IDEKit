@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents.Views.Avalonia;
 namespace Nickelony.Samples.Avalonia;
 
 /// <summary>
-/// A window that shows a proposed change in a <see cref="ChangeReviewPanel"/>, where the person accepts or rejects
+/// A window that shows a proposed change in a <see cref="ChangeReviewPanel"/>, where the user accepts or rejects
 /// each hunk.
 /// </summary>
 internal sealed class SampleReviewWindow : Window

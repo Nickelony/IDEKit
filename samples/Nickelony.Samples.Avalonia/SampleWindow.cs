@@ -44,10 +44,10 @@ using DockSide = Avalonia.Controls.Dock;
 namespace Nickelony.Samples.Avalonia;
 
 /// <summary>
-/// The main window of the Avalonia sample: a menu, the explorer and the outline, the editor tabs with a second group
-/// for split views and previews, the lists of the workbench and a status bar.
+/// The main window of the Avalonia sample: a menu, the explorer and the outline, the editor tabs and a status bar.
 /// </summary>
 /// <remarks>
+/// The window also shows the lists of the workbench and a second group of editor tabs for split views and previews.
 /// The window lays out Avalonia controls over the workbench, whose collaborators own every feature, so the WPF head
 /// shows the same menus and rows. The window chrome takes the light or dark variant of the editor theme.
 /// </remarks>
@@ -369,7 +369,7 @@ internal sealed class SampleWindow : Window
 
 		panels.HierarchyChanged += (_, _) =>
 		{
-			// Setting the rows clears the selection, and a toggle keeps the person on the row they toggled.
+			// Setting the rows clears the selection, and a toggle keeps the user on the row they toggled.
 			int selected = _hierarchy.SelectedIndex;
 
 			Show(_hierarchy, () => _hierarchy.ItemsSource = panels.Hierarchy);
@@ -1040,7 +1040,7 @@ internal sealed class SampleWindow : Window
 		).Show(this);
 	}
 
-	// The person accepts or rejects each hunk of the selected file as a change to the active document.
+	// The user accepts or rejects each hunk of the selected file as a change to the active document.
 	private void ReviewSelectedAsChange()
 	{
 		if (SelectedEntry() is not { } path || !File.Exists(path))
@@ -1258,9 +1258,9 @@ internal sealed class SampleWindow : Window
 		Add();
 	}
 
-	// The surface writes the menu bar again when it is rebuilt, so the menu that only this window has is made again after the menus of the surface each
-	// time. The new menu waits for the dispatcher, because a menu item that the bar dropped a moment ago keeps its visual parent until the bar has finished
-	// the change that dropped it.
+	// The surface writes the menu bar again on each rebuild, so the menu that only this window has is made again after the menus of the surface.
+	// The new menu waits for the dispatcher, because a menu item that the bar dropped a moment ago keeps its visual parent until the bar has
+	// finished the change that dropped it.
 	private void KeepLayoutMenu(Menu menu)
 	{
 		bool isPending = false;

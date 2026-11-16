@@ -14,7 +14,7 @@ namespace Nickelony.Samples.Avalonia;
 internal static class SampleMessageBoxes
 {
 	/// <summary>
-	/// Asks for the name of a new file with a text prompt and returns a sentence that says what the person answered.
+	/// Asks for the name of a new file with a text prompt and returns a sentence that says what the user answered.
 	/// </summary>
 	internal static async Task<string> AskForFileNameAsync(Window owner)
 	{
@@ -37,7 +37,7 @@ internal static class SampleMessageBoxes
 
 	/// <summary>
 	/// Asks to sign in with a form of two fields that an overlay box holds, and returns a sentence that says
-	/// what the person answered.
+	/// what the user answered.
 	/// </summary>
 	internal static async Task<string> SignInAsync(Window owner)
 	{
@@ -73,7 +73,7 @@ internal static class SampleMessageBoxes
 		return outcome == MessageBoxOutcome.OK ? $"Signed in as {userName.Text}." : "Signing in was canceled.";
 	}
 
-	// An empty name refuses the name with no message, so the field stays quiet until the person types.
+	// An empty name refuses the name with no message, so the field stays quiet until the user types.
 	private static string? CheckFileName(string name)
 	{
 		if (name.Length == 0)
