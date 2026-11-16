@@ -173,8 +173,8 @@ latest values on demand. A producer that answers a diagnostics request for one s
 A source that also reports the documents the host has not opened implements the sibling
 `IWorkspaceDiagnosticsSource`. It keys line-and-character diagnostics by `DocumentUri` for a problems list,
 and a host that holds only an `IDiagnosticsSource` reads it with a type test. `ILanguageServerFeatureProvider`
-extends it. The `ProblemTracker` of the [editor problems guide](EditorProblemsAndDiffGuide.md#problems) holds
-such a list.
+extends it. The `ProblemTracker` of the [editor problems and diff
+guide](EditorProblemsAndDiffGuide.md#problems) holds such a list.
 
 An editor of one document subscribes through the `Subscribe` extension of
 `Nickelony.CodeKit.LanguageFeatures.Controllers`. The subscription delivers the current values first, and then
