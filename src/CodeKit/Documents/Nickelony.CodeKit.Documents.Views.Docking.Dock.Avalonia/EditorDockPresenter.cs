@@ -37,8 +37,8 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 /// <item><description>The host adds <c>DockFluentTheme</c> to its styles.</description></item>
 /// <item>
 /// <description>
-/// The presenter turns the document selector of Dock off, so Ctrl+Tab stays with the key bindings of the host,
-/// and restores the value it found when it is disposed.
+/// The presenter turns off the document selector of Dock, so Ctrl+Tab stays with the host's key bindings,
+/// and <see cref="Dispose"/> restores the value it found.
 /// </description>
 /// </item>
 /// <item>
