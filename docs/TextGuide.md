@@ -9,27 +9,34 @@ themselves.
 
 ## Text conventions
 
+### Positions, lines and text
+
 - **Offsets** are zero-based UTF-16 code-unit indexes, so a surrogate pair counts as two units.
-- **Line numbers** are one-based on the line-numbered surfaces (snapshots);
-  `TextLineMap` and `DiagnosticAnchorResolver` use zero-based line indexes.
-- **Line lengths and end offsets** exclude the terminator. LF, CRLF, and lone CR terminate a line, and CRLF
-  counts as one terminator.
-- **A text's line terminator style** comes from `LineTerminatorDetector` of `Nickelony.Toolkit.TextFiles`, which reports `Mixed` for a text
-  with more than one terminator and `None` for one with none. `GetDisplayName` names a style for a status bar, and
-  for `None` the platform's terminator, which the editor engines insert for the first new line.
-- **A line terminator plan** comes from `LineTerminatorPlanner`, which returns one edit per terminator of another
-  style without copying the snapshot, so a binding applies a conversion as one batch. `Mixed` and `None` name no
-  single terminator, so a plan for them throws.
-- **A blank line** is empty or holds only spaces and tabs. A `null` line text counts as blank where a member
-  accepts it.
+- **Line numbers** are one-based on `ITextLine`, and `TextLineMap` and `DiagnosticAnchorResolver` use zero-based
+  line indexes.
+- **Line lengths and end offsets** exclude the terminator. LF, CRLF, and lone CR terminate a line, and CRLF counts
+  as one terminator.
+- **Blank lines** are empty or hold only spaces and tabs. A `null` line text counts as blank where a member accepts
+  it.
 - **Parameter names** follow one vocabulary: a raw text operand is `text`, a line's content is `lineText`, and a whole
   document passed to a formatter is `content`.
 - **A `null` content argument** is empty for `StringTextSnapshot`, `TextLineSplitter.Split`,
-  `TextLineMap.Build`, and `TextIncrementalEditCalculator.Compute`; every other content argument of the package
-  throws `ArgumentNullException`.
-- **`LineTerminatorNormalizer` returns the original instance** when nothing changed, so a caller detects a no-op
-  by reference.
-- **`TextTruncator.Truncate` cuts text for a log line** and appends `[cut: N characters]`, where N is the length of
+  `TextLineSplitter.SplitIncludingTerminators`, `TextLineMap.Build`, `TextIncrementalEditCalculator.Compute` and
+  `ComputeHunkEdits`. `TextTruncator.Truncate` and `OptionalTextNormalizer.Normalize` return `null` for it, and other
+  content arguments throw `ArgumentNullException`.
+
+### Terminators, truncation and names
+
+- **A text's line terminator style** comes from `LineTerminatorDetector` of `Nickelony.Toolkit.TextFiles`. It reports
+  `Mixed` for a text with more than one terminator and `None` for one with none.
+- **`GetDisplayName`** names a style for a status bar, and for `None` it names the platform's terminator, which the
+  editor engines insert for the first new line.
+- **A line terminator plan** comes from `LineTerminatorPlanner`, which returns one edit per terminator of another style
+  without copying the snapshot, so a binding applies a conversion as one batch. `Mixed` and `None` name no single
+  terminator, so a plan for either throws `ArgumentException`.
+- **`LineTerminatorNormalizer`** returns the original instance when the text has no carriage return, so a caller
+  detects a no-op by reference.
+- **`TextTruncator.Truncate`** cuts text for a log line and appends `[cut: N characters]`, where N is the length of
   the whole text. The cut never splits a surrogate pair, and a `null` bound keeps the whole text.
 - **Identifier names** follow one vocabulary: "identifier" names the feature area, "token" names a resolved span
   (`IdentifierOperations.FindTokenSpan`), and "word" names the caret-adjacent text that is being typed
@@ -73,7 +80,7 @@ a document change and a completion commit each build one on the typing path, and
 `null` text, which the kernel reports as a preparation issue instead of throwing.
 
 `TextEditOperation` is the validated unit that a prepared batch holds. `TextEditRequest` is the command an editor binding applies to its
-document, and `LineCommentEdit` is the line-comment planner's output. The language-feature `TextEdit` replaces a
+document, and `LineCommentEdit` of `Nickelony.CodeKit.Editor` is the line-comment planner's output. The language-feature `TextEdit` replaces a
 line and character range, and `CompletionTextEdit` carries a completion item's insert and optional replace
 ranges.
 
@@ -117,13 +124,17 @@ package, so the text types keep their members.
 | LSP text edit | `ProtocolEditConversion` | `Nickelony.Lsp.Provider` |
 | Roslyn span, change, line position and line position span | `RoslynTextConversion` | `Nickelony.CodeKit.Text.Roslyn` |
 
-- **An LSP value converts to `TextPosition`, `TextPositionRange`, `TextRange`, `TextEdit` or `TextIncrementalEdit` and back.** The
-  `Try...` members reject a negative coordinate and a reversed range, and an edit without a range or without text, instead of turning
-  a malformed payload into a real edit. The members that read offsets take the `TextLineMap` of the document and clamp to it.
-- **A Roslyn span and change convert to `TextRange` and `TextIncrementalEdit` without the text.** A line position converts through the
-  `SourceText` it was counted in, because Roslyn ends a line at U+0085, U+2028 and U+2029 too, so its line numbers differ from a
-  `TextLineMap` built in the standard mode wherever one of them occurs. A line position past the last line, or with a
-  character past the end of its line, throws `ArgumentOutOfRangeException`; the direction toward Roslyn clamps to the text.
+- **An LSP value converts to `TextPosition`, `TextPositionRange`, `TextRange`, `TextEdit` or `TextIncrementalEdit`, and back.**
+  The `Try...` members reject a negative coordinate, a reversed range, and an edit without a range or text, so a malformed
+  payload never becomes an edit.
+- **The LSP offset members clamp to the document.** They take the `TextLineMap` of the document, and a stale range is
+  clamped to it.
+- **A Roslyn span and change convert to `TextRange` and `TextIncrementalEdit` without the text.**
+- **A Roslyn line position converts through the `SourceText` it was counted in, because Roslyn ends a line at U+0085,
+  U+2028 and U+2029 too.** Its line numbers differ from a `TextLineMap` built in the standard mode wherever one of them
+  occurs.
+- **A Roslyn line position past the last line, or with a character past the end of its line, throws
+  `ArgumentOutOfRangeException`.** The direction toward Roslyn clamps to the text.
 - **A character is one UTF-16 code unit in each of these models,** so no conversion changes a column.
 
 ## Diagnostic anchoring
