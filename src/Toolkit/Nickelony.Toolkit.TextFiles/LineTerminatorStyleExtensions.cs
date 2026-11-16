@@ -22,7 +22,7 @@ public static class LineTerminatorStyleExtensions
 			LineTerminatorStyle.CrLf => "CRLF",
 			LineTerminatorStyle.Cr => "CR",
 			LineTerminatorStyle.Mixed => "Mixed",
-			LineTerminatorStyle.None => LineTerminators.PlatformStyle.GetDisplayName(),
+			LineTerminatorStyle.None => LineTerminatorOperations.PlatformStyle.GetDisplayName(),
 			_ => throw new ArgumentOutOfRangeException(nameof(style), style, "The style is not defined."),
 		};
 	}

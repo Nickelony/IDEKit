@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.TextFiles;
 using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
@@ -34,7 +35,7 @@ internal sealed class LogicalContentReplacer
 	{
 		// The shared codec validation rejects a byte-order mark that the encoding has none of here so an
 		// unencodable format never reaches the tracked document, where every later commit would fail.
-		request.FileFormat.EnsureEncodable("request.FileFormat");
+		TextFileCodec.ValidateBom(request.FileFormat.Encoding, request.FileFormat.HasBom, "request.FileFormat");
 
 		lock (_syncRoot)
 		{

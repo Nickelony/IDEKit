@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
@@ -191,7 +192,7 @@ public sealed class DocumentReplacementApplier
 			if (target.Identity.DocumentUri is null)
 				throw new ArgumentException("A prepared replacement target must carry a document URI in its identity.", nameof(targets));
 
-			target.AfterFileFormat.EnsureEncodable($"targets[{index}].AfterFileFormat");
+			TextFileCodec.ValidateBom(target.AfterFileFormat.Encoding, target.AfterFileFormat.HasBom, $"targets[{index}].AfterFileFormat");
 		}
 	}
 

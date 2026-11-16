@@ -40,7 +40,7 @@ Nickelony.Toolkit.TextFiles.LineTerminatorStyle.Lf = 1 -> Nickelony.Toolkit.Text
 Nickelony.Toolkit.TextFiles.LineTerminatorStyle.Mixed = 3 -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle
 Nickelony.Toolkit.TextFiles.LineTerminatorStyle.None = 4 -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle
 Nickelony.Toolkit.TextFiles.LineTerminatorStyleExtensions
-Nickelony.Toolkit.TextFiles.LineTerminators
+Nickelony.Toolkit.TextFiles.LineTerminatorOperations
 Nickelony.Toolkit.TextFiles.TextEncoding
 Nickelony.Toolkit.TextFiles.TextEncoding.CodePage.get -> int
 Nickelony.Toolkit.TextFiles.TextEncoding.DisplayName.get -> string!
@@ -53,7 +53,6 @@ Nickelony.Toolkit.TextFiles.TextFileFormat.Deconstruct(out Nickelony.Toolkit.Tex
 Nickelony.Toolkit.TextFiles.TextFileFormat.Encoding.get -> Nickelony.Toolkit.TextFiles.TextEncoding
 Nickelony.Toolkit.TextFiles.TextFileFormat.Encoding.init -> void
 Nickelony.Toolkit.TextFiles.TextFileFormat.EncodingDisplayName.get -> string!
-Nickelony.Toolkit.TextFiles.TextFileFormat.EnsureEncodable(string! paramName) -> void
 Nickelony.Toolkit.TextFiles.TextFileFormat.Equals(Nickelony.Toolkit.TextFiles.TextFileFormat other) -> bool
 Nickelony.Toolkit.TextFiles.TextFileFormat.HasBom.get -> bool
 Nickelony.Toolkit.TextFiles.TextFileFormat.HasBom.init -> void
@@ -76,13 +75,12 @@ static Nickelony.Toolkit.TextFiles.EditorConfigSettings.operator ==(Nickelony.To
 static Nickelony.Toolkit.TextFiles.LineTerminatorDetector.Detect(string! text) -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle
 static Nickelony.Toolkit.TextFiles.LineTerminatorNormalizer.NormalizeToLineFeeds(string! text) -> string!
 static Nickelony.Toolkit.TextFiles.LineTerminatorStyleExtensions.GetDisplayName(this Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> string!
-static Nickelony.Toolkit.TextFiles.LineTerminators.ContainsTerminator(System.ReadOnlySpan<char> text) -> bool
-static Nickelony.Toolkit.TextFiles.LineTerminators.GetTerminatorLength(System.ReadOnlySpan<char> text, int index, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> int
-static Nickelony.Toolkit.TextFiles.LineTerminators.GetText(Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> string?
-static Nickelony.Toolkit.TextFiles.LineTerminators.IndexOfTerminator(System.ReadOnlySpan<char> text, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> int
-static Nickelony.Toolkit.TextFiles.LineTerminators.IsCrLfPair(char before, char after) -> bool
-static Nickelony.Toolkit.TextFiles.LineTerminators.IsTerminator(char character, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> bool
-static Nickelony.Toolkit.TextFiles.LineTerminators.PlatformStyle.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle
+static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.ContainsTerminator(System.ReadOnlySpan<char> text) -> bool
+static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.GetTerminatorLength(System.ReadOnlySpan<char> text, int index, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> int
+static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.GetText(Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> string?
+static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.IndexOfTerminator(System.ReadOnlySpan<char> text, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> int
+static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.IsCrLfPair(char before, char after) -> bool
+static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.IsTerminator(char character, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> bool
 static Nickelony.Toolkit.TextFiles.TextEncoding.FromCodePage(int codePage) -> Nickelony.Toolkit.TextFiles.TextEncoding
 static Nickelony.Toolkit.TextFiles.TextEncoding.Utf16BigEndian.get -> Nickelony.Toolkit.TextFiles.TextEncoding
 static Nickelony.Toolkit.TextFiles.TextEncoding.Utf16LittleEndian.get -> Nickelony.Toolkit.TextFiles.TextEncoding

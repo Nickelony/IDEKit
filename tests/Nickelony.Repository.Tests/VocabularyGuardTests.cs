@@ -458,7 +458,6 @@ public sealed class VocabularyGuardTests
 				"Synchronization",
 				"Syntax",
 				"Table",
-				"Terminators",
 				"Text",
 				"Token",
 				"Tracking",

@@ -367,7 +367,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 				content: document.Content,
 				documentVersion: document.Version,
 				policy,
-				lineTerminators: _context.LineTerminators,
+				lineTerminators: _context.LineTerminatorOperations,
 				out ParsedDiagnostics? publishedDiagnostics,
 				relatedInformation: _relatedInformation
 			)

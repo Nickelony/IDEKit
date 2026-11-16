@@ -37,7 +37,7 @@ internal sealed class ProviderContext(
 	/// <summary>
 	/// The characters that end a line for the server, which every line map of the provider is built in.
 	/// </summary>
-	internal LineTerminatorMode LineTerminators { get; } = lineTerminators;
+	internal LineTerminatorMode LineTerminatorOperations { get; } = lineTerminators;
 
 	/// <summary>
 	/// Converts the positions of a server edit to the host's line numbering, over the text of the tracked documents.

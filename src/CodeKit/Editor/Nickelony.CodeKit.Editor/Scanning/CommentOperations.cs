@@ -237,7 +237,7 @@ public static class CommentOperations
 	private static void AppendMasked(StringBuilder builder, ReadOnlySpan<char> span)
 	{
 		for (int i = 0; i < span.Length; i++)
-			builder.Append(LineTerminators.IsTerminator(span[i]) ? span[i] : ' ');
+			builder.Append(LineTerminatorOperations.IsTerminator(span[i]) ? span[i] : ' ');
 	}
 
 	/// <summary>Selects which comment kinds a transform acts on and whether it removes or masks them.</summary>

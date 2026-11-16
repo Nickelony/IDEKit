@@ -202,7 +202,7 @@ internal ref struct CommentScanner
 	/// </summary>
 	private void ConsumeInLineComment(char c)
 	{
-		if (LineTerminators.IsTerminator(c))
+		if (LineTerminatorOperations.IsTerminator(c))
 			_commentState &= ~CommentStates.Line;
 	}
 

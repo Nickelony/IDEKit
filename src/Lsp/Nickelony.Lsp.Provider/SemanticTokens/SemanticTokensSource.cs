@@ -223,7 +223,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			content: document.Content,
 			tokenTypes: capabilities.SemanticTokenTypes,
 			tokenModifiers: capabilities.SemanticTokenModifiers,
-			lineTerminators: _context.LineTerminators
+			lineTerminators: _context.LineTerminatorOperations
 		);
 
 		// The stream and its result id are kept even when the tracker declines the tokens below: the next delta request names this result id,
@@ -410,7 +410,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		CancellationToken cancellationToken
 	)
 	{
-		var requested = new RequestedDocument(document.DocumentUri, document.Content, _context.LineTerminators);
+		var requested = new RequestedDocument(document.DocumentUri, document.Content, _context.LineTerminatorOperations);
 
 		int start = Math.Clamp(startOffset, 0, document.Content.Length);
 		int end = Math.Clamp(endOffset, start, document.Content.Length);
@@ -448,7 +448,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			content: document.Content,
 			tokenTypes: capabilities.SemanticTokenTypes,
 			tokenModifiers: capabilities.SemanticTokenModifiers,
-			lineTerminators: _context.LineTerminators
+			lineTerminators: _context.LineTerminatorOperations
 		);
 
 		if (_context.Documents.TryStoreSemanticTokens(document.DocumentUri, document.Version, semanticTokens))

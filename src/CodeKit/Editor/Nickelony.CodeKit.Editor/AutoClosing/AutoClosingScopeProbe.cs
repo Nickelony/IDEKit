@@ -67,12 +67,12 @@ public sealed class AutoClosingScopeProbe
 	{
 		int lineStart = offset;
 
-		while (lineStart > 0 && !LineTerminators.IsTerminator(_snapshot.GetCharAt(lineStart - 1)))
+		while (lineStart > 0 && !LineTerminatorOperations.IsTerminator(_snapshot.GetCharAt(lineStart - 1)))
 			lineStart--;
 
 		int lineEnd = offset;
 
-		while (lineEnd < _snapshot.TextLength && !LineTerminators.IsTerminator(_snapshot.GetCharAt(lineEnd)))
+		while (lineEnd < _snapshot.TextLength && !LineTerminatorOperations.IsTerminator(_snapshot.GetCharAt(lineEnd)))
 			lineEnd++;
 
 		int firstPoint = Math.Max(0, lineStart - 1);

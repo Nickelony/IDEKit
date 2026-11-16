@@ -82,10 +82,10 @@ public ref struct CommentSpanEnumerator
 			{
 				start--;
 
-				if (LineTerminators.IsTerminator(_text[start]))
+				if (LineTerminatorOperations.IsTerminator(_text[start]))
 				{
 					// CRLF is a single line terminator, so the LF pulls its preceding CR in with it.
-					if (_text[start] == '\n' && start > _floor && LineTerminators.IsCrLfPair(_text[start - 1], _text[start]))
+					if (_text[start] == '\n' && start > _floor && LineTerminatorOperations.IsCrLfPair(_text[start - 1], _text[start]))
 						start--;
 
 					break;

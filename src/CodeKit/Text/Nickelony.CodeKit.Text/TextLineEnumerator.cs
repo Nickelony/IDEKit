@@ -57,7 +57,7 @@ public ref struct TextLineEnumerator
 		StartOffset = _position;
 
 		// IndexOfAny vectorizes the scan, which keeps large single-line documents fast.
-		int terminatorIndex = LineTerminators.IndexOfTerminator(_text[StartOffset..], _mode);
+		int terminatorIndex = LineTerminatorOperations.IndexOfTerminator(_text[StartOffset..], _mode);
 		int lineEnd = terminatorIndex < 0 ? _text.Length : StartOffset + terminatorIndex;
 
 		_contentLength = lineEnd - StartOffset;
@@ -72,7 +72,7 @@ public ref struct TextLineEnumerator
 		}
 
 		// Treat CRLF as one line terminator while preserving standalone CR and LF.
-		_terminatorLength = LineTerminators.GetTerminatorLength(_text, lineEnd, _mode);
+		_terminatorLength = LineTerminatorOperations.GetTerminatorLength(_text, lineEnd, _mode);
 
 		_position = lineEnd + _terminatorLength;
 

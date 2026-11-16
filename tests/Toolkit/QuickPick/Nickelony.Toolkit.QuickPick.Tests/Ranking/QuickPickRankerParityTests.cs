@@ -76,7 +76,7 @@ public sealed class QuickPickRankerParityTests
 		"KeyBindingScope",
 		"LanguageServerClient",
 		"LatestRequestGate",
-		"LineTerminators",
+		"LineTerminatorOperations",
 		"LspClient",
 		"QuickPickController",
 		"QuickPickControllerOptions",

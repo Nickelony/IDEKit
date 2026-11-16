@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.TextSearch;
 
-/// <summary>Builds the regular expression and the options that find the text a person typed into a find box.</summary>
+/// <summary>Builds the regular expression and the options that find the text the user typed into a find box.</summary>
 /// <remarks>
 /// A find bar and a search of the files below a folder build their expressions here, so one query finds
 /// the same text in both. Literal find text is escaped, so both find modes share one code path.

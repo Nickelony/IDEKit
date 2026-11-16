@@ -115,7 +115,7 @@ public sealed record DocumentOpenOptions
 
 	private static TextFileFormat ValidateNewFileFormat(TextFileFormat value)
 	{
-		value.EnsureEncodable(nameof(NewFileFormat));
+		TextFileCodec.ValidateBom(value.Encoding, value.HasBom, nameof(NewFileFormat));
 		return value;
 	}
 }

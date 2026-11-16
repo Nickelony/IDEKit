@@ -360,10 +360,10 @@ public static class AutoClosingPlanner
 	/// </remarks>
 	private static int FindLineEndOffset(ITextSnapshot snapshot, int offset)
 	{
-		if (offset > 0 && offset < snapshot.TextLength && LineTerminators.IsCrLfPair(snapshot.GetCharAt(offset - 1), snapshot.GetCharAt(offset)))
+		if (offset > 0 && offset < snapshot.TextLength && LineTerminatorOperations.IsCrLfPair(snapshot.GetCharAt(offset - 1), snapshot.GetCharAt(offset)))
 			offset--;
 
-		while (offset < snapshot.TextLength && !LineTerminators.IsTerminator(snapshot.GetCharAt(offset)))
+		while (offset < snapshot.TextLength && !LineTerminatorOperations.IsTerminator(snapshot.GetCharAt(offset)))
 			offset++;
 
 		return offset;

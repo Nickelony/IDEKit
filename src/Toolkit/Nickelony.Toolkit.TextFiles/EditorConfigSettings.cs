@@ -41,7 +41,7 @@ public sealed record EditorConfigSettings
 		get => _endOfLine;
 		init
 		{
-			if (value is { } style && LineTerminators.GetText(style) is null)
+			if (value is { } style && LineTerminatorOperations.GetText(style) is null)
 				throw new ArgumentException($"{style} names no single line terminator.", nameof(value));
 
 			_endOfLine = value;

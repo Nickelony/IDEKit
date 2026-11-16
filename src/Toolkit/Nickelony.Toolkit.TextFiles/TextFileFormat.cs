@@ -16,17 +16,4 @@ public readonly record struct TextFileFormat(TextEncoding Encoding, bool HasBom,
 	/// BE" with or without its mark.
 	/// </remarks>
 	public string EncodingDisplayName => HasBom && Encoding == TextEncoding.Utf8 ? "UTF-8 with BOM" : Encoding.DisplayName;
-
-	/// <summary>Checks that the encoding can write the byte-order mark that the format asks for.</summary>
-	/// <param name="paramName">
-	/// The name that the exception reports for the argument or property through which the caller received the format.
-	/// </param>
-	/// <exception cref="ArgumentException">
-	/// <see cref="HasBom"/> is <see langword="true"/> for an encoding that has no byte-order mark.
-	/// </exception>
-	/// <remarks>
-	/// A host that accepts a format from a setting or a request calls this where it receives the format, so a bad
-	/// format fails there and not at the first write; the rule is that of <see cref="TextFileCodec.ValidateBom"/>.
-	/// </remarks>
-	public void EnsureEncodable(string paramName) => TextFileCodec.ValidateBom(Encoding, HasBom, paramName);
 }

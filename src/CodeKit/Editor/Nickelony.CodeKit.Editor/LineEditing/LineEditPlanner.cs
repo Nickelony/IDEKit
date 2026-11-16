@@ -484,7 +484,7 @@ public static class LineEditPlanner
 			if (text.EndsWith("\r\n", StringComparison.Ordinal))
 				return 2;
 
-			return text.Length > 0 && LineTerminators.IsTerminator(text[^1]) ? 1 : 0;
+			return text.Length > 0 && LineTerminatorOperations.IsTerminator(text[^1]) ? 1 : 0;
 		}
 
 		private static List<(int First, int Last)> MapFolds(ITextSnapshot snapshot, IReadOnlyList<TextRange>? foldedRanges)

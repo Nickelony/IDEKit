@@ -68,7 +68,7 @@ public sealed class LineTerminatorProbeTests
 		for (int offset = -1; offset <= text.Length + 1; offset++)
 		{
 			Assert.AreEqual(
-				LineTerminators.GetTerminatorLength(text.AsSpan(), offset),
+				LineTerminatorOperations.GetTerminatorLength(text.AsSpan(), offset),
 				LineTerminatorProbe.GetTerminatorLength(snapshot, offset),
 				$"offset {offset}"
 			);

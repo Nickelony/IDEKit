@@ -11,15 +11,15 @@ namespace Nickelony.Toolkit.TextFiles;
 /// directly for vectorization. A scan that counts the Unicode line and paragraph separators as well
 /// passes <see cref="LineTerminatorMode.Unicode"/>.
 /// </remarks>
-public static class LineTerminators
+public static class LineTerminatorOperations
 {
 	private static readonly SearchValues<char> s_unicodeTerminators = SearchValues.Create("\r\n\x0085\x2028\x2029");
 
 	/// <summary>
-	/// The style of <see cref="Environment.NewLine"/>, which the editor engines insert for the first line break
-	/// of a text that has none.
+	/// The style of <see cref="Environment.NewLine"/>, which the display name
+	/// of <see cref="LineTerminatorStyle.None"/> shows.
 	/// </summary>
-	public static LineTerminatorStyle PlatformStyle { get; } = Environment.NewLine == "\r\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
+	internal static LineTerminatorStyle PlatformStyle { get; } = Environment.NewLine == "\r\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
 
 	/// <summary>Returns the terminator text of a style.</summary>
 	/// <param name="style">The style to look up.</param>

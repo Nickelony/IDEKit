@@ -101,7 +101,7 @@ public static class CompletionInsertionPlanner
 			if (lineEnd == text.Length)
 				return (builder.ToString(), offsetMap);
 
-			int terminatorLength = lineEnd + 1 < text.Length && LineTerminators.IsCrLfPair(text[lineEnd], text[lineEnd + 1]) ? 2 : 1;
+			int terminatorLength = lineEnd + 1 < text.Length && LineTerminatorOperations.IsCrLfPair(text[lineEnd], text[lineEnd + 1]) ? 2 : 1;
 
 			builder.Append(terminator);
 

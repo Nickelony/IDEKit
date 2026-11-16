@@ -46,7 +46,7 @@ var format = new TextFileFormat(encoding, hasBom, style);
 ```
 
 `Mixed` and `None` describe a text that was read, so a setting that names the terminator to write, such as
-`EditorConfigSettings.EndOfLine`, rejects them. `LineTerminators` holds the scanning rules (`IsTerminator`,
+`EditorConfigSettings.EndOfLine`, rejects them. `LineTerminatorOperations` holds the scanning rules (`IsTerminator`,
 `IsCrLfPair`, `GetTerminatorLength` and `IndexOfTerminator`) that the line maps of an editor share, and a
 `LineTerminatorMode` makes them count the Unicode line and paragraph separators too.
 
@@ -92,8 +92,6 @@ file, and leaves a setting unset when its value is not one the specification def
 - **`TextEncoding.SupportsBom` says whether a mark exists.** `Encode` and `TextFileCodec.ValidateBom` reject
   `hasBom: true` for any other encoding.
 - **The codec leaves line terminators untouched.** The text keeps the terminators it had.
-- **`TextFileFormat.EnsureEncodable` checks a format where a host receives it**, so a byte-order mark that the encoding
-  cannot write fails there and not at the first save.
 
 ## License
 

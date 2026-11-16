@@ -29,7 +29,7 @@ public static class LineTerminatorDetector
 				return style;
 
 			int index = start + found;
-			int length = LineTerminators.GetTerminatorLength(text, index);
+			int length = LineTerminatorOperations.GetTerminatorLength(text, index);
 
 			LineTerminatorStyle current = Classify(text[index], length);
 

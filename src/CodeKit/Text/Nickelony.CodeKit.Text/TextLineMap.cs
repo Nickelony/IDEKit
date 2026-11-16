@@ -191,7 +191,7 @@ public sealed class TextLineMap
 	{
 		while (scanned < limit)
 		{
-			int terminatorIndex = LineTerminators.IndexOfTerminator(text[scanned..limit], mode);
+			int terminatorIndex = LineTerminatorOperations.IndexOfTerminator(text[scanned..limit], mode);
 
 			if (terminatorIndex < 0)
 			{
@@ -200,7 +200,7 @@ public sealed class TextLineMap
 			}
 
 			int terminator = scanned + terminatorIndex;
-			int terminatorLength = LineTerminators.GetTerminatorLength(text, terminator, mode);
+			int terminatorLength = LineTerminatorOperations.GetTerminatorLength(text, terminator, mode);
 
 			if (terminator + terminatorLength > limit)
 			{

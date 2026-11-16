@@ -3,7 +3,7 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Text;
 
 /// <summary>
-/// Reads the line terminator at an offset of a text snapshot by the rules of <see cref="LineTerminators"/>.
+/// Reads the line terminator at an offset of a text snapshot by the rules of <see cref="LineTerminatorOperations"/>.
 /// </summary>
 public static class LineTerminatorProbe
 {
@@ -20,9 +20,9 @@ public static class LineTerminatorProbe
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 
-		if ((uint)offset >= (uint)snapshot.TextLength || !LineTerminators.IsTerminator(snapshot.GetCharAt(offset), mode))
+		if ((uint)offset >= (uint)snapshot.TextLength || !LineTerminatorOperations.IsTerminator(snapshot.GetCharAt(offset), mode))
 			return 0;
 
-		return offset + 1 < snapshot.TextLength && LineTerminators.IsCrLfPair(snapshot.GetCharAt(offset), snapshot.GetCharAt(offset + 1)) ? 2 : 1;
+		return offset + 1 < snapshot.TextLength && LineTerminatorOperations.IsCrLfPair(snapshot.GetCharAt(offset), snapshot.GetCharAt(offset + 1)) ? 2 : 1;
 	}
 }

@@ -74,7 +74,7 @@ internal sealed class DocumentRequestPipeline(
 			// the response value: a non-nullable struct response never compares equal to null, so a null check would silently parse a default
 			// value instead of returning the fallback value.
 			DocumentUri serverDocumentUri = requestLease.CurrentDocumentUri ?? documentUri;
-			var document = new RequestedDocument(serverDocumentUri, documentText, context.LineTerminators);
+			var document = new RequestedDocument(serverDocumentUri, documentText, context.LineTerminatorOperations);
 
 			// The document that the latest attempt addressed, which the response is parsed against.
 			RequestedDocument answeredDocument = document;
@@ -96,7 +96,7 @@ internal sealed class DocumentRequestPipeline(
 					buildRetry: () =>
 					{
 						DocumentUri currentUri = requestLease.CurrentDocumentUri ?? documentUri;
-						answeredDocument = new RequestedDocument(currentUri, documentText, context.LineTerminators);
+						answeredDocument = new RequestedDocument(currentUri, documentText, context.LineTerminatorOperations);
 
 						return request.BuildRequest(new TextDocumentIdentifier(currentUri.ToString()), position, answeredDocument);
 					}

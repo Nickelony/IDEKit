@@ -60,7 +60,7 @@ public static class NavigationLocationPlanner
 	private static int SnapOutOfCrLfInterior<TSource>(TSource text, int offset)
 		where TSource : ITextCharSource
 	{
-		return offset > 0 && offset < text.TextLength && LineTerminators.IsCrLfPair(text.GetCharAt(offset - 1), text.GetCharAt(offset))
+		return offset > 0 && offset < text.TextLength && LineTerminatorOperations.IsCrLfPair(text.GetCharAt(offset - 1), text.GetCharAt(offset))
 			? offset - 1
 			: offset;
 	}

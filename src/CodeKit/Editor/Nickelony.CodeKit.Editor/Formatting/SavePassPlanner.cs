@@ -126,16 +126,8 @@ public static class SavePassPlanner
 		return null;
 	}
 
-	private static string? GetTerminator(LineTerminatorStyle? style)
-	{
-		return style switch
-		{
-			LineTerminatorStyle.Lf => "\n",
-			LineTerminatorStyle.CrLf => "\r\n",
-			LineTerminatorStyle.Cr => "\r",
-			_ => null,
-		};
-	}
+	private static string? GetTerminator(LineTerminatorStyle? style) =>
+		style is { } value ? LineTerminatorOperations.GetText(value) : null;
 
 	private static bool Matches(ITextSnapshot snapshot, int offset, int length, string terminator)
 	{

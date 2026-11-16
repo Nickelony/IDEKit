@@ -237,7 +237,7 @@ public static class IdentifierOperations
 		TextRange? before = null;
 		TextRange? after = null;
 
-		for (int index = offset - 1; index >= 0 && !LineTerminators.IsTerminator(snapshot.GetCharAt(index)); index--)
+		for (int index = offset - 1; index >= 0 && !LineTerminatorOperations.IsTerminator(snapshot.GetCharAt(index)); index--)
 		{
 			if (!isPartCharacter(snapshot.GetCharAt(index)))
 				continue;
@@ -253,7 +253,7 @@ public static class IdentifierOperations
 			index = start;
 		}
 
-		for (int index = offset; index < snapshot.TextLength && !LineTerminators.IsTerminator(snapshot.GetCharAt(index)); index++)
+		for (int index = offset; index < snapshot.TextLength && !LineTerminatorOperations.IsTerminator(snapshot.GetCharAt(index)); index++)
 		{
 			if (!isPartCharacter(snapshot.GetCharAt(index)))
 				continue;

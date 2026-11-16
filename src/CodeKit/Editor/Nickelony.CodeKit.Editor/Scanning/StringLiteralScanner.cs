@@ -242,7 +242,7 @@ internal ref struct StringLiteralScanner
 	{
 		// The string cannot continue onto the next line, except for a backtick string
 		// (JavaScript template literals), which spans lines.
-		if (LineTerminators.IsTerminator(c) && _quoteChar != '`')
+		if (LineTerminatorOperations.IsTerminator(c) && _quoteChar != '`')
 		{
 			_quoteChar = '\0';
 			_state = StringState.None;

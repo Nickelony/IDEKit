@@ -43,8 +43,8 @@ public static class TextIncrementalEditCalculator
 
 		// A change that holds no line terminator on either side leaves the lines as they are.
 		if (
-			!LineTerminators.ContainsTerminator(oldText.AsSpan(span.Range.Offset, span.Range.Length))
-			&& !LineTerminators.ContainsTerminator(span.NewText)
+			!LineTerminatorOperations.ContainsTerminator(oldText.AsSpan(span.Range.Offset, span.Range.Length))
+			&& !LineTerminatorOperations.ContainsTerminator(span.NewText)
 		)
 		{
 			return [span];
@@ -185,7 +185,7 @@ public static class TextIncrementalEditCalculator
 	{
 		int index = offset;
 
-		while (index > 0 && !LineTerminators.IsTerminator(text[index - 1]))
+		while (index > 0 && !LineTerminatorOperations.IsTerminator(text[index - 1]))
 			index--;
 
 		return index;
@@ -201,7 +201,7 @@ public static class TextIncrementalEditCalculator
 
 		int index = offset + found;
 
-		return index + LineTerminators.GetTerminatorLength(text, index);
+		return index + LineTerminatorOperations.GetTerminatorLength(text, index);
 	}
 
 	// The lines of a text as their contents without terminators, with the offset of each line and the length of its content.
@@ -301,7 +301,7 @@ public static class TextIncrementalEditCalculator
 		char before = text[boundary - 1];
 		char after = text[boundary];
 
-		return LineTerminators.IsCrLfPair(before, after) || (char.IsHighSurrogate(before) && char.IsLowSurrogate(after));
+		return LineTerminatorOperations.IsCrLfPair(before, after) || (char.IsHighSurrogate(before) && char.IsLowSurrogate(after));
 	}
 
 	private static int ComputeCommonPrefixLength(string first, string second) => first.AsSpan().CommonPrefixLength(second.AsSpan());

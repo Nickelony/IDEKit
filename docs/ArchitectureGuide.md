@@ -359,7 +359,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   no code editor takes the package alone.
 - The line-terminator rules are in `TextFiles` too: `LineTerminatorStyle` (the one enum for the style of a text and for
   the `end_of_line` of an `.editorconfig`), `LineTerminatorMode`, `LineTerminatorDetector`, `LineTerminatorNormalizer`
-  and `LineTerminators`, and so is `TextFileFormat`, which pairs an encoding, a byte-order mark and a style. A host with
+  and `LineTerminatorOperations`, and so is `TextFileFormat`, which pairs an encoding, a byte-order mark and a style. A host with
   no code editor round-trips a file with the one package, and the text model and the document store read the same
   rules instead of two copies.
 - The line diff, the intra-line word diff, the hunks a host stages or reverts, and the three-way merge with its conflict
