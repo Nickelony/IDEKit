@@ -28,10 +28,10 @@ using EngineElement = System.Windows.FrameworkElement;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Draws the caret of one editor in a text-view layer of its own, two pixels wide, gliding to each new position
-/// and fading in and out instead of switching, and hides the caret that the engine draws.
+/// Draws the caret of one editor in a text-view layer of its own, two pixels wide, and hides the caret that the engine draws.
 /// </summary>
 /// <remarks>
+/// The drawn caret glides to each new position and fades in and out instead of switching.
 /// The engine's caret is a one-pixel rectangle (WPF: the system caret width; Avalonia:
 /// half a unit) that blinks on and off, and neither the width nor the blink is a property. The layer asks the caret
 /// for its rectangle and follows its position, so editing, selection and the input method are unaffected.
@@ -41,9 +41,9 @@ internal sealed class SampleSmoothCaret : IDisposable
 	private const double CaretWidth = 2.0;
 
 	/// <summary>
-	/// The time in which the drawn caret covers about two thirds of the way to the caret, so that it settles
-	/// in about the 80 milliseconds of the smooth caret animation of Visual Studio Code.
+	/// The time in seconds in which the drawn caret covers about two thirds of the way to the caret.
 	/// </summary>
+	/// <remarks>The time is 0.025 seconds, so the caret settles in about 80 milliseconds, as the smooth caret animation of Visual Studio Code does.</remarks>
 	private const double GlideSeconds = 0.025;
 
 	/// <summary>The length of one blink: visible, fading out, hidden, fading in.</summary>

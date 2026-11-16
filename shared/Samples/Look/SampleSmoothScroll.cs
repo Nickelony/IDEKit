@@ -28,9 +28,9 @@ internal sealed class SampleSmoothScroll : IDisposable
 	private const int LinesPerNotch = 3;
 
 	/// <summary>
-	/// The time in which the view covers about two thirds of the way to the position it glides to, so that one notch
-	/// settles in about the 130 milliseconds that the smooth scrolling of Visual Studio Code takes.
+	/// The time in seconds in which the view covers about two thirds of the way to the position it glides to.
 	/// </summary>
+	/// <remarks>The time is 0.04 seconds, so one notch settles in about 130 milliseconds, as the smooth scrolling of Visual Studio Code takes.</remarks>
 	private const double GlideSeconds = 0.04;
 
 	private readonly TextEditor _editor;
