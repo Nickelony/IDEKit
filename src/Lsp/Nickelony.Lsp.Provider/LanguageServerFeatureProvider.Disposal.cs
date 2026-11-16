@@ -90,7 +90,7 @@ public sealed partial class LanguageServerFeatureProvider
 
 			RunDisposeStep(
 				"capability subscription",
-				() => client.NegotiatedCapabilitiesChanged -= Composition.DiagnosticsSource.HandleCapabilitiesChanged
+				() => client.NegotiatedCapabilitiesChanged -= HandleNegotiatedCapabilitiesChanged
 			);
 		}
 

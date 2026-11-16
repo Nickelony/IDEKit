@@ -13,7 +13,8 @@ public interface ILanguageServerCapabilitiesSource
 	LanguageServerFeatureProviderCapabilities Capabilities { get; }
 
 	/// <summary>
-	/// Raised when lazy startup, restart, or connection loss may have changed the session's capabilities.
+	/// Raised when lazy startup, restart, connection loss, or a dynamic registration of the server may have changed
+	/// the capabilities.
 	/// </summary>
 	event EventHandler? CapabilitiesChanged;
 }

@@ -194,7 +194,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			if (_client is not null)
 			{
 				_client.DiagnosticsPublished += Composition.DiagnosticsSource.HandlePublished;
-				_client.NegotiatedCapabilitiesChanged += Composition.DiagnosticsSource.HandleCapabilitiesChanged;
+				_client.NegotiatedCapabilitiesChanged += HandleNegotiatedCapabilitiesChanged;
 				Composition.Events.CapabilitiesChanged += Composition.DiagnosticsSource.HandleCapabilitiesChanged;
 				_client.ServerRefreshRequested += HandleServerRefreshRequested;
 				_client.ConnectionUnavailable += HandleConnectionUnavailable;
@@ -768,6 +768,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		else
 			Composition.Events.RaiseFeatureRefreshRequested(ServerRefreshKindConversion.ToFeatureRefreshKind(eventArgs.Kind));
 	}
+
+	// A dynamic registration changes the capabilities the provider advertises, so it reaches the host and the diagnostics source through
+	// the one event that every other change of the capabilities raises.
+	private void HandleNegotiatedCapabilitiesChanged(object? sender, EventArgs eventArgs) => Composition.Events.RaiseCapabilitiesChanged();
 
 	private void HandleConnectionUnavailable(object? sender, ConnectionUnavailableEventArgs eventArgs)
 	{

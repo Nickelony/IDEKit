@@ -12,6 +12,30 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class LanguageServerFeatureProviderStateTransitionTests
 {
 	[TestMethod]
+	public async Task ADynamicRegistration_RaisesCapabilitiesChangedWithTheNewSnapshot()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		provider.OpenDocument(TestDocumentUris.Of(TestPaths.Script("test.test")), "local value = 1");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.IsFalse(provider.Capabilities.SupportsCompletion);
+
+		var observed = new List<bool>();
+		provider.CapabilitiesChanged += (_, _) => observed.Add(provider.Capabilities.SupportsCompletion);
+
+		client.SupportsCompletion = true;
+		client.CompletionTriggerCharacters = ["."];
+
+		client.RaiseNegotiatedCapabilitiesChanged();
+
+		Assert.AreSequenceEqual([true], observed);
+	}
+
+	[TestMethod]
 	public async Task HealthyFastPath_DoesNotPublishAdditionalCapabilitiesTransition()
 	{
 		using var client = new FakeStatefulLanguageServerClient();

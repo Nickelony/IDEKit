@@ -96,7 +96,7 @@ instead, which underlines that document's diagnostics, takes only its updates on
 the current diagnostics first (see the [language-features guide](EditorLanguageFeaturesGuide.md#diagnostics)).
 
 `CapabilitiesChanged` means that the host must reread `IsAvailable` and `Capabilities`; the event carries no
-payload.
+payload. A start, a restart, a lost connection and a dynamic registration of the server raise it.
 
 The
 [`Capabilities`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider.Abstractions/ILanguageServerCapabilitiesSource.cs)
