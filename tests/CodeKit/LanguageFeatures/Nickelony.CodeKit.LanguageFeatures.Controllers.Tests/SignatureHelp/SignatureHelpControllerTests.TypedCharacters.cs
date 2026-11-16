@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -44,6 +45,45 @@ public sealed partial class SignatureHelpControllerTests
 		host.Dispatcher.Advance(TimeSpan.FromMilliseconds(1.0));
 
 		Assert.AreSequenceEqual([], host.RequestOffsets);
+	}
+
+	[TestMethod]
+	public void HandleCharacterTyped_ProviderThatThrowsWhileNamingItsCharacters_SchedulesNothingAndLogsTheFault()
+	{
+		var logger = new RecordingLogger();
+		using var host = new SignatureHelpTestHost();
+
+		using var controller = new SignatureHelpController(
+			getCaretOffset: () => host.GetCurrentCaretOffset(),
+			provider: new ThrowingCharacterProvider(),
+			hooks: host.CreateHooks(),
+			dispatcher: host.Dispatcher,
+			options: s_oneMillisecondDebounce,
+			logger
+		);
+
+		controller.HandleCharacterTyped('(');
+
+		Assert.IsFalse(controller.CurrentPresentation.IsRequestScheduled);
+		Assert.HasCount(1, logger.Entries);
+	}
+
+	[TestMethod]
+	public void ScheduleRequest_CaretReaderThatThrows_SchedulesNothingAndLogsTheFault()
+	{
+		var logger = new RecordingLogger();
+
+		using var host = new SignatureHelpTestHost
+		{
+			GetCurrentCaretOffset = () => throw new InvalidOperationException("The editor is closing."),
+		};
+
+		using SignatureHelpController controller = host.CreateController(logger: logger);
+
+		controller.ScheduleRequest();
+
+		Assert.IsFalse(controller.CurrentPresentation.IsRequestScheduled);
+		Assert.HasCount(1, logger.Entries);
 	}
 
 	[TestMethod]
@@ -177,6 +217,16 @@ public sealed partial class SignatureHelpControllerTests
 			dispatcher: host.Dispatcher,
 			options: s_oneMillisecondDebounce
 		);
+	}
+
+	private sealed class ThrowingCharacterProvider : ISignatureHelpProvider, ISignatureHelpTriggerCharacters
+	{
+		public IReadOnlyList<string> TriggerCharacters => throw new InvalidOperationException("The server is not ready.");
+
+		public IReadOnlyList<string> RetriggerCharacters => [];
+
+		public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult<SignatureHelpInformation?>(null);
 	}
 
 	// Answers through the host and names the characters, so the typed-character decision runs without an editor.
