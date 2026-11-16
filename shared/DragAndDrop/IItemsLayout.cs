@@ -40,13 +40,13 @@ internal interface IItemsLayout : IDropTargetLayout
 	/// <summary>Whether the items are laid out along the horizontal axis.</summary>
 	bool IsHorizontal { get; }
 
-	/// <summary>
-	/// Forgets the rows that the layout measured, so the next read measures them again. The attacher calls
-	/// it at the start of each pointer, drag or key event, which then reads the rows once.
-	/// </summary>
+	/// <summary>Forgets the rows that the layout measured, so the next read measures them again.</summary>
+	/// <remarks>
+	/// The attacher calls it at the start of each pointer, drag or key event, which then reads the rows once.
+	/// </remarks>
 	void Invalidate();
 
-	/// <summary>Gets the row under the pointer, or <see langword="null"/> over none.</summary>
+	/// <summary>Returns the row under the pointer, or <see langword="null"/> over none.</summary>
 	/// <param name="x">The horizontal position relative to the control.</param>
 	/// <param name="y">The vertical position relative to the control.</param>
 	ItemBounds? FindItemAt(double x, double y);
@@ -56,34 +56,34 @@ internal interface IItemsLayout : IDropTargetLayout
 	/// <param name="y">The vertical position relative to the control.</param>
 	ItemPlacement Locate(double x, double y);
 
-	/// <summary>Gets the bounds of the row at an index, which a line is placed against.</summary>
+	/// <summary>Returns the bounds of the row at an index, which a line is placed against.</summary>
 	/// <param name="index">The index of the row.</param>
 	ItemBounds? GetBounds(int index);
 
-	/// <summary>Gets the bounds of the rows that a highlight covers.</summary>
+	/// <summary>Returns the bounds of the rows that a highlight covers.</summary>
 	/// <param name="index">The index of the first row.</param>
 	/// <param name="count">The number of rows, which is at least one.</param>
 	ItemBounds? GetHighlightBounds(int index, int count);
 
 	/// <summary>
-	/// Gets how far a line at a level sits from the start of a row, which is negative for a level shallower
+	/// Returns how far a line at a level sits from the start of a row, which is negative for a level shallower
 	/// than the row.
 	/// </summary>
 	/// <param name="index">The index of the row.</param>
 	/// <param name="level">The level at which the dropped items appear.</param>
 	double GetLevelOffset(int index, int level);
 
-	/// <summary>Gets the item of the row at an index, or <see langword="null"/> when there is none.</summary>
+	/// <summary>Returns the item of the row at an index, or <see langword="null"/> when there is none.</summary>
 	/// <param name="index">The index of the row.</param>
 	object? GetItem(int index);
 
 	/// <summary>
-	/// Gets the list that holds an item, or <see langword="null"/> when no list the layout knows holds it.
+	/// Returns the list that holds an item, or <see langword="null"/> when no list the layout knows holds it.
 	/// </summary>
 	/// <param name="item">The item.</param>
 	IList? GetListOf(object item);
 
-	/// <summary>Gets the selected items in the order the control shows them.</summary>
+	/// <summary>Returns the selected items in the order the control shows them.</summary>
 	IReadOnlyList<object> GetSelectedItems();
 
 	/// <summary>Tells whether the row at an index is selected.</summary>

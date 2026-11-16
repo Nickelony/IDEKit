@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 internal static class CursorInterop
 {
 	/// <summary>
-	/// Gets the cursor position on the screen, in the unit that the windows of the toolkit are placed in.
+	/// Returns the cursor position on the screen, in the unit that the windows of the toolkit are placed in.
 	/// </summary>
 	/// <param name="x">The horizontal position when the call returns <see langword="true"/>.</param>
 	/// <param name="y">The vertical position when the call returns <see langword="true"/>.</param>
