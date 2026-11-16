@@ -29,24 +29,47 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 /// the document holds.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The values of one line share one run of text after the last character
-/// of the line, in the order of the source they describe, and a line without a value draws nothing. The run owns
-/// no offset of its own, so the caret, the selection and the text of the document never see it. The text view gives
-/// the end of a line one stop of its own, so a caret at the end of the text of a line with values takes one more step,
-/// to the far side of the run, before it leaves the line; a step back never rests on the run.
-/// </para>
-/// <para>
-/// The generator anchors each value to the source it describes, so an edit moves the value with the text
-/// until the next answer replaces the values. The host removes the generator from the text view before the view
-/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The values of one line share one run of text after the last character of the line, in the order
+/// of the source they describe, and a line without a value draws nothing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The run owns no offset of its own, so the caret, the selection and the text of the document never see it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The text view gives the end of a line one stop of its own, so a caret at the end of the text of a line with values
+/// takes one more step, to the far side of the run, before it leaves the line. A step back never rests on the run.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The generator anchors each value to the source it describes, so an edit moves the value with the text until the next
+/// answer replaces the values.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The host removes the generator from the text view before the view is torn down.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The generator is single-threaded: call its members from the thread that owns the view.
 /// The controller of <see cref="InlineValueControllerFactory"/> sets the values.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The text of a value is italic and takes the color
 /// of the key <see cref="LanguageFeaturesResourceKeys.InlineValueGeneratorForeground"/>, which the text view resolves,
 /// so a switch of the theme variant redraws the values. A <see cref="Style"/> that the host assigns outranks the key.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLineTransformer
 {
