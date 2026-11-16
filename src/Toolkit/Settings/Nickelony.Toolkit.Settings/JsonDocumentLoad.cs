@@ -13,7 +13,7 @@ public enum JsonDocumentLoadOutcome
 	Missing = 2,
 
 	/// <summary>
-	/// The file exists but could not be read as the document, so the value is the defaults and the file stays untouched
+	/// The file exists but cannot be read as the document, so the value is the defaults and the file stays untouched
 	/// until a load reads it or finds it missing.
 	/// </summary>
 	Rejected = 3,

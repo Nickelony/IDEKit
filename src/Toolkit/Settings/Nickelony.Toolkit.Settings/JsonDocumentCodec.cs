@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Settings;
 
 /// <summary>
 /// Turns the bytes of a settings file into a document and back, with the version, the upgrade steps and the passing
-/// over of a property that the options of the store ask for.
+/// over of a property that the options ask for.
 /// </summary>
 /// <remarks>
 /// A store whose options ask for none of them still goes through the object form, so the text of a rejection

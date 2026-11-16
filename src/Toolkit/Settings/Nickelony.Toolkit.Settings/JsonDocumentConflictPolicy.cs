@@ -16,8 +16,8 @@ public enum JsonDocumentConflictPolicy
 
 	/// <summary>
 	/// The save merges the document with the file, property by property,
-	/// and ends as <see cref="JsonDocumentSaveOutcome.Merged"/>; a property that the file holds and the document
-	/// does not know stays in the file.
+	/// and ends as <see cref="JsonDocumentSaveOutcome.Merged"/>; a property the document does not know stays
+	/// in the file.
 	/// </summary>
 	Merge = 1,
 }

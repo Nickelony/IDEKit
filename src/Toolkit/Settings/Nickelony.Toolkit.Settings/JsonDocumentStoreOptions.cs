@@ -117,7 +117,7 @@ public sealed record JsonDocumentStoreOptions
 
 	/// <summary>
 	/// The names of the top-level properties, as the file spells them, whose lists are sets: in no order
-	/// and without repeats. The default is none.
+	/// and without repeats; defaults to an empty list.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value or one of its names is <see langword="null"/>.</exception>
 	/// <remarks>

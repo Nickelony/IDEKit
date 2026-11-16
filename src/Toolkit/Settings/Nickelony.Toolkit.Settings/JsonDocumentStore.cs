@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.Settings;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A file that exists but cannot be read as the document is rejected. The store reports the reason, holds the defaults,
+/// A file that exists but cannot be read as the document is rejected: the store reports why, holds the defaults,
 /// and refuses every save until a load reads the file or finds it missing, so a hand edit survives until the user fixes
 /// or removes it.
 /// </description>
@@ -33,22 +33,21 @@ namespace Nickelony.Toolkit.Settings;
 /// to overwrite a hand edit made after the store last read or wrote the file. It compares the content of the file
 /// with what the store last saw, ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file,
 /// unless <see cref="JsonDocumentStoreOptions.ConflictPolicy"/> is <see cref="JsonDocumentConflictPolicy.Merge"/>.
-/// An edit made between that check and the replace is not detected, because nothing locks the file
+/// An edit made between that check and the replace goes undetected, because nothing locks the file
 /// against other programs.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
 /// <see cref="JsonDocumentStoreOptions"/> adds three behaviors that are off by default: upgrade steps that bring a file
-/// written by an older build up to the document, a default for a property whose value has the wrong kind, and a merge
-/// with the file on a conflict.
+/// written by an older build up to the document, a default for a property of the wrong kind, and a merge with the file
+/// on a conflict.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A load and a save never run at the same time. The store is safe to use from several threads, and its members
-/// that wait for a file operation do not capture the calling context, so the synchronous members are safe to call
-/// from a UI thread.
+/// A load and a save never run at the same time. The store is safe from several threads, and its members that wait
+/// for a file operation do not capture the calling context, so the synchronous members are safe from a UI thread.
 /// </description>
 /// </item>
 /// </list>

@@ -13,8 +13,8 @@ internal sealed class JsonDocumentStoreTestHooks
 	internal static JsonDocumentStoreTestHooks None { get; } = new();
 
 	/// <summary>
-	/// The hook invoked after a merge read the file and before it publishes, with the number of the attempt
-	/// that starts at one, so a test can change the file inside that window; or <see langword="null"/>.
+	/// The hook invoked between a merge's read of the file and its publish, with the attempt number from one, so a test
+	/// can change the file; or <see langword="null"/>.
 	/// </summary>
 	internal Func<int, Task>? AfterMergeRead { get; init; }
 }
