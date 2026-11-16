@@ -253,10 +253,10 @@ member names, for the payloads the client serializes itself.
 
 The transport binds the server process to an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess`,
 which on Windows places the process in a job object with kill-on-close, so a host crash does not strand the
-server. The guard is injectable (`LanguageServerLaunchOptions.ChildProcessLifetimeGuardFactory`);
-non-Windows platforms default to a documented no-op, and a host passes `PlatformChildProcessGuard.WithWatchdog` to get the watchdog. The guard has no logger: it reports a failure in its
-`ChildProcessBindResult`, and the transport logs a `Failed` outcome at the debug level and carries on, so a
-server without a guard still runs.
+server. The guard is injectable (`LanguageServerLaunchOptions.ChildProcessLifetimeGuardFactory`); non-Windows
+platforms default to a documented no-op, and a host passes `PlatformChildProcessGuard.WithWatchdog` to get the
+watchdog. The guard has no logger: it reports a failure in its `ChildProcessBindResult`, and the transport
+logs a `Failed` outcome at the debug level and carries on, so a server without a guard still runs.
 
 ## Client folder order
 
