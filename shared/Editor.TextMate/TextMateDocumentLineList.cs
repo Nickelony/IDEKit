@@ -18,30 +18,55 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// each ended by one line feed whatever terminator the document uses, and tracking the document as it changes.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The view is an incrementally maintained snapshot: line texts are copied, which duplicates the document
-/// text in memory, so the tokenizer can read them from its background thread while the document
-/// stays owned by the UI thread. A grammar sees the same text whether the document ends its lines with <c>\n</c>,
-/// <c>\r\n</c> or <c>\r</c>, and the last line is ended too, as TextMateSharp does for a line without a terminator.
-/// Lines outside a change keep their tokenization state; the changed region is re-read and invalidated.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The view is an incrementally maintained snapshot. Line texts are copied, which duplicates the document
+/// text in memory, so the tokenizer can read them from its background thread while the document stays owned
+/// by the UI thread.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A grammar sees the same text whether the document ends its lines with <c>\n</c>, <c>\r\n</c> or <c>\r</c>,
+/// and the last line is ended too, as TextMateSharp does for a line without a terminator.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Lines outside a change keep their tokenization state, and the changed region is re-read and invalidated.
 /// After each handled change, the snapshot, the model's line-state list, and the document agree on the line count.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="GetNumberOfLines"/>, <see cref="GetLineLength"/>,
-/// and <see cref="GetLineTextIncludingTerminators"/> are safe to call from any thread, because a private lock guards
-/// the snapshot and those members only read it. Document change handling runs on the thread that owns the document.
-/// <see cref="Dispose"/> detaches that handler, so a change that starts after Dispose is dropped instead of mutating
-/// the snapshot or enqueuing work into a disposed model. A tokenizer-thread read can briefly observe
-/// an update in flight, but an out-of-range read yields empty text and a zero length instead of throwing.
-/// </para>
-/// <para>
+/// and <see cref="GetLineTextIncludingTerminators"/> are safe to call from any thread, because a private lock
+/// guards the snapshot and those members only read it. A tokenizer-thread read can briefly observe an update in flight,
+/// but an out-of-range read yields empty text and a zero length instead of throwing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Document change handling runs on the thread that owns the document, and <see cref="Dispose"/> detaches that handler,
+/// so a change that starts after Dispose is dropped instead of mutating the snapshot or enqueuing work
+/// into a disposed model.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A line list backs exactly one <see cref="TMModel"/>, because a model binds its line list when it is constructed
-/// and a second model would replace the first model's binding. Disposing the model also disposes this list,
-/// and <see cref="Dispose"/> is idempotent. A list disposed without its model keeps the model alive but freezes
-/// tokenization on the last snapshot, so dispose the model before dropping the list.
-/// </para>
+/// and a second model would replace the first model's binding.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Disposing the model also disposes this list, and <see cref="Dispose"/> is idempotent. A list disposed
+/// without its model keeps the model alive but freezes tokenization on the last snapshot, so dispose the model
+/// before dropping the list.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class TextMateDocumentLineList : AbstractLineList
 {
@@ -150,9 +175,9 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 			return;
 
 		// Outside _syncRoot, InvalidateLineRange marks the whole range under one model lock and signal. Every line of the
-		// changed region is invalidated, because new lines can land on slots of removed lines, whose end state may match their
-		// predecessor's, so the forward walk alone could keep stale tokens. Lines after the region keep their state, and the
-		// tokenizer walks forward again once an end state changes.
+		// changed region is invalidated, because new lines can land on slots of removed lines whose end state may match
+		// their predecessor's, so a forward walk alone could keep stale tokens. Lines after the region keep their state,
+		// and the tokenizer walks on once an end state changes.
 		if (invalidatedEndLineIndex >= invalidatedStartLineIndex)
 			InvalidateLineRange(invalidatedStartLineIndex, invalidatedEndLineIndex);
 	}
