@@ -80,7 +80,7 @@ rename or code action whose edit holds a file operation yields no edit, and with
 `WorkspaceEdit.Changes` beside the text edits, in the order to apply them. A host that sets it applies the edit with
 `WorkspaceEditApplier`, which the [document views guide](DocumentViewsGuide.md#file-operations-in-an-edit) describes.
 
-`ConfirmAnnotatedEdits` tells the server that the host asks the person before it applies an edit whose change annotations
+`ConfirmAnnotatedEdits` tells the server that the host asks the user before it applies an edit whose change annotations
 ask for that. With it the provider advertises `changeAnnotationSupport`, grouped on the label, and the edits it returns keep each
 annotation in `TextEdit.Annotation` and `ResourceOperation.Annotation`. A host that sets it also sets
 `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync`, because an applier with no such hook refuses an edit that needs
