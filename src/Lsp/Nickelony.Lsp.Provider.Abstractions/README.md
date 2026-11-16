@@ -51,12 +51,13 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
 ## Remarks
 
 - **Documents are named by `DocumentUri`.** Requests, location results, and events use the same word.
-- **Document identity follows the profile.** The provider serves the URI schemes its profile lists, `file` by
-  default, and compares paths under the platform's [case
-  rule](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md#options).
-- **A URI the provider does not serve is ignored:** the member is a no-op or returns its documented fallback,
-  and diagnostics for an untracked document are dropped.
-- **The supplied text is authoritative:** a request synchronizes the tracked document to it, so no prior
+- **Document identity is an option.** The provider serves the URI schemes its profile lists, `file` by default, and
+  compares documents with `LanguageServerFeatureProviderOptions.DocumentIdentity`, whose case rule for file paths
+  defaults to the platform's. The [provider guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md#options)
+  says how a host overrides it.
+- **A URI the provider does not serve is ignored.** The member is a no-op or returns its documented fallback, and
+  diagnostics for an untracked document are dropped.
+- **The supplied text is authoritative.** A request synchronizes the tracked document to it, so no prior
   `OpenDocument` is needed.
 - **The document members belong to `IDocumentSynchronizationTarget`.** The provider inherits them from that
   contract in `Nickelony.CodeKit.LanguageFeatures`. An editor host with a `DocumentViewCoordinator` hands the
