@@ -67,7 +67,7 @@ await palette.AcceptAsync(new QuickPickAcceptRequest(items[0], string.Empty)); /
 - **Accepting starts the command and returns.** The palette has closed by then, and `CommandRunner.Ran` reports a command that failed or was unavailable.
 - **A hook that returns no text shows the text of the descriptor.** Without a title that is the command id.
 
-The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#the-command-palette) owns the rows, the modes and the controller, and the [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the commands.
+The [quick pick palette guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#the-command-palette) owns the rows, the modes and the controller, and the [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the commands.
 
 ## License
 
