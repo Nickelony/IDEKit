@@ -57,9 +57,9 @@ internal static class CompletionPopupPlacement
 	/// <param name="popupSize">The size of the popup.</param>
 	/// <param name="workArea">The work area of the monitor that holds the anchor.</param>
 	/// <returns>
-	/// The corner that puts the popup below the anchor with its left edge on the anchor; above the anchor
-	/// when it does not fit below; shifted left when it passes the right edge of <paramref name="workArea"/>;
-	/// and no further left or higher than the area itself.
+	/// The corner below the anchor with its left edge on the anchor,
+	/// or above it when it does not fit below; shifted left past the right edge of <paramref name="workArea"/>,
+	/// and no further left or higher than the work area itself.
 	/// </returns>
 	/// <remarks>
 	/// The anchor, the popup size and the work area use one coordinate space. A popup that fits

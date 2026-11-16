@@ -19,25 +19,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>Groups the optional host hooks used by the <see cref="CompletionPresenter"/>.</summary>
 /// <remarks>
-/// <para>
-/// Every hook is optional. Without hooks, the presenter still opens popups,
-/// tracks presentation state, maps decision items through the default completion data adapter,
-/// and shows the descriptions that the editor provides, but the popup and tooltip stay unconfigured and the tooltip
-/// renders no Markdown. The hooks that guide the requests, the scope at the caret and the host context version,
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Every hook is optional. Without hooks, the presenter still opens popups, tracks presentation state,
+/// maps decision items through the default completion data adapter, and shows the descriptions
+/// that the editor provides. The popup and tooltip stay unconfigured, and the tooltip renders no Markdown.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The hooks that guide the requests, the scope at the caret and the host context version,
 /// belong to the engine-free <see cref="CompletionControllerHooks"/>.
-/// </para>
-/// <para>
-/// Host hooks should not throw. Failures raised on the standard request pipeline - the callbacks and hooks
-/// it calls while a request runs and while its decision is committed - are contained and logged, so they cannot escape
-/// timer or dispatcher callbacks. A failure that escapes from another entry point (for example a direct
-/// popup open or refresh call) propagates to its caller; when it happens while a popup is created or refreshed,
-/// the popup is closed and the tracked state is reset.
-/// </para>
-/// <para>
-/// The flat bag is deliberate: grouping the hooks into nested sizing and tooltip records would not reduce
-/// the number of members a host sets, and one optional hook object keeps wiring declarative. The popup and tooltip look
-/// is not a hook but a set of theme keys.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Host hooks should not throw. The standard request pipeline contains and logs a failure of a callback
+/// or hook that it calls while a request runs or its decision is committed, so the failure cannot escape a timer
+/// or dispatcher callback.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A failure that escapes from another entry point, such as a direct popup open or refresh call,
+/// propagates to its caller. When it happens while a popup is created or refreshed, the popup is closed and the tracked
+/// state is reset.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The flat bag is deliberate: nested sizing and tooltip records would not reduce the number of members a host sets,
+/// and one optional hook object keeps the wiring declarative. The popup and tooltip look is not a hook but a set
+/// of theme keys.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class CompletionPresenterHooks
 {
@@ -46,18 +63,33 @@ public sealed class CompletionPresenterHooks
 	/// replaces its items.
 	/// </summary>
 	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The hook is invoked after the presenter applied the replacement offsets and the items, and before the presenter
-	/// sizes the popup and shows it, so any value the hook sets wins except the popup width. The hook runs
-	/// again when an open popup is refreshed in place, after the new items were applied.
-	/// </para>
-	/// <para>
+	/// sizes the popup and shows it, so any value the hook sets wins except the popup width.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The hook runs again when an open popup is refreshed in place, after the new items were applied.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A host that installs an item template or changes the font in this hook
 	/// gets a popup that fits them, because the presenter measures the popup width after the hook ran, from the items
-	/// under the template, the font and the chrome that the popup has then. The measured width is clamped
+	/// under the template, the font and the chrome that the popup has then.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The measured width is clamped
 	/// to <see cref="CompletionPopupOptions.MinWidth"/> and <see cref="CompletionPopupOptions.MaxWidth"/>, so a host
 	/// that needs an exact width sets both to it.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Action<CompletionPopup>? ConfigurePopup { get; init; }
 
@@ -98,22 +130,51 @@ public sealed class CompletionPresenterHooks
 
 	/// <summary>The hook that resolves the selected item's description asynchronously.</summary>
 	/// <remarks>
-	/// <para>
-	/// The hook is invoked
-	/// for every selected item after the item's synchronous <see cref="ICompletionData.Description"/> was applied.
-	/// The returned content replaces the currently shown tooltip content; returning <see langword="null"/> content
-	/// hides the tooltip instead. A returned <see cref="Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent"/>
-	/// shows by its kind: Markdown through <see cref="BuildMarkdownContent"/>, any other text as plain text.
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The hook is invoked for every selected item after the item's synchronous
+	/// <see cref="ICompletionData.Description"/> was applied.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The returned content replaces the currently shown tooltip content. Returning <see langword="null"/> content
+	/// hides the tooltip instead.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A returned <see cref="Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent"/> shows by its kind:
+	/// Markdown through <see cref="BuildMarkdownContent"/>, any other text as plain text.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// Hosts whose items only have a synchronous description do not set this hook, or return the item's current
-	/// description to keep it visible. The token is canceled when a newer tooltip update starts, when the completion
-	/// popup is closed, and when the presenter is disposed; implementations should observe it and cancel pending work.
-	/// </para>
-	/// <para>
+	/// description to keep it visible.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The token is canceled when a newer tooltip update starts, when the completion popup is closed,
+	/// and when the presenter is disposed. Implementations should observe it and cancel pending work.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// Without the hook, the tooltip resolves the selected item of the default <see cref="CompletionItemAdapter"/>
-	/// through the item's own resolve callback, after the same debounce, and shows the resolved
-	/// documentation by its kind. An item without a resolve callback and an item of a host's own completion
-	/// data resolve nothing, and a failed resolve keeps the description already shown and is logged.
-	/// </para>
+	/// through the item's own resolve callback, after the same debounce, and shows the resolved documentation
+	/// by its kind.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An item without a resolve callback and an item of a host's own completion data resolve nothing. A failed resolve
+	/// keeps the description already shown and is logged.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Func<ICompletionData, CancellationToken, Task<object?>>? ResolveDescriptionAsync { get; init; }
 

@@ -23,9 +23,9 @@ public sealed partial class CompletionPopup
 	{
 		TextArea = textArea;
 
-		// A popup that is not open yet inherits nothing from its placement target, and an open one inherits the font of the text view, so the
-		// list sets the system message font itself: the width measured before the show is then the width of the list that is drawn. A host that
-		// wants another font sets it on the list in the window hook, and the presenter sizes the popup to that font.
+		// A popup that is not open yet inherits nothing from its placement target, and an open one inherits the view's font, so the list sets
+		// the system message font. The width measured before the show matches the drawn list. A host that wants another font sets it on the list
+		// in the window hook, and the presenter sizes the popup to it.
 		CompletionList = new CompletionList
 		{
 			Focusable = false,

@@ -105,9 +105,9 @@ internal static class CompletionPopupSizing
 		return text.Length + (detail?.Length ?? 0);
 	}
 
-	// The completion-data contract keeps the displayed content in Content (a string or a rich element) and the filter key in Text. The package's
-	// own adapter renders a struck-through TextBlock for deprecated items, so a text-block content resolves to its text. A text block whose text
-	// was set through Inlines reports an empty Text, and any other content shape cannot be read as text, so each falls back to the filter text.
+	// The completion data keeps the displayed content in Content and the filter key in Text. The package's adapter renders a deprecated item as a
+	// struck-through text block, which resolves to its text. A text block whose text was set through Inlines reports an empty Text, and any other
+	// shape falls back to the filter text.
 	private static string GetDisplayText(ICompletionData completionData)
 	{
 		return completionData.Content switch

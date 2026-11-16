@@ -28,29 +28,41 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// reporting that feeds the completion presentation state.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The presenter is created and used on the editor thread: its resolve timer runs on the editor dispatcher,
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The presenter is created and used on the editor thread. Its resolve timer runs on the editor dispatcher,
 /// and the tooltip it styles belongs to the completion popup.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The presenter is the only writer of the tooltip of a popup. A selection change shows the description of the selected
 /// item at once, and the debounced pass that follows resolves the description and replaces the content.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A Markdown documentation is shown as the element the host's Markdown builder returns. The element is built
 /// once per documentation, and the debounced pass that follows reuses it.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Without a host resolver, the debounced pass resolves the selected item of the default adapter
 /// through its own resolve callback, so the documentation a language server sends with the resolve reaches the tooltip
 /// with its kind. An item that carries no callback, and an item of a host's own data, resolves nothing.
-/// </para>
-/// <para>
-/// The presenter does not own the completion presentation state; it reports tooltip
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The presenter does not own the completion presentation state. It reports tooltip
 /// visibility and content through the state callback supplied by the completion presenter, and it reads the tracked
 /// popup through the completion presenter's active-popup accessor. Neither callback ties the tooltip presenter
 /// to the completion presenter instance.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed partial class CompletionTooltipPresenter : IDisposable
 {
@@ -150,10 +162,9 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		// shows at most one popup at a time, so this reset is defensive and keeps the subscription single.
 		Detach();
 
-		// A selection change shows the description of the selected item at once, and schedules a debounced pass that can await
-		// ResolveDescriptionAsync and report the tooltip content through the completion presentation state. The handler is a named member so
-		// it can be detached when the popup closes, and the update it schedules re-checks that this popup is still the tracked one before
-		// it writes.
+		// A selection change shows the description of the selected item at once and schedules a debounced pass. That pass can await
+		// ResolveDescriptionAsync and report the content through the completion presentation state. The handler is a named member, so
+		// it can be detached when the popup closes.
 		_subscription = new PopupSubscription(completionPopup, completionPopup.CompletionList);
 		completionPopup.CompletionList.SelectionChanged += HandleCompletionListSelectionChanged;
 	}
@@ -258,9 +269,9 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 			);
 	}
 
-	// A resolved item is kept with its adapter, which the commit shares, so each item of a list asks the server once however often it is selected. A
-	// failed resolve keeps the description the item already shows: it is logged like the tooltip's other failures and not kept, so the next selection
-	// asks again, and a cancellation is silent because a newer selection superseded it.
+	// A resolved item is kept with its adapter, which the commit shares, so each item asks the server once however often it is selected. A failed
+	// resolve keeps the shown description and is logged like the other tooltip failures, and it is not kept, so the next selection asks again.
+	// A cancellation is silent, because a newer selection superseded it.
 	private async Task<object?> ResolveDocumentationAsync(CompletionItemAdapter adapter, CancellationToken cancellationToken)
 	{
 		try
@@ -290,11 +301,9 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		{
 			CancellationToken cancellationToken = update.CancellationToken;
 
-			// An update writes only into the tooltip of the popup that scheduled it, and only while that
-			// popup is still the tracked one. Popup teardown cancels outstanding updates, but a closed or
-			// replaced popup's list box can still raise a queued selection change; comparing the tracked
-			// popup for identity (instead of only checking for null) keeps such an update from writing
-			// content into a stale tooltip.
+			// An update writes only into the tooltip of the popup that scheduled it, and only while that popup is still tracked. Teardown cancels
+			// outstanding updates, but a closed popup's list box can still raise a queued selection change. Comparing the tracked popup by identity,
+			// not only for null, keeps such an update out of a stale tooltip.
 			if (_isDisposed || cancellationToken.IsCancellationRequested || !ReferenceEquals(_getActivePopup(), completionPopup))
 				return;
 
@@ -347,11 +356,9 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 			LogTooltipResolutionFailed(_logger, exception);
 
-			// Only the update that still owns the update id and whose popup is still tracked may close the
-			// tooltip: a resolver that faults after a newer update (or a replacement popup) already took
-			// over must not clear the newer state. The tooltip and the presentation callback are
-			// editor-thread affine, so the cleanup is marshaled; a dispatcher that is shutting down
-			// rejects the hop, and the update is over either way.
+			// Only the update that still owns the update id, and whose popup is still tracked, may close the tooltip. A resolver that faults after a newer
+			// update took over must not clear the newer state. The cleanup is marshaled to the editor thread, and a dispatcher that is shutting down rejects
+			// the hop, which ends the update anyway.
 			try
 			{
 				await _dispatcher

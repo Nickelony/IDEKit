@@ -128,12 +128,9 @@ internal static class CompletionListSelection
 		completionPopup.CompletionList.ScrollIntoView(firstItem);
 	}
 
-	// A provider may mark one item as preselected (LSP's "preselect"); a surviving marked item becomes the
-	// selection, because it is the server's explicit answer to the query, and without a hint the library keeps
-	// the engine's best-match selection. The flag is read through ICompletionPreselection, so the default
-	// adapter and custom host data follow the same policy. The hint is re-applied on an in-place refresh too,
-	// because a refresh replaces the item set and a replaced set cannot carry the prior selection. The
-	// selection is scrolled in explicitly because the engine's selected-item setter does not scroll.
+	// A provider may mark one item as preselected (LSP's "preselect"). A surviving marked item becomes the selection, because it is the server's explicit
+	// answer, and without one the engine's best match stays selected. The hint is re-applied on an in-place refresh too, because a replaced item set
+	// cannot carry the prior selection.
 	private static void ApplyPreselection(CompletionPopup completionPopup)
 	{
 		ItemCollection items = completionPopup.CompletionList.ListBox.Items;
@@ -143,10 +140,13 @@ internal static class CompletionListSelection
 			if (items[index] is not ICompletionData completionItem)
 				continue;
 
+			// The flag is read through ICompletionPreselection, so the default adapter and custom host data follow the same policy.
 			if (completionItem is not ICompletionPreselection { IsPreselected: true })
 				continue;
 
 			completionPopup.CompletionList.ListBox.SelectedItem = completionItem;
+
+			// The engine's selected-item setter does not scroll, so the item is scrolled into view explicitly.
 			completionPopup.CompletionList.ScrollIntoView(completionItem);
 
 			return;

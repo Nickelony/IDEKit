@@ -36,27 +36,27 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows completion in the popup of an editor: it creates, sizes and closes the completion popups of one text area,
-/// shows the tooltip of the selected item, and applies the commit-character input policy.
+/// Shows completion through the popups of one text area: it creates, sizes and closes them, shows the tooltip
+/// of the selected item, and applies the commit-character input policy.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter is the popup half of completion.
-/// The engine-free <see cref="CompletionController"/> owns the requests, and <see cref="CompletionControllerFactory.Create"/> joins
-/// the two over one text area: the controller hands each decision to <see cref="ApplyDirective"/>,
-/// and the presenter cancels the scheduled request when its popup closes. The presenter delegates the popup lifecycle
-/// to a <see cref="CompletionPopupPresenter"/>, which shows at most one popup and replaces it when a new one is opened, and the tooltip pipeline
-/// to an internal presenter. <include file="../../docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
+/// The presenter is the popup half of completion. The engine-free <see cref="CompletionController"/> owns the requests,
+/// and <see cref="CompletionControllerFactory.Create"/> joins the two over one text area. The controller hands
+/// each decision to <see cref="ApplyDirective"/>, and the presenter cancels the scheduled request when its popup
+/// closes. The presenter delegates the popup lifecycle to a <see cref="CompletionPopupPresenter"/>, which shows
+/// at most one popup and replaces it when a new one is opened, and the tooltip pipeline to an internal presenter.
+/// <include file="../../docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// <para>
-/// The presenter installs the commit-character input policy on the text
-/// area while it is alive (see <see cref="CompletionPresentationOptions.AcceptOnCommitCharacters"/>), so a typed character that the selected item
+/// The presenter installs the commit-character input policy on the text area while it is alive (see
+/// <see cref="CompletionPresentationOptions.AcceptOnCommitCharacters"/>), so a typed character that the selected item
 /// declares through <see cref="ICompletionCommitCharacters"/> both accepts the item and is inserted.
 /// </para>
 /// <para>
-/// The caller owns the presenter: it creates it, passes it to the factory, keeps it, and disposes it after the controller. Disposal closes the popup
-/// and the tooltip, removes the commit-character policy and the subscriptions that the factory handed over, and makes every member return
-/// without effect.
+/// The caller owns the presenter: it creates it, passes it to the factory, keeps it, and disposes
+/// it after the controller. Disposal closes the popup and the tooltip, removes the commit-character policy
+/// and the subscriptions that the factory handed over, and makes every member return without effect.
 /// </para>
 /// </remarks>
 public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
@@ -174,8 +174,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// The completion popup presenter this presenter created for the text area, so a host can observe the managed popup
-	/// and its closures and can close the popup without going through the request pipeline.
+	/// The popup presenter that this presenter created for the text area, so a host can observe its closures and close
+	/// the popup outside the request pipeline.
 	/// </summary>
 	/// <remarks>
 	/// This presenter owns the popup lifecycle: popups are created, configured, sized, and shown only by this presenter
@@ -257,13 +257,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		PopupPresenter.Close();
 	}
 
-	// A tracked popup can close itself through a commit, Escape, or focus loss, and DismissCore closes one
-	// through the popup presenter; both funnel through this single cleanup, so it runs exactly once per close. The
-	// popup presenter holds no popup afterwards, so stale popup or tooltip state must be cleared and the
-	// popup's list-box handlers must be detached. A close that the user or the popup caused ends the completion
-	// session, so neither the answer of a request in flight nor a request that is scheduled reopens the popup that is gone.
-	// A close that the presenter performs while it applies a decision ends nothing: the decision is the newest state of the session, and the
-	// request that newer typing scheduled still asks for the word typed since.
+	// A tracked popup closes through a commit, Escape, focus loss, or DismissCore, and this handler cleans up once per close. The popup presenter
+	// holds no popup, so stale popup and tooltip state must be cleared, and list-box handlers must be detached. A close by the user or the popup ends the
+	// session, so no answer in flight or scheduled request reopens it.
 	private void HandleTrackedPopupClosed(object? sender, EventArgs e)
 	{
 		CompleteDismissCleanup();
@@ -284,23 +280,23 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// Opens a completion popup with the given items for the replacement range, or refreshes the tracked popup in place
-	/// when its replacement start is unchanged; the popup sizes to its content up to the configured maximum height.
+	/// Opens a completion popup with the given items, or refreshes the tracked popup in place when its replacement
+	/// start is unchanged.
 	/// </summary>
 	/// <param name="items">The completion items to show.</param>
 	/// <param name="replacementRange">The zero-based range the chosen item replaces; the end is exclusive.</param>
 	/// <returns>
-	/// <see langword="true"/> when the operation was applied (the popup was opened or refreshed),
-	/// even when the popup closes itself right afterwards because its filtered list became empty -
-	/// the close is part of the operation; otherwise, <see langword="false"/>. A text area without a document reports
-	/// <see langword="false"/> as well, because the replacement range cannot be anchored.
+	/// <see langword="true"/> when the popup was opened or refreshed, even when it closes at once because its filtered
+	/// list became empty; otherwise, <see langword="false"/>. A text area without a document
+	/// also returns <see langword="false"/>, because the range cannot be anchored.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
 	/// <remarks>
 	/// <para>
 	/// The replacement range uses zero-based document offsets with an exclusive end offset.
-	/// An offset beyond the document end is clamped to the document length.
+	/// An offset beyond the document end is clamped to the document length. The popup sizes to its content
+	/// up to the configured maximum height.
 	/// </para>
 	/// <para>
 	/// A refresh keeps the open popup when its replacement start still matches the supplied start:
@@ -466,9 +462,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		return true;
 	}
 
-	// The click handler selects the clicked item explicitly, because the list never takes the keyboard focus from the editor and so cannot
-	// select an item by itself; the selection change is also what schedules the tooltip update. The handler is harmless when the native
-	// input path already selected the item. A double click inserts through the engine's own list, so only the single-click option inserts here.
+	// The click handler selects the clicked item, because the list never takes the keyboard focus and so cannot select by itself. The selection change
+	// also schedules the tooltip update. The handler is harmless when the native input path already selected the item. A double click inserts through
+	// the engine's own list, so only the single-click option inserts here.
 	private void ConfigureItemClick(CompletionPopup completionPopup)
 	{
 		ListBox listBox = completionPopup.CompletionList.ListBox;
@@ -496,8 +492,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// Applies a completion session decision; a requested close is performed first, and when the decision requests
-	/// items the method maps them and opens or refreshes a completion popup for the decision's replacement range.
+	/// Applies a completion session decision: a requested close runs first, and a decision that requests items opens
+	/// or refreshes a popup for its replacement range.
 	/// </summary>
 	/// <param name="directive">The decision to apply.</param>
 	/// <returns>

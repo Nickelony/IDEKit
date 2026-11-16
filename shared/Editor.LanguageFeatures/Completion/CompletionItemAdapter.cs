@@ -151,16 +151,32 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// A deprecated item (<see cref="CompletionItemTag.Deprecated"/> in the item's <see cref="CompletionItem.Tags"/>)
-	/// renders its label struck through: the content is a <see cref="TextBlock"/>
-	/// with strikethrough text decorations, so the item
-	/// stays as selectable and committable as any other entry. An item with <see cref="CompletionItem.LabelDetails"/>
+	/// renders its label struck through: the content is a <see cref="TextBlock"/> with strikethrough text decorations,
+	/// so the item stays as selectable and committable as any other entry.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An item with <see cref="CompletionItem.LabelDetails"/>
 	/// renders a row: the label, the muted detail right after it, and the muted description at the right edge,
 	/// as VS Code does. With <see cref="CompletionPresentationOptions.ShowsKind"/>, an item with no description shows
-	/// its kind there. Every other item keeps the plain label string. The element is created on the first content read,
-	/// on the owner thread that renders the completion list, rather than in the constructor. An adapter built
-	/// off the UI thread, for example by a host item factory after an asynchronous request, therefore never creates
-	/// an object with UI-thread affinity on a thread-pool thread.
+	/// its kind there.
+	/// </description>
+	/// </item>
+	/// <item><description>Every other item keeps the plain label string.</description></item>
+	/// <item>
+	/// <description>
+	/// The element is created on the first content read, on the owner thread that renders
+	/// the completion list, rather than in the constructor. An adapter built off the UI thread, for example by a host
+	/// item factory after an asynchronous request, therefore never creates an object with UI-thread affinity
+	/// on a thread-pool thread.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public object Content
 	{

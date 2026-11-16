@@ -75,9 +75,9 @@ public sealed class CompletionScopeTracker : IDisposable
 	/// <summary>Stops following the document; a call on a disposed tracker does nothing.</summary>
 	public void Dispose() => _openText.Dispose();
 
-	// A probe character after the text is code unless a comment or a string is still open. That one starts at the first character after the last
-	// code character, because a string's closing quote counts as code and a closed comment or long string before it is carried harmlessly. A
-	// construct that the line start carried and that the line leaves open keeps that state, so the carried text stays one line long.
+	// A probe character after the text is code unless a comment or string is open. It starts after the last code character, because a string's
+	// closing quote counts as code, and a closed comment or long string before it is harmless. A construct the line start carried and
+	// leaves open keeps its state, so carried text stays one line long.
 	private string? OpenTextAtEnd(string? openText, string line)
 	{
 		string text = openText + line + "\n";

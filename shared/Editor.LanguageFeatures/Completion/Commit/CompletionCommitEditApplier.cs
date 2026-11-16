@@ -29,18 +29,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The <see cref="CompletionCommitPlanner"/> decides the replacement ranges,
-/// the conflict handling of the additional edits, and the caret offset; this type plans the insertion for the line
-/// it lands on with <see cref="CompletionInsertionPlanner"/>, runs the request's insertion adjustment on the planned
-/// insertion before the commit planner, and applies the plan. A plan with more than one replacement is applied
-/// inside one document update, so the whole commit is one undo unit and a single undo restores the document.
+/// The <see cref="CompletionCommitPlanner"/>
+/// decides the replacement ranges, the conflict handling of the additional edits, and the caret offset.
+/// This type plans the insertion with <see cref="CompletionInsertionPlanner"/>, runs the request's insertion
+/// adjustment before the commit planner, and applies the plan. A plan with more than one replacement is applied
+/// inside one document update, so the whole commit is one undo unit.
 /// </para>
 /// <para>
 /// A final insertion whose placeholders hold a tabstop besides the final one starts a <see cref="SnippetSession"/>
-/// after that update: the primary replacement inserts the text of the session, which holds the text of each tabstop
-/// in every repeat of it, and <see cref="CompletionSnippetSession"/> then owns the selection and the keys
-/// until the session ends. The plan's caret offset is not applied then. An adjustment that changed the text
-/// without remapping the placeholders has them carried through the change, so the tabstops follow it.
+/// after that update. The primary replacement inserts the session's text, which holds each tabstop in every repeat,
+/// and <see cref="CompletionSnippetSession"/> then owns the selection and the keys until the session ends.
+/// The plan's caret offset is not applied then. An adjustment that changed the text without remapping the placeholders
+/// has them carried through the change, so the tabstops follow it.
 /// </para>
 /// </remarks>
 internal static class CompletionCommitEditApplier

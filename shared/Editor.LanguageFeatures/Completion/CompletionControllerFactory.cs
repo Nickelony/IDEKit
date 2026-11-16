@@ -41,9 +41,9 @@ public static class CompletionControllerFactory
 	/// The text area the controller serves, which <paramref name="presenter"/> was created for.
 	/// </param>
 	/// <param name="documentUri">
-	/// The identifier of the edited document,
-	/// which every request carries. One controller serves one document: when the text area replaces its document,
-	/// the controller stops requesting, so a host creates a new one for a document replacement or a move,
+	/// The identifier
+	/// of the edited document, which every request carries. One controller serves one document: when the text area
+	/// replaces its document, the controller stops requesting, so a host creates a new one for a replacement or a move,
 	/// as the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.

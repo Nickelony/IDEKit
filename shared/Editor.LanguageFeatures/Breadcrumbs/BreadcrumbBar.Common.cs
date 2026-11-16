@@ -24,25 +24,52 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// A bar of the segments of a symbol path, each of which opens the list of its sibling symbols, a lookless control.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks
-/// from a list; a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments take the foreground,
-/// the font and the font size of the bar, and the bar builds them again when the <see cref="Separator"/> changes.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The bar draws the path that <see cref="ShowPath"/> hands it, and raises <see cref="SymbolPicked"/> for a symbol
+/// the user picks from a list. A <c>BreadcrumbsController</c> connects it to the caret of an editor.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A <see cref="FileName"/> shows the name of the document before the path, so an empty path still shows
+/// where the caret is.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The bar keeps its height while its path is empty, so the text view under it does not move when the caret
-/// leaves a symbol; only the host hides it. A bar with a <see cref="FileName"/> shows the name of the document
-/// before the path, so an empty path still shows where the caret is.
-/// </para>
-/// <para>
-/// The look is a key of <see cref="LanguageFeaturesResourceKeys"/> or a standard property of the control.
+/// leaves a symbol. Only the host hides it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The look is a key of <see cref="LanguageFeaturesResourceKeys"/>
+/// or a standard property of the control. The segments take its foreground, font and font size, and the bar builds
+/// them again when the <see cref="Separator"/> changes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The default template names the part <c>PART_SegmentsHost</c>, a content presenter that shows the panel
-/// of the segments, and a template that lacks it shows no segments. The bar creates its segments itself, so a test
-/// or a host reads and configures them without a template.
-/// </para>
-/// <para>
-/// The bar must be created and used on the thread that owns it. Its segments do not take keyboard focus, but the list
-/// of a segment is a context menu, which does while it is open, so a host that wants the editor focused after a pick
-/// moves the focus when it handles <see cref="SymbolPicked"/>, as the factory of the controller does.
-/// </para>
+/// of the segments. A template that lacks the part shows no segments.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The bar creates its segments itself, so a test or a host reads and configures them without a template.
+/// </description>
+/// </item>
+/// <item><description>The bar must be created and used on the thread that owns it.</description></item>
+/// <item>
+/// <description>
+/// The segments do not take keyboard focus, but the list of a segment, a context menu, does while it is open.
+/// A host that wants the editor focused after a pick moves the focus when it handles <see cref="SymbolPicked"/>,
+/// as <see cref="BreadcrumbsControllerFactory"/> does.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class BreadcrumbBar
 {

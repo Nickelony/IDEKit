@@ -17,22 +17,40 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// Creates, shows, and closes the completion popups of a single text area, so at most one popup is tracked at a time.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Creating a new popup closes the popup created or tracked by an earlier call,
-/// and a popup is tracked only while it is shown. The presenter is owned by the <see cref="CompletionPresenter"/>
-/// of its text area, which creates and shows popups through it, so every shown popup went through the presenter's
-/// configuration pipeline (sizing, tooltip, popup hook, and click selection) and the reported presentation state
-/// stays truthful.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Creating a new popup closes the popup created or tracked by an earlier call, and a popup is tracked
+/// only while it is shown.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The <see cref="CompletionPresenter"/> of the text area owns the presenter, and it creates and shows
+/// popups through it. So every shown popup went through the configuration pipeline (sizing, tooltip, popup hook,
+/// and click selection), and the reported presentation state stays truthful.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A host observes the tracked popup through <see cref="IsPopupOpen"/>,
 /// learns about closures through <see cref="PopupClosed"/>, and can close the popup with <see cref="Close"/>.
-/// Popup creation and showing are not part of the public surface. The presenter must be created
-/// and used on the thread that owns <see cref="TextArea"/>, because it creates and shows the editor's completion
-/// popups and subscribes to their events directly. It holds only the popup it created or tracks plus the closed-handler
-/// subscription it installs. <see cref="Close"/> is safe to call, and the presenter remains usable
-/// before and after the popup closes.
-/// </para>
+/// Popup creation and showing are not part of the public surface.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The presenter must be created and used on the thread that owns <see cref="TextArea"/>, because it creates and shows
+/// the editor's completion popups and subscribes to their events directly.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It holds only the popup it created or tracks, plus the closed-handler subscription it installs.
+/// <see cref="Close"/> is safe to call, and the presenter remains usable before and after the popup closes.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class CompletionPopupPresenter
 {
@@ -47,9 +65,9 @@ public sealed class CompletionPopupPresenter
 
 	/// <param name="textArea">The text area completion popups are created for.</param>
 	/// <param name="showPopup">
-	/// Shows a created popup, or <see langword="null"/> to show it with the editor's own <c>Show</c>. A test replaces
+	/// Shows a created popup, or <see langword="null"/> to use the editor's own <c>Show</c>. A test replaces
 	/// it to force the show-failure rollback, which the engine cannot reproduce through its public surface:
-	/// a shown popup reopens instead of throwing when it is shown again.
+	/// a shown popup reopens instead of throwing when shown again.
 	/// </param>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
@@ -65,8 +83,9 @@ public sealed class CompletionPopupPresenter
 	}
 
 	/// <summary>
-	/// Raised when the shown popup closes, whatever the cause - the popup itself, a replacement,
-	/// or <see cref="Close"/> - after it stops being tracked, exactly once per shown popup.
+	/// Raised when the shown popup closes,
+	/// whatever the cause (the popup itself, a replacement, or <see cref="Close"/>), after it stops being tracked,
+	/// exactly once per shown popup.
 	/// </summary>
 	/// <remarks>
 	/// A popup that was created but never shown does not raise the event. A throwing subscriber propagates to whoever
@@ -84,7 +103,7 @@ public sealed class CompletionPopupPresenter
 	internal CompletionPopup? ActivePopup { get; private set; }
 
 	/// <summary>
-	/// Indicates whether a completion popup is currently tracked; a popup is tracked only after a successful show.
+	/// Whether a completion popup is currently tracked; a popup is tracked only after a successful show.
 	/// </summary>
 	public bool IsPopupOpen => ActivePopup is not null;
 
