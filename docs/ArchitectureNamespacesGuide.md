@@ -15,10 +15,10 @@ outcomes:
   that holds one feature (`FuzzyMatching`, `LocalPaths`) have one namespace, because a host uses each as a
   whole. Their folders express slice ownership and layering only, except for the second namespace named below.
 
-A narrow package with one concept keeps all its files in one folder, so its folder and namespace agree. It
-takes feature namespaces instead when it serves two audiences or holds more than 30 public types, because one
-namespace then makes every audience import the others' types. `PublicTypeBoundGuardTests` counts the public
-types of every namespace.
+A narrow package with one concept, such as `Nickelony.CodeKit.TextMate` or `Nickelony.Toolkit.Subprocess`,
+keeps all its files in one folder, so its folder and namespace agree. It takes feature namespaces instead when
+it serves two audiences or holds more than 30 public types, because one namespace then makes every audience
+import the others' types. `PublicTypeBoundGuardTests` counts the public types of every namespace.
 
 `Documents.Views` and `Markdown` keep their types in these namespaces:
 
@@ -50,9 +50,10 @@ host that names one of those types imports the wire namespace too.
 
 `Nickelony.Toolkit.DragAndDrop` has a second namespace for the code that adapts an engine or a control. A host
 names the values, the policies, the hub and the options, which sit in `Nickelony.Toolkit.DragAndDrop`. Only
-the code that drives a drag for a control names the coordinators and the facts they exchange with it. So those
-sit in `Nickelony.Toolkit.DragAndDrop.Adapters`, under `Adapters/`. Otherwise the root namespace would pass
-the bound of public types, and every audience would import the other's types.
+the code that drives a drag for a control names the coordinators and the facts they exchange with it
+(`DropState`, `DropHit`, `IDropTargetLayout` and the like). So those sit in
+`Nickelony.Toolkit.DragAndDrop.Adapters`, under `Adapters/`. Otherwise the root namespace would pass the bound
+of public types, and every audience would import the other's types.
 
 `Nickelony.Toolkit.KeyBindings` has a second namespace for the entries of its override document. A host names
 `KeyBindingOverrides` and `IKeyBindingOverrideStore`, because it persists the document through a store of its
@@ -82,7 +83,9 @@ No consumer imports a test type, so the folders of a test project organize files
 Each test file declares the name of its project, and a `Repository` guard test checks it.
 
 The .NET design guidelines group namespaces by the scenarios a consumer uses together, and they treat folder
-and assembly layout as separate concerns.
+and assembly layout as separate concerns. Roslyn keeps `Solution`, `Project` and `Document` in
+`Microsoft.CodeAnalysis` while their files sit under `Workspace/Solution/`,
+`Microsoft.VisualStudio.LanguageServer.Protocol` ships flat, and AvalonEdit splits its namespaces by feature.
 
 The per-file namespace rules are in
 [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#namespaces), because a
@@ -94,7 +97,8 @@ A primitive that several slices share sits in a slice of its own, even when that
 that several packages share sits in a leaf. `Nickelony.Toolkit.ColorSpaces` holds the color that highlighting,
 the TextMate themes and the Markdown themes all use. Folding it into one consumer would make every other
 consumer depend on that package, and a leaf that references nothing costs a host one reference and one
-`using`.
+`using`. `Nickelony.CodeKit.Text.Validation` is the same case inside a package, for the numeric checks that
+the options records of several packages share.
 
 `Editor.Notifications` is the same case for `IChangeNotificationSource`, which line status, bookmarks and the
 code-action controller each implement and no one of them owns. A public type sits in the root namespace of a
@@ -164,7 +168,7 @@ nothing:
 - The search and replacement of text in the files below a folder are in `Nickelony.Toolkit.FileSearch`
   (`FileSearchOperations`), which walks with `FileEnumeration` and decodes with `TextFiles`. It names no
   editor, so a host without one takes it alone. A host with an editor applies the planned edits through its
-  own editing path.
+  own editing path, such as `WorkspaceEditApplier` once the host has built a `WorkspaceEdit` from them.
 
 ### Commands, undo and background work
 
@@ -324,12 +328,13 @@ nothing:
 
 - The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process,
   is in `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`), over
-  the Windows job object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract.
+  the Windows job object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract
+  because `Nickelony.Toolkit.Subprocess` references it.
 - The language-server client binds its server process through it, and any host that starts a helper process
   takes it alone.
-- The run of a tool as a task, and the problem matchers that turn the lines of its output into problems with a
-  file, a place, a severity and a code, are in `Nickelony.Toolkit.Tasks`. It builds on `Subprocess`, the
-  local-path rules and the callback containment of the async coordination.
+- The run of a tool as a task, with variables such as `${file}`, and the problem matchers that turn the lines
+  of its output into problems with a file, a place, a severity and a code, are in `Nickelony.Toolkit.Tasks`.
+  It builds on `Subprocess`, the local-path rules and the callback containment of the async coordination.
 - The records name no editor type, so a host with no code editor takes it alone. The [tasks
   guide](TasksGuide.md) owns the model.
 - The request that asks the running executables of an install to save and exit before an update is in
