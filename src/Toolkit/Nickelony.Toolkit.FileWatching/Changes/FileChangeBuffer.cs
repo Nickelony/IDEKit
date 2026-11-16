@@ -32,7 +32,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 
 	private readonly FileChangeCoalescer _replayedChanges = new(pathComparison);
 
-	/// <summary>Indicates whether no change is buffered.</summary>
+	/// <summary>Whether no change is buffered.</summary>
 	public bool IsEmpty => _pendingChanges.IsEmpty && _replayedChanges.IsEmpty;
 
 	/// <summary>The number of distinct paths buffered, counting a path held in both coalescers twice.</summary>

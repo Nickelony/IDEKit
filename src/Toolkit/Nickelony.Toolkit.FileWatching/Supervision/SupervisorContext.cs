@@ -61,9 +61,12 @@ internal sealed class SupervisorContext
 
 	/// <summary>
 	/// The token that disposal cancels, so a capture that is walking the root folder stops instead of finishing
-	/// for a supervisor nobody reads. It is copied before its source is disposed, because a token of a disposed source
-	/// stays valid but its source does not.
+	/// for a supervisor nobody reads.
 	/// </summary>
+	/// <remarks>
+	/// It is copied before its source is disposed, because a token of a disposed source stays valid but its source
+	/// does not.
+	/// </remarks>
 	internal CancellationToken LifetimeToken { get; }
 
 	/// <summary>The clock that times the root retry and the backoff of a faulted reconciliation dispatch.</summary>

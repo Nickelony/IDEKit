@@ -89,9 +89,13 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	/// <paramref name="rootFolderPath"/> or <paramref name="watchSpecifications"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="watchSpecifications"/> is empty, or one of the specification
-	/// filters is <see langword="null"/>, empty, or whitespace-only, is <c>.</c> or <c>..</c>, is rooted,
-	/// or contains a directory separator.
+	/// <paramref name="watchSpecifications"/> is empty, or one of its specifications is invalid:
+	/// <list type="bullet">
+	/// <item><description>Its filter is <see langword="null"/>, empty, or whitespace-only.</description></item>
+	/// <item><description>Its filter is <c>.</c> or <c>..</c>.</description></item>
+	/// <item><description>Its filter is rooted.</description></item>
+	/// <item><description>Its filter contains a directory separator.</description></item>
+	/// </list>
 	/// </exception>
 	public FileSnapshotTracker(
 		string rootFolderPath,

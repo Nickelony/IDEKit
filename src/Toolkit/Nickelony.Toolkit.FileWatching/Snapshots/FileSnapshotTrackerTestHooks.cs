@@ -14,10 +14,12 @@ internal sealed class FileSnapshotTrackerTestHooks
 	internal static FileSnapshotTrackerTestHooks None { get; } = new();
 
 	/// <summary>
-	/// The hook invoked after the ticket was claimed and before <see cref="FileSnapshotTracker.ApplyChanges"/>
-	/// stamps the version its observation is fenced against, so a replacement can be interleaved deterministically
-	/// at the preemption point between the two, or <see langword="null"/>.
+	/// The hook invoked after the ticket was claimed and before <see cref="FileSnapshotTracker.ApplyChanges"/> stamps
+	/// the version its observation is fenced against.
 	/// </summary>
+	/// <remarks>
+	/// A replacement can be interleaved there deterministically.
+	/// </remarks>
 	internal Action? BeforeSnapshotVersionRead { get; init; }
 
 	/// <summary>
@@ -28,7 +30,10 @@ internal sealed class FileSnapshotTrackerTestHooks
 
 	/// <summary>
 	/// The hook invoked after a capture walked the file system and before its result is published
-	/// as the tracked snapshot, so a competing apply can be interleaved deterministically, or <see langword="null"/>.
+	/// as the tracked snapshot, or <see langword="null"/>.
 	/// </summary>
+	/// <remarks>
+	/// A competing apply can be interleaved there deterministically.
+	/// </remarks>
 	internal Action? BeforeCapturePublish { get; init; }
 }

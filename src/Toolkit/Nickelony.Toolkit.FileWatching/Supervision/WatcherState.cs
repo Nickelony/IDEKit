@@ -21,11 +21,11 @@ internal sealed class WatcherState
 	/// </summary>
 	internal IFileWatcher? Watcher { get; set; }
 
-	/// <summary>
-	/// The watcher start in progress, or <see langword="null"/> when none is. The start frame
-	/// observes the start outcome itself, so a failure callback raised while the start runs is absorbed
+	/// <summary>The watcher start in progress, or <see langword="null"/> when none is.</summary>
+	/// <remarks>
+	/// The start frame observes the start outcome itself, so a failure callback raised while the start runs is absorbed
 	/// instead of re-entering recovery, which would start a second watcher the start frame cannot track.
-	/// </summary>
+	/// </remarks>
 	internal PendingWatcherStart? PendingStart { get; set; }
 
 	/// <summary>Whether the supervisor was disposed.</summary>
@@ -40,9 +40,12 @@ internal sealed class WatcherState
 	internal long ReconciliationGeneration { get; set; }
 
 	/// <summary>
-	/// The generation of the reconciliation that dispatches the delta: the latest one that began
-	/// and did not abandon its capture. An earlier one that finishes later dispatches nothing.
+	/// The generation of the reconciliation that dispatches the delta: the latest one that began and did not abandon
+	/// its capture.
 	/// </summary>
+	/// <remarks>
+	/// An earlier one that finishes later dispatches nothing.
+	/// </remarks>
 	internal long DeltaOwnerGeneration { get; set; }
 
 	/// <summary>
@@ -52,10 +55,13 @@ internal sealed class WatcherState
 	internal SortedSet<long> ComparingReconciliations { get; } = [];
 
 	/// <summary>
-	/// The tracked snapshot as the owner last saw it, from the first reconciliation whose capture replaced
-	/// the tracked snapshot until a dispatch of the delta succeeds, or <see langword="null"/> when the tracked snapshot
+	/// The tracked snapshot as the owner last saw it, or <see langword="null"/> when the tracked snapshot
 	/// is what the owner saw.
 	/// </summary>
+	/// <remarks>
+	/// It holds the state from the first reconciliation whose capture replaced the tracked snapshot until a dispatch
+	/// of the delta succeeds.
+	/// </remarks>
 	internal IReadOnlyDictionary<string, FileSnapshotEntry>? UnreconciledSnapshot { get; set; }
 
 	/// <summary>

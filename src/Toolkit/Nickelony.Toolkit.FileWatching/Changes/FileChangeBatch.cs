@@ -3,11 +3,13 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <summary>Represents a batch of file changes ready to forward to the owner.</summary>
 public sealed class FileChangeBatch
 {
+	/// <summary>Creates a batch of the entries, with no locked change.</summary>
 	/// <param name="entries">The entries captured for the batch.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="entries"/> is <see langword="null"/>.</exception>
 	public FileChangeBatch(IEnumerable<FileChange> entries)
 		: this(entries, []) { }
 
+	/// <summary>Creates a batch of the entries that also names the changes whose file stayed locked.</summary>
 	/// <param name="entries">The entries captured for the batch.</param>
 	/// <param name="lockedChanges">The changes whose file stayed locked until the wait ran out.</param>
 	/// <exception cref="ArgumentNullException">

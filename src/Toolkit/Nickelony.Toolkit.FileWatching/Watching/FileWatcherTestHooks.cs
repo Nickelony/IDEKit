@@ -11,9 +11,11 @@ internal sealed class FileWatcherTestHooks
 	internal static FileWatcherTestHooks None { get; } = new();
 
 	/// <summary>
-	/// The hook invoked for each file-system watcher after it is registered
-	/// in the owned set and before it starts raising events, so a watcher error can be raised deterministically
-	/// inside the activation window, or <see langword="null"/>.
+	/// The hook invoked for each file-system watcher after it is registered in the owned set
+	/// and before it starts raising events, or <see langword="null"/>.
 	/// </summary>
+	/// <remarks>
+	/// A watcher error can be raised deterministically inside the activation window.
+	/// </remarks>
 	internal Action<FileSystemWatcher>? WatcherActivation { get; init; }
 }

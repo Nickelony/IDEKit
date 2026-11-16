@@ -73,6 +73,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <summary>The normalized root folder this supervisor owns.</summary>
 	public string RootFolderPath { get; }
 
+	/// <summary>Whether the watcher of this root is active.</summary>
 	/// <remarks>
 	/// The owner uses this to keep a nested root covered: while this supervisor's watcher is inactive
 	/// (not started yet, or being recovered), the delivering outer watcher forwards and tracks the root's changes
