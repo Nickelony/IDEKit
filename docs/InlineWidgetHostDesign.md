@@ -120,12 +120,14 @@ side of a line that holds a slot.
 
 The widgets are children of one layer of the text view.
 
-- **The layer sits above the text layer and below the caret layer.** `InsertLayer` places a new layer directly
-  above the layer it names, and below the layers that were inserted there earlier. So a layer inserted above
-  the caret layer lands under the sticky strip when it is created after the strip, and over the strip when it
-  is created before. Inserting above the text layer puts the widgets under the strip in both orders ([inline
-  widget design note, section 2](InlineWidgetDesign.md#2-what-the-engines-do)). A widget has its own caret and
-  selection, so the editor's caret layer has nothing to draw there.
+- **The layer sits above the text layer and below the caret layer.**
+  - `InsertLayer` places a new layer directly above the layer it names, and below the layers that were
+    inserted there earlier.
+  - So a layer inserted above the caret layer lands under the sticky strip when it is created after the strip,
+    and over the strip when it is created before.
+  - Inserting above the text layer puts the widgets under the strip in both orders ([inline widget design
+    note, section 2](InlineWidgetDesign.md#2-what-the-engines-do)).
+  - A widget has its own caret and selection, so the editor's caret layer has nothing to draw there.
 - **The layer measures each widget at the view's width.** It uses the slot's height, or no height limit for a
   `Content` slot, and it reports a changed desired height to the plan.
 - **The layer arranges each widget from the height tree.** The top of an `Above` stack is the top of the line.
