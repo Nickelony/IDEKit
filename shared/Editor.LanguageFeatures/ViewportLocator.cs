@@ -19,8 +19,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 internal static class ViewportLocator
 {
 	/// <summary>
-	/// The range of the lines the text view built visual lines for, widened by <paramref name="marginLines"/> lines
-	/// above and below, or <see langword="null"/> when the view has not been laid out or shows nothing.
+	/// The range of the lines the text view built visual lines for, widened by <paramref name="marginLines"/>
+	/// above and below, or <see langword="null"/> when the view is not laid out or shows nothing.
 	/// </summary>
 	/// <param name="textArea">The text area whose lines are read.</param>
 	/// <param name="marginLines">The number of lines to add above and below the shown lines.</param>
