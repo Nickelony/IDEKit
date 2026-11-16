@@ -170,6 +170,25 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
+	public void ExpandingAFolder_KeepsTheViewWhereItIs_WhileTheFocusedRowStaysOutsideIt()
+	{
+		FakeViewNode[] roots = [new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs"), new FakeViewNode("c.cs")), .. Flat(40)];
+
+		using ViewTestHost host = new(roots);
+
+		host.Controller.SelectRow(31, InputModifiers.None);
+		host.View.HandleWheel(-1000);
+
+		Assert.AreEqual(0.0, host.View.ScrollOffset);
+		Assert.AreEqual(31, host.Controller.FocusIndex);
+
+		host.Controller.ToggleRow(0);
+
+		Assert.AreEqual(34, host.Controller.FocusIndex, "The rows of the folder lie above the focused row.");
+		Assert.AreEqual(0.0, host.View.ScrollOffset, "A row that moved with the rows above it is no reason to scroll.");
+	}
+
+	[TestMethod]
 	public void TypedText_JumpsToTheMatchingRow()
 	{
 		using ViewTestHost host = new(Tree());

@@ -79,6 +79,8 @@ thousand children costs one splice and no rebuild.
   right collapse, expand and walk the levels, Enter and Delete raise `ItemsActivated` and `DeleteRequested`, F2 begins
   the rename, and the cut, copy and paste keys raise `ClipboardRequested`, which a controller with no subscriber leaves
   unused. `HandleTextInput` jumps to the next row whose label starts with the typed text, and a pause ends the text.
+- **The view scrolls to a focus that moved, not to one that shifted.** A new focused row scrolls into view. A focused row
+  whose index changed because rows came or went above it, as when a folder expands, is the same row, so the view stays.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.
 - **A filter keeps the rows that match and the rows above them.** `SetFilterText` keeps the items whose label
