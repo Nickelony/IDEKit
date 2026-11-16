@@ -1,8 +1,8 @@
 # Nickelony.CodeKit.Documents
 
 **The UI-framework-neutral document store and file-system coordination** built on `Nickelony.CodeKit.Text`,
-`Nickelony.Toolkit.AsyncCoordination`, `Nickelony.Toolkit.AtomicFiles`, `Nickelony.Toolkit.LocalPaths` and
-`Nickelony.Toolkit.TextFiles`, with nullable reference types.
+`Nickelony.Toolkit.AsyncCoordination`, `Nickelony.Toolkit.AtomicFiles`, `Nickelony.Toolkit.FileWatching`,
+`Nickelony.Toolkit.LocalPaths` and `Nickelony.Toolkit.TextFiles`, with nullable reference types.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -61,7 +61,7 @@ The view-coordination quick start lives in the [views guide](https://github.com/
   loses no typing; the `Nickelony.CodeKit.Documents.Views` package records and restores the drafts.
 - The file list of a quick open is the separate
   [`Nickelony.Toolkit.QuickPick.Files`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/README.md)
-  package, so a host that only needs the store takes no quick-pick or file-watching package.
+  package, so a host that only needs the store takes no quick-pick package.
 - The [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns
   the concurrency model, the path and stamp identity rules, the custom file system seam, and the
   change-set applier.
