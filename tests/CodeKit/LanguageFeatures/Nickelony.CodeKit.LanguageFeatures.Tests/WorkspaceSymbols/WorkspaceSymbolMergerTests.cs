@@ -258,6 +258,16 @@ public sealed class WorkspaceSymbolMergerTests
 	}
 
 	[TestMethod]
+	public async Task MergeAsync_ProviderThatAnswersNothingOnceTheQueryIsCanceled_ReportsTheCancellation()
+	{
+		using var source = new CancellationTokenSource();
+		var merger = new WorkspaceSymbolMerger([new CancelingProvider(source)], new DocumentIdentityPolicy());
+
+		// The provider returns an empty list instead of throwing, so only the merger can tell the query was canceled.
+		await Assert.ThrowsAsync<OperationCanceledException>(() => merger.MergeAsync(new WorkspaceSymbolRequest("u"), source.Token));
+	}
+
+	[TestMethod]
 	public async Task MergeAsync_AsksEveryProviderBeforeTheFirstOneAnswers()
 	{
 		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -513,6 +523,18 @@ public sealed class WorkspaceSymbolMergerTests
 		{
 			Calls++;
 			return Task.FromResult<IReadOnlyList<WorkspaceSymbol>>(symbols);
+		}
+	}
+
+	private sealed class CancelingProvider(CancellationTokenSource source) : IWorkspaceSymbolProvider
+	{
+		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+			WorkspaceSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			source.Cancel();
+			return Task.FromResult<IReadOnlyList<WorkspaceSymbol>>([]);
 		}
 	}
 

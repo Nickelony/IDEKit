@@ -123,6 +123,9 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 
 		Answer[] answers = await Task.WhenAll(asks).ConfigureAwait(false);
 
+		// A provider that answers nothing on cancellation returns normally, so the canceled query is reported here and not as a merged result.
+		cancellationToken.ThrowIfCancellationRequested();
+
 		var entries = new List<WorkspaceSymbolEntry>();
 		var faults = new List<Exception>();
 		var seen = new Dictionary<DocumentUri, HashSet<string>>(_documentComparer);
