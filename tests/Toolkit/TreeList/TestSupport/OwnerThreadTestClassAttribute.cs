@@ -1,4 +1,4 @@
-namespace Nickelony.Testing;
+namespace Nickelony.Toolkit.TreeList.Testing;
 
 /// <summary>
 /// Marks a test class whose test methods run on one owner thread that every continuation of the test returns to.

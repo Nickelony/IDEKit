@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.FileEnumeration;
 
-namespace Nickelony.Testing;
+namespace Nickelony.Toolkit.Testing;
 
 /// <summary>
 /// A file tree held in memory under a root that need not exist on disk, which a test reads

@@ -21,7 +21,7 @@
 		<Compile Include="..\..\..\TestSupport\SyncedFolderTestHost.cs" Link="TestSupport\SyncedFolderTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
-		<Compile Include="..\..\..\TestSupport\FakeFileTree.cs" Link="TestSupport\FakeFileTree.cs" />
+		<Compile Include="..\..\TestSupport\FakeFileTree.cs" Link="TestSupport\FakeFileTree.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingFileWatcherFactory.cs" Link="TestSupport\RecordingFileWatcherFactory.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<Compile Include="..\..\..\TestSupport\StubFileWatcher.cs" Link="TestSupport\StubFileWatcher.cs" />
@@ -33,5 +33,6 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.Testing" />
 	</ItemGroup>
 </Project>

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
+using Nickelony.Testing;
 
-namespace Nickelony.Testing;
+namespace Nickelony.Toolkit.TreeList.Testing;
 
 /// <summary>
 /// Runs a test method on the thread of a pumped synchronization context, so the code under test sees the one thread

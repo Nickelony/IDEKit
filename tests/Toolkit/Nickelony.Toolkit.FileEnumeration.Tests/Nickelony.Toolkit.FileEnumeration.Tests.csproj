@@ -16,7 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\..\TestSupport\FakeFileTree.cs" Link="TestSupport\FakeFileTree.cs" />
+		<Compile Include="..\TestSupport\FakeFileTree.cs" Link="TestSupport\FakeFileTree.cs" />
 		<Compile Include="..\..\TestSupport\SyncedFolderTestHost.cs" Link="TestSupport\SyncedFolderTestHost.cs" />
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
@@ -26,5 +26,6 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.Testing" />
 	</ItemGroup>
 </Project>

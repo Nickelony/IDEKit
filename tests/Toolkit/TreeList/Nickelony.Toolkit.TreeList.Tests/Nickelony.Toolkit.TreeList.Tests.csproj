@@ -18,8 +18,8 @@
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\FakePumpedUiThread.cs" Link="TestSupport\FakePumpedUiThread.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
-		<Compile Include="..\..\..\TestSupport\OwnerThreadTestClassAttribute.cs" Link="TestSupport\OwnerThreadTestClassAttribute.cs" />
-		<Compile Include="..\..\..\TestSupport\OwnerThreadTestMethodAttribute.cs" Link="TestSupport\OwnerThreadTestMethodAttribute.cs" />
+		<Compile Include="..\TestSupport\OwnerThreadTestClassAttribute.cs" Link="TestSupport\OwnerThreadTestClassAttribute.cs" />
+		<Compile Include="..\TestSupport\OwnerThreadTestMethodAttribute.cs" Link="TestSupport\OwnerThreadTestMethodAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 	</ItemGroup>
@@ -27,7 +27,7 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
-		<Using Include="Nickelony.Testing.OwnerThreadTestClassAttribute" Alias="TestClassAttribute" />
+		<Using Include="Nickelony.Toolkit.TreeList.Testing.OwnerThreadTestClassAttribute" Alias="TestClassAttribute" />
 		<Using Include="Nickelony.Toolkit.AsyncCoordination.Threading" />
 		<Using Include="Nickelony.Toolkit.DragAndDrop" />
 		<Using Include="Nickelony.Toolkit.DragAndDrop.Adapters" />
