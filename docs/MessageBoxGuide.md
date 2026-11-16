@@ -35,7 +35,7 @@ package to its styles once, as the [theming guide](ThemingGuide.md) shows.
 ## Blocking and asynchronous calls
 
 A WPF message box in a window is modal, as `System.Windows.MessageBox` is, so the WPF `MessageBoxWindow` also has `Show`
-overloads with the shapes of `ShowAsync`. `Show` blocks until the person closes the box and returns the outcome itself,
+overloads with the shapes of `ShowAsync`. `Show` blocks until the user closes the box and returns the outcome itself,
 for code that is not asynchronous:
 
 ```csharp
@@ -57,7 +57,7 @@ MessageBoxOutcome answer = MessageBoxWindow.Show(
 
 ## What a close answers
 
-A person can answer with a button, with Enter, with Escape or by closing the window. `MessageBoxButtonFactory.Create`
+The user can answer with a button, with Enter, with Escape or by closing the window. `MessageBoxButtonFactory.Create`
 gives each preset button the keys it answers, and the box answers by those roles:
 
 | Set | Enter | Escape and the close button |
@@ -67,9 +67,9 @@ gives each preset button the keys it answers, and the box answers by those roles
 | `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`. | Nothing: the window closes with `MessageBoxOutcome.None`. |
 
 - **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered.
-- **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any enum, the
-  `MessageBoxButtonRoles` and an optional style key. A box that closes without a choice answers the outcome of the
-  button with the cancel role, or the default value of the enum when none has it.
+- **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any struct, usually an
+  enum, the `MessageBoxButtonRoles` and an optional style key. A box that closes without a choice answers the outcome of
+  the button with the cancel role, or `default` when no button has that role.
 - **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
   `Cancel`, and the same box answers both.
 - **The window and the overlay answer by one path.** `MessageBoxContent` turns a button, Enter or Escape into one
@@ -124,7 +124,7 @@ if (result.Text is { } fileName)
     Create(fileName);
 ```
 
-- **The answer carries the text or a cancellation.** `Outcome` is `OK` and `Text` is the text of the field when the person
+- **The answer carries the text or a cancellation.** `Outcome` is `OK` and `Text` is the text of the field when the user
   accepts. Escape, the Cancel button and the close button of the window answer `Cancel` with `Text` set to `null`.
 - **`InitialValue` is selected when the box opens**, so typing replaces it. The field takes the focus in both presentations.
 - **`Placeholder` shows while the field is empty.** An Avalonia box uses the placeholder text of its text box. A WPF box lays a text
@@ -239,9 +239,10 @@ colors and the glyphs, in Light, Dark and high contrast. A host changes the look
   dictionary of its own.
 - **A style of the buttons.** The theme leaves `MessageBoxResourceKeys.MessageBoxContentButtonStyle` undefined. A WPF
   host defines a `Style` for `Button` under it, and an Avalonia host writes a style for the class
-  `MessageBoxContentButtonStyleClass`, so the buttons of a message box look apart from the other buttons of the host. The key of one
-  `MessageBoxButton<TOutcome>.StyleKey` wins for that button. The button that answers Enter has `IsDefault` set, which a
-  WPF button style triggers on and an Avalonia style selects as `Button[IsDefault=true]`.
+  `MessageBoxContentButtonStyleClass`, so the buttons of a message box look apart from the other buttons of the host.
+- **A button can take its own style.** The `MessageBoxButton<TOutcome>.StyleKey` of one button wins for that button. The
+  button that answers Enter has `IsDefault` set, which a WPF button style triggers on and an Avalonia style selects as
+  `Button[IsDefault=true]`.
 - **A style of the window.** A WPF host defines a `Style` under `MessageBoxResourceKeys.MessageBoxWindowStyle`, and an
   Avalonia host styles the class `MessageBoxWindowStyleClass`. The key `WindowStyleOverrideKey` names a style of the host
   in its place. A WPF implicit style for `Window` never reaches the derived type, so the key names a style the host owns.
