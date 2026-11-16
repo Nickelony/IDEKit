@@ -242,7 +242,7 @@ internal sealed class DocumentTracker
 		return HasOpenOrDestinationReservation(destinationUri) || FindFolderOperationUnder(destinationUri.LocalPath, except) is not null;
 	}
 
-	/// <summary>Returns the active folder operation whose source subtree contains a path.</summary>
+	/// <summary>Returns the active folder operation whose source or destination subtree contains a path.</summary>
 	/// <param name="normalizedPath">
 	/// The normalized local path, or <see langword="null"/> for a document that has none.
 	/// </param>

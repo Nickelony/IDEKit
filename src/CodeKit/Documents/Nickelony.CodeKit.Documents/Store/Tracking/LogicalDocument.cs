@@ -61,15 +61,15 @@ internal sealed class LogicalDocument
 
 	internal TextFileFormat PersistedFileFormat { get; private set; }
 
-	// The dirty state is recomputed at the end of each transition that touches the content or the format, which are the only mutation points,
-	// so snapshot creation and gate checks never scan the content while another thread waits to enter the state lock. The content comparison
-	// is skipped when both fields reference the same string instance.
+	// The dirty state is recomputed at the end of each transition that touches the content or the format, the only mutation points.
+	// Snapshot creation and gate checks therefore never scan the content while another thread waits for the state lock. The content
+	// comparison is skipped when both fields reference the same string instance.
 	internal bool IsDirty { get; private set; }
 
 	internal FileStamp OnDiskStamp { get; private set; }
 
 	// The candidates that decode a file without a byte-order mark. A reload that asked for an encoding, and a write that persisted another
-	// encoding, replace them under the store lock; the reads outside the lock belong to operations that hold this document's disk gate, as
+	// encoding, replace them under the store lock. Reads outside the lock belong to operations that hold this document's disk gate, as
 	// those writers do.
 	internal IReadOnlyList<TextEncoding> NoBomEncodings { get; private set; }
 
