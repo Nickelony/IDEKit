@@ -13,14 +13,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 /// <summary>Groups the host hooks that give the hover of a diagnostic a row that opens its quick fixes.</summary>
 /// <param name="HasQuickFixesAsync">
-/// Asks whether a diagnostic has quick fixes, after the popup showed it, and completes with <see langword="true"/>
-/// when it has, which adds the row. The token is canceled when the popup shows another content or closes, so the answer
-/// of a superseded request is never used.
+/// Asks whether a diagnostic has quick fixes after the popup showed it, and completes with <see langword="true"/>
+/// when it has, adding the row. The token is canceled when the popup changes content or closes, so a superseded answer
+/// is never used.
 /// </param>
 /// <param name="OpenQuickFixes">
 /// Opens the quick fixes of a diagnostic at a position in the coordinate space of the text area,
-/// which is where the popup was, and returns whether they opened. The popup closes before the call, so the quick fixes
-/// replace the popup.
+/// where the popup was, and returns whether they opened. The popup closes before the call, so the quick fixes
+/// replace it.
 /// </param>
 /// <remarks>
 /// <para>

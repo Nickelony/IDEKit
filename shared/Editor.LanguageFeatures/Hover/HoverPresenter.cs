@@ -24,27 +24,50 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// Shows the hover and the diagnostic under the pointer in a popup below their text, with content the host builds.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// <see cref="Show"/> matches <see cref="HoverControllerHooks.ShowHover"/>, so a host passes it as the hook.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The popup anchors at the start of the hover's range, else of the diagnostic's range, else at the offset
-/// the controller targets. It closes on any change of the document's text, typed, deleted, pasted or applied
-/// from another view, when the text area replaces its document, on Esc, when the text area loses keyboard focus
-/// and when its window deactivates, and a show while the window is inactive hides it instead.
-/// </para>
-/// <para>
+/// the controller targets.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The popup closes on any change of the document's text, typed, deleted, pasted or applied
+/// from another view, when the text area replaces its document, on Esc, when the text area loses keyboard focus,
+/// and when its window deactivates. A show while the window is inactive hides it instead.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code
-/// block of the content renders. The presenter must be created and used on the text area's thread, and the host
-/// disposes it with the editor.
-/// </para>
-/// <para>
+/// block of the content renders.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The presenter must be created and used on the text area's thread, and the host disposes it with the editor.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="HoverPresentationOptions.KeepOpenOverPopup"/> lets the pointer move onto the popup,
 /// and <see cref="HoverPresentationOptions.AnchorAtPointer"/> opens the popup under the pointer.
-/// </para>
-/// <para>
-/// With <see cref="HoverQuickFixHooks"/> the popup of a diagnostic asks the host after it showed whether the diagnostic
-/// has quick fixes, and adds a row below the content that opens them when it has; a popup without a diagnostic shows
-/// no row.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// With <see cref="HoverQuickFixHooks"/>, the popup of a diagnostic asks the host
+/// after it showed the popup whether the diagnostic has quick fixes, and adds a row below the content that opens
+/// them when it has. A popup without a diagnostic shows no row.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class HoverPresenter : IDisposable
 {

@@ -21,13 +21,14 @@ public sealed record HoverPresentationOptions
 	public static HoverPresentationOptions Default { get; } = new();
 
 	/// <summary>
-	/// Whether the popup stays open while the pointer is over it, so a host's hover can hold links or text to select;
-	/// defaults to <see langword="false"/>, which closes the popup once the pointer rests off the hovered text.
+	/// Whether the popup stays open while the pointer is over it; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// The popup closes a short while after the pointer left both the text and the popup, and a pointer that moves
-	/// from the text onto the popup within that while keeps it. Every hover decision that arrives while the pointer
-	/// is over the popup leaves the popup as it is.
+	/// With <see langword="true"/>, a host's hover can hold links or text to select. With <see langword="false"/>,
+	/// the popup closes once the pointer rests off the hovered text. The popup closes a short
+	/// while after the pointer left both the text and the popup, and a pointer that moves from the text onto the popup
+	/// within that while keeps it. Every hover decision that arrives while the pointer is over the popup leaves
+	/// the popup as it is.
 	/// </remarks>
 	public bool KeepOpenOverPopup { get; init; }
 
