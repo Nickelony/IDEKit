@@ -89,8 +89,7 @@ internal ref struct CommentScanner
 	internal readonly int CurrentIndex => _position - 1;
 
 	/// <summary>
-	/// Whether the most recent move consumed only code, so a move that consumed a comment delimiter character
-	/// is not code.
+	/// Whether the most recent move consumed only code. A move that consumed a comment delimiter character is not code.
 	/// </summary>
 	/// <remarks>
 	/// This includes the closing delimiter of a comment that ends with it.
