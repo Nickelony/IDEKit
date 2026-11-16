@@ -20,11 +20,11 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// </summary>
 internal static partial class MessageBoxPresenter
 {
-	/// <summary>
-	/// Builds the content, shows it and returns the task that completes when the box answers.
-	/// A window opens as a modal dialog when <c>isModal</c> is set, and a test clears it so the call does not block;
+	/// <summary>Builds the content, shows it, and returns the task that completes when the box answers.</summary>
+	/// <remarks>
+	/// A window opens as a modal dialog when <c>isModal</c> is set, and a test clears it so the call does not block.
 	/// <c>content</c> receives the content that the box shows.
-	/// </summary>
+	/// </remarks>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxOwner? owner,
 		object message,
@@ -43,9 +43,12 @@ internal static partial class MessageBoxPresenter
 
 	/// <summary>
 	/// Builds the content and shows it like the other overload, and completes with what <c>answer</c> makes
-	/// of the outcome. The answer runs on the UI thread at the moment the box answers, so it can read the controls
-	/// of the box before they are released.
+	/// of the outcome.
 	/// </summary>
+	/// <remarks>
+	/// The answer runs on the UI thread at the moment the box answers, so it can read the controls of the box
+	/// before they are released.
+	/// </remarks>
 	internal static Task<TResult> PresentAsync<TOutcome, TResult>(
 		MessageBoxOwner? owner,
 		object message,
@@ -70,9 +73,11 @@ internal static partial class MessageBoxPresenter
 
 	/// <summary>
 	/// Shows a text prompt: the field below the message, and the OK and Cancel buttons of the labels.
+	/// </summary>
+	/// <remarks>
 	/// It completes with the text of the field when the OK button answers, which it reads on the UI thread
 	/// at that moment.
-	/// </summary>
+	/// </remarks>
 	internal static Task<MessageBoxPromptResult> PresentPromptAsync(
 		MessageBoxOwner? owner,
 		object message,

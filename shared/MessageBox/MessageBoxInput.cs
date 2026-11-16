@@ -18,7 +18,7 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// <para>
 /// The box lays the control out below the message and keeps its icon, buttons, theme,
 /// Enter and Escape. While <see cref="Validate"/> returns a message, the message shows
-/// below the control and the button with the default role, which is the accept button, stays disabled,
+/// below the control, and the button with the default role, which is the accept button, stays disabled,
 /// so Enter answers nothing either. A box whose buttons give none the default role gates nothing and still shows
 /// the message.
 /// </para>
@@ -28,9 +28,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// is announced by <see cref="Revalidate"/>.
 /// </para>
 /// <para>
-/// A control has one parent, so an input belongs to one box at a time: the box lets go of the control when it answers,
-/// and the host reads the entered values from its control or its view model then, and can show the same input
-/// in a later box.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md">message box guide</see>
+/// covers how the box releases the control when it answers.
 /// </para>
 /// </remarks>
 public sealed class MessageBoxInput
@@ -40,9 +39,9 @@ public sealed class MessageBoxInput
 	/// <summary>Creates an input from the control that holds the host's fields and the check of them.</summary>
 	/// <param name="control">The control the box shows below its message, such as a panel of two fields.</param>
 	/// <param name="validate">
-	/// The check of the fields, which returns <see langword="null"/> when they are acceptable and otherwise the message
-	/// that shows below the control; <see langword="null"/> accepts every state. An empty string refuses the state
-	/// and shows no message. The check runs on the UI thread and must not throw.
+	/// The check of the fields: <see langword="null"/> when they are acceptable, otherwise the message that shows
+	/// below the control. <see langword="null"/> accepts every state, and an empty string refuses it silently.
+	/// The check runs on the UI thread and must not throw.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="control"/> is <see langword="null"/>.</exception>
 	public MessageBoxInput(Element control, Func<string?>? validate = null)

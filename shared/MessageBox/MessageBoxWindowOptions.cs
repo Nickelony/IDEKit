@@ -98,8 +98,8 @@ public sealed record MessageBoxWindowOptions
 	public IconImage? InformationIconOverride { get; init; }
 
 	/// <summary>
-	/// A hook that receives the content of the box before the box shows, so a call sets a property of the content
-	/// or of its template for this box; defaults to <see langword="null"/>.
+	/// Receives the content of the box before it shows, so a host sets a property of the content or its template
+	/// for this box; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// The hook runs on the UI thread of the call, in both presentations, once the content holds the message,
@@ -109,8 +109,8 @@ public sealed record MessageBoxWindowOptions
 	public Action<MessageBoxContent>? ConfigureContent { get; init; }
 
 	/// <summary>
-	/// Where the window opens; defaults to the center of its owner, and the center of the screen
-	/// when it has none. It applies to the window presentation only.
+	/// Where the window opens, which applies to the window presentation only; defaults to the center of its owner,
+	/// and the center of the screen when it has none.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined location.</exception>
 	public WindowStartupLocation WindowStartupLocation
@@ -123,34 +123,34 @@ public sealed record MessageBoxWindowOptions
 	}
 
 	/// <summary>
-	/// Whether the window has a taskbar button; defaults to <see langword="false"/>. It applies to the window
-	/// presentation only.
+	/// Whether the window has a taskbar button,
+	/// which applies to the window presentation only; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool ShowInTaskbar { get; init; }
 
 	/// <summary>
-	/// Whether the window stays above the other windows; defaults to <see langword="false"/>. It applies to the window
-	/// presentation only.
+	/// Whether the window stays above the other windows,
+	/// which applies to the window presentation only; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool Topmost { get; init; }
 
 #if AVALONIA
 	/// <summary>
-	/// Whether the title bar shows the icon of the owner; defaults to <see langword="true"/>. It applies to the window
-	/// presentation only.
+	/// Whether the title bar shows the icon of the owner,
+	/// which applies to the window presentation only; defaults to <see langword="true"/>.
 	/// </summary>
 	public bool ShowTitleBarIcon { get; init; } = true;
 #else
 	/// <summary>
-	/// Whether the title bar shows the icon of the owner; defaults to <see langword="false"/>. It applies to the window
-	/// presentation only.
+	/// Whether the title bar shows the icon of the owner,
+	/// which applies to the window presentation only; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool ShowTitleBarIcon { get; init; }
 #endif // AVALONIA
 
 	/// <summary>
-	/// The key of a style for the window in place of the window style that <see cref="MessageBoxResourceKeys"/> names;
-	/// defaults to <see langword="null"/>. It applies to the window presentation only.
+	/// The key of a style for the window in place of the window style that <see cref="MessageBoxResourceKeys"/> names,
+	/// which applies to the window presentation only; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// A WPF window looks the key up as a resource instead of <c>MessageBoxWindowStyle</c>, because an implicit style
@@ -168,12 +168,13 @@ public sealed record MessageBoxWindowOptions
 
 	/// <summary>
 	/// The handle of a native window, such as a WinForms form, that owns the box when the call names no WPF owner;
-	/// defaults to <c>0</c>, which names none. It applies to the window presentation only.
+	/// defaults to <c>0</c>, which names none.
 	/// </summary>
 	/// <remarks>
-	/// A WPF owner wins over the handle, and a handle skips the search for the active window.
-	/// The window opens centered on the handle's window under <see cref="WindowStartupLocation.CenterOwner"/>.
-	/// A handle that is no window is ignored, so the box opens unowned.
+	/// The handle applies to the window presentation only. A WPF owner wins
+	/// over the handle, and a handle skips the search for the active window. The window opens centered on the handle's
+	/// window under <see cref="WindowStartupLocation.CenterOwner"/>. A handle that is no window is ignored, so the box
+	/// opens unowned.
 	/// </remarks>
 	public nint OwnerHandle { get; init; }
 

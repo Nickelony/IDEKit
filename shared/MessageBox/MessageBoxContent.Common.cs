@@ -31,21 +31,31 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The default template names these parts: <c>PART_IconHost</c> (a panel),
-/// <c>PART_IconGlyph</c> (a path), <c>PART_IconPicture</c> (an image), <c>PART_Message</c> (a content presenter),
-/// <c>PART_Input</c> (a content presenter for the input of the host), <c>PART_InputMessage</c> (a text block
-/// for the message of the check of the input) and <c>PART_Buttons</c> (a panel). A template that lacks a part
-/// leaves its behavior off, and one that lacks <c>PART_Buttons</c> also logs one warning for the type, because a box
-/// with no buttons cannot answer.
+/// The default template names these parts:
 /// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <c>PART_IconHost</c> (a panel), <c>PART_IconGlyph</c> (a path) and <c>PART_IconPicture</c> (an image).
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <c>PART_Message</c> (a content presenter) and <c>PART_Input</c> (a content presenter for the input of the host).
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <c>PART_InputMessage</c> (a text block for the message of the check) and <c>PART_Buttons</c> (a panel).
+/// </description>
+/// </item>
+/// </list>
 /// <para>
+/// A template that lacks a part leaves its behavior off, and one that lacks
+/// <c>PART_Buttons</c> also logs one warning for the type, because a box with no buttons cannot answer.
 /// The icon kind is a state: WPF templates trigger on <see cref="Icon"/>, and Avalonia themes
 /// select the pseudo-classes <c>:question</c>, <c>:error</c>, <c>:warning</c> and <c>:information</c>.
 /// <see cref="HasInput"/> is a state too, which WPF styles trigger on and Avalonia themes select as <c>:has-input</c>.
-/// </para>
-/// <para>
-/// A look is a key of <see cref="MessageBoxResourceKeys"/> or a property of this control, and a host sets
-/// either one for every box, or for one box in <see cref="MessageBoxWindowOptions.ConfigureContent"/>.
 /// </para>
 /// </remarks>
 public sealed partial class MessageBoxContent

@@ -13,8 +13,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// The layer that shows a message box inside the window of its owner: it dims the window behind the box,
-/// draws the caption and the frame that a window gets from the platform, and keeps the keyboard focus inside the box.
+/// The layer that shows a message box inside its owner window: it dims the window, draws a caption and frame
+/// like a window's, and keeps keyboard focus in the box.
 /// </summary>
 /// <remarks>
 /// <para>

@@ -14,33 +14,42 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// A message box: a question with an icon, a message, an optional input of the host and a row of buttons,
-/// which answers with the outcome of the button the person chose.
+/// A message box: a question with an icon, a message, an optional host input and a row of buttons,
+/// which answers with the outcome of the button the user chose.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The overload without a generic parameter shows a preset
-/// set of buttons and answers a <see cref="MessageBoxOutcome"/>. The generic overloads show the host's own buttons
-/// and answer the outcome type of the host. The message may be text or any control, and a text message wraps.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The overload without a generic parameter shows a preset set of buttons and answers
+/// a <see cref="MessageBoxOutcome"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The generic overloads show the host's own buttons and answer the outcome type of the host.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A <see cref="MessageBoxInput"/> adds a control of the host below the message, and <c>PromptAsync</c> asks
 /// for one line of text.
-/// </para>
-/// <para>
-/// Every overload takes the options of one box, or <see langword="null"/> and the overloads
-/// without options for <see cref="DefaultOptions"/>. A host that changes one setting for one box
-/// writes <c>DefaultOptions with { ... }</c>.
-/// </para>
-/// <para>
-/// <see cref="MessageBoxWindowOptions.Presentation"/> chooses where the box shows: in a window,
-/// which this type is, or as an overlay inside the owner window. Both show one <see cref="MessageBoxContent"/>
-/// and answer by the same roles: the button chosen, or the button with the cancel
-/// role when the box closes without a choice, which is how Escape and the close button of the window answer,
-/// or <see langword="default"/> when no button has that role. The task completes when the box closes.
-/// </para>
-/// <para>
-/// A WPF window opens as a modal dialog and the task is complete when the call returns, whereas an Avalonia window
-/// with an owner opens as a dialog too, and one without an owner opens beside the others.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Every overload takes the options of one box, or uses <see cref="DefaultOptions"/> when it has none.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A WPF window opens as a modal dialog, and an Avalonia window with an owner opens
+/// as a dialog too, whereas one without an owner opens beside the others.
+/// </description>
+/// </item>
+/// </list>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md">message box guide</see>
+/// covers the presentations, the answer of a close and the blocking calls.
 /// </remarks>
 public sealed partial class MessageBoxWindow : Window
 {
@@ -73,7 +82,7 @@ public sealed partial class MessageBoxWindow : Window
 	/// <summary>Shows a message box with a preset set of buttons.</summary>
 	/// <param name="owner">
 	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
-	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in that top level.
+	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
 	/// </param>
 	/// <param name="message">The message: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
@@ -87,7 +96,7 @@ public sealed partial class MessageBoxWindow : Window
 	/// A control of the host that the box shows below its message, or <see langword="null"/> for none.
 	/// </param>
 	/// <returns>
-	/// The outcome of the button the person chose, or of the cancel button when the box closed without a choice.
+	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
@@ -115,11 +124,11 @@ public sealed partial class MessageBoxWindow : Window
 
 	/// <summary>
 	/// Shows a message box with a text field below its message and the OK and Cancel buttons, and answers with the text
-	/// the person accepted.
+	/// the user accepted.
 	/// </summary>
 	/// <param name="owner">
 	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
-	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in that top level.
+	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
 	/// </param>
 	/// <param name="message">The message above the field: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
@@ -132,8 +141,8 @@ public sealed partial class MessageBoxWindow : Window
 	/// The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.
 	/// </param>
 	/// <returns>
-	/// The outcome of the button the person chose with the text of the field when that button is OK, or the Cancel
-	/// outcome with no text when the person pressed Escape, the Cancel button or the close button of the window.
+	/// The outcome of the button the user chose, with the text of the field when that button is OK. The Cancel outcome
+	/// has no text, and the user gets it with Escape, the Cancel button or the window's close button.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
@@ -206,7 +215,7 @@ public sealed partial class MessageBoxWindow : Window
 	/// <typeparam name="TOutcome">The outcome type of the host's buttons.</typeparam>
 	/// <param name="owner">
 	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
-	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in that top level.
+	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
 	/// </param>
 	/// <param name="message">The message: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
@@ -219,7 +228,7 @@ public sealed partial class MessageBoxWindow : Window
 	/// A control of the host that the box shows below its message, or <see langword="null"/> for none.
 	/// </param>
 	/// <returns>
-	/// The outcome of the button the person chose, or of the cancel button when the box closed without a choice.
+	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.
