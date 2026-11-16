@@ -94,7 +94,7 @@ public static class TextAreaNavigationExtensions
 	/// After the text area replaces its document, a click there is a plain
 	/// click and the navigation in flight is canceled, so a host attaches the gesture again for the new document,
 	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 	/// says.
 	/// </para>
 	/// </remarks>
