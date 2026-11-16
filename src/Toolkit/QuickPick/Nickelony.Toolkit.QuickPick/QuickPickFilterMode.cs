@@ -30,7 +30,7 @@ public enum QuickPickFilterMode
 	/// does not match last.
 	/// </summary>
 	/// <remarks>
-	/// The provider or its server has filtered already, so the unmatched items keep the order of the provider.
+	/// Unmatched items keep the order of the provider, because the provider or its server has filtered already.
 	/// </remarks>
 	RankOnly = 3,
 
