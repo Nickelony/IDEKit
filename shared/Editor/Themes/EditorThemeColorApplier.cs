@@ -19,18 +19,39 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// below them.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Each entry of the map names a key of <see cref="EditorResourceKeys"/> and gives its color, which the applier
-/// writes as a solid brush under that key. A name that is no key of the holder is skipped, so one map can serve the key
-/// holders of several packages. The drawn surfaces and the styles read the keys through the resources, so a surface
-/// follows the write without a redraw by the host.
-/// </para>
-/// <para>
-/// A write is an override of the theme files, as the theming guide describes, so it outranks the Light and Dark
-/// values until the returned handle is disposed. The resources of the application color every editor and the resources
-/// of an element color the editors below it; a resource dictionary belongs to the thread of the UI, so the method
-/// runs there.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Each entry of the map names a key of <see cref="EditorResourceKeys"/> and gives its color, which the applier writes
+/// as a solid brush under that key.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A name that is no key of the holder is skipped, so one map can serve the key holders of several packages.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The drawn surfaces and the styles read the keys through the resources, so a surface follows the write
+/// without a redraw by the host.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A write is an override of the theme files, as the theming guide describes, so it outranks the Light and Dark values
+/// until the returned handle is disposed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The resources of the application color every editor, and the resources of an element color the editors below it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A resource dictionary belongs to the thread of the UI, so the method runs there.</description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class EditorThemeColorApplier
 {

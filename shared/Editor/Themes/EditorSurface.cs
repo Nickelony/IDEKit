@@ -17,21 +17,39 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// current line and links.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The engine colors its editor from the colors of the system,
-/// and a theme style that ships in another assembly reaches an engine type only when the code that creates
-/// the editor applies it. <see cref="ApplyStyle"/> does that for the editor, its text area and its text view,
-/// so the keys of <see cref="EditorResourceKeys"/> that start with the name of this class reach the editor and follow
-/// a switch of the theme variant.
-/// </para>
-/// <para>
-/// A property that the host sets on the editor, its text area or its text
-/// view outranks the style. The border of the current line is the one part that a style cannot build, because a pen
-/// needs two keys that follow a variant, so <see cref="ApplyStyle"/> keeps it in step with the keys of the text
-/// view and leaves a border that the host assigned alone. The height of a line is a property of the editor and no key,
-/// because the engine reads it for layout: <see cref="GetLineHeightRatio"/> and <see cref="SetLineHeightRatio"/> read
-/// and set it.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The engine colors its editor from the colors of the system, and a theme style that ships in another assembly reaches
+/// an engine type only when the code that creates the editor applies it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ApplyStyle"/> does that for the editor, its text area and its text view, so the keys
+/// of <see cref="EditorResourceKeys"/> that start with the name of this class reach the editor and follow a switch
+/// of the theme variant.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A property that the host sets on the editor, its text area or its text view outranks the style.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The border of the current line is the one part that a style cannot build, because a pen needs two keys
+/// that follow a variant. <see cref="ApplyStyle"/> keeps it in step with the keys of the text view, and leaves a border
+/// that the host assigned alone.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The height of a line is a property of the editor and no key, because the engine reads it for layout.
+/// <see cref="GetLineHeightRatio"/> and <see cref="SetLineHeightRatio"/> read and set it.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class EditorSurface
 {
