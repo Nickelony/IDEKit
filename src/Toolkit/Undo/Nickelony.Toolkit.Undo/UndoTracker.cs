@@ -187,7 +187,8 @@ public sealed class UndoTracker
 	/// <param name="key">What the host knows the context by.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The call does nothing when no history exists under the key, and it waits for a run in flight on the history.
+	/// The call does nothing when no history exists under the key. A removal while a run is in flight on the history
+	/// happens when that run ends, and the call returns without waiting for it.
 	/// </remarks>
 	public void RemoveHistory(object key)
 	{
@@ -224,7 +225,7 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Forgets every entry of every history with no barrier, as a host does when it closes the folder
+	/// Forgets every entry and any barrier of every history, as a host does when it closes the folder
 	/// that the histories belong to.
 	/// </summary>
 	public void Clear()

@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.Undo;
 /// make one entry.
 /// </summary>
 /// <remarks>
-/// A synchronous entry never leaves the calling thread. An entry that has an undo and no redo drops itself on its undo,
-/// and the redo list is emptied, because the entries on it were made for a state that the undo changed
-/// without a way back.
+/// A synchronous entry runs on the dispatcher of its history
+/// when that history names one, and on the calling thread otherwise. An entry that has an undo and no redo drops
+/// itself on its undo, and the redo list is emptied, because the entries on it were made for a state that the undo
+/// changed without a way back.
 /// </remarks>
 public static class UndoEntryFactory
 {

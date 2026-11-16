@@ -8,6 +8,9 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public sealed class UndoRefusedException : Exception
 {
+	/// <summary>
+	/// Creates the exception for an entry's refusal, which ends as <paramref name="readiness"/> says.
+	/// </summary>
 	/// <param name="readiness">
 	/// How the refusal ends: a blocked entry stays in the history, and an obsolete one is dropped.
 	/// </param>

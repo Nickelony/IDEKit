@@ -3,6 +3,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <summary>Carries the result of one undo or redo that a tracker ran.</summary>
 public sealed class RunCompletedEventArgs : EventArgs
 {
+	/// <summary>Creates the arguments for one undo or redo that a tracker ran.</summary>
 	/// <param name="history">The history that the call named.</param>
 	/// <param name="isRedo"><see langword="true"/> for a redo; <see langword="false"/> for an undo.</param>
 	/// <param name="result">What the call did.</param>

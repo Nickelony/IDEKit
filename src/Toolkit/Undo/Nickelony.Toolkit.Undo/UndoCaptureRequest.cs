@@ -40,8 +40,8 @@ public sealed record UndoCaptureRequest<TState>
 	public Func<TState, UndoReadiness>? CheckState { get; init; }
 
 	/// <summary>
-	/// Merges the entry with the entry before it when both carry an equal key,
-	/// or <see langword="null"/> to never merge.
+	/// The key for merging the entry with the entry before it, or <see langword="null"/> to never merge;
+	/// two entries merge when their keys are equal.
 	/// </summary>
 	/// <remarks>
 	/// The older entry keeps its held state and the newer one is discarded, so a drag that records a capture
@@ -50,8 +50,8 @@ public sealed record UndoCaptureRequest<TState>
 	public object? MergeKey { get; init; }
 
 	/// <summary>
-	/// Decides whether the state after the change equals the state before it, or <see langword="null"/> for the default
-	/// equality of the type.
+	/// The comparer that decides whether the state after the change equals
+	/// the state before it, or <see langword="null"/> for the default equality of the type.
 	/// </summary>
 	/// <remarks>
 	/// An unchanged state records nothing, so a drag that ends where it started leaves no entry.

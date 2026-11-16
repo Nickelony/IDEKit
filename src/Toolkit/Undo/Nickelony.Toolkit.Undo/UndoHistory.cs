@@ -175,6 +175,9 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="request"/> or a delegate of it is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
@@ -195,9 +198,10 @@ public sealed class UndoHistory
 	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
-	/// Both lists are emptied and the saved point is lost, because an undo of an older entry would act on a state
-	/// that is gone. A spanning entry leaves every history it was on. The children of an open group that touch
-	/// this history are dropped with the entries, and the children that touch other histories stay.
+	/// Both lists are emptied and the saved point is lost, because an undo of an older entry
+	/// would act on a state that is gone. A spanning entry leaves every history it was on. The children of an open
+	/// group that touch this history are dropped with the entries, including a child that touches
+	/// other histories too, and the other children stay.
 	/// </remarks>
 	public void RecordBarrier(string description)
 	{
@@ -206,7 +210,7 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>
-	/// Forgets every entry with no barrier, as a host does when it closes the folder or replaces the level
+	/// Forgets every entry and any barrier, as a host does when it closes the folder or replaces the level
 	/// that the history belongs to.
 	/// </summary>
 	public void Clear() => Tracker.Submit([this], ClearLocked);
@@ -336,10 +340,10 @@ public sealed class UndoHistory
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
 	/// <returns>What the call did.</returns>
 	/// <remarks>
-	/// It is available for a group whose children touch this history alone. The other children stay as an entry
-	/// of each other history, below the entries that blocked them, and a child that touches several histories
-	/// keeps them together. A child that ties this history to another is refused, and so is any other spanning entry,
-	/// because its change cannot be cut.
+	/// It is available for a group in which no child ties this history to another history. The other children
+	/// stay as an entry of each other history, below the entries that blocked them, and a child that touches
+	/// several histories keeps them together. A group that ties this history to another through a child is refused,
+	/// and so is any other spanning entry, because its change cannot be cut.
 	/// </remarks>
 	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
 		Tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);

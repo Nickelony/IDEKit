@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public readonly record struct UndoReadiness(UndoReadinessKind Kind, string? Reason)
 {
-	/// <summary>The entry can run now.</summary>
+	/// <summary>The answer of an entry that can run now.</summary>
 	public static UndoReadiness Ready { get; } = new(UndoReadinessKind.Ready, Reason: null);
 
 	/// <summary>Creates the answer of an entry that cannot run now and may later.</summary>
