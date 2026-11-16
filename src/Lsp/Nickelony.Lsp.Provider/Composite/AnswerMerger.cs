@@ -26,10 +26,12 @@ internal static class AnswerMerger
 		var content = new MarkupContent(
 			string.Join(
 				separator,
+
 				hovers.Select(hover =>
 					isMarkdown && hover.Content.Kind == MarkupKind.PlainText ? EscapeMarkdown(hover.Content.Value) : hover.Content.Value
 				)
 			),
+
 			isMarkdown ? MarkupKind.Markdown : MarkupKind.PlainText
 		);
 
