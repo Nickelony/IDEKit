@@ -58,9 +58,8 @@ internal static class CompletionResponseParser
 	/// <param name="lineMap">The line map of the document content for resolving text-edit offsets.</param>
 	/// <param name="resolveAsync">An optional lazy-resolve callback.</param>
 	/// <param name="command">
-	/// What the item's command comes to, or the default value to drop the command. A client edit that the profile
-	/// built from the command takes the place of the item's own edit, and a command that the server executes becomes
-	/// the item's command.
+	/// What the item's command comes to, or the default value to drop it. A client edit that the profile built
+	/// from it takes the place of the item's own edit; a command the server executes becomes the item's command.
 	/// </param>
 	/// <param name="omittedInsertTextFormat">
 	/// The format the item takes when the payload names none, or <see langword="null"/> for plain text.
@@ -87,12 +86,14 @@ internal static class CompletionResponseParser
 
 		CompletionTextEdit? textEdit = command.Edit?.Edit ?? ExtractTextEdit(itemPayload, lineMap);
 
-		// The edit supersedes the plain insertion text, so an unset value keeps the label fallback
-		// while the edit carries the commit text. Insertion and filter text stay null when the payload
-		// supplied none, which the shared model treats as the absent state: a later resolve can still
-		// adopt the server's richer text (assigning the label itself would pin the fallback).
-		// Snippet text passes through verbatim: the insert-text format travels with the item and the
-		// consuming host expands the snippet at commit time.
+		// The edit supersedes the plain insertion text, so an unset value keeps the label fallback while the edit carries the
+		// commit text.
+
+		// Insertion and filter text stay null when the payload supplied none, which the shared model treats as the absent
+		// state: a later resolve can still adopt the server's richer text (assigning the label itself would pin the fallback).
+
+		// Snippet text passes through verbatim: the insert-text format travels with the item and the consuming host expands
+		// the snippet at commit time.
 		string? insertText = itemPayload.InsertText;
 
 		CompletionInsertTextFormat insertTextFormat =
@@ -236,10 +237,12 @@ internal static class CompletionResponseParser
 	}
 
 	/// <summary>
-	/// Maps the protocol commit characters into the shared list, dropping <see langword="null"/> entries:
-	/// the shared model rejects a <see langword="null"/> entry because it can never match a typed character,
-	/// and a malformed payload must degrade instead of failing the whole completion request.
+	/// Maps the protocol commit characters into the shared list, dropping <see langword="null"/> entries.
 	/// </summary>
+	/// <remarks>
+	/// The shared model rejects a <see langword="null"/> entry because it can never match a typed character.
+	/// A malformed payload must degrade instead of failing the whole completion request.
+	/// </remarks>
 	private static List<string> BuildCommitCharacters(IReadOnlyList<string>? commitCharacters)
 	{
 		if (commitCharacters is null || commitCharacters.Count == 0)

@@ -7,9 +7,9 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Answers rename requests with the language server's <c>textDocument/rename</c> response.</summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="context">
-/// The provider context: its options decide whether two edited URIs are one document, its logger records
-/// a workspace edit the parser had to drop, and its tracked documents map the version the server states for a document
-/// to the host's version of that text.
+/// The provider context: its options decide whether two edited URIs are one document, its logger records a workspace
+/// edit the parser dropped, and its tracked documents map the version the server states to the host's version
+/// of that text.
 /// </param>
 internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IRenameProvider
 {

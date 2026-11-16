@@ -5,36 +5,53 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Converts an LSP <c>WorkspaceEdit</c> payload into the shared <see cref="WorkspaceEdit"/> model.</summary>
-/// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The rules are protocol-level, not language-specific: LSP defines <c>changes</c> and <c>documentChanges</c>
 /// as alternative representations of the same edit set, so <c>documentChanges</c> takes precedence; a list that yields
-/// no usable edit falls back to a populated <c>changes</c> map instead of discarding the edit. An unresolvable URI,
-/// a target in a document that is no file and that the provider does not track, or a resource operation that the host
-/// did not opt in to fails the whole response closed, because a partial rename must not be produced from a target
-/// that cannot be represented.
-/// </para>
-/// <para>
+/// no usable edit falls back to a populated <c>changes</c> map instead of discarding the edit.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An unresolvable URI, a target in a document that is no file and that the provider does not track,
+/// or a resource operation that the host did not opt in to fails the whole response closed, because a partial rename
+/// must not be produced from a target that cannot be represented.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// For a host that opted in, a <c>documentChanges</c> list with a resource operation becomes an ordered edit,
 /// so each text entry stays a step of its own and keeps its place beside the operations. A file operation needs file
 /// targets under the same authority rule, and an operation that lacks a member or names another kind of target fails
 /// the response closed. The <c>changes</c> map is not read for such a list.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Individual text edits that cannot be mapped to a document range, or whose <c>newText</c> is missing,
 /// are skipped rather than approximated: a malformed payload must not silently turn into a deletion.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A <c>documentChanges</c>
 /// entry that states the version of its document, as the server numbered the texts the provider synchronized,
 /// becomes the host's version of that text, so <see cref="TextDocumentEdit.Version"/> is in the host's numbering.
 /// An entry whose version is <see langword="null"/>, whose document the provider does not track, or whose document
-/// the host never numbered states none. A version that the host numbered the document for but the provider cannot map,
-/// because the text had no host version or the record of it is gone, stays a stated version that matches no text,
-/// so the applier refuses the edit instead of planning it unchecked. Entries of one document that state different
-/// versions keep the lowest, because they cannot all address the text the document holds.
-/// </para>
-/// </remarks>
+/// the host never numbered states none.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A version that the host numbered the document for but the provider cannot map, because the text
+/// had no host version or the record of it is gone, stays a stated version that matches no text, so the applier refuses
+/// the edit instead of planning it unchecked. Entries of one document that state different versions keep the lowest,
+/// because they cannot all address the text the document holds.
+/// </description>
+/// </item>
+/// </list>
 internal static class WorkspaceEditParser
 {
 	/// <summary>Parses a workspace edit from a server response.</summary>

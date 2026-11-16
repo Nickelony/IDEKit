@@ -30,12 +30,15 @@ internal static class CodeActionContextConversion
 		string? sourceContent
 	)
 	{
-		// The cached diagnostics' offsets refer to the snapshot they were parsed against (the server's
-		// synchronized view when the payload arrived). The request pipeline synchronizes the server to the
-		// request's text before the parameters are built, so a snapshot that differs from that text describes a
-		// document state the server does not hold: its positions neither match the document the request
-		// identifies nor intersect the requested range reliably. The cache stays unused until a publish for
-		// the matching content arrives, instead of sending coordinates for different text.
+		// The cached diagnostics' offsets refer to the snapshot they were parsed against (the server's synchronized view when
+		// the payload arrived).
+
+		// The request pipeline synchronizes the server to the request's text before the parameters are built, so a snapshot
+		// that differs from that text describes a document state the server does not hold: its positions neither match the
+		// document the request identifies nor intersect the requested range reliably.
+
+		// The cache stays unused until a publish for the matching content arrives, instead of sending coordinates for
+		// different text.
 		bool cacheMatchesRequest = diagnostics.Count > 0 && string.Equals(sourceContent, request.DocumentText, StringComparison.Ordinal);
 
 		if (request.Diagnostics is { } named)
@@ -95,12 +98,13 @@ internal static class CodeActionContextConversion
 
 	private static DiagnosticPayload ToProtocol(DiagnosticEntry entry, TextLineMap lineMap)
 	{
-		// Echo the server's own payload and remap only the range against the request snapshot. The protocol
-		// fields the shared diagnostic does not model (data, tags, codeDescription, relatedInformation) are
-		// exactly what a server derives its quick-fix families from, so rebuilding the payload from the
-		// display fields would suppress them. The raw code keeps its original JSON kind; serializing the
-		// display string would turn a numeric code into a string the server cannot match, and a code kind the
-		// display attribution does not model is omitted rather than echoed unrepresentable.
+		// Echo the server's own payload and remap only the range against the request snapshot. The protocol fields the shared
+		// diagnostic does not model (data, tags, codeDescription, relatedInformation) are exactly what a server derives its
+		// quick-fix families from, so rebuilding the payload from the display fields would suppress them.
+
+		// The raw code keeps its original JSON kind; serializing the display string would turn a numeric code into a string
+		// the server cannot match, and a code kind the display attribution does not model is omitted rather than echoed
+		// unrepresentable.
 		return entry.Payload with { Range = ToProtocolRange(entry.Diagnostic.Range, lineMap), Code = entry.HasCode ? entry.Code : null };
 	}
 

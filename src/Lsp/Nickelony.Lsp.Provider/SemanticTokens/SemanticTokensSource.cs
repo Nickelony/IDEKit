@@ -210,11 +210,16 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested)
 			return true;
 
-		// RequestRunner retries once across a connection restart, so the response may come from a later generation than
-		// the one that negotiated this legend. A restart replays every tracked document, which refreshes its tokens, so a response
-		// is dropped and the document is settled, instead of decoded with another generation's legend, unless the connection and the legend are
-		// still the ones the request started from. A legend that changed on the same connection has no restart replay behind it, so the document
-		// is asked again, and the stored stream goes first because it was built under the old legend and a delta would merge edits into it.
+		// RequestRunner retries once across a connection restart, so the response may come from a later generation than the
+		// one that negotiated this legend.
+
+		// A restart replays every tracked document, which refreshes its tokens, so a response is dropped and the document is
+		// settled, instead of decoded with another generation's legend, unless the connection and the legend are still the
+		// ones the request started from.
+
+		// A legend that changed on the same connection has no restart replay behind it, so the document is asked again, and
+		// the stored stream goes first because it was built under the old legend and a delta would merge edits into it.
+
 		// A registration that leaves the legend alone changes neither, so it keeps the response.
 		if (client.ConnectionGeneration != connectionGeneration)
 			return true;
@@ -282,10 +287,12 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// The complete token stream and its result id, or a <see langword="null"/> stream when the server
-	/// answered nothing usable, and whether that answer is final: a request that timed out, or that the server
-	/// answered with nothing, is not asked again. A delta that fails drops the stored stream, so the retry asks
-	/// for the full set.
+	/// answered nothing usable, and whether that answer is final.
 	/// </returns>
+	/// <remarks>
+	/// A request that timed out, or that the server answered with nothing, is not asked again. A delta that fails drops
+	/// the stored stream, so the retry asks for the full set.
+	/// </remarks>
 	private async Task<(int[]? Data, string? ResultId, bool IsFinal)> RequestStreamAsync(
 		MirroredDocumentSnapshot document,
 		NegotiatedServerCapabilities capabilities,

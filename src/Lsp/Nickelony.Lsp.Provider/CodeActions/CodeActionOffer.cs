@@ -4,7 +4,7 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Remembers what the provider needs to resolve a code action it offered:
+/// Remembers what the provider needs to resolve a code action:
 /// the action as the server sent it, the document it was offered for, and the connection that offered it.
 /// </summary>
 /// <param name="Payload">

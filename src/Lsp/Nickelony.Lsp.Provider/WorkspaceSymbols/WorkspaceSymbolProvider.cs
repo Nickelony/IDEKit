@@ -7,15 +7,28 @@ namespace Nickelony.Lsp.Provider;
 /// Answers workspace-symbol requests with the language server's <c>workspace/symbol</c> response,
 /// and resolves the range of a listed symbol through <c>workspaceSymbol/resolve</c>.
 /// </summary>
-/// <remarks>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A search starts a stopped server, as a request for a document does, and answers once the server has initialized.
-/// The start does not take the token of the search, because the next keystroke cancels
-/// that token and a server that needs seconds to start would never finish; the searches that arrive meanwhile share
-/// the one start. The wait is bounded by the request timeout, and a search that ends on the bound answers an empty list
-/// while the start goes on. A search that reports its batches sends a partial-result token, so a server that streams
-/// answers the symbols in <c>$/progress</c> notifications and the request with an empty list, while a search
-/// that does not report sends no token, so the server answers the whole list in its response.
-/// </remarks>
+/// The start does not take the token of the search, because the next keystroke cancels that token and a server
+/// that needs seconds to start would never finish; the searches that arrive meanwhile share the one start.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The wait is bounded by the request timeout, and a search that ends on the bound answers an empty list
+/// while the start goes on.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A search that reports its batches sends a partial-result token, so a server that streams answers the symbols
+/// in <c>$/progress</c> notifications and the request with an empty list, while a search that does not report
+/// sends no token, so the server answers the whole list in its response.
+/// </description>
+/// </item>
+/// </list>
 internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRunner requestRunner, ProviderLifecycleCoordinator lifecycle)
 	: IWorkspaceSymbolStreamingProvider,
 		IWorkspaceSymbolResolver

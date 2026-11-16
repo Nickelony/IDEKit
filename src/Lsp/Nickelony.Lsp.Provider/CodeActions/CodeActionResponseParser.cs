@@ -7,23 +7,37 @@ internal static class CodeActionResponseParser
 {
 	/// <summary>Parses code actions from an LSP code-action response into the shared action model.</summary>
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
-	/// <remarks>
-	/// <para>
-	/// One action's
-	/// edit is independent of the other actions, so an edit that cannot be represented (a resource operation the host
-	/// did not opt in to or an unresolvable target URI) drops that action only instead of failing the whole response.
-	/// An action is kept when it carries an edit, a command that the server executes, or resolve data
-	/// for a server that resolves actions; otherwise, it does nothing and is skipped. An action whose command
-	/// the server does not execute, such as a command that the client is to interpret, is skipped whole
-	/// unless <paramref name="clientCodeActions"/> builds the actions to offer in its place.
-	/// </para>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The edit of one action is independent of the other actions, so an edit that cannot be represented,
+	/// such as a resource operation the host did not opt in to or an unresolvable target URI, drops that action
+	/// only instead of failing the whole response.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An action is kept when it carries an edit, a command that the server executes, or resolve data for a server
+	/// that resolves actions. Otherwise, it does nothing and is skipped.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An action whose command the server does not execute, such as a command that the client is to interpret,
+	/// is skipped whole unless <paramref name="clientCodeActions"/> builds the actions to offer in its place.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// The shared action model carries no disabled state or per-action diagnostics, so a disabled action is surfaced
-	/// as enabled without its explanation. Edit versions map through <see cref="EditTargetPolicy.HostVersionOf"/>,
-	/// and a target that is no file is a target only through <see cref="EditTargetPolicy.IsTracked"/>,
-	/// as <see cref="WorkspaceEditParser"/> describes.
+	/// as enabled without its explanation.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// Edit versions map through <see cref="EditTargetPolicy.HostVersionOf"/>, and a target that is no file is a target
+	/// only through <see cref="EditTargetPolicy.IsTracked"/>, as <see cref="WorkspaceEditParser"/> describes.
 	/// </para>
-	/// </remarks>
 	internal static IReadOnlyList<CodeAction> Parse(
 		CodeActionResponse? response,
 		CodeActionRequest request,
