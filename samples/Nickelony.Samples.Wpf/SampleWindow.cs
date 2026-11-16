@@ -43,10 +43,10 @@ using Nickelony.Toolkit.Windowing.Wpf;
 namespace Nickelony.Samples.Wpf;
 
 /// <summary>
-/// The main window of the WPF sample: a menu, the explorer and the outline, the editor tabs with a second group
-/// for split views and previews, the lists of the workbench and a status bar.
+/// The main window of the WPF sample: a menu, the explorer and the outline, the editor tabs and a status bar.
 /// </summary>
 /// <remarks>
+/// The window also shows the lists of the workbench and a second group of editor tabs for split views and previews.
 /// The window lays out WPF controls over the workbench, whose collaborators own every feature, so the Avalonia head
 /// shows the same menus and rows. The window chrome takes the Fluent light or dark theme of the editor theme.
 /// </remarks>
@@ -354,7 +354,7 @@ internal sealed class SampleWindow : Window
 
 		panels.HierarchyChanged += (_, _) =>
 		{
-			// Setting the rows clears the selection, and a toggle keeps the person on the row they toggled.
+			// Setting the rows clears the selection, and a toggle keeps the user on the row they toggled.
 			int selected = _hierarchy.SelectedIndex;
 
 			Show(_hierarchy, () => _hierarchy.ItemsSource = panels.Hierarchy);
@@ -582,9 +582,9 @@ internal sealed class SampleWindow : Window
 			application.Resources.MergedDictionaries.Add(dark);
 	}
 
-	// The drop indicator and the drag preview show Light until the Dark dictionary of the drag and drop package is merged into the application, and
-	// they follow the system colors under high contrast and under NICKELONY_SAMPLE_HIGH_CONTRAST, the way the tree list does. The preview window
-	// reads its keys from the explorer when a drag starts, so a theme switch reaches the next drag.
+	// The drop indicator and the drag preview show Light until the Dark dictionary of the drag and drop package is merged in, and
+	// they follow the system colors under high contrast or under NICKELONY_SAMPLE_HIGH_CONTRAST, as the tree list does. The preview
+	// window reads its keys from the explorer when a drag starts, so a theme switch reaches the next drag.
 	private void ApplyDragAndDropVariant(Application application)
 	{
 		ResourceDictionary dark = _dragAndDropDark ??= new ResourceDictionary { Source = DragAndDropResourceKeys.DarkThemeUri };
@@ -1197,7 +1197,7 @@ internal sealed class SampleWindow : Window
 		}.Show();
 	}
 
-	// The person accepts or rejects each hunk of the selected file as a change to the active document.
+	// The user accepts or rejects each hunk of the selected file as a change to the active document.
 	private void ReviewSelectedAsChange()
 	{
 		if (SelectedEntry() is not { } path || !File.Exists(path))
@@ -1413,7 +1413,7 @@ internal sealed class SampleWindow : Window
 	/// <summary>The list of the explorer, which a test focuses.</summary>
 	internal TreeListView ExplorerView { get; }
 
-	// The menu is the window's: the store of layouts keeps the names and the state, and the menu lists them and runs the four things a person does.
+	// The menu is the window's: the store of layouts keeps the names and the state, and the menu lists them and runs the four things the user does.
 	/// <summary>The Layout menu, which a test opens.</summary>
 	internal MenuItem LayoutMenu { get; private set; } = new();
 

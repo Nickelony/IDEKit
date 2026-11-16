@@ -8,9 +8,12 @@ using Nickelony.Toolkit.ColorSpaces;
 namespace Nickelony.Samples.Wpf;
 
 /// <summary>
-/// Shows the color picker three ways: as a swatch button whose popup holds the compact picker, as a popup anchored
-/// to a rectangle of an element, and as an inline panel, with the live and the committed colors reported below.
+/// Shows the color picker three ways: as a swatch button, as a popup anchored to a rectangle of an element, and as an
+/// inline panel.
 /// </summary>
+/// <remarks>
+/// The popup of the swatch button holds the compact picker. The live and the committed colors are reported below.
+/// </remarks>
 internal sealed class SampleColorPickerWindow : Window
 {
 	private static readonly string[] s_basicColors =
