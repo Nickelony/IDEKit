@@ -30,7 +30,7 @@ internal sealed class DropDecisionGate(
 {
 	private DecisionEntry? _current;
 
-	/// <summary>Returns the decision that stands for a place the policy was asked about.</summary>
+	/// <summary>Looks up the decision that stands for a place the policy was asked about.</summary>
 	/// <param name="key">The place of the pointer event.</param>
 	/// <param name="decision">
 	/// The decision when the call returns <see langword="true"/>; for deferred work, the pending decision
