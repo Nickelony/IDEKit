@@ -6,12 +6,12 @@ using Nickelony.Toolkit.DragAndDrop;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The plain lists that reorder and exchange items through the drag and drop behavior with no list code:
-/// a shelf of models that also takes files from the file manager, a spare list that trades models with the shelf,
-/// and a list of build steps whose policy keeps each step inside its phase.
+/// The plain lists that reorder and exchange items through the drag and drop behavior with no list code.
 /// </summary>
 /// <remarks>
 /// <para>
+/// The sample has a shelf of models that also takes files from the file manager, a spare list that trades models with the shelf,
+/// and a list of build steps whose policy keeps each step inside its phase.
 /// The shelf and the spare list drag models as the reference
 /// list of the asset bins does, so a model dropped on the slots is copied into them, and the models of the reference
 /// list drop on the shelf. The lists change their collections through the hooks of <see cref="ListDropOptions"/>,

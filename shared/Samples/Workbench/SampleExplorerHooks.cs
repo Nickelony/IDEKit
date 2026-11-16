@@ -9,10 +9,11 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Follows the file operations of the explorer in the rest of the workbench: it opens the tab of a new file,
-/// moves the bookmarks of a renamed document, and closes the tabs and clears the bookmarks of a deleted one.
+/// Follows the file operations of the explorer in the rest of the workbench.
 /// </summary>
 /// <remarks>
+/// It opens the tab of a new file, moves the bookmarks of a renamed document, and closes the tabs and clears the bookmarks of a
+/// deleted one.
 /// The participant of the library calls each hook on a pool thread, so every touch of a tab
 /// goes through the dispatcher. The document store has renamed or deleted the document by then, because the file system
 /// of the explorer routes those steps through it.

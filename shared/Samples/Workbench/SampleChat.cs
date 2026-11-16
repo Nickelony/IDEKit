@@ -10,7 +10,7 @@ namespace Nickelony.Samples;
 /// </summary>
 /// <remarks>
 /// No model is called. The script is a fixed Markdown answer that arrives in small chunks
-/// with a pause between them, asks to run a tool that the person approves or denies, and goes on with the decision.
+/// with a pause between them, asks to run a tool that the user approves or denies, and goes on with the decision.
 /// Stopping the answer cancels the script and keeps the text that arrived.
 /// </remarks>
 internal sealed class SampleChat : IDisposable
@@ -148,7 +148,7 @@ internal sealed class SampleChat : IDisposable
 		}
 	}
 
-	// The chunks are a few characters long, as the pieces of a model's stream are, and the pause between them lets the person see the answer grow.
+	// The chunks are a few characters long, as the pieces of a model's stream are, and the pause between them lets the user see the answer grow.
 	private async Task StreamAsync(ChatMessage answer, string text, CancellationToken cancellationToken)
 	{
 		const int ChunkLength = 6;

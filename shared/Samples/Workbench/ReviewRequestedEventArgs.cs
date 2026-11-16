@@ -12,6 +12,6 @@ internal sealed class ReviewRequestedEventArgs(ChangeReviewSession session, stri
 
 	internal string Title { get; } = title;
 
-	/// <summary>Tells the command that proposed the change that the person closed the review.</summary>
+	/// <summary>Tells the command that proposed the change that the user closed the review.</summary>
 	internal void NotifyClosed() => closed.TrySetResult();
 }

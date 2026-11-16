@@ -10,7 +10,7 @@ using Nickelony.CodeKit.Documents.Views.Wpf;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Shows the review of an outside write inline in every tab of the document, and ends when the person settled
+/// Shows the review of an outside write inline in every tab of the document, and ends when the user settled
 /// every hunk.
 /// </summary>
 /// <remarks>
@@ -47,7 +47,7 @@ internal sealed class SampleOutsideReview : IDisposable
 		Follow();
 	}
 
-	/// <summary>Raised when the person settled the last hunk, or when no tab shows the document.</summary>
+	/// <summary>Raised when the user settled the last hunk, or when no tab shows the document.</summary>
 	internal event EventHandler? Ended;
 
 	internal ChangeReviewSession Session { get; }
@@ -118,7 +118,7 @@ internal sealed class SampleOutsideReview : IDisposable
 
 	private void HandleTabsChanged(object? sender, EventArgs e) => Follow();
 
-	// A click that hit a hunk older than the text, or a document that holds edits it cannot publish, changes nothing, and the person asks again.
+	// A click that hit a hunk older than the text, or a document that holds edits it cannot publish, changes nothing, and the user asks again.
 	private void HandleReviewActionCompleted(object? sender, ReviewActionCompletedEventArgs e)
 	{
 		if (!e.Result.Succeeded)

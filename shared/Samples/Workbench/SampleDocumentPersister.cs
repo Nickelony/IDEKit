@@ -64,7 +64,7 @@ internal sealed class SampleDocumentPersister
 	/// </summary>
 	/// <remarks>
 	/// A save, a save all and the question of a closing tab route an untitled document here. The answer is a path,
-	/// or <see langword="null"/> when the person canceled, and the document stays untitled then.
+	/// or <see langword="null"/> when the user canceled, and the document stays untitled then.
 	/// </remarks>
 	internal Func<SamplePane, Task<string?>> ChooseSavePathAsync { get; set; } = _ => Task.FromResult<string?>(null);
 

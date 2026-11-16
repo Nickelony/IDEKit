@@ -4,11 +4,11 @@ using Nickelony.Toolkit.TreeList;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Two lists of different item types that exchange items by drag and drop, as a level editor copies the objects
-/// of a reference file into the file being edited: the target decides the effect, copies the items under free ids,
-/// and returns the new keys to select.
+/// Two lists of different item types that exchange items by drag and drop.
 /// </summary>
 /// <remarks>
+/// As a level editor copies the objects of a reference file into the file being edited, the target decides the effect, copies
+/// the items under free ids, and returns the new keys to select.
 /// The reference list is read-only, so it offers a copy and nothing else. The list being edited
 /// also reorders its own slots by drag, with the index fix-up of <see cref="DropIndexOperations"/>. Both lists share
 /// one <see cref="DragHub"/> with the explorer, and the explorer rejects a model and a slot, as the bins reject a file.

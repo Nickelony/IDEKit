@@ -151,9 +151,9 @@ internal sealed class SampleTabs : IDisposable
 	internal EditorTabCloser Closer { get; }
 
 	/// <summary>
-	/// Asks what to do with the unsaved changes of the document of a tab that is about to close,
-	/// and saves or drops them; the persister sets it, and without one a tab with unsaved changes stays open.
+	/// Asks what to do with the unsaved changes of the document of a tab that is about to close, and saves or drops them.
 	/// </summary>
+	/// <remarks>The persister sets it, and without one a tab with unsaved changes stays open.</remarks>
 	internal Func<EditorTab, CancellationToken, Task<EditorTabCloseDecision>> ConfirmCloseAsync { get; set; } =
 		static (_, _) => Task.FromResult(EditorTabCloseDecision.Keep);
 
@@ -205,11 +205,11 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Whether the keyboard focus is in the file explorer, which makes the history of the tree the one that the undo
-	/// and redo commands act on; otherwise, they act on the history of the document of <see cref="ActivePane"/>.
+	/// Whether the keyboard focus is in the file explorer, so that the undo and redo commands act on the history of the tree.
 	/// </summary>
 	/// <remarks>
-	/// The window sets it when the focus enters or leaves the explorer.
+	/// Otherwise, they act on the history of the document of <see cref="ActivePane"/>. The window sets it when the focus enters or leaves
+	/// the explorer.
 	/// </remarks>
 	internal bool IsExplorerFocused
 	{
@@ -236,11 +236,10 @@ internal sealed class SampleTabs : IDisposable
 	/// of the sample.
 	/// </param>
 	/// <param name="preview">
-	/// Whether a new tab is the preview tab of the group, which the next preview replaces,
-	/// as for a file that a click or a jump reached. A tab that shows the file already is a tab to keep open
-	/// from then on when this is <see langword="false"/>.
+	/// Whether a new tab is the preview tab of the group, which the next preview replaces, as for a file that a click or a jump reached.
 	/// </param>
 	/// <remarks>
+	/// When this is <see langword="false"/>, a tab that shows the file already is a tab to keep open from then on.
 	/// A file that does not exist opens as a new, empty document, which a save creates. A file that a tab
 	/// of another group shows is shown by that tab, so only a split puts one document in more than one group.
 	/// Two opens of one file that overlap make one tab.
@@ -383,9 +382,9 @@ internal sealed class SampleTabs : IDisposable
 		pane is null ? null : await SplitCoreAsync(pane, kind);
 
 	/// <summary>
-	/// Shows the document of a pane in the group beside the group of the pane: the view of that group
-	/// when it has one, else a new view, in a new group to the right when no group stands beside.
+	/// Shows the document of a pane in the group beside the group of the pane.
 	/// </summary>
+	/// <remarks>It uses the view of that group when it has one, else a new view, in a new group to the right when no group stands beside.</remarks>
 	internal async Task<SamplePane?> ShowToTheSideAsync(SamplePane pane)
 	{
 		if (TabOf(pane)?.Group is not { } group)
@@ -596,11 +595,10 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Writes the sample's Visual Studio Code theme files into the <c>themes</c>
-	/// folder of the open folder, reads them, lists the themes in the catalog beside the built-in ones and switches
-	/// to the first.
+	/// Writes the sample's Visual Studio Code theme files into the <c>themes</c> folder of the open folder.
 	/// </summary>
 	/// <remarks>
+	/// It reads them, lists the themes in the catalog beside the built-in ones, and switches to the first.
 	/// A file that cannot be read is reported with its place in the status bar, and the other themes still import.
 	/// The catalog is built again from the built-in themes each time, so importing twice lists each theme once.
 	/// </remarks>
@@ -998,7 +996,7 @@ internal sealed class SampleTabs : IDisposable
 
 		UpdateActiveHistory();
 
-		// A tab the person chose is a place they went to, whether or not its editor took the keyboard focus.
+		// A tab the user chose is a place they went to, whether or not its editor took the keyboard focus.
 		History.HandleActivated(shown);
 
 		ActivePaneChanged?.Invoke(this, EventArgs.Empty);
@@ -1059,7 +1057,7 @@ internal sealed class SampleTabs : IDisposable
 		var view = new EditorDocumentView($"{path} #{++_viewCount}", editor, s_publishDelay);
 		var pane = new SamplePane(editor, session, view, instance);
 
-		// A person who types in a preview tab means to keep it, and the next preview would otherwise close it with the text.
+		// The user who types in a preview tab means to keep it, and the next preview would otherwise close it with the text.
 		view.DirtyChanged += (_, _) =>
 		{
 			if (view.IsDirty && TabOf(pane) is { IsPreview: true } preview)

@@ -237,7 +237,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	internal SampleFindAndReplace FindAndReplace { get; }
 
 	/// <summary>
-	/// Applies the edits of a language server and asks the person before an edit that a change annotation marks
+	/// Applies the edits of a language server and asks the user before an edit that a change annotation marks
 	/// as needing confirmation.
 	/// </summary>
 	internal SampleEditApplier EditApplier { get; }
@@ -255,11 +255,11 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	internal SampleServerSet Servers { get; }
 
 	/// <summary>
-	/// Reviews a proposed change to documents hunk by hunk, whether an agent proposed it or the person picked a file.
+	/// Reviews a proposed change to documents hunk by hunk, whether an agent proposed it or the user picked a file.
 	/// </summary>
 	internal SampleReviews Reviews { get; }
 
-	/// <summary>Reads what the person sees in the editor and moves around the open documents, for an agent.</summary>
+	/// <summary>Reads what the user sees in the editor and moves around the open documents, for an agent.</summary>
 	internal SampleEditorContext EditorContext { get; }
 
 	/// <summary>Streams a scripted answer into the chat transcript, which the chat panel shows.</summary>
@@ -314,7 +314,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		var dispatcher = UiDispatcher.FromCurrent();
 
-		// What the libraries log reaches the person in the Output tab, and the logger of the host still receives it. The document store takes the
+		// What the libraries log reaches the user in the Output tab, and the logger of the host still receives it. The document store takes the
 		// logger too, so what its file watchers log reaches the tab as well.
 		var statusBar = new SampleStatusBar();
 		var outputLog = new SampleOutputLog(statusBar);

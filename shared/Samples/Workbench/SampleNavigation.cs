@@ -45,12 +45,12 @@ internal sealed class SampleNavigation
 	/// Asks the language provider whether the symbol at the caret can be renamed, before the rename window opens.
 	/// </summary>
 	/// <param name="pane">The pane whose caret names the symbol.</param>
-	/// <returns>
-	/// The name that the rename window offers for editing: the placeholder that the provider prepared,
-	/// or the word at the caret when the provider cannot prepare a rename. It is <see langword="null"/> when the window
-	/// does not open: the symbol cannot be renamed, which the status bar says with the explanation of the provider,
-	/// or the request was canceled.
-	/// </returns>
+	/// <remarks>
+	/// The name is the placeholder that the provider prepared, or the word at the caret when the provider cannot prepare a rename.
+	/// The window does not open when the symbol cannot be renamed, which the status bar says with the explanation of the provider,
+	/// or when the request was canceled.
+	/// </remarks>
+	/// <returns>The name that the rename window offers for editing, or <see langword="null"/> when the window does not open.</returns>
 	internal async Task<string?> PrepareRenameAsync(SamplePane pane)
 	{
 		RenamePreparationResult result = await pane.Session.Language.Rename.PrepareAsync();

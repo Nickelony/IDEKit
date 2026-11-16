@@ -3,10 +3,10 @@ using Nickelony.CodeKit.Documents.Views.Layout;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Moves the open tabs of a layout into the groups and windows that a saved <see cref="EditorLayoutState"/> names,
-/// which a host that opens its tabs by other means does after it opened them.
+/// Moves the open tabs of a layout into the groups and windows that a saved <see cref="EditorLayoutState"/> names.
 /// </summary>
 /// <remarks>
+/// A host that opens its tabs by other means does this after it opened them.
 /// A file that a saved group names and that has no open tab leaves its place empty, and a document that stood
 /// in several groups keeps its tab in the first one.
 /// </remarks>

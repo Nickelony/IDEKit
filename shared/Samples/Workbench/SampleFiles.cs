@@ -5,9 +5,12 @@ using Nickelony.Toolkit.WorkspaceState;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The folder the sample edits, written with its starter files the first time it is opened,
-/// the file of its key-binding overrides, and the state that the sample keeps about the folder.
+/// The folder the sample edits.
 /// </summary>
+/// <remarks>
+/// The sample writes its starter files into the folder the first time it is opened. The file of its key-binding overrides and the
+/// state that the sample keeps about the folder belong to it too.
+/// </remarks>
 internal sealed class SampleFiles
 {
 	/// <summary>The name of the hidden folder below the sample folder that holds its state.</summary>
@@ -301,9 +304,9 @@ internal sealed class SampleFiles
 	internal string QuickPickRecentsPath { get; }
 
 	/// <summary>
-	/// The state of the folder: the bookmarks of its documents and its open tabs, in a hidden folder
-	/// below it that the explorer, the file list, the search and the file watching leave out.
+	/// The state of the folder: the bookmarks of its documents and its open tabs.
 	/// </summary>
+	/// <remarks>The state is kept in a hidden folder below the folder, which the explorer, the file list, the search and the file watching leave out.</remarks>
 	internal WorkspaceStateStore State { get; }
 
 	/// <summary>

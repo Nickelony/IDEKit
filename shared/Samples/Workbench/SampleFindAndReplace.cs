@@ -108,7 +108,7 @@ internal sealed class SampleFindAndReplace
 
 	/// <summary>
 	/// Replaces every match of <see cref="Search"/> in every file of the folder with <see cref="ReplaceText"/>
-	/// after the person confirmed, and leaves an open document unsaved.
+	/// after the user confirmed, and leaves an open document unsaved.
 	/// </summary>
 	internal async Task ReplaceInFilesAsync()
 	{
@@ -174,12 +174,12 @@ internal sealed class SampleFindAndReplace
 	}
 
 	/// <summary>
-	/// Replaces every match in the files of the folder, one change for each file through the document store:
-	/// an open document is replaced in its editor as one undo step and stays unsaved, and a file no tab shows is saved.
+	/// Replaces every match in the files of the folder, one change for each file through the document store.
 	/// </summary>
 	/// <remarks>
+	/// An open document is replaced in its editor as one undo step and stays unsaved, and a file that no tab shows is saved.
 	/// A run that passes neither the search nor the replacement takes both from the find bar
-	/// and asks first, because a person starts it from a menu; a run that passes either was approved with the command,
+	/// and asks first, because the user starts it from a menu; a run that passes either was approved with the command,
 	/// as the agent bridge asks. A search that stopped at one of its limits refuses the replacement, because the files
 	/// it did not reach would stay as they were.
 	/// </remarks>

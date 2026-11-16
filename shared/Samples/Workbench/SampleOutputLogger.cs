@@ -10,7 +10,7 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// A library logs from any thread, so the line reaches the tab on the UI thread,
 /// where the window reads it. Every line is posted, even one logged on the UI thread, so the lines reach the tab
-/// in the order they were logged. A lower level is for the other logger alone, because the tab is read by a person
+/// in the order they were logged. A lower level is for the other logger alone, because the tab is read by the user
 /// and a trace line would bury what failed.
 /// </remarks>
 internal sealed class SampleOutputLogger : ILogger

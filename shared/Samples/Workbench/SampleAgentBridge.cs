@@ -11,7 +11,7 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// The keys and the menus reach commands that an agent must not, so <see cref="IsExposedToAgents"/> decides
 /// which commands the bridge exposes. The action commands take the document as an optional
-/// path and report their result, so an agent can work on a document that is not the active one. The person approves
+/// path and report their result, so an agent can work on a document that is not the active one. The user approves
 /// each command the first time an agent runs it in a session, through the question
 /// that <see cref="ApproveAsync"/> asks.
 /// </remarks>
@@ -24,7 +24,7 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	internal const string RelayArgument = "--mcp-relay";
 
 	// The run command starts the program that the settings name, and an agent can edit the settings, so it would run anything through this
-	// command. The bridge commands stay with the person who decides whether an agent connects at all.
+	// command. The bridge commands stay with the user who decides whether an agent connects at all.
 	private static readonly HashSet<string> s_keptFromAgents =
 	[
 		SampleCommandIds.Run,
@@ -56,11 +56,11 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Asks the person whether an agent may run a command, given the title of the command,
-	/// the name the agent's client gave itself and a token that is canceled when the bridge stops waiting.
-	/// The window sets it; until then, no agent runs a command.
+	/// Asks the user whether an agent may run a command.
 	/// </summary>
 	/// <remarks>
+	/// The question gives the title of the command, the name the agent's client gave itself, and a token that is canceled when the
+	/// bridge stops waiting. The window sets it; until then, no agent runs a command.
 	/// The bridge calls it on the UI thread, where the runner starts its handlers, one question at a time.
 	/// </remarks>
 	internal Func<string, string, CancellationToken, Task<bool>> ApproveAsync { get; set; } = (_, _, _) => Task.FromResult(false);

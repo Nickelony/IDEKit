@@ -75,9 +75,9 @@ internal sealed class SamplePanels
 	internal IReadOnlyList<SampleLocation> Outline { get; private set; } = [];
 
 	/// <summary>
-	/// The diagnostics of the active pane and those a language server reported for files that no tab shows,
-	/// grouped by source and file in the order of <see cref="ProblemTracker"/> and cut by its filter.
+	/// The diagnostics of the active pane and those a language server reported for files that no tab shows.
 	/// </summary>
+	/// <remarks>They are grouped by source and file in the order of <see cref="ProblemTracker"/> and cut by its filter.</remarks>
 	internal IReadOnlyList<SampleLocation> Problems { get; private set; } = [];
 
 	/// <summary>

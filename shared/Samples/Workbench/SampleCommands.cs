@@ -93,7 +93,7 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="entries">Creates, renames and deletes files and folders.</param>
 	/// <param name="agentBridge">Starts and stops the bridge that serves the commands to an agent.</param>
 	/// <param name="queries">Reads the state that a caller with no screen cannot see.</param>
-	/// <param name="reviews">Offers the command that proposes a change for the person to review.</param>
+	/// <param name="reviews">Offers the command that proposes a change for the user to review.</param>
 	/// <param name="editorContext">
 	/// Offers the commands that read the editor context and move around the open documents.
 	/// </param>
@@ -777,7 +777,7 @@ internal sealed partial class SampleCommands : IDisposable
 		return command with { Descriptor = command.Descriptor.WithChecked(isChecked) };
 	}
 
-	// A command that opens a window or a popup waits for a person, so it is Interactive. Every other command is an Action. Each reads the
+	// A command that opens a window or a popup waits for the user, so it is Interactive. Every other command is an Action. Each reads the
 	// active pane when it runs, so it acts on the editor that has the focus.
 	private List<SampleCommand> CreateMenuCommands(CommandDescriptor openFile)
 	{

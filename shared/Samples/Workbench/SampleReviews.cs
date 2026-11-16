@@ -8,14 +8,15 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Lets the person review a change to documents: a proposal that an agent or the person's choice
-/// of a file puts forward, and a write of another program to the file of an open document.
+/// Lets the user review a change to documents.
 /// </summary>
 /// <remarks>
+/// A change is a proposal that an agent or the user's choice of a file puts forward, or a write of another program to the file of an
+/// open document.
 /// A change becomes a <see cref="ChangeReviewSession"/> over the open documents. A proposal appears
-/// in a window, and the command that proposed it waits for the person to close the window, so an agent
+/// in a window, and the command that proposed it waits for the user to close the window, so an agent
 /// learns what was kept. A write of another program appears inline in the tabs of the document, where the editor
-/// shows the new text already and the person undoes a hunk. A document that changes during the review is diffed
+/// shows the new text already and the user undoes a hunk. A document that changes during the review is diffed
 /// again and never overwritten blindly.
 /// </remarks>
 internal sealed class SampleReviews : IDisposable
@@ -117,12 +118,12 @@ internal sealed class SampleReviews : IDisposable
 	}
 
 	/// <summary>
-	/// Shows the change that an agent proposes through the editor commands and waits for the person to close
+	/// Shows the change that an agent proposes through the editor commands and waits for the user to close
 	/// the review.
 	/// </summary>
 	/// <param name="request">The documents the change alters, with the text each would have.</param>
-	/// <param name="cancellationToken">A token that can cancel the wait for the person.</param>
-	/// <returns>What the person decided for each document.</returns>
+	/// <param name="cancellationToken">A token that can cancel the wait for the user.</param>
+	/// <returns>What the user decided for each document.</returns>
 	/// <exception cref="CommandUnavailableException">
 	/// No window is open to show the review, or the review cannot start.
 	/// </exception>
@@ -146,7 +147,7 @@ internal sealed class SampleReviews : IDisposable
 
 	private static string ToLineFeeds(string text) => LineTerminatorNormalizer.NormalizeToLineFeeds(text);
 
-	// The file of an open document with no unsaved changes was replaced, so the editors already show the new text and the review lets the person undo
+	// The file of an open document with no unsaved changes was replaced, so the editors already show the new text and the review lets the user undo
 	// a hunk. A write while the review is open reaches the session through its document, which diffs the new text again.
 	private async Task ReviewOutsideWriteAsync(OutsideWriteAppliedEventArgs e)
 	{

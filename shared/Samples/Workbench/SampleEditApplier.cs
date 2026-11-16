@@ -19,7 +19,7 @@ internal sealed class SampleEditApplier
 	}
 
 	/// <summary>
-	/// The question that an edit with a change annotation that needs confirmation asks the person,
+	/// The question that an edit with a change annotation that needs confirmation asks the user,
 	/// which accepts until a window sets it.
 	/// </summary>
 	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit

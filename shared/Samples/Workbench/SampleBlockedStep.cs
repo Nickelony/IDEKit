@@ -3,11 +3,10 @@ using Nickelony.Toolkit.Undo;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Remembers the step of a history that the last undo refused because newer steps
-/// of another history cover it, which is the only state in which the two ways around the refusal, cutting the step
-/// and discarding it, apply.
+/// Remembers the step of a history that the last undo refused because newer steps of another history cover it.
 /// </summary>
 /// <remarks>
+/// It is the only state in which the two ways around the refusal, cutting the step and discarding it, apply.
 /// The tracker reports a cover only by refusing the undo, so the sample learns of it from that refusal.
 /// The memory holds while the refused history keeps the steps it had and the covering history keeps
 /// at least the steps it had, and ends when either one changes in another way, so the menu stops offering the two items

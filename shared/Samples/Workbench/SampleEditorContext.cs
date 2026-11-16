@@ -13,22 +13,22 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Lets an agent read what the person sees in the editor, move around the open documents and propose a change to them.
+/// Lets an agent read what the user sees in the editor, move around the open documents and propose a change to them.
 /// </summary>
 /// <remarks>
-/// The service follows the open tabs: each document is the pane that shows it, the active pane when a split shows
-/// the document twice, and the diagnostics are the ones the language session of that pane shows. The editor commands
-/// refuse a path outside the open folder, and the command that runs an editor command by id reaches only the editing
-/// commands of a fixed list, because its run is outside the approval of the bridge. The diagnostics of a file
-/// that no tab shows are the ones the running language servers hold, and the version of the diagnostics of a tab
-/// is the version of the text its producer computed them for when the producer states one, and otherwise the version
-/// of the document store when the controller last delivered them.
+/// The service follows the open tabs: each document is the pane that shows it, or the active pane when a split shows the document twice.
+/// The diagnostics are those that the language session of the pane shows, or that the running language servers hold for a file no tab shows.
+/// The editor commands refuse a path outside the open folder, and running an editor command by id reaches only a fixed list of editing
+/// commands, because its run is outside the approval of the bridge.
+/// A tab's version is the version of the text its producer computed the diagnostics for when the producer states one, and otherwise the
+/// store's version when the controller last delivered them.
 /// </remarks>
 internal sealed class SampleEditorContext : IDisposable
 {
-	// The person approves "Run editor command" once, and the run of the id it names starts inside that run, outside the approval of the bridge.
-	// The ids are therefore a fixed list of commands that reshape the text of a document or move its selection, each as one undo step, so what
-	// the approval allows is something the person can undo. No command of the list closes, saves, reverts, deletes or replaces across files.
+	// The user approves "Run editor command" once, and the run of the id it names starts inside that run, outside the approval of the bridge.
+
+	// The ids are therefore a fixed list of commands that reshape the text of a document or move its selection, each as one undo step, so
+	// what the approval allows is something the user can undo. No command of the list closes, saves, reverts, deletes or replaces across files.
 	private static readonly HashSet<string> s_runnableByAgents =
 	[
 		SampleCommandIds.Format,
@@ -80,7 +80,7 @@ internal sealed class SampleEditorContext : IDisposable
 	/// <param name="servers">
 	/// Holds the diagnostics of the files that no tab shows and the providers of the workspace symbols.
 	/// </param>
-	/// <param name="reviews">Shows a proposed change to the person.</param>
+	/// <param name="reviews">Shows a proposed change to the user.</param>
 	/// <param name="root">The open folder, which bounds the paths of the commands.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	internal SampleEditorContext(
@@ -298,9 +298,12 @@ internal sealed class SampleEditorContext : IDisposable
 	}
 
 	// A set that a language server pushed names the version of the text it computed the set for, which can be older than the text of the editor
-	// while the provider has not mirrored the latest edit, so the stamp is that version. A set that the pull of a local provider produced describes the
-	// text of the editor at that moment, and the store numbers the text it holds, so the pending edits are published and the version is read after
-	// them. An edit that follows is numbered above the stamp until the controller delivers again.
+	// while the provider has not mirrored the latest edit, so the stamp is that version.
+
+	// A set that the pull of a local provider produced describes the text of the editor at that moment, and the store numbers the text it holds,
+	// so the pending edits are published and the version is read after them.
+
+	// An edit that follows is numbered above the stamp until the controller delivers again.
 	private async Task StampAsync(DocumentUri uri, DiagnosticsController controller)
 	{
 		if (controller.CurrentVersion is { } computedFor)
