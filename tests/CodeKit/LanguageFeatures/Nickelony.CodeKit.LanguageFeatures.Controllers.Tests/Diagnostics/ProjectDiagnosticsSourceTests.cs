@@ -16,6 +16,9 @@ public sealed class ProjectDiagnosticsSourceTests
 
 	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(200.0);
 
+	// The text of "first" on one line and "second" on the next, which the workspace diagnostics of a document are counted in.
+	private const string TwoLineText = "first\nsecond";
+
 	private static readonly Diagnostic s_firstError = Error("first error", 0);
 	private static readonly Diagnostic s_firstChanged = Error("first error, reworded", 0);
 	private static readonly Diagnostic s_secondError = Error("second error", 5);
@@ -698,6 +701,193 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
+	public void GetWorkspaceDiagnostics_ListsADocumentThatWasNeverOpened_WithTheLineAndCharacterOfItsText()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create(readTextAsync: Host.ReadTexts(s_firstId, TwoLineText));
+
+		// The host has no editor for the document: only the analysis and the file text know it.
+		var diagnostic = new Diagnostic(DiagnosticSeverity.Warning, "unused name", new TextRange(8, 3))
+		{
+			Source = "compiler",
+			Code = "W12",
+			Tags = DiagnosticTags.Unnecessary,
+		};
+
+		host.RunAnalysis(source, Result((s_firstId, [diagnostic])), expectedUpdates: 1);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
+
+		var workspaceSource = (IWorkspaceDiagnosticsSource)source;
+		WorkspaceDiagnostic listed = workspaceSource.GetWorkspaceDiagnostics()[s_firstId].Single();
+
+		// The text is "first" and "second" on two lines, so offset 8 is character 2 of line 1.
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 2), new TextPosition(1, 5)), listed.Range);
+		Assert.AreEqual(DiagnosticSeverity.Warning, listed.Severity);
+		Assert.AreEqual("unused name", listed.Message);
+		Assert.AreEqual("compiler", listed.Source);
+		Assert.AreEqual("W12", listed.Code);
+		Assert.AreEqual(DiagnosticTags.Unnecessary, listed.Tags);
+		Assert.AreEqual(1, workspaceSource.GetWorkspaceDiagnostics().Count);
+	}
+
+	[TestMethod]
+	public void GetWorkspaceDiagnostics_LeavesOutADocumentWithoutDiagnosticsAndADocumentWithoutText()
+	{
+		using var host = new Host();
+
+		DocumentUri openId = TestDocumentUris.Of("open.script");
+
+		using ProjectDiagnosticsSource source = host.Create(readTextAsync: Host.ReadTexts(s_firstId, TwoLineText));
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, []), (openId, [Error("open error", 0)])), expectedUpdates: 2);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
+		host.Settle();
+
+		// The host returns no text for the document an editor shows, and the editor takes its set from DiagnosticsUpdated.
+		Assert.AreSequenceEqual([s_firstId], [.. source.GetWorkspaceDiagnostics().Keys]);
+		Assert.AreSequenceEqual([s_firstId], [.. host.WorkspaceUpdates.Select(update => update.DocumentUri)]);
+		Assert.AreSequenceEqual([openId], [.. host.Updates.Select(update => update.DocumentUri).Where(uri => uri.Equals(openId))]);
+	}
+
+	[TestMethod]
+	public void WorkspaceDiagnosticsUpdated_FiresOncePerChangedDocument_OfARunThatChangedTheResults()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create(readTextAsync: Host.ReadTexts(s_firstId, TwoLineText, s_secondId, TwoLineText));
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])), expectedUpdates: 2);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 2);
+
+		Assert.AreSequenceEqual([s_firstId, s_secondId], [.. host.WorkspaceUpdates.Select(update => update.DocumentUri)], SequenceOrder.InAnyOrder);
+		Assert.IsTrue(host.WorkspaceUpdates.All(update => update.Diagnostics.Count == 1));
+
+		// A run that changes the set of one document raises for that document alone.
+		host.RunAnalysis(source, Result((s_firstId, [s_firstChanged]), (s_secondId, [s_secondError])), expectedUpdates: 3);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 3);
+		host.Settle();
+
+		Assert.HasCount(3, host.WorkspaceUpdates);
+		Assert.AreEqual(s_firstId.ToString(), host.WorkspaceUpdates[2].DocumentUri.ToString());
+		Assert.AreEqual("first error, reworded", host.WorkspaceUpdates[2].Diagnostics.Single().Message);
+
+		// A run with the same results raises nothing.
+		host.RunAnalysis(source, Result((s_firstId, [s_firstChanged]), (s_secondId, [s_secondError])), expectedUpdates: 3);
+		host.Settle();
+
+		Assert.HasCount(3, host.WorkspaceUpdates);
+		Assert.HasCount(3, host.Analyzer.Runs);
+	}
+
+	[TestMethod]
+	public void WorkspaceDiagnosticsUpdated_AVanishedDocument_RaisesTheEmptySetUnderTheListedKey()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create(identity: CaseInsensitive, readTextAsync: Host.ReadTexts(s_firstId, TwoLineText, s_secondId, TwoLineText));
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])), expectedUpdates: 2);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 2);
+
+		host.RunAnalysis(source, Result((s_secondId, [s_secondError])), expectedUpdates: 3);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 3);
+		host.Settle();
+
+		Assert.HasCount(3, host.WorkspaceUpdates);
+		Assert.AreEqual(s_firstId.ToString(), host.WorkspaceUpdates[2].DocumentUri.ToString());
+		Assert.IsEmpty(host.WorkspaceUpdates[2].Diagnostics);
+		Assert.AreSequenceEqual([s_secondId], [.. source.GetWorkspaceDiagnostics().Keys]);
+	}
+
+	[TestMethod]
+	public void WorkspaceDiagnostics_AreEmptyAndRaiseNothing_WithoutAReadTextHook()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create();
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+		host.Settle();
+
+		Assert.IsEmpty(source.GetWorkspaceDiagnostics());
+		Assert.IsEmpty(host.WorkspaceUpdates);
+		Assert.HasCount(1, host.Updates);
+	}
+
+	[TestMethod]
+	public void ReadTextHook_RunsOffTheDispatcherThread_AndTheEventIsRaisedOnIt()
+	{
+		using var host = new Host(installSynchronizationContext: false);
+
+		var readThreadIds = new List<int>();
+
+		using ProjectDiagnosticsSource source = host.Create(
+			readTextAsync: (_, _) =>
+			{
+				lock (readThreadIds)
+					readThreadIds.Add(Environment.CurrentManagedThreadId);
+
+				return Task.FromResult<string?>(TwoLineText);
+			}
+		);
+
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError])));
+		source.HandleProjectChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
+
+		lock (readThreadIds)
+		{
+			Assert.HasCount(1, readThreadIds);
+			Assert.AreNotEqual(host.Dispatcher.OwnerThreadId, readThreadIds[0]);
+		}
+
+		Assert.AreEqual(host.Dispatcher.OwnerThreadId, host.WorkspaceUpdateThreadIds.Single());
+	}
+
+	[TestMethod]
+	public void FailingReadTextHook_IsAFailedAnalysis_ThatKeepsThePreviousWorkspaceDiagnostics()
+	{
+		using var host = new Host();
+
+		bool fail = false;
+
+		using ProjectDiagnosticsSource source = host.Create(
+			readTextAsync: (_, _) => fail ? throw new IOException("the file is locked") : Task.FromResult<string?>(TwoLineText)
+		);
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
+
+		fail = true;
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstChanged])));
+		source.HandleProjectChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == 1);
+		host.Settle();
+
+		Assert.AreEqual(1052, host.Logger.Entries.Single().EventId.Id);
+		Assert.HasCount(1, host.WorkspaceUpdates);
+		Assert.AreEqual("first error", source.GetWorkspaceDiagnostics()[s_firstId].Single().Message);
+	}
+
+	[TestMethod]
+	public void Dispose_StopsWorkspaceEvents_AndEmptiesTheWorkspaceDiagnostics()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create(readTextAsync: Host.ReadTexts(s_firstId, TwoLineText));
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
+
+		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
+
+		source.Dispose();
+		analysis.Complete(Result((s_firstId, [s_firstChanged])));
+		host.Settle();
+
+		Assert.HasCount(1, host.WorkspaceUpdates);
+		Assert.IsEmpty(source.GetWorkspaceDiagnostics());
+	}
+
+	[TestMethod]
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), ProjectDiagnosticsSourceOptions.Default.SettleDelay);
@@ -868,6 +1058,8 @@ public sealed class ProjectDiagnosticsSourceTests
 		private readonly object _sync = new();
 		private readonly List<DiagnosticsUpdatedEventArgs> _updates = [];
 		private readonly List<int> _updateThreadIds = [];
+		private readonly List<WorkspaceDiagnosticsUpdatedEventArgs> _workspaceUpdates = [];
+		private readonly List<int> _workspaceUpdateThreadIds = [];
 
 		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext);
 
@@ -884,6 +1076,24 @@ public sealed class ProjectDiagnosticsSourceTests
 			}
 		}
 
+		internal IReadOnlyList<WorkspaceDiagnosticsUpdatedEventArgs> WorkspaceUpdates
+		{
+			get
+			{
+				lock (_sync)
+					return [.. _workspaceUpdates];
+			}
+		}
+
+		internal IReadOnlyList<int> WorkspaceUpdateThreadIds
+		{
+			get
+			{
+				lock (_sync)
+					return [.. _workspaceUpdateThreadIds];
+			}
+		}
+
 		internal IReadOnlyList<int> UpdateThreadIds
 		{
 			get
@@ -893,10 +1103,25 @@ public sealed class ProjectDiagnosticsSourceTests
 			}
 		}
 
-		internal ProjectDiagnosticsSource Create(ProjectDiagnosticsSourceOptions? options = null, DocumentIdentityPolicy? identity = null)
+		// A hook that reads the text of the listed documents and none other, which is how a host skips the documents an editor shows.
+		internal static Func<DocumentUri, CancellationToken, Task<string?>> ReadTexts(params object[] documents)
+		{
+			var texts = new Dictionary<DocumentUri, string>();
+
+			for (int index = 0; index < documents.Length; index += 2)
+				texts[(DocumentUri)documents[index]] = (string)documents[index + 1];
+
+			return (documentUri, _) => Task.FromResult(texts.GetValueOrDefault(documentUri));
+		}
+
+		internal ProjectDiagnosticsSource Create(
+			ProjectDiagnosticsSourceOptions? options = null,
+			DocumentIdentityPolicy? identity = null,
+			Func<DocumentUri, CancellationToken, Task<string?>>? readTextAsync = null
+		)
 		{
 			var source = new ProjectDiagnosticsSource(
-				hooks: new ProjectDiagnosticsSourceHooks(Analyzer.AnalyzeAsync),
+				hooks: new ProjectDiagnosticsSourceHooks(Analyzer.AnalyzeAsync, readTextAsync),
 				identity: identity ?? new DocumentIdentityPolicy(),
 				Dispatcher,
 
@@ -914,6 +1139,15 @@ public sealed class ProjectDiagnosticsSourceTests
 				{
 					_updates.Add(e);
 					_updateThreadIds.Add(Environment.CurrentManagedThreadId);
+				}
+			};
+
+			source.WorkspaceDiagnosticsUpdated += (_, e) =>
+			{
+				lock (_sync)
+				{
+					_workspaceUpdates.Add(e);
+					_workspaceUpdateThreadIds.Add(Environment.CurrentManagedThreadId);
 				}
 			};
 

@@ -173,7 +173,7 @@ latest values on demand. A producer that answers a diagnostics request for one s
 A source that also reports the documents the host has not opened implements the sibling
 `IWorkspaceDiagnosticsSource`. It keys line-and-character diagnostics by `DocumentUri` for a problems list,
 and a host that holds only an `IDiagnosticsSource` reads it with a type test. `ILanguageServerFeatureProvider`
-extends it. The `ProblemTracker` of the [editor problems and diff
+and `ProjectDiagnosticsSource` implement it. The `ProblemTracker` of the [editor problems and diff
 guide](EditorProblemsAndDiffGuide.md#problems) holds such a list.
 
 An editor of one document subscribes through the `Subscribe` extension of
@@ -216,6 +216,17 @@ as a compiler that reads every script and reports problems in any of them. The h
 - **Each changed document raises once.** The source raises `DiagnosticsUpdated` on the dispatcher thread for
   each document whose diagnostics differ from the previous analysis. A document that had diagnostics and has
   none now gets an empty set, so an editor clears its underlines.
+- **The workspace diagnostics list every document of the analysis.** `ProjectDiagnosticsSource` also implements
+  `IWorkspaceDiagnosticsSource`, so a problems list sees the documents that no editor shows. The source cannot
+  tell which documents are open, so a host that shows both sources keys its list by URI.
+- **`ReadTextAsync` supplies the line and the character.** A diagnostic of the result counts offsets, so the
+  source reads the text of each document that has diagnostics through the optional
+  `ProjectDiagnosticsSourceHooks.ReadTextAsync`, on a thread-pool thread. The hook returns `null` for a document
+  the host skips, such as one that an editor shows, and a throw fails the analysis. Without the hook, the
+  workspace diagnostics are empty.
+- **`WorkspaceDiagnosticsUpdated` raises like `DiagnosticsUpdated`.** The source raises it on the dispatcher
+  thread, once for each document whose workspace diagnostics differ from the previous analysis, with an empty set
+  for a document that dropped out.
 - **A change that a subscriber reports during the raise** takes effect from the next analysis, and the rest of
   the raise still happens.
 - **A failed analysis keeps the previous diagnostics.** An analysis that throws, returns `null`, returns a

@@ -3,11 +3,15 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
-/// <summary>Groups the required host hook used by the <see cref="ProjectDiagnosticsSource"/>.</summary>
+/// <summary>Groups the host hooks used by the <see cref="ProjectDiagnosticsSource"/>.</summary>
 /// <param name="AnalyzeAsync">
 /// Analyzes the whole project and returns the diagnostics of each document, keyed by document URI;
 /// a document that is omitted or empty has none. The source cancels its token when a later change supersedes the run
 /// or the source is disposed.
+/// </param>
+/// <param name="ReadTextAsync">
+/// Reads the text that the analysis saw for a document, so the source can give the diagnostics of the document a line
+/// and a character for <see cref="IWorkspaceDiagnosticsSource"/>; <see langword="null"/> when the host reads no text.
 /// </param>
 /// <remarks>
 /// <list type="bullet">
@@ -39,11 +43,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// </item>
 /// <item>
 /// <description>
-/// The source rejects a <see langword="null"/> hook with an <see cref="ArgumentNullException"/>.
+/// The source calls <paramref name="ReadTextAsync"/> once for each document of a result
+/// that has diagnostics, one after the other on a thread-pool thread, so the hook reads files and never an editor.
+/// A <see langword="null"/> text leaves the document out of the workspace diagnostics, which is how a host
+/// skips a document that an editor shows or a file that vanished. A thrown exception, a <see langword="null"/> task
+/// and an <see cref="OperationCanceledException"/> without a canceled token fail the analysis. Without the hook,
+/// the workspace diagnostics stay empty.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The source rejects a <see langword="null"/> <paramref name="AnalyzeAsync"/>
+/// with an <see cref="ArgumentNullException"/>.
 /// </description>
 /// </item>
 /// </list>
 /// </remarks>
 public readonly record struct ProjectDiagnosticsSourceHooks(
-	Func<CancellationToken, Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>> AnalyzeAsync
+	Func<CancellationToken, Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>> AnalyzeAsync,
+	Func<DocumentUri, CancellationToken, Task<string?>>? ReadTextAsync = null
 );

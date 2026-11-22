@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -9,8 +10,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
 /// <summary>
-/// Produces the diagnostics of the documents of a project from a host analysis that it reruns after each reported
-/// change settles.
+/// Produces the diagnostics of the documents of a project from a host analysis
+/// that it reruns after each reported change settles, and reports the diagnostics of every document of the analysis
+/// as workspace diagnostics.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -40,6 +42,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// </item>
 /// <item>
 /// <description>
+/// The source also raises <see cref="WorkspaceDiagnosticsUpdated"/> on the dispatcher thread,
+/// once for each document whose diagnostics differ from the previous analysis, with the same empty
+/// set for a document that has none now. It lists every document of the analysis, because it does not know
+/// which ones a host has open, so a host that shows both sources keys its list by URI. A document gets a line
+/// and a character through <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/>, and none without it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The identity policy of the host decides which URIs of the analysis result name one document: the source adds
 /// up their diagnostics under the first spelling, and <see cref="GetDiagnostics"/> finds a document by any spelling
 /// the policy treats as equal.
@@ -54,12 +65,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <item>
 /// <description>
 /// Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
-/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/> and the event subscription are safe from any thread.
+/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/>, <see cref="GetWorkspaceDiagnostics"/> and the event
+/// subscriptions are safe from any thread.
 /// </description>
 /// </item>
 /// </list>
 /// </remarks>
-public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisposable, IAsyncDisposable
+public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnosticsSource, IDisposable, IAsyncDisposable
 {
 	[LoggerMessage(
 		EventId = 1052,
@@ -78,14 +90,15 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	private static partial void LogSubscriberFailed(ILogger logger, Exception? exception);
 
 	private readonly Func<CancellationToken, Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>> _analyzeAsync;
+	private readonly Func<DocumentUri, CancellationToken, Task<string?>>? _readTextAsync;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly DocumentUriComparer _documentUriComparer;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
 
-	// The dictionary is replaced as a whole on the dispatcher thread and never changed afterwards, so a reader on any thread sees one analysis.
-	private volatile Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> _current;
+	// The snapshot is replaced as a whole on the dispatcher thread and never changed afterwards, so a reader on any thread sees one analysis.
+	private volatile AnalysisSnapshot _current;
 
 	// The run whose analysis has not returned yet, and whether a start waits for it; both belong to the dispatcher thread.
 	private Task? _running;
@@ -123,15 +136,24 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 		ProjectDiagnosticsSourceOptions resolvedOptions = options ?? ProjectDiagnosticsSourceOptions.Default;
 
 		_analyzeAsync = hooks.AnalyzeAsync;
+		_readTextAsync = hooks.ReadTextAsync;
 		_dispatcher = dispatcher;
 		_documentUriComparer = identity.Comparer;
 		_logger = logger ?? NullLogger.Instance;
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
-		_current = new Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>(_documentUriComparer);
+		_current = AnalysisSnapshot.Empty(_documentUriComparer);
 	}
 
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The source raises the event on its dispatcher thread, after the <see cref="DiagnosticsUpdated"/>
+	/// events of the same analysis, and each document it names is a key of <see cref="GetWorkspaceDiagnostics"/>
+	/// or has an empty set.
+	/// </remarks>
+	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
 
 	/// <inheritdoc/>
 	/// <remarks>
@@ -141,10 +163,19 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-		return _current.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? update)
+		return _current.Documents.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? update)
 			? new DiagnosticsSnapshot(update.Diagnostics, update.Version)
 			: DiagnosticsSnapshot.Empty;
 	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The snapshot lists every document of the last analysis that has diagnostics
+	/// and a text from <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/>, open or not, and is empty
+	/// without that hook. Each range counts lines and characters of the text that the hook returned.
+	/// </remarks>
+	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics() =>
+		new Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>(_current.WorkspaceDocuments, _documentUriComparer);
 
 	/// <summary>
 	/// Reports a change of any document of the project, which supersedes the analysis in flight and restarts
@@ -191,7 +222,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 		_debouncer.Dispose();
 
 		_isStartPending = false;
-		_current = new Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>(_documentUriComparer);
+		_current = AnalysisSnapshot.Empty(_documentUriComparer);
 	}
 
 	/// <summary>
@@ -285,7 +316,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 
 	// The hook runs on the caller's thread, which is the dispatcher thread, so the host captures the text it needs before it moves work off the
 	// thread. The validation of the result runs wherever the hook's task completes.
-	private async Task<Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>> ComputeSnapshotAsync(
+	private async Task<AnalysisSnapshot> ComputeSnapshotAsync(
 		Func<CancellationToken, Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>> analyzeAsync,
 		CancellationToken cancellationToken
 	)
@@ -305,7 +336,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 			throw new InvalidOperationException("The project analysis was canceled without a request.", exception);
 		}
 
-		Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> snapshot = new(_documentUriComparer);
+		Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> documents = new(_documentUriComparer);
 
 		foreach ((DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) in result)
 		{
@@ -316,45 +347,127 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 				continue;
 
 			// URIs that the comparer treats as equal name one document, so their diagnostics add up under the first spelling.
-			if (snapshot.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? earlier))
+			if (documents.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? earlier))
 				update = new DiagnosticsUpdatedEventArgs(earlier.DocumentUri, [.. earlier.Diagnostics, .. update.Diagnostics], version: null);
 
-			snapshot[documentUri] = update;
+			documents[documentUri] = update;
 		}
 
-		return snapshot;
+		// An analysis that completed before it was awaited continues on the dispatcher thread, and the reads must not run there.
+		Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> workspaceDocuments =
+			_readTextAsync is { } readTextAsync
+				? await Task.Run(() => ComputeWorkspaceDocumentsAsync(readTextAsync, documents, cancellationToken), cancellationToken).ConfigureAwait(false)
+				: new(_documentUriComparer);
+
+		return new AnalysisSnapshot(documents, workspaceDocuments);
 	}
 
-	private void PublishIfCurrent(int generation, Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> next)
+	// Each document that has diagnostics is read once, and a host that skips a document with a null text pays nothing further for it.
+	private async Task<Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>>> ComputeWorkspaceDocumentsAsync(
+		Func<DocumentUri, CancellationToken, Task<string?>> readTextAsync,
+		Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> documents,
+		CancellationToken cancellationToken
+	)
+	{
+		Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> workspaceDocuments = new(_documentUriComparer);
+
+		foreach ((DocumentUri documentUri, DiagnosticsUpdatedEventArgs update) in documents)
+		{
+			if (await ReadTextAsync(readTextAsync, documentUri, cancellationToken).ConfigureAwait(false) is not { } text)
+				continue;
+
+			var lineMap = TextLineMap.Build(text);
+			workspaceDocuments[documentUri] = [.. update.Diagnostics.Select(diagnostic => ToWorkspaceDiagnostic(diagnostic, lineMap))];
+		}
+
+		return workspaceDocuments;
+	}
+
+	private static async Task<string?> ReadTextAsync(
+		Func<DocumentUri, CancellationToken, Task<string?>> readTextAsync,
+		DocumentUri documentUri,
+		CancellationToken cancellationToken
+	)
+	{
+		try
+		{
+			Task<string?> read = readTextAsync(documentUri, cancellationToken) ?? throw new InvalidOperationException("The project text read returned no task.");
+
+			return await read.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+		{
+			// Nothing asked the read to stop, so a cancellation from inside the host, such as a timeout, is a failed analysis.
+			throw new InvalidOperationException("The project text read was canceled without a request.", exception);
+		}
+	}
+
+	private static WorkspaceDiagnostic ToWorkspaceDiagnostic(Diagnostic diagnostic, TextLineMap lineMap)
+	{
+		return new WorkspaceDiagnostic(diagnostic.Severity, diagnostic.Message, lineMap.GetPositionRange(diagnostic.Range))
+		{
+			Source = diagnostic.Source,
+			Code = diagnostic.Code,
+			CodeLink = diagnostic.CodeLink,
+			Tags = diagnostic.Tags,
+			RelatedInformation = diagnostic.RelatedInformation,
+		};
+	}
+
+	private void PublishIfCurrent(int generation, AnalysisSnapshot next)
 	{
 		if (!_lifetime.IsCurrent(generation))
 			return;
 
-		Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> previous = _current;
+		AnalysisSnapshot previous = _current;
 		List<DiagnosticsUpdatedEventArgs> changes = [];
 
-		foreach ((DocumentUri documentUri, DiagnosticsUpdatedEventArgs update) in next)
+		foreach ((DocumentUri documentUri, DiagnosticsUpdatedEventArgs update) in next.Documents)
 		{
-			if (!previous.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? held) || !held.Diagnostics.SequenceEqual(update.Diagnostics))
+			if (!previous.Documents.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? held) || !held.Diagnostics.SequenceEqual(update.Diagnostics))
 				changes.Add(update);
 		}
 
 		// A document that had diagnostics and has none now is announced with an empty set, so an editor clears its underlines.
-		foreach (DocumentUri documentUri in previous.Keys)
+		foreach (DocumentUri documentUri in previous.Documents.Keys)
 		{
-			if (!next.ContainsKey(documentUri))
+			if (!next.Documents.ContainsKey(documentUri))
 				changes.Add(new DiagnosticsUpdatedEventArgs(documentUri, [], version: null));
 		}
 
 		_current = next;
 
 		foreach (DiagnosticsUpdatedEventArgs update in changes)
-			Raise(update);
+			Raise(DiagnosticsUpdated, update);
+
+		RaiseWorkspaceChanges(previous, next);
 	}
 
-	private void Raise(DiagnosticsUpdatedEventArgs update)
+	private void RaiseWorkspaceChanges(AnalysisSnapshot previous, AnalysisSnapshot next)
 	{
-		if (DiagnosticsUpdated is not { } handlers)
+		List<WorkspaceDiagnosticsUpdatedEventArgs> changes = [];
+
+		foreach ((DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in next.WorkspaceDocuments)
+		{
+			if (!previous.WorkspaceDocuments.TryGetValue(documentUri, out IReadOnlyList<WorkspaceDiagnostic>? held) || !held.SequenceEqual(diagnostics))
+				changes.Add(new WorkspaceDiagnosticsUpdatedEventArgs(documentUri, diagnostics));
+		}
+
+		// The empty set names the document by the key it was listed under, so a host removes the row it added.
+		foreach (DocumentUri documentUri in previous.WorkspaceDocuments.Keys)
+		{
+			if (!next.WorkspaceDocuments.ContainsKey(documentUri))
+				changes.Add(new WorkspaceDiagnosticsUpdatedEventArgs(documentUri, []));
+		}
+
+		foreach (WorkspaceDiagnosticsUpdatedEventArgs update in changes)
+			Raise(WorkspaceDiagnosticsUpdated, update);
+	}
+
+	private void Raise<TEventArgs>(EventHandler<TEventArgs>? handlers, TEventArgs update)
+		where TEventArgs : EventArgs
+	{
+		if (handlers is null)
 			return;
 
 		foreach (Delegate handler in handlers.GetInvocationList())
@@ -364,9 +477,20 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 				return;
 
 			CallbackContainment.TryRun(
-				() => ((EventHandler<DiagnosticsUpdatedEventArgs>)handler)(this, update),
+				() => ((EventHandler<TEventArgs>)handler)(this, update),
 				exception => LogSubscriberFailed(_logger, exception)
 			);
 		}
+	}
+
+	/// <summary>The diagnostics of one analysis, keyed by document, in the shape of each of the two sources.</summary>
+	/// <param name="Documents">The offset diagnostics of each document that has some.</param>
+	/// <param name="WorkspaceDocuments">The line and character diagnostics of each document that was read.</param>
+	private sealed record AnalysisSnapshot(
+		Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> Documents,
+		Dictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> WorkspaceDocuments
+	)
+	{
+		internal static AnalysisSnapshot Empty(DocumentUriComparer comparer) => new(new(comparer), new(comparer));
 	}
 }
