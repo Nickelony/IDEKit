@@ -3,8 +3,8 @@
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
 		<EditorEngine>Wpf</EditorEngine>
-		<Description>AvalonEdit language-feature UI controllers: completion popups, hover tooltips, signature help, definition navigation, code actions, folding, and semantic-token colorizing, built on Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures, Nickelony.CodeKit.LanguageFeatures.Controllers, and Nickelony.CodeKit.Editor.Wpf.</Description>
-		<PackageTags>text-editor;editor;avalonedit;wpf;intellisense;completion;hover;signature-help;definition-navigation;code-actions;quick-fix;folding;semantic-tokens;tooltip;nickelony</PackageTags>
+		<Description>AvalonEdit language-feature UI controllers: completion popups, hover tooltips, signature help, definition navigation, code actions, folding, and semantic-token colorizing, built on Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures, Nickelony.CodeKit.LanguageFeatures.Controllers, Nickelony.CodeKit.Editor.Wpf, Nickelony.CodeKit.Themes, and Nickelony.CodeKit.TextMate.</Description>
+		<PackageTags>text-editor;editor;avalonedit;wpf;intellisense;completion;hover;signature-help;definition-navigation;code-actions;quick-fix;folding;semantic-tokens;themes;tooltip;nickelony</PackageTags>
 	</PropertyGroup>
 
 	<ItemGroup>

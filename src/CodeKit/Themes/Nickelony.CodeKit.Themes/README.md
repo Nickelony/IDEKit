@@ -37,7 +37,7 @@ ColorTheme theme = result.Theme;
 
 ArgbColor background = theme.Colors["EditorSurfaceBackground"];      // always present, whichever keys the file sets
 TextMateTokenTheme tokens = theme.TokenTheme;                           // for a TextMate highlighter
-TextMateTokenStyle function = theme.SemanticStyles.Resolve("function"); // for a semantic token resolver
+TextMateTokenStyle function = theme.SemanticStyles.Resolve("function"); // for a ThemeSemanticTokenStyleResolver
 ```
 
 ## Remarks

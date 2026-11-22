@@ -5,10 +5,10 @@ namespace Nickelony.CodeKit.Themes;
 
 /// <summary>The styles that the <c>semanticTokenColors</c> of a color theme give to semantic tokens.</summary>
 /// <remarks>
-/// The <c>ThemeSemanticTokenStyleResolver</c> of the WPF and Avalonia language-feature packages resolves tokens through
-/// <see cref="Resolve"/> for the colorizer; a host with another toolkit converts the neutral style to the brush and the
-/// decorations of its own. A token that no rule styles resolves to a style without formatting, so the TextMate colors
-/// show through.
+/// The <c>ThemeSemanticTokenStyleResolver</c> of the WPF and Avalonia language-feature packages resolves tokens
+/// through <see cref="Resolve"/> for the colorizer; a host with another toolkit converts the neutral style to the brush
+/// and the decorations of its own. A token that no rule styles resolves to a style without formatting, so the TextMate
+/// colors show through.
 /// </remarks>
 public sealed class SemanticTokenStyleSet
 {

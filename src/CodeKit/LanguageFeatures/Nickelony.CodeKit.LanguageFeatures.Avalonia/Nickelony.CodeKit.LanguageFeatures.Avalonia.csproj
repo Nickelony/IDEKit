@@ -2,8 +2,8 @@
 	<PropertyGroup>
 		<!-- Avalonia is cross-platform, so this binding targets net8.0, not net8.0-windows. -->
 		<TargetFramework>net8.0</TargetFramework>
-		<Description>AvaloniaEdit language-feature UI controllers: completion popups, hover tooltips, signature help, definition navigation, code actions, folding, and semantic-token colorizing, built on Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures, Nickelony.CodeKit.LanguageFeatures.Controllers, and Nickelony.CodeKit.Editor.Avalonia.</Description>
-		<PackageTags>text-editor;editor;avaloniaedit;avalonia;intellisense;completion;hover;signature-help;definition-navigation;code-actions;quick-fix;folding;semantic-tokens;tooltip;nickelony</PackageTags>
+		<Description>AvaloniaEdit language-feature UI controllers: completion popups, hover tooltips, signature help, definition navigation, code actions, folding, and semantic-token colorizing, built on Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures, Nickelony.CodeKit.LanguageFeatures.Controllers, Nickelony.CodeKit.Editor.Avalonia, Nickelony.CodeKit.Themes, and Nickelony.CodeKit.TextMate.</Description>
+		<PackageTags>text-editor;editor;avaloniaedit;avalonia;intellisense;completion;hover;signature-help;definition-navigation;code-actions;quick-fix;folding;semantic-tokens;themes;tooltip;nickelony</PackageTags>
 		<EditorEngine>Avalonia</EditorEngine>
 	</PropertyGroup>
 
