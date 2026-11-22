@@ -291,11 +291,10 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
-				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, and the keys a button answers.",
+				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, and the keys a button answers.",
 				"Button",
 				"Buttons",
 				"Icon",
-				"Labels",
 				"Roles",
 				"Window"
 			),
@@ -405,7 +404,6 @@ public sealed class VocabularyGuardTests
 				"Match",
 				"Merge",
 				"Message",
-				"Messages",
 				"Model",
 				"Navigation",
 				"Node",
