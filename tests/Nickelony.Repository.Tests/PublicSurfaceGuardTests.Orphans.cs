@@ -451,12 +451,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.QuickPick.Wpf: QuickPickRowModel",
-			"scenario: A WPF host writes the template of a row of the box from the model of a row (QuickPickGuide)."
+			"scenario: A WPF host writes the template of a row of the box from the model of a row, or fills a box that no presenter drives with models of its own (QuickPickGuide)."
 		),
 
 		(
 			"Toolkit.QuickPick.Avalonia: QuickPickRowModel",
-			"scenario: An Avalonia host writes the template of a row of the box from the model of a row (QuickPickGuide)."
+			"scenario: An Avalonia host writes the template of a row of the box from the model of a row, or fills a box that no presenter drives with models of its own (QuickPickGuide)."
 		),
 
 		(

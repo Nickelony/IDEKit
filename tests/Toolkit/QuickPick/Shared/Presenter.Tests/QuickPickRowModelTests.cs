@@ -144,4 +144,13 @@ public sealed class QuickPickRowModelTests
 		Assert.IsNull(withoutKey.Icon);
 		Assert.IsNull(withoutHook.Icon);
 	}
+
+	[TestMethod]
+	public void TheConstructor_NeedsNoIconHook_AndRejectsANullRow()
+	{
+		var model = new QuickPickRowModel(QuickPickRow.ForItem(new QuickPickItem("a", "a") { IconKey = "file" }));
+
+		Assert.IsNull(model.Icon);
+		_ = Assert.Throws<ArgumentNullException>(() => new QuickPickRowModel(null!));
+	}
 }

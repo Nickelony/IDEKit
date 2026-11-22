@@ -323,6 +323,22 @@ public sealed class QuickPickBoxTests
 		Assert.AreSequenceEqual(["Save"], TestQuickPickInput.BoldTextsOf(itemRow));
 	}
 
+	[TestMethod]
+	public void ABoxThatAHostFillsItself_ShowsTheRowsOfItsOwnModelsWithoutAPresenter()
+	{
+		var item = new QuickPickItem("save", "Save File") { TrailingText = "Ctrl+S" };
+		var model = new QuickPickRowModel(QuickPickRow.ForItem(item));
+		var box = new QuickPickBox { Rows = [model] };
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		TestQuickPickInput.LayOut(box);
+
+		Assert.IsTrue(box.HasRows);
+		Assert.AreSame(model, Assert.ContainsSingle(box.Rows!));
+		Assert.Contains("Save File", TestQuickPickInput.TextsOf(TestQuickPickInput.ContainerOf(box.List!, 0)));
+	}
+
 #if !AVALONIA
 	// An Avalonia list exposes its rows as raw containers and not as items, so the heading has no selection to hide there.
 	[TestMethod]

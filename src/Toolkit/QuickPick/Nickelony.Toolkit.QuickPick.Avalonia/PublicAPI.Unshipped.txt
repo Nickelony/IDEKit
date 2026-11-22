@@ -38,6 +38,7 @@ Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Icon.get -> Avalonia.Medi
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.IsDeprecated.get -> bool
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.IsDisabled.get -> bool
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Kind.get -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.QuickPickRowModel(Nickelony.Toolkit.QuickPick.QuickPickRow! row, System.Func<string!, Avalonia.Media.IImage?>? resolveIcon = null) -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Row.get -> Nickelony.Toolkit.QuickPick.QuickPickRow!
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Text.get -> string!
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.TextRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!

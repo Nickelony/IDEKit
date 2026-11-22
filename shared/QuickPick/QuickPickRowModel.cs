@@ -17,10 +17,10 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter creates one model for each <see cref="QuickPickRow"/> it shows. The runs and the icon
-/// are computed on first read, so a long list pays only for the rows that the list realizes. A text, a description,
-/// a detail or a trailing text that is empty reads as <see langword="null"/>, so a template hides its element
-/// with a test for <see langword="null"/>.
+/// The presenter creates one model for each <see cref="QuickPickRow"/> it shows, and a host that fills
+/// a box itself creates them with the constructor. The runs and the icon are computed on first read, so a long
+/// list pays only for the rows that the list realizes. A text, a description, a detail or a trailing text that is empty
+/// reads as <see langword="null"/>, so a template hides its element with a test for <see langword="null"/>.
 /// </para>
 /// <para>
 /// <see cref="QuickPickRowKind.Separator"/> and <see cref="QuickPickRowKind.Message"/> rows have a <see cref="Text"/>
@@ -37,8 +37,20 @@ public sealed class QuickPickRowModel
 	private IconImage? _icon;
 	private bool _isIconResolved;
 
-	internal QuickPickRowModel(QuickPickRow row, Func<string, IconImage?>? resolveIcon)
+	/// <summary>
+	/// Creates the model of a row, as the presenter does for each row it shows and as a host does for a box
+	/// that no presenter drives, such as a preview or a test.
+	/// </summary>
+	/// <param name="row">The row to describe.</param>
+	/// <param name="resolveIcon">
+	/// Returns the image for the <see cref="QuickPickItem.IconKey"/> of an item,
+	/// or <see langword="null"/> to resolve no icon. It runs on the UI thread, on the first read of <see cref="Icon"/>.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="row"/> is <see langword="null"/>.</exception>
+	public QuickPickRowModel(QuickPickRow row, Func<string, IconImage?>? resolveIcon = null)
 	{
+		ArgumentNullException.ThrowIfNull(row);
+
 		Row = row;
 		_resolveIcon = resolveIcon;
 	}

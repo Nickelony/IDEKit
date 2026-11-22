@@ -350,6 +350,13 @@ description, detail and trailing text, a separator, and the message of an empty 
 - **`IsDeprecated` and `IsDisabled`** carry the states that strike the label through and dim the row.
 - **`Row`** is the `QuickPickRow`, for anything the model does not repeat, such as the `Tag` of the item.
 
+A host that shows a box without a presenter, such as a preview or a test, creates the models itself and sets
+`QuickPickBox.Rows`. The optional second argument of the constructor resolves the icons, as the `ResolveIcon` hook does:
+
+```csharp
+var box = new QuickPickBox { Rows = [new QuickPickRowModel(QuickPickRow.ForItem(new QuickPickItem("save", "Save File")))] };
+```
+
 A template draws highlighted text with the `QuickPickBox.HighlightRuns` attached property, which fills a `TextBlock` with the
 runs of the model:
 

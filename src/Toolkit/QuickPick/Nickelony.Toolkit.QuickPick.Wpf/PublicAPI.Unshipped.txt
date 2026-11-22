@@ -40,6 +40,7 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Icon.get -> System.Windows.Med
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.IsDeprecated.get -> bool
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.IsDisabled.get -> bool
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Kind.get -> Nickelony.Toolkit.QuickPick.QuickPickRowKind
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.QuickPickRowModel(Nickelony.Toolkit.QuickPick.QuickPickRow! row, System.Func<string!, System.Windows.Media.ImageSource?>? resolveIcon = null) -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Row.get -> Nickelony.Toolkit.QuickPick.QuickPickRow!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Text.get -> string!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.TextRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
