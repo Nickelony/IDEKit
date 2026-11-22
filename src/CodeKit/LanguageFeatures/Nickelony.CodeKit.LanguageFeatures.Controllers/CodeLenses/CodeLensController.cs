@@ -154,9 +154,10 @@ public sealed partial class CodeLensController : IDisposable
 	/// <summary>Whether the controller asks for lenses and shows them; defaults to <see langword="true"/>.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Setting it to <see langword="false"/> cancels the request in flight and the resolve calls, and removes the
-	/// shown lenses. Setting it to <see langword="true"/> asks at once. A host binds it to a command, so the user
-	/// turns the lenses off without losing the controller. <see cref="RunAsync"/> keeps working while they are off.
+	/// Setting it to <see langword="false"/> cancels the request in flight and the resolve calls,
+	/// and removes the shown lenses. Setting it to <see langword="true"/> asks at once. A host binds it to a command,
+	/// so the user turns the lenses off without losing the controller. <see cref="RunAsync"/> keeps working
+	/// while they are off.
 	/// </remarks>
 	public bool IsEnabled
 	{
