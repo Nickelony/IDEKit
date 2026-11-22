@@ -129,7 +129,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Text;
 ```
 
 A `using` alias stays in its branch, each branch keeps a blank line between its last `using` and the
-namespace, and the closing `#endif` names its condition, which `ZA0404` requires. A file with no engine
+namespace, and the closing `#endif` names its condition, which `ZA0406` requires. A file with no engine
 `using` opens with a block that holds the namespace alone. A guard test fails a file that opens one block for
 its usings and another for its namespace.
 
