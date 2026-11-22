@@ -10,12 +10,12 @@ internal sealed class DocumentFileTestHost : IAsyncDisposable
 {
 	private readonly TemporaryFolder _directory = new("document-tree-");
 
-	public DocumentFileTestHost(DocumentFileOperationHooks? hooks = null)
+	public DocumentFileTestHost(DocumentFileOperationHooks? hooks = null, DocumentFileOperationMessages? messages = null)
 	{
 		Store = new DocumentStore(new LocalDocumentFileSystem());
 		Coordinator = new DocumentViewCoordinator(Store, new FakeUiDispatcher());
-		FileSystem = new DocumentWritableFileTreeFileSystem(Coordinator);
-		Participant = new DocumentFileOperationParticipant(Coordinator, hooks);
+		FileSystem = new DocumentWritableFileTreeFileSystem(Coordinator, messages: messages);
+		Participant = new DocumentFileOperationParticipant(Coordinator, hooks, messages);
 	}
 
 	public string Folder => _directory.Path;

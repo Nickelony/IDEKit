@@ -190,6 +190,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views.FileOperations: DocumentFileOperationMessages",
+			"scenario: A host that translates the failures of its document file system and the refusals of its participant fills this record from its localizer and passes it to both (FileOperationsGuide)."
+		),
+
+		(
 			"Toolkit.NativeIcons: ExecutableIconReader",
 			"scenario: A launcher tool shows the icon of a game executable by reading its images from the file (ShellIntegrationGuide)."
 		),

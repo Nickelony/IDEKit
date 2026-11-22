@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
@@ -27,6 +29,12 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </item>
 /// <item>
 /// <description>Files dragged from outside the hub and items of another file tree can be dropped as well.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The hints and the rejections of a drop and the reasons of a refused edit come from the
+/// <see cref="FileOperationService.Messages"/> of the service.
+/// </description>
 /// </item>
 /// </list>
 /// </remarks>
@@ -119,7 +127,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		if (result.Outcome == FileOperationOutcome.Completed)
 			return result.ResultPaths.Count > 0 ? TreeListEditResult.Committed(result.ResultPaths[0]) : TreeListEditResult.CommittedWithoutKey();
 
-		TreeListEditIssue issue = new(TreeListEditSeverity.Error, result.Message ?? "The operation did not complete.");
+		TreeListEditIssue issue = new(TreeListEditSeverity.Error, result.Message ?? _service.Messages.OperationIncomplete);
 		return result.Outcome == FileOperationOutcome.Refused ? TreeListEditResult.Rejected(issue) : TreeListEditResult.Failed(issue);
 	}
 
@@ -187,19 +195,22 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		if (effect == TransferEffects.None)
 			return DropDecision.Reject();
 
+		FileOperationMessages messages = _service.Messages;
+
 		// The planner refuses a folder dropped into itself too, but only after the drop, so the hover says it first.
 		if (paths.Any(path => IsSameOrAncestor(path, target)))
-			return DropDecision.Reject("A folder cannot be dropped into itself.");
+			return DropDecision.Reject(messages.DropIntoItself);
 
 		if (effect == TransferEffects.Move && paths.All(path => _source.KeyComparer.Equals(Path.GetDirectoryName(path) ?? string.Empty, target)))
-			return DropDecision.Reject("The items are in this folder already.");
+			return DropDecision.Reject(messages.DropIntoSameFolder);
 
-		string what = paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} items";
+		string what = paths.Count == 1 ? Path.GetFileName(paths[0]) : string.Format(CultureInfo.CurrentCulture, messages.ItemCountFormat, paths.Count);
 		string folder = Path.GetFileName(target) is { Length: > 0 } name ? name : target;
+		string hintFormat = effect == TransferEffects.Copy ? messages.CopyHintFormat : messages.MoveHintFormat;
 
 		return DropDecision.Accept(effect) with
 		{
-			Hint = $"{(effect == TransferEffects.Copy ? "Copy" : "Move")} {what} to {folder}",
+			Hint = string.Format(CultureInfo.CurrentCulture, hintFormat, what, folder),
 			ExpandsTarget = true,
 		};
 	}
@@ -236,9 +247,9 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		return result.Outcome switch
 		{
 			FileOperationOutcome.Completed => TransferResult.Completed(decision.Effect, arrived),
-			FileOperationOutcome.Partial => TransferResult.Partial(decision.Effect, arrived, result.Message ?? "Some items were not transferred."),
+			FileOperationOutcome.Partial => TransferResult.Partial(decision.Effect, arrived, result.Message ?? _service.Messages.TransferPartial),
 			FileOperationOutcome.Canceled => TransferResult.Canceled(),
-			_ => TransferResult.Failed(result.Message ?? "The operation did not complete."),
+			_ => TransferResult.Failed(result.Message ?? _service.Messages.OperationIncomplete),
 		};
 	}
 

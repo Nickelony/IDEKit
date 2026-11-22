@@ -145,7 +145,7 @@ public sealed class FileOperationPlannerCreateTests
 	{
 		FileOperationPlan plan = CreatePlanner().PlanCreate(_tree.Root, "a/b/c.txt", isFolder: false);
 
-		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps);
+		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps, FileOperationMessages.Default);
 
 		Assert.IsNotNull(inverse);
 

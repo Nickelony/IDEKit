@@ -41,6 +41,10 @@ public sealed class FileOperationService
 	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename
 	/// of one item.
 	/// </param>
+	/// <param name="messages">
+	/// The texts of the issues, the results and the labels of the operations, which are the titles of the undo history,
+	/// or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	public FileOperationService(
 		IWritableFileTreeFileSystem fileSystem,
@@ -49,17 +53,20 @@ public sealed class FileOperationService
 		IFileConflictResolver? conflictResolver = null,
 		UndoHistory? history = null,
 		IFileTrash? trash = null,
-		FileNestingPolicy? nesting = null
+		FileNestingPolicy? nesting = null,
+		FileOperationMessages? messages = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
+		Messages = messages ?? FileOperationMessages.Default;
+
 		_fileSystem = fileSystem;
-		_runner = new FileOperationRunner(fileSystem, participants, trash);
+		_runner = new FileOperationRunner(fileSystem, participants, trash, Messages);
 		_conflictResolver = conflictResolver;
 		_trash = trash;
 
-		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting);
+		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting, Messages);
 		History = history ?? new UndoTracker().CreateHistory(this);
 	}
 
@@ -73,6 +80,11 @@ public sealed class FileOperationService
 
 	/// <summary>The operations that can be undone and redone.</summary>
 	public UndoHistory History { get; }
+
+	/// <summary>
+	/// The texts that the service and the planner use, which a file tree policy over the service reads for its own.
+	/// </summary>
+	public FileOperationMessages Messages { get; }
 
 	/// <summary>Creates a file or a folder, and the folders above it that do not exist.</summary>
 	/// <param name="parentFolder">The folder that receives the item.</param>
@@ -152,8 +164,7 @@ public sealed class FileOperationService
 	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
 		RunAsync(Planner.PlanDelete(paths), cancellationToken);
 
-	private static FileOperationResult CreateCanceledResult() =>
-		new(FileOperationOutcome.Canceled, [], []) { Message = "The operation was canceled." };
+	private FileOperationResult CreateCanceledResult() => new(FileOperationOutcome.Canceled, [], []) { Message = Messages.OperationCanceled };
 
 	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
@@ -170,7 +181,7 @@ public sealed class FileOperationService
 
 	private void RecordHistory(FileOperationPlan plan, FileOperationResult result)
 	{
-		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps) : null;
+		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
 		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
 
 		if (inverse is null || copies is null)
@@ -192,7 +203,8 @@ public sealed class FileOperationService
 				trash: _trash,
 				changed: RaiseFoldersChanged,
 				pathComparer: Planner.NamePolicy.Comparison.Comparer,
-				copies
+				copies,
+				Messages
 			)
 		);
 	}

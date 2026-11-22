@@ -1,3 +1,4 @@
+using System.Globalization;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.LocalPaths;
@@ -25,17 +26,26 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly DocumentFileOperationHooks _hooks;
+	private readonly DocumentFileOperationMessages _messages;
 
 	/// <summary>Creates a participant over the documents of a coordinator.</summary>
 	/// <param name="coordinator">The view coordinator whose store holds the documents.</param>
 	/// <param name="hooks">The follow-ups of the host, or <see langword="null"/> for none.</param>
+	/// <param name="messages">
+	/// The texts of its refusals, or <see langword="null"/> for <see cref="DocumentFileOperationMessages.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
-	public DocumentFileOperationParticipant(IDocumentViewCoordinator coordinator, DocumentFileOperationHooks? hooks = null)
+	public DocumentFileOperationParticipant(
+		IDocumentViewCoordinator coordinator,
+		DocumentFileOperationHooks? hooks = null,
+		DocumentFileOperationMessages? messages = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 
 		_coordinator = coordinator;
 		_hooks = hooks ?? new DocumentFileOperationHooks();
+		_messages = messages ?? DocumentFileOperationMessages.Default;
 	}
 
 	/// <inheritdoc/>
@@ -98,8 +108,8 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 		return unsaved.Count switch
 		{
 			0 => null,
-			1 => $"\"{unsaved[0]}\" has unsaved changes.",
-			_ => $"\"{unsaved[0]}\" and {unsaved.Count - 1} more documents have unsaved changes.",
+			1 => string.Format(CultureInfo.CurrentCulture, _messages.UnsavedFormat, unsaved[0]),
+			_ => string.Format(CultureInfo.CurrentCulture, _messages.UnsavedManyFormat, unsaved[0], unsaved.Count - 1),
 		};
 	}
 }

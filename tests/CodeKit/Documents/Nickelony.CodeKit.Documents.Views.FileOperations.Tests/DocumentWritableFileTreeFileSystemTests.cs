@@ -387,6 +387,50 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public async Task Move_WithMessages_WordsTheRefusalOfAMoveOntoAFileADocumentShows()
+	{
+		await using DocumentFileTestHost host = new(
+			messages: DocumentFileOperationMessages.Default with { MoveReplacesDocumentFormat = "{0} ersetzt {1}, das ein Dokument zeigt." }
+		);
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = host.Write("b.txt", "beta");
+
+		await host.OpenAsync(destination);
+
+		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true)));
+
+		Assert.AreEqual("a.txt ersetzt b.txt, das ein Dokument zeigt.", failure.Message);
+	}
+
+	[TestMethod]
+	public async Task Delete_WithMessages_WordsTheFailureOfANonEmptyFileAndOfAViewWithAnUnpublishedEdit()
+	{
+		await using DocumentFileTestHost host = new(
+			messages: DocumentFileOperationMessages.Default with
+			{
+				FileNotEmptyFormat = "Die Datei \"{0}\" ist nicht leer.",
+				DeleteUnpublishedFormat = "\"{0}\" bleibt, weil eine Ansicht Aenderungen haelt.",
+			}
+		);
+
+		string path = host.Write("a.txt", "alpha");
+		FakePublishingView view = new("view");
+
+		await host.OpenAsync(path, view);
+
+		IOException notEmpty = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: true)));
+
+		Assert.AreEqual($"Die Datei \"{path}\" ist nicht leer.", notEmpty.Message);
+
+		view.Type("alpha and more");
+
+		IOException unpublished = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: false)));
+
+		Assert.AreEqual("\"a.txt\" bleibt, weil eine Ansicht Aenderungen haelt.", unpublished.Message);
+	}
+
+	[TestMethod]
 	public async Task Delete_OnlyIfEmpty_OfAnEmptyFileThatADocumentTracks_RemovesBoth()
 	{
 		await using DocumentFileTestHost host = new();

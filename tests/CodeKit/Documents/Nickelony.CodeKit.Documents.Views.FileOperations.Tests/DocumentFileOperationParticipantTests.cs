@@ -27,6 +27,34 @@ public sealed class DocumentFileOperationParticipantTests
 	}
 
 	[TestMethod]
+	public async Task Prepare_WithMessages_WordsTheRefusalOfOneDocumentAndOfSeveral()
+	{
+		DocumentFileOperationMessages messages = DocumentFileOperationMessages.Default with
+		{
+			UnsavedFormat = "\"{0}\" ist nicht gespeichert.",
+			UnsavedManyFormat = "\"{0}\" und {1} weitere sind nicht gespeichert.",
+		};
+
+		await using DocumentFileTestHost host = new(messages: messages);
+
+		string first = host.Write(Path.Combine("lib", "a.txt"), "a");
+		string second = host.Write(Path.Combine("lib", "deep", "b.txt"), "b");
+
+		await host.OpenAsync(first);
+		await host.MakeUnsavedAsync(first, "a changed");
+
+		Assert.AreEqual("\"a.txt\" ist nicht gespeichert.", await host.Participant.PrepareAsync(Delete(first), CancellationToken.None));
+
+		await host.OpenAsync(second);
+		await host.MakeUnsavedAsync(second, "b changed");
+
+		Assert.AreEqual(
+			"\"a.txt\" und 1 weitere sind nicht gespeichert.",
+			await host.Participant.PrepareAsync(Delete(Path.Combine(host.Folder, "lib")), CancellationToken.None)
+		);
+	}
+
+	[TestMethod]
 	public async Task Prepare_OfADeleteOfAFileWhoseViewHoldsAnEditItHasNotPublished_RefusesIt()
 	{
 		await using DocumentFileTestHost host = new();

@@ -19,6 +19,7 @@ internal sealed class FileOperationRunner
 	private readonly IWritableFileTreeFileSystem _fileSystem;
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
 	private readonly IFileTrash? _trash;
+	private readonly FileOperationMessages _messages;
 
 	/// <summary>Creates a runner.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
@@ -26,15 +27,20 @@ internal sealed class FileOperationRunner
 	/// <param name="trash">
 	/// The trash that a delete into the trash and a restore use, or <see langword="null"/> for none.
 	/// </param>
+	/// <param name="messages">
+	/// The text of a cancellation, or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
+	/// </param>
 	internal FileOperationRunner(
 		IWritableFileTreeFileSystem fileSystem,
 		IReadOnlyList<IFileOperationParticipant>? participants = null,
-		IFileTrash? trash = null
+		IFileTrash? trash = null,
+		FileOperationMessages? messages = null
 	)
 	{
 		_fileSystem = fileSystem;
 		_participants = participants ?? [];
 		_trash = trash;
+		_messages = messages ?? FileOperationMessages.Default;
 	}
 
 	/// <summary>Runs a plan.</summary>
@@ -90,7 +96,7 @@ internal sealed class FileOperationRunner
 					plan,
 					completed,
 					outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial,
-					message: "The operation was canceled."
+					message: _messages.OperationCanceled
 				);
 			}
 
@@ -102,7 +108,7 @@ internal sealed class FileOperationRunner
 					plan,
 					completed,
 					outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial,
-					message: "The operation was canceled."
+					message: _messages.OperationCanceled
 				);
 			}
 
@@ -141,7 +147,7 @@ internal sealed class FileOperationRunner
 			{
 				string message =
 					failure is OperationCanceledException && cancellationToken.IsCancellationRequested
-						? "The operation was canceled."
+						? _messages.OperationCanceled
 						: failure.Message;
 
 				return Finish(plan, completed, outcome: FileOperationOutcome.Partial, message);

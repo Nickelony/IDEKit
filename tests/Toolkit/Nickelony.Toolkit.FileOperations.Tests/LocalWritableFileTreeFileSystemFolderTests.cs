@@ -63,6 +63,34 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 	}
 
 	[TestMethod]
+	public void Move_OfAFolderThatHoldsALinkToAnotherVolume_ReportsTheFailureInTheWordsOfTheMessages()
+	{
+		using TemporaryFolder directory = new("localfs-");
+
+		string outside = Path.Combine(directory.Path, "outside");
+		string source = Path.Combine(directory.Path, "src");
+		string link = Path.Combine(source, "ext");
+
+		_ = Directory.CreateDirectory(outside);
+		_ = Directory.CreateDirectory(source);
+
+		CreateLink(link, outside);
+
+		try
+		{
+			var fileSystem = new LocalWritableFileTreeFileSystem((_, _) => true, FileOperationMessages.Default with { FolderHoldsLinkFormat = "{0} enthaelt {1}" });
+
+			IOException failure = Assert.ThrowsExactly<IOException>(() => fileSystem.Move(source, Path.Combine(directory.Path, "target"), overwrite: false));
+
+			Assert.AreEqual($"{source} enthaelt {link}", failure.Message);
+		}
+		finally
+		{
+			RemoveLinkIfPresent(link);
+		}
+	}
+
+	[TestMethod]
 	public void Move_OfAFolderThatHoldsALinkToAnotherVolumeOverAFolder_KeepsTheFolderThatWasToBeReplaced()
 	{
 		using TemporaryFolder directory = new("localfs-");

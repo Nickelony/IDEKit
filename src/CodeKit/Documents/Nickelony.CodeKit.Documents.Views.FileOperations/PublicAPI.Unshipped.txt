@@ -15,7 +15,6 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Move
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Moved.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.DocumentFileOperationParticipant(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? hooks = null) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.FailedAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem
@@ -24,7 +23,6 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSys
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.CreateFile(string! path) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DirectoryExists(string! path) -> bool
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DocumentWritableFileTreeFileSystem(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem? inner = null) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.FileExists(string! path) -> bool
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetFileLength(string! path) -> long
@@ -38,3 +36,33 @@ override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationH
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.ToString() -> string!
 static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.operator !=(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? left, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? right) -> bool
 static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.operator ==(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? left, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? right) -> bool
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.<Clone>$() -> Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteFailedFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteFailedFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteFolderUnpublishedFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteFolderUnpublishedFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteUnpublishedFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteUnpublishedFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DocumentFileOperationMessages() -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.Equals(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? other) -> bool
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.FileNotEmptyFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.FileNotEmptyFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.MoveFailedFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.MoveFailedFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.MoveLeaseFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.MoveLeaseFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.MoveReplacesDocumentFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.MoveReplacesDocumentFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedManyFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedManyFormat.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.DocumentFileOperationParticipant(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? hooks = null, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? messages = null) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DocumentWritableFileTreeFileSystem(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem? inner = null, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? messages = null) -> void
+override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.Default.get -> Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages!
+static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.operator !=(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? left, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? right) -> bool
+static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.operator ==(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? left, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? right) -> bool

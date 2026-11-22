@@ -33,6 +33,7 @@ await service.History.UndoAsync();
 - **Undo reverts what ran.** Each operation is an entry of an `UndoHistory` of `Nickelony.Toolkit.Undo`, which the service uses or creates. A delete into an `IFileTrash`, such as a `FolderFileTrash`, undoes. A permanent delete, and a move that replaces an item, record a barrier instead, and the undo of a copy is refused once the copy was edited or gained a file.
 - **A file can nest under another file.** Pass `FileNestingPolicy.Default` to the service, and a rename of `Counter.razor` renames `Counter.razor.cs` with it.
 - **A document store joins through `IFileOperationParticipant`**, which can refuse a delete, re-key open documents after a rename and close them after a delete, without this package knowing the store. `Nickelony.CodeKit.Documents.Views.FileOperations` supplies that join for a host with a `Nickelony.CodeKit.Documents` store.
+- **Every text is a replaceable format.** `FileOperationMessages` holds the reasons, the failures and the plan labels, which are the titles of the undo history, so a host translates them by passing its own record to the service.
 - **The file system is a seam.** `IWritableFileTreeFileSystem` lets a host with a virtual or remote file system supply its own, and `LocalWritableFileTreeFileSystem` works on the local disk.
 - **`FoldersChanged` runs on a pool thread.** A host that updates a window from the event marshals to its UI thread.
 

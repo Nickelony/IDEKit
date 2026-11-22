@@ -35,6 +35,7 @@ public sealed class FileOperationPlanner
 {
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly FileNestingPolicy? _nesting;
+	private readonly FileOperationMessages _messages;
 
 	/// <summary>Creates a planner.</summary>
 	/// <param name="fileSystem">The file system the plans are made against.</param>
@@ -45,18 +46,31 @@ public sealed class FileOperationPlanner
 	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename
 	/// of one item.
 	/// </param>
+	/// <param name="messages">
+	/// The texts of the issues and the labels of the plans, or <see langword="null"/> for
+	/// <see cref="FileOperationMessages.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
-	public FileOperationPlanner(IFileTreeFileSystem fileSystem, FileNamePolicy? namePolicy = null, FileNestingPolicy? nesting = null)
+	public FileOperationPlanner(
+		IFileTreeFileSystem fileSystem,
+		FileNamePolicy? namePolicy = null,
+		FileNestingPolicy? nesting = null,
+		FileOperationMessages? messages = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
 		_fileSystem = fileSystem;
 		NamePolicy = namePolicy ?? FileNamePolicy.ForCurrentPlatform;
 		_nesting = nesting;
+		_messages = messages ?? FileOperationMessages.Default;
 	}
 
 	/// <summary>The naming rules of the planner.</summary>
 	public FileNamePolicy NamePolicy { get; }
+
+	/// <summary>The texts of the issues and the labels of the plans.</summary>
+	public FileOperationMessages Messages => _messages;
 
 	/// <summary>
 	/// Creates a planner over the same file system that remembers each folder it lists for a short time.
@@ -68,7 +82,7 @@ public sealed class FileOperationPlanner
 	/// so an operation is planned by the planner of the service.
 	/// </returns>
 	public FileOperationPlanner WithListingCache(TimeSpan lifetime, TimeProvider? timeProvider = null) =>
-		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), NamePolicy, _nesting);
+		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), NamePolicy, _nesting, _messages);
 
 	/// <summary>Plans the creation of a file or a folder, and of the folders above it that do not exist.</summary>
 	/// <param name="parentFolder">The folder that receives the new item.</param>
@@ -85,23 +99,23 @@ public sealed class FileOperationPlanner
 		string text = rawInput.Replace('\\', '/');
 
 		if (text.StartsWith('/'))
-			return Refuse("Create", "A name cannot start with a slash; type a path relative to the folder.");
+			return Refuse(_messages.CreateLabel, _messages.LeadingSlash);
 
 		string[] segments = text.Split('/', StringSplitOptions.RemoveEmptyEntries);
 
 		if (segments.Length == 0)
-			return Refuse("Create", "Type a name.");
+			return Refuse(_messages.CreateLabel, _messages.NameRequired);
 
 		FileOperationIssue? warning = null;
 
 		foreach (string segment in segments)
 		{
 			FileOperationIssue? issue = segment is "." or ".."
-				? new FileOperationIssue(FileOperationSeverity.Error, $"\"{segment}\" is not a valid name.")
-				: NamePolicy.Validate(segment);
+				? new FileOperationIssue(FileOperationSeverity.Error, FileOperationMessages.Format(_messages.InvalidNameFormat, segment))
+				: NamePolicy.Validate(segment, _messages);
 
 			if (issue is { Severity: FileOperationSeverity.Error })
-				return Refuse("Create", issue.Message);
+				return Refuse(_messages.CreateLabel, issue.Message);
 
 			warning ??= issue;
 		}
@@ -119,10 +133,10 @@ public sealed class FileOperationPlanner
 			if (existing is { } entry)
 			{
 				if (isLast)
-					return Refuse("Create", $"\"{segment}\" already exists in this folder.");
+					return Refuse(_messages.CreateLabel, FileOperationMessages.Format(_messages.AlreadyExistsInFolderFormat, segment));
 
 				if (!entry.IsDirectory)
-					return Refuse("Create", $"\"{segment}\" is a file, so it cannot hold \"{segments[index + 1]}\".");
+					return Refuse(_messages.CreateLabel, FileOperationMessages.Format(_messages.FileCannotHoldFormat, segment, segments[index + 1]));
 
 				current = entry.FilePath;
 				continue;
@@ -132,7 +146,11 @@ public sealed class FileOperationPlanner
 			steps.Add(new FileOperationStep(!isLast || lastIsFolder ? FileOperationKind.CreateFolder : FileOperationKind.CreateFile, current));
 		}
 
-		return new FileOperationPlan($"Create {segments[^1]}", steps) { Issue = warning, ResultPaths = [current] };
+		return new FileOperationPlan(FileOperationMessages.Format(_messages.CreateItemLabelFormat, segments[^1]), steps)
+		{
+			Issue = warning,
+			ResultPaths = [current],
+		};
 	}
 
 	/// <summary>Plans the rename of a file or a folder within its folder.</summary>
@@ -155,24 +173,24 @@ public sealed class FileOperationPlanner
 		string? parent = Path.GetDirectoryName(path);
 
 		if (parent is null)
-			return Refuse("Rename", "A root cannot be renamed.");
+			return Refuse(_messages.RenameLabel, _messages.RootCannotBeRenamed);
 
 		if (newName.Contains('/', StringComparison.Ordinal) || newName.Contains('\\', StringComparison.Ordinal))
-			return Refuse("Rename", "A name cannot contain a slash. Move the item to put it in another folder.");
+			return Refuse(_messages.RenameLabel, _messages.SlashInRename);
 
-		FileOperationIssue? issue = NamePolicy.Validate(newName);
+		FileOperationIssue? issue = NamePolicy.Validate(newName, _messages);
 
 		if (issue is { Severity: FileOperationSeverity.Error })
-			return Refuse("Rename", issue.Message);
+			return Refuse(_messages.RenameLabel, issue.Message);
 
 		if (string.Equals(name, newName, StringComparison.Ordinal))
-			return new FileOperationPlan($"Rename {name}", []) { Issue = issue };
+			return new FileOperationPlan(FileOperationMessages.Format(_messages.RenameItemLabelFormat, name), []) { Issue = issue };
 
 		string destination = Combine(parent, newName);
 		FileTreeEntry? sibling = FindEntry(parent, newName);
 
 		if (sibling is { } other && !NamePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.FilePath), Path.GetFullPath(path)))
-			return Refuse("Rename", $"\"{newName}\" already exists in this folder.");
+			return Refuse(_messages.RenameLabel, FileOperationMessages.Format(_messages.AlreadyExistsInFolderFormat, newName));
 
 		List<FileOperationStep> steps = [];
 
@@ -180,7 +198,11 @@ public sealed class FileOperationPlanner
 
 		FileOperationIssue? nestedIssue = AddFollowingRenames(steps, folder: parent, name, newName);
 
-		return new FileOperationPlan($"Rename {name} to {newName}", steps) { Issue = issue ?? nestedIssue, ResultPaths = [destination] };
+		return new FileOperationPlan(FileOperationMessages.Format(_messages.RenameToLabelFormat, name, newName), steps)
+		{
+			Issue = issue ?? nestedIssue,
+			ResultPaths = [destination],
+		};
 	}
 
 	/// <summary>Finds the items that a move or a copy would put where another item is.</summary>
@@ -240,10 +262,10 @@ public sealed class FileOperationPlanner
 		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
 		bool copy = mode == FileTransferMode.Copy;
-		string verb = copy ? "Copy" : "Move";
+		string verb = copy ? _messages.CopyLabel : _messages.MoveLabel;
 
 		if (!_fileSystem.DirectoryExists(destinationFolderPath))
-			return Refuse(verb, $"The folder \"{Path.GetFileName(destinationFolderPath)}\" does not exist.");
+			return Refuse(verb, FileOperationMessages.Format(_messages.FolderMissingFormat, Path.GetFileName(destinationFolderPath)));
 
 		List<FileOperationStep> steps = [];
 		List<string> results = [];
@@ -260,7 +282,7 @@ public sealed class FileOperationPlanner
 				&& LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.Comparison)
 			)
 			{
-				return Refuse(verb, $"The folder \"{name}\" cannot be {(copy ? "copied" : "moved")} into itself.");
+				return Refuse(verb, FileOperationMessages.Format(copy ? _messages.CopyIntoItselfFormat : _messages.MoveIntoItselfFormat, name));
 			}
 
 			bool sameFolder = SamePath(Path.GetDirectoryName(source), destinationFolderPath);
@@ -287,10 +309,10 @@ public sealed class FileOperationPlanner
 					continue;
 
 				if (policy == FileConflictPolicy.Cancel)
-					return Refuse(verb, "The operation was canceled.");
+					return Refuse(verb, _messages.OperationCanceled);
 
 				if (policy == FileConflictPolicy.Overwrite && entry.IsDirectory != isDirectory)
-					return Refuse(verb, $"\"{name}\" cannot replace an item of another kind.");
+					return Refuse(verb, FileOperationMessages.Format(_messages.CannotReplaceOtherKindFormat, name));
 
 				if (policy == FileConflictPolicy.Overwrite)
 				{
@@ -305,7 +327,8 @@ public sealed class FileOperationPlanner
 						candidate =>
 							FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
 
-						isDirectory
+						isDirectory,
+						_messages
 					);
 				}
 			}
@@ -317,7 +340,8 @@ public sealed class FileOperationPlanner
 					candidate =>
 						FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
 
-					isDirectory
+					isDirectory,
+					_messages
 				);
 			}
 
@@ -335,7 +359,13 @@ public sealed class FileOperationPlanner
 			);
 		}
 
-		string label = steps.Count == 1 ? $"{verb} {Path.GetFileName(steps[0].SourcePath ?? string.Empty)}" : $"{verb} {steps.Count} items";
+		string label =
+			steps.Count == 1
+				? FileOperationMessages.Format(
+					copy ? _messages.CopyItemLabelFormat : _messages.MoveItemLabelFormat,
+					Path.GetFileName(steps[0].SourcePath ?? string.Empty)
+				)
+				: FileOperationMessages.Format(copy ? _messages.CopyItemsLabelFormat : _messages.MoveItemsLabelFormat, steps.Count);
 
 		return new FileOperationPlan(label, steps) { ResultPaths = results, IsReversible = reversible };
 	}
@@ -352,7 +382,10 @@ public sealed class FileOperationPlanner
 		ArgumentNullException.ThrowIfNull(paths);
 
 		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationKind.Delete, path) { ToTrash = toTrash })];
-		string label = steps.Length == 1 ? $"Delete {Path.GetFileName(steps[0].FilePath)}" : $"Delete {steps.Length} items";
+		string label =
+			steps.Length == 1
+				? FileOperationMessages.Format(_messages.DeleteItemLabelFormat, Path.GetFileName(steps[0].FilePath))
+				: FileOperationMessages.Format(_messages.DeleteItemsLabelFormat, steps.Length);
 
 		return new FileOperationPlan(label, steps) { IsReversible = toTrash };
 	}
@@ -360,8 +393,9 @@ public sealed class FileOperationPlanner
 	/// <summary>Builds the plan that reverts steps that ran.</summary>
 	/// <param name="label">The label of the operation that ran.</param>
 	/// <param name="completedSteps">The steps that ran, in order.</param>
+	/// <param name="messages">The texts that word the label of the inverse plan.</param>
 	/// <returns>The inverse steps in reverse order, or <see langword="null"/> when a step cannot be reverted.</returns>
-	internal static FileOperationPlan? CreateInverse(string label, IReadOnlyList<FileOperationStep> completedSteps)
+	internal static FileOperationPlan? CreateInverse(string label, IReadOnlyList<FileOperationStep> completedSteps, FileOperationMessages messages)
 	{
 		List<FileOperationStep> inverse = [];
 
@@ -391,7 +425,7 @@ public sealed class FileOperationPlanner
 			}
 		}
 
-		return new FileOperationPlan($"Undo {label}", inverse);
+		return new FileOperationPlan(FileOperationMessages.Format(messages.UndoLabelFormat, label), inverse);
 	}
 
 	/// <summary>Finds the folder that a paste into an item targets.</summary>
@@ -443,7 +477,7 @@ public sealed class FileOperationPlanner
 			bool isSameFile = NamePolicy.NamesAreEqual(nestedName, renamed);
 			bool isTaken = taken.Contains(renamed) || (!isSameFile && entries.Any(entry => NamePolicy.NamesAreEqual(entry.Name, renamed)));
 
-			FileOperationIssue? issue = NamePolicy.Validate(renamed);
+			FileOperationIssue? issue = NamePolicy.Validate(renamed, _messages);
 
 			if (isTaken || issue is { Severity: FileOperationSeverity.Error })
 			{
@@ -451,8 +485,8 @@ public sealed class FileOperationPlanner
 					FileOperationSeverity.Warning,
 
 					!isTaken && issue is { } invalid
-						? $"\"{nestedName}\" keeps its name: {invalid.Message}"
-						: $"\"{nestedName}\" keeps its name, because \"{renamed}\" exists."
+						? FileOperationMessages.Format(_messages.KeepsNameInvalidFormat, nestedName, invalid.Message)
+						: FileOperationMessages.Format(_messages.KeepsNameTakenFormat, nestedName, renamed)
 				);
 
 				continue;

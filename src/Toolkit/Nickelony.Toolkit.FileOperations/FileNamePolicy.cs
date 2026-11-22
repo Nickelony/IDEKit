@@ -76,42 +76,47 @@ public sealed partial class FileNamePolicy
 
 	/// <summary>Checks a name.</summary>
 	/// <param name="name">One name, without a separator.</param>
+	/// <param name="messages">
+	/// The texts of the issues, or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
+	/// </param>
 	/// <returns>
 	/// The first issue with the name, or <see langword="null"/> when the name is valid on a system of this style.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
-	public FileOperationIssue? Validate(string name)
+	public FileOperationIssue? Validate(string name, FileOperationMessages? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(name);
+
+		messages ??= FileOperationMessages.Default;
 
 		bool strict = Style is FileNameStyle.Windows or FileNameStyle.Portable;
 
 		if (string.IsNullOrWhiteSpace(name))
-			return Error("A name must contain a character other than a space.");
+			return Error(messages.BlankName);
 
 		if (name is "." or "..")
-			return Error($"\"{name}\" is not a valid name.");
+			return Error(FileOperationMessages.Format(messages.InvalidNameFormat, name));
 
-		FileOperationIssue? character = ValidateCharacters(name, strict);
+		FileOperationIssue? character = ValidateCharacters(name, strict, messages);
 
 		if (character is not null)
 			return character;
 
-		FileOperationIssue? shape = strict ? ValidateWindowsShape(name) : null;
+		FileOperationIssue? shape = strict ? ValidateWindowsShape(name, messages) : null;
 
 		if (shape is not null)
 			return shape;
 
 		if (strict && name.Length > MaxNameLength)
-			return Error($"A name is limited to {MaxNameLength} characters.");
+			return Error(FileOperationMessages.Format(messages.NameTooLongFormat, MaxNameLength));
 
 		if (Style != FileNameStyle.Windows && Encoding.UTF8.GetByteCount(name) > MaxNameLength)
-			return Error($"A name is limited to {MaxNameLength} bytes in UTF-8.");
+			return Error(FileOperationMessages.Format(messages.NameTooLongInBytesFormat, MaxNameLength));
 
 		return Style switch
 		{
-			FileNameStyle.MacOS when name.Contains(':', StringComparison.Ordinal) => Warning("The colon of this name shows as a slash in Finder."),
-			FileNameStyle.MacOS or FileNameStyle.Linux when name[0] == '.' => Warning("A name that starts with a dot hides the item."),
+			FileNameStyle.MacOS when name.Contains(':', StringComparison.Ordinal) => Warning(messages.ColonWarning),
+			FileNameStyle.MacOS or FileNameStyle.Linux when name[0] == '.' => Warning(messages.LeadingDotWarning),
 			_ => null,
 		};
 	}
@@ -125,17 +130,22 @@ public sealed partial class FileNamePolicy
 	/// Whether the item is a folder, whose whole name is the stem, so <c>my.folder</c> becomes <c>my.folder copy</c>;
 	/// defaults to <see langword="false"/>, where the text after the last dot is the extension.
 	/// </param>
+	/// <param name="messages">
+	/// The formats of the names of a copy, or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
+	/// </param>
 	/// <returns>The name itself when it is free; otherwise, the first free name of the series.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="name"/> or <paramref name="exists"/> is <see langword="null"/>.
 	/// </exception>
-	public static string GetUniqueName(string name, Func<string, bool> exists, bool isDirectory = false)
+	public static string GetUniqueName(string name, Func<string, bool> exists, bool isDirectory = false, FileOperationMessages? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(name);
 		ArgumentNullException.ThrowIfNull(exists);
 
 		if (!exists(name))
 			return name;
+
+		messages ??= FileOperationMessages.Default;
 
 		int dot = isDirectory ? -1 : name.LastIndexOf('.');
 
@@ -144,7 +154,10 @@ public sealed partial class FileNamePolicy
 
 		for (int number = 1; ; number++)
 		{
-			string candidate = number == 1 ? $"{stem} copy{extension}" : $"{stem} copy {number.ToString(CultureInfo.InvariantCulture)}{extension}";
+			string candidate =
+				number == 1
+					? string.Format(CultureInfo.InvariantCulture, messages.CopyNameFormat, stem, extension)
+					: string.Format(CultureInfo.InvariantCulture, messages.CopyNumberedNameFormat, stem, number, extension);
 
 			if (!exists(candidate))
 				return candidate;
@@ -163,7 +176,7 @@ public sealed partial class FileNamePolicy
 
 	private static string Normalize(string name) => name.Normalize(NormalizationForm.FormC);
 
-	private static FileOperationIssue? ValidateCharacters(string name, bool strict)
+	private static FileOperationIssue? ValidateCharacters(string name, bool strict, FileOperationMessages messages)
 	{
 		bool hasControl = false;
 
@@ -172,10 +185,10 @@ public sealed partial class FileNamePolicy
 			char character = name[index];
 
 			if (character == '\0')
-				return Error("A name cannot contain a NUL character.");
+				return Error(messages.NulCharacter);
 
 			if (character == '/')
-				return Error("A name cannot contain a slash.");
+				return Error(messages.SlashInName);
 
 			if (char.IsHighSurrogate(character) && index + 1 < name.Length && char.IsLowSurrogate(name[index + 1]))
 			{
@@ -184,10 +197,10 @@ public sealed partial class FileNamePolicy
 			}
 
 			if (char.IsSurrogate(character))
-				return Error("A name cannot contain an unpaired surrogate.");
+				return Error(messages.UnpairedSurrogate);
 
 			if (strict && "\\<>:\"|?*".Contains(character, StringComparison.Ordinal))
-				return Error($"A name cannot contain \"{character}\".");
+				return Error(FileOperationMessages.Format(messages.ForbiddenCharacterFormat, character));
 
 			hasControl |= char.IsControl(character);
 		}
@@ -195,17 +208,17 @@ public sealed partial class FileNamePolicy
 		if (!hasControl)
 			return null;
 
-		return strict ? Error("A name cannot contain a control character.") : Warning("This name contains a control character.");
+		return strict ? Error(messages.ControlCharacter) : Warning(messages.ControlCharacterWarning);
 	}
 
-	private static FileOperationIssue? ValidateWindowsShape(string name)
+	private static FileOperationIssue? ValidateWindowsShape(string name, FileOperationMessages messages)
 	{
 		if (name[^1] is '.' or ' ')
-			return Error("A name cannot end with a dot or a space.");
+			return Error(messages.NameEndsWithDotOrSpace);
 
 		if (name[0] == ' ')
-			return Error("A name cannot start with a space.");
+			return Error(messages.NameStartsWithSpace);
 
-		return ReservedDeviceName().IsMatch(name) ? Error($"\"{name}\" is a reserved device name.") : null;
+		return ReservedDeviceName().IsMatch(name) ? Error(FileOperationMessages.Format(messages.ReservedDeviceNameFormat, name)) : null;
 	}
 }

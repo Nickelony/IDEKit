@@ -91,7 +91,7 @@ public sealed class FileOperationPlannerRenameTests
 		string file = _tree.AddFile("a.txt");
 		FileOperationPlan plan = CreatePlanner().PlanRename(file, "b.txt");
 
-		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps);
+		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps, FileOperationMessages.Default);
 
 		Assert.IsNotNull(inverse);
 		Assert.AreEqual(file, inverse.Steps[0].FilePath);
@@ -101,12 +101,13 @@ public sealed class FileOperationPlannerRenameTests
 	[TestMethod]
 	public void CreateInverse_OfADeleteOrAReplacingMove_IsNotPossible()
 	{
-		Assert.IsNull(FileOperationPlanner.CreateInverse("Delete", [new FileOperationStep(FileOperationKind.Delete, _tree.PathOf("a"))]));
+		Assert.IsNull(FileOperationPlanner.CreateInverse("Delete", [new FileOperationStep(FileOperationKind.Delete, _tree.PathOf("a"))], FileOperationMessages.Default));
 
 		Assert.IsNull(
 			FileOperationPlanner.CreateInverse(
 				"Move",
-				[new FileOperationStep(FileOperationKind.Move, _tree.PathOf("b")) { SourcePath = _tree.PathOf("a"), Overwrite = true }]
+				[new FileOperationStep(FileOperationKind.Move, _tree.PathOf("b")) { SourcePath = _tree.PathOf("a"), Overwrite = true }],
+				FileOperationMessages.Default
 			)
 		);
 	}

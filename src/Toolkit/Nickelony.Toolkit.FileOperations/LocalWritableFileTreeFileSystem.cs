@@ -25,14 +25,22 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 	private readonly LocalFileTreeFileSystem _reader = LocalFileTreeFileSystem.Instance;
 	private readonly Func<string, string, bool> _areOnDifferentVolumes;
+	private readonly FileOperationMessages _messages;
 
 	/// <summary>Creates a file system on the local disk.</summary>
-	public LocalWritableFileTreeFileSystem()
-		: this(AreOnDifferentVolumes) { }
+	/// <param name="messages">
+	/// The texts of the failures it reports, or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
+	/// </param>
+	public LocalWritableFileTreeFileSystem(FileOperationMessages? messages = null)
+		: this(AreOnDifferentVolumes, messages) { }
 
-	internal LocalWritableFileTreeFileSystem(Func<string, string, bool> areOnDifferentVolumes) => _areOnDifferentVolumes = areOnDifferentVolumes;
+	internal LocalWritableFileTreeFileSystem(Func<string, string, bool> areOnDifferentVolumes, FileOperationMessages? messages = null)
+	{
+		_areOnDifferentVolumes = areOnDifferentVolumes;
+		_messages = messages ?? FileOperationMessages.Default;
+	}
 
-	/// <summary>The one instance, which holds no state.</summary>
+	/// <summary>The one instance, which reports its failures in the English texts of <see cref="FileOperationMessages.Default"/>.</summary>
 	public static LocalWritableFileTreeFileSystem Instance { get; } = new();
 
 	/// <inheritdoc/>
@@ -108,7 +116,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		if (Directory.Exists(path))
 		{
 			if (onlyIfEmpty && Directory.EnumerateFileSystemEntries(path).Any())
-				throw new IOException($"The folder \"{path}\" is not empty.");
+				throw new IOException(FileOperationMessages.Format(_messages.FolderNotEmptyFormat, path));
 
 			if (onlyIfEmpty)
 				Directory.Delete(path, recursive: false);
@@ -119,7 +127,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		}
 
 		if (onlyIfEmpty && new FileInfo(path).Length > 0)
-			throw new IOException($"The file \"{path}\" is not empty.");
+			throw new IOException(FileOperationMessages.Format(_messages.FileNotEmptyFormat, path));
 
 		LocalDeleter.DeleteFile(path);
 	}
@@ -133,7 +141,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 	// A folder that is replaced is set aside under a temporary name first and deleted only after the new one is in place, so a failure loses nothing.
 	// The placement removes what it started when it fails, because the destination is free while the old folder is aside.
-	private static void ReplaceFolder(string destinationPath, Action place)
+	private void ReplaceFolder(string destinationPath, Action place)
 	{
 		string aside = Path.Combine(
 			Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(destinationPath)) ?? destinationPath,
@@ -173,7 +181,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		}
 	}
 
-	private static void Restore(string aside, string destinationPath, Exception failure)
+	private void Restore(string aside, string destinationPath, Exception failure)
 	{
 		bool restored = false;
 
@@ -191,7 +199,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		}
 
 		if (!restored)
-			throw new IOException($"The folder \"{destinationPath}\" could not be put back; its content is in \"{aside}\".", failure);
+			throw new IOException(FileOperationMessages.Format(_messages.FolderNotPutBackFormat, destinationPath, aside), failure);
 	}
 
 	private void MoveFolder(string sourcePath, string destinationPath)
@@ -212,17 +220,17 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		{
 			// The original can be partly deleted by now, so the copy stays: it is the only whole one.
 			throw new FolderSourceNotRemovedException(
-				$"The folder \"{sourcePath}\" was copied to \"{destinationPath}\", but the original could not be removed: {exception.Message}",
+				FileOperationMessages.Format(_messages.SourceNotRemovedFormat, sourcePath, destinationPath, exception.Message),
 				exception
 			);
 		}
 	}
 
 	// Copies a folder that does not exist yet, and removes what this call started when it fails, so no partial copy stays.
-	private static void CopyFolder(string sourcePath, string destinationPath)
+	private void CopyFolder(string sourcePath, string destinationPath)
 	{
 		if (Directory.Exists(destinationPath) || File.Exists(destinationPath))
-			throw new IOException($"\"{destinationPath}\" already exists.");
+			throw new IOException(FileOperationMessages.Format(_messages.AlreadyExistsFormat, destinationPath));
 
 		try
 		{
@@ -257,10 +265,10 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 	// A copy to another volume cannot carry a link: it would have to be created again there, which can need a privilege
 	// and can point outside the moved folder, and the delete of the original would remove it.
-	private static void ThrowIfHoldsLink(string folderPath)
+	private void ThrowIfHoldsLink(string folderPath)
 	{
 		if (FindLink(folderPath) is { } link)
-			throw new IOException($"The folder \"{folderPath}\" holds the link \"{link}\", which does not move to another volume.");
+			throw new IOException(FileOperationMessages.Format(_messages.FolderHoldsLinkFormat, folderPath, link));
 	}
 
 	private static string? FindLink(string path)

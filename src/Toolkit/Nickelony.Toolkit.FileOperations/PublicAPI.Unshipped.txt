@@ -23,13 +23,11 @@ Nickelony.Toolkit.FileOperations.FileConflictPolicy.Skip = 1 -> Nickelony.Toolki
 Nickelony.Toolkit.FileOperations.FileNamePolicy
 Nickelony.Toolkit.FileOperations.FileNamePolicy.Comparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.ForCurrentPlatform.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
-static Nickelony.Toolkit.FileOperations.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists, bool isDirectory = false) -> string!
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.Linux.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.MacOS.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 Nickelony.Toolkit.FileOperations.FileNamePolicy.NamesAreEqual(string! left, string! right) -> bool
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.Portable.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 Nickelony.Toolkit.FileOperations.FileNamePolicy.Style.get -> Nickelony.Toolkit.FileOperations.FileNameStyle
-Nickelony.Toolkit.FileOperations.FileNamePolicy.Validate(string! name) -> Nickelony.Toolkit.FileOperations.FileOperationIssue?
 static Nickelony.Toolkit.FileOperations.FileNamePolicy.Windows.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
 Nickelony.Toolkit.FileOperations.FileNameStyle
 Nickelony.Toolkit.FileOperations.FileNameStyle.Linux = 1 -> Nickelony.Toolkit.FileOperations.FileNameStyle
@@ -110,7 +108,6 @@ override Nickelony.Toolkit.FileOperations.FileOperationPlan.ToString() -> string
 static Nickelony.Toolkit.FileOperations.FileOperationPlan.operator !=(Nickelony.Toolkit.FileOperations.FileOperationPlan? left, Nickelony.Toolkit.FileOperations.FileOperationPlan? right) -> bool
 static Nickelony.Toolkit.FileOperations.FileOperationPlan.operator ==(Nickelony.Toolkit.FileOperations.FileOperationPlan? left, Nickelony.Toolkit.FileOperations.FileOperationPlan? right) -> bool
 Nickelony.Toolkit.FileOperations.FileOperationPlanner
-Nickelony.Toolkit.FileOperations.FileOperationPlanner.FileOperationPlanner(Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileOperations.FileNamePolicy? namePolicy = null, Nickelony.Toolkit.FileOperations.FileNestingPolicy? nesting = null) -> void
 Nickelony.Toolkit.FileOperations.FileOperationPlanner.FindTransferConflicts(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! destinationFolderPath, bool isCopy) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflict!>!
 Nickelony.Toolkit.FileOperations.FileOperationPlanner.GetFolderOf(string! path) -> string?
 Nickelony.Toolkit.FileOperations.FileOperationPlanner.NamePolicy.get -> Nickelony.Toolkit.FileOperations.FileNamePolicy!
@@ -144,7 +141,6 @@ Nickelony.Toolkit.FileOperations.FileOperationService
 Nickelony.Toolkit.FileOperations.FileOperationService.CreateAsync(string! parentFolder, string! rawInput, bool isFolder, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
 Nickelony.Toolkit.FileOperations.FileOperationService.DeleteAsync(System.Collections.Generic.IReadOnlyList<string!>! paths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
 Nickelony.Toolkit.FileOperations.FileOperationService.DeletePermanentlyAsync(System.Collections.Generic.IReadOnlyList<string!>! paths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileOperationResult!>!
-Nickelony.Toolkit.FileOperations.FileOperationService.FileOperationService(Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileOperations.FileNamePolicy? namePolicy = null, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.IFileOperationParticipant!>? participants = null, Nickelony.Toolkit.FileOperations.IFileConflictResolver? conflictResolver = null, Nickelony.Toolkit.Undo.UndoHistory? history = null, Nickelony.Toolkit.FileOperations.IFileTrash? trash = null, Nickelony.Toolkit.FileOperations.FileNestingPolicy? nesting = null) -> void
 Nickelony.Toolkit.FileOperations.FileOperationService.FoldersChanged -> System.EventHandler<Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs!>?
 Nickelony.Toolkit.FileOperations.FileOperationService.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.Toolkit.FileOperations.FileOperationService.Planner.get -> Nickelony.Toolkit.FileOperations.FileOperationPlanner!
@@ -222,7 +218,149 @@ Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetFileLength(s
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
 static Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Instance.get -> Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem!
-Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.LocalWritableFileTreeFileSystem() -> void
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadDirectory(string! path) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
+Nickelony.Toolkit.FileOperations.FileNamePolicy.Validate(string! name, Nickelony.Toolkit.FileOperations.FileOperationMessages? messages = null) -> Nickelony.Toolkit.FileOperations.FileOperationIssue?
+Nickelony.Toolkit.FileOperations.FileOperationMessages
+Nickelony.Toolkit.FileOperations.FileOperationMessages.<Clone>$() -> Nickelony.Toolkit.FileOperations.FileOperationMessages!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.AlreadyExistsFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.AlreadyExistsFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.AlreadyExistsInFolderFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.AlreadyExistsInFolderFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.BlankName.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.BlankName.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CannotReplaceOtherKindFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CannotReplaceOtherKindFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ColonWarning.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ColonWarning.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ControlCharacter.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ControlCharacter.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ControlCharacterWarning.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ControlCharacterWarning.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyChangedFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyChangedFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyHintFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyHintFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyIntoItselfFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyIntoItselfFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemsLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemsLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyLabel.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyLabel.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyNameFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyNameFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyNumberedNameFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyNumberedNameFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyUnverifiableFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyUnverifiableFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CreateItemLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CreateItemLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CreateLabel.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CreateLabel.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemsLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemsLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DropIntoItself.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DropIntoItself.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DropIntoSameFolder.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DropIntoSameFolder.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.Equals(Nickelony.Toolkit.FileOperations.FileOperationMessages? other) -> bool
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FileCannotHoldFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FileCannotHoldFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FileNotEmptyFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FileNotEmptyFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FileOperationMessages() -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderGoneFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderGoneFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderHoldsLinkFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderHoldsLinkFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderMissingFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderMissingFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderNotEmptyFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderNotEmptyFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderNotPutBackFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderNotPutBackFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ForbiddenCharacterFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ForbiddenCharacterFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.GoneFromTrashFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.GoneFromTrashFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.InvalidNameFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.InvalidNameFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemCountFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemCountFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemGoneFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemGoneFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.KeepsNameInvalidFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.KeepsNameInvalidFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.KeepsNameTakenFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.KeepsNameTakenFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.LeadingDotWarning.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.LeadingDotWarning.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.LeadingSlash.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.LeadingSlash.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveHintFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveHintFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveIntoItselfFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveIntoItselfFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemsLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemsLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveLabel.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveLabel.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameEndsWithDotOrSpace.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameEndsWithDotOrSpace.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameRequired.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameRequired.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameStartsWithSpace.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameStartsWithSpace.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameTooLongFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameTooLongFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameTooLongInBytesFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NameTooLongInBytesFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NulCharacter.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.NulCharacter.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.OperationCanceled.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.OperationCanceled.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.OperationFailedFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.OperationFailedFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.OperationIncomplete.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.OperationIncomplete.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RenameItemLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RenameItemLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RenameLabel.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RenameLabel.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RenameToLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RenameToLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ReservedDeviceNameFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ReservedDeviceNameFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RootCannotBeRenamed.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.RootCannotBeRenamed.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.SlashInName.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.SlashInName.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.SlashInRename.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.SlashInRename.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.SourceNotRemovedFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.SourceNotRemovedFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.TransferPartial.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.TransferPartial.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.UndoLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.UndoLabelFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.UnpairedSurrogate.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.UnpairedSurrogate.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.FileOperationPlanner(Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileOperations.FileNamePolicy? namePolicy = null, Nickelony.Toolkit.FileOperations.FileNestingPolicy? nesting = null, Nickelony.Toolkit.FileOperations.FileOperationMessages? messages = null) -> void
+Nickelony.Toolkit.FileOperations.FileOperationPlanner.Messages.get -> Nickelony.Toolkit.FileOperations.FileOperationMessages!
+Nickelony.Toolkit.FileOperations.FileOperationService.FileOperationService(Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileOperations.FileNamePolicy? namePolicy = null, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.IFileOperationParticipant!>? participants = null, Nickelony.Toolkit.FileOperations.IFileConflictResolver? conflictResolver = null, Nickelony.Toolkit.Undo.UndoHistory? history = null, Nickelony.Toolkit.FileOperations.IFileTrash? trash = null, Nickelony.Toolkit.FileOperations.FileNestingPolicy? nesting = null, Nickelony.Toolkit.FileOperations.FileOperationMessages? messages = null) -> void
+Nickelony.Toolkit.FileOperations.FileOperationService.Messages.get -> Nickelony.Toolkit.FileOperations.FileOperationMessages!
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.LocalWritableFileTreeFileSystem(Nickelony.Toolkit.FileOperations.FileOperationMessages? messages = null) -> void
+override Nickelony.Toolkit.FileOperations.FileOperationMessages.Equals(object? obj) -> bool
+override Nickelony.Toolkit.FileOperations.FileOperationMessages.GetHashCode() -> int
+override Nickelony.Toolkit.FileOperations.FileOperationMessages.ToString() -> string!
+static Nickelony.Toolkit.FileOperations.FileNamePolicy.GetUniqueName(string! name, System.Func<string!, bool>! exists, bool isDirectory = false, Nickelony.Toolkit.FileOperations.FileOperationMessages? messages = null) -> string!
+static Nickelony.Toolkit.FileOperations.FileOperationMessages.Default.get -> Nickelony.Toolkit.FileOperations.FileOperationMessages!
+static Nickelony.Toolkit.FileOperations.FileOperationMessages.operator !=(Nickelony.Toolkit.FileOperations.FileOperationMessages? left, Nickelony.Toolkit.FileOperations.FileOperationMessages? right) -> bool
+static Nickelony.Toolkit.FileOperations.FileOperationMessages.operator ==(Nickelony.Toolkit.FileOperations.FileOperationMessages? left, Nickelony.Toolkit.FileOperations.FileOperationMessages? right) -> bool

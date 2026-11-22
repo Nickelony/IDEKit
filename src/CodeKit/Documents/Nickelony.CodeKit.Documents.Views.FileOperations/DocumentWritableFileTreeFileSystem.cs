@@ -1,3 +1,4 @@
+using System.Globalization;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileOperations;
@@ -41,19 +42,29 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly IWritableFileTreeFileSystem _inner;
+	private readonly DocumentFileOperationMessages _messages;
 
 	/// <summary>Creates a file system over the documents of a coordinator.</summary>
 	/// <param name="coordinator">The view coordinator whose store holds the documents.</param>
 	/// <param name="inner">
 	/// The file system that does the plain work, or <see langword="null"/> for the local disk.
 	/// </param>
+	/// <param name="messages">
+	/// The texts of the failures it reports, or <see langword="null"/> for <see cref="DocumentFileOperationMessages.Default"/>.
+	/// The inner file system reports its own failures in its own words.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
-	public DocumentWritableFileTreeFileSystem(IDocumentViewCoordinator coordinator, IWritableFileTreeFileSystem? inner = null)
+	public DocumentWritableFileTreeFileSystem(
+		IDocumentViewCoordinator coordinator,
+		IWritableFileTreeFileSystem? inner = null,
+		DocumentFileOperationMessages? messages = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 
 		_coordinator = coordinator;
 		_inner = inner ?? LocalWritableFileTreeFileSystem.Instance;
+		_messages = messages ?? DocumentFileOperationMessages.Default;
 	}
 
 	/// <inheritdoc/>
@@ -142,7 +153,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			.StoreResult;
 
 		if (result.Outcome is not (DocumentRenameOutcome.Renamed or DocumentRenameOutcome.NoChange))
-			throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: {result.Failure?.Message ?? result.Outcome.ToString()}.");
+			throw new IOException(Format(_messages.MoveFailedFormat, Path.GetFileName(sourcePath), result.Failure?.Message ?? result.Outcome.ToString()));
 	}
 
 	// An item that no document tracks is moved by the inner file system, which would replace the item at the destination under a
@@ -158,7 +169,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 		)
 		{
 			throw new IOException(
-				$"\"{Path.GetFileName(sourcePath)}\" was not moved: a document shows \"{Path.GetFileName(destinationPath)}\" or an item below it, which the move would replace."
+				Format(_messages.MoveReplacesDocumentFormat, Path.GetFileName(sourcePath), Path.GetFileName(destinationPath))
 			);
 		}
 	}
@@ -179,16 +190,16 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 				.GetAwaiter()
 				.GetResult()
 				.StoreResult
-			?? throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: a view below it could not enter its lease for the move.");
+			?? throw new IOException(Format(_messages.MoveLeaseFormat, Path.GetFileName(sourcePath)));
 
 		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange))
-			throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: {result.Failure?.Message ?? result.Outcome.ToString()}.");
+			throw new IOException(Format(_messages.MoveFailedFormat, Path.GetFileName(sourcePath), result.Failure?.Message ?? result.Outcome.ToString()));
 	}
 
 	private void DeleteFile(string path, bool onlyIfEmpty)
 	{
 		if (onlyIfEmpty && _inner.GetFileLength(path) > 0)
-			throw new IOException($"The file \"{path}\" is not empty.");
+			throw new IOException(Format(_messages.FileNotEmptyFormat, path));
 
 		if (!_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(path), out DocumentSnapshot? snapshot))
 		{
@@ -198,10 +209,10 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		DocumentDeleteResult? result =
 			_coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp)).GetAwaiter().GetResult().StoreResult
-			?? throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: a view of it holds edits that it has not published.");
+			?? throw new IOException(Format(_messages.DeleteUnpublishedFormat, Path.GetFileName(path)));
 
 		if (result.Outcome != DocumentDeleteOutcome.Deleted)
-			throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: {result.Failure?.Message ?? result.Outcome.ToString()}.");
+			throw new IOException(Format(_messages.DeleteFailedFormat, Path.GetFileName(path), result.Failure?.Message ?? result.Outcome.ToString()));
 	}
 
 	private void DeleteFolder(string path, bool onlyIfEmpty)
@@ -215,9 +226,11 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		DocumentFolderDeleteResult? result =
 			_coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
-			?? throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: a view below it holds edits that it has not published.");
+			?? throw new IOException(Format(_messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));
 
 		if (result.Outcome != DocumentFolderDeleteOutcome.Deleted)
-			throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: {result.Failure?.Message ?? result.Outcome.ToString()}.");
+			throw new IOException(Format(_messages.DeleteFailedFormat, Path.GetFileName(path), result.Failure?.Message ?? result.Outcome.ToString()));
 	}
+
+	private static string Format(string format, params object[] arguments) => string.Format(CultureInfo.CurrentCulture, format, arguments);
 }

@@ -317,7 +317,7 @@ public sealed class FileOperationPlannerTransferTests
 		FileOperationStep copy = new(FileOperationKind.Copy, _tree.PathOf("t/a")) { SourcePath = _tree.PathOf("a") };
 		FileOperationStep move = new(FileOperationKind.Move, _tree.PathOf("t/b")) { SourcePath = _tree.PathOf("b") };
 
-		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse("Mixed", [copy, move]);
+		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse("Mixed", [copy, move], FileOperationMessages.Default);
 
 		Assert.IsNotNull(inverse);
 		Assert.AreEqual(FileOperationKind.Move, inverse.Steps[0].Kind);

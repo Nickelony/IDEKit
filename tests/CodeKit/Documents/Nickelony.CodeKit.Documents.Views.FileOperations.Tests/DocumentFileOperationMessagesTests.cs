@@ -1,0 +1,59 @@
+using System.Reflection;
+
+namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
+
+[TestClass]
+public sealed class DocumentFileOperationMessagesTests
+{
+	private static readonly PropertyInfo[] s_texts =
+	[
+		.. typeof(DocumentFileOperationMessages)
+			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+			.Where(property => property.PropertyType == typeof(string)),
+	];
+
+	[TestMethod]
+	public void Default_HoldsTheEnglishTextsOfEveryMessage()
+	{
+		(string Name, string Expected)[] expected =
+		[
+			("MoveFailedFormat", "\"{0}\" was not moved: {1}."),
+			("MoveReplacesDocumentFormat", "\"{0}\" was not moved: a document shows \"{1}\" or an item below it, which the move would replace."),
+			("MoveLeaseFormat", "\"{0}\" was not moved: a view below it could not enter its lease for the move."),
+			("DeleteFailedFormat", "\"{0}\" was not deleted: {1}."),
+			("DeleteUnpublishedFormat", "\"{0}\" was not deleted: a view of it holds edits that it has not published."),
+			("DeleteFolderUnpublishedFormat", "\"{0}\" was not deleted: a view below it holds edits that it has not published."),
+			("FileNotEmptyFormat", "The file \"{0}\" is not empty."),
+			("UnsavedFormat", "\"{0}\" has unsaved changes."),
+			("UnsavedManyFormat", "\"{0}\" and {1} more documents have unsaved changes."),
+		];
+
+		Assert.HasCount(expected.Length, s_texts, "Every text of the record is pinned here, so a new one needs a row.");
+
+		foreach ((string name, string text) in expected)
+			Assert.AreEqual(text, (string?)typeof(DocumentFileOperationMessages).GetProperty(name)!.GetValue(DocumentFileOperationMessages.Default), name);
+	}
+
+	[TestMethod]
+	public void Texts_AssignedNull_AreRejected()
+	{
+		foreach (PropertyInfo text in s_texts)
+		{
+			Exception? failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(DocumentFileOperationMessages.Default with { }, null)).InnerException;
+
+			Assert.IsInstanceOfType<ArgumentNullException>(failure, text.Name);
+		}
+	}
+
+	[TestMethod]
+	public void Formats_ThatAreNoCompositeFormat_AreRejected()
+	{
+		foreach (PropertyInfo format in s_texts)
+		{
+			Exception? failure = Assert.ThrowsExactly<TargetInvocationException>(() => format.SetValue(DocumentFileOperationMessages.Default with { }, "{0")).InnerException;
+
+			Assert.IsInstanceOfType<ArgumentException>(failure, format.Name);
+			Assert.IsNotInstanceOfType<ArgumentNullException>(failure, format.Name);
+		}
+	}
+}

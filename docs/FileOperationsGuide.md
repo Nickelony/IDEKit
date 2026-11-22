@@ -147,3 +147,40 @@ records the reasons.
 that appeared and disappeared, and the steps that ran. It is raised on the thread that ran the operation, a pool thread,
 so a host that updates a window from it marshals to its UI thread. A file tree reloads the folders from it, and a second
 view of a folder does the same.
+
+## Translating the texts
+
+Every text that a user reads comes from a `FileOperationMessages` record: the reasons of a refused name or plan, the
+warnings, the cancellation, the reasons that an undo is blocked, the failures of the local file system, the hints and
+rejections of a file tree drop, and the labels of the plans. A label is the title that the undo history shows, so it is
+a text too. A host starts from `FileOperationMessages.Default`, which holds the English texts, and passes its own record
+to the service once:
+
+```csharp
+var messages = FileOperationMessages.Default with
+{
+    BlankName = localizer["Files.BlankName"],
+    AlreadyExistsInFolderFormat = localizer["Files.Exists"],       // "\"{0}\" already exists in this folder."
+    MoveItemsLabelFormat = localizer["Files.MoveItems"],           // "Move {0} items"
+    UndoLabelFormat = localizer["Files.Undo"],                     // "Undo {0}"
+};
+
+var disk = new LocalWritableFileTreeFileSystem(messages);
+var service = new FileOperationService(disk, messages: messages);
+```
+
+- **A format holds `{0}`, `{1}` and `{2}`.** Each member documents what its placeholders hold, a name, a path, a
+  count or the message of another failure, and a format that is no composite format string is refused when it is
+  assigned.
+- **The service shares its record.** The planner, the runner and the undo entries of the service use it, and a
+  `FileTreePolicy` over the service reads its hints and rejections from `FileOperationService.Messages`. A standalone
+  `FileOperationPlanner` and `FileNamePolicy.Validate` take the record as an argument.
+- **The file system words its own failures.** `LocalWritableFileTreeFileSystem` takes the record in its constructor,
+  because it throws the `IOException` whose message the result carries. A file system that a host implements words its
+  own failures.
+- **A new language needs a new service.** A plan label is stored in the undo history when the operation runs, so an
+  entry keeps the language it was recorded in.
+- **The document adapter has its own record.** `DocumentFileOperationMessages` of
+  `Nickelony.CodeKit.Documents.Views.FileOperations` holds the failures of `DocumentWritableFileTreeFileSystem` and
+  the refusals of `DocumentFileOperationParticipant`.
+- **A refusal from a participant of the host keeps the host's words.** The result carries that message as it is.

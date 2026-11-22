@@ -292,6 +292,115 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
+	public void Decide_WithMessages_WordsTheHintOfACopyOfOneItemAndOfSeveral()
+	{
+		FileOperationMessages messages = FileOperationMessages.Default with
+		{
+			CopyHintFormat = "{0} nach {1} kopieren",
+			ItemCountFormat = "{0} Elemente",
+		};
+
+		foreach ((string[] paths, string hint) in new (string[], string)[]
+		{
+			(["C:\\outside\\a.txt"], "a.txt nach target kopieren"),
+			(["C:\\outside\\a.txt", "C:\\outside\\b.txt"], "2 Elemente nach target kopieren"),
+		})
+		{
+			using FileTreeTestHost host = new(messages: messages);
+			_ = host.Tree.AddFolder("target");
+			host.Source.Refresh();
+
+			_ = host.Coordinator.HandleDragOver(
+				ExternalFiles(paths),
+				hit: Over(0),
+				modifiers: InputModifiers.None,
+				allowedEffects: TransferEffects.Copy | TransferEffects.Move,
+				pointerY: 100.0,
+				viewportHeight: 400.0
+			);
+
+			Assert.AreEqual(hint, host.Coordinator.State.Hint);
+		}
+	}
+
+	[TestMethod]
+	public async Task Decide_WithMessages_WordsTheRefusalOfAFolderOnItselfAndOfAMoveIntoTheSameFolder()
+	{
+		FileOperationMessages messages = FileOperationMessages.Default with
+		{
+			DropIntoItself = "Nicht in sich selbst.",
+			DropIntoSameFolder = "Schon in diesem Ordner.",
+		};
+
+		using FileTreeTestHost host = new(messages: messages);
+		_ = host.Tree.AddFolder("src/inner");
+		_ = host.Tree.AddFile("src/a.txt");
+		host.Source.Refresh();
+
+		await host.WaitForRowsAsync("src");
+		await host.Controller.ExpandAsync(host.Tree.PathOf("src"));
+		await host.WaitForRowsAsync("src", "inner", "a.txt");
+
+		// Files from outside the hub name the folder, so only the policy can refuse it, over the folder inside it.
+		_ = host.Coordinator.HandleDragOver(
+			ExternalFiles(host.Tree.PathOf("src")),
+			hit: Over(1),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Move | TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		Assert.AreEqual("Nicht in sich selbst.", host.Coordinator.State.Hint);
+
+		host.Controller.SelectRow(2, InputModifiers.None);
+		host.Coordinator.HandlePress(2, InputModifiers.None);
+
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+
+		_ = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(2),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Move | TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		Assert.AreEqual("Schon in diesem Ordner.", host.Coordinator.State.Hint);
+	}
+
+	[TestMethod]
+	public async Task TheEditPolicy_WithMessages_WordsTheIssuesAndTheReasonOfARejectedRename()
+	{
+		FileOperationMessages messages = FileOperationMessages.Default with { AlreadyExistsInFolderFormat = "\"{0}\" gibt es schon.", FileCannotHoldFormat = "\"{0}\" ist eine Datei." };
+
+		using FileTreeTestHost host = new(messages: messages);
+		string file = host.Tree.AddFile("a.txt");
+		_ = host.Tree.AddFile("b.txt");
+
+		Assert.AreEqual(
+			"\"a.txt\" ist eine Datei.",
+			host.Policy.Validate(new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Create, "a.txt/x.md"))?.Message
+		);
+
+		TreeListEditResult result = await host.Policy.CommitAsync(
+			new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, "b.txt")
+			{
+				HasItem = true,
+				Item = new FileTreeItem(file, "a.txt", false),
+				Key = file,
+			},
+
+			CancellationToken.None
+		);
+
+		Assert.AreEqual(TreeListEditOutcome.Rejected, result.Outcome);
+		Assert.AreEqual("\"b.txt\" gibt es schon.", result.Issue?.Message);
+	}
+
+	[TestMethod]
 	public void Decide_OfTextOnlyFromTheSystem_IsRefused()
 	{
 		using FileTreeTestHost host = new();

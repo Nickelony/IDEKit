@@ -11,7 +11,8 @@ internal sealed class FileTreeTestHost : IDisposable
 		IFileConflictResolver? resolver = null,
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove = null,
 		FileNestingPolicy? nesting = null,
-		FileNamePolicy? namePolicy = null
+		FileNamePolicy? namePolicy = null,
+		FileOperationMessages? messages = null
 	)
 	{
 		Tree = new FakeWritableFileTree(TestPaths.Root, ignoreCase: true);
@@ -22,7 +23,8 @@ internal sealed class FileTreeTestHost : IDisposable
 			namePolicy: namePolicy ?? FileNamePolicy.Windows,
 			participants: null,
 			conflictResolver: resolver,
-			nesting: nesting
+			nesting: nesting,
+			messages: messages
 		);
 
 		Follow = Source.Follow(Service);
