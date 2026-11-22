@@ -226,6 +226,38 @@ public sealed class AvalonDockBehaviorTests
 	}
 
 	[TestMethod]
+	public async Task AFloatingWindowThatItsCloseButtonClosed_LeavesNoEmptyWindowBehind()
+	{
+		using var logger = new RecordingLogger();
+		await using var scene = new AvalonDockTestHost(logger);
+
+		_ = scene.Open("a");
+
+		EditorTab b = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+
+		_ = scene.Layout.Float(b);
+		AvalonDockTestHost.Settle();
+
+		LayoutFloatingWindowControl control = Assert.ContainsSingle(scene.Manager.FloatingWindows);
+
+		// The library cancels this close and asks for the documents to close, which is what the button of the window does.
+		control.Close();
+
+		AvalonDockTestHost.Settle();
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual("[a]", scene.ShowGroups());
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.IsEmpty(scene.Windows);
+		Assert.IsEmpty(scene.Manager.FloatingWindows, "No window without a document stays open.");
+		Assert.IsFalse(control.IsVisible);
+		Assert.AreEqual(1, scene.Detached);
+		Assert.IsFalse(logger.HasEntryAtLeast(Microsoft.Extensions.Logging.LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
 	public async Task AWindowThatTheLayoutClosesInTheTurnItOpened_IsNeverShownAfterItClosed()
 	{
 		using var logger = new RecordingLogger();

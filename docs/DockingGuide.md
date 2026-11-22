@@ -186,6 +186,9 @@ window.Content = dock.Root;
 - **A close goes through the closer.** The presenter cancels each close of a document and runs it through the
   `EditorTabCloser`. The close command of a floating window closes its documents one at a time in one turn, so
   a `DockingCloseCoalescer` makes them one close, and the user is asked once for each unsaved document.
+  The button of a floating window makes AvalonDock cancel the close of the window and keep a flag that turns its
+  later close of that window into a no-op, so the presenter closes the emptied window itself once its tabs are
+  closed. No window without a document stays open.
 - **A reconcile waits while a window is dragged or a mouse button is held.** The move loop of the window
   system pumps the dispatcher, and a reconcile there would read a half-floated window.
 - **A floating window is the host's to attach.** `AttachWindow` hands each window to the host as it opens, so

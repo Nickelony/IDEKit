@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -465,6 +466,8 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 			// The documents of a window that no area wants have a place in the groups of the editor area by now, so the window holds panes without
 			// documents, which the library closes with the window once its root group is empty.
 			window.RootPanel?.Children.Clear();
+
+			CloseEmptied(window);
 		}
 
 		foreach (DockingAreaSnapshot floating in wanted.Floating)
@@ -480,6 +483,28 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 			}
 
 			CreateWindow(floating, map);
+		}
+	}
+
+	// A window that its own close button asked to close stays open for good once the library canceled that close: the library keeps the flag of the
+	// first close it saw, so its close of the emptied window returns at once, and the window would stay on screen without a document and keep the focus.
+	// The window therefore closes itself here, with the cancellation of the library undone, because the layout has already closed its tabs.
+	private void CloseEmptied(LayoutDocumentFloatingWindow window)
+	{
+		if (ControlOf(window) is not { } control)
+			return;
+
+		void AllowClose(object? sender, CancelEventArgs e) => e.Cancel = false;
+
+		control.Closing += AllowClose;
+
+		try
+		{
+			control.Close();
+		}
+		finally
+		{
+			control.Closing -= AllowClose;
 		}
 	}
 
