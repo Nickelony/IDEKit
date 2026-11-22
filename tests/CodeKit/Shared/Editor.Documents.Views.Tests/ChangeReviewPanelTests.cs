@@ -9,6 +9,7 @@ using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIA
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -21,6 +22,7 @@ namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -43,6 +45,21 @@ public sealed class ChangeReviewPanelTests
 	private const string SecondProposal = "alpha\nbeta\ngamma\n";
 
 	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8] };
+
+	private static readonly ChangeReviewLabels s_german = ChangeReviewLabels.Default with
+	{
+		AutomationName = "Pruefung",
+		AcceptAllCaption = "_Alle annehmen",
+		RejectAllCaption = "_Alle ablehnen",
+		UndoAcceptedCaption = "_Angenommenes zuruecknehmen",
+		PreviousChangeCaption = "_Vorherige",
+		NextChangeCaption = "_Naechste",
+		NoChangeStatus = "Nichts mehr zu pruefen.",
+		PendingStatusFormat = "{0} Aenderung(en) in {1} Datei(en).",
+		RebasedStatusFormat = "Eine Datei hat sich geaendert. {0}",
+		DocumentClosedStatusFormat = "Eine Datei wurde geschlossen. {0}",
+		FailureFormat = "Pruefung fehlgeschlagen: {0}",
+	};
 
 	public required TestContext TestContext { get; set; }
 
@@ -253,6 +270,13 @@ public sealed class ChangeReviewPanelTests
 		control.Visibility == Visibility.Visible;
 #endif
 
+	private static string NameOf(Control element) =>
+#if AVALONIA
+		ControlAutomationPeer.CreatePeerForElement(element).GetName();
+#else
+		UIElementAutomationPeer.CreatePeerForElement(element).GetName();
+#endif
+
 	private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
 	[TestMethod]
@@ -374,6 +398,133 @@ public sealed class ChangeReviewPanelTests
 			Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 		}
 	}
+
+	[TestMethod]
+	public void Labels_ByDefault_AreTheEnglishDefaults()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.AreSame(ChangeReviewLabels.Default, panel.Labels);
+			Assert.AreEqual("Change review", NameOf(panel));
+
+			Assert.AreEqual("_Accept all", panel.AcceptAllPart!.Content);
+			Assert.AreEqual("_Reject all", panel.RejectAllPart!.Content);
+			Assert.AreEqual("_Previous change", panel.PreviousPart!.Content);
+			Assert.AreEqual("_Next change", panel.NextPart!.Content);
+
+			panel.Session = host.Session;
+
+			Assert.AreEqual("_Undo accepted", panel.RestorePart!.Content);
+			Assert.AreEqual("3 change(s) to review in 2 file(s).", panel.StatusText);
+		}
+	}
+
+	[TestMethod]
+	public void Labels_Assigned_WordTheCaptionsTheStatusAndTheAutomationName()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Labels = s_german };
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.AreEqual("Pruefung", NameOf(panel));
+			Assert.AreEqual("_Alle annehmen", panel.AcceptAllPart!.Content);
+			Assert.AreEqual("_Alle ablehnen", panel.RejectAllPart!.Content);
+			Assert.AreEqual("_Vorherige", panel.PreviousPart!.Content);
+			Assert.AreEqual("_Naechste", panel.NextPart!.Content);
+
+			panel.Session = host.Session;
+
+			Assert.AreEqual("_Angenommenes zuruecknehmen", panel.RestorePart!.Content);
+			Assert.AreEqual("3 Aenderung(en) in 2 Datei(en).", panel.StatusText);
+
+			host.Type(host.First, "zero\n" + FirstText);
+
+			panel.RefreshAsync().GetAwaiter().GetResult();
+
+			Assert.StartsWith("Eine Datei hat sich geaendert. ", panel.StatusText);
+		}
+	}
+
+	[TestMethod]
+	public void Labels_Assigned_WordTheStatusAfterADocumentClosed()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Labels = s_german, Session = host.Session };
+
+		host.Close(host.First);
+
+		panel.AcceptAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual("Eine Datei wurde geschlossen. Nichts mehr zu pruefen.", panel.StatusText);
+	}
+
+	[TestMethod]
+	public void Labels_ChangedWhileThePanelIsShown_WordTheStatusTheRestoreButtonAndTheCaptionsAgain()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		using (TestHost.Realize(panel))
+		{
+			host.Type(host.First, "zero\n" + FirstText);
+
+			panel.RefreshAsync().GetAwaiter().GetResult();
+
+			Assert.Contains("recomputed", panel.StatusText);
+
+			panel.Labels = s_german;
+
+			Assert.StartsWith("Eine Datei hat sich geaendert. ", panel.StatusText);
+			Assert.AreEqual("Pruefung", NameOf(panel));
+			Assert.AreEqual("_Alle annehmen", panel.AcceptAllPart!.Content);
+			Assert.AreEqual("_Angenommenes zuruecknehmen", panel.RestorePart!.Content);
+
+			panel.Labels = ChangeReviewLabels.Default;
+
+			Assert.Contains("recomputed", panel.StatusText);
+			Assert.AreEqual("Change review", NameOf(panel));
+			Assert.AreEqual("_Accept all", panel.AcceptAllPart.Content);
+			Assert.AreEqual("_Undo accepted", panel.RestorePart.Content);
+		}
+	}
+
+	[TestMethod]
+	public void Labels_AnActionThatThrew_WordTheFailureWithTheFormatOfTheLabels()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		host.Session.Dispose();
+
+		panel.AcceptAllAsync().GetAwaiter().GetResult();
+
+		Assert.StartsWith("The review failed: ", panel.StatusText);
+
+		panel.Labels = s_german;
+
+		Assert.StartsWith("Pruefung fehlgeschlagen: ", panel.StatusText);
+	}
+
+	[TestMethod]
+	public void Labels_OfAPanelThatShowsNoReview_LeaveTheStatusEmpty()
+	{
+		var panel = new ChangeReviewPanel { Labels = s_german };
+
+		Assert.AreEqual(string.Empty, panel.StatusText);
+	}
+
+	[TestMethod]
+	public void Labels_AssignedNull_IsRejected() =>
+		Assert.ThrowsExactly<ArgumentException>(() => new ChangeReviewPanel { Labels = null! });
 
 	[TestMethod]
 	public void ShowingOtherReviews_NeverAppliesTheTemplateAgain()

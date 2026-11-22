@@ -882,3 +882,43 @@ Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.UndoDescri
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.UndoDescription.init -> void
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.MaxKeptContentBytes.get -> long
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.MaxKeptContentBytes.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.AcceptAllCaption.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.AcceptAllCaption.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.AutomationName.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.AutomationName.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.BlockedStatusFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.BlockedStatusFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.ChangeReviewLabels() -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.DocumentClosedStatusFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.DocumentClosedStatusFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.Equals(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels? other) -> bool
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.FailedStatusFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.FailedStatusFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.FailureFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.FailureFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NextChangeCaption.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NextChangeCaption.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NoChangeStatus.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NoChangeStatus.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingStatusFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingStatusFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PreviousChangeCaption.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PreviousChangeCaption.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.RebasedStatusFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.RebasedStatusFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.RejectAllCaption.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.RejectAllCaption.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.UndoAcceptedCaption.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.UndoAcceptedCaption.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.UndoRejectedCaption.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.UndoRejectedCaption.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.UnknownHunkStatusFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.UnknownHunkStatusFormat.init -> void
+override Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.Default.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels!
+static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.operator !=(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels? left, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.operator ==(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels? left, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels? right) -> bool

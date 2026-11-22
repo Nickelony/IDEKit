@@ -193,6 +193,19 @@ The panel is a lookless control, so its default template names the parts `PART_A
 overrides a key. The tints and icons of the diff, and of an inline presenter, are the `DiffPanel` keys of
 `EditorResourceKeys`, so one override colors both.
 
+A host that translates the panel assigns `ChangeReviewPanel.Labels`, a `ChangeReviewLabels` record that holds the
+captions of the buttons, the status sentences, the format of a failure and the automation name. A status sentence
+that follows an action takes the sentence of the review itself as `{0}`, and a change of `Labels` words the status
+and the restore button again while the panel is shown:
+
+```csharp
+panel.Labels = ChangeReviewLabels.Default with
+{
+    AcceptAllCaption = localizer["Review.AcceptAll"],
+    PendingStatusFormat = localizer["Review.Pending"], // "{0} change(s) to review in {1} file(s)." in English
+};
+```
+
 `InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it,
 so the user decides in the text itself:
 

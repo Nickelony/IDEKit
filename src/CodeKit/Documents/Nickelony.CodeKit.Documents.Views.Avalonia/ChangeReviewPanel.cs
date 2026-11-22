@@ -3,6 +3,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia;
@@ -21,10 +22,34 @@ public sealed partial class ChangeReviewPanel : TemplatedControl
 		bool
 	>(nameof(HasSeveralDocuments), panel => panel.HasSeveralDocuments);
 
+	/// <summary>Identifies the <see cref="Labels"/> styled property.</summary>
+	public static readonly StyledProperty<ChangeReviewLabels> LabelsProperty = AvaloniaProperty.Register<ChangeReviewPanel, ChangeReviewLabels>(
+		nameof(Labels),
+		ChangeReviewLabels.Default,
+		validate: static value => value is not null
+	);
+
 	private string _statusText = string.Empty;
 	private bool _hasSeveralDocuments;
 
-	static ChangeReviewPanel() => FocusableProperty.OverrideDefaultValue<ChangeReviewPanel>(false);
+	static ChangeReviewPanel()
+	{
+		FocusableProperty.OverrideDefaultValue<ChangeReviewPanel>(false);
+
+		LabelsProperty.Changed.AddClassHandler<ChangeReviewPanel>(static (panel, _) => panel.HandleLabelsChanged());
+	}
+
+	/// <summary>
+	/// The captions of the default template, the status sentences and the automation name; defaults to
+	/// <see cref="ChangeReviewLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>A change applies to the panel at once, and the default template binds its captions to it.</remarks>
+	public ChangeReviewLabels Labels
+	{
+		get => GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
+	}
 
 	/// <summary>
 	/// The line that says how many changes are left to review, and what the last action did; a template shows
@@ -80,6 +105,6 @@ public sealed partial class ChangeReviewPanel : TemplatedControl
 
 		protected override string GetClassNameCore() => nameof(ChangeReviewPanel);
 
-		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : owner.Labels.AutomationName;
 	}
 }

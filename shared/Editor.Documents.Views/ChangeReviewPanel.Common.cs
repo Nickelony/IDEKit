@@ -1,3 +1,4 @@
+using System.Globalization;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.LocalPaths;
@@ -84,13 +85,16 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// The look is a key of <see cref="DocumentViewsResourceKeys"/> or a standard property of the control.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The captions, the status sentences and the automation name come from <see cref="Labels"/>, and a change of it
+/// applies while the panel is shown.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed partial class ChangeReviewPanel
 {
-	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
-	internal const string AutomationName = "Change review";
-
 	internal const string AcceptAllPartName = "PART_AcceptAll";
 	internal const string RejectAllPartName = "PART_RejectAll";
 	internal const string RestorePartName = "PART_Restore";
@@ -98,9 +102,6 @@ public sealed partial class ChangeReviewPanel
 	internal const string NextPartName = "PART_Next";
 	internal const string DocumentListPartName = "PART_DocumentList";
 	internal const string DiffHostPartName = "PART_DiffHost";
-
-	private const string UndoAcceptedCaption = "_Undo accepted";
-	private const string UndoRejectedCaption = "_Undo rejected";
 
 	private readonly UiDispatcher _dispatcher;
 
@@ -111,6 +112,11 @@ public sealed partial class ChangeReviewPanel
 	// What the panel shows now: the list the session gave, and the document of that list whose texts the diff panel holds.
 	private IReadOnlyList<ChangeReviewDocument>? _shownDocuments;
 	private ChangeReviewDocument? _shownDocument;
+
+	// What the status line says now, so a change of the labels words it again: the result of the last action, or the message of the exception
+	// that the last action threw.
+	private ChangeReviewResult? _lastResult;
+	private string? _failureMessage;
 
 	/// <summary>Creates a panel that shows no review.</summary>
 	public ChangeReviewPanel()
@@ -221,24 +227,39 @@ public sealed partial class ChangeReviewPanel
 	private static string NameOf(DocumentUri documentUri) =>
 		documentUri.LocalPath is { } path ? System.IO.Path.GetFileName(path) : documentUri.ToString();
 
-	private static string DescribeStatus(IReadOnlyList<ChangeReviewDocument> documents, ChangeReviewResult? result)
+	private string DescribeStatus(IReadOnlyList<ChangeReviewDocument> documents, ChangeReviewResult? result)
 	{
+		ChangeReviewLabels labels = Labels;
 		int pending = documents.Sum(document => document.Diff.Hunks.Count);
 
 		string state =
 			pending == 0
-				? "No change is left to review."
-				: $"{pending} change(s) to review in {documents.Count(document => !document.IsResolved)} file(s).";
+				? labels.NoChangeStatus
+				: string.Format(CultureInfo.CurrentCulture, labels.PendingStatusFormat, pending, documents.Count(document => !document.IsResolved));
 
-		return result?.Outcome switch
+		string? format = result?.Outcome switch
 		{
-			ChangeReviewOutcome.Rebased => $"A file changed, so the review was recomputed. {state}",
-			ChangeReviewOutcome.Blocked => $"A file has edits that are not published yet, so nothing changed. {state}",
-			ChangeReviewOutcome.Failed => $"The store refused the change. {state}",
-			ChangeReviewOutcome.DocumentClosed => $"A file was closed, so it left the review. {state}",
-			ChangeReviewOutcome.UnknownHunk => $"That change was already settled. {state}",
-			_ => state,
+			ChangeReviewOutcome.Rebased => labels.RebasedStatusFormat,
+			ChangeReviewOutcome.Blocked => labels.BlockedStatusFormat,
+			ChangeReviewOutcome.Failed => labels.FailedStatusFormat,
+			ChangeReviewOutcome.DocumentClosed => labels.DocumentClosedStatusFormat,
+			ChangeReviewOutcome.UnknownHunk => labels.UnknownHunkStatusFormat,
+			_ => null,
 		};
+
+		return format is null ? state : string.Format(CultureInfo.CurrentCulture, format, state);
+	}
+
+	private string DescribeFailure(string message) => string.Format(CultureInfo.CurrentCulture, Labels.FailureFormat, message);
+
+	// A change of the labels words the status line and the restore button again. A panel that never showed a review keeps its empty status.
+	private void HandleLabelsChanged()
+	{
+		if (_shownDocuments is not { } documents)
+			return;
+
+		UpdateRestore(documents);
+		SetStatusText(_failureMessage is { } message ? DescribeFailure(message) : DescribeStatus(documents, _lastResult));
 	}
 
 	private void CountTemplate() => TemplateApplyCount++;
@@ -396,7 +417,9 @@ public sealed partial class ChangeReviewPanel
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
-			SetStatusText($"The review failed: {exception.Message}");
+			_failureMessage = exception.Message;
+
+			SetStatusText(DescribeFailure(exception.Message));
 		}
 	}
 
@@ -406,6 +429,8 @@ public sealed partial class ChangeReviewPanel
 		int selected = _selectedIndex;
 
 		_shownDocuments = documents;
+		_lastResult = result;
+		_failureMessage = null;
 
 		if (selectFirstPending || selected < 0 || selected >= documents.Count)
 		{
@@ -456,7 +481,7 @@ public sealed partial class ChangeReviewPanel
 			return;
 
 		restore.IsEnabled = documents.Any(document => !string.Equals(document.OriginalText, document.CurrentText, StringComparison.Ordinal));
-		restore.Content = documents.Any(document => document.IsApplied) ? UndoRejectedCaption : UndoAcceptedCaption;
+		restore.Content = documents.Any(document => document.IsApplied) ? Labels.UndoRejectedCaption : Labels.UndoAcceptedCaption;
 	}
 
 	private void ShowSelectedDocument()

@@ -59,3 +59,6 @@ static Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.Default.g
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.IsRecording.get -> bool
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Labels.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Labels.set -> void
+static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.LabelsProperty -> System.Windows.DependencyProperty!

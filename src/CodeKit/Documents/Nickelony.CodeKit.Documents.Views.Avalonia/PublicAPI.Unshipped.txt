@@ -57,3 +57,6 @@ static Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Defa
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.IsRecording.get -> bool
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Labels.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Labels.set -> void
+static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels!>!
