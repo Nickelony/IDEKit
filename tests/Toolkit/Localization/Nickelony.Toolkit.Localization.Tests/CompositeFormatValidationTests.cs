@@ -51,20 +51,38 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
-	public void Require_SamplesOfAFloatingPointNumber_RefuseAnIntegerSpecifierAndAcceptItsOwn()
+	public void RequireWithSamples_SamplesOfAFloatingPointNumber_RefuseAnIntegerSpecifierAndAcceptItsOwn()
 	{
-		Assert.AreEqual("{0:F2}", CompositeFormatValidation.Require("{0:F2}", "Ratio", 1.5));
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{0:X}", "Ratio", 1.5));
+		Assert.AreEqual("{0:F2}", CompositeFormatValidation.RequireWithSamples("{0:F2}", "Ratio", 1.5));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequireWithSamples("{0:X}", "Ratio", 1.5));
 	}
 
 	[TestMethod]
-	public void Require_SamplesOfADate_AcceptADateSpecifier()
+	public void RequireWithSamples_SamplesOfADate_AcceptADateSpecifier()
 	{
-		Assert.AreEqual("{0:t} {1}", CompositeFormatValidation.Require("{0:t} {1}", "Moment", new DateTime(2026, 11, 22), "name"));
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{0:t} {2}", "Moment", new DateTime(2026, 11, 22), "name"));
+		Assert.AreEqual("{0:t} {1}", CompositeFormatValidation.RequireWithSamples("{0:t} {1}", "Moment", new DateTime(2026, 11, 22), "name"));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequireWithSamples("{0:t} {2}", "Moment", new DateTime(2026, 11, 22), "name"));
 	}
 
 	[TestMethod]
-	public void Require_ANullSampleArray_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.Require("{0}", "Text", (object?[])null!));
+	public void RequireWithSamples_OneSampleOfAKindThatConvertsToAnInteger_IsASampleAndNeverTheCount()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequireWithSamples("{5}", "Letter", '?'));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequireWithSamples("{150}", "Small", (byte)200));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequireWithSamples("{1}", "Small", (short)1));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequireWithSamples("{1}", "Small", (sbyte)1));
+		Assert.AreEqual("{0}", CompositeFormatValidation.RequireWithSamples("{0}", "Number", 0));
+		Assert.AreEqual("{0} {0:X}", CompositeFormatValidation.RequireWithSamples("{0} {0:X}", "Small", (ushort)1));
+	}
+
+	[TestMethod]
+	public void RequireWithSamples_AnEnumSample_RefusesASpecifierThatAnEnumRejects()
+	{
+		Assert.AreEqual("{0:G} {0:D}", CompositeFormatValidation.RequireWithSamples("{0:G} {0:D}", "Day", DayOfWeek.Monday));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequireWithSamples("{0:N0}", "Day", DayOfWeek.Monday));
+	}
+
+	[TestMethod]
+	public void RequireWithSamples_ANullSampleArray_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.RequireWithSamples("{0}", "Text", (object?[])null!));
 }

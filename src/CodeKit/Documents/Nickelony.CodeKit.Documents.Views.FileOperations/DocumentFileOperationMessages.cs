@@ -186,6 +186,6 @@ public sealed record DocumentFileOperationMessages
 	public string NoReasonFormat
 	{
 		get => _noReasonFormat;
-		init => _noReasonFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(NoReasonFormat)), nameof(NoReasonFormat), 1);
+		init => _noReasonFormat = CompositeFormatValidation.RequireWithSamples(value ?? throw new ArgumentNullException(nameof(NoReasonFormat)), nameof(NoReasonFormat), DocumentDeleteOutcome.Deleted);
 	}
 }

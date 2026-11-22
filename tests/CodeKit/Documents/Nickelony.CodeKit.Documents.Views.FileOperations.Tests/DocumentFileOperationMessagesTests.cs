@@ -67,4 +67,11 @@ public sealed class DocumentFileOperationMessagesTests
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { NoReasonFormat = "{1}" });
 		Assert.AreEqual("{1} von {0}", (DocumentFileOperationMessages.Default with { MoveFailedFormat = "{1} von {0}" }).MoveFailedFormat);
 	}
+
+	[TestMethod]
+	public void NoReasonFormat_ASpecifierThatAnOutcomeNameRefuses_IsRejected()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { NoReasonFormat = "{0:N0}" });
+		Assert.AreEqual("{0:G}", (DocumentFileOperationMessages.Default with { NoReasonFormat = "{0:G}" }).NoReasonFormat);
+	}
 }

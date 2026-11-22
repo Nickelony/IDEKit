@@ -131,8 +131,9 @@ bar.Labels = FindBarLabels.Default with
 ```
 
 A host record of its own validates a format with `CompositeFormatValidation.Require`, which takes the number of
-arguments the call supplies, or one sample of each kind of argument when a call formats a date or a
-floating-point number:
+arguments the call supplies. A call that formats a date, a floating-point number or an enum uses
+`CompositeFormatValidation.RequireWithSamples` with one sample of each kind of argument, so a specifier is judged by
+that kind:
 
 ```csharp
 public sealed record AppLabels

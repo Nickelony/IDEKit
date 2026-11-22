@@ -28,7 +28,7 @@ public static class CompositeFormatValidation
 	/// string, an index past the count, and a format specifier that an integer rejects, so a numeric specifier such as
 	/// <c>{0:N0}</c> passes and a date specifier such as <c>{0:t}</c> is refused. A call site that formats a floating-point
 	/// number, a date or another kind of value passes a sample of that kind to
-	/// <see cref="Require(string, string, object?[])"/> instead.
+	/// <see cref="RequireWithSamples(string, string, object?[])"/> instead.
 	/// </remarks>
 	public static string Require(string value, string parameterName, int argumentCount)
 	{
@@ -41,7 +41,7 @@ public static class CompositeFormatValidation
 
 		Array.Fill(samples, 0L);
 
-		return Require(value, parameterName, samples);
+		return RequireWithSamples(value, parameterName, samples);
 	}
 
 	/// <summary>Returns the text when it is a composite format string that the call site can fill with the samples.</summary>
@@ -64,7 +64,7 @@ public static class CompositeFormatValidation
 	/// sample: <c>{0:X}</c> passes for an integer and is refused for a floating-point number, and <c>{0:t}</c> passes for a
 	/// date. A sample that is a string or a character accepts any specifier, as formatting does.
 	/// </remarks>
-	public static string Require(string value, string parameterName, params object?[] samples)
+	public static string RequireWithSamples(string value, string parameterName, params object?[] samples)
 	{
 		ArgumentNullException.ThrowIfNull(value);
 		ArgumentNullException.ThrowIfNull(parameterName);
