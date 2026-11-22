@@ -1,13 +1,9 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
-using Nickelony.CodeKit.TextMate;
-using Nickelony.CodeKit.Themes;
 #if AVALONIA
-using Avalonia.Media;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 #else
-using System.Windows;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
@@ -22,10 +18,7 @@ namespace Nickelony.Samples;
 internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 {
 	private TextRunStyle _functionStyle;
-	private SemanticTokenStyleSet? _importedStyles;
-
-	// The styles that the imported rules resolved, so a draw of a line converts each distinct style once; the colorizer calls on the UI thread.
-	private readonly Dictionary<TextMateTokenStyle, TextRunStyle> _converted = [];
+	private ThemeSemanticTokenStyleResolver? _importedResolver;
 
 	/// <param name="theme">The theme whose function color the style takes.</param>
 	internal FunctionTokenStyleResolver(SampleTheme theme) => ApplyTheme(theme);
@@ -38,40 +31,17 @@ internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_functionStyle = CreateStyle(theme);
-		_importedStyles = theme.SemanticStyles;
-
-		_converted.Clear();
+		_importedResolver = theme.SemanticStyles is { } styles ? new ThemeSemanticTokenStyleResolver(styles) : null;
 	}
 
 	public TextRunStyle Resolve(SemanticToken token)
 	{
-		if (_importedStyles is null)
-			return token.Type == SemanticTokenTypes.Function ? _functionStyle : default;
+		if (_importedResolver is { } imported)
+			return imported.Resolve(token);
 
-		TextMateTokenStyle style = _importedStyles.Resolve(token.Type, token.Modifiers);
-
-		if (!style.HasFormatting)
-			return default;
-
-		if (!_converted.TryGetValue(style, out TextRunStyle converted))
-			_converted[style] = converted = Convert(style);
-
-		return converted;
+		return token.Type == SemanticTokenTypes.Function ? _functionStyle : default;
 	}
 
 	private static TextRunStyle CreateStyle(SampleTheme theme) =>
 		new(Foreground: theme.Function.ToBrush(), IsBold: true, IsItalic: false, TextDecorations: null);
-
-	private static TextRunStyle Convert(TextMateTokenStyle style)
-	{
-		return new(
-			Foreground: style.Foreground?.ToBrush(),
-			IsBold: style.IsBold,
-			IsItalic: style.IsItalic,
-
-			TextDecorations: style.IsUnderline ? TextDecorations.Underline
-				: style.IsStrikethrough ? TextDecorations.Strikethrough
-				: null
-		);
-	}
 }

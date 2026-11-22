@@ -184,6 +184,13 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensControl
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensController.Colorizer.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensColorizer!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensController.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.SemanticTokensControllerFactory
+Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ThemeSemanticTokenStyleResolver
+Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ThemeSemanticTokenStyleResolver.LanguageId.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ThemeSemanticTokenStyleResolver.LanguageId.set -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ThemeSemanticTokenStyleResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken! token) -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
+Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ThemeSemanticTokenStyleResolver.Styles.get -> Nickelony.CodeKit.Themes.SemanticTokenStyleSet!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ThemeSemanticTokenStyleResolver.Styles.set -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens.ThemeSemanticTokenStyleResolver.ThemeSemanticTokenStyleResolver(Nickelony.CodeKit.Themes.SemanticTokenStyleSet! styles, string? languageId = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp.SignatureHelpControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp.SignatureHelpPresenter
 Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp.SignatureHelpPresenter.Dismissed -> System.EventHandler?

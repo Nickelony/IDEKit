@@ -169,6 +169,8 @@ public sealed class ProjectReferenceGuardTests
 				"CodeKit.Editor.{Engine}",
 				"CodeKit.LanguageFeatures",
 				"CodeKit.LanguageFeatures.Controllers",
+				"CodeKit.TextMate",
+				"CodeKit.Themes",
 				"Toolkit.AsyncCoordination",
 				"Toolkit.AsyncCoordination.{Engine}",
 				"Toolkit.ColorSpaces",

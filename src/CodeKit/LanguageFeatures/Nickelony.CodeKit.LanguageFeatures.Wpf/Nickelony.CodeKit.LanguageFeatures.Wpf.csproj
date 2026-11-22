@@ -20,6 +20,8 @@
 		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor.Wpf\Nickelony.CodeKit.Editor.Wpf.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
+		<ProjectReference Include="..\..\TextMate\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
+		<ProjectReference Include="..\..\Themes\Nickelony.CodeKit.Themes\Nickelony.CodeKit.Themes.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />

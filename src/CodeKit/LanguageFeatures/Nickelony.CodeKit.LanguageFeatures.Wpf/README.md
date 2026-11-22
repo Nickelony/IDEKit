@@ -77,6 +77,7 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
   `CompletionPresenterPopupBackground`, which a host overrides in the resources of its application, as the
   [editor and drawn-surface keys](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingEditorKeysGuide.md) lists.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature payload.
+  `ThemeSemanticTokenStyleResolver` styles the tokens with the semantic styles of an imported color theme.
 - The controllers whose request logic names no engine type come from
   `Nickelony.CodeKit.LanguageFeatures.Controllers`. This package adds the factories that read the control and
   the presenters that show the results.

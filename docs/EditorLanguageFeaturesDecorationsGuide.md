@@ -10,6 +10,12 @@ the text view renders. The host adds it to the text view's line transformers and
 torn down, for example when the editor is closed or the view is replaced. The removal needs no unsubscribe,
 because the colorizer registers no event handlers.
 
+A host with a color theme of Visual Studio Code needs no resolver of its own: `ThemeSemanticTokenStyleResolver`
+resolves each token through the `SemanticTokenStyleSet` of `ColorTheme.SemanticStyles`, converts the result to the
+brush and the decorations of the engine, and shares one brush among the tokens that resolve alike. Assign the
+`Styles` of the next theme and redraw the text view to switch themes, and set `LanguageId` for the rules that name
+a language. A token that no rule styles resolves to a style without formatting, so the TextMate colors show through.
+
 A host that colors the tokens of a source creates the whole wiring with
 `SemanticTokensControllerFactory.Create`, which adds a colorizer to the text area's view and subscribes it to
 the tokens that an `ISemanticTokensSource` publishes for one document URI. The first delivery carries the

@@ -133,6 +133,11 @@ highlighting.Theme = theme.TokenTheme;          // the TextMate rules
 TextMateTokenStyle style = theme.SemanticStyles.Resolve(token.Type, token.Modifiers);
 ```
 
+A host that colors semantic tokens with `SemanticTokensColorizer` passes it a
+`ThemeSemanticTokenStyleResolver` over `theme.SemanticStyles` instead of resolving each token itself, as the
+[semantic tokens](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) section of the language-features
+guide describes.
+
 - **The syntax is the one Visual Studio Code reads.** Comments and trailing commas are allowed.
 - **An `include` names another theme file.** Its path is relative to the folder of the file that names it. The
   including file wins a color, and its rules come after the included rules. A chain that leads back to a file,

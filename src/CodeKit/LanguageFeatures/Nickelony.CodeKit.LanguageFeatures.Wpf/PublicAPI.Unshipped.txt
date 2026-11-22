@@ -180,6 +180,13 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController.Colorizer.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensColorizer!
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensController.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.SemanticTokensControllerFactory
+Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ThemeSemanticTokenStyleResolver
+Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ThemeSemanticTokenStyleResolver.LanguageId.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ThemeSemanticTokenStyleResolver.LanguageId.set -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ThemeSemanticTokenStyleResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken! token) -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
+Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ThemeSemanticTokenStyleResolver.Styles.get -> Nickelony.CodeKit.Themes.SemanticTokenStyleSet!
+Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ThemeSemanticTokenStyleResolver.Styles.set -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens.ThemeSemanticTokenStyleResolver.ThemeSemanticTokenStyleResolver(Nickelony.CodeKit.Themes.SemanticTokenStyleSet! styles, string? languageId = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Dismissed -> System.EventHandler?
