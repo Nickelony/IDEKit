@@ -1039,6 +1039,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.Dis
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleDocumentReplaced() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleTextChanged() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleViewportChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.IsEnabled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.IsEnabled.set -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.RunAsync(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens! lens, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.CodeLensControllerHooks() -> void

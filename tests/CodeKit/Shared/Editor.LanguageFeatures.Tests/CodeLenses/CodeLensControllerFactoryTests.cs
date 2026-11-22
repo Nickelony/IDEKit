@@ -249,6 +249,44 @@ public sealed class CodeLensControllerFactoryTests
 		}
 	}
 
+	[TestMethod]
+	public void IsEnabled_False_RemovesTheLenses_AndTrueDrawsThemAgain()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source, null);
+
+		using (window)
+		{
+			var provider = new ResolvingProvider([s_clicked]);
+
+			using CodeLensController controller = CodeLensControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				tryRunAsync: (_, _) => Task.FromResult(true),
+				presentation: null,
+				marginLines: null,
+
+				options: CodeLensControllerOptions.Default with
+				{
+					SettleDelay = TimeSpan.Zero,
+				},
+
+				logger: null
+			);
+
+			CodeLensGenerator generator = editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>().Single();
+
+			editor.TextArea.TextView.EnsureVisualLines();
+			DispatcherTestHelpers.PumpUntil(() => generator.Lenses.Count == 1);
+
+			controller.IsEnabled = false;
+			Assert.IsEmpty(generator.Lenses);
+
+			controller.IsEnabled = true;
+			DispatcherTestHelpers.PumpUntil(() => generator.Lenses.Count == 1);
+		}
+	}
+
 	private static CodeLensController Create(TextEditor editor, Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync, ILogger logger)
 	{
 		return CodeLensControllerFactory.Create(

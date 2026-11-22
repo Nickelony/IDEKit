@@ -384,6 +384,211 @@ public sealed class CodeLensControllerTests
 	}
 
 	[TestMethod]
+	public void IsEnabled_DefaultsToTrue()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+
+		Assert.IsTrue(controller.IsEnabled);
+	}
+
+	[TestMethod]
+	public void IsEnabled_False_CancelsTheRequestInFlight_ClearsTheLenses_AndAsksNothingMore()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Titled()];
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		PendingRequest request = host.StartHeldRequest(controller);
+
+		controller.IsEnabled = false;
+
+		Assert.IsFalse(controller.IsEnabled);
+		Assert.IsTrue(request.Token.IsCancellationRequested);
+		Assert.IsEmpty(host.Shown[^1]);
+
+		int requestCount = host.Provider.Requests.Count;
+		int shownCount = host.Shown.Count;
+
+		request.Complete([Titled()]);
+		controller.HandleTextChanged();
+		controller.HandleViewportChanged();
+		host.Provider.RaiseRefresh(FeatureRefreshKinds.CodeLenses);
+		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Settle();
+
+		Assert.HasCount(requestCount, host.Provider.Requests);
+		Assert.HasCount(shownCount, host.Shown, "The answer that was in flight is dropped, and nothing is shown while the lenses are off.");
+	}
+
+	[TestMethod]
+	public void IsEnabled_False_CancelsTheResolveCallsInFlight()
+	{
+		using var host = new Host();
+
+		host.Provider.ResolveGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		host.Provider.Answer = [new CodeLens(new TextRange(15, 0))];
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Provider.ResolveTokens.Count == 1);
+
+		controller.IsEnabled = false;
+
+		Assert.IsTrue(host.Provider.ResolveTokens[0].IsCancellationRequested);
+
+		host.Provider.ResolveGate.SetResult();
+		host.Settle();
+
+		Assert.IsEmpty(host.Shown[^1], "A lens that resolves after the lenses were turned off is not shown.");
+	}
+
+	[TestMethod]
+	public void IsEnabled_True_AsksAtOnce()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+		controller.IsEnabled = false;
+
+		int requestCount = host.Provider.Requests.Count;
+
+		host.Provider.Answer = [Titled()];
+		controller.IsEnabled = true;
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count > 0 && host.Shown[^1].Count == 1);
+
+		Assert.IsTrue(controller.IsEnabled);
+		Assert.HasCount(requestCount + 1, host.Provider.Requests);
+	}
+
+	[TestMethod]
+	public void IsEnabled_TurnedOffAndOn_AsksAgainForTheTextThatIsThereNow()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+		controller.IsEnabled = false;
+
+		host.Text = "changed while off";
+		controller.HandleTextChanged();
+
+		controller.IsEnabled = true;
+		host.Dispatcher.PumpUntil(() => host.Provider.Requests[^1].Request.DocumentText == "changed while off");
+
+		Assert.AreEqual("changed while off", host.Provider.Requests[^1].Request.DocumentText);
+	}
+
+	[TestMethod]
+	public void IsEnabled_AssignedTheValueItHas_DoesNothing()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+
+		int requestCount = host.Provider.Requests.Count;
+		int shownCount = host.Shown.Count;
+
+		controller.IsEnabled = true;
+		host.Settle();
+
+		Assert.HasCount(requestCount, host.Provider.Requests);
+		Assert.HasCount(shownCount, host.Shown);
+
+		controller.IsEnabled = false;
+		controller.IsEnabled = false;
+
+		Assert.HasCount(shownCount + 1, host.Shown, "Only the first assignment clears the lenses.");
+	}
+
+	[TestMethod]
+	public void IsEnabled_AfterTheDocumentWasReplacedOrTheControllerDisposed_ChangesNothing()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Titled()];
+
+		using CodeLensController replaced = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		replaced.HandleDocumentReplaced();
+
+		int shownCount = host.Shown.Count;
+		int requestCount = host.Provider.Requests.Count;
+
+		replaced.IsEnabled = false;
+		replaced.IsEnabled = true;
+		host.Settle();
+
+		Assert.IsTrue(replaced.IsEnabled);
+		Assert.HasCount(shownCount, host.Shown);
+		Assert.HasCount(requestCount, host.Provider.Requests);
+
+		using var otherHost = new Host();
+		CodeLensController disposed = otherHost.Create();
+
+		otherHost.Dispatcher.PumpUntilIdle();
+		disposed.Dispose();
+
+		int otherShownCount = otherHost.Shown.Count;
+
+		disposed.IsEnabled = false;
+
+		Assert.IsTrue(disposed.IsEnabled);
+		Assert.HasCount(otherShownCount, otherHost.Shown);
+	}
+
+	[TestMethod]
+	public void IsEnabled_FromAnotherThread_Throws()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+
+		Exception? failure = null;
+
+		var thread = new Thread(() =>
+		{
+			try
+			{
+				controller.IsEnabled = false;
+			}
+			catch (Exception exception)
+			{
+				failure = exception;
+			}
+		});
+
+		thread.Start();
+		thread.Join();
+
+		Assert.IsInstanceOfType<InvalidOperationException>(failure);
+		Assert.IsTrue(controller.IsEnabled);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WorksWhileTheLensesAreOff()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+		controller.IsEnabled = false;
+
+		CodeLens lens = Titled();
+
+		Assert.IsTrue(await controller.RunAsync(lens, TestContext.CancellationToken));
+		Assert.AreSame(lens.Command, Assert.ContainsSingle(host.Run));
+	}
+
+	[TestMethod]
 	public async Task RunAsync_HandsTheCommandOfALensToTheHost()
 	{
 		using var host = new Host();

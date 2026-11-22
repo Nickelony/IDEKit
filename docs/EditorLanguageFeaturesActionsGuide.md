@@ -102,6 +102,9 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   and an empty answer removes them.
 - A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server
   asks for new lenses.
+- `IsEnabled` turns the lenses off and on without losing the controller. Turning them off cancels the request and
+  the resolve calls in flight and removes the lenses, and turning them on asks at once.
+  `RunAsync` keeps working while the lenses are off.
 - `CodeLensPresentationOptions.Style` draws the lenses. The default is text in the color of the key
   `CodeLensControllerFactoryLensForeground`, and `LensesShown` reports the lenses on show each time they
   change.

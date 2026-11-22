@@ -40,6 +40,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
 /// <item>
 /// <description><see cref="RunAsync"/> runs the command of a lens the user chose, resolving it first when it has no text.</description>
 /// </item>
+/// <item>
+/// <description><see cref="IsEnabled"/> turns the lenses off and on without losing the controller.</description>
+/// </item>
 /// </list>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -80,6 +83,7 @@ public sealed partial class CodeLensController : IDisposable
 
 	// Set once the editor replaced its document: a request must never carry another document's text under the fixed id.
 	private bool _isDocumentReplaced;
+	private bool _isEnabled = true;
 
 	/// <param name="documentUri">
 	/// The document
@@ -147,6 +151,40 @@ public sealed partial class CodeLensController : IDisposable
 		dispatcher.Post(() => _ = RequestAsync());
 	}
 
+	/// <summary>Whether the controller asks for lenses and shows them; defaults to <see langword="true"/>.</summary>
+	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <remarks>
+	/// Setting it to <see langword="false"/> cancels the request in flight and the resolve calls, and removes the
+	/// shown lenses. Setting it to <see langword="true"/> asks at once. A host binds it to a command, so the user
+	/// turns the lenses off without losing the controller. <see cref="RunAsync"/> keeps working while they are off.
+	/// </remarks>
+	public bool IsEnabled
+	{
+		get => _isEnabled;
+		set
+		{
+			if (_lifetime.IsDisposed || _isDocumentReplaced || _isEnabled == value)
+				return;
+
+			_dispatcher.VerifyAccess();
+
+			_isEnabled = value;
+
+			CancelResolveCalls();
+			_viewportDebouncer.Cancel();
+			_lifetime.CancelAndInvalidate();
+			_lifetime.AdvanceGeneration();
+			_debouncer.Cancel();
+
+			_list = null;
+
+			if (value)
+				_ = RequestAsync();
+			else
+				Show([]);
+		}
+	}
+
 	/// <summary>
 	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
 	/// </summary>
@@ -167,7 +205,8 @@ public sealed partial class CodeLensController : IDisposable
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
 
-		_debouncer.Arm(() => _ = RequestAsync());
+		if (_isEnabled)
+			_debouncer.Arm(() => _ = RequestAsync());
 	}
 
 	/// <summary>
@@ -181,7 +220,7 @@ public sealed partial class CodeLensController : IDisposable
 	/// </remarks>
 	public void HandleViewportChanged()
 	{
-		if (_lifetime.IsDisposed || _isDocumentReplaced)
+		if (_lifetime.IsDisposed || _isDocumentReplaced || !_isEnabled)
 			return;
 
 		_dispatcher.VerifyAccess();
@@ -281,14 +320,14 @@ public sealed partial class CodeLensController : IDisposable
 
 		_dispatcher.Post(() =>
 		{
-			if (!_lifetime.IsDisposed && !_isDocumentReplaced)
+			if (!_lifetime.IsDisposed && !_isDocumentReplaced && _isEnabled)
 				_ = RequestAsync();
 		});
 	}
 
 	private async Task RequestAsync()
 	{
-		if (_lifetime.IsDisposed || _isDocumentReplaced)
+		if (_lifetime.IsDisposed || _isDocumentReplaced || !_isEnabled)
 			return;
 
 		// The request supersedes the outstanding one before it reads the text, and its generation is taken before the read, so an edit that
