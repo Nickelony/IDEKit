@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Themes;
 #if AVALONIA
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -18,7 +19,9 @@ namespace Nickelony.Samples;
 internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 {
 	private TextRunStyle _functionStyle;
-	private ThemeSemanticTokenStyleResolver? _importedResolver;
+	private readonly ThemeSemanticTokenStyleResolver _importedResolver = new(SemanticTokenStyleSet.Empty);
+
+	private bool _hasImportedStyles;
 
 	/// <param name="theme">The theme whose function color the style takes.</param>
 	internal FunctionTokenStyleResolver(SampleTheme theme) => ApplyTheme(theme);
@@ -31,13 +34,16 @@ internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_functionStyle = CreateStyle(theme);
-		_importedResolver = theme.SemanticStyles is { } styles ? new ThemeSemanticTokenStyleResolver(styles) : null;
+		_hasImportedStyles = theme.SemanticStyles is not null;
+
+		if (theme.SemanticStyles is { } styles)
+			_importedResolver.Styles = styles;
 	}
 
 	public TextRunStyle Resolve(SemanticToken token)
 	{
-		if (_importedResolver is { } imported)
-			return imported.Resolve(token);
+		if (_hasImportedStyles)
+			return _importedResolver.Resolve(token);
 
 		return token.Type == SemanticTokenTypes.Function ? _functionStyle : default;
 	}
