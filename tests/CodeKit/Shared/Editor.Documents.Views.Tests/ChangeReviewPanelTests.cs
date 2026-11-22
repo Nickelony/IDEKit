@@ -515,6 +515,23 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
+	public void Labels_ChangedWhileATemplatedPanelShowsNoSession_WordTheRestoreButtonToo()
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.AreEqual("_Undo accepted", panel.RestorePart!.Content);
+
+			panel.Labels = s_german;
+
+			Assert.AreEqual("_Alle annehmen", panel.AcceptAllPart!.Content);
+			Assert.AreEqual("_Angenommenes zuruecknehmen", panel.RestorePart.Content);
+			Assert.AreEqual(string.Empty, panel.StatusText);
+		}
+	}
+
+	[TestMethod]
 	public void Labels_OfAPanelThatShowsNoReview_LeaveTheStatusEmpty()
 	{
 		var panel = new ChangeReviewPanel { Labels = s_german };

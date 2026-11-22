@@ -252,13 +252,15 @@ public sealed partial class ChangeReviewPanel
 
 	private string DescribeFailure(string message) => string.Format(CultureInfo.CurrentCulture, Labels.FailureFormat, message);
 
-	// A change of the labels words the status line and the restore button again. A panel that never showed a review keeps its empty status.
+	// A change of the labels words the restore button and the status line again. The restore button is worded even before a session, because
+	// applying the template sets its caption. A panel that never showed a review keeps its empty status.
 	private void HandleLabelsChanged()
 	{
+		UpdateRestore(_shownDocuments ?? []);
+
 		if (_shownDocuments is not { } documents)
 			return;
 
-		UpdateRestore(documents);
 		SetStatusText(_failureMessage is { } message ? DescribeFailure(message) : DescribeStatus(documents, _lastResult));
 	}
 
