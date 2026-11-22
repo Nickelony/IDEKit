@@ -172,7 +172,7 @@ internal static partial class DocumentationModel
 		return violations;
 	}
 
-	/// <summary>Finds the text files of the repository that contain a text.</summary>
+	/// <summary>Finds the text files of the repository that contain a text, JSON, plain text, XAML and ignore files included.</summary>
 	/// <param name="text">The text to find, matched by ordinal comparison.</param>
 	/// <param name="exceptFile">The repository path of a file that is not read, such as the file the text names.</param>
 	/// <returns>The repository path of each file that holds the text, in order.</returns>
@@ -180,7 +180,7 @@ internal static partial class DocumentationModel
 	{
 		List<string> paths = [];
 
-		foreach (string file in SpellingFiles())
+		foreach (string file in NameScanFiles())
 		{
 			string path = RepoPath(file);
 
@@ -475,6 +475,22 @@ internal static partial class DocumentationModel
 	{
 		string[] files = [.. DocumentationFiles(), .. SourceFiles(), .. ExternalMemberDocs(), .. XmlCommentFiles(), .. HashCommentFiles()];
 		return [.. files.Distinct(StringComparer.Ordinal).OrderBy(file => file, StringComparer.Ordinal)];
+	}
+
+	// A reference to a name can sit in any text file, so the scan for a name adds the JSON, plain text, XAML and ignore files.
+	private static string[] NameScanFiles()
+	{
+		string[] extra =
+		[
+			.. Walk(RepositoryPaths.Root(), "*.json", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.txt", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.xaml", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.axaml", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), ".gitignore", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), ".gitattributes", SearchOption.AllDirectories),
+		];
+
+		return [.. SpellingFiles().Concat(extra).Distinct(StringComparer.Ordinal).OrderBy(file => file, StringComparer.Ordinal)];
 	}
 
 	private static IEnumerable<(string Text, int Line)> XmlCommentLines(string path)

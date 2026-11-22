@@ -188,7 +188,8 @@ agent worktrees), a machine-owned manifest such as `PublicAPI.*.txt`, anything v
    `<remarks>` only for what it adds.
 3. **No history or process.** State what the code does and what it guards against, never how it got there.
    `DocumentationGuardTests` bans the history words it lists, and a review catches the rest. No review, plan,
-   wave, phase or test id.
+   wave, phase or test id, except in `REVIEW_FINDINGS.md`, as [Living documentation](#living-documentation)
+   says.
 4. **No filler or narration.** `DocumentationGuardTests` bans the padding phrases it lists. A comment never
    addresses the reader; a page may say "you" where the imperative does not fit.
 5. **No walls of text.** A run past its [aim](#documentation-shape) is split. A `<remarks>` passage past its aim
@@ -302,7 +303,8 @@ the few facts the signature does not carry. Install and a first successful comma
   served its purpose is deleted, not kept. Completed work appears in neither file, and nothing else in the tree
   records history, except `REVIEW_FINDINGS.md` at the root, which the owner keeps: one section per review, and per
   finding the commit that fixed it or the reason it was not changed. It is not in the live set, no file but this one
-  names it, and the owner deletes a section when it has served its purpose.
+  and the guard that checks this rule names it, and the owner deletes a section when it has served its
+  purpose.
 - A design note that outlives its originating wave is rewritten as durable rationale. The wave identifiers and
   file-by-file estimates come out, and the model and the rejected alternatives stay. The note lives in `docs/`,
   and the guide that owns its topic links it. `docs/KeyBindingContextDesign.md` is the worked example.
