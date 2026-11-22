@@ -1,11 +1,14 @@
 using Nickelony.CodeKit.Editor.Zoom;
 #if AVALONIA
+using Avalonia;
+using Avalonia.Input;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Zoom;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
@@ -122,6 +125,161 @@ public sealed class WheelZoomSubscriptionTests
 		Assert.IsFalse(wheel.Handled);
 	}
 #endif // !AVALONIA
+
+#if AVALONIA
+	[TestMethod]
+	public void ACtrlWheelTurn_WhileEnabled_ZoomsAndIsHandled()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor);
+
+		PointerWheelEventArgs wheel = RaiseWheel(editor, KeyModifiers.Control, Notch);
+
+		Assert.IsTrue(wheel.Handled);
+		Assert.AreEqual(15.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void ACtrlWheelTurn_WhileDisabled_ChangesNothingAndStaysUnhandled()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor) { IsEnabled = false };
+
+		PointerWheelEventArgs wheel = RaiseWheel(editor, KeyModifiers.Control, Notch);
+
+		Assert.IsFalse(wheel.Handled, "The turn stays unhandled, so the editor scrolls.");
+		Assert.AreEqual(14.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void AWheelTurnWithoutCtrl_ChangesNothingAndStaysUnhandled()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor);
+
+		PointerWheelEventArgs wheel = RaiseWheel(editor, KeyModifiers.None, Notch);
+
+		Assert.IsFalse(wheel.Handled);
+		Assert.AreEqual(14.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void ACtrlWheelTurn_AfterTheSubscriptionIsDisposed_StaysUnhandled()
+	{
+		TextEditor editor = CreateEditor(14.0);
+		var zoom = new WheelZoomSubscription(editor);
+
+		zoom.Dispose();
+
+		PointerWheelEventArgs wheel = RaiseWheel(editor, KeyModifiers.Control, Notch);
+
+		Assert.IsFalse(wheel.Handled);
+		Assert.AreEqual(14.0, editor.FontSize);
+	}
+
+	private static PointerWheelEventArgs RaiseWheel(TextEditor editor, KeyModifiers modifiers, double deltaY)
+	{
+		var wheel = new PointerWheelEventArgs(
+			source: editor,
+			pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+			rootVisual: editor,
+			rootVisualPosition: default,
+			timestamp: 0UL,
+			properties: new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+			modifiers: modifiers,
+			delta: new Vector(0.0, deltaY)
+		);
+
+		editor.RaiseEvent(wheel);
+
+		return wheel;
+	}
+#else
+	[TestMethod]
+	public void ACtrlWheelTurn_WhileEnabled_ZoomsAndIsHandled()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor);
+		using var control = ControlKeyScope.Press();
+
+		MouseWheelEventArgs wheel = RaiseWheel(editor, Notch);
+
+		Assert.IsTrue(wheel.Handled);
+		Assert.AreEqual(15.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void ACtrlWheelTurn_WhileDisabled_ChangesNothingAndStaysUnhandled()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor) { IsEnabled = false };
+		using var control = ControlKeyScope.Press();
+
+		MouseWheelEventArgs wheel = RaiseWheel(editor, Notch);
+
+		Assert.IsFalse(wheel.Handled, "The turn stays unhandled, so the editor scrolls.");
+		Assert.AreEqual(14.0, editor.FontSize);
+	}
+
+	private static MouseWheelEventArgs RaiseWheel(TextEditor editor, double delta)
+	{
+		var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, (int)delta)
+		{
+			RoutedEvent = UIElement.PreviewMouseWheelEvent,
+			Source = editor,
+		};
+
+		editor.RaiseEvent(wheel);
+
+		return wheel;
+	}
+
+	// WPF reads Keyboard.Modifiers from the key state of the thread, so the scope sets that state and restores it on dispose.
+	private sealed class ControlKeyScope : IDisposable
+	{
+		private const int VirtualKeyControl = 0x11;
+		private const int VirtualKeyLeftControl = 0xA2;
+		private const byte KeyDownFlag = 0x80;
+
+		private readonly byte[] _savedState;
+
+		private ControlKeyScope(byte[] savedState) => _savedState = savedState;
+
+		[DllImport("user32.dll")]
+		private static extern bool GetKeyboardState(byte[] keyState);
+
+		[DllImport("user32.dll")]
+		private static extern bool SetKeyboardState(byte[] keyState);
+
+		public static ControlKeyScope Press()
+		{
+			var state = new byte[256];
+
+			if (!GetKeyboardState(state))
+				Assert.Inconclusive("The key state of the thread cannot be read in this session.");
+
+			var scope = new ControlKeyScope((byte[])state.Clone());
+
+			state[VirtualKeyControl] = KeyDownFlag;
+			state[VirtualKeyLeftControl] = KeyDownFlag;
+
+			if (!SetKeyboardState(state) || Keyboard.Modifiers != ModifierKeys.Control)
+			{
+				scope.Dispose();
+				Assert.Inconclusive("The key state of the thread cannot be set in this session.");
+			}
+
+			return scope;
+		}
+
+		public void Dispose() => SetKeyboardState(_savedState);
+	}
+#endif // AVALONIA
 
 	[TestMethod]
 	public void IsEnabled_DefaultsToTrue()
