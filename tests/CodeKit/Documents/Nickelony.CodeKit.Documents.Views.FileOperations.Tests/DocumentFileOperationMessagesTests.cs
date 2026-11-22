@@ -26,7 +26,7 @@ public sealed class DocumentFileOperationMessagesTests
 			("FileNotEmptyFormat", "The file \"{0}\" is not empty."),
 			("UnsavedFormat", "\"{0}\" has unsaved changes."),
 			("UnsavedManyFormat", "\"{0}\" and {1} more documents have unsaved changes."),
-			("NoReason", "The operation did not complete."),
+			("NoReasonFormat", "The operation did not complete ({0})"),
 		];
 
 		Assert.HasCount(expected.Length, s_texts, "Every text of the record is pinned here, so a new one needs a row.");
@@ -64,6 +64,7 @@ public sealed class DocumentFileOperationMessagesTests
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { MoveLeaseFormat = "{0} {1}" });
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedFormat = "{1} ungespeichert" });
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedManyFormat = "{0} und {2}" });
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { NoReasonFormat = "{1}" });
 		Assert.AreEqual("{1} von {0}", (DocumentFileOperationMessages.Default with { MoveFailedFormat = "{1} von {0}" }).MoveFailedFormat);
 	}
 }

@@ -13,8 +13,8 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Docu
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Equals(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? other) -> bool
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Moved.get -> System.Func<Nickelony.Toolkit.FileOperations.FileOperationStep!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Moved.init -> void
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.NoReason.get -> string!
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.NoReason.init -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.NoReasonFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.NoReasonFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.FailedAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask

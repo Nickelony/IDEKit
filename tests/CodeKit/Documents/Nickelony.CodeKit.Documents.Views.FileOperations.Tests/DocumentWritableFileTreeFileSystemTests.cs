@@ -404,10 +404,10 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task Move_OfADocumentThatTheStoreRefusedWithoutAReason_ReportsTheNoReasonText()
+	public async Task Move_OfADocumentThatTheStoreRefusedWithoutAReason_ReportsTheNoReasonTextWithTheOutcome()
 	{
 		await using DocumentFileTestHost host = new(
-			messages: DocumentFileOperationMessages.Default with { MoveFailedFormat = "{0} blieb: {1}", NoReason = "Grund unbekannt" }
+			messages: DocumentFileOperationMessages.Default with { MoveFailedFormat = "{0} blieb: {1}", NoReasonFormat = "Grund unbekannt: {0}" }
 		);
 
 		string source = host.Write("a.txt", "alpha");
@@ -417,7 +417,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: false)));
 
-		Assert.AreEqual("a.txt blieb: Grund unbekannt", failure.Message);
+		Assert.AreEqual("a.txt blieb: Grund unbekannt: DestinationExists", failure.Message);
 	}
 
 	[TestMethod]

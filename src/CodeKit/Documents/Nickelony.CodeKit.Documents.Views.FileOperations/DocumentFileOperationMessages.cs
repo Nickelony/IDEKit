@@ -24,7 +24,7 @@ public sealed record DocumentFileOperationMessages
 	private string _fileNotEmptyFormat = "The file \"{0}\" is not empty.";
 	private string _unsavedFormat = "\"{0}\" has unsaved changes.";
 	private string _unsavedManyFormat = "\"{0}\" and {1} more documents have unsaved changes.";
-	private string _noReason = "The operation did not complete.";
+	private string _noReasonFormat = "The operation did not complete ({0})";
 
 	/// <summary>The English texts.</summary>
 	public static DocumentFileOperationMessages Default { get; } = new();
@@ -35,8 +35,8 @@ public sealed record DocumentFileOperationMessages
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks>
-	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReason"/> when it gave
-	/// none.
+	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReasonFormat"/> when it
+	/// gave none.
 	/// </remarks>
 	public string MoveFailedFormat
 	{
@@ -79,8 +79,8 @@ public sealed record DocumentFileOperationMessages
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks>
-	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReason"/> when it gave
-	/// none.
+	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReasonFormat"/> when it
+	/// gave none.
 	/// </remarks>
 	public string DeleteFailedFormat
 	{
@@ -154,13 +154,18 @@ public sealed record DocumentFileOperationMessages
 	}
 
 	/// <summary>
-	/// The reason that a failure of a move or a delete reports when the store gave none; defaults to <c>The operation did
-	/// not complete.</c>.
+	/// The composite format of the reason that a failure of a move or a delete reports when the store gave none; defaults to
+	/// <c>The operation did not complete ({0})</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string NoReason
+	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <remarks>
+	/// <c>{0}</c> is the English name of the outcome that the store reported, such as <c>DestinationExists</c>, which a
+	/// translation may leave out.
+	/// </remarks>
+	public string NoReasonFormat
 	{
-		get => _noReason;
-		init => _noReason = value ?? throw new ArgumentNullException(nameof(NoReason));
+		get => _noReasonFormat;
+		init => _noReasonFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(NoReasonFormat)), nameof(NoReasonFormat), 1);
 	}
 }

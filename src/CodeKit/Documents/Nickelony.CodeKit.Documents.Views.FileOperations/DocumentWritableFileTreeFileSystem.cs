@@ -154,7 +154,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			.StoreResult;
 
 		if (result.Outcome is not (DocumentRenameOutcome.Renamed or DocumentRenameOutcome.NoChange))
-			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Failure));
+			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Outcome, result.Failure));
 	}
 
 	// An item that no document tracks is moved by the inner file system, which would replace the item at the destination under a
@@ -194,7 +194,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.MoveLeaseFormat, Path.GetFileName(sourcePath)));
 
 		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange))
-			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Failure));
+			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Outcome, result.Failure));
 	}
 
 	private void DeleteFile(string path, bool onlyIfEmpty)
@@ -213,7 +213,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteUnpublishedFormat, Path.GetFileName(path)));
 
 		if (result.Outcome != DocumentDeleteOutcome.Deleted)
-			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Failure));
+			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Outcome, result.Failure));
 	}
 
 	private void DeleteFolder(string path, bool onlyIfEmpty)
@@ -230,9 +230,13 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));
 
 		if (result.Outcome != DocumentFolderDeleteOutcome.Deleted)
-			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Failure));
+			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Outcome, result.Failure));
 	}
 
-	private string DescribeFailure(string format, string path, DocumentOperationFailure? failure) =>
-		string.Format(CultureInfo.CurrentCulture, format, Path.GetFileName(path), failure?.Message ?? _messages.NoReason);
+	private string DescribeFailure(string format, string path, Enum outcome, DocumentOperationFailure? failure)
+	{
+		string reason = failure?.Message ?? string.Format(CultureInfo.CurrentCulture, _messages.NoReasonFormat, outcome);
+
+		return string.Format(CultureInfo.CurrentCulture, format, Path.GetFileName(path), reason);
+	}
 }
