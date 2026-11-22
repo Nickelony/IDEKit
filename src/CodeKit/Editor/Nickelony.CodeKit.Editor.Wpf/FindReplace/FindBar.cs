@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
@@ -15,6 +16,15 @@ public partial class FindBar : Control
 	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
 	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(FindBar));
+
+	/// <summary>Identifies the <see cref="Labels"/> dependency property.</summary>
+	public static readonly DependencyProperty LabelsProperty = DependencyProperty.Register(
+		name: nameof(Labels),
+		propertyType: typeof(FindBarLabels),
+		ownerType: typeof(FindBar),
+		typeMetadata: new FrameworkPropertyMetadata(FindBarLabels.Default, static (bar, _) => ((FindBar)bar).HandleLabelsChanged()),
+		validateValueCallback: static value => value is not null
+	);
 
 	private static readonly DependencyPropertyKey s_isReplaceVisiblePropertyKey = DependencyProperty.RegisterReadOnly(
 		name: nameof(IsReplaceVisible),
@@ -50,6 +60,18 @@ public partial class FindBar : Control
 	{
 		get => (CornerRadius)GetValue(CornerRadiusProperty);
 		set => SetValue(CornerRadiusProperty, value);
+	}
+
+	/// <summary>
+	/// The names, tooltips, counter texts and captions of the bar, and the reasons of its controller; defaults to
+	/// <see cref="FindBarLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>A change applies to the bar at once, and the default template binds its captions to it.</remarks>
+	public FindBarLabels Labels
+	{
+		get => (FindBarLabels)GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
 	}
 
 	/// <summary>
@@ -115,35 +137,10 @@ public partial class FindBar : Control
 			SummaryPart.ToolTip = toolTip;
 	}
 
-	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
-	private void DescribeParts(PartSet parts)
+	private static void SetPartDescription(Control part, string name, string tooltip)
 	{
-		(Control? Part, string Name, string ToolTip)[] described =
-		[
-			(FindBoxPart, "Find", "Find"),
-			(ReplaceBoxPart, "Replace with", "Replace"),
-			(MatchCasePart, "Match case", "Match case (Alt+C)"),
-			(_matchWholeWord, "Match whole word", "Match whole word (Alt+W)"),
-			(_useRegex, "Use regular expression", "Use regular expression (Alt+R)"),
-			(_preserveCase, "Preserve case", "Preserve case (Alt+P)"),
-			(_selectionScope, "Find in selection", "Find in selection (Alt+L)"),
-			(_replaceToggle, "Show replace", "Show replace"),
-			(parts.Previous, "Previous match", "Previous match (Shift+Enter)"),
-			(parts.Next, "Next match", "Next match (Enter)"),
-			(parts.Close, "Close", "Close (Esc)"),
-			(parts.Replace, "Replace", "Replace (Enter)"),
-			(parts.ReplaceAll, "Replace all", "Replace all (Ctrl+Alt+Enter)"),
-		];
-
-		// A part shows a glyph or a short word, so the name that assistive technology reads is the label of the part, and the tooltip adds the key.
-		foreach ((Control? part, string name, string toolTip) in described)
-		{
-			if (part is null)
-				continue;
-
-			AutomationProperties.SetName(part, name);
-			part.ToolTip = toolTip;
-		}
+		AutomationProperties.SetName(part, name);
+		part.ToolTip = tooltip;
 	}
 
 	private void SubscribeText(TextBox? box, Action edited)
@@ -229,6 +226,6 @@ public partial class FindBar : Control
 
 		protected override string GetClassNameCore() => nameof(FindBar);
 
-		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : owner.Labels.AutomationName;
 	}
 }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
@@ -49,14 +50,14 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </remarks>
 public sealed class FindController
 {
-	private const string TimedOutMessage = "The search took too long. Use a simpler pattern.";
-
 	private static readonly IReadOnlyList<TextIncrementalEdit> s_noEdits = [];
 
 	private static readonly TimeSpan s_shortestAttempt = TimeSpan.FromMilliseconds(1);
 
 	private readonly IUiDispatcher? _dispatcher;
 	private readonly List<TextRange> _matches = [];
+
+	private FindBarLabels _labels = FindBarLabels.Default;
 
 	private FindQuery _query = FindQuery.Empty;
 
@@ -66,6 +67,8 @@ public sealed class FindController
 
 	private TimeSpan _matchTimeout = TimeSpan.FromSeconds(5);
 	private TimeSpan _matchBudget = TimeSpan.FromMilliseconds(250);
+
+	private string? _patternFailureMessage;
 
 	private int _generation;
 	private CancellationTokenSource? _background;
@@ -82,6 +85,19 @@ public sealed class FindController
 	/// or <see langword="null"/> to run every search on the calling thread.
 	/// </param>
 	public FindController(IUiDispatcher? dispatcher) => _dispatcher = dispatcher;
+
+	/// <summary>The texts of <see cref="FailureMessage"/>; defaults to <see cref="FindBarLabels.Default"/>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>The setting applies to a failure that is already reported, and it raises no <see cref="Changed"/>.</remarks>
+	public FindBarLabels Labels
+	{
+		get => _labels;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_labels = value;
+		}
+	}
 
 	/// <summary>Raised after the matches, the current match or the failure changed.</summary>
 	public event EventHandler? Changed;
@@ -216,8 +232,22 @@ public sealed class FindController
 	/// <summary>Why the last evaluation found nothing, or <see cref="FindFailureKind.None"/> when it ran.</summary>
 	public FindFailureKind FailureKind { get; private set; }
 
-	/// <summary>The reason for <see cref="FailureKind"/>, or <see langword="null"/> when the find ran.</summary>
-	public string? FailureMessage { get; private set; }
+	/// <summary>
+	/// The reason for <see cref="FailureKind"/>, in the words of <see cref="Labels"/>, or <see langword="null"/> when
+	/// the find ran.
+	/// </summary>
+	/// <remarks>
+	/// The reason of <see cref="FindFailureKind.InvalidPattern"/> is the message of the regular expression parser,
+	/// which <see cref="Labels"/> does not translate.
+	/// </remarks>
+	public string? FailureMessage =>
+		FailureKind switch
+		{
+			FindFailureKind.TimedOut => _labels.SearchTimedOut,
+			FindFailureKind.ResultTooLarge => string.Format(CultureInfo.CurrentCulture, _labels.ReplaceTooLargeFormat, MaxReplaceResultLength),
+			FindFailureKind.InvalidPattern => _patternFailureMessage,
+			_ => null,
+		};
 
 	/// <summary>Makes the match that follows a selection current, wrapping to the first match after the last.</summary>
 	/// <param name="selection">The selection of the editor; the search starts at its end.</param>
@@ -317,7 +347,7 @@ public sealed class FindController
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			Fail(FindFailureKind.TimedOut, TimedOutMessage);
+			Fail(FindFailureKind.TimedOut);
 			return null;
 		}
 	}
@@ -384,17 +414,14 @@ public sealed class FindController
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			Fail(FindFailureKind.TimedOut, TimedOutMessage);
+			Fail(FindFailureKind.TimedOut);
 			return s_noEdits;
 		}
 
 		if (!isTooLarge)
 			return edits;
 
-		Fail(
-			FindFailureKind.ResultTooLarge,
-			$"Replace All would make the text longer than {MaxReplaceResultLength:N0} characters, so nothing was replaced."
-		);
+		Fail(FindFailureKind.ResultTooLarge);
 
 		return s_noEdits;
 	}
@@ -419,7 +446,7 @@ public sealed class FindController
 
 		HasMoreMatches = false;
 		FailureKind = FindFailureKind.None;
-		FailureMessage = null;
+		_patternFailureMessage = null;
 
 		CurrentIndex = -1;
 
@@ -530,7 +557,7 @@ public sealed class FindController
 		if (outcome.FailureKind != FindFailureKind.None)
 		{
 			FailureKind = outcome.FailureKind;
-			FailureMessage = outcome.FailureMessage;
+			_patternFailureMessage = outcome.PatternFailureMessage;
 
 			return;
 		}
@@ -587,14 +614,14 @@ public sealed class FindController
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			return expiresSoftly ? SearchOutcome.OverBudget : SearchOutcome.Failed(FindFailureKind.TimedOut, TimedOutMessage);
+			return expiresSoftly ? SearchOutcome.OverBudget : SearchOutcome.Failed(FindFailureKind.TimedOut, patternMessage: null);
 		}
 		catch (ArgumentException exception)
 		{
 			return SearchOutcome.Failed(FindFailureKind.InvalidPattern, exception.Message);
 		}
 
-		return new SearchOutcome(matches, HasMoreMatches: hasMore, FailureKind: FindFailureKind.None, FailureMessage: null, IsOverBudget: false);
+		return new SearchOutcome(matches, HasMoreMatches: hasMore, FailureKind: FindFailureKind.None, PatternFailureMessage: null, IsOverBudget: false);
 	}
 
 	// Calls the visitor for each match inside the scope in text order, and stops when it answers false. Answers whether the limit ended the walk
@@ -645,15 +672,15 @@ public sealed class FindController
 		List<TextRange> Matches,
 		bool HasMoreMatches,
 		FindFailureKind FailureKind,
-		string? FailureMessage,
+		string? PatternFailureMessage,
 		bool IsOverBudget
 	)
 	{
 		internal static SearchOutcome OverBudget =>
-			new(Matches: [], HasMoreMatches: false, FailureKind: FindFailureKind.None, FailureMessage: null, IsOverBudget: true);
+			new(Matches: [], HasMoreMatches: false, FailureKind: FindFailureKind.None, PatternFailureMessage: null, IsOverBudget: true);
 
-		internal static SearchOutcome Failed(FindFailureKind kind, string message) =>
-			new(Matches: [], HasMoreMatches: false, FailureKind: kind, FailureMessage: message, IsOverBudget: false);
+		internal static SearchOutcome Failed(FindFailureKind kind, string? patternMessage) =>
+			new(Matches: [], HasMoreMatches: false, FailureKind: kind, PatternFailureMessage: patternMessage, IsOverBudget: false);
 	}
 
 	private string ReplacementFor(Match match, string replacement, bool preserveCase)
@@ -684,10 +711,9 @@ public sealed class FindController
 		return CurrentMatch;
 	}
 
-	private void Fail(FindFailureKind kind, string message)
+	private void Fail(FindFailureKind kind)
 	{
 		FailureKind = kind;
-		FailureMessage = message;
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}

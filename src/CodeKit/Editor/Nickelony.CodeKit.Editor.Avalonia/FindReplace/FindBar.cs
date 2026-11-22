@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.Theming.Avalonia;
 
@@ -25,6 +26,13 @@ public partial class FindBar : TemplatedControl
 		bar => bar.HasProblem
 	);
 
+	/// <summary>Identifies the <see cref="Labels"/> styled property.</summary>
+	public static readonly StyledProperty<FindBarLabels> LabelsProperty = AvaloniaProperty.Register<FindBar, FindBarLabels>(
+		nameof(Labels),
+		FindBarLabels.Default,
+		validate: static value => value is not null
+	);
+
 	private bool _isReplaceVisible;
 	private bool _hasProblem;
 
@@ -32,8 +40,22 @@ public partial class FindBar : TemplatedControl
 	{
 		FocusableProperty.OverrideDefaultValue<FindBar>(false);
 
+		LabelsProperty.Changed.AddClassHandler<FindBar>(static (bar, _) => bar.HandleLabelsChanged());
+
 		IsReplaceVisibleProperty.Changed.AddClassHandler<FindBar>(static (bar, e) => bar.PseudoClasses.Set(":replace-visible", e.NewValue is true));
 		HasProblemProperty.Changed.AddClassHandler<FindBar>(static (bar, e) => bar.PseudoClasses.Set(":has-problem", e.NewValue is true));
+	}
+
+	/// <summary>
+	/// The names, tooltips, counter texts and captions of the bar, and the reasons of its controller; defaults to
+	/// <see cref="FindBarLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>A change applies to the bar at once, and the default template binds its captions to it.</remarks>
+	public FindBarLabels Labels
+	{
+		get => GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
 	}
 
 	/// <summary>
@@ -102,35 +124,10 @@ public partial class FindBar : TemplatedControl
 			ToolTip.SetTip(SummaryPart, toolTip);
 	}
 
-	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
-	private void DescribeParts(PartSet parts)
+	private static void SetPartDescription(Control part, string name, string tooltip)
 	{
-		(Control? Part, string Name, string ToolTip)[] described =
-		[
-			(FindBoxPart, "Find", "Find"),
-			(ReplaceBoxPart, "Replace with", "Replace"),
-			(MatchCasePart, "Match case", "Match case (Alt+C)"),
-			(_matchWholeWord, "Match whole word", "Match whole word (Alt+W)"),
-			(_useRegex, "Use regular expression", "Use regular expression (Alt+R)"),
-			(_preserveCase, "Preserve case", "Preserve case (Alt+P)"),
-			(_selectionScope, "Find in selection", "Find in selection (Alt+L)"),
-			(_replaceToggle, "Show replace", "Show replace"),
-			(parts.Previous, "Previous match", "Previous match (Shift+Enter)"),
-			(parts.Next, "Next match", "Next match (Enter)"),
-			(parts.Close, "Close", "Close (Esc)"),
-			(parts.Replace, "Replace", "Replace (Enter)"),
-			(parts.ReplaceAll, "Replace all", "Replace all (Ctrl+Alt+Enter)"),
-		];
-
-		// A part shows a glyph or a short word, so the name that assistive technology reads is the label of the part, and the tooltip adds the key.
-		foreach ((Control? part, string name, string toolTip) in described)
-		{
-			if (part is null)
-				continue;
-
-			AutomationProperties.SetName(part, name);
-			ToolTip.SetTip(part, toolTip);
-		}
+		AutomationProperties.SetName(part, name);
+		ToolTip.SetTip(part, tooltip);
 	}
 
 	// Avalonia raises TextChanged later than it sets the text, so the bar follows the property instead.
@@ -216,6 +213,6 @@ public partial class FindBar : TemplatedControl
 
 		protected override string GetClassNameCore() => nameof(FindBar);
 
-		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : owner.Labels.AutomationName;
 	}
 }

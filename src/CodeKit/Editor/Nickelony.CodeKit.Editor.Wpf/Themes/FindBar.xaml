@@ -123,14 +123,14 @@
 								<local:FindBarSummaryText x:Name="PART_Summary" MinWidth="64" Margin="6,0,6,0" VerticalAlignment="Center" />
 								<Button x:Name="PART_Previous" Style="{StaticResource FlatButton}" Content="↑" />
 								<Button x:Name="PART_Next" Style="{StaticResource FlatButton}" Content="↓" />
-								<ToggleButton x:Name="PART_SelectionScope" Style="{StaticResource FlatButton}" Content="Sel" />
+								<ToggleButton x:Name="PART_SelectionScope" Style="{StaticResource FlatButton}" Content="{Binding Labels.SelectionScopeCaption, RelativeSource={RelativeSource TemplatedParent}}" />
 								<Button x:Name="PART_Close" Style="{StaticResource FlatButton}" Content="✕" />
 							</StackPanel>
 							<StackPanel x:Name="ReplaceRow" Margin="26,3,0,0" Orientation="Horizontal" Visibility="Collapsed">
 								<TextBox x:Name="PART_ReplaceInput" Style="{StaticResource InputBox}" />
 								<ToggleButton x:Name="PART_PreserveCase" Style="{StaticResource FlatButton}" Content="AB" />
-								<Button x:Name="PART_Replace" Style="{StaticResource FlatButton}" Content="Replace" />
-								<Button x:Name="PART_ReplaceAll" Style="{StaticResource FlatButton}" Content="All" />
+								<Button x:Name="PART_Replace" Style="{StaticResource FlatButton}" Content="{Binding Labels.ReplaceCaption, RelativeSource={RelativeSource TemplatedParent}}" />
+								<Button x:Name="PART_ReplaceAll" Style="{StaticResource FlatButton}" Content="{Binding Labels.ReplaceAllCaption, RelativeSource={RelativeSource TemplatedParent}}" />
 							</StackPanel>
 						</StackPanel>
 					</Border>

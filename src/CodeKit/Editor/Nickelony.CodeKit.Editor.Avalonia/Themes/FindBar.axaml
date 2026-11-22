@@ -93,15 +93,15 @@
 							<TextBlock Name="PART_Summary" MinWidth="64" Margin="6,0,6,0" VerticalAlignment="Center" />
 							<Button Name="PART_Previous" Classes="flat" Content="↑" />
 							<Button Name="PART_Next" Classes="flat" Content="↓" />
-							<ToggleButton Name="PART_SelectionScope" Classes="flat" Content="Sel" />
+							<ToggleButton Name="PART_SelectionScope" Classes="flat" Content="{ReflectionBinding Labels.SelectionScopeCaption, RelativeSource={RelativeSource TemplatedParent}}" />
 							<Button Name="PART_Close" Classes="flat" Content="✕" />
 						</StackPanel>
 
 						<StackPanel Name="ReplaceRow" Margin="26,3,0,0" Orientation="Horizontal">
 							<TextBox Name="PART_ReplaceInput" Classes="input" />
 							<ToggleButton Name="PART_PreserveCase" Classes="flat" Content="AB" />
-							<Button Name="PART_Replace" Classes="flat" Content="Replace" />
-							<Button Name="PART_ReplaceAll" Classes="flat" Content="All" />
+							<Button Name="PART_Replace" Classes="flat" Content="{ReflectionBinding Labels.ReplaceCaption, RelativeSource={RelativeSource TemplatedParent}}" />
+							<Button Name="PART_ReplaceAll" Classes="flat" Content="{ReflectionBinding Labels.ReplaceAllCaption, RelativeSource={RelativeSource TemplatedParent}}" />
 						</StackPanel>
 					</StackPanel>
 				</Border>

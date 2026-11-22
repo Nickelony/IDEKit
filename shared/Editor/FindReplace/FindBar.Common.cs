@@ -117,6 +117,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The names, tooltips, counter texts and captions come from <see cref="Labels"/>, and a change of it applies
+/// while the bar is shown.
+/// </description>
+/// </item>
 /// <item><description>The call members run on the thread that owns the editor.</description></item>
 /// </list>
 /// </remarks>
@@ -137,9 +143,6 @@ public partial class FindBar
 	internal const string ReplacePartName = "PART_Replace";
 	internal const string ReplaceAllPartName = "PART_ReplaceAll";
 
-	/// <summary>The name that assistive technology reads for a bar that the host did not name.</summary>
-	internal const string AutomationName = "Find and replace";
-
 	private readonly TextEditor _editor;
 	private readonly List<IDisposable> _partSubscriptions = [];
 
@@ -148,6 +151,8 @@ public partial class FindBar
 	private ToggleButton? _preserveCase;
 	private ToggleButton? _selectionScope;
 	private ToggleButton? _replaceToggle;
+
+	private PartSet? _parts;
 
 	// The state of the boxes and the switches while the template lacks their parts; the parts take it over when the template is applied.
 	private string _findText = string.Empty;
@@ -317,6 +322,8 @@ public partial class FindBar
 
 		SummaryPart = parts.Summary;
 
+		_parts = parts;
+
 		Assign(() =>
 		{
 			FindText = _findText;
@@ -333,7 +340,7 @@ public partial class FindBar
 
 		SetSummaryToolTip(_summaryToolTip);
 		PublishSummaryToAutomation();
-		DescribeParts(parts);
+		DescribeParts();
 
 		if (_replaceToggle is not null)
 			_replaceToggle.IsChecked = IsReplaceVisible;
@@ -387,6 +394,52 @@ public partial class FindBar
 		_replaceToggle = null;
 
 		SummaryPart = null;
+
+		_parts = null;
+	}
+
+	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
+	private void DescribeParts()
+	{
+		if (_parts is not { } parts)
+			return;
+
+		FindBarLabels labels = Labels;
+
+		(Control? Part, string Name, string Tooltip)[] described =
+		[
+			(FindBoxPart, labels.FindBoxName, labels.FindBoxTooltip),
+			(ReplaceBoxPart, labels.ReplaceBoxName, labels.ReplaceBoxTooltip),
+			(MatchCasePart, labels.MatchCaseName, WithKey(labels.MatchCaseTooltip, "Alt+C")),
+			(_matchWholeWord, labels.MatchWholeWordName, WithKey(labels.MatchWholeWordTooltip, "Alt+W")),
+			(_useRegex, labels.UseRegexName, WithKey(labels.UseRegexTooltip, "Alt+R")),
+			(_preserveCase, labels.PreserveCaseName, WithKey(labels.PreserveCaseTooltip, "Alt+P")),
+			(_selectionScope, labels.SelectionScopeName, WithKey(labels.SelectionScopeTooltip, "Alt+L")),
+			(_replaceToggle, labels.ReplaceToggleName, labels.ReplaceToggleTooltip),
+			(parts.Previous, labels.PreviousName, WithKey(labels.PreviousTooltip, "Shift+Enter")),
+			(parts.Next, labels.NextName, WithKey(labels.NextTooltip, "Enter")),
+			(parts.Close, labels.CloseName, WithKey(labels.CloseTooltip, "Esc")),
+			(parts.Replace, labels.ReplaceName, WithKey(labels.ReplaceTooltip, "Enter")),
+			(parts.ReplaceAll, labels.ReplaceAllName, WithKey(labels.ReplaceAllTooltip, "Ctrl+Alt+Enter")),
+		];
+
+		// A part shows a glyph or a short word, so the name that assistive technology reads is the label of the part, and the tooltip adds the key.
+		foreach ((Control? part, string name, string tooltip) in described)
+		{
+			if (part is not null)
+				SetPartDescription(part, name, tooltip);
+		}
+	}
+
+	private static string WithKey(string tooltip, string key) => $"{tooltip} ({key})";
+
+	// A change of the labels reaches what the bar set from them: the parts, the counter and the reasons of the controller.
+	private void HandleLabelsChanged()
+	{
+		Controller.Labels = Labels;
+
+		DescribeParts();
+		UpdateSummary();
 	}
 
 	private void ShowReplaceRow(bool isShown)
@@ -837,7 +890,7 @@ public partial class FindBar
 	{
 		if (Controller.IsSearching)
 		{
-			ShowSummary("Searching...", isProblem: false, null);
+			ShowSummary(Labels.Searching, isProblem: false, null);
 			return;
 		}
 
@@ -845,9 +898,9 @@ public partial class FindBar
 		{
 			string summary = Controller.FailureKind switch
 			{
-				FindFailureKind.TimedOut => "Too slow",
-				FindFailureKind.ResultTooLarge => "Too large",
-				_ => "Invalid pattern",
+				FindFailureKind.TimedOut => Labels.TooSlow,
+				FindFailureKind.ResultTooLarge => Labels.TooLarge,
+				_ => Labels.InvalidPattern,
 			};
 
 			ShowSummary(summary, isProblem: true, Controller.FailureMessage);
@@ -864,14 +917,14 @@ public partial class FindBar
 
 		if (count == 0)
 		{
-			ShowSummary("No results", isProblem: true, null);
+			ShowSummary(Labels.NoResults, isProblem: true, null);
 			return;
 		}
 
 		string total = Controller.HasMoreMatches ? $"{count}+" : count.ToString(CultureInfo.InvariantCulture);
 		string current = Controller.CurrentIndex < 0 ? "?" : (Controller.CurrentIndex + 1).ToString(CultureInfo.InvariantCulture);
 
-		ShowSummary($"{current} of {total}", isProblem: false, null);
+		ShowSummary(string.Format(CultureInfo.CurrentCulture, Labels.MatchPositionFormat, current, total), isProblem: false, null);
 	}
 
 	private bool HandleKey(Key key, bool control, bool shift, bool alt, KeySourceKind source)

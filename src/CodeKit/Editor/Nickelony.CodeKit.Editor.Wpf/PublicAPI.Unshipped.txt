@@ -557,3 +557,6 @@ static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.Expand
 static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FadeDurationProperty -> System.Windows.DependencyProperty!
 static Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor.Continuation.get -> Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor!
 override Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor.ToString() -> string!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Labels.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Labels.set -> void
+static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.LabelsProperty -> System.Windows.DependencyProperty!

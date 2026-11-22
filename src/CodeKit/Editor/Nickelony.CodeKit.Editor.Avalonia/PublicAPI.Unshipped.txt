@@ -548,3 +548,6 @@ static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.E
 static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FadeDurationProperty -> Avalonia.StyledProperty<System.TimeSpan>!
 static Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor.Continuation.get -> Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor!
 override Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor.ToString() -> string!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.set -> void
+static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!>!

@@ -1775,3 +1775,91 @@ Nickelony.CodeKit.Editor.FindReplace.FindController.MatchBudget.get -> System.Ti
 Nickelony.CodeKit.Editor.FindReplace.FindController.MatchBudget.set -> void
 Nickelony.CodeKit.Editor.FindReplace.FindFailureKind.ResultTooLarge = 3 -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
 static Nickelony.CodeKit.Editor.FindReplace.FindController.MaxReplaceResultLength.get -> long
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.<Clone>$() -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.AutomationName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.AutomationName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.CloseName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.CloseName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.CloseTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.CloseTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Equals(Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBarLabels() -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.InvalidPattern.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.InvalidPattern.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchCaseName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchCaseName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchCaseTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchCaseTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchPositionFormat.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchPositionFormat.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchWholeWordName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchWholeWordName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchWholeWordTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchWholeWordTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.NextName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.NextName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.NextTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.NextTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.NoResults.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.NoResults.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreserveCaseName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreserveCaseName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreserveCaseTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreserveCaseTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllCaption.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllCaption.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceCaption.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceCaption.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceToggleName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceToggleName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceToggleTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceToggleTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceTooLargeFormat.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceTooLargeFormat.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SearchTimedOut.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SearchTimedOut.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Searching.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Searching.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeCaption.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeCaption.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.TooLarge.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.TooLarge.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.TooSlow.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.TooSlow.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.UseRegexName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.UseRegexName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.UseRegexTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.UseRegexTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.Labels.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
+Nickelony.CodeKit.Editor.FindReplace.FindController.Labels.set -> void
+override Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ToString() -> string!
+static Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Default.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
+static Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? left, Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.operator ==(Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? left, Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? right) -> bool

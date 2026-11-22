@@ -72,6 +72,22 @@ guide](ThemingGuide.md) says. The bar is a group named `Find and replace`. Each 
 for what it does, such as `Find`, `Replace with` and `Match case`, because the control shows a glyph or a
 short word.
 
+A host that translates the bar assigns `FindBar.Labels`, a `FindBarLabels` record that holds those names, the
+tooltips, the counter texts, the captions of the default template and the two reasons that the `FindController`
+reports. The bar appends the key of a tooltip, as in `Match case (Alt+C)`, so a translation holds the words only.
+The reason of an invalid regular expression is the message of the framework and stays as it is. A change of
+`Labels` applies while the bar is shown:
+
+```csharp
+bar.Labels = FindBarLabels.Default with
+{
+    AutomationName = localizer["Find.Bar"],
+    FindBoxName = localizer["Find.Input"],
+    NoResults = localizer["Find.NoResults"],
+    MatchPositionFormat = localizer["Find.Position"],
+};
+```
+
 ## Overview ruler and minimap
 
 `OverviewRuler` is a control that a host places in a column beside an editor, because neither engine has a
