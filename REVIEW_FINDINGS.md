@@ -9,8 +9,8 @@ changed, with the reason. A section covers one review, named by its date and the
   texts formatted every text with the largest argument count of its record, so a translation that named `{1}`
   for a text with one argument was accepted and threw a `FormatException` where the text is shown. Fixed in
   `951187943`: `CompositeFormatValidation.Require` checks each text against the argument count of its own
-  call, and the tests refuse a wrong index at assignment and show that `FileNamePolicy.Validate` reports the
-  issue.
+  call, and the tests refuse a wrong index at assignment and show that a correct translation reaches
+  `FileNamePolicy.Validate`.
 - **F2**, should-fix. The restore button of `ChangeReviewPanel` kept its English caption when `Labels` changed
   before the panel showed a review, because the template sets the caption when it attaches the parts. Fixed in
   `e5feac510`: every change of the labels words the button again, and a templated test pins it in each engine.
@@ -44,7 +44,7 @@ changed, with the reason. A section covers one review, named by its date and the
 - **F11**, nit. `wasActive` is never reset after a canceled close. Not changed: the library cancels the first
   close of a window and closes it again once the tabs agreed, when the window may be inactive already, so
   resetting on a later close or on deactivation drops the focus return of the ordinary close. Two existing
-  tests failed with that change.
+  tests failed with that change. The edge that remains is filed as DOCKING-21 in `BACKLOG.md` in `d245b7096`.
 - **F12**, nit. Test gaps. Fixed in `802ea2f50` (a read hook that returns no task, a cancellation that nothing
   requested, a superseded run during reads), `5dc72e47d` (the closed tab, a saved group id that a group with
   tabs holds, two preview tabs in one group), `e5feac510` (a templated panel) and `b9e95011e` (the library
@@ -60,8 +60,8 @@ changed, with the reason. A section covers one review, named by its date and the
   control, Messages for a service) and `951187943` ("; defaults to" in the four records and in
   `QuickPickControllerOptions`).
 - **F15**, nit. Plural forms of counts cannot be expressed. Not changed: one design must settle the shape for
-  six texts of three records, and a function beside each format would double their members. Filed as LOC-1 in
-  `BACKLOG.md` in `f0f3c904e`.
+  seven texts of four records, and a function beside each format would double their members. Filed as LOC-1 in
+  `BACKLOG.md` in `f0f3c904e`, and completed with the item count of the drag options in `d245b7096`.
 - **F16**, churn. Three version bumps in one range. Not changed: a version bump is history, and TombIDE used
   the intermediate versions.
 - **F17**, nit. `ProjectDiagnosticsSourceHooks` gained a positional parameter, which changes its constructor
@@ -80,8 +80,55 @@ Two checks outside the numbered findings:
   focus that WPF keeps for the whole thread and loses with the closed source. The Dock presenter sets only the
   focus of the Dock model, and the headless tests cannot show the keyboard focus, so no run here shows that
   Avalonia loses it too. Whether it does stays to be confirmed in the Avalonia sample, and the hook would then
-  need an Avalonia twin of `FocusTargetOf`.
-- **Flaky tests.** Two tests failed once in a full solution run and passed alone, in a loop and in a rerun, so the
-  race of neither is found. The refreshed code-action menu tests are filed as TEST-1 in `BACKLOG.md` in
-  `f0f3c904e`, with the suspected cause, and the restart test of a canceled request in `Nickelony.Lsp.Provider.Tests`
-  as TEST-2.
+  need an Avalonia twin of `FocusTargetOf`. Filed as DOCKING-22 in `BACKLOG.md` in `d245b7096`.
+- **Flaky tests.** Two tests failed once in a full solution run and passed in a loop, so the race of neither is
+  found; a rerun of the class of the code-action menu tests failed once in three. The refreshed code-action menu tests
+  are filed as TEST-1 in `BACKLOG.md` in `f0f3c904e`, with the suspected cause, and the restart test of a canceled
+  request in `Nickelony.Lsp.Provider.Tests` as TEST-2.
+
+## 2026-11-22 (second review): aca498c88..93b9b0dfb
+
+- **1**, info. `CompositeFormatValidation.Require` passes the right argument count for each of the 59 formats. No
+  action.
+- **2**, should-fix. The regression test of the superseded project analysis raced the reads of the next run, which
+  the pump queued before it returned, so it failed under load with the fix in place. Fixed in `b8bd4e0a0`: the test
+  holds the next analysis and releases it after the assertion. A loop of 1200 runs under CPU load passes, and the test
+  fails on the first run once the token check is removed in a scratch copy.
+- **3**, nit. Two edges that the first round left unfiled. Fixed in `d245b7096`: DOCKING-21 (the remembered
+  activation after a canceled close) and DOCKING-22 (the focus return of Dock.Avalonia) in `BACKLOG.md`.
+- **4**, nit. The default of `NoReason` lost the outcome name of a failure without a reason. Fixed in `cb5607f7f`:
+  `NoReasonFormat` takes the English outcome name as its one argument, and a translation may leave it out.
+- **5**, nit. The remarks of `MatchPositionFormat` repeated the old `?` and `+` literals. Fixed in `ec36aa24b`: they
+  refer to `UnknownPosition` and `MoreMatchesSuffix`.
+- **6**, nit. The exception documentation of the 59 formats and the remarks of the four records understated the
+  refusal. Fixed in `ec36aa24b`: one wording names the malformed text and the argument past the ones the call
+  supplies.
+- **7**, nit. Slips of the guides and the find bar documentation. Fixed in `668a77518` (the localization guide shows
+  a record that calls `Require`) and `ec36aa24b` (the list of the import map, the width of a line of the file
+  operations guide, the blank line before `TooltipWithKeyFormat`, and the ten key text summaries, whose second
+  sentence moved to the remarks of the format).
+- **8**, nit. The integer probe of `Require` accepted or refused a specifier wrongly for a call that formats a
+  floating-point number or a date. Fixed in `668a77518`: an overload takes one sample for each argument, and the
+  remarks of the count form state what it covers.
+- **9**, nit. This file overstated one test and one flaky note. Fixed in this file: the first section says that a
+  correct translation reaches `FileNamePolicy.Validate`, and the flaky tests are described as they failed. The TEST-1
+  entry of `BACKLOG.md` says the same, fixed in `d245b7096`.
+- **10**, nit. The plural form entry left out `ItemCountFormat` of the drag options and named one package of the
+  four that hold the texts. Fixed in `d245b7096`.
+- **11**, nit. `DragOptions.ItemCountFormat` had no format check, so a translated `{1}` threw when a drag of several
+  items started. Fixed in `99a83cace`: it is checked at assignment, `Nickelony.Toolkit.DragAndDrop` references
+  `Nickelony.Toolkit.Localization`, and a test refuses `{1}`.
+- **12**, nit. The `AttachWindow` documentation named no call, and the readme bullet bolded a fragment. Fixed in
+  `ec36aa24b`.
+- **13**, churn. The version bump of the first round. Not changed: it is harmless, and the second round bumps the
+  version again.
+- **Conflict with AGENTS.md.** The rule that a review that served its purpose is deleted contradicted this file.
+  Fixed in `d31b9805a`: AGENTS.md names this file as the one exception, and a guard fails when another file names it.
+- **The InteractiveWindow category.** It deselects every AvalonDock test in the build workflow. Not changed: every
+  test of that project shows a real floating window, so none is headless-safe. Documented in `6d03518fd`: the tests
+  run on a developer machine, and the engine-free docking tests run in the workflow.
+- **Home of the check.** Not changed: `Nickelony.Toolkit.Localization` stays the home of `CompositeFormatValidation`,
+  because it is a leaf of the lowest tier, and a package outside `CodeKit` may not reference the validation of
+  `CodeKit.Text`.
+- **A rule for format validation.** Not added to `CONVENTIONS.md`: the vocabulary row of the `...Labels` and
+  `...Messages` records already states it, and the tests of each record refuse a wrong index.
