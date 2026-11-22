@@ -1,6 +1,11 @@
 #nullable enable
 Nickelony.Toolkit.Localization.CompositeFormatValidation
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, int argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, byte argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, char argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, sbyte argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, short argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, ushort argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequireWithSamples(string! value, string! parameterName, params object?[]! samples) -> string!
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource.FolderLocalizationFileSource(string! rootFolderPath, string! fileExtension = ".json") -> void

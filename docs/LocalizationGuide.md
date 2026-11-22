@@ -133,7 +133,8 @@ bar.Labels = FindBarLabels.Default with
 A host record of its own validates a format with `CompositeFormatValidation.Require`, which takes the number of
 arguments the call supplies. A call that formats a date, a floating-point number or an enum uses
 `CompositeFormatValidation.RequireWithSamples` with one sample of each kind of argument, so a specifier is judged by
-that kind:
+that kind. A single `char`, `byte`, `sbyte`, `short` or `ushort` never binds to the count form, because it is a sample
+far more often than a count: that call does not compile, and a count of such a type is cast to `int`.
 
 ```csharp
 public sealed record AppLabels

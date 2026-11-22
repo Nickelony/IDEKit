@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Reflection;
+
 namespace Nickelony.Toolkit.Localization.Tests;
 
 [TestClass]
@@ -48,6 +51,47 @@ public sealed class CompositeFormatValidationTests
 	{
 		Assert.AreEqual("{0:X}", CompositeFormatValidation.Require("{0:X}", "Counter", 1));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{0:t}", "Counter", 1));
+	}
+
+	[TestMethod]
+	public void Require_AnIntegerCountAndAnExplicitCastOfACharacter_BindToTheCountForm()
+	{
+		Assert.AreEqual("{62}", CompositeFormatValidation.Require("{62}", "Counter", (int)'?'));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{63}", "Counter", (int)'?'));
+		Assert.AreEqual("{0} {1}", CompositeFormatValidation.Require("{0} {1}", "Counter", 2));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{2}", "Counter", 2));
+	}
+
+	[TestMethod]
+	[DataRow(typeof(char))]
+	[DataRow(typeof(byte))]
+	[DataRow(typeof(sbyte))]
+	[DataRow(typeof(short))]
+	[DataRow(typeof(ushort))]
+	public void Require_ACountOfASmallerKind_IsAnObsoleteErrorThatEditorsHide(Type countType)
+	{
+		MethodInfo? method = typeof(CompositeFormatValidation).GetMethod(nameof(CompositeFormatValidation.Require), [typeof(string), typeof(string), countType]);
+
+		Assert.IsNotNull(method);
+
+		ObsoleteAttribute? obsolete = method.GetCustomAttribute<ObsoleteAttribute>();
+
+		Assert.IsNotNull(obsolete);
+		Assert.IsTrue(obsolete.IsError);
+		StringAssert.Contains(obsolete.Message, nameof(CompositeFormatValidation.RequireWithSamples));
+		StringAssert.Contains(obsolete.Message, "int");
+		Assert.AreEqual(EditorBrowsableState.Never, method.GetCustomAttribute<EditorBrowsableAttribute>()?.State);
+	}
+
+	[TestMethod]
+	public void Require_TheIntegerCount_IsTheOnlyCountFormWithoutAnObsoleteMarker()
+	{
+		MethodInfo[] countForms = [.. typeof(CompositeFormatValidation)
+			.GetMethods(BindingFlags.Public | BindingFlags.Static)
+			.Where(method => method.Name == nameof(CompositeFormatValidation.Require) && method.GetCustomAttribute<ObsoleteAttribute>() is null)];
+
+		Assert.HasCount(1, countForms);
+		Assert.AreEqual(typeof(int), countForms[0].GetParameters()[2].ParameterType);
 	}
 
 	[TestMethod]
