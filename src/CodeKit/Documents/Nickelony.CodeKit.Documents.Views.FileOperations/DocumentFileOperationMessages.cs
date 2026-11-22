@@ -177,7 +177,8 @@ public sealed record DocumentFileOperationMessages
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// The assigned value is no composite format string, names an argument past the ones its call supplies, or uses a format
+	/// specifier that the name of an outcome rejects, such as <c>{0:N0}</c>.
 	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the English name of the outcome that the store reported, such as <c>DestinationExists</c>, which a
