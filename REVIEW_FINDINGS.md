@@ -164,5 +164,7 @@ Two checks outside the numbered findings:
   are left to the owner formatting pass: `ZA0402` 1033, `ZA0020` 706, `ZA0055` 204, `ZA0054` 19, `ZA0053` 3 and
   `ZA0016` 2 are new, and `ZA0011`, `ZA0012`, `ZA0014`, `ZA0002` and `ZA0056` report fewer sites. `ZA1101` reports
   215 sites that already existed, because the key `stanza_multiline_member_part` is not read; Stanza spells it
-  `stanza_multi_line_member_part`. Not changed: the options are outside the pins.
+  `stanza_multi_line_member_part`. Not changed in that commit, because the options are outside the pins; a later
+  commit renames the key to Stanza's spelling (owner: match Stanza), which turns on `ZA0302` at 16 sites that are
+  left to the owner formatting pass.
 - **Version.** `0feb6ea1a` versions the packages `1.0.0-preview.57`, because the public surface changed.
