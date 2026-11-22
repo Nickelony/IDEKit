@@ -478,7 +478,7 @@ internal static partial class DocumentationModel
 	{
 		if (option == SearchOption.TopDirectoryOnly)
 		{
-			foreach (string file in Directory.EnumerateFiles(root, pattern))
+			foreach (string file in Directory.EnumerateFiles(root, pattern).Where(file => !RepositoryPaths.IsTransient(file)))
 				yield return file;
 
 			yield break;
@@ -504,7 +504,7 @@ internal static partial class DocumentationModel
 				directories.Push(child);
 			}
 
-			foreach (string file in Directory.EnumerateFiles(directory, pattern))
+			foreach (string file in Directory.EnumerateFiles(directory, pattern).Where(file => !RepositoryPaths.IsTransient(file)))
 				yield return file;
 		}
 	}

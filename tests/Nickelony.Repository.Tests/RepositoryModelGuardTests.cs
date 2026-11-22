@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Nickelony.Testing;
 
@@ -24,6 +25,31 @@ public sealed class RepositoryModelGuardTests
 	[TestMethod]
 	public void AFolderWithoutLibraryProjectsFailsTheHelperAndNamesTheFolder() =>
 		AssertFailureNames("src/NoSuchFolder", () => RepositoryModel.SourceProjectsUnder("src/NoSuchFolder"));
+
+	[TestMethod]
+	public void ATemporaryProjectOfTheMarkupCompilerIsNoProjectOfTheRepository()
+	{
+		string folder = Path.Combine(Path.GetTempPath(), "nickelony-transient-" + Guid.NewGuid().ToString("N"));
+
+		try
+		{
+			_ = Directory.CreateDirectory(folder);
+
+			string project = Path.Combine(folder, "Nickelony.Sample.Wpf.csproj");
+			string temporary = Path.Combine(folder, "Nickelony.Sample.Wpf_wre1x0cu_wpftmp.csproj");
+
+			File.WriteAllText(project, "<Project />");
+			File.WriteAllText(temporary, "<Project />");
+
+			Assert.AreEqual(project, Assert.ContainsSingle(RepositoryModel.EnumerateFiles(folder, "*.csproj")));
+			Assert.IsTrue(RepositoryPaths.IsTransient(temporary));
+			Assert.IsFalse(RepositoryPaths.IsTransient(project));
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+	}
 
 	[TestMethod]
 	public void EverySharedHomeFolderExistsAndHoldsASourceFile()

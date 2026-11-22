@@ -586,7 +586,8 @@ internal static class RepositoryModel
 	}
 
 	/// <summary>
-	/// Enumerates files below a folder, leaving out build output, version control and scratch folders.
+	/// Enumerates files below a folder, leaving out build output, version control, scratch folders and the files that
+	/// exist only while a build runs.
 	/// </summary>
 	internal static IEnumerable<string> EnumerateFiles(string directory, string pattern)
 	{
@@ -603,7 +604,7 @@ internal static class RepositoryModel
 					pending.Push(child);
 			}
 
-			foreach (string file in Directory.EnumerateFiles(current, pattern))
+			foreach (string file in Directory.EnumerateFiles(current, pattern).Where(file => !RepositoryPaths.IsTransient(file)))
 				yield return file;
 		}
 	}

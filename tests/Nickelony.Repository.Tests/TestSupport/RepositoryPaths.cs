@@ -18,6 +18,16 @@ internal static class RepositoryPaths
 	internal static IReadOnlyList<string> SkippedFolders { get; } =
 	[".git", ".vs", ".claude", "bin", "obj", "artifacts", "node_modules", "TestResults"];
 
+	/// <summary>
+	/// Tells whether a path is a file that the WPF markup compiler creates beside a project, such as
+	/// <c>Nickelony.Toolkit.MessageBox.Wpf_wre1x0cu_wpftmp.csproj</c>, for the time that project builds. A test host runs
+	/// while another project of the same run builds, so a guard that read such a file would see a project that does not
+	/// exist, or fail on a file that vanished.
+	/// </summary>
+	/// <param name="path">The path of a file.</param>
+	/// <returns><see langword="true"/> for a file that exists only while a build runs.</returns>
+	internal static bool IsTransient(string path) => Path.GetFileName(path).Contains("_wpftmp.", StringComparison.OrdinalIgnoreCase);
+
 	/// <summary>Finds the root by walking up for the solution file, and fails when it is absent.</summary>
 	internal static string Root()
 	{

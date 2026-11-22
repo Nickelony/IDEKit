@@ -429,7 +429,7 @@ public sealed partial class LooklessParityGuardTests
 				continue;
 
 			string avaloniaProject = AvaloniaTwin(wpfProject);
-			string csproj = Directory.GetFiles(wpfProject, "*.csproj").Single();
+			string csproj = Directory.GetFiles(wpfProject, "*.csproj").Single(file => !RepositoryPaths.IsTransient(file));
 			string name = Path.GetFileName(wpfProject)[..^".Wpf".Length];
 
 			bool wpfOnly = s_wpfOnlyPackages.Allows(name);
