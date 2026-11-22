@@ -16,7 +16,8 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 /// an application wires them.
 /// </summary>
 /// <remarks>
-/// The title of a tab is its tag, and the content of a tab is a text block that carries the tag.
+/// The title of a tab is its tag, and the content of a tab is a panel of two text boxes that carry the tag, so a tab holds
+/// something that takes the keyboard focus.
 /// </remarks>
 internal sealed class AvalonDockTestHost : IAsyncDisposable
 {
@@ -52,10 +53,19 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 				ContentOf = tab =>
 				{
 					Created.Add(tab);
-					return new TextBlock { Text = (string)tab.Tag! };
+
+					return new StackPanel
+					{
+						Children =
+						{
+							new TextBox { Text = (string)tab.Tag!, Name = "First" },
+							new TextBox { Text = (string)tab.Tag!, Name = "Second" },
+						},
+					};
 				},
 
 				IsModifiedOf = tab => Modified.Contains(tab),
+				FocusTargetOf = tab => FocusTargets.GetValueOrDefault(tab),
 
 				ContextMenuOf = tab =>
 				{
@@ -110,6 +120,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 	/// <summary>The tabs that the library marks as unsaved.</summary>
 	public HashSet<EditorTab> Modified { get; } = [];
+
+	/// <summary>The element that the host answers as the focus target of a tab, which a tab without an entry leaves to the presenter.</summary>
+	public Dictionary<EditorTab, IInputElement> FocusTargets { get; } = [];
 
 	/// <summary>The floating windows that the host was asked to attach to, in the order they opened.</summary>
 	public List<Window> Attached { get; } = [];

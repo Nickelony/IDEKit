@@ -43,6 +43,20 @@ public sealed class EditorAvalonDockPresenterHooks
 	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? ContextMenuOf { get; init; }
 
 	/// <summary>
+	/// Gives the element that takes the keyboard focus for a tab when the active floating window closes.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The presenter asks on the UI thread, once the layout has settled, for the active tab of the layout.
+	/// It asks only when the focus is not in the editor area already.
+	/// </para>
+	/// <para>
+	/// Returning <see langword="null"/> gives the focus to the first element of the tab content that takes it.
+	/// </para>
+	/// </remarks>
+	public Func<EditorTab, IInputElement?>? FocusTargetOf { get; init; }
+
+	/// <summary>
 	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens.
 	/// </summary>
 	/// <remarks>

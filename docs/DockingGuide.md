@@ -195,6 +195,11 @@ window.Content = dock.Root;
   the host can attach its key bindings. The handle that it returns is disposed when the window closes. A
   window that the user moves, resizes, or maximizes asks for a reconcile through its own events, and its
   bounds go through `Nickelony.Toolkit.Windowing.Wpf`.
+- **A floating window that closes gives the focus back.** The content of a floating window stands in a source of
+  its own, so the focus is lost when the active window closes or docks back, and it lands on the window of the host.
+  Once the layout has settled, the presenter gives the focus to the content of the active tab, or to the element that
+  `FocusTargetOf` answers for it. It leaves the focus where it stands when it is in the editor area, or in a
+  window of another source.
 - **The presenter applies `GenericTheme`.** With `Application.ThemeMode` set, the overlay window of AvalonDock
   found no template, and the first drag ended the process. The presenter therefore sets `GenericTheme` on the
   manager, so the manager merges the generic dictionary of the library into its own resources and into those

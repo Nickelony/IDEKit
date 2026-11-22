@@ -37,6 +37,8 @@ Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresent
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContextMenuOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, System.Windows.Controls.ContextMenu?>?
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContextMenuOf.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.EditorAvalonDockPresenterHooks() -> void
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.FocusTargetOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, System.Windows.IInputElement?>?
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.FocusTargetOf.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsModifiedOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, bool>?
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsModifiedOf.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.TitleOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, string!>!

@@ -39,6 +39,7 @@ window.Content = dock.Root;
 - **A panel is no tab of the layout.** AvalonDock owns its side, its size, auto-hide and floating, and `CapturePanels` returns the text that AvalonDock writes for them.
 - **A restore reattaches the panels.** `RestorePanels` reattaches each panel by its id, drops what the application does not offer, adds a panel the saved text lacks, and sets the minimum sizes again, so the minimums of the application hold whatever the saved text carries. The tabs of the editor area never come from that text.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
+- **A floating window that closes gives the focus back.** The presenter focuses the content of the active tab, or the element that `FocusTargetOf` answers, so the keyboard does not stay on the window of the host.
 - **The tab strip and the tabs follow theme keys.** `EditorAvalonDockResourceKeys` names them, and a host merges its `DarkThemeUri` dictionary for a dark look. The title bars of the panels, the drop overlays and the floating windows stay with `DockingManager.Theme`.
 
 The [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) owns the flow of an edit and the surface of this package, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingDesign.md) owns the reasons.

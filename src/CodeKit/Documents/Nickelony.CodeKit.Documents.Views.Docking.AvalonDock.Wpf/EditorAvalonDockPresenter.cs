@@ -505,9 +505,20 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		if (_windowCleanups.ContainsKey(host))
 			return;
 
+		bool wasActive = false;
+
 		void HandleBoundsChanged(object? source, EventArgs changed) => Request();
 		void HandleSizeChanged(object source, SizeChangedEventArgs changed) => Request();
-		void HandleClosed(object? source, EventArgs closed) => Detach();
+		void HandleClosing(object? source, CancelEventArgs closing) => wasActive |= host.IsActive;
+
+		void HandleClosed(object? source, EventArgs closed)
+		{
+			Detach();
+
+			// The user worked in this window, whose content held the focus in a source of its own, so the focus is lost with it and goes back to the editor.
+			if (wasActive)
+				_ = Root.Dispatcher.BeginInvoke(DispatcherPriority.Input, RestoreFocus);
+		}
 
 		var dragging = DependencyPropertyDescriptor.FromProperty(LayoutFloatingWindowControl.IsDraggingProperty, typeof(LayoutFloatingWindowControl));
 
@@ -528,6 +539,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		host.LocationChanged += HandleBoundsChanged;
 		host.SizeChanged += HandleSizeChanged;
 		host.StateChanged += HandleBoundsChanged;
+		host.Closing += HandleClosing;
 
 		dragging.AddValueChanged(host, HandleDragging);
 
@@ -542,6 +554,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			host.LocationChanged -= HandleBoundsChanged;
 			host.SizeChanged -= HandleSizeChanged;
 			host.StateChanged -= HandleBoundsChanged;
+			host.Closing -= HandleClosing;
 			host.Closed -= HandleClosed;
 
 			dragging.RemoveValueChanged(host, HandleDragging);
@@ -555,4 +568,36 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	}
 
 	private void HandleWindowClosed(object? sender, LayoutFloatingWindowControlClosedEventArgs e) => Request();
+
+	// Gives the focus to the content of the tab that the layout names as the active one. It leaves the focus where it stands in the editor area already,
+	// and in a window of another source, where somebody put it on purpose.
+	private void RestoreFocus()
+	{
+		if (_isDisposed || _layout.ActiveTab is not { } tab)
+			return;
+
+		if (_synchronizer.Map.KeyOf(tab) is not LayoutDocument { Content: UIElement content })
+			return;
+
+		if (Keyboard.FocusedElement is Visual focused && (IsInside(focused, Root) || !IsSameSource(focused, Root)))
+			return;
+
+		if (_hooks.FocusTargetOf?.Invoke(tab) is { } target)
+			_ = Keyboard.Focus(target);
+		else if (!content.Focus())
+			_ = content.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+	}
+
+	private static bool IsInside(DependencyObject element, DependencyObject ancestor)
+	{
+		for (DependencyObject? current = element; current is not null; current = Parent(current))
+		{
+			if (ReferenceEquals(current, ancestor))
+				return true;
+		}
+
+		return false;
+	}
+
+	private static bool IsSameSource(Visual first, Visual second) => PresentationSource.FromVisual(first) == PresentationSource.FromVisual(second);
 }
