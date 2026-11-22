@@ -896,14 +896,19 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.IsTrue(firstReadStarted.Wait(TestPolling.DefaultTimeout), "The first read never started.");
 
+		// The next analysis is held, so its own reads cannot start and the count shows only what the superseded run read.
+		host.Analyzer.SetHold();
+
 		// A change supersedes the run while the read of the first document is still going on.
 		source.HandleProjectChanged();
 		releaseFirstRead.Set();
 		host.Dispatcher.Advance(s_settleDelay);
 		host.Dispatcher.PumpUntil(() => host.Analyzer.Runs.Count == 2);
 
-		// The next run starts only after the superseded one ended, and that run read the first document and no other.
+		// The next run starts only after the superseded one ended, and the superseded run read the first document and no other.
 		Assert.AreEqual(1, Volatile.Read(ref reads));
+
+		host.Analyzer.ReleaseHeld();
 	}
 
 	[TestMethod]
