@@ -17,6 +17,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- StanzaPinGuardTests reads the checkout that the build loaded its analyzers from. -->
+		<AssemblyMetadata Include="StanzaRepoRoot" Value="$(StanzaRepoRoot)" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 	</ItemGroup>
 </Project>

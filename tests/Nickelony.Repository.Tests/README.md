@@ -30,6 +30,7 @@ run them with `--logger "console;verbosity=detailed"`.
 | Parity | The WPF and Avalonia twin of a package, and each engine half of a seam, declare the same names, and a lookless control names its template parts, states and keys in the theme files of every engine. | `BindingParityGuardTests`, `EngineParityGuardTests`, `LooklessParityGuardTests` |
 | Tests | A test class is sealed, test helpers sit in a `TestSupport` folder, and shared test source lives in its family's folder. Shared product source is compiled by two projects, and `shared/README.md` names each home, its compilers and its define. | `TestClassGuardTests`, `TestLayoutGuardTests`, `TestOrganizationGuardTests` |
 | Workflows | The Linux job of `build.yml` builds and runs every test project that has no editor-engine or Windows dependency, and names only projects that exist. | `CiWorkflowGuardTests` |
+| Style rules | A rule page of the Stanza checkout that the build loads its analyzers from has one `ZA` severity pin in the `[*.cs]` section of `.editorconfig`, and a pin in any section names a rule. The guard is inconclusive when the checkout is absent. | `StanzaPinGuardTests` |
 | Guard model | The folders, packages and names that the guards spell out exist and hold files, so a rename fails a run. | `RepositoryModelGuardTests` |
 | Reports | Measures for a reviewer to read, among them the runs past a length aim and the summaries that repeat the name of their member. | `DocumentationReportTests`, `SummaryReportTests`, `StructureReportTests` |
 
