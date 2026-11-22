@@ -435,8 +435,11 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		await Assert.ThrowsAsync<OperationCanceledException>(async () => await hoverTask.ConfigureAwait(false)).ConfigureAwait(false);
 
+		// The provider turns ready after the replay settles the start, so the state follows the reopened document.
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
-		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(() => provider.State == LanguageServerFeatureProviderState.Ready, s_waitTimeout).ConfigureAwait(false)
+		);
 	}
 
 	[TestMethod]
