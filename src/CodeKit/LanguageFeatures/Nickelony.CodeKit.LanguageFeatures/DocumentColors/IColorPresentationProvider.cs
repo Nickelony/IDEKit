@@ -3,7 +3,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 /// <summary>Lists the ways to write a color in place of the text that stands for it.</summary>
 /// <remarks>
 /// A provider implements this contract beside <see cref="IDocumentColorProvider"/>
-/// when it can write a color back, as a language server does for <c>textDocument/colorPresentation</c>.
+/// when it can write a color back, as a language server does for <c>textDocument/colorPresentation</c>,
+/// or a host passes it separately as <c>DocumentColorControllerOptions.PresentationProvider</c>.
 /// A host calls it when the user picks a color or chooses to rewrite one, never for every listed color.
 /// Implementations must be safe to call from any thread and must not touch UI state, reject a <see langword="null"/>
 /// request with <see cref="ArgumentNullException"/>, and observe the supplied cancellation token.

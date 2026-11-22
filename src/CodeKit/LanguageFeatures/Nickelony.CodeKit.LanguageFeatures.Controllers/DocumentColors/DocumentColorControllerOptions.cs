@@ -26,11 +26,13 @@ public sealed record DocumentColorControllerOptions
 		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
 	}
 
-	/// <summary>The provider that lists the ways to write a color, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The provider that lists the ways to write a color, or <see langword="null"/> to ask the color provider
+	/// when it implements <see cref="IColorPresentationProvider"/>; defaults to <see langword="null"/>.
+	/// </summary>
 	/// <remarks>
 	/// A host that keeps the colors and the presentations in separate providers sets it, and it wins over the color
-	/// provider even when that one implements <see cref="IColorPresentationProvider"/>. Without it, the controller asks
-	/// the color provider, when that one implements the interface.
+	/// provider even when that one implements the interface.
 	/// </remarks>
 	public IColorPresentationProvider? PresentationProvider { get; init; }
 
