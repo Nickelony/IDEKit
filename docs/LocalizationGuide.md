@@ -115,11 +115,13 @@ through its `other` form.
 
 ## Texts of a control
 
-A control or a service of the toolkit that shows a text of its own takes the English words from a `...Labels`
-record, a `...Messages` record or an options member, and a host replaces them. The `Localizer` is one source of the
-words, and the library never reads it, so a host that uses another service fills the same record from that
-service. A record starts from `Default`, and each text rejects `null`. A text that is a composite format string,
-such as the counter of the find bar, also rejects a string that is no format:
+A control or a service of the toolkit that shows a text of its own takes the English words from a `...Labels` record
+(a control), a `...Messages` record (a service) or an options member, and a host replaces them. The `Localizer` is one
+source of the words, and the library never reads it, so a host that uses another service fills the same record from
+that service. A record starts from `Default`, and each text rejects `null`. A text that is a composite format
+string, such as the counter of the find bar, also rejects a string that is no format or that names an argument its
+call does not supply. A host record of its own validates a format with `CompositeFormatValidation.Require`, which
+takes the number of arguments the call supplies:
 
 ```csharp
 bar.Labels = FindBarLabels.Default with
@@ -132,7 +134,8 @@ bar.Labels = FindBarLabels.Default with
 The guide of each control says which record it takes and where the host assigns it, such as the
 [find bar](EditorNavigationGuide.md#the-find-bar) and the
 [file operations](FileOperationsGuide.md#translating-the-texts). A host that changes the language assigns the records
-again, and a control that exposes them as a property applies the change while it is shown.
+again, and a control that exposes them as a property applies the change while it is shown. A service takes its record at
+construction, so a host creates the service again.
 
 ## Pseudo-language
 

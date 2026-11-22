@@ -1,4 +1,4 @@
-using System.Globalization;
+using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 
@@ -7,8 +7,11 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no format. A format
-/// formats its numbers and names with the current culture.
+/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that names an argument its
+/// call does not supply. A format formats its numbers and names with the current culture. The inner file system of
+/// <see cref="DocumentWritableFileTreeFileSystem"/> reports its own failures in its own words, so a host that translates
+/// passes a <c>LocalWritableFileTreeFileSystem</c> built with its file operation messages. The file system takes the
+/// record at construction, so a host that changes the language creates it again.
 /// </remarks>
 public sealed record DocumentFileOperationMessages
 {
@@ -21,28 +24,29 @@ public sealed record DocumentFileOperationMessages
 	private string _fileNotEmptyFormat = "The file \"{0}\" is not empty.";
 	private string _unsavedFormat = "\"{0}\" has unsaved changes.";
 	private string _unsavedManyFormat = "\"{0}\" and {1} more documents have unsaved changes.";
+	private string _noReason = "The operation did not complete.";
 
 	/// <summary>The English texts.</summary>
 	public static DocumentFileOperationMessages Default { get; } = new();
 
 	/// <summary>
-	/// The composite format of the failure of a move that the store refused; the default is ""{0}" was not moved: {1}.".
+	/// The composite format of the failure of a move that the store refused; defaults to <c>"{0}" was not moved: {1}.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks>
-	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or the name of its outcome when it
-	/// gave none.
+	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReason"/> when it gave
+	/// none.
 	/// </remarks>
 	public string MoveFailedFormat
 	{
 		get => _moveFailedFormat;
-		init => _moveFailedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(MoveFailedFormat)), nameof(MoveFailedFormat));
+		init => _moveFailedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveFailedFormat)), nameof(MoveFailedFormat), 2);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a replacing move over an item that a document shows; the default is ""{0}"
-	/// was not moved: a document shows "{1}" or an item below it, which the move would replace.".
+	/// The composite format of the failure of a replacing move over an item that a document shows; defaults to <c>"{0}"
+	/// was not moved: a document shows "{1}" or an item below it, which the move would replace.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -52,12 +56,12 @@ public sealed record DocumentFileOperationMessages
 	public string MoveReplacesDocumentFormat
 	{
 		get => _moveReplacesDocumentFormat;
-		init => _moveReplacesDocumentFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(MoveReplacesDocumentFormat)), nameof(MoveReplacesDocumentFormat));
+		init => _moveReplacesDocumentFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveReplacesDocumentFormat)), nameof(MoveReplacesDocumentFormat), 2);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a move of a folder whose views could not all enter their lease; the default
-	/// is ""{0}" was not moved: a view below it could not enter its lease for the move.".
+	/// The composite format of the failure of a move of a folder whose views could not all enter their lease; defaults to
+	/// <c>"{0}" was not moved: a view below it could not enter its lease for the move.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -65,28 +69,28 @@ public sealed record DocumentFileOperationMessages
 	public string MoveLeaseFormat
 	{
 		get => _moveLeaseFormat;
-		init => _moveLeaseFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(MoveLeaseFormat)), nameof(MoveLeaseFormat));
+		init => _moveLeaseFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveLeaseFormat)), nameof(MoveLeaseFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a delete that the store refused; the default is ""{0}" was not deleted:
-	/// {1}.".
+	/// The composite format of the failure of a delete that the store refused; defaults to <c>"{0}" was not deleted:
+	/// {1}.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks>
-	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or the name of its outcome when it
-	/// gave none.
+	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReason"/> when it gave
+	/// none.
 	/// </remarks>
 	public string DeleteFailedFormat
 	{
 		get => _deleteFailedFormat;
-		init => _deleteFailedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(DeleteFailedFormat)), nameof(DeleteFailedFormat));
+		init => _deleteFailedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteFailedFormat)), nameof(DeleteFailedFormat), 2);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of the delete of a file whose view holds unpublished edits; the default is
-	/// ""{0}" was not deleted: a view of it holds edits that it has not published.".
+	/// The composite format of the failure of the delete of a file whose view holds unpublished edits; defaults to
+	/// <c>"{0}" was not deleted: a view of it holds edits that it has not published.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -94,12 +98,12 @@ public sealed record DocumentFileOperationMessages
 	public string DeleteUnpublishedFormat
 	{
 		get => _deleteUnpublishedFormat;
-		init => _deleteUnpublishedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(DeleteUnpublishedFormat)), nameof(DeleteUnpublishedFormat));
+		init => _deleteUnpublishedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteUnpublishedFormat)), nameof(DeleteUnpublishedFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of the delete of a folder with a view that holds unpublished edits; the default
-	/// is ""{0}" was not deleted: a view below it holds edits that it has not published.".
+	/// The composite format of the failure of the delete of a folder with a view that holds unpublished edits; defaults to
+	/// <c>"{0}" was not deleted: a view below it holds edits that it has not published.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -107,12 +111,12 @@ public sealed record DocumentFileOperationMessages
 	public string DeleteFolderUnpublishedFormat
 	{
 		get => _deleteFolderUnpublishedFormat;
-		init => _deleteFolderUnpublishedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(DeleteFolderUnpublishedFormat)), nameof(DeleteFolderUnpublishedFormat));
+		init => _deleteFolderUnpublishedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteFolderUnpublishedFormat)), nameof(DeleteFolderUnpublishedFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a delete that may remove only an empty file; the default is "The file "{0}"
-	/// is not empty.".
+	/// The composite format of the failure of a delete that may remove only an empty file; defaults to <c>The file "{0}"
+	/// is not empty.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -120,12 +124,12 @@ public sealed record DocumentFileOperationMessages
 	public string FileNotEmptyFormat
 	{
 		get => _fileNotEmptyFormat;
-		init => _fileNotEmptyFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat));
+		init => _fileNotEmptyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the refusal of a delete that would lose the changes of one document; the default is ""{0}"
-	/// has unsaved changes.".
+	/// The composite format of the refusal of a delete that would lose the changes of one document; defaults to <c>"{0}"
+	/// has unsaved changes.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -133,12 +137,12 @@ public sealed record DocumentFileOperationMessages
 	public string UnsavedFormat
 	{
 		get => _unsavedFormat;
-		init => _unsavedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(UnsavedFormat)), nameof(UnsavedFormat));
+		init => _unsavedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UnsavedFormat)), nameof(UnsavedFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the refusal of a delete that would lose the changes of several documents; the default is
-	/// ""{0}" and {1} more documents have unsaved changes.".
+	/// The composite format of the refusal of a delete that would lose the changes of several documents; defaults to
+	/// <c>"{0}" and {1} more documents have unsaved changes.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -146,20 +150,17 @@ public sealed record DocumentFileOperationMessages
 	public string UnsavedManyFormat
 	{
 		get => _unsavedManyFormat;
-		init => _unsavedManyFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(UnsavedManyFormat)), nameof(UnsavedManyFormat));
+		init => _unsavedManyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UnsavedManyFormat)), nameof(UnsavedManyFormat), 2);
 	}
 
-	private static string RequireFormat(string value, string propertyName)
+	/// <summary>
+	/// The reason that a failure of a move or a delete reports when the store gave none; defaults to <c>The operation did
+	/// not complete.</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string NoReason
 	{
-		try
-		{
-			_ = string.Format(CultureInfo.InvariantCulture, value, 0L, 0L, 0L);
-		}
-		catch (FormatException exception)
-		{
-			throw new ArgumentException("The text is no composite format string.", propertyName, exception);
-		}
-
-		return value;
+		get => _noReason;
+		init => _noReason = value ?? throw new ArgumentNullException(nameof(NoReason));
 	}
 }

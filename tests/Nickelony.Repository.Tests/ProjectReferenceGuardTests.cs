@@ -36,6 +36,7 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.AtomicFiles",
 				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
+				"Toolkit.Localization",
 				"Toolkit.TextDiff",
 				"Toolkit.TextFiles",
 				"Toolkit.TextSearch",
@@ -91,6 +92,7 @@ public sealed class ProjectReferenceGuardTests
 				"CodeKit.LanguageFeatures",
 				"CodeKit.Documents",
 				"Toolkit.AsyncCoordination",
+				"Toolkit.Localization",
 				"Toolkit.LocalPaths",
 				"Toolkit.TextDiff",
 				"Toolkit.TextFiles",
@@ -120,7 +122,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.Documents.Views.FileOperations",
-			["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.FileOperations", "Toolkit.LocalPaths"]
+			["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.FileOperations", "Toolkit.Localization", "Toolkit.LocalPaths"]
 		),
 
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
@@ -137,7 +139,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.UserPipes", []),
 		("Toolkit.SingleInstance", ["Toolkit.AsyncCoordination", "Toolkit.UserPipes"]),
 		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
-		("Toolkit.FileOperations", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.Undo"]),
+		("Toolkit.FileOperations", ["Toolkit.FileEnumeration", "Toolkit.Localization", "Toolkit.LocalPaths", "Toolkit.Undo"]),
 		("Toolkit.FileSearch", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TextFiles", "Toolkit.TextSearch"]),
 		("Toolkit.TextSearch", []),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),

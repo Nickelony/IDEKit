@@ -10,6 +10,7 @@
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.FileOperations\Nickelony.Toolkit.FileOperations.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Localization\Nickelony.Toolkit.Localization\Nickelony.Toolkit.Localization.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -410,17 +410,17 @@ public partial class FindBar
 		[
 			(FindBoxPart, labels.FindBoxName, labels.FindBoxTooltip),
 			(ReplaceBoxPart, labels.ReplaceBoxName, labels.ReplaceBoxTooltip),
-			(MatchCasePart, labels.MatchCaseName, WithKey(labels.MatchCaseTooltip, "Alt+C")),
-			(_matchWholeWord, labels.MatchWholeWordName, WithKey(labels.MatchWholeWordTooltip, "Alt+W")),
-			(_useRegex, labels.UseRegexName, WithKey(labels.UseRegexTooltip, "Alt+R")),
-			(_preserveCase, labels.PreserveCaseName, WithKey(labels.PreserveCaseTooltip, "Alt+P")),
-			(_selectionScope, labels.SelectionScopeName, WithKey(labels.SelectionScopeTooltip, "Alt+L")),
+			(MatchCasePart, labels.MatchCaseName, WithKey(labels, labels.MatchCaseTooltip, labels.MatchCaseKeyText)),
+			(_matchWholeWord, labels.MatchWholeWordName, WithKey(labels, labels.MatchWholeWordTooltip, labels.MatchWholeWordKeyText)),
+			(_useRegex, labels.UseRegexName, WithKey(labels, labels.UseRegexTooltip, labels.UseRegexKeyText)),
+			(_preserveCase, labels.PreserveCaseName, WithKey(labels, labels.PreserveCaseTooltip, labels.PreserveCaseKeyText)),
+			(_selectionScope, labels.SelectionScopeName, WithKey(labels, labels.SelectionScopeTooltip, labels.SelectionScopeKeyText)),
 			(_replaceToggle, labels.ReplaceToggleName, labels.ReplaceToggleTooltip),
-			(parts.Previous, labels.PreviousName, WithKey(labels.PreviousTooltip, "Shift+Enter")),
-			(parts.Next, labels.NextName, WithKey(labels.NextTooltip, "Enter")),
-			(parts.Close, labels.CloseName, WithKey(labels.CloseTooltip, "Esc")),
-			(parts.Replace, labels.ReplaceName, WithKey(labels.ReplaceTooltip, "Enter")),
-			(parts.ReplaceAll, labels.ReplaceAllName, WithKey(labels.ReplaceAllTooltip, "Ctrl+Alt+Enter")),
+			(parts.Previous, labels.PreviousName, WithKey(labels, labels.PreviousTooltip, labels.PreviousKeyText)),
+			(parts.Next, labels.NextName, WithKey(labels, labels.NextTooltip, labels.NextKeyText)),
+			(parts.Close, labels.CloseName, WithKey(labels, labels.CloseTooltip, labels.CloseKeyText)),
+			(parts.Replace, labels.ReplaceName, WithKey(labels, labels.ReplaceTooltip, labels.ReplaceKeyText)),
+			(parts.ReplaceAll, labels.ReplaceAllName, WithKey(labels, labels.ReplaceAllTooltip, labels.ReplaceAllKeyText)),
 		];
 
 		// A part shows a glyph or a short word, so the name that assistive technology reads is the label of the part, and the tooltip adds the key.
@@ -431,7 +431,8 @@ public partial class FindBar
 		}
 	}
 
-	private static string WithKey(string tooltip, string key) => $"{tooltip} ({key})";
+	private static string WithKey(FindBarLabels labels, string tooltip, string key) =>
+		key.Length == 0 ? tooltip : string.Format(CultureInfo.CurrentCulture, labels.TooltipWithKeyFormat, tooltip, key);
 
 	// A change of the labels reaches what the bar set from them: the parts, the counter and the reasons of the controller.
 	private void HandleLabelsChanged()
@@ -921,8 +922,9 @@ public partial class FindBar
 			return;
 		}
 
-		string total = Controller.HasMoreMatches ? $"{count}+" : count.ToString(CultureInfo.InvariantCulture);
-		string current = Controller.CurrentIndex < 0 ? "?" : (Controller.CurrentIndex + 1).ToString(CultureInfo.InvariantCulture);
+		string countText = count.ToString(CultureInfo.InvariantCulture);
+		string total = Controller.HasMoreMatches ? countText + Labels.MoreMatchesSuffix : countText;
+		string current = Controller.CurrentIndex < 0 ? Labels.UnknownPosition : (Controller.CurrentIndex + 1).ToString(CultureInfo.InvariantCulture);
 
 		ShowSummary(string.Format(CultureInfo.CurrentCulture, Labels.MatchPositionFormat, current, total), isProblem: false, null);
 	}

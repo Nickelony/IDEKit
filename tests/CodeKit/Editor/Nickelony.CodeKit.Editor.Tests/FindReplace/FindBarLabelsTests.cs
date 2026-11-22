@@ -51,6 +51,19 @@ public sealed class FindBarLabelsTests
 			("Replace", labels.ReplaceCaption),
 			("All", labels.ReplaceAllCaption),
 			("Sel", labels.SelectionScopeCaption),
+			("{0} ({1})", labels.TooltipWithKeyFormat),
+			("Alt+C", labels.MatchCaseKeyText),
+			("Alt+W", labels.MatchWholeWordKeyText),
+			("Alt+R", labels.UseRegexKeyText),
+			("Alt+P", labels.PreserveCaseKeyText),
+			("Alt+L", labels.SelectionScopeKeyText),
+			("Shift+Enter", labels.PreviousKeyText),
+			("Enter", labels.NextKeyText),
+			("Esc", labels.CloseKeyText),
+			("Enter", labels.ReplaceKeyText),
+			("Ctrl+Alt+Enter", labels.ReplaceAllKeyText),
+			("?", labels.UnknownPosition),
+			("+", labels.MoreMatchesSuffix),
 		];
 
 		foreach ((string expected, string actual) in texts)
@@ -75,6 +88,9 @@ public sealed class FindBarLabelsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => FindBarLabels.Default with { NoResults = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => FindBarLabels.Default with { MatchPositionFormat = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => FindBarLabels.Default with { ReplaceTooLargeFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => FindBarLabels.Default with { TooltipWithKeyFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => FindBarLabels.Default with { CloseKeyText = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => FindBarLabels.Default with { MoreMatchesSuffix = null! });
 	}
 
 	[TestMethod]
@@ -83,6 +99,8 @@ public sealed class FindBarLabelsTests
 		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { MatchPositionFormat = "{0} of {2}" });
 		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { MatchPositionFormat = "{0" });
 		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { ReplaceTooLargeFormat = "{x}" });
+		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { ReplaceTooLargeFormat = "Zu gross: {1}" });
+		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { TooltipWithKeyFormat = "{0} ({2})" });
 
 		FindBarLabels labels = FindBarLabels.Default with { MatchPositionFormat = "{1} / {0}" };
 

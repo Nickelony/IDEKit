@@ -1,4 +1,5 @@
 using System.Globalization;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileOperations;
@@ -153,7 +154,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			.StoreResult;
 
 		if (result.Outcome is not (DocumentRenameOutcome.Renamed or DocumentRenameOutcome.NoChange))
-			throw new IOException(Format(_messages.MoveFailedFormat, Path.GetFileName(sourcePath), result.Failure?.Message ?? result.Outcome.ToString()));
+			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Failure));
 	}
 
 	// An item that no document tracks is moved by the inner file system, which would replace the item at the destination under a
@@ -169,7 +170,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 		)
 		{
 			throw new IOException(
-				Format(_messages.MoveReplacesDocumentFormat, Path.GetFileName(sourcePath), Path.GetFileName(destinationPath))
+				string.Format(CultureInfo.CurrentCulture, _messages.MoveReplacesDocumentFormat, Path.GetFileName(sourcePath), Path.GetFileName(destinationPath))
 			);
 		}
 	}
@@ -190,16 +191,16 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 				.GetAwaiter()
 				.GetResult()
 				.StoreResult
-			?? throw new IOException(Format(_messages.MoveLeaseFormat, Path.GetFileName(sourcePath)));
+			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.MoveLeaseFormat, Path.GetFileName(sourcePath)));
 
 		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange))
-			throw new IOException(Format(_messages.MoveFailedFormat, Path.GetFileName(sourcePath), result.Failure?.Message ?? result.Outcome.ToString()));
+			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Failure));
 	}
 
 	private void DeleteFile(string path, bool onlyIfEmpty)
 	{
 		if (onlyIfEmpty && _inner.GetFileLength(path) > 0)
-			throw new IOException(Format(_messages.FileNotEmptyFormat, path));
+			throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.FileNotEmptyFormat, path));
 
 		if (!_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(path), out DocumentSnapshot? snapshot))
 		{
@@ -209,10 +210,10 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		DocumentDeleteResult? result =
 			_coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp)).GetAwaiter().GetResult().StoreResult
-			?? throw new IOException(Format(_messages.DeleteUnpublishedFormat, Path.GetFileName(path)));
+			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteUnpublishedFormat, Path.GetFileName(path)));
 
 		if (result.Outcome != DocumentDeleteOutcome.Deleted)
-			throw new IOException(Format(_messages.DeleteFailedFormat, Path.GetFileName(path), result.Failure?.Message ?? result.Outcome.ToString()));
+			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Failure));
 	}
 
 	private void DeleteFolder(string path, bool onlyIfEmpty)
@@ -226,11 +227,12 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		DocumentFolderDeleteResult? result =
 			_coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
-			?? throw new IOException(Format(_messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));
+			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));
 
 		if (result.Outcome != DocumentFolderDeleteOutcome.Deleted)
-			throw new IOException(Format(_messages.DeleteFailedFormat, Path.GetFileName(path), result.Failure?.Message ?? result.Outcome.ToString()));
+			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Failure));
 	}
 
-	private static string Format(string format, params object[] arguments) => string.Format(CultureInfo.CurrentCulture, format, arguments);
+	private string DescribeFailure(string format, string path, DocumentOperationFailure? failure) =>
+		string.Format(CultureInfo.CurrentCulture, format, Path.GetFileName(path), failure?.Message ?? _messages.NoReason);
 }

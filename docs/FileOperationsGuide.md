@@ -170,17 +170,22 @@ var service = new FileOperationService(disk, messages: messages);
 ```
 
 - **A format holds `{0}`, `{1}` and `{2}`.** Each member documents what its placeholders hold, a name, a path, a
-  count or the message of another failure, and a format that is no composite format string is refused when it is
-  assigned.
+  count or the message of another failure. A format that is no composite format string, or that names a
+  placeholder past the arguments its call supplies, is refused when it is assigned, so a mistyped index never throws
+  where the text is shown.
 - **The service shares its record.** The planner, the runner and the undo entries of the service use it, and a
   `FileTreePolicy` over the service reads its hints and rejections from `FileOperationService.Messages`. A standalone
   `FileOperationPlanner` and `FileNamePolicy.Validate` take the record as an argument.
 - **The file system words its own failures.** `LocalWritableFileTreeFileSystem` takes the record in its constructor,
   because it throws the `IOException` whose message the result carries. A file system that a host implements words its
   own failures.
-- **A new language needs a new service.** A plan label is stored in the undo history when the operation runs, so an
-  entry keeps the language it was recorded in.
+- **A new language needs a new service.** The service, its planner and `LocalWritableFileTreeFileSystem` take the
+  record at construction and have no setter, so a host that changes the language creates them again, and passes its
+  `UndoHistory` to the new service to keep the entries. A plan label is stored in the undo history when the operation runs, so an entry keeps the language it
+  was recorded in.
 - **The document adapter has its own record.** `DocumentFileOperationMessages` of
   `Nickelony.CodeKit.Documents.Views.FileOperations` holds the failures of `DocumentWritableFileTreeFileSystem` and
-  the refusals of `DocumentFileOperationParticipant`.
+  the refusals of `DocumentFileOperationParticipant`. The file system defaults its inner file system to the English
+  `LocalWritableFileTreeFileSystem.Instance`, so a host that translates passes
+  `new LocalWritableFileTreeFileSystem(messages)` as the inner file system and its own `DocumentFileOperationMessages`.
 - **A refusal from a participant of the host keeps the host's words.** The result carries that message as it is.

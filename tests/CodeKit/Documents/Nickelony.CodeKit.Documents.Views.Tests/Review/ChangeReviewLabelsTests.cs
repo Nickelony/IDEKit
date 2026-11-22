@@ -58,5 +58,7 @@ public sealed class ChangeReviewLabelsTests
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingStatusFormat = "{0} of {5}" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { RebasedStatusFormat = "{0" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "{name}" });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "Fehler {1}" });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { BlockedStatusFormat = "{0} {2}" });
 	}
 }

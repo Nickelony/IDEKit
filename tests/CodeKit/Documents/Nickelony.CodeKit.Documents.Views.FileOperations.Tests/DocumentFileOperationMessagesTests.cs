@@ -26,6 +26,7 @@ public sealed class DocumentFileOperationMessagesTests
 			("FileNotEmptyFormat", "The file \"{0}\" is not empty."),
 			("UnsavedFormat", "\"{0}\" has unsaved changes."),
 			("UnsavedManyFormat", "\"{0}\" and {1} more documents have unsaved changes."),
+			("NoReason", "The operation did not complete."),
 		];
 
 		Assert.HasCount(expected.Length, s_texts, "Every text of the record is pinned here, so a new one needs a row.");
@@ -48,12 +49,21 @@ public sealed class DocumentFileOperationMessagesTests
 	[TestMethod]
 	public void Formats_ThatAreNoCompositeFormat_AreRejected()
 	{
-		foreach (PropertyInfo format in s_texts)
+		foreach (PropertyInfo format in s_texts.Where(text => text.Name.EndsWith("Format", StringComparison.Ordinal)))
 		{
 			Exception? failure = Assert.ThrowsExactly<TargetInvocationException>(() => format.SetValue(DocumentFileOperationMessages.Default with { }, "{0")).InnerException;
 
 			Assert.IsInstanceOfType<ArgumentException>(failure, format.Name);
 			Assert.IsNotInstanceOfType<ArgumentNullException>(failure, format.Name);
 		}
+	}
+
+	[TestMethod]
+	public void Formats_ThatNameAnIndexTheirCallDoesNotSupply_AreRejected()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { MoveLeaseFormat = "{0} {1}" });
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedFormat = "{1} ungespeichert" });
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedManyFormat = "{0} und {2}" });
+		Assert.AreEqual("{1} von {0}", (DocumentFileOperationMessages.Default with { MoveFailedFormat = "{1} von {0}" }).MoveFailedFormat);
 	}
 }

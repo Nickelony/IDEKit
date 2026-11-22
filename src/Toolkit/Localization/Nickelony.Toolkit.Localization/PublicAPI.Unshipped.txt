@@ -1,4 +1,6 @@
 #nullable enable
+Nickelony.Toolkit.Localization.CompositeFormatValidation
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, int argumentCount) -> string!
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource.FolderLocalizationFileSource(string! rootFolderPath, string! fileExtension = ".json") -> void
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource.HasLanguage(string! languageTag) -> bool

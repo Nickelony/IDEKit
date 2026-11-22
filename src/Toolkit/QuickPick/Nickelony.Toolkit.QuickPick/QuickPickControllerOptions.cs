@@ -120,7 +120,9 @@ public sealed record QuickPickControllerOptions
 	/// </remarks>
 	public bool EnableHelpMode { get; init; } = true;
 
-	/// <summary>The name that the provider of the list of modes reports as its mode name; the default is "Modes".</summary>
+	/// <summary>
+	/// The name that the provider of the list of modes reports as its mode name; defaults to <c>Modes</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string HelpModeName
 	{
@@ -129,7 +131,7 @@ public sealed record QuickPickControllerOptions
 	}
 
 	/// <summary>
-	/// The hint shown in the empty text box while the list of modes is active; the default is "Select a mode".
+	/// The hint shown in the empty text box while the list of modes is active; defaults to <c>Select a mode</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string HelpModePlaceholder

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 
 namespace Nickelony.Toolkit.FileOperations.Tests;
@@ -111,6 +112,30 @@ public sealed class FileOperationMessagesTests
 			Assert.IsInstanceOfType<ArgumentException>(failure, format.Name);
 			Assert.IsNotInstanceOfType<ArgumentNullException>(failure, format.Name);
 		}
+	}
+
+	[TestMethod]
+	public void Formats_ThatNameAnIndexTheirCallDoesNotSupply_AreRejected()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => FileOperationMessages.Default with { InvalidNameFormat = "\"{2}\" ungueltig" });
+		Assert.ThrowsExactly<ArgumentException>(() => FileOperationMessages.Default with { ItemGoneFormat = "{1} fehlt" });
+		Assert.ThrowsExactly<ArgumentException>(() => FileOperationMessages.Default with { CopyNameFormat = "{0} Kopie {2}" });
+		Assert.ThrowsExactly<ArgumentException>(() => FileOperationMessages.Default with { SourceNotRemovedFormat = "{0} {3}" });
+
+		FileOperationMessages messages = FileOperationMessages.Default with { CopyNumberedNameFormat = "{2}{0} Kopie {1}" };
+
+		Assert.AreEqual(".txtname Kopie 2", string.Format(CultureInfo.InvariantCulture, messages.CopyNumberedNameFormat, "name", 2, ".txt"));
+	}
+
+	[TestMethod]
+	public void Validate_WithAFormatThatUsesItsOneArgument_ReportsTheIssueInsteadOfThrowing()
+	{
+		FileOperationMessages messages = FileOperationMessages.Default with { InvalidNameFormat = "\"{0}\" ist ungueltig" };
+
+		FileOperationIssue? issue = FileNamePolicy.Windows.Validate("..", messages);
+
+		Assert.IsNotNull(issue);
+		Assert.AreEqual("\"..\" ist ungueltig", issue.Message);
 	}
 
 	[TestMethod]

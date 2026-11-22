@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Editor.FindReplace;
+using Nickelony.CodeKit.Text;
 #if AVALONIA
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -108,6 +109,37 @@ public sealed class FindBarCustomLabelsTests
 			bar.FindNext();
 
 			Assert.AreEqual($"{bar.Controller.CurrentIndex + 1} von 2", bar.SummaryText);
+		}
+	}
+
+	[TestMethod]
+	public void Labels_WithKeyTextsAndATooltipFormat_WordTheKeyHintsAndTheCounterCharacters()
+	{
+		FindBarLabels labels = s_german with
+		{
+			TooltipWithKeyFormat = "{0} [{1}]",
+			MatchCaseKeyText = "Alt+G",
+			CloseKeyText = "Esc.",
+			ReplaceAllKeyText = "Strg+Alt+Eingabe",
+			NextKeyText = string.Empty,
+			UnknownPosition = "-",
+			MoreMatchesSuffix = " und mehr",
+		};
+
+		var bar = new FindBar(TestHost.CreateEditor("foo foo")) { Labels = labels };
+
+		using (TestHost.Realize(bar))
+		{
+			Assert.AreEqual("Gross-/Kleinschreibung beachten [Alt+G]", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
+			Assert.AreEqual("Close [Esc.]", TooltipOf(PartOf(bar, FindBar.ClosePartName)));
+			Assert.AreEqual("Alle ersetzen [Strg+Alt+Eingabe]", TooltipOf(PartOf(bar, FindBar.ReplaceAllPartName)));
+			Assert.AreEqual("Next match", TooltipOf(PartOf(bar, FindBar.NextPartName)));
+
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Controller.UpdateSelection(new TextRange(1, 1));
+
+			Assert.AreEqual("- von 2", bar.SummaryText);
 		}
 	}
 

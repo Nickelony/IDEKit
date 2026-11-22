@@ -74,9 +74,11 @@ short word.
 
 A host that translates the bar assigns `FindBar.Labels`, a `FindBarLabels` record that holds those names, the
 tooltips, the counter texts, the captions of the default template and the two reasons that the `FindController`
-reports. The bar appends the key of a tooltip, as in `Match case (Alt+C)`, so a translation holds the words only.
-The reason of an invalid regular expression is the message of the framework and stays as it is. A change of
-`Labels` applies while the bar is shown:
+reports. The bar adds the key of a control to its tooltip, as in `Match case (Alt+C)`, through
+`TooltipWithKeyFormat` and the `...KeyText` members, so a translation holds the words and the names of the keys. The
+counter shows `?` while no match is current and a `+` after a capped count, and `UnknownPosition` and
+`MoreMatchesSuffix` word them. The reason of an invalid regular expression is the message of the framework and stays
+as it is. A change of `Labels` applies while the bar is shown:
 
 ```csharp
 bar.Labels = FindBarLabels.Default with

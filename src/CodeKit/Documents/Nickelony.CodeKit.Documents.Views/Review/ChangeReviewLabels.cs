@@ -1,12 +1,12 @@
-using System.Globalization;
+using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
 /// <summary>The texts of a change review panel, which a host replaces to translate them.</summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no format. A caption
-/// may mark an access key with an underscore.
+/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that names an argument its
+/// call does not supply. A caption may mark an access key with an underscore.
 /// </remarks>
 public sealed record ChangeReviewLabels
 {
@@ -30,7 +30,7 @@ public sealed record ChangeReviewLabels
 	public static ChangeReviewLabels Default { get; } = new();
 
 	/// <summary>
-	/// The name that assistive technology reads for the panel when the host set none; the default is "Change review".
+	/// The name that assistive technology reads for the panel when the host set none; defaults to <c>Change review</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string AutomationName
@@ -39,7 +39,7 @@ public sealed record ChangeReviewLabels
 		init => _automationName = value ?? throw new ArgumentNullException(nameof(AutomationName));
 	}
 
-	/// <summary>The caption of the button that accepts every pending hunk; the default is "_Accept all".</summary>
+	/// <summary>The caption of the button that accepts every pending hunk; defaults to <c>_Accept all</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string AcceptAllCaption
 	{
@@ -47,7 +47,7 @@ public sealed record ChangeReviewLabels
 		init => _acceptAllCaption = value ?? throw new ArgumentNullException(nameof(AcceptAllCaption));
 	}
 
-	/// <summary>The caption of the button that rejects every pending hunk; the default is "_Reject all".</summary>
+	/// <summary>The caption of the button that rejects every pending hunk; defaults to <c>_Reject all</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string RejectAllCaption
 	{
@@ -56,7 +56,7 @@ public sealed record ChangeReviewLabels
 	}
 
 	/// <summary>
-	/// The caption of the restore button while no reviewed document is applied; the default is "_Undo accepted".
+	/// The caption of the restore button while no reviewed document is applied; defaults to <c>_Undo accepted</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string UndoAcceptedCaption
@@ -66,7 +66,7 @@ public sealed record ChangeReviewLabels
 	}
 
 	/// <summary>
-	/// The caption of the restore button while a reviewed document is applied; the default is "_Undo rejected".
+	/// The caption of the restore button while a reviewed document is applied; defaults to <c>_Undo rejected</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string UndoRejectedCaption
@@ -75,7 +75,9 @@ public sealed record ChangeReviewLabels
 		init => _undoRejectedCaption = value ?? throw new ArgumentNullException(nameof(UndoRejectedCaption));
 	}
 
-	/// <summary>The caption of the button that moves to the previous change; the default is "_Previous change".</summary>
+	/// <summary>
+	/// The caption of the button that moves to the previous change; defaults to <c>_Previous change</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousChangeCaption
 	{
@@ -83,7 +85,7 @@ public sealed record ChangeReviewLabels
 		init => _previousChangeCaption = value ?? throw new ArgumentNullException(nameof(PreviousChangeCaption));
 	}
 
-	/// <summary>The caption of the button that moves to the next change; the default is "_Next change".</summary>
+	/// <summary>The caption of the button that moves to the next change; defaults to <c>_Next change</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NextChangeCaption
 	{
@@ -92,7 +94,7 @@ public sealed record ChangeReviewLabels
 	}
 
 	/// <summary>
-	/// The status sentence of a review with no pending change; the default is "No change is left to review.".
+	/// The status sentence of a review with no pending change; defaults to <c>No change is left to review.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NoChangeStatus
@@ -102,8 +104,8 @@ public sealed record ChangeReviewLabels
 	}
 
 	/// <summary>
-	/// The composite format of the status sentence of a review with pending changes; the default is "{0} change(s) to
-	/// review in {1} file(s).".
+	/// The composite format of the status sentence of a review with pending changes; defaults to <c>{0} change(s) to
+	/// review in {1} file(s).</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -113,12 +115,12 @@ public sealed record ChangeReviewLabels
 	public string PendingStatusFormat
 	{
 		get => _pendingStatusFormat;
-		init => _pendingStatusFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(PendingStatusFormat)), nameof(PendingStatusFormat));
+		init => _pendingStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(PendingStatusFormat)), nameof(PendingStatusFormat), 2);
 	}
 
 	/// <summary>
-	/// The composite format of the status after a changed file made the session diff the review again; the default is "A
-	/// file changed, so the review was recomputed. {0}".
+	/// The composite format of the status after a changed file made the session diff the review again; defaults to <c>A
+	/// file changed, so the review was recomputed. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -129,12 +131,12 @@ public sealed record ChangeReviewLabels
 	public string RebasedStatusFormat
 	{
 		get => _rebasedStatusFormat;
-		init => _rebasedStatusFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(RebasedStatusFormat)), nameof(RebasedStatusFormat));
+		init => _rebasedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(RebasedStatusFormat)), nameof(RebasedStatusFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the status after an action that unpublished edits blocked; the default is "A file has edits
-	/// that are not published yet, so nothing changed. {0}".
+	/// The composite format of the status after an action that unpublished edits blocked; defaults to <c>A file has edits
+	/// that are not published yet, so nothing changed. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -142,12 +144,12 @@ public sealed record ChangeReviewLabels
 	public string BlockedStatusFormat
 	{
 		get => _blockedStatusFormat;
-		init => _blockedStatusFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(BlockedStatusFormat)), nameof(BlockedStatusFormat));
+		init => _blockedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(BlockedStatusFormat)), nameof(BlockedStatusFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the status after the document store refused an action; the default is "The store refused
-	/// the change. {0}".
+	/// The composite format of the status after the document store refused an action; defaults to <c>The store refused the
+	/// change. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -155,12 +157,12 @@ public sealed record ChangeReviewLabels
 	public string FailedStatusFormat
 	{
 		get => _failedStatusFormat;
-		init => _failedStatusFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FailedStatusFormat)), nameof(FailedStatusFormat));
+		init => _failedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FailedStatusFormat)), nameof(FailedStatusFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the status after a reviewed document closed; the default is "A file was closed, so it left
-	/// the review. {0}".
+	/// The composite format of the status after a reviewed document closed; defaults to <c>A file was closed, so it left
+	/// the review. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -168,12 +170,12 @@ public sealed record ChangeReviewLabels
 	public string DocumentClosedStatusFormat
 	{
 		get => _documentClosedStatusFormat;
-		init => _documentClosedStatusFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(DocumentClosedStatusFormat)), nameof(DocumentClosedStatusFormat));
+		init => _documentClosedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DocumentClosedStatusFormat)), nameof(DocumentClosedStatusFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the status after a click on a hunk that the session had settled; the default is "That
-	/// change was already settled. {0}".
+	/// The composite format of the status after a click on a hunk that the session had settled; defaults to <c>That change
+	/// was already settled. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -181,11 +183,11 @@ public sealed record ChangeReviewLabels
 	public string UnknownHunkStatusFormat
 	{
 		get => _unknownHunkStatusFormat;
-		init => _unknownHunkStatusFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(UnknownHunkStatusFormat)), nameof(UnknownHunkStatusFormat));
+		init => _unknownHunkStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UnknownHunkStatusFormat)), nameof(UnknownHunkStatusFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the status after an action threw; the default is "The review failed: {0}".
+	/// The composite format of the status after an action threw; defaults to <c>The review failed: {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -193,20 +195,6 @@ public sealed record ChangeReviewLabels
 	public string FailureFormat
 	{
 		get => _failureFormat;
-		init => _failureFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FailureFormat)), nameof(FailureFormat));
-	}
-
-	private static string RequireFormat(string value, string propertyName)
-	{
-		try
-		{
-			_ = string.Format(CultureInfo.InvariantCulture, value, 0L, 0L, 0L);
-		}
-		catch (FormatException exception)
-		{
-			throw new ArgumentException("The text is no composite format string.", propertyName, exception);
-		}
-
-		return value;
+		init => _failureFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FailureFormat)), nameof(FailureFormat), 1);
 	}
 }

@@ -324,7 +324,7 @@ prefix; any other name is a NuGet package, and `Logging` stands for
 CodeKit packages:
   CodeKit.Text                          -> Toolkit.TextDiff, Toolkit.TextFiles
   CodeKit.Text.Roslyn                   -> CodeKit.Text, Microsoft.CodeAnalysis.Common
-  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.TextSearch, Toolkit.WorkspaceState (UI-framework-neutral)
+  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.TextSearch, Toolkit.WorkspaceState (UI-framework-neutral)
   CodeKit.Editor.Commands               -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.Commands, Toolkit.LocalPaths, Toolkit.TextFiles (UI-framework-neutral)
   CodeKit.Editor.Tasks                  -> CodeKit.Text, CodeKit.Editor, Toolkit.LocalPaths, Toolkit.Tasks (UI-framework-neutral)
   CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.ColorSpaces, Toolkit.LocalPaths
@@ -333,11 +333,11 @@ CodeKit packages:
   CodeKit.TextMate                      -> Toolkit.ColorSpaces, Logging
   CodeKit.Themes                        -> CodeKit.TextMate, Toolkit.ColorSpaces, Logging
   CodeKit.Documents                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.FileWatching, Toolkit.LocalPaths, Toolkit.TextFiles
-  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.Undo, Toolkit.Windowing
+  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.Undo, Toolkit.Windowing
   CodeKit.Documents.Views.Docking       -> CodeKit.Documents.Views, Toolkit.AsyncCoordination, Toolkit.Windowing (UI-framework-neutral)
   CodeKit.Documents.Views.Docking.AvalonDock.Wpf  -> CodeKit.Documents.Views, CodeKit.Documents.Views.Docking, Toolkit.AsyncCoordination, Toolkit.Windowing, Toolkit.Windowing.Wpf, Dirkster.AvalonDock, Dirkster.AvalonDock.Serializer.Xml
   CodeKit.Documents.Views.Docking.Dock.Avalonia  -> CodeKit.Documents.Views, CodeKit.Documents.Views.Docking, Toolkit.AsyncCoordination, Toolkit.Windowing, Toolkit.Windowing.Avalonia, Dock.Avalonia, Dock.Model.Avalonia
-  CodeKit.Documents.Views.FileOperations  -> CodeKit.Documents.Views, Toolkit.FileEnumeration, Toolkit.FileOperations, Toolkit.LocalPaths
+  CodeKit.Documents.Views.FileOperations  -> CodeKit.Documents.Views, Toolkit.FileEnumeration, Toolkit.FileOperations, Toolkit.LocalPaths, Toolkit.Localization
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
   CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.Theming.<Engine>, engine (no Documents)
@@ -364,7 +364,7 @@ Toolkit packages:
   Toolkit.Commands.Mcp                  -> Toolkit.Commands, Toolkit.UserPipes, ModelContextProtocol.Core
   Toolkit.Commands.Mcp.Lua              -> Toolkit.Commands, Toolkit.Commands.Mcp, LuaCSharp
   Toolkit.FileEnumeration               -> Toolkit.LocalPaths
-  Toolkit.FileOperations                -> Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.Undo
+  Toolkit.FileOperations                -> Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.Undo
   Toolkit.FileSearch                    -> Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.TextFiles, Toolkit.TextSearch
   Toolkit.FileWatching                  -> Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.LocalPaths, Logging
   Toolkit.Operations                    -> Toolkit.AsyncCoordination

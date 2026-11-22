@@ -1,4 +1,5 @@
 using System.Globalization;
+using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.Toolkit.FileOperations;
 
@@ -7,10 +8,12 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no format. A format
-/// formats its numbers and names with the current culture, except the names of a copy, which use the invariant culture.
-/// The labels of the plans are the titles that the undo history shows, so a host that changes the language assigns the
-/// record before it plans.
+/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that names an argument its
+/// call does not supply. A format formats its numbers and names with the current culture, except the names of a copy,
+/// which use the invariant culture. The <see cref="FileOperationService"/> and the
+/// <see cref="LocalWritableFileTreeFileSystem"/> take the record at construction, and the labels of the plans are the
+/// titles that the undo history shows, so a host that changes the language creates a new service and keeps its undo
+/// history.
 /// </remarks>
 public sealed record FileOperationMessages
 {
@@ -82,8 +85,8 @@ public sealed record FileOperationMessages
 	public static FileOperationMessages Default { get; } = new();
 
 	/// <summary>
-	/// The reason for a name that is empty or only white space; the default is "A name must contain a character other than
-	/// a space.".
+	/// The reason for a name that is empty or only white space; defaults to <c>A name must contain a character other than
+	/// a space.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string BlankName
@@ -93,8 +96,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the reason for the names <c>.</c> and <c>..</c>; the default is ""{0}" is not a valid
-	/// name.".
+	/// The composite format of the reason for the names <c>.</c> and <c>..</c>; defaults to <c>"{0}" is not a valid
+	/// name.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -102,11 +105,11 @@ public sealed record FileOperationMessages
 	public string InvalidNameFormat
 	{
 		get => _invalidNameFormat;
-		init => _invalidNameFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(InvalidNameFormat)), nameof(InvalidNameFormat));
+		init => _invalidNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(InvalidNameFormat)), nameof(InvalidNameFormat), 1);
 	}
 
 	/// <summary>
-	/// The reason for a name with a NUL character; the default is "A name cannot contain a NUL character.".
+	/// The reason for a name with a NUL character; defaults to <c>A name cannot contain a NUL character.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NulCharacter
@@ -115,7 +118,7 @@ public sealed record FileOperationMessages
 		init => _nulCharacter = value ?? throw new ArgumentNullException(nameof(NulCharacter));
 	}
 
-	/// <summary>The reason for a name with a slash; the default is "A name cannot contain a slash.".</summary>
+	/// <summary>The reason for a name with a slash; defaults to <c>A name cannot contain a slash.</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string SlashInName
 	{
@@ -124,8 +127,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The reason for a name with an unpaired UTF-16 surrogate; the default is "A name cannot contain an unpaired
-	/// surrogate.".
+	/// The reason for a name with an unpaired UTF-16 surrogate; defaults to <c>A name cannot contain an unpaired
+	/// surrogate.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string UnpairedSurrogate
@@ -135,8 +138,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a name with a character that Windows forbids; the default is "A name cannot
-	/// contain "{0}".".
+	/// The composite format of the reason for a name with a character that Windows forbids; defaults to <c>A name cannot
+	/// contain "{0}".</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -144,12 +147,12 @@ public sealed record FileOperationMessages
 	public string ForbiddenCharacterFormat
 	{
 		get => _forbiddenCharacterFormat;
-		init => _forbiddenCharacterFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(ForbiddenCharacterFormat)), nameof(ForbiddenCharacterFormat));
+		init => _forbiddenCharacterFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ForbiddenCharacterFormat)), nameof(ForbiddenCharacterFormat), 1);
 	}
 
 	/// <summary>
-	/// The reason for a name with a control character where the style forbids it; the default is "A name cannot contain a
-	/// control character.".
+	/// The reason for a name with a control character where the style forbids it; defaults to <c>A name cannot contain a
+	/// control character.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ControlCharacter
@@ -159,8 +162,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The warning for a name with a control character where the style allows it; the default is "This name contains a
-	/// control character.".
+	/// The warning for a name with a control character where the style allows it; defaults to <c>This name contains a
+	/// control character.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ControlCharacterWarning
@@ -170,8 +173,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The reason for a name that ends with a dot or a space on Windows; the default is "A name cannot end with a dot or a
-	/// space.".
+	/// The reason for a name that ends with a dot or a space on Windows; defaults to <c>A name cannot end with a dot or a
+	/// space.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NameEndsWithDotOrSpace
@@ -181,7 +184,7 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The reason for a name that starts with a space on Windows; the default is "A name cannot start with a space.".
+	/// The reason for a name that starts with a space on Windows; defaults to <c>A name cannot start with a space.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NameStartsWithSpace
@@ -191,8 +194,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a name that Windows reserves for a device; the default is ""{0}" is a
-	/// reserved device name.".
+	/// The composite format of the reason for a name that Windows reserves for a device; defaults to <c>"{0}" is a
+	/// reserved device name.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -200,12 +203,12 @@ public sealed record FileOperationMessages
 	public string ReservedDeviceNameFormat
 	{
 		get => _reservedDeviceNameFormat;
-		init => _reservedDeviceNameFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(ReservedDeviceNameFormat)), nameof(ReservedDeviceNameFormat));
+		init => _reservedDeviceNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ReservedDeviceNameFormat)), nameof(ReservedDeviceNameFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a name past the length limit in characters; the default is "A name is
-	/// limited to {0} characters.".
+	/// The composite format of the reason for a name past the length limit in characters; defaults to <c>A name is limited
+	/// to {0} characters.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -213,12 +216,12 @@ public sealed record FileOperationMessages
 	public string NameTooLongFormat
 	{
 		get => _nameTooLongFormat;
-		init => _nameTooLongFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(NameTooLongFormat)), nameof(NameTooLongFormat));
+		init => _nameTooLongFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(NameTooLongFormat)), nameof(NameTooLongFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a name past the length limit in UTF-8 bytes; the default is "A name is
-	/// limited to {0} bytes in UTF-8.".
+	/// The composite format of the reason for a name past the length limit in UTF-8 bytes; defaults to <c>A name is
+	/// limited to {0} bytes in UTF-8.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -226,11 +229,12 @@ public sealed record FileOperationMessages
 	public string NameTooLongInBytesFormat
 	{
 		get => _nameTooLongInBytesFormat;
-		init => _nameTooLongInBytesFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(NameTooLongInBytesFormat)), nameof(NameTooLongInBytesFormat));
+		init => _nameTooLongInBytesFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(NameTooLongInBytesFormat)), nameof(NameTooLongInBytesFormat), 1);
 	}
 
 	/// <summary>
-	/// The warning for a name with a colon on macOS; the default is "The colon of this name shows as a slash in Finder.".
+	/// The warning for a name with a colon on macOS; defaults to <c>The colon of this name shows as a slash in
+	/// Finder.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ColonWarning
@@ -240,8 +244,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The warning for a name that starts with a dot on macOS and Linux; the default is "A name that starts with a dot
-	/// hides the item.".
+	/// The warning for a name that starts with a dot on macOS and Linux; defaults to <c>A name that starts with a dot
+	/// hides the item.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string LeadingDotWarning
@@ -251,8 +255,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the name of the first copy of an item, which a file manager shows; the default is "{0}
-	/// copy{1}".
+	/// The composite format of the name of the first copy of an item, which a file manager shows; defaults to <c>{0}
+	/// copy{1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -262,10 +266,10 @@ public sealed record FileOperationMessages
 	public string CopyNameFormat
 	{
 		get => _copyNameFormat;
-		init => _copyNameFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyNameFormat)), nameof(CopyNameFormat));
+		init => _copyNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyNameFormat)), nameof(CopyNameFormat), 2);
 	}
 
-	/// <summary>The composite format of the name of a later copy of an item; the default is "{0} copy {1}{2}".</summary>
+	/// <summary>The composite format of the name of a later copy of an item; defaults to <c>{0} copy {1}{2}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks>
@@ -275,12 +279,12 @@ public sealed record FileOperationMessages
 	public string CopyNumberedNameFormat
 	{
 		get => _copyNumberedNameFormat;
-		init => _copyNumberedNameFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyNumberedNameFormat)), nameof(CopyNumberedNameFormat));
+		init => _copyNumberedNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyNumberedNameFormat)), nameof(CopyNumberedNameFormat), 3);
 	}
 
 	/// <summary>
-	/// The reason for a name to create that starts with a slash; the default is "A name cannot start with a slash; type a
-	/// path relative to the folder.".
+	/// The reason for a name to create that starts with a slash; defaults to <c>A name cannot start with a slash; type a
+	/// path relative to the folder.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string LeadingSlash
@@ -289,7 +293,7 @@ public sealed record FileOperationMessages
 		init => _leadingSlash = value ?? throw new ArgumentNullException(nameof(LeadingSlash));
 	}
 
-	/// <summary>The reason for a name to create that holds no segment; the default is "Type a name.".</summary>
+	/// <summary>The reason for a name to create that holds no segment; defaults to <c>Type a name.</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NameRequired
 	{
@@ -298,8 +302,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a name that the folder already holds; the default is ""{0}" already exists
-	/// in this folder.".
+	/// The composite format of the reason for a name that the folder already holds; defaults to <c>"{0}" already exists in
+	/// this folder.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -307,12 +311,12 @@ public sealed record FileOperationMessages
 	public string AlreadyExistsInFolderFormat
 	{
 		get => _alreadyExistsInFolderFormat;
-		init => _alreadyExistsInFolderFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(AlreadyExistsInFolderFormat)), nameof(AlreadyExistsInFolderFormat));
+		init => _alreadyExistsInFolderFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(AlreadyExistsInFolderFormat)), nameof(AlreadyExistsInFolderFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a path that goes through a file; the default is ""{0}" is a file, so it
-	/// cannot hold "{1}".".
+	/// The composite format of the reason for a path that goes through a file; defaults to <c>"{0}" is a file, so it
+	/// cannot hold "{1}".</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -320,10 +324,10 @@ public sealed record FileOperationMessages
 	public string FileCannotHoldFormat
 	{
 		get => _fileCannotHoldFormat;
-		init => _fileCannotHoldFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FileCannotHoldFormat)), nameof(FileCannotHoldFormat));
+		init => _fileCannotHoldFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FileCannotHoldFormat)), nameof(FileCannotHoldFormat), 2);
 	}
 
-	/// <summary>The reason for the rename of a root; the default is "A root cannot be renamed.".</summary>
+	/// <summary>The reason for the rename of a root; defaults to <c>A root cannot be renamed.</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string RootCannotBeRenamed
 	{
@@ -332,8 +336,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The reason for a rename whose new name holds a slash; the default is "A name cannot contain a slash. Move the item
-	/// to put it in another folder.".
+	/// The reason for a rename whose new name holds a slash; defaults to <c>A name cannot contain a slash. Move the item
+	/// to put it in another folder.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string SlashInRename
@@ -343,8 +347,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a move or copy into a folder that does not exist; the default is "The folder
-	/// "{0}" does not exist.".
+	/// The composite format of the reason for a move or copy into a folder that does not exist; defaults to <c>The folder
+	/// "{0}" does not exist.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -352,12 +356,12 @@ public sealed record FileOperationMessages
 	public string FolderMissingFormat
 	{
 		get => _folderMissingFormat;
-		init => _folderMissingFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FolderMissingFormat)), nameof(FolderMissingFormat));
+		init => _folderMissingFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderMissingFormat)), nameof(FolderMissingFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason for the copy of a folder into itself; the default is "The folder "{0}" cannot be
-	/// copied into itself.".
+	/// The composite format of the reason for the copy of a folder into itself; defaults to <c>The folder "{0}" cannot be
+	/// copied into itself.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -365,12 +369,12 @@ public sealed record FileOperationMessages
 	public string CopyIntoItselfFormat
 	{
 		get => _copyIntoItselfFormat;
-		init => _copyIntoItselfFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyIntoItselfFormat)), nameof(CopyIntoItselfFormat));
+		init => _copyIntoItselfFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyIntoItselfFormat)), nameof(CopyIntoItselfFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason for the move of a folder into itself; the default is "The folder "{0}" cannot be
-	/// moved into itself.".
+	/// The composite format of the reason for the move of a folder into itself; defaults to <c>The folder "{0}" cannot be
+	/// moved into itself.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -378,12 +382,12 @@ public sealed record FileOperationMessages
 	public string MoveIntoItselfFormat
 	{
 		get => _moveIntoItselfFormat;
-		init => _moveIntoItselfFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(MoveIntoItselfFormat)), nameof(MoveIntoItselfFormat));
+		init => _moveIntoItselfFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveIntoItselfFormat)), nameof(MoveIntoItselfFormat), 1);
 	}
 
 	/// <summary>
-	/// The reason for an operation that the caller or a conflict answer canceled; the default is "The operation was
-	/// canceled.".
+	/// The reason for an operation that the caller or a conflict answer canceled; defaults to <c>The operation was
+	/// canceled.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string OperationCanceled
@@ -393,8 +397,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the reason for a file that would replace a folder or the other way round; the default is
-	/// ""{0}" cannot replace an item of another kind.".
+	/// The composite format of the reason for a file that would replace a folder or the other way round; defaults to
+	/// <c>"{0}" cannot replace an item of another kind.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -402,12 +406,12 @@ public sealed record FileOperationMessages
 	public string CannotReplaceOtherKindFormat
 	{
 		get => _cannotReplaceOtherKindFormat;
-		init => _cannotReplaceOtherKindFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CannotReplaceOtherKindFormat)), nameof(CannotReplaceOtherKindFormat));
+		init => _cannotReplaceOtherKindFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CannotReplaceOtherKindFormat)), nameof(CannotReplaceOtherKindFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the warning for a nested file whose new name is invalid; the default is ""{0}" keeps its
-	/// name: {1}".
+	/// The composite format of the warning for a nested file whose new name is invalid; defaults to <c>"{0}" keeps its
+	/// name: {1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -415,12 +419,12 @@ public sealed record FileOperationMessages
 	public string KeepsNameInvalidFormat
 	{
 		get => _keepsNameInvalidFormat;
-		init => _keepsNameInvalidFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(KeepsNameInvalidFormat)), nameof(KeepsNameInvalidFormat));
+		init => _keepsNameInvalidFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(KeepsNameInvalidFormat)), nameof(KeepsNameInvalidFormat), 2);
 	}
 
 	/// <summary>
-	/// The composite format of the warning for a nested file whose new name is taken; the default is ""{0}" keeps its
-	/// name, because "{1}" exists.".
+	/// The composite format of the warning for a nested file whose new name is taken; defaults to <c>"{0}" keeps its name,
+	/// because "{1}" exists.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -428,10 +432,10 @@ public sealed record FileOperationMessages
 	public string KeepsNameTakenFormat
 	{
 		get => _keepsNameTakenFormat;
-		init => _keepsNameTakenFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(KeepsNameTakenFormat)), nameof(KeepsNameTakenFormat));
+		init => _keepsNameTakenFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(KeepsNameTakenFormat)), nameof(KeepsNameTakenFormat), 2);
 	}
 
-	/// <summary>The label of a refused plan to create an item; the default is "Create".</summary>
+	/// <summary>The label of a refused plan to create an item; defaults to <c>Create</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string CreateLabel
 	{
@@ -439,7 +443,7 @@ public sealed record FileOperationMessages
 		init => _createLabel = value ?? throw new ArgumentNullException(nameof(CreateLabel));
 	}
 
-	/// <summary>The label of a refused plan to rename an item; the default is "Rename".</summary>
+	/// <summary>The label of a refused plan to rename an item; defaults to <c>Rename</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string RenameLabel
 	{
@@ -447,7 +451,7 @@ public sealed record FileOperationMessages
 		init => _renameLabel = value ?? throw new ArgumentNullException(nameof(RenameLabel));
 	}
 
-	/// <summary>The label of a refused plan to copy items; the default is "Copy".</summary>
+	/// <summary>The label of a refused plan to copy items; defaults to <c>Copy</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string CopyLabel
 	{
@@ -455,7 +459,7 @@ public sealed record FileOperationMessages
 		init => _copyLabel = value ?? throw new ArgumentNullException(nameof(CopyLabel));
 	}
 
-	/// <summary>The label of a refused plan to move items; the default is "Move".</summary>
+	/// <summary>The label of a refused plan to move items; defaults to <c>Move</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string MoveLabel
 	{
@@ -463,88 +467,94 @@ public sealed record FileOperationMessages
 		init => _moveLabel = value ?? throw new ArgumentNullException(nameof(MoveLabel));
 	}
 
-	/// <summary>The composite format of the label of a plan to create an item; the default is "Create {0}".</summary>
+	/// <summary>The composite format of the label of a plan to create an item; defaults to <c>Create {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string CreateItemLabelFormat
 	{
 		get => _createItemLabelFormat;
-		init => _createItemLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CreateItemLabelFormat)), nameof(CreateItemLabelFormat));
+		init => _createItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CreateItemLabelFormat)), nameof(CreateItemLabelFormat), 1);
 	}
 
-	/// <summary>The composite format of the label of a rename that changes nothing; the default is "Rename {0}".</summary>
+	/// <summary>
+	/// The composite format of the label of a rename that changes nothing; defaults to <c>Rename {0}</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string RenameItemLabelFormat
 	{
 		get => _renameItemLabelFormat;
-		init => _renameItemLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(RenameItemLabelFormat)), nameof(RenameItemLabelFormat));
+		init => _renameItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(RenameItemLabelFormat)), nameof(RenameItemLabelFormat), 1);
 	}
 
-	/// <summary>The composite format of the label of a rename; the default is "Rename {0} to {1}".</summary>
+	/// <summary>The composite format of the label of a rename; defaults to <c>Rename {0} to {1}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the old name, and <c>{1}</c> is the new name.</remarks>
 	public string RenameToLabelFormat
 	{
 		get => _renameToLabelFormat;
-		init => _renameToLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(RenameToLabelFormat)), nameof(RenameToLabelFormat));
+		init => _renameToLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(RenameToLabelFormat)), nameof(RenameToLabelFormat), 2);
 	}
 
-	/// <summary>The composite format of the label of the copy of one item; the default is "Copy {0}".</summary>
+	/// <summary>The composite format of the label of the copy of one item; defaults to <c>Copy {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string CopyItemLabelFormat
 	{
 		get => _copyItemLabelFormat;
-		init => _copyItemLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyItemLabelFormat)), nameof(CopyItemLabelFormat));
+		init => _copyItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyItemLabelFormat)), nameof(CopyItemLabelFormat), 1);
 	}
 
-	/// <summary>The composite format of the label of the move of one item; the default is "Move {0}".</summary>
+	/// <summary>The composite format of the label of the move of one item; defaults to <c>Move {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string MoveItemLabelFormat
 	{
 		get => _moveItemLabelFormat;
-		init => _moveItemLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(MoveItemLabelFormat)), nameof(MoveItemLabelFormat));
+		init => _moveItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveItemLabelFormat)), nameof(MoveItemLabelFormat), 1);
 	}
 
-	/// <summary>The composite format of the label of the copy of several items; the default is "Copy {0} items".</summary>
+	/// <summary>
+	/// The composite format of the label of the copy of several items; defaults to <c>Copy {0} items</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the number of items.</remarks>
 	public string CopyItemsLabelFormat
 	{
 		get => _copyItemsLabelFormat;
-		init => _copyItemsLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyItemsLabelFormat)), nameof(CopyItemsLabelFormat));
+		init => _copyItemsLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyItemsLabelFormat)), nameof(CopyItemsLabelFormat), 1);
 	}
 
-	/// <summary>The composite format of the label of the move of several items; the default is "Move {0} items".</summary>
+	/// <summary>
+	/// The composite format of the label of the move of several items; defaults to <c>Move {0} items</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the number of items.</remarks>
 	public string MoveItemsLabelFormat
 	{
 		get => _moveItemsLabelFormat;
-		init => _moveItemsLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(MoveItemsLabelFormat)), nameof(MoveItemsLabelFormat));
+		init => _moveItemsLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveItemsLabelFormat)), nameof(MoveItemsLabelFormat), 1);
 	}
 
-	/// <summary>The composite format of the label of the delete of one item; the default is "Delete {0}".</summary>
+	/// <summary>The composite format of the label of the delete of one item; defaults to <c>Delete {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string DeleteItemLabelFormat
 	{
 		get => _deleteItemLabelFormat;
-		init => _deleteItemLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(DeleteItemLabelFormat)), nameof(DeleteItemLabelFormat));
+		init => _deleteItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteItemLabelFormat)), nameof(DeleteItemLabelFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the label of the delete of several items; the default is "Delete {0} items".
+	/// The composite format of the label of the delete of several items; defaults to <c>Delete {0} items</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -552,11 +562,11 @@ public sealed record FileOperationMessages
 	public string DeleteItemsLabelFormat
 	{
 		get => _deleteItemsLabelFormat;
-		init => _deleteItemsLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(DeleteItemsLabelFormat)), nameof(DeleteItemsLabelFormat));
+		init => _deleteItemsLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteItemsLabelFormat)), nameof(DeleteItemsLabelFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the label of the plan that undoes an operation; the default is "Undo {0}".
+	/// The composite format of the label of the plan that undoes an operation; defaults to <c>Undo {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -564,11 +574,11 @@ public sealed record FileOperationMessages
 	public string UndoLabelFormat
 	{
 		get => _undoLabelFormat;
-		init => _undoLabelFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(UndoLabelFormat)), nameof(UndoLabelFormat));
+		init => _undoLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UndoLabelFormat)), nameof(UndoLabelFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason that an undo finds an item missing; the default is ""{0}" is gone.".
+	/// The composite format of the reason that an undo finds an item missing; defaults to <c>"{0}" is gone.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -576,12 +586,12 @@ public sealed record FileOperationMessages
 	public string ItemGoneFormat
 	{
 		get => _itemGoneFormat;
-		init => _itemGoneFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(ItemGoneFormat)), nameof(ItemGoneFormat));
+		init => _itemGoneFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ItemGoneFormat)), nameof(ItemGoneFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason that an undo or a copy finds an item in the way; the default is ""{0}" already
-	/// exists.".
+	/// The composite format of the reason that an undo or a copy finds an item in the way; defaults to <c>"{0}" already
+	/// exists.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -589,12 +599,12 @@ public sealed record FileOperationMessages
 	public string AlreadyExistsFormat
 	{
 		get => _alreadyExistsFormat;
-		init => _alreadyExistsFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(AlreadyExistsFormat)), nameof(AlreadyExistsFormat));
+		init => _alreadyExistsFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(AlreadyExistsFormat)), nameof(AlreadyExistsFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason that the undo of a copy cannot tell whether the copy changed; the default is
-	/// ""{0}" cannot be checked for changes since it was copied.".
+	/// The composite format of the reason that the undo of a copy cannot tell whether the copy changed; defaults to
+	/// <c>"{0}" cannot be checked for changes since it was copied.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -602,12 +612,12 @@ public sealed record FileOperationMessages
 	public string CopyUnverifiableFormat
 	{
 		get => _copyUnverifiableFormat;
-		init => _copyUnverifiableFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyUnverifiableFormat)), nameof(CopyUnverifiableFormat));
+		init => _copyUnverifiableFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyUnverifiableFormat)), nameof(CopyUnverifiableFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason that the undo of a copy is blocked by an edit of the copy; the default is ""{0}"
-	/// changed after it was copied.".
+	/// The composite format of the reason that the undo of a copy is blocked by an edit of the copy; defaults to <c>"{0}"
+	/// changed after it was copied.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -615,12 +625,12 @@ public sealed record FileOperationMessages
 	public string CopyChangedFormat
 	{
 		get => _copyChangedFormat;
-		init => _copyChangedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyChangedFormat)), nameof(CopyChangedFormat));
+		init => _copyChangedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyChangedFormat)), nameof(CopyChangedFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason that an undo finds an item lost from the trash; the default is ""{0}" is gone
-	/// from the trash.".
+	/// The composite format of the reason that an undo finds an item lost from the trash; defaults to <c>"{0}" is gone
+	/// from the trash.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -628,12 +638,12 @@ public sealed record FileOperationMessages
 	public string GoneFromTrashFormat
 	{
 		get => _goneFromTrashFormat;
-		init => _goneFromTrashFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(GoneFromTrashFormat)), nameof(GoneFromTrashFormat));
+		init => _goneFromTrashFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(GoneFromTrashFormat)), nameof(GoneFromTrashFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason that an undo finds the folder of an item missing; the default is "The folder
-	/// "{0}" is gone.".
+	/// The composite format of the reason that an undo finds the folder of an item missing; defaults to <c>The folder
+	/// "{0}" is gone.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -641,12 +651,12 @@ public sealed record FileOperationMessages
 	public string FolderGoneFormat
 	{
 		get => _folderGoneFormat;
-		init => _folderGoneFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FolderGoneFormat)), nameof(FolderGoneFormat));
+		init => _folderGoneFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderGoneFormat)), nameof(FolderGoneFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the reason for an undo or a redo that failed without a message; the default is "{0}
-	/// failed.".
+	/// The composite format of the reason for an undo or a redo that failed without a message; defaults to <c>{0}
+	/// failed.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -654,12 +664,12 @@ public sealed record FileOperationMessages
 	public string OperationFailedFormat
 	{
 		get => _operationFailedFormat;
-		init => _operationFailedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(OperationFailedFormat)), nameof(OperationFailedFormat));
+		init => _operationFailedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(OperationFailedFormat)), nameof(OperationFailedFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a delete that may remove only an empty folder; the default is "The folder
-	/// "{0}" is not empty.".
+	/// The composite format of the failure of a delete that may remove only an empty folder; defaults to <c>The folder
+	/// "{0}" is not empty.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -667,12 +677,12 @@ public sealed record FileOperationMessages
 	public string FolderNotEmptyFormat
 	{
 		get => _folderNotEmptyFormat;
-		init => _folderNotEmptyFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FolderNotEmptyFormat)), nameof(FolderNotEmptyFormat));
+		init => _folderNotEmptyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderNotEmptyFormat)), nameof(FolderNotEmptyFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a delete that may remove only an empty file; the default is "The file "{0}"
-	/// is not empty.".
+	/// The composite format of the failure of a delete that may remove only an empty file; defaults to <c>The file "{0}"
+	/// is not empty.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -680,12 +690,12 @@ public sealed record FileOperationMessages
 	public string FileNotEmptyFormat
 	{
 		get => _fileNotEmptyFormat;
-		init => _fileNotEmptyFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat));
+		init => _fileNotEmptyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a replacing copy that could not restore the old folder; the default is "The
-	/// folder "{0}" could not be put back; its content is in "{1}".".
+	/// The composite format of the failure of a replacing copy that could not restore the old folder; defaults to <c>The
+	/// folder "{0}" could not be put back; its content is in "{1}".</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -693,12 +703,12 @@ public sealed record FileOperationMessages
 	public string FolderNotPutBackFormat
 	{
 		get => _folderNotPutBackFormat;
-		init => _folderNotPutBackFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FolderNotPutBackFormat)), nameof(FolderNotPutBackFormat));
+		init => _folderNotPutBackFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderNotPutBackFormat)), nameof(FolderNotPutBackFormat), 2);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a move to another volume that could not remove the original; the default is
-	/// "The folder "{0}" was copied to "{1}", but the original could not be removed: {2}".
+	/// The composite format of the failure of a move to another volume that could not remove the original; defaults to
+	/// <c>The folder "{0}" was copied to "{1}", but the original could not be removed: {2}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -708,12 +718,12 @@ public sealed record FileOperationMessages
 	public string SourceNotRemovedFormat
 	{
 		get => _sourceNotRemovedFormat;
-		init => _sourceNotRemovedFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(SourceNotRemovedFormat)), nameof(SourceNotRemovedFormat));
+		init => _sourceNotRemovedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(SourceNotRemovedFormat)), nameof(SourceNotRemovedFormat), 3);
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a move to another volume of a folder with a link; the default is "The folder
-	/// "{0}" holds the link "{1}", which does not move to another volume.".
+	/// The composite format of the failure of a move to another volume of a folder with a link; defaults to <c>The folder
+	/// "{0}" holds the link "{1}", which does not move to another volume.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -721,12 +731,12 @@ public sealed record FileOperationMessages
 	public string FolderHoldsLinkFormat
 	{
 		get => _folderHoldsLinkFormat;
-		init => _folderHoldsLinkFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(FolderHoldsLinkFormat)), nameof(FolderHoldsLinkFormat));
+		init => _folderHoldsLinkFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderHoldsLinkFormat)), nameof(FolderHoldsLinkFormat), 2);
 	}
 
 	/// <summary>
-	/// The reason that a file tree refuses the drop of a folder into itself; the default is "A folder cannot be dropped
-	/// into itself.".
+	/// The reason that a file tree refuses the drop of a folder into itself; defaults to <c>A folder cannot be dropped
+	/// into itself.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string DropIntoItself
@@ -736,8 +746,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The reason that a file tree refuses the move of items into the folder that holds them; the default is "The items
-	/// are in this folder already.".
+	/// The reason that a file tree refuses the move of items into the folder that holds them; defaults to <c>The items are
+	/// in this folder already.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string DropIntoSameFolder
@@ -747,7 +757,7 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the hint over a folder that a drop would copy into; the default is "Copy {0} to {1}".
+	/// The composite format of the hint over a folder that a drop would copy into; defaults to <c>Copy {0} to {1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -758,11 +768,11 @@ public sealed record FileOperationMessages
 	public string CopyHintFormat
 	{
 		get => _copyHintFormat;
-		init => _copyHintFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(CopyHintFormat)), nameof(CopyHintFormat));
+		init => _copyHintFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyHintFormat)), nameof(CopyHintFormat), 2);
 	}
 
 	/// <summary>
-	/// The composite format of the hint over a folder that a drop would move into; the default is "Move {0} to {1}".
+	/// The composite format of the hint over a folder that a drop would move into; defaults to <c>Move {0} to {1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
@@ -773,22 +783,22 @@ public sealed record FileOperationMessages
 	public string MoveHintFormat
 	{
 		get => _moveHintFormat;
-		init => _moveHintFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(MoveHintFormat)), nameof(MoveHintFormat));
+		init => _moveHintFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveHintFormat)), nameof(MoveHintFormat), 2);
 	}
 
-	/// <summary>The composite format of the count of dropped items in a hint; the default is "{0} items".</summary>
+	/// <summary>The composite format of the count of dropped items in a hint; defaults to <c>{0} items</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
 	/// <remarks><c>{0}</c> is the number of items.</remarks>
 	public string ItemCountFormat
 	{
 		get => _itemCountFormat;
-		init => _itemCountFormat = RequireFormat(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat));
+		init => _itemCountFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
 	}
 
 	/// <summary>
-	/// The reason that a file tree shows for an operation that gave no message; the default is "The operation did not
-	/// complete.".
+	/// The reason that a file tree shows for an operation that gave no message; defaults to <c>The operation did not
+	/// complete.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string OperationIncomplete
@@ -798,8 +808,8 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The reason that a file tree shows for a drop that moved only some items; the default is "Some items were not
-	/// transferred.".
+	/// The reason that a file tree shows for a drop that moved only some items; defaults to <c>Some items were not
+	/// transferred.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string TransferPartial
@@ -810,18 +820,4 @@ public sealed record FileOperationMessages
 
 	/// <summary>Formats a text with the current culture, as a message reads to the user.</summary>
 	internal static string Format(string format, params object[] arguments) => string.Format(CultureInfo.CurrentCulture, format, arguments);
-
-	private static string RequireFormat(string value, string propertyName)
-	{
-		try
-		{
-			_ = string.Format(CultureInfo.InvariantCulture, value, 0L, 0L, 0L);
-		}
-		catch (FormatException exception)
-		{
-			throw new ArgumentException("The text is no composite format string.", propertyName, exception);
-		}
-
-		return value;
-	}
 }
