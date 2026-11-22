@@ -679,7 +679,9 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Reshapes the groups to an arrangement and keeps every tab.</summary>
+	/// <summary>
+	/// Reshapes the groups to an arrangement; a tab closes only where a merge meets a group that shows its document already.
+	/// </summary>
 	/// <param name="arrangement">The shape to give the groups of every area.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="arrangement"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -739,7 +741,7 @@ public sealed class EditorLayout
 	}
 
 	/// <summary>
-	/// Moves the open tabs into the groups, the order and the windows that a saved state names, and keeps every tab.
+	/// Moves the open tabs into the groups, the order and the windows that a saved state names, and recreates no tab.
 	/// </summary>
 	/// <param name="state">The state that <see cref="Capture"/> wrote.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
@@ -769,8 +771,9 @@ public sealed class EditorLayout
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The pin and the preview state of a tab stay as the host set them, and the strip order follows the saved
-	/// one within the rule of <see cref="Move"/> that the pinned tabs come first.
+	/// The pin of a tab stays as the host set it, and so does its preview state unless a second preview tab lands in
+	/// one group, which keeps only the first. The strip order follows the saved one within the rule of
+	/// <see cref="Move"/> that the pinned tabs come first.
 	/// </description>
 	/// </item>
 	/// <item>

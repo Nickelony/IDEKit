@@ -293,7 +293,8 @@ a view needs for a pane that has no focus.
 
 ### 4.5 Arrange
 
-`Arrange` reshapes the existing groups to a target arrangement and keeps every tab.
+`Arrange` reshapes the existing groups to a target arrangement. A tab leaves only where a merge meets a group that
+shows its document already.
 
 - **A group named by the target keeps its tabs** and takes the place the target gives it, in any area. Areas
   match by id, and a floating area that the layout lacks is created.

@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 public sealed partial class EditorLayoutTests
 {
 	[TestMethod]
-	public void ArrangeState_PlacesTheOpenTabsAsTheStateSaidAndKeepsEveryTab()
+	public void ArrangeState_PlacesTheOpenTabsAsTheStateSaidAndRecreatesNoTab()
 	{
 		EditorLayout source = BuildBusyLayout(out EditorArea window);
 		EditorLayoutState state = source.Capture();
@@ -78,6 +78,69 @@ public sealed partial class EditorLayoutTests
 		Assert.AreSame(tabs["a"].Group, tabs["extra"].Group);
 		Assert.AreEqual("a extra", Names(tabs["a"].Group!));
 		Assert.AreEqual("right", Names(tabs["right"].Group!));
+	}
+
+	[TestMethod]
+	public void ArrangeState_AnOpenTabThatTheStateDoesNotName_ClosesWhenItMergesIntoAGroupThatShowsItsDocument()
+	{
+		EditorLayoutState state = TwoColumns([["a"], []]);
+
+		var target = new EditorLayout();
+
+		EditorTab first = target.Open(Uri("a"), tag: "first");
+		EditorTab twin = target.Split(first, EditorSplitKind.Right, tag: "twin");
+
+		var closed = new List<TabClosedEventArgs>();
+
+		target.TabClosed += (_, e) => closed.Add(e);
+
+		target.Arrange(state);
+
+		Assert.IsTrue(first.IsOpen);
+		Assert.IsFalse(twin.IsOpen);
+		Assert.AreSame(twin, Assert.ContainsSingle(closed).Tab);
+		Assert.AreEqual("first", Names(first.Group!));
+	}
+
+	[TestMethod]
+	public void ArrangeState_ASavedGroupIdThatAGroupWithTabsHolds_GivesThePlacedGroupAnotherId()
+	{
+		var target = new EditorLayout();
+
+		EditorTab other = target.Open(Uri("other"), tag: "other");
+		EditorTab a = target.Open(Uri("a"), tag: "a");
+
+		string heldId = other.Group!.Id;
+
+		EditorLayoutState state = new()
+		{
+			Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Id = "main", Root = Leaf(heldId) } },
+			Groups = [new EditorGroupState { Id = heldId, Tabs = [Saved("a")] }],
+		};
+
+		target.Arrange(state);
+
+		Assert.AreNotEqual(heldId, a.Group!.Id);
+		Assert.IsTrue(other.IsOpen);
+		Assert.AreEqual(target.Groups.Count, target.Groups.Select(group => group.Id).Distinct().Count());
+	}
+
+	[TestMethod]
+	public void ArrangeState_TwoPreviewTabsThatLandInOneGroup_KeepThePreviewStateOfTheFirstOnly()
+	{
+		EditorLayoutState state = TwoColumns([["a", "b"], []]);
+
+		var target = new EditorLayout();
+
+		EditorTab a = target.Open(Uri("a"), tag: "a", isPreview: true);
+		EditorTab right = target.Split(a, EditorSplitKind.Right, tag: "right", documentUri: Uri("other"));
+		EditorTab b = target.Open(Uri("b"), tag: "b", group: right.Group, isPreview: true);
+
+		target.Arrange(state);
+
+		Assert.AreSame(a.Group, b.Group);
+		Assert.IsTrue(a.IsPreview);
+		Assert.IsFalse(b.IsPreview);
 	}
 
 	[TestMethod]

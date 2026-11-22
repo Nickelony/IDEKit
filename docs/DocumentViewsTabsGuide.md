@@ -76,7 +76,8 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
 - **A group moves whole with `MoveGroup`.** It moves the group, with its tabs, its order of use and its id,
   beside another group, into another area, or, with a `null` kind, into the strip of its target by the rule of
   `Move`.
-- **`Arrange` reshapes the groups and keeps every tab.** An `EditorArrangement` holds an
+- **`Arrange` reshapes the groups, and a tab closes only where a merge meets a group that shows its document
+  already.** An `EditorArrangement` holds an
   `EditorAreaArrangement` for each area. Each area is made of `EditorArrangementNode`s that name a group by
   its `EditorGroup.Id`, or that are splits.
 - **A group that the arrangement omits merges its tabs into the first group of the main area.** When the
@@ -114,7 +115,8 @@ so every old tab closes and `TabClosed` reports it. A state that the layout cann
 
 A host that opens its tabs by other means, such as a workbench that reopens its files through its own tab state,
 arranges them instead of restoring: `Arrange(EditorLayoutState)` moves the open tabs into the groups, the order and the
-windows of a state, and it closes and recreates no tab.
+windows of a state, and it recreates no tab. A tab closes only when it merges into a group that shows its document
+already, which `TabClosed` reports.
 
 ```csharp
 layout.Arrange(state);   // the tabs are open already, in whatever groups they stand
@@ -126,8 +128,8 @@ layout.Arrange(state);   // the tabs are open already, in whatever groups they s
 - **An open tab that the state does not name merges into the first group of the main area.** It does so by the
   rule of `Arrange(EditorArrangement)`. A saved main area that took no tab leaves the main area as it stands, without
   the groups that the windows took.
-- **The tabs keep their pin and preview state.** The strip follows the saved order within the rule that pinned tabs
-  come first.
+- **The tabs keep their pin and preview state.** A group has one preview tab, so a second preview tab that lands in
+  a group loses its preview state. The strip follows the saved order within the rule that pinned tabs come first.
 - **The groups keep the saved ids when no other group has them, and the windows keep ids and bounds.** A floating
   area of the layout that the state names by id keeps its `Tag`. The call raises `Changed` once, and nothing when the
   layout shows the state already.
