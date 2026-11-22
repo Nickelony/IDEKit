@@ -140,10 +140,12 @@ Two checks outside the numbered findings:
   readme, the drag-and-drop design and the namespaces guide name the one package.
 - **A2**, should-fix. A single `char`, `byte`, `short`, `ushort` or `sbyte` sample bound to the count overload of
   `CompositeFormatValidation.Require`, so `Require("{5}", name, '?')` took 63 as the argument count and accepted a
-  text that throws where it is formatted. Fixed in `b23a7077c`: the sample form is `RequireWithSamples`, no
-  conversion crosses between the two names, and the tests pass a single `char`, `byte`, `short`, `sbyte`, `ushort`
-  and `int` sample and an enum sample. The localization guide and the `PublicAPI.Unshipped.txt` line follow.
-  `Require` with a count keeps its name and its meaning. No host outside this repository calls either overload.
+  text that throws where it is formatted. Narrowed in `b23a7077c`: the sample form is `RequireWithSamples`, so a call
+  with two or more samples, a date, a double or an enum no longer compiles against `Require`, and the tests pass a
+  single `char`, `byte`, `short`, `sbyte`, `ushort` and `int` sample and an enum sample. That commit did not close the
+  trap, because `Require` with a count still took a single `char`, `byte`, `sbyte`, `short` or `ushort` by implicit
+  conversion; the round 3 review below records the commit that closed it. `Require` with a count keeps its name and
+  its meaning. No host outside this repository calls either overload.
 - **A3**, nit. `NoReasonFormat` was checked with an integer although its call formats an enum, so `{0:N0}` passed
   the check and threw where the failure is reported. Fixed in `b23a7077c`: the check uses `RequireWithSamples` with
   a `DocumentDeleteOutcome` sample, and a test refuses `{0:N0}` and accepts `{0:G}`.
@@ -168,3 +170,37 @@ Two checks outside the numbered findings:
   commit renames the key to Stanza's spelling (owner: match Stanza), which turns on `ZA0302` at 16 sites that are
   left to the owner formatting pass.
 - **Version.** `0feb6ea1a` versions the packages `1.0.0-preview.57`, because the public surface changed.
+
+## Round 3 review (e70e33cc9..4b7d0cdcb)
+
+- **1**, minor. The count form `CompositeFormatValidation.Require(string, string, int)` still took a single `char`,
+  `byte`, `sbyte`, `short` or `ushort` as the count, so the call that A2 quotes, `Require("{5}", name, '?')`, still
+  compiled and took 63 as the count; A2 said "Fixed" where it had only narrowed the trap. Fixed in `2ea341a4c`: a
+  hidden overload of `Require` for each of the five types is an obsolete error that points at `RequireWithSamples` and
+  at a cast to `int`, so the old spelling fails at compile time, while a literal `int` and an explicit `(int)` cast
+  still bind to the count form. Tests read the attributes of the five overloads, show that the integer count is the
+  only overload without the marker, and run the `int` path; a scratch compilation confirmed the error `CS0619` for a
+  `char` and a `byte` count. The guard of the public arguments lists the throwing overloads in `ba3d2d4b2`. The
+  public API baseline, the remarks and the localization guide follow, A2 above now says it was narrowed there, and the
+  version moves to `1.0.0-preview.58` for the changed public surface, with the packages repacked into
+  `artifacts/packages`.
+- **2**, minor. `StanzaPinGuardTests` was inconclusive whenever `docs/rules` was absent, which hid drift when the
+  checkout had supplied the analyzers but its rule pages had moved. Fixed in `a3681ff3b`: the checkout counts as
+  absent only when the analyzer project is missing, the condition `Directory.Build.props` uses to drop the analyzer
+  reference, and a missing rule folder fails the guard otherwise. The remarks of the class and the row of the guards
+  readme say so.
+- **3**, minor. `docs/EditorSharingGuide.md` named `ZA0404` (directive block padding) for the closing `#endif` that
+  names its condition. Fixed in `79a5271f2`: the rule is `ZA0406`. The sample shape of the guide, which `ZA0402`
+  now flags, is left to the owner formatting pass, as the review noted.
+- **4**, nit. The exception documentation of `DocumentFileOperationMessages.NoReasonFormat` named only the index
+  check. Fixed in `dd8af52c1`: it also names the format specifier that the name of an outcome rejects.
+- **5**, nit. The findings-file guard did not read `ConfigureAwait.globalconfig`, the css, svg and manifest files,
+  `LICENSE` or a `.cs` file outside the five source folders, and it read the ignored local files of `.vscode`.
+  Fixed in `6e2e1f011`: the globalconfig is a hash-comment file of the comment scans, the other kinds join the scan
+  for the name, `.vscode` is skipped, and the summary of `FilesContaining` is reworded. No `.cs` file sits outside
+  the five folders today, so that walk guards the future only.
+- **6**, minor (found by the test run). `RestartStartedByACanceledRequest_StillCompletesAndReopensTheDocument` asserted
+  the `Ready` state at once after the second `didOpen`. Not a product bug: the coordinator sets `Starting`, replays the
+  tracked documents, and only then settles the start and publishes `Ready`, so that the provider never reports ready
+  while documents the replay owes are missing on the server. A reopen that is visible on the client before the state
+  changes is the intended order. Fixed in `d88a5f3db`: the test polls with `TestPolling.ForConditionAsync` for `Ready`.
