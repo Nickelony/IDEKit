@@ -26,8 +26,8 @@ internal static partial class DocumentationModel
 	// The style guide shows a Before example that quotes the phrase its After fixes, so the phrase scan reads its prose and not its fences.
 	private static readonly string[] s_fenceExemptPages = ["docs/DocStyleGuide.md"];
 
-	// Generated output and scratch space hold no docs. DocFX writes its API reference and site under docs.
-	private static readonly string[] s_generatedPaths = ["docs/_site", "docs/api", ".codebase-memory", "temp"];
+	// Generated output, scratch space and the local editor folder hold no docs. DocFX writes its API reference and site under docs.
+	private static readonly string[] s_generatedPaths = ["docs/_site", "docs/api", ".codebase-memory", ".vscode", "temp"];
 
 	/// <summary>A fence marker: an opener or a closer, counted by toggling.</summary>
 	[GeneratedRegex(@"^\s*(?:`{3,}|~{3,})", RegexOptions.CultureInvariant)]
@@ -172,7 +172,7 @@ internal static partial class DocumentationModel
 		return violations;
 	}
 
-	/// <summary>Finds the text files of the repository that contain a text, JSON, plain text, XAML and ignore files included.</summary>
+	/// <summary>Finds the repository files that contain a text, among them the JSON, plain text, XAML and ignore files.</summary>
 	/// <param name="text">The text to find, matched by ordinal comparison.</param>
 	/// <param name="exceptFile">The repository path of a file that is not read, such as the file the text names.</param>
 	/// <returns>The repository path of each file that holds the text, in order.</returns>
@@ -459,6 +459,7 @@ internal static partial class DocumentationModel
 			.. Walk(RepositoryPaths.Root(), "*.ps1", SearchOption.AllDirectories),
 			.. Walk(RepositoryPaths.Root(), "*.yml", SearchOption.AllDirectories),
 			.. Walk(RepositoryPaths.Root(), ".editorconfig", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.globalconfig", SearchOption.AllDirectories),
 		];
 	}
 
@@ -477,7 +478,8 @@ internal static partial class DocumentationModel
 		return [.. files.Distinct(StringComparer.Ordinal).OrderBy(file => file, StringComparer.Ordinal)];
 	}
 
-	// A reference to a name can sit in any text file, so the scan for a name adds the JSON, plain text, XAML and ignore files.
+	// A reference to a name can sit in any text file, so the scan for a name adds the JSON, plain text, XAML, style, vector, manifest,
+	// license and ignore files, and the source outside the folders of SourceFiles.
 	private static string[] NameScanFiles()
 	{
 		string[] extra =
@@ -488,6 +490,11 @@ internal static partial class DocumentationModel
 			.. Walk(RepositoryPaths.Root(), "*.axaml", SearchOption.AllDirectories),
 			.. Walk(RepositoryPaths.Root(), ".gitignore", SearchOption.AllDirectories),
 			.. Walk(RepositoryPaths.Root(), ".gitattributes", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.css", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.svg", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.manifest", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "LICENSE", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "*.cs", SearchOption.AllDirectories),
 		];
 
 		return [.. SpellingFiles().Concat(extra).Distinct(StringComparer.Ordinal).OrderBy(file => file, StringComparer.Ordinal)];
