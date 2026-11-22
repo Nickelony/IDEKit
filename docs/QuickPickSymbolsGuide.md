@@ -147,6 +147,6 @@ type also carries the hints, the separators and the joiners that it documents, s
 `ContainerSeparator` of
 [`WorkspaceSymbolQuickPickOptions`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs).
 
-The list of modes takes its hint and its empty row from `QuickPickControllerOptions.HelpModePlaceholder` and
-`HelpModeEmptyText`. A text with a numbered placeholder such as `{0}` is a composite format string, and its
+The list of modes takes its name, its hint and its empty row from `QuickPickControllerOptions.HelpModeName`,
+`HelpModePlaceholder` and `HelpModeEmptyText`. A text with a numbered placeholder such as `{0}` is a composite format string, and its
 numbers are formatted with the current culture. A `null` separator text hides the separator.

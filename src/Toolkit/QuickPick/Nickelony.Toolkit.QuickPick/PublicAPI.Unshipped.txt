@@ -89,6 +89,8 @@ Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.EnableHelpMode.init -> vo
 Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.Equals(Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? other) -> bool
 Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModeEmptyText.get -> string!
 Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModeEmptyText.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModeName.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModeName.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModePlaceholder.get -> string!
 Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModePlaceholder.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.MaxItemCount.get -> int

@@ -88,9 +88,9 @@ starts with no prefix must pick a mode. Separate entry points, such as Ctrl+P fo
 commands, call `controller.Open(">")` on one controller or use two controllers, and `Open` takes no mode filter. The
 recent items of a mode are kept under the prefix it was offered under.
 
-The list of modes is a mode of the controller, and a host localizes its hint and its empty row with
-`HelpModePlaceholder` and `HelpModeEmptyText` of `QuickPickControllerOptions`, which state their defaults
-on the members.
+The list of modes is a mode of the controller, and a host localizes its name, its hint and its empty row with
+`HelpModeName`, `HelpModePlaceholder` and `HelpModeEmptyText` of `QuickPickControllerOptions`, which state their
+defaults on the members.
 
 ## Implement a provider
 

@@ -21,6 +21,7 @@ public sealed record QuickPickControllerOptions
 	private readonly int _maxItemCount = 1000;
 	private readonly int _maxRecentCount = 50;
 
+	private readonly string _helpModeName = "Modes";
 	private readonly string _helpModePlaceholder = "Select a mode";
 	private readonly string _helpModeEmptyText = DefaultEmptyText;
 
@@ -118,6 +119,14 @@ public sealed record QuickPickControllerOptions
 	/// mode needs a mode with the empty prefix, because a text that starts with no prefix must pick a mode.
 	/// </remarks>
 	public bool EnableHelpMode { get; init; } = true;
+
+	/// <summary>The name that the provider of the list of modes reports as its mode name; the default is "Modes".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string HelpModeName
+	{
+		get => _helpModeName;
+		init => _helpModeName = value ?? throw new ArgumentNullException(nameof(HelpModeName));
+	}
 
 	/// <summary>
 	/// The hint shown in the empty text box while the list of modes is active; the default is "Select a mode".

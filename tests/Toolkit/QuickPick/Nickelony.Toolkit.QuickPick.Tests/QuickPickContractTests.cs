@@ -175,8 +175,20 @@ public sealed class QuickPickContractTests
 	{
 		Assert.IsFalse(string.IsNullOrWhiteSpace(QuickPickControllerOptions.Default.HelpModePlaceholder));
 		Assert.IsFalse(string.IsNullOrWhiteSpace(QuickPickControllerOptions.Default.HelpModeEmptyText));
+		Assert.IsFalse(string.IsNullOrWhiteSpace(QuickPickControllerOptions.Default.HelpModeName));
+		Assert.ThrowsExactly<ArgumentNullException>(() => QuickPickControllerOptions.Default with { HelpModeName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => QuickPickControllerOptions.Default with { HelpModePlaceholder = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => QuickPickControllerOptions.Default with { HelpModeEmptyText = null! });
+	}
+
+	[TestMethod]
+	public void HelpModeName_ByDefaultAndWhenAHostSetsIt_IsTheNameOfTheListOfModes()
+	{
+		var byDefault = new QuickPickHelpProvider([], QuickPickControllerOptions.Default, static _ => { });
+		var translated = new QuickPickHelpProvider([], QuickPickControllerOptions.Default with { HelpModeName = "Modi" }, static _ => { });
+
+		Assert.AreEqual("Modes", byDefault.Name);
+		Assert.AreEqual("Modi", translated.Name);
 	}
 
 	[TestMethod]

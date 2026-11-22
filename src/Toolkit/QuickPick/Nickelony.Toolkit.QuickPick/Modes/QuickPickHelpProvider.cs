@@ -40,7 +40,7 @@ internal sealed class QuickPickHelpProvider : IQuickPickProvider
 	public string Prefix => ReservedPrefix;
 
 	/// <inheritdoc/>
-	public string Name => "Modes";
+	public string Name => _options.HelpModeName;
 
 	/// <inheritdoc/>
 	public string Placeholder => _options.HelpModePlaceholder;
