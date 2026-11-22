@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Localization;
+
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>
@@ -126,14 +128,17 @@ public sealed record DragOptions
 	}
 
 	/// <summary>
-	/// The label of the drag preview when a drag carries several items
-	/// and the policy names none; <c>{0}</c> is the count; defaults to "{0} items".
+	/// The composite format of the label of the drag preview when a drag carries several items and the policy names none;
+	/// <c>{0}</c> is the count; defaults to <c>{0} items</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	public string ItemCountFormat
 	{
 		get => _itemCountFormat;
-		init => _itemCountFormat = value ?? throw new ArgumentNullException(nameof(ItemCountFormat));
+		init => _itemCountFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
 	}
 
 	internal static InputModifiers GetCopyModifier(bool isMacOS) => isMacOS ? InputModifiers.Alt : InputModifiers.Control;

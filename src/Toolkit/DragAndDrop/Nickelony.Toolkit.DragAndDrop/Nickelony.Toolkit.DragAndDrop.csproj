@@ -5,6 +5,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\Localization\Nickelony.Toolkit.Localization\Nickelony.Toolkit.Localization.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<InternalsVisibleTo Include="Nickelony.Toolkit.DragAndDrop.Tests" />
 	</ItemGroup>
 </Project>

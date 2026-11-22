@@ -406,7 +406,7 @@ Toolkit theming packages:
 Toolkit spaced panel package:
   Toolkit.SpacedPanels.Wpf              no references (WPF)
 Toolkit drag and drop packages:
-  Toolkit.DragAndDrop                      no references
+  Toolkit.DragAndDrop                      -> Toolkit.Localization
   Toolkit.DragAndDrop.Wpf                  -> Toolkit.DragAndDrop (WPF)
   Toolkit.DragAndDrop.Avalonia             -> Toolkit.DragAndDrop, Toolkit.Theming.Avalonia, Avalonia
 

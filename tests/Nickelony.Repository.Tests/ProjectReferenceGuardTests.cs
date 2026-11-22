@@ -212,7 +212,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
-		("Toolkit.DragAndDrop", []),
+		("Toolkit.DragAndDrop", ["Toolkit.Localization"]),
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination", "Toolkit.DragAndDrop", "Toolkit.FuzzyMatching"]),
 		("Toolkit.DragAndDrop.{Engine}", ["Toolkit.DragAndDrop", "Toolkit.Theming.Avalonia"]),
 
