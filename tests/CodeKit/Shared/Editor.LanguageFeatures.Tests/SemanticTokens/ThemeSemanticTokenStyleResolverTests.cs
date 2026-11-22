@@ -11,6 +11,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
+using System.Windows;
 using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
@@ -29,6 +30,7 @@ public sealed class ThemeSemanticTokenStyleResolverTests
 				"function": "#DCDCAA",
 				"*.deprecated": { "fontStyle": "strikethrough" },
 				"type": { "foreground": "#4EC9B0", "fontStyle": "bold italic underline" },
+				"interface": { "foreground": "#FF0000", "fontStyle": "underline" },
 				"method:csharp": "#00FF00",
 				"variable": { "fontStyle": "underline strikethrough" },
 			},
@@ -98,6 +100,7 @@ public sealed class ThemeSemanticTokenStyleResolverTests
 		Assert.IsTrue(style.IsItalic);
 		Assert.IsNotNull(style.TextDecorations);
 		Assert.HasCount(1, style.TextDecorations);
+		Assert.AreEqual(TextDecorationLocation.Underline, style.TextDecorations[0].Location);
 	}
 
 	[TestMethod]
@@ -109,6 +112,22 @@ public sealed class ThemeSemanticTokenStyleResolverTests
 
 		Assert.IsNotNull(style.TextDecorations);
 		Assert.HasCount(2, style.TextDecorations);
+		CollectionAssert.AreEquivalent(
+			new[] { TextDecorationLocation.Underline, TextDecorationLocation.Strikethrough },
+			style.TextDecorations.Select(decoration => decoration.Location).ToArray()
+		);
+	}
+
+	[TestMethod]
+	public void Resolve_StrikethroughAlone_CarriesOnlyTheStrikethroughDecoration()
+	{
+		var resolver = new ThemeSemanticTokenStyleResolver(ReadStyles());
+
+		TextRunStyle style = resolver.Resolve(CreateToken(SemanticTokenTypes.Class, SemanticTokenModifiers.Deprecated));
+
+		Assert.IsNotNull(style.TextDecorations);
+		Assert.HasCount(1, style.TextDecorations);
+		Assert.AreEqual(TextDecorationLocation.Strikethrough, style.TextDecorations[0].Location);
 	}
 
 	[TestMethod]
@@ -135,7 +154,7 @@ public sealed class ThemeSemanticTokenStyleResolverTests
 	}
 
 	[TestMethod]
-	public void Resolve_TwoTokensWithTheSameStyle_ShareOneBrush()
+	public void Resolve_TwoTokensWithTheSameStyle_ShareOneBrushAndOneDecorationCollection()
 	{
 		var resolver = new ThemeSemanticTokenStyleResolver(ReadStyles());
 
@@ -143,7 +162,36 @@ public sealed class ThemeSemanticTokenStyleResolverTests
 		TextRunStyle second = resolver.Resolve(CreateToken(SemanticTokenTypes.Function));
 
 		Assert.AreSame(first.Foreground, second.Foreground);
+
+		first = resolver.Resolve(CreateToken(SemanticTokenTypes.Variable));
+		second = resolver.Resolve(CreateToken(SemanticTokenTypes.Variable));
+
+		Assert.AreSame(first.TextDecorations, second.TextDecorations);
 	}
+
+	[TestMethod]
+	public void Resolve_TokensThatDifferInColor_ShareTheDecorationCollectionOfTheirTraits()
+	{
+		var resolver = new ThemeSemanticTokenStyleResolver(ReadStyles());
+
+		TextRunStyle type = resolver.Resolve(CreateToken(SemanticTokenTypes.Type));
+		TextRunStyle interfaceStyle = resolver.Resolve(CreateToken(SemanticTokenTypes.Interface));
+
+		Assert.AreNotSame(type.Foreground, interfaceStyle.Foreground);
+		Assert.AreSame(type.TextDecorations, interfaceStyle.TextDecorations);
+	}
+
+#if !AVALONIA
+	[TestMethod]
+	public void Resolve_TheDecorationCollections_AreFrozen()
+	{
+		var resolver = new ThemeSemanticTokenStyleResolver(ReadStyles());
+
+		Assert.IsTrue(resolver.Resolve(CreateToken(SemanticTokenTypes.Type)).TextDecorations!.IsFrozen);
+		Assert.IsTrue(resolver.Resolve(CreateToken(SemanticTokenTypes.Variable)).TextDecorations!.IsFrozen);
+		Assert.IsTrue(resolver.Resolve(CreateToken(SemanticTokenTypes.Class, SemanticTokenModifiers.Deprecated)).TextDecorations!.IsFrozen);
+	}
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void Styles_AssignedAnotherSet_RestylesTheNextToken()
