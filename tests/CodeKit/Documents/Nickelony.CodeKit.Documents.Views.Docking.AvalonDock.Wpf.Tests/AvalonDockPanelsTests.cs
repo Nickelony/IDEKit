@@ -1,10 +1,12 @@
 using System.Windows.Controls;
 using AvalonDock.Layout;
 using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
 [STATestClass]
+[TestCategory(TestCategories.InteractiveWindow)]
 public sealed class AvalonDockPanelLayoutTests
 {
 	private static DockedPanel Panel(string id, DockedPanelSide side = DockedPanelSide.Left, double minWidth = 0, double minHeight = 0)

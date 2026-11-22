@@ -509,6 +509,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		void HandleBoundsChanged(object? source, EventArgs changed) => Request();
 		void HandleSizeChanged(object source, SizeChangedEventArgs changed) => Request();
+		// The library cancels the first close of a window and closes it again once the tabs agreed, when the window may be inactive already, so one
+		// close that found the window active is enough.
 		void HandleClosing(object? source, CancelEventArgs closing) => wasActive |= host.IsActive;
 
 		void HandleClosed(object? source, EventArgs closed)

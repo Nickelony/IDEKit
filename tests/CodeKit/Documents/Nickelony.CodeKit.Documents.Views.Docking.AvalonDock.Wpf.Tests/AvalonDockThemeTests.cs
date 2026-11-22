@@ -5,6 +5,7 @@ using AvalonDock;
 using AvalonDock.Layout;
 using AvalonDock.Themes;
 using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
@@ -13,6 +14,7 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 /// a host override of a key and a change of the theme of the manager.
 /// </summary>
 [STATestClass]
+[TestCategory(TestCategories.InteractiveWindow)]
 public sealed class AvalonDockThemeTests
 {
 	[TestMethod]

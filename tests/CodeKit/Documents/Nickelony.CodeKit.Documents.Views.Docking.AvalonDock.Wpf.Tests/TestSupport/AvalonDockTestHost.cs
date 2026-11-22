@@ -24,6 +24,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	private readonly DocumentStore _store = new(new LocalDocumentFileSystem());
 	private readonly DocumentViewCoordinator _coordinator;
 	private readonly HostWindow _window;
+	private readonly DockPanel _content;
 
 	/// <param name="logger">The logger of the presenter, or <see langword="null"/> to log nothing.</param>
 	public AvalonDockTestHost(ILogger? logger = null)
@@ -88,9 +89,11 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 			logger
 		);
 
+		_content = new DockPanel { Children = { Presenter.Root } };
+
 		_window = new HostWindow
 		{
-			Content = Presenter.Root,
+			Content = _content,
 			Width = 900,
 			Height = 600,
 			ShowActivated = false,
@@ -111,6 +114,19 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	public DockingManager Manager => Presenter.Root;
 
 	public Window Window => _window;
+
+	/// <summary>Adds a text box to the host window outside the editor area, such as a search box of a toolbar, and returns it.</summary>
+	public TextBox AddOutsideBox()
+	{
+		var box = new TextBox { Name = "Outside" };
+
+		DockPanel.SetDock(box, Dock.Top);
+
+		_content.Children.Insert(0, box);
+		Settle();
+
+		return box;
+	}
 
 	/// <summary>The tabs whose content the presenter asked for, in the order it asked.</summary>
 	public List<EditorTab> Created { get; } = [];

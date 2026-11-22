@@ -1,10 +1,12 @@
 using System.Windows.Controls;
 using AvalonDock.Layout;
 using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
 [STATestClass]
+[TestCategory(TestCategories.InteractiveWindow)]
 public sealed class AvalonDockPresenterTests
 {
 	[TestMethod]

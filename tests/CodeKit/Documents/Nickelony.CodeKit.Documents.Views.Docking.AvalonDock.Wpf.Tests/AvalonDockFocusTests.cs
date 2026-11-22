@@ -3,10 +3,12 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using AvalonDock.Controls;
 using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
 [STATestClass]
+[TestCategory(TestCategories.InteractiveWindow)]
 public sealed class AvalonDockFocusTests
 {
 	[TestMethod]
@@ -76,7 +78,7 @@ public sealed class AvalonDockFocusTests
 	}
 
 	[TestMethod]
-	public async Task AFloatingWindowThatHadNoFocusAndClosed_LeavesTheFocusWhereItStands()
+	public async Task AFloatingWindowThatClosed_LeavesTheFocusInsideTheEditorAreaWhereItStands()
 	{
 		await using var scene = new AvalonDockTestHost();
 
@@ -103,6 +105,37 @@ public sealed class AvalonDockFocusTests
 
 		Assert.IsEmpty(scene.Manager.FloatingWindows);
 		Assert.AreSame(second, Keyboard.FocusedElement);
+	}
+
+	[TestMethod]
+	public async Task AFloatingWindowThatHadNoFocusAndClosed_LeavesTheFocusOfTheHostWindowWhereItStands()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		_ = scene.Open("a");
+
+		EditorTab b = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+
+		_ = scene.Layout.Float(b);
+		AvalonDockTestHost.Settle();
+
+		LayoutFloatingWindowControl control = Assert.ContainsSingle(scene.Manager.FloatingWindows);
+		TextBox outside = scene.AddOutsideBox();
+
+		scene.Window.Activate();
+
+		if (!outside.Focus() || !outside.IsKeyboardFocused || control.IsActive)
+			Assert.Inconclusive("The session gives the host window no keyboard focus, or the floating window keeps the activation.");
+
+		control.Close();
+
+		AvalonDockTestHost.Settle();
+		AvalonDockTestHost.Settle();
+
+		Assert.IsEmpty(scene.Manager.FloatingWindows);
+		Assert.AreSame(outside, Keyboard.FocusedElement);
 	}
 
 	// Floats a tab and gives the keyboard focus to its content, as the user does by clicking in the new window.

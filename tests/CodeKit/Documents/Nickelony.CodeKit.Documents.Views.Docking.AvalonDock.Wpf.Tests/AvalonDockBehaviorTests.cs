@@ -5,12 +5,14 @@ using System.Windows.Media;
 using AvalonDock.Controls;
 using AvalonDock.Layout;
 using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Testing;
 using Nickelony.Toolkit.Windowing;
 using Nickelony.Toolkit.Windowing.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
 [STATestClass]
+[TestCategory(TestCategories.InteractiveWindow)]
 public sealed class AvalonDockBehaviorTests
 {
 	[TestMethod]
@@ -252,6 +254,7 @@ public sealed class AvalonDockBehaviorTests
 		Assert.IsEmpty(scene.Layout.FloatingAreas);
 		Assert.IsEmpty(scene.Windows);
 		Assert.IsEmpty(scene.Manager.FloatingWindows, "No window without a document stays open.");
+		Assert.IsEmpty(scene.Root.FloatingWindows, "The model of the library holds no window that a later restore would show again.");
 		Assert.IsFalse(control.IsVisible);
 		Assert.AreEqual(1, scene.Detached);
 		Assert.IsFalse(logger.HasEntryAtLeast(Microsoft.Extensions.Logging.LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
