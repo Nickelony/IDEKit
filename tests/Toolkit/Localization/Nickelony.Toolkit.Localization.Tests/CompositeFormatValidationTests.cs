@@ -42,4 +42,29 @@ public sealed class CompositeFormatValidationTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.Require(null!, "Text", 1));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.Require("{0}", null!, 1));
 	}
+
+	[TestMethod]
+	public void Require_TheCountForm_JudgesASpecifierByAnInteger()
+	{
+		Assert.AreEqual("{0:X}", CompositeFormatValidation.Require("{0:X}", "Counter", 1));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{0:t}", "Counter", 1));
+	}
+
+	[TestMethod]
+	public void Require_SamplesOfAFloatingPointNumber_RefuseAnIntegerSpecifierAndAcceptItsOwn()
+	{
+		Assert.AreEqual("{0:F2}", CompositeFormatValidation.Require("{0:F2}", "Ratio", 1.5));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{0:X}", "Ratio", 1.5));
+	}
+
+	[TestMethod]
+	public void Require_SamplesOfADate_AcceptADateSpecifier()
+	{
+		Assert.AreEqual("{0:t} {1}", CompositeFormatValidation.Require("{0:t} {1}", "Moment", new DateTime(2026, 11, 22), "name"));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Require("{0:t} {2}", "Moment", new DateTime(2026, 11, 22), "name"));
+	}
+
+	[TestMethod]
+	public void Require_ANullSampleArray_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.Require("{0}", "Text", (object?[])null!));
 }

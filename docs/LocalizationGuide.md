@@ -120,8 +120,7 @@ A control or a service of the toolkit that shows a text of its own takes the Eng
 source of the words, and the library never reads it, so a host that uses another service fills the same record from
 that service. A record starts from `Default`, and each text rejects `null`. A text that is a composite format
 string, such as the counter of the find bar, also rejects a string that is no format or that names an argument its
-call does not supply. A host record of its own validates a format with `CompositeFormatValidation.Require`, which
-takes the number of arguments the call supplies:
+call does not supply:
 
 ```csharp
 bar.Labels = FindBarLabels.Default with
@@ -129,6 +128,23 @@ bar.Labels = FindBarLabels.Default with
     NoResults = localizer["Find.NoResults"],
     MatchPositionFormat = localizer["Find.Position"], // "{0} of {1}" in English
 };
+```
+
+A host record of its own validates a format with `CompositeFormatValidation.Require`, which takes the number of
+arguments the call supplies, or one sample of each kind of argument when a call formats a date or a
+floating-point number:
+
+```csharp
+public sealed record AppLabels
+{
+    private string _progressFormat = "{0} of {1}";
+
+    public string ProgressFormat
+    {
+        get => _progressFormat;
+        init => _progressFormat = CompositeFormatValidation.Require(value, nameof(ProgressFormat), 2);
+    }
+}
 ```
 
 The guide of each control says which record it takes and where the host assigns it, such as the
