@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>Converts between the groups of a layout and the plain records of an arrangement and a state.</summary>
@@ -21,18 +23,82 @@ internal static class EditorLayoutStateConversion
 	internal static EditorArrangement Prune(EditorArrangement arrangement, Func<string, bool> isKept)
 	{
 		EditorArrangementNode mainRoot =
-			Prune(arrangement.Main.Root, isKept) ?? new EditorArrangementNode { GroupId = FirstGroupId(arrangement.Main.Root) };
+			Remap(arrangement.Main.Root, KeepIf(isKept)) ?? new EditorArrangementNode { GroupId = FirstGroupId(arrangement.Main.Root) };
 
 		List<EditorAreaArrangement> floating = [];
 
 		foreach (EditorAreaArrangement area in arrangement.Floating)
 		{
-			if (Prune(area.Root, isKept) is { } root)
+			if (Remap(area.Root, KeepIf(isKept)) is { } root)
 				floating.Add(area with { Root = root });
 		}
 
 		return new EditorArrangement { Main = arrangement.Main with { Root = mainRoot }, Floating = floating };
 	}
+
+	// Gives the groups of a node the ids that rename answers, and drops the groups it answers no id for and the splits they leave with one child or none.
+	internal static EditorArrangementNode? Remap(EditorArrangementNode node, Func<string, string?> rename)
+	{
+		if (node.GroupId is { } id)
+			return rename(id) is { } renamed ? new EditorArrangementNode { GroupId = renamed } : null;
+
+		IReadOnlyList<EditorArrangementNode> children = node.Children ?? [];
+		List<EditorArrangementNode> keptChildren = [];
+		List<double> keptSizes = [];
+
+		for (int i = 0; i < children.Count; i++)
+		{
+			if (Remap(children[i], rename) is { } child)
+			{
+				keptChildren.Add(child);
+				keptSizes.Add(node.Sizes is { } sizes ? sizes[i] : 1);
+			}
+		}
+
+		return keptChildren.Count switch
+		{
+			0 => null,
+			1 => keptChildren[0],
+
+			_ => new EditorArrangementNode
+			{
+				Orientation = node.Orientation,
+				Children = keptChildren,
+				Sizes = keptSizes,
+			},
+		};
+	}
+
+	// The ids of the groups of a node, in layout order.
+	internal static IEnumerable<string> GroupIdsOf(EditorArrangementNode node) =>
+		node.GroupId is { } id ? [id] : (node.Children ?? []).SelectMany(GroupIdsOf);
+
+	// Orders the tabs of a saved group from the one shown most recently to the one shown least recently: the tab the group showed first, then the
+	// recent documents it names, then the others in strip order.
+	internal static List<EditorTab> OrderByUse(IReadOnlyList<EditorTab> tabs, EditorGroupState state, DocumentUriComparer documents)
+	{
+		List<EditorTab> recent = [];
+
+		foreach (string? text in state.RecentDocuments ?? [])
+		{
+			if (FindTab(tabs, text, documents) is { } tab && !recent.Contains(tab))
+				recent.Add(tab);
+		}
+
+		recent.AddRange(tabs.Where(tab => !recent.Contains(tab)));
+
+		EditorTab? active = FindTab(tabs, state.ActiveDocument, documents) ?? recent.FirstOrDefault();
+
+		if (active is not null)
+		{
+			recent.Remove(active);
+			recent.Insert(0, active);
+		}
+
+		return recent;
+	}
+
+	private static Func<string, string?> KeepIf(Func<string, bool> isKept) => id => isKept(id) ? id : null;
 
 	private static EditorAreaArrangement ToArrangement(EditorArea area)
 	{
@@ -82,30 +148,11 @@ internal static class EditorLayoutStateConversion
 		};
 	}
 
-	private static EditorArrangementNode? Prune(EditorArrangementNode node, Func<string, bool> isKept)
+	private static EditorTab? FindTab(IReadOnlyList<EditorTab> tabs, string? text, DocumentUriComparer documents)
 	{
-		if (node.GroupId is { } id)
-			return isKept(id) ? node : null;
-
-		IReadOnlyList<EditorArrangementNode> children = node.Children ?? [];
-		List<EditorArrangementNode> keptChildren = [];
-		List<double> keptSizes = [];
-
-		for (int i = 0; i < children.Count; i++)
-		{
-			if (Prune(children[i], isKept) is { } child)
-			{
-				keptChildren.Add(child);
-				keptSizes.Add(node.Sizes is { } sizes ? sizes[i] : 1);
-			}
-		}
-
-		return keptChildren.Count switch
-		{
-			0 => null,
-			1 => keptChildren[0],
-			_ => node with { Children = keptChildren, Sizes = keptSizes },
-		};
+		return DocumentUri.TryParse(text, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri)
+			? tabs.FirstOrDefault(tab => documents.Equals(tab.DocumentUri, documentUri))
+			: null;
 	}
 
 	private static string FirstGroupId(EditorArrangementNode node) =>

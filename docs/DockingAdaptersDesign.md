@@ -175,9 +175,8 @@ library owns.
   4. The adapter shows the editor layout again in the new root, so a host may also call `RestorePanels` after
      `Restore`.
 - **A host that reopens its tabs by other means arranges them.** The Avalonia sample opens each remembered
-  file through its own tab state. It moves those tabs into the saved groups with `Move` and `MoveToNewGroup`,
-  and it hands the saved shape to `Arrange`. `Restore` fits a host that opens its tabs from the layout state
-  alone.
+  file through its own tab state, and `Arrange(EditorLayoutState)` moves those tabs into the saved groups, order
+  and windows. `Restore` fits a host that opens its tabs from the layout state alone.
 - **Named layouts are records beside the state file.** `DockingLayoutStore` of the neutral package keeps a
   layout for each name. Each layout is an `EditorLayoutState` and the text that the adapter of the library
   returned for its panels, never an object of the library. So a layout saved with one version of a library

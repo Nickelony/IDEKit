@@ -733,50 +733,89 @@ public sealed class EditorLayout
 	{
 		ArgumentNullException.ThrowIfNull(arrangement);
 
-		IReadOnlyList<string> groupIds = EditorArrangementValidation.Validate(arrangement, MainArea.Id);
-		string before = Describe();
+		ApplyShape(arrangement);
 
-		var groups = EnumerateGroups().ToDictionary(static group => group.Id, StringComparer.Ordinal);
-		List<EditorGroup> omitted = [.. groups.Values.Where(group => !groupIds.Contains(group.Id, StringComparer.Ordinal))];
+		Publish();
+	}
 
-		foreach (string id in groupIds)
-		{
-			if (!groups.ContainsKey(id))
-				groups[id] = NewGroup(MainArea, id);
-		}
+	/// <summary>
+	/// Moves the open tabs into the groups, the order and the windows that a saved state names, and keeps every tab.
+	/// </summary>
+	/// <param name="state">The state that <see cref="Capture"/> wrote.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The state is one that <see cref="Restore"/> refuses with an <see cref="ArgumentException"/>, and then the layout
+	/// stays as it was.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// A host that opens its tabs by other means arranges them after it opened them, where <see cref="Restore"/> makes
+	/// the tabs itself. Each saved tab takes the first open tab of its document that no earlier
+	/// saved tab took, so a document that two saved groups hold keeps its tab in the first one, and a second open
+	/// tab of it, such as one made by <see cref="Split"/>, fills the second.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A saved tab with no open tab leaves its place out, and a saved group that takes no tab is omitted.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// An open tab that no saved group names merges into the first group of the main area
+	/// by the rule of <see cref="Arrange(EditorArrangement)"/>. When the saved main area took no tab, the main area
+	/// stays as it stands, without the groups that the windows took, and the tab stays in its group.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The pin and the preview state of a tab stay as the host set them, and the strip order follows the saved
+	/// one within the rule of <see cref="Move"/> that the pinned tabs come first.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Each group shows the tab that it showed when the state was written and keeps its order of use. The active group
+	/// is the saved one when it took a tab, and the first group that took a tab otherwise.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// A group keeps the id of the saved
+	/// group unless another group has it. The floating areas keep the ids and the bounds of the state, and an area
+	/// that the layout has under the same id keeps its <see cref="EditorArea.Tag"/>. A state that no open tab
+	/// matches changes nothing. The call raises <see cref="Changed"/> once, and <see cref="TabClosed"/> only for a tab
+	/// that merged into a group that already showed its document.
+	/// </para>
+	/// </remarks>
+	public void Arrange(EditorLayoutState state)
+	{
+		ArgumentNullException.ThrowIfNull(state);
 
-		EditorGroup mergeTarget = groups[groupIds[0]];
-		EditorTab? activeShown = null;
+		_ = ReadState(state);
 
-		foreach (EditorGroup group in omitted)
-		{
-			EditorTab? shown = MergeTabs(group, mergeTarget);
+		IReadOnlyList<EditorGroupPlacement> placements = EditorGroupPlacementPlanner.Plan(
+			openTabs: EnumerateGroups().SelectMany(static group => group.TabList),
+			state.Groups,
+			_documents
+		);
 
-			// The active group goes with its tabs, so the group that takes them shows the tab it showed.
-			if (ReferenceEquals(group, ActiveGroup))
-				activeShown = shown;
+		if (placements.Count == 0)
+			return;
 
-			group.IsLive = false;
-			_recentGroups.Remove(group);
-		}
+		string before = DescribeWithTabs();
+		Dictionary<string, EditorGroup> placed = PlaceTabs(placements);
 
-		EnsureActive(mergeTarget);
+		ApplyShape(ShapeOf(state.Arrangement, placed));
 
-		if (activeShown is not null)
-			Show(mergeTarget, activeShown);
+		EditorGroup active =
+			state.ActiveGroupId is { } activeId && placed.TryGetValue(activeId, out EditorGroup? saved) ? saved : placed[placements[0].SavedGroupId];
 
-		var floating = _floating.ToDictionary(static area => area.Id, StringComparer.Ordinal);
+		if (active.ActiveTab is { } shown)
+			Show(active, shown);
 
-		ApplyArrangement(arrangement, groups, floating);
-
-		foreach (EditorArea area in floating.Values)
-			area.IsLive = false;
-
-		if (!ActiveGroup.IsLive)
-			ActiveGroup = _recentGroups[0];
-
-		if (Describe() != before)
-			_isChanged = true;
+		// The moves flag each tab they touch, so a state that the layout shows already raises nothing.
+		_isChanged = DescribeWithTabs() != before;
 
 		Publish();
 	}
@@ -802,7 +841,9 @@ public sealed class EditorLayout
 	/// and the host opens its defaults:
 	/// <list type="bullet">
 	/// <item><description>The version is unknown.</description></item>
-	/// <item><description>The arrangement cannot be read as <see cref="Arrange"/> says.</description></item>
+	/// <item>
+	/// <description>The arrangement cannot be read as <see cref="Arrange(EditorArrangement)"/> says.</description>
+	/// </item>
 	/// <item>
 	/// <description>A group state names an id the arrangement lacks, or two group states name one id.</description>
 	/// </item>
@@ -848,27 +889,7 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(state);
 		ArgumentNullException.ThrowIfNull(restorer);
 
-		if (state.Version != EditorLayoutState.CurrentVersion)
-			throw new ArgumentException($"The layout state has the unknown version {state.Version}.", nameof(state));
-
-		if (state.Arrangement is not { } arrangement || state.Groups is not { } groupStates)
-			throw new ArgumentException("The layout state holds no arrangement or no list of groups.", nameof(state));
-
-		IReadOnlyList<string> groupIds = EditorArrangementValidation.Validate(arrangement, MainArea.Id);
-		Dictionary<string, EditorGroupState> states = new(StringComparer.Ordinal);
-
-		foreach (EditorGroupState? groupState in groupStates)
-		{
-			if (groupState is null || !groupIds.Contains(groupState.Id, StringComparer.Ordinal))
-				throw new ArgumentException("A group state names a group that the arrangement lacks.", nameof(state));
-
-			// The tabs are checked before the restorer is asked about any of them, so a state that cannot be read leaves no view the layout does not own.
-			if (groupState.Tabs?.Any(static tab => tab is null) == true)
-				throw new ArgumentException("A group state holds a null tab.", nameof(state));
-
-			if (!states.TryAdd(groupState.Id, groupState))
-				throw new ArgumentException($"The group id '{groupState.Id}' is named twice.", nameof(state));
-		}
+		(IReadOnlyList<string> groupIds, Dictionary<string, EditorGroupState> states) = ReadState(state);
 
 		Dictionary<string, EditorGroup> restored = [];
 
@@ -882,7 +903,7 @@ public sealed class EditorLayout
 			restored[id] = group;
 		}
 
-		EditorArrangement kept = EditorLayoutStateConversion.Prune(arrangement, id => restored[id].TabList.Count > 0);
+		EditorArrangement kept = EditorLayoutStateConversion.Prune(state.Arrangement, id => restored[id].TabList.Count > 0);
 		List<EditorTab> old = [.. EnumerateGroups().SelectMany(static group => group.TabList)];
 
 		foreach (EditorGroup group in EnumerateGroups())
@@ -1334,6 +1355,158 @@ public sealed class EditorLayout
 		_floating.AddRange(next);
 	}
 
+	// Gives the groups the shape of an arrangement, which stays unpublished for the operation that called it.
+	private void ApplyShape(EditorArrangement arrangement)
+	{
+		IReadOnlyList<string> groupIds = EditorArrangementValidation.Validate(arrangement, MainArea.Id);
+		string before = Describe();
+
+		var groups = EnumerateGroups().ToDictionary(static group => group.Id, StringComparer.Ordinal);
+		List<EditorGroup> omitted = [.. groups.Values.Where(group => !groupIds.Contains(group.Id, StringComparer.Ordinal))];
+
+		foreach (string id in groupIds)
+		{
+			if (!groups.ContainsKey(id))
+				groups[id] = NewGroup(MainArea, id);
+		}
+
+		EditorGroup mergeTarget = groups[groupIds[0]];
+		EditorTab? activeShown = null;
+
+		foreach (EditorGroup group in omitted)
+		{
+			EditorTab? shown = MergeTabs(group, mergeTarget);
+
+			// The active group goes with its tabs, so the group that takes them shows the tab it showed.
+			if (ReferenceEquals(group, ActiveGroup))
+				activeShown = shown;
+
+			group.IsLive = false;
+			_recentGroups.Remove(group);
+		}
+
+		EnsureActive(mergeTarget);
+
+		if (activeShown is not null)
+			Show(mergeTarget, activeShown);
+
+		var floating = _floating.ToDictionary(static area => area.Id, StringComparer.Ordinal);
+
+		ApplyArrangement(arrangement, groups, floating);
+
+		foreach (EditorArea area in floating.Values)
+			area.IsLive = false;
+
+		if (!ActiveGroup.IsLive)
+			ActiveGroup = _recentGroups[0];
+
+		if (Describe() != before)
+			_isChanged = true;
+	}
+
+	// Checks a saved state and reads the ids of the groups of its arrangement and the state of each group, so a state that cannot be read leaves the layout as it was.
+	private (IReadOnlyList<string> GroupIds, Dictionary<string, EditorGroupState> States) ReadState(EditorLayoutState state)
+	{
+		if (state.Version != EditorLayoutState.CurrentVersion)
+			throw new ArgumentException($"The layout state has the unknown version {state.Version}.", nameof(state));
+
+		if (state.Arrangement is not { } arrangement || state.Groups is not { } groupStates)
+			throw new ArgumentException("The layout state holds no arrangement or no list of groups.", nameof(state));
+
+		IReadOnlyList<string> groupIds = EditorArrangementValidation.Validate(arrangement, MainArea.Id);
+		Dictionary<string, EditorGroupState> states = new(StringComparer.Ordinal);
+
+		foreach (EditorGroupState? groupState in groupStates)
+		{
+			if (groupState is null || !groupIds.Contains(groupState.Id, StringComparer.Ordinal))
+				throw new ArgumentException("A group state names a group that the arrangement lacks.", nameof(state));
+
+			// The tabs are checked before the restorer is asked about any of them, so a state that cannot be read leaves no view the layout does not own.
+			if (groupState.Tabs?.Any(static tab => tab is null) == true)
+				throw new ArgumentException("A group state holds a null tab.", nameof(state));
+
+			if (!states.TryAdd(groupState.Id, groupState))
+				throw new ArgumentException($"The group id '{groupState.Id}' is named twice.", nameof(state));
+		}
+
+		return (groupIds, states);
+	}
+
+	// Takes the tabs of each placement out of their groups and puts them into a group that carries the id of the saved group when no other group has it,
+	// and that the arrangement places next. A group that the moves leave empty stays for the arrangement to omit, and a placement takes over an empty
+	// group of its id instead of making a second one.
+	private Dictionary<string, EditorGroup> PlaceTabs(IReadOnlyList<EditorGroupPlacement> placements)
+	{
+		foreach (EditorTab tab in placements.SelectMany(static placement => placement.Tabs))
+			DetachTab(RequireTab(tab), tab);
+
+		Dictionary<string, EditorGroup> placed = [];
+
+		foreach (EditorGroupPlacement placement in placements)
+		{
+			EditorGroup? emptyGroup = EnumerateGroups().FirstOrDefault(group => group.Id == placement.SavedGroupId && group.TabList.Count == 0);
+			EditorGroup placedGroup = emptyGroup ?? CreateGroupInMainArea(placement.SavedGroupId);
+
+			for (int i = 0; i < placement.Tabs.Count; i++)
+			{
+				EditorTab tab = placement.Tabs[i];
+
+				// A group has one preview tab, so the one that arrives first is kept.
+				if (tab.IsPreview && placedGroup.TabList.Exists(static other => other.IsPreview))
+					tab.IsPreview = false;
+
+				Attach(placedGroup, tab, i);
+			}
+
+			placedGroup.RecentList.Clear();
+			placedGroup.RecentList.AddRange(placement.RecentTabs);
+			placedGroup.ActiveTab = placement.RecentTabs[0];
+
+			placed[placement.SavedGroupId] = placedGroup;
+		}
+
+		return placed;
+	}
+
+	// Makes a group after the last group of the main area, with the preferred id when no group has it.
+	private EditorGroup CreateGroupInMainArea(string preferredId)
+	{
+		bool isTaken = EnumerateGroups().Any(group => group.Id == preferredId);
+		EditorGroup created = NewGroup(MainArea, isTaken ? null : preferredId);
+
+		EditorTree.InsertBeside(area: MainArea, target: EditorTree.EnumerateGroups(MainArea.Root).Last(), node: created, kind: EditorSplitKind.Right);
+
+		return created;
+	}
+
+	// Names the placed groups in the arrangement of a saved state by their ids in this layout, and leaves out the groups that took no tab. A main
+	// area that kept no tab stays as it stands, without the groups that the windows take.
+	private EditorArrangement ShapeOf(EditorArrangement saved, Dictionary<string, EditorGroup> placed)
+	{
+		string? Rename(string savedId) => placed.TryGetValue(savedId, out EditorGroup? group) ? group.Id : null;
+
+		List<EditorAreaArrangement> floating = [];
+
+		foreach (EditorAreaArrangement area in saved.Floating)
+		{
+			if (EditorLayoutStateConversion.Remap(area.Root, Rename) is { } root)
+				floating.Add(area with { Root = root });
+		}
+
+		HashSet<string> taken = [.. floating.SelectMany(static area => EditorLayoutStateConversion.GroupIdsOf(area.Root))];
+		Dictionary<string, EditorGroup> live = EnumerateGroups().ToDictionary(static group => group.Id, StringComparer.Ordinal);
+
+		// The groups that the moves emptied are not part of the main area that stays.
+		string? Keep(string id) => taken.Contains(id) || live[id].TabList.Count == 0 ? null : id;
+
+		EditorArrangementNode main =
+			EditorLayoutStateConversion.Remap(saved.Main.Root, Rename)
+			?? EditorLayoutStateConversion.Remap(EditorLayoutStateConversion.ToArrangement(this).Main.Root, Keep)
+			?? new EditorArrangementNode { GroupId = NewGroupId() };
+
+		return new EditorArrangement { Main = saved.Main with { Root = main }, Floating = floating };
+	}
+
 	// Fills a group that is not part of the layout yet with the tabs of a saved state that the restorer keeps.
 	private void FillGroup(EditorGroup group, EditorGroupState state, EditorTabRestorer restorer)
 	{
@@ -1367,33 +1540,10 @@ public sealed class EditorLayout
 			group.TabList.Add(tab);
 		}
 
-		List<EditorTab> recent = [];
-
-		foreach (string? text in state.RecentDocuments ?? [])
-		{
-			if (FindSavedTab(tabs, text) is { } tab && !recent.Contains(tab))
-				recent.Add(tab);
-		}
-
-		recent.AddRange(tabs.Where(tab => !recent.Contains(tab)));
-
-		EditorTab? active = FindSavedTab(tabs, state.ActiveDocument) ?? recent.FirstOrDefault();
-
-		if (active is not null)
-		{
-			recent.Remove(active);
-			recent.Insert(0, active);
-		}
+		List<EditorTab> recent = EditorLayoutStateConversion.OrderByUse(tabs, state, _documents);
 
 		group.RecentList.AddRange(recent);
-		group.ActiveTab = active;
-	}
-
-	private EditorTab? FindSavedTab(List<EditorTab> tabs, string? text)
-	{
-		return DocumentUri.TryParse(text, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri)
-			? tabs.Find(tab => _documents.Equals(tab.DocumentUri, documentUri))
-			: null;
+		group.ActiveTab = recent.FirstOrDefault();
 	}
 
 	// Ends a group that a restore replaces, which leaves the tabs of the old layout closed.
@@ -1424,6 +1574,27 @@ public sealed class EditorLayout
 		}
 
 		return text.ToString();
+	}
+
+	// Describes the places of the groups and the tabs in them, so an operation that leaves both as they were raises nothing.
+	private string DescribeWithTabs()
+	{
+		var text = new StringBuilder(Describe());
+
+		foreach (EditorGroup group in EnumerateGroups())
+		{
+			text.Append('|').Append(group.Id).Append('=');
+
+			foreach (EditorTab tab in group.TabList)
+				text.Append(tab.DocumentUri).Append(tab.IsPinned ? '!' : '.').Append(tab.IsPreview ? '?' : '.').Append(',');
+
+			text.Append('#').Append(group.ActiveTab?.DocumentUri);
+
+			foreach (EditorTab tab in group.RecentList)
+				text.Append(',').Append(tab.DocumentUri);
+		}
+
+		return text.Append("|active=").Append(ActiveGroup.Id).ToString();
 	}
 
 	private static void Describe(StringBuilder text, EditorLayoutNode node)

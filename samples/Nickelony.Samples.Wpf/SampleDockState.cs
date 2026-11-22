@@ -72,7 +72,7 @@ internal sealed class SampleDockState
 
 			try
 			{
-				SampleLayoutArranger.Arrange(_workbench.Tabs.Layout, state.Editors);
+				_workbench.Tabs.Layout.Arrange(state.Editors);
 				_dock.RestorePanels(state.Panels);
 			}
 			catch (Exception exception) when (exception is not OutOfMemoryException)
@@ -214,7 +214,7 @@ internal sealed class SampleDockState
 
 		try
 		{
-			SampleLayoutArranger.Arrange(_workbench.Tabs.Layout, layout.Editors);
+			_workbench.Tabs.Layout.Arrange(layout.Editors);
 			_dock.RestorePanels(layout.Panels);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)

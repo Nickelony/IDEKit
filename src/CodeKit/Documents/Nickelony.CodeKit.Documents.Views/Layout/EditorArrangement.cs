@@ -3,7 +3,7 @@ using Nickelony.Toolkit.Windowing;
 namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
-/// The shape that <see cref="EditorLayout.Arrange"/> gives the groups of a layout: the main area
+/// The shape that <see cref="EditorLayout.Arrange(EditorArrangement)"/> gives the groups of a layout: the main area
 /// and the floating areas.
 /// </summary>
 /// <remarks>

@@ -8,10 +8,10 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The applier classifies each shown document by where its pane stands, moves the tabs that changed pane or place,
-/// gives each pane the library made its own group, hands the shape of every area to <see cref="EditorLayout.Arrange"/>
-/// in one call, and follows the selected document and the focused pane. It never reads the id of a library element:
-/// the <see cref="DockingMap"/> pairs objects.
+/// The applier classifies each shown document by where its pane stands, moves the tabs
+/// that changed pane or place, gives each pane the library made its own group, hands the shape of every area
+/// to <see cref="EditorLayout.Arrange(EditorArrangement)"/> in one call, and follows the selected document
+/// and the focused pane. It never reads the id of a library element: the <see cref="DockingMap"/> pairs objects.
 /// </para>
 /// <para>
 /// A group or a floating area that the layout gained after the library last drew has no library object yet, and a group

@@ -112,6 +112,26 @@ with the groups and windows that held only it. It replaces the old layout withou
 so every old tab closes and `TabClosed` reports it. A state that the layout cannot read throws
 `ArgumentException` and changes nothing.
 
+A host that opens its tabs by other means, such as a workbench that reopens its files through its own tab state,
+arranges them instead of restoring: `Arrange(EditorLayoutState)` moves the open tabs into the groups, the order and the
+windows of a state, and it closes and recreates no tab.
+
+```csharp
+layout.Arrange(state);   // the tabs are open already, in whatever groups they stand
+```
+
+- **A saved tab takes the first open tab of its document that no earlier place took.** A document that two saved
+  groups hold keeps its tab in the first one, and a second open tab of it, such as one made by `Split`, fills the
+  second. A saved tab with no open tab leaves its place out.
+- **An open tab that the state does not name merges into the first group of the main area.** It does so by the
+  rule of `Arrange(EditorArrangement)`. A saved main area that took no tab leaves the main area as it stands, without
+  the groups that the windows took.
+- **The tabs keep their pin and preview state.** The strip follows the saved order within the rule that pinned tabs
+  come first.
+- **The groups keep the saved ids when no other group has them, and the windows keep ids and bounds.** A floating
+  area of the layout that the state names by id keeps its `Tag`. The call raises `Changed` once, and nothing when the
+  layout shows the state already.
+
 A host that makes a view lazily answers `Keep()` and calls `SetTag` later, which raises `Changed`. The host
 fits a floating window that was saved on a screen that is gone with `WindowFitPlanner` (see the [windowing
 guide](WindowingGuide.md)) before the window shows.

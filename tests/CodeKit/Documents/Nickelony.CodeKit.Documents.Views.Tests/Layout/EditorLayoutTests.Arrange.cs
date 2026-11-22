@@ -374,7 +374,7 @@ public sealed partial class EditorLayoutTests
 			)
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Arrange(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Arrange((EditorArrangement)null!));
 
 		Assert.AreEqual(before, Shape(layout));
 		Assert.AreEqual(0, changed);

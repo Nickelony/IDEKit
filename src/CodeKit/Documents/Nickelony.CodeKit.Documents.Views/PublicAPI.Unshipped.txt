@@ -454,6 +454,7 @@ Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.ActivateRecent(int step) -
 Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.ActiveGroup.get -> Nickelony.CodeKit.Documents.Views.Layout.EditorGroup!
 Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.ActiveTab.get -> Nickelony.CodeKit.Documents.Views.Layout.EditorTab?
 Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.Arrange(Nickelony.CodeKit.Documents.Views.Layout.EditorArrangement! arrangement) -> void
+Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.Arrange(Nickelony.CodeKit.Documents.Views.Layout.EditorLayoutState! state) -> void
 Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.Capture() -> Nickelony.CodeKit.Documents.Views.Layout.EditorLayoutState!
 Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.Changed -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.Layout.EditorLayout.EditorLayout(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? identityPolicy = null) -> void

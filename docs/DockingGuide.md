@@ -233,8 +233,8 @@ window.Content = dock.Root;
 - **`Save` makes a layout the one in force.** It adds or replaces the layout under its name.
 - **`SaveActive` keeps what the user arranged.** It saves the layout in force before the host switches, so the
   arrangement made after the last switch is kept.
-- **`TrySwitch` returns a layout for the host to apply.** The host applies it with `EditorLayout.Restore` or
-  its own arrangement of the open tabs, and with `RestorePanels`.
+- **`TrySwitch` returns a layout for the host to apply.** The host applies it with `EditorLayout.Restore`, or with
+  `EditorLayout.Arrange` when its tabs are open already, and with `RestorePanels`.
 - **`Delete` removes a layout.** It makes the default layout the one in force when the deleted layout was in
   force.
 

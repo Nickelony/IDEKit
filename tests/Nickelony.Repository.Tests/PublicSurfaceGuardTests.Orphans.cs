@@ -1126,6 +1126,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: EditorGroupState",
+			"scenario: A host reads the groups of a saved layout state, or writes a state for Arrange without a capture (DocumentViewsTabsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: EditorTabState",
+			"scenario: The restorer of a host reads the saved tab that it answers for (DocumentViewsTabsGuide)."
+		),
+
+		(
 			"CodeKit.Documents: DocumentReplacementFailureCodes",
 			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreConcurrencyGuide)."
 		),
