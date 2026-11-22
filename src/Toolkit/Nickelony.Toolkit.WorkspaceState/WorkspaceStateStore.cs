@@ -32,33 +32,50 @@ public sealed class WorkspaceStateStore
 	/// The policy that decides whether two paths name one document; every component of the host that compares paths
 	/// shares it.
 	/// </param>
+	/// <param name="options">
+	/// How the store marks the folder that it creates,
+	/// or <see langword="null"/> to use <see cref="WorkspaceStateStoreOptions.Default"/>, which marks nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="rootFolderPath"/> or <paramref name="stateFolderPath"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">A path is blank, relative or invalid on the current platform.</exception>
+	/// <exception cref="ArgumentException">
+	/// A path is blank, relative or invalid on the current platform, or the container folder
+	/// of <paramref name="options"/> neither is the state folder nor contains it.
+	/// </exception>
 	/// <exception cref="NotSupportedException">
 	/// A path names a stream or a device on Windows, as <see cref="LocalPath.Normalize(string)"/> rejects.
 	/// </exception>
-	public WorkspaceStateStore(string rootFolderPath, string stateFolderPath, LocalPathComparisonPolicy pathComparison)
+	public WorkspaceStateStore(
+		string rootFolderPath,
+		string stateFolderPath,
+		LocalPathComparisonPolicy pathComparison,
+		WorkspaceStateStoreOptions? options = null
+	)
 		: this(
 			normalizedRootFolderPath: LocalPath.Normalize(rootFolderPath),
 			normalizedStateFolderPath: LocalPath.Normalize(stateFolderPath),
 			pathComparison,
-			primitives: AtomicFilePrimitives.Default
+			primitives: AtomicFilePrimitives.Default,
+			options
 		) { }
 
 	internal WorkspaceStateStore(
 		string normalizedRootFolderPath,
 		string normalizedStateFolderPath,
 		LocalPathComparisonPolicy pathComparison,
-		AtomicFilePrimitives primitives
+		AtomicFilePrimitives primitives,
+		WorkspaceStateStoreOptions? options = null
 	)
 	{
 		RootFolderPath = normalizedRootFolderPath;
 		StateFolderPath = normalizedStateFolderPath;
 		PathComparison = pathComparison;
 
-		_writer = new StateFileWriter(primitives);
+		_writer = new StateFileWriter(
+			primitives,
+			markApplier: StateFolderMarkApplier.Create(normalizedRootFolderPath, normalizedStateFolderPath, comparison: pathComparison, options)
+		);
 	}
 
 	/// <summary>The normalized root folder of the workspace.</summary>
@@ -82,18 +99,28 @@ public sealed class WorkspaceStateStore
 	/// The name of the state folder, such as <c>.myapp</c>; a leading dot hides it on a Unix-like system.
 	/// </param>
 	/// <param name="pathComparison">The policy that decides whether two paths name one document.</param>
+	/// <param name="options">
+	/// How the store marks the folder that it creates,
+	/// or <see langword="null"/> to use <see cref="WorkspaceStateStoreOptions.Default"/>, which marks nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="rootFolderPath"/> or <paramref name="folderName"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="rootFolderPath"/> is blank, relative or invalid,
-	/// or <paramref name="folderName"/> is not a single portable folder name.
+	/// <paramref name="rootFolderPath"/> is blank, relative or invalid, <paramref name="folderName"/> is not a single
+	/// portable folder name, or the container folder of <paramref name="options"/> names another folder
+	/// than <paramref name="folderName"/>.
 	/// </exception>
 	/// <remarks>
 	/// The state travels with the workspace when a user copies or moves the folder, and it lands in version control
-	/// unless the host or the user ignores the folder.
+	/// unless the host or the user ignores the folder, which <paramref name="options"/> can do for the host.
 	/// </remarks>
-	public static WorkspaceStateStore CreateInWorkspace(string rootFolderPath, string folderName, LocalPathComparisonPolicy pathComparison)
+	public static WorkspaceStateStore CreateInWorkspace(
+		string rootFolderPath,
+		string folderName,
+		LocalPathComparisonPolicy pathComparison,
+		WorkspaceStateStoreOptions? options = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(rootFolderPath);
 
@@ -101,7 +128,7 @@ public sealed class WorkspaceStateStore
 
 		string root = LocalPath.Normalize(rootFolderPath);
 
-		return new WorkspaceStateStore(root, Path.Combine(root, folderName), pathComparison);
+		return new WorkspaceStateStore(rootFolderPath: root, stateFolderPath: Path.Combine(root, folderName), pathComparison, options);
 	}
 
 	/// <summary>

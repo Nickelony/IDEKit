@@ -10,10 +10,11 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <remarks>
 /// Every write and update of one file takes the lock of its path, so a store that shares the path
 /// with this one, and another thread, take turns inside the process. An update compares the file with what it read
-/// immediately before the publish and reads again when they differ. A staged file that could not be moved onto the file
-/// is handed to <see cref="StateFileRecovery"/>.
+/// immediately before the publish and reads again when they differ. A staged file that could not be moved
+/// onto the file is handed to <see cref="StateFileRecovery"/>. The write that creates the state folder also applies
+/// the <see cref="StateFolderMarkApplier"/> of the store, before it stages the file.
 /// </remarks>
-internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
+internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFolderMarkApplier? markApplier)
 {
 	private const int MaxUpdateAttempts = 4;
 
@@ -201,6 +202,20 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 			: null;
 	}
 
+	// The next write must find the folder missing and mark it again, so a folder that this write created and could not mark does not stay unmarked.
+	// A folder that holds anything is not ours to remove, and the failure it reports then stands for the next write too.
+	private static void RemoveEmptyFolder(string stateFolderPath)
+	{
+		try
+		{
+			Directory.Delete(stateFolderPath);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The folder is not empty or cannot be removed, and the failed write already reports the reason that matters.
+		}
+	}
+
 	private async Task<AtomicWriteResult> PublishAsync(
 		string stateFolderPath,
 		string filePath,
@@ -214,7 +229,15 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 			if (FindLinkRefusal(stateFolderPath, filePath) is { } refusal)
 				return new AtomicWriteResult(AtomicWriteOutcome.Failed, refusal);
 
+			bool isNewFolder = !Directory.Exists(stateFolderPath);
+
 			Directory.CreateDirectory(stateFolderPath);
+
+			if (isNewFolder && markApplier?.Apply() is { } markFailure)
+			{
+				RemoveEmptyFolder(stateFolderPath);
+				return new AtomicWriteResult(AtomicWriteOutcome.Failed, markFailure);
+			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

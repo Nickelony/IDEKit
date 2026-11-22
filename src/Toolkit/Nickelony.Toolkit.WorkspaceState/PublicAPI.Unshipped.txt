@@ -25,9 +25,21 @@ Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.StateFolderPath.get -> stri
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.TryGetFilePath(string? key, out string! filePath) -> bool
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.TryGetKey(string? filePath, out string! key) -> bool
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.UpdateAsync<T>(string! fileName, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T!>! typeInfo, System.Func<T?, T?>! update, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult!>!
-Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WorkspaceStateStore(string! rootFolderPath, string! stateFolderPath, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WorkspaceStateStore(string! rootFolderPath, string! stateFolderPath, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions? options = null) -> void
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WriteAsync(string! fileName, System.ReadOnlyMemory<byte> content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult!>!
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WriteAsync<T>(string! fileName, T! document, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T!>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult!>!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.<Clone>$() -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.ContainerFolderName.get -> string?
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.ContainerFolderName.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.Equals(Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions? other) -> bool
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.HideFolder.get -> bool
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.HideFolder.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.IgnoreFileContent.get -> string?
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.IgnoreFileContent.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.IgnoreFileName.get -> string!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.IgnoreFileName.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.WorkspaceStateStoreOptions() -> void
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Canceled = 4 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Failed = 3 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
@@ -47,12 +59,18 @@ Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.WorkspaceStateWriteRe
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Equals(object? obj) -> bool
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.GetHashCode() -> int
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.ToString() -> string!
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.GetHashCode() -> int
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.ToString() -> string!
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.GetHashCode() -> int
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.ToString() -> string!
 static Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.operator !=(Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? right) -> bool
 static Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.operator ==(Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? right) -> bool
 static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.CreateInUserData(string! rootFolderPath, string! userDataFolderPath, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore!
-static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.CreateInWorkspace(string! rootFolderPath, string! folderName, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore!
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.CreateInWorkspace(string! rootFolderPath, string! folderName, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions? options = null) -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore!
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.Default.get -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions!
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.operator !=(Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions? right) -> bool
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions.operator ==(Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateStoreOptions? right) -> bool
 static Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.operator !=(Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? right) -> bool
 static Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.operator ==(Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? right) -> bool

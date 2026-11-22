@@ -36,6 +36,10 @@ WorkspaceStateStore state = WorkspaceStateStore.CreateInWorkspace(@"C:\Maps\Room
 // ... or the application data of the user, under a hash of the root, as Visual Studio Code does.
 state = WorkspaceStateStore.CreateInUserData(@"C:\Maps\Rooms", userDataFolder, policy);
 
+// A hidden folder that its first write also hides and ignores in version control.
+var options = new WorkspaceStateStoreOptions { HideFolder = true, IgnoreFileContent = "*\n" };
+state = WorkspaceStateStore.CreateInWorkspace(@"C:\Maps\Rooms", ".mapeditor", policy, options);
+
 state.TryGetKey(@"C:\Maps\Rooms\Hall\door.map", out string key); // "Hall/door.map"
 
 await state.WriteAsync("tabs.json", new TabsState([key], Active: 0), TabsStateSerialization.Default.TabsState);
@@ -52,6 +56,9 @@ internal sealed partial class TabsStateSerialization : JsonSerializerContext;
 - **The store knows no schema.** A file belongs to the code that names it, and the overloads that take bytes
   store any other format.
 - **A file name cannot end in `.recovered`**, because the store keeps a save that could not take its place under that suffix.
+- **The store can hide its folder and ignore it in version control.** A `WorkspaceStateStoreOptions` makes the write that
+  creates the folder set the Windows hidden attribute and write an ignore file such as `.gitignore`, which the store
+  never replaces.
 
 The [workspace state guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md) gives
 the rules in full.

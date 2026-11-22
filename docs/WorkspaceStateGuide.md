@@ -48,10 +48,55 @@ var inUserData = WorkspaceStateStore.CreateInUserData(rootFolder, userDataFolder
   hash of a root that holds it, and the workspace then starts with no state.
 - **Leave the state folder out of every list and watcher of the workspace.** Each save changes a file in it, so a file
   list, a file watcher, a project scan and a language server that index the root see the change. `StateFolderPath` names
-  the folder. A host that keeps the folder inside the workspace also ignores it in version control.
+  the folder. A host that keeps the folder inside the workspace also ignores it in version control, which the store
+  can do when it [marks the folder](#mark-the-folder).
 
 Pass one `LocalPathComparisonPolicy` to every component that compares paths, as the
 [local paths guide](LocalPathsGuide.md) says, and pass it to the store as well.
+
+## Mark the folder
+
+A state folder inside the workspace lands in version control and shows in the file list of the user. A
+`WorkspaceStateStoreOptions` makes the store hide the folder and write an ignore file into it in the write that
+creates it:
+
+```csharp
+var options = new WorkspaceStateStoreOptions { HideFolder = true, IgnoreFileContent = "*\n" };
+var marked = WorkspaceStateStore.CreateInWorkspace(rootFolder, ".myapp", policy, options);
+```
+
+A host whose state folder is nested names the folder that holds it, and the store marks that folder instead, so the
+patterns of the ignore file are relative to it:
+
+```csharp
+var nested = new WorkspaceStateStore(
+    rootFolder,
+    Path.Combine(rootFolder, ".myapp", "state"),
+    policy,
+    new WorkspaceStateStoreOptions
+    {
+        ContainerFolderName = ".myapp",
+        HideFolder = true,
+        IgnoreFileContent = "/state/\n",
+    });
+```
+
+- **The default marks nothing.** The factories and the constructor accept the options and touch nothing on disk.
+- **The write that creates the state folder marks once.** A folder that exists is left alone, so a user who makes it
+  visible or edits the ignore file keeps the change. A state folder that is deleted is marked again by the write that
+  creates it.
+- **`HideFolder` sets the hidden attribute of Windows.** It does nothing elsewhere, where a leading dot in the folder
+  name hides it, and a folder that is hidden already stays so.
+- **An ignore file that exists is never replaced.** The store creates the file only when the name is free, writes the
+  text as given in UTF-8 without a byte order mark, and leaves the line terminator to the host. The content `*`
+  ignores the whole folder, the ignore file included, and `/state/` ignores one folder below the marked one.
+- **The container is a name below the root.** `ContainerFolderName` is one folder name directly below the root folder,
+  and it names the state folder itself or a folder that contains it. Any other name throws an `ArgumentException`
+  from the constructor or the factory, because the options never mark a folder that the host did not choose for its
+  state. The write creates the whole path.
+- **A mark that fails fails the write.** The write reports `Failed` with the exception and writes no file, and it
+  removes the state folder that it created, so the next write marks the folder again. A marked folder that is
+  a link is refused as a state folder is.
 
 ## Keys
 

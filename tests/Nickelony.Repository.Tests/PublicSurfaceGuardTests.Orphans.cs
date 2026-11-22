@@ -931,6 +931,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.WorkspaceState: WorkspaceStateStoreOptions",
+			"scenario: A host that keeps its state folder in the workspace hides the folder and writes an ignore file for version control when the first write creates it, also for a state folder that is nested (WorkspaceStateGuide)."
+		),
+
+		(
 			"Toolkit.AsyncCoordination: DedicatedThreadDispatcher",
 			"scenario: A console host or a test that has no thread with a pump creates the dispatcher and passes it to the component that marshals to a UI thread (AsyncCoordinationGuide)."
 		),
