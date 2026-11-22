@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that names an argument its
-/// call does not supply. A format formats its numbers and names with the current culture. The inner file system of
+/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no composite format
+/// or that names an argument past the ones its call supplies. A format formats its numbers and names with the current culture. The inner file system of
 /// <see cref="DocumentWritableFileTreeFileSystem"/> reports its own failures in its own words, so a host that translates
 /// passes a <c>LocalWritableFileTreeFileSystem</c> built with its file operation messages. The file system takes the
 /// record at construction, so a host that changes the language creates it again.
@@ -33,7 +33,9 @@ public sealed record DocumentFileOperationMessages
 	/// The composite format of the failure of a move that the store refused; defaults to <c>"{0}" was not moved: {1}.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReasonFormat"/> when it
 	/// gave none.
@@ -49,7 +51,9 @@ public sealed record DocumentFileOperationMessages
 	/// was not moved: a document shows "{1}" or an item below it, which the move would replace.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the name of the moved item, and <c>{1}</c> is the name of the item it would replace.
 	/// </remarks>
@@ -64,7 +68,9 @@ public sealed record DocumentFileOperationMessages
 	/// <c>"{0}" was not moved: a view below it could not enter its lease for the move.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the folder.</remarks>
 	public string MoveLeaseFormat
 	{
@@ -77,7 +83,9 @@ public sealed record DocumentFileOperationMessages
 	/// {1}.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the name of the item, and <c>{1}</c> is the reason of the store, or <see cref="NoReasonFormat"/> when it
 	/// gave none.
@@ -93,7 +101,9 @@ public sealed record DocumentFileOperationMessages
 	/// <c>"{0}" was not deleted: a view of it holds edits that it has not published.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the file.</remarks>
 	public string DeleteUnpublishedFormat
 	{
@@ -106,7 +116,9 @@ public sealed record DocumentFileOperationMessages
 	/// <c>"{0}" was not deleted: a view below it holds edits that it has not published.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the folder.</remarks>
 	public string DeleteFolderUnpublishedFormat
 	{
@@ -119,7 +131,9 @@ public sealed record DocumentFileOperationMessages
 	/// is not empty.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the path of the file.</remarks>
 	public string FileNotEmptyFormat
 	{
@@ -132,7 +146,9 @@ public sealed record DocumentFileOperationMessages
 	/// has unsaved changes.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the document.</remarks>
 	public string UnsavedFormat
 	{
@@ -145,7 +161,9 @@ public sealed record DocumentFileOperationMessages
 	/// <c>"{0}" and {1} more documents have unsaved changes.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the first document, and <c>{1}</c> is the number of the others.</remarks>
 	public string UnsavedManyFormat
 	{
@@ -158,7 +176,9 @@ public sealed record DocumentFileOperationMessages
 	/// <c>The operation did not complete ({0})</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the English name of the outcome that the store reported, such as <c>DestinationExists</c>, which a
 	/// translation may leave out.

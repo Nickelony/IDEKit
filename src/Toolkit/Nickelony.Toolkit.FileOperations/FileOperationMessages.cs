@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that names an argument its
-/// call does not supply. A format formats its numbers and names with the current culture, except the names of a copy,
+/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no composite format
+/// or that names an argument past the ones its call supplies. A format formats its numbers and names with the current culture, except the names of a copy,
 /// which use the invariant culture. The <see cref="FileOperationService"/> and the
 /// <see cref="LocalWritableFileTreeFileSystem"/> take the record at construction, and the labels of the plans are the
 /// titles that the undo history shows, so a host that changes the language creates a new service and keeps its undo
@@ -100,7 +100,9 @@ public sealed record FileOperationMessages
 	/// name.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name.</remarks>
 	public string InvalidNameFormat
 	{
@@ -142,7 +144,9 @@ public sealed record FileOperationMessages
 	/// contain "{0}".</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the character.</remarks>
 	public string ForbiddenCharacterFormat
 	{
@@ -198,7 +202,9 @@ public sealed record FileOperationMessages
 	/// reserved device name.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name.</remarks>
 	public string ReservedDeviceNameFormat
 	{
@@ -211,7 +217,9 @@ public sealed record FileOperationMessages
 	/// to {0} characters.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the limit.</remarks>
 	public string NameTooLongFormat
 	{
@@ -224,7 +232,9 @@ public sealed record FileOperationMessages
 	/// limited to {0} bytes in UTF-8.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the limit.</remarks>
 	public string NameTooLongInBytesFormat
 	{
@@ -259,7 +269,9 @@ public sealed record FileOperationMessages
 	/// copy{1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the name without its extension, and <c>{1}</c> is the extension with its dot, or empty.
 	/// </remarks>
@@ -271,7 +283,9 @@ public sealed record FileOperationMessages
 
 	/// <summary>The composite format of the name of a later copy of an item; defaults to <c>{0} copy {1}{2}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the name without its extension, <c>{1}</c> is the number of the copy, starting at 2, and <c>{2}</c>
 	/// is the extension with its dot, or empty.
@@ -306,7 +320,9 @@ public sealed record FileOperationMessages
 	/// this folder.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name.</remarks>
 	public string AlreadyExistsInFolderFormat
 	{
@@ -319,7 +335,9 @@ public sealed record FileOperationMessages
 	/// cannot hold "{1}".</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the file, and <c>{1}</c> is the segment below it.</remarks>
 	public string FileCannotHoldFormat
 	{
@@ -351,7 +369,9 @@ public sealed record FileOperationMessages
 	/// "{0}" does not exist.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the folder.</remarks>
 	public string FolderMissingFormat
 	{
@@ -364,7 +384,9 @@ public sealed record FileOperationMessages
 	/// copied into itself.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the folder.</remarks>
 	public string CopyIntoItselfFormat
 	{
@@ -377,7 +399,9 @@ public sealed record FileOperationMessages
 	/// moved into itself.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the folder.</remarks>
 	public string MoveIntoItselfFormat
 	{
@@ -401,7 +425,9 @@ public sealed record FileOperationMessages
 	/// <c>"{0}" cannot replace an item of another kind.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name.</remarks>
 	public string CannotReplaceOtherKindFormat
 	{
@@ -414,7 +440,9 @@ public sealed record FileOperationMessages
 	/// name: {1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the nested file, and <c>{1}</c> is the reason that the new name is invalid.</remarks>
 	public string KeepsNameInvalidFormat
 	{
@@ -427,7 +455,9 @@ public sealed record FileOperationMessages
 	/// because "{1}" exists.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the nested file, and <c>{1}</c> is the new name.</remarks>
 	public string KeepsNameTakenFormat
 	{
@@ -469,7 +499,9 @@ public sealed record FileOperationMessages
 
 	/// <summary>The composite format of the label of a plan to create an item; defaults to <c>Create {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string CreateItemLabelFormat
 	{
@@ -481,7 +513,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the label of a rename that changes nothing; defaults to <c>Rename {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string RenameItemLabelFormat
 	{
@@ -491,7 +525,9 @@ public sealed record FileOperationMessages
 
 	/// <summary>The composite format of the label of a rename; defaults to <c>Rename {0} to {1}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the old name, and <c>{1}</c> is the new name.</remarks>
 	public string RenameToLabelFormat
 	{
@@ -501,7 +537,9 @@ public sealed record FileOperationMessages
 
 	/// <summary>The composite format of the label of the copy of one item; defaults to <c>Copy {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string CopyItemLabelFormat
 	{
@@ -511,7 +549,9 @@ public sealed record FileOperationMessages
 
 	/// <summary>The composite format of the label of the move of one item; defaults to <c>Move {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string MoveItemLabelFormat
 	{
@@ -523,7 +563,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the label of the copy of several items; defaults to <c>Copy {0} items</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the number of items.</remarks>
 	public string CopyItemsLabelFormat
 	{
@@ -535,7 +577,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the label of the move of several items; defaults to <c>Move {0} items</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the number of items.</remarks>
 	public string MoveItemsLabelFormat
 	{
@@ -545,7 +589,9 @@ public sealed record FileOperationMessages
 
 	/// <summary>The composite format of the label of the delete of one item; defaults to <c>Delete {0}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string DeleteItemLabelFormat
 	{
@@ -557,7 +603,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the label of the delete of several items; defaults to <c>Delete {0} items</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the number of items.</remarks>
 	public string DeleteItemsLabelFormat
 	{
@@ -569,7 +617,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the label of the plan that undoes an operation; defaults to <c>Undo {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the label of the operation.</remarks>
 	public string UndoLabelFormat
 	{
@@ -581,7 +631,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the reason that an undo finds an item missing; defaults to <c>"{0}" is gone.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string ItemGoneFormat
 	{
@@ -594,7 +646,9 @@ public sealed record FileOperationMessages
 	/// exists.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item, or its path where a file system reports it.</remarks>
 	public string AlreadyExistsFormat
 	{
@@ -607,7 +661,9 @@ public sealed record FileOperationMessages
 	/// <c>"{0}" cannot be checked for changes since it was copied.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the copy.</remarks>
 	public string CopyUnverifiableFormat
 	{
@@ -620,7 +676,9 @@ public sealed record FileOperationMessages
 	/// changed after it was copied.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the copy.</remarks>
 	public string CopyChangedFormat
 	{
@@ -633,7 +691,9 @@ public sealed record FileOperationMessages
 	/// from the trash.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the item.</remarks>
 	public string GoneFromTrashFormat
 	{
@@ -646,7 +706,9 @@ public sealed record FileOperationMessages
 	/// "{0}" is gone.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the name of the folder.</remarks>
 	public string FolderGoneFormat
 	{
@@ -659,7 +721,9 @@ public sealed record FileOperationMessages
 	/// failed.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the label of the operation.</remarks>
 	public string OperationFailedFormat
 	{
@@ -672,7 +736,9 @@ public sealed record FileOperationMessages
 	/// "{0}" is not empty.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the path of the folder.</remarks>
 	public string FolderNotEmptyFormat
 	{
@@ -685,7 +751,9 @@ public sealed record FileOperationMessages
 	/// is not empty.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the path of the file.</remarks>
 	public string FileNotEmptyFormat
 	{
@@ -698,7 +766,9 @@ public sealed record FileOperationMessages
 	/// folder "{0}" could not be put back; its content is in "{1}".</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the path of the folder, and <c>{1}</c> is the path that holds its old content.</remarks>
 	public string FolderNotPutBackFormat
 	{
@@ -711,7 +781,9 @@ public sealed record FileOperationMessages
 	/// <c>The folder "{0}" was copied to "{1}", but the original could not be removed: {2}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the source folder, <c>{1}</c> is the copy, and <c>{2}</c> is the message of the system.
 	/// </remarks>
@@ -726,7 +798,9 @@ public sealed record FileOperationMessages
 	/// "{0}" holds the link "{1}", which does not move to another volume.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the path of the folder, and <c>{1}</c> is the path of the link.</remarks>
 	public string FolderHoldsLinkFormat
 	{
@@ -760,7 +834,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the hint over a folder that a drop would copy into; defaults to <c>Copy {0} to {1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the item, or the number of items as <see cref="ItemCountFormat"/> words it, and <c>{1}</c> is the
 	/// folder.
@@ -775,7 +851,9 @@ public sealed record FileOperationMessages
 	/// The composite format of the hint over a folder that a drop would move into; defaults to <c>Move {0} to {1}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the item, or the number of items as <see cref="ItemCountFormat"/> words it, and <c>{1}</c> is the
 	/// folder.
@@ -788,7 +866,9 @@ public sealed record FileOperationMessages
 
 	/// <summary>The composite format of the count of dropped items in a hint; defaults to <c>{0} items</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the number of items.</remarks>
 	public string ItemCountFormat
 	{

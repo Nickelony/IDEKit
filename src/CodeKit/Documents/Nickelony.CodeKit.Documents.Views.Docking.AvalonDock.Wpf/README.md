@@ -41,8 +41,8 @@ window.Content = dock.Root;
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **A floating window that closes gives the focus back.** The presenter focuses the content of the active tab,
   or the element that `FocusTargetOf` answers, so the keyboard does not stay on the window of the host.
-- **A WinForms host enables the keyboard of a floating window** from `AttachWindow`, and the [docking
-  guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) says how.
+- **A WinForms host enables the keyboard of a floating window.** It does so from `AttachWindow`, and the
+  [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) says how.
 - **The tab strip and the tabs follow theme keys.** `EditorAvalonDockResourceKeys` names them, and a host merges its `DarkThemeUri` dictionary for a dark look. The title bars of the panels, the drop overlays and the floating windows stay with `DockingManager.Theme`.
 
 The [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) owns the flow of an edit and the surface of this package, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingDesign.md) owns the reasons.

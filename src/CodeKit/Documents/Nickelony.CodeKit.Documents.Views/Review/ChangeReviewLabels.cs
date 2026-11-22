@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// <summary>The texts of a change review panel, which a host replaces to translate them.</summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that names an argument its
-/// call does not supply. A caption may mark an access key with an underscore.
+/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no composite format
+/// or that names an argument past the ones its call supplies. A caption may mark an access key with an underscore.
 /// </remarks>
 public sealed record ChangeReviewLabels
 {
@@ -108,7 +108,9 @@ public sealed record ChangeReviewLabels
 	/// review in {1} file(s).</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the number of pending hunks, and <c>{1}</c> is the number of files that still have one.
 	/// </remarks>
@@ -123,7 +125,9 @@ public sealed record ChangeReviewLabels
 	/// file changed, so the review was recomputed. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the sentence of the review itself, which is <see cref="NoChangeStatus"/> or the formatted <see
 	/// cref="PendingStatusFormat"/>.
@@ -139,7 +143,9 @@ public sealed record ChangeReviewLabels
 	/// that are not published yet, so nothing changed. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the sentence of the review itself, as for <see cref="RebasedStatusFormat"/>.</remarks>
 	public string BlockedStatusFormat
 	{
@@ -152,7 +158,9 @@ public sealed record ChangeReviewLabels
 	/// change. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the sentence of the review itself, as for <see cref="RebasedStatusFormat"/>.</remarks>
 	public string FailedStatusFormat
 	{
@@ -165,7 +173,9 @@ public sealed record ChangeReviewLabels
 	/// the review. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the sentence of the review itself, as for <see cref="RebasedStatusFormat"/>.</remarks>
 	public string DocumentClosedStatusFormat
 	{
@@ -178,7 +188,9 @@ public sealed record ChangeReviewLabels
 	/// was already settled. {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the sentence of the review itself, as for <see cref="RebasedStatusFormat"/>.</remarks>
 	public string UnknownHunkStatusFormat
 	{
@@ -190,7 +202,9 @@ public sealed record ChangeReviewLabels
 	/// The composite format of the status after an action threw; defaults to <c>The review failed: {0}</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the message of the exception.</remarks>
 	public string FailureFormat
 	{

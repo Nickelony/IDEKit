@@ -5,9 +5,9 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// <summary>The texts of a find bar and of its controller, which a host replaces to translate them.</summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that names an argument its
-/// call does not supply. The bar adds the key text of a control to its tooltip through <see cref="TooltipWithKeyFormat"/>,
-/// so a translation holds the words and the names of the keys.
+/// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no composite format
+/// or that names an argument past the ones its call supplies. The bar adds the key text of a control to its tooltip
+/// through <see cref="TooltipWithKeyFormat"/>, so a translation holds the words and the names of the keys.
 /// </remarks>
 public sealed record FindBarLabels
 {
@@ -377,10 +377,12 @@ public sealed record FindBarLabels
 
 	/// <summary>The composite format of the counter text of a query with matches; defaults to <c>{0} of {1}</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
-	/// <c>{0}</c> is the one-based index of the current match, or "?" while none is current. <c>{1}</c> is the number of
-	/// matches, followed by "+" when the text holds more.
+	/// <c>{0}</c> is the one-based index of the current match, or <see cref="UnknownPosition"/> while none is current.
+	/// <c>{1}</c> is the number of matches, followed by <see cref="MoreMatchesSuffix"/> when the text holds more.
 	/// </remarks>
 	public string MatchPositionFormat
 	{
@@ -404,7 +406,9 @@ public sealed record FindBarLabels
 	/// to <c>Replace All would make the text longer than {0:N0} characters, so nothing was replaced.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks><c>{0}</c> is the longest result in characters, formatted with the current culture.</remarks>
 	public string ReplaceTooLargeFormat
 	{
@@ -435,22 +439,25 @@ public sealed record FindBarLabels
 		get => _selectionScopeCaption;
 		init => _selectionScopeCaption = value ?? throw new ArgumentNullException(nameof(SelectionScopeCaption));
 	}
+
 	/// <summary>
 	/// The composite format that adds the key of a control to its tooltip; defaults to <c>{0} ({1})</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string.</exception>
-	/// <remarks><c>{0}</c> is the tooltip of the control, and <c>{1}</c> is its key text, such as <see cref="NextKeyText"/>.</remarks>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
+	/// <remarks>
+	/// <c>{0}</c> is the tooltip of the control, and <c>{1}</c> is its key text, such as <see cref="NextKeyText"/>. A control
+	/// whose key text is empty keeps its tooltip as it is, without the format.
+	/// </remarks>
 	public string TooltipWithKeyFormat
 	{
 		get => _tooltipWithKeyFormat;
 		init => _tooltipWithKeyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(TooltipWithKeyFormat)), nameof(TooltipWithKeyFormat), 2);
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the match case switch names; defaults to <c>Alt+C</c>. An empty text leaves the
-	/// tooltip as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the match case switch names; defaults to <c>Alt+C</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string MatchCaseKeyText
 	{
@@ -458,10 +465,7 @@ public sealed record FindBarLabels
 		init => _matchCaseKeyText = value ?? throw new ArgumentNullException(nameof(MatchCaseKeyText));
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the match whole word switch names; defaults to <c>Alt+W</c>. An empty text leaves
-	/// the tooltip as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the match whole word switch names; defaults to <c>Alt+W</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string MatchWholeWordKeyText
 	{
@@ -469,10 +473,7 @@ public sealed record FindBarLabels
 		init => _matchWholeWordKeyText = value ?? throw new ArgumentNullException(nameof(MatchWholeWordKeyText));
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the regular expression switch names; defaults to <c>Alt+R</c>. An empty text
-	/// leaves the tooltip as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the regular expression switch names; defaults to <c>Alt+R</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string UseRegexKeyText
 	{
@@ -480,10 +481,7 @@ public sealed record FindBarLabels
 		init => _useRegexKeyText = value ?? throw new ArgumentNullException(nameof(UseRegexKeyText));
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the preserve case switch names; defaults to <c>Alt+P</c>. An empty text leaves the
-	/// tooltip as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the preserve case switch names; defaults to <c>Alt+P</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreserveCaseKeyText
 	{
@@ -491,10 +489,7 @@ public sealed record FindBarLabels
 		init => _preserveCaseKeyText = value ?? throw new ArgumentNullException(nameof(PreserveCaseKeyText));
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the selection scope switch names; defaults to <c>Alt+L</c>. An empty text leaves
-	/// the tooltip as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the selection scope switch names; defaults to <c>Alt+L</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string SelectionScopeKeyText
 	{
@@ -503,8 +498,7 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The key text that the tooltip of the previous match button names; defaults to <c>Shift+Enter</c>. An empty text
-	/// leaves the tooltip as it is.
+	/// The key text that the tooltip of the previous match button names; defaults to <c>Shift+Enter</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousKeyText
@@ -513,10 +507,7 @@ public sealed record FindBarLabels
 		init => _previousKeyText = value ?? throw new ArgumentNullException(nameof(PreviousKeyText));
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the next match button names; defaults to <c>Enter</c>. An empty text leaves the
-	/// tooltip as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the next match button names; defaults to <c>Enter</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NextKeyText
 	{
@@ -524,10 +515,7 @@ public sealed record FindBarLabels
 		init => _nextKeyText = value ?? throw new ArgumentNullException(nameof(NextKeyText));
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the close button names; defaults to <c>Esc</c>. An empty text leaves the tooltip
-	/// as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the close button names; defaults to <c>Esc</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string CloseKeyText
 	{
@@ -535,10 +523,7 @@ public sealed record FindBarLabels
 		init => _closeKeyText = value ?? throw new ArgumentNullException(nameof(CloseKeyText));
 	}
 
-	/// <summary>
-	/// The key text that the tooltip of the replace button names; defaults to <c>Enter</c>. An empty text leaves the
-	/// tooltip as it is.
-	/// </summary>
+	/// <summary>The key text that the tooltip of the replace button names; defaults to <c>Enter</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ReplaceKeyText
 	{
@@ -547,8 +532,7 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The key text that the tooltip of the replace all button names; defaults to <c>Ctrl+Alt+Enter</c>. An empty text
-	/// leaves the tooltip as it is.
+	/// The key text that the tooltip of the replace all button names; defaults to <c>Ctrl+Alt+Enter</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ReplaceAllKeyText

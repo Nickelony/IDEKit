@@ -181,8 +181,8 @@ var service = new FileOperationService(disk, messages: messages);
   own failures.
 - **A new language needs a new service.** The service, its planner and `LocalWritableFileTreeFileSystem` take the
   record at construction and have no setter, so a host that changes the language creates them again, and passes its
-  `UndoHistory` to the new service to keep the entries. A plan label is stored in the undo history when the operation runs, so an entry keeps the language it
-  was recorded in.
+  `UndoHistory` to the new service to keep the entries. A plan label is stored in the undo history when the
+  operation runs, so an entry keeps the language it was recorded in.
 - **The document adapter has its own record.** `DocumentFileOperationMessages` of
   `Nickelony.CodeKit.Documents.Views.FileOperations` holds the failures of `DocumentWritableFileTreeFileSystem` and
   the refusals of `DocumentFileOperationParticipant`. The file system defaults its inner file system to the English
