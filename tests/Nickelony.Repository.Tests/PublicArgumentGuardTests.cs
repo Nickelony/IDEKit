@@ -147,6 +147,16 @@ public sealed class PublicArgumentGuardTests
 		(
 			"src/Lsp/Nickelony.Lsp.Provider/Pipeline/DocumentRequest.cs: DocumentRequest..ctor(fallbackValue)",
 			"The fallback is the caller's answer when the request yields none, and a null is that answer when the result type is nullable."
+		),
+
+		(
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.Require(value)",
+			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
+		),
+
+		(
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.Require(parameterName)",
+			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
 		)
 	);
 
