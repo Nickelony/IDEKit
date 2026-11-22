@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references no other package and no UI framework, so a tree list, a list box and a window of an application share one model of a drag. `Nickelony.Toolkit.TreeList` takes it for the drags of its rows.
+The package references no UI framework and, of the packages, only `Nickelony.Toolkit.Localization`, which checks the count format of its texts, so a tree list, a list box and a window of an application share one model of a drag. `Nickelony.Toolkit.TreeList` takes it for the drags of its rows.
 
 ## Getting started
 

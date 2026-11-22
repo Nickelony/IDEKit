@@ -257,8 +257,8 @@ nothing:
 ### Drag and drop
 
 - The session, the payload, the hub, the policies and the coordinators of a drag and drop, which any control
-  can take part in, are in `Nickelony.Toolkit.DragAndDrop`. It references no UI framework and no other
-  package.
+  can take part in, are in `Nickelony.Toolkit.DragAndDrop`. It references no UI framework, and of the packages only
+  `Nickelony.Toolkit.Localization`.
 - The tree list takes it for the drags of its rows, and a list box or a control of a host takes it with no
   tree list package. The [drag-and-drop design](DragAndDropDesign.md) owns the rules.
 - The drag of the system, the reading of a drop, the lookless `DropLine`, `DropHighlight`, `DropHint` and

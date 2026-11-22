@@ -87,7 +87,7 @@ of packages in `src/Toolkit/DragAndDrop/`, by the pattern of the quick pick and 
 
 | Package | Holds | References |
 | --- | --- | --- |
-| `Nickelony.Toolkit.DragAndDrop` | The engine-free core: the types of the drag and of the drop, the hub, the coordinators and the policies. It references no UI framework and no other package. | Nothing |
+| `Nickelony.Toolkit.DragAndDrop` | The engine-free core: the types of the drag and of the drop, the hub, the coordinators and the policies. It references no UI framework, and of the packages only `Nickelony.Toolkit.Localization`. | `Nickelony.Toolkit.Localization` |
 | `Nickelony.Toolkit.DragAndDrop.Wpf` | The attached behavior, the built-in handler for items controls, the lookless controls and their themes, the preview and the calls of the system drag. | The core |
 | `Nickelony.Toolkit.DragAndDrop.Avalonia` | The same, from the same shared source. | The core and `Nickelony.Toolkit.Theming.Avalonia` |
 
