@@ -12,6 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <param name="ReadTextAsync">
 /// Reads the text that the analysis saw for a document, so the source can give the diagnostics of the document a line
 /// and a character for <see cref="IWorkspaceDiagnosticsSource"/>; <see langword="null"/> when the host reads no text.
+/// The source calls it on a thread-pool thread, one call at a time.
 /// </param>
 /// <remarks>
 /// <list type="bullet">
@@ -25,8 +26,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// </item>
 /// <item>
 /// <description>
-/// The source does not call the hook again until the task of the earlier call completes,
+/// The source does not call either hook again until the task of the earlier call completes,
 /// even when it canceled that call. So a hook that ignores its token never runs twice at once and needs no reentrancy.
+/// A canceled run stops reading after the call that is running when the token is canceled.
 /// </description>
 /// </item>
 /// <item>

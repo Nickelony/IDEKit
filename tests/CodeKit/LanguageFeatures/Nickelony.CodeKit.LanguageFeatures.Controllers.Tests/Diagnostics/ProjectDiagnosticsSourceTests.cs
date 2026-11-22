@@ -869,6 +869,80 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
+	public void ASupersededRun_StopsReadingDocuments_WhenTheReadHookIgnoresItsToken()
+	{
+		using var host = new Host();
+		using var firstReadStarted = new ManualResetEventSlim();
+		using var releaseFirstRead = new ManualResetEventSlim();
+
+		int reads = 0;
+
+		using ProjectDiagnosticsSource source = host.Create(
+			readTextAsync: (_, _) =>
+			{
+				if (Interlocked.Increment(ref reads) == 1)
+				{
+					firstReadStarted.Set();
+					releaseFirstRead.Wait(TestPolling.DefaultTimeout);
+				}
+
+				return Task.FromResult<string?>(TwoLineText);
+			}
+		);
+
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
+		source.HandleProjectChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+
+		Assert.IsTrue(firstReadStarted.Wait(TestPolling.DefaultTimeout), "The first read never started.");
+
+		// A change supersedes the run while the read of the first document is still going on.
+		source.HandleProjectChanged();
+		releaseFirstRead.Set();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Analyzer.Runs.Count == 2);
+
+		// The next run starts only after the superseded one ended, and that run read the first document and no other.
+		Assert.AreEqual(1, Volatile.Read(ref reads));
+	}
+
+	[TestMethod]
+	public void ReadTextHook_ReturningNoTask_AndCancelingWithoutARequest_AreFailedAnalyses_ThatKeepThePreviousWorkspaceDiagnostics()
+	{
+		using var host = new Host();
+
+		int mode = 0;
+
+		using ProjectDiagnosticsSource source = host.Create(
+			readTextAsync: (_, _) =>
+				mode switch
+				{
+					1 => null!,
+					2 => throw new TaskCanceledException("a timeout inside the host"),
+					_ => Task.FromResult<string?>(TwoLineText),
+				}
+		);
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
+
+		foreach (int failingMode in new[] { 1, 2 })
+		{
+			mode = failingMode;
+			host.Analyzer.SetAnswer(Result((s_firstId, [s_firstChanged])));
+			source.HandleProjectChanged();
+			host.Dispatcher.Advance(s_settleDelay);
+			host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == failingMode);
+		}
+
+		host.Settle();
+
+		Assert.IsTrue(host.Logger.Entries.All(entry => entry.EventId.Id == 1052 && entry.Level == LogLevel.Warning));
+		Assert.HasCount(1, host.WorkspaceUpdates);
+		Assert.AreEqual("first error", source.GetWorkspaceDiagnostics()[s_firstId].Single().Message);
+	}
+
+	[TestMethod]
 	public void Dispose_StopsWorkspaceEvents_AndEmptiesTheWorkspaceDiagnostics()
 	{
 		using var host = new Host();

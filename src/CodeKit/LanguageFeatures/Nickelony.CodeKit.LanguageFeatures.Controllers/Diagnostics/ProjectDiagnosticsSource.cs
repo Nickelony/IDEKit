@@ -227,17 +227,17 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 
 	/// <summary>
 	/// Disposes the source like <see cref="Dispose"/>, then waits until the analysis that was running has returned
-	/// from the host hook.
+	/// from the host hooks, the reads of text included.
 	/// </summary>
 	/// <returns>
-	/// A task that completes once no call of the hook is left, which a host awaits before it releases
-	/// what the hook reads.
+	/// A task that completes once no call of a hook is left, which a host awaits before it releases
+	/// what the hooks read.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the source's dispatcher thread, and the source is not disposed yet.
 	/// </exception>
 	/// <remarks>
-	/// The hook sees its token canceled at once, and a hook that ignores it keeps the task pending until it returns.
+	/// A hook sees its token canceled at once, and a hook that ignores it keeps the task pending until it returns.
 	/// A source that was disposed earlier waits for the call that was still running at that time.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
@@ -373,6 +373,9 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 
 		foreach ((DocumentUri documentUri, DiagnosticsUpdatedEventArgs update) in documents)
 		{
+			// A hook that ignores its token returns anyway, so the run stops here and not after it read every remaining document.
+			cancellationToken.ThrowIfCancellationRequested();
+
 			if (await ReadTextAsync(readTextAsync, documentUri, cancellationToken).ConfigureAwait(false) is not { } text)
 				continue;
 
