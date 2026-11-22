@@ -212,6 +212,9 @@ Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.TextDecorations.init ->
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.TextRunStyle() -> void
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.TextRunStyle(Avalonia.Media.IBrush? Foreground, bool IsBold, bool IsItalic, Avalonia.Media.TextDecorationCollection? TextDecorations) -> void
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier
+Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleCache
+Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleCache.GetOrAdd(Nickelony.Toolkit.ColorSpaces.ArgbColor? foreground, bool isBold, bool isItalic, bool isUnderline, bool isStrikethrough) -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
+Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleCache.TextRunStyleCache() -> void
 Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>
 Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>.DocumentLineStateCache(AvaloniaEdit.Document.TextDocument! document, System.Func<string!, TState, TState>! transition) -> void

@@ -212,6 +212,9 @@ Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.TextDecorations.init -> void
 Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.TextRunStyle() -> void
 Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.TextRunStyle(System.Windows.Media.Brush? Foreground, bool IsBold, bool IsItalic, System.Windows.TextDecorationCollection? TextDecorations) -> void
 Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleCache
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleCache.GetOrAdd(Nickelony.Toolkit.ColorSpaces.ArgbColor? foreground, bool isBold, bool isItalic, bool isUnderline, bool isStrikethrough) -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleCache.TextRunStyleCache() -> void
 Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>
 Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>.DocumentLineStateCache(ICSharpCode.AvalonEdit.Document.TextDocument! document, System.Func<string!, TState, TState>! transition) -> void

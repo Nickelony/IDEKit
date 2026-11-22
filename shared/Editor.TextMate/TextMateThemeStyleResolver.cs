@@ -1,20 +1,12 @@
-using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.TextMate;
 #if AVALONIA
-using Avalonia.Media;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
-using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
-using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
-using System.Windows;
-using System.Windows.Media;
-using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.TextMate.Wpf;
 
@@ -26,19 +18,14 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// <remarks>
 /// The selector matching, the rule ranking, and the theme value
 /// conventions are those of <see cref="TextMateScopeResolver"/>, which this type wraps; this type converts the neutral
-/// result to the toolkit's brush and text decorations. Styles that resolve to the same color and traits share one brush
-/// and one decoration collection, and one resolver can be shared by several editors and threads.
+/// result to the toolkit's brush and text decorations through a <see cref="TextRunStyleCache"/>. Styles that resolve
+/// to the same color and traits share one brush and one decoration collection, and one resolver can be shared
+/// by several editors and threads.
 /// </remarks>
 internal sealed class TextMateThemeStyleResolver
 {
-	private static readonly TextDecorationCollection s_underlineDecorations = CloneTextDecorations(TextDecorations.Underline);
-	private static readonly TextDecorationCollection s_strikethroughDecorations = CloneTextDecorations(TextDecorations.Strikethrough);
-	private static readonly TextDecorationCollection s_underlineAndStrikethroughDecorations = CreateCombinedDecorations();
-
 	private readonly TextMateScopeResolver _scopeResolver;
-
-	// The distinct neutral styles of a theme are few (its colors times its trait combinations), so the table needs no bound.
-	private readonly ConcurrentDictionary<TextMateTokenStyle, TextRunStyle> _runStyles = new();
+	private readonly TextRunStyleCache _runStyles = new();
 
 	/// <param name="theme">The token theme whose rules drive style resolution.</param>
 	/// <param name="logger">An optional logger that reports theme rules the resolver cannot apply.</param>
@@ -59,58 +46,6 @@ internal sealed class TextMateThemeStyleResolver
 	internal TextRunStyle Resolve(IReadOnlyList<string>? scopes)
 	{
 		TextMateTokenStyle style = _scopeResolver.Resolve(scopes);
-		return style.HasFormatting ? _runStyles.GetOrAdd(style, ConvertStyle) : TextRunStyle.Empty;
-	}
-
-	private static TextRunStyle ConvertStyle(TextMateTokenStyle style)
-	{
-		Brush? foreground = style.Foreground is { } color ? color.ToBrush() : null;
-
-		return new TextRunStyle(
-			foreground,
-			IsBold: style.IsBold,
-			IsItalic: style.IsItalic,
-			TextDecorations: CreateTextDecorations(style.IsUnderline, style.IsStrikethrough)
-		);
-	}
-
-	private static TextDecorationCollection? CreateTextDecorations(bool isUnderline, bool isStrikethrough)
-	{
-		return (isUnderline, isStrikethrough) switch
-		{
-			(true, true) => s_underlineAndStrikethroughDecorations,
-			(true, false) => s_underlineDecorations,
-			(false, true) => s_strikethroughDecorations,
-			_ => null,
-		};
-	}
-
-	private static TextDecorationCollection CreateCombinedDecorations()
-	{
-		var decorations = new TextDecorationCollection();
-
-		foreach (TextDecoration decoration in s_underlineDecorations)
-			decorations.Add(decoration);
-
-		foreach (TextDecoration decoration in s_strikethroughDecorations)
-			decorations.Add(decoration);
-
-#if !AVALONIA
-		decorations.Freeze();
-#endif
-		return decorations;
-	}
-
-	private static TextDecorationCollection CloneTextDecorations(TextDecorationCollection source)
-	{
-#if AVALONIA
-		// The decoration collection is a plain list with no freeze or clone; copy it so the shared
-		// value is owned by this type instead of aliasing the toolkit's static instance.
-		var clone = new TextDecorationCollection(source);
-#else
-		TextDecorationCollection clone = source.Clone();
-		clone.Freeze();
-#endif
-		return clone;
+		return _runStyles.GetOrAdd(style.Foreground, style.IsBold, style.IsItalic, style.IsUnderline, style.IsStrikethrough);
 	}
 }
