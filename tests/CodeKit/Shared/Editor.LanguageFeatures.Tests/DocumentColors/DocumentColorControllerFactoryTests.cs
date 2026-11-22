@@ -151,6 +151,60 @@ public sealed class DocumentColorControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void ApplyingAPresentation_OfASeparatePresenterOfTheOptions_WritesItsEditsIntoTheDocument()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
+
+		using (window)
+		{
+			var colors = new ColorsOnlyProvider([s_orange]);
+			DocumentColorGenerator? generator = null;
+
+			using DocumentColorController controller = DocumentColorControllerFactory.Create(
+				editor,
+				DocumentUri,
+				colors,
+				configureGenerator: created => generator = created,
+				options: s_options with { PresentationProvider = new ScriptedProvider() }
+			);
+
+			DispatcherTestHelpers.PumpUntil(() => generator!.Colors.Count == 1);
+
+			Task<IReadOnlyList<ColorPresentation>> asking = controller.GetPresentationsAsync(generator!.Colors[0]);
+			DispatcherTestHelpers.PumpUntil(() => asking.IsCompleted);
+
+			Assert.IsTrue(controller.TryApplyPresentation(Assert.ContainsSingle(asking.Result)));
+			Assert.AreEqual("-- colors\nlocal c = \"rgb(255, 128, 0)\"\nlocal d = 1", editor.Text);
+		}
+	}
+
+	[TestMethod]
+	public void WithoutASeparatePresenter_AColorProviderThatCannotPresent_ListsNoPresentations()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
+
+		using (window)
+		{
+			DocumentColorGenerator? generator = null;
+
+			using DocumentColorController controller = DocumentColorControllerFactory.Create(
+				editor,
+				DocumentUri,
+				new ColorsOnlyProvider([s_orange]),
+				configureGenerator: created => generator = created,
+				options: s_options
+			);
+
+			DispatcherTestHelpers.PumpUntil(() => generator!.Colors.Count == 1);
+
+			Task<IReadOnlyList<ColorPresentation>> asking = controller.GetPresentationsAsync(generator!.Colors[0]);
+			DispatcherTestHelpers.PumpUntil(() => asking.IsCompleted);
+
+			Assert.IsEmpty(asking.Result);
+		}
+	}
+
+	[TestMethod]
 	public void ApplyingAPresentationWhoseEditsOverlap_ChangesNothing()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
@@ -251,6 +305,12 @@ public sealed class DocumentColorControllerFactoryTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentColorControllerFactory.Create(editor: null!, DocumentUri, provider));
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentColorControllerFactory.Create(editor, documentUri: null!, provider));
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentColorControllerFactory.Create(editor, DocumentUri, provider: null!));
+	}
+
+	private sealed class ColorsOnlyProvider(IReadOnlyList<DocumentColor> colors) : IDocumentColorProvider
+	{
+		public Task<IReadOnlyList<DocumentColor>?> GetDocumentColorsAsync(DocumentColorRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult<IReadOnlyList<DocumentColor>?>(colors);
 	}
 
 	private sealed class ScriptedProvider : IDocumentColorProvider, IColorPresentationProvider

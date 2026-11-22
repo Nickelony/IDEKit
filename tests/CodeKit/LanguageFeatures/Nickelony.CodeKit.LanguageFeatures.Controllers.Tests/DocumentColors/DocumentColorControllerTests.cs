@@ -325,6 +325,101 @@ public sealed class DocumentColorControllerTests
 	}
 
 	[TestMethod]
+	public async Task GetPresentationsAsync_ASeparatePresenter_AnswersForAProviderThatCannotPresent()
+	{
+		var presenter = new SeparatePresenter();
+		using var host = new Host { ProviderPresents = false, Presenter = presenter };
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+			Color(),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.AreEqual("from the presenter", Assert.ContainsSingle(presentations).Label);
+
+		ColorPresentationRequest request = Assert.ContainsSingle(presenter.Requests);
+
+		Assert.AreEqual(new TextRange(11, 7), request.Range);
+		Assert.AreEqual(Source, request.DocumentText);
+		Assert.AreEqual(DocumentUri, request.DocumentUri);
+	}
+
+	[TestMethod]
+	public async Task GetPresentationsAsync_ASeparatePresenter_WinsOverAProviderThatPresents()
+	{
+		var presenter = new SeparatePresenter();
+		using var host = new Host { Presenter = presenter };
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+			Color(),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.AreEqual("from the presenter", Assert.ContainsSingle(presentations).Label);
+		Assert.HasCount(1, presenter.Requests);
+		Assert.IsEmpty(host.Provider.PresentationRequests, "The color provider presents nothing when the options name a presenter.");
+	}
+
+	[TestMethod]
+	public async Task GetPresentationsAsync_ASeparatePresenter_StillAnswersNothingAfterAnEditOfTheText()
+	{
+		var presenter = new SeparatePresenter();
+		using var host = new Host { Presenter = presenter };
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		host.Text += "x";
+
+		Assert.IsEmpty(await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken));
+		Assert.IsEmpty(presenter.Requests);
+	}
+
+	[TestMethod]
+	public async Task TryApplyPresentation_APresentationOfASeparatePresenter_IsHandedToTheHost()
+	{
+		using var host = new Host { Presenter = new SeparatePresenter() };
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+			Color(),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(controller.TryApplyPresentation(presentations[0]));
+		Assert.AreEqual("#presented", Assert.ContainsSingle(Assert.ContainsSingle(host.Applied)).NewText);
+	}
+
+	[TestMethod]
+	public async Task GetPresentationsAsync_WithoutASeparatePresenter_AsksTheColorProviderAsBefore()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			Assert.IsNull(DocumentColorControllerOptions.Default.PresentationProvider);
+			Assert.HasCount(2, await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken));
+			Assert.HasCount(1, host.Provider.PresentationRequests);
+		}
+	}
+
+	[TestMethod]
 	public async Task TryApplyPresentation_HandsTheEditsOfThePresentationToTheHost()
 	{
 		using Host host = ShownHost(out DocumentColorController controller);
@@ -614,11 +709,31 @@ public sealed class DocumentColorControllerTests
 		}
 	}
 
+	// A presenter that the host keeps apart from its color provider, as a host with separate slots does.
+	private sealed class SeparatePresenter : IColorPresentationProvider
+	{
+		internal List<ColorPresentationRequest> Requests { get; } = [];
+
+		public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
+			ColorPresentationRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			Requests.Add(request);
+
+			return Task.FromResult<IReadOnlyList<ColorPresentation>>([
+				new ColorPresentation("from the presenter", new TextIncrementalEdit(request.Range, "#presented")),
+			]);
+		}
+	}
+
 	private sealed class Host : IDisposable
 	{
 		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext: true);
 
 		internal bool ProviderPresents { get; init; } = true;
+
+		internal IColorPresentationProvider? Presenter { get; init; }
 
 		internal bool Applies { get; init; } = true;
 
@@ -676,6 +791,7 @@ public sealed class DocumentColorControllerTests
 				options: DocumentColorControllerOptions.Default with
 				{
 					SettleDelay = s_settleDelay,
+					PresentationProvider = Presenter,
 				},
 
 				Logger

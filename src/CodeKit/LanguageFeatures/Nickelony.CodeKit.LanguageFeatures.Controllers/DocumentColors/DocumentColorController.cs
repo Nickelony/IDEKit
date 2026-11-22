@@ -21,8 +21,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
 /// and logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes them.
 /// </para>
 /// <para>
-/// <see cref="IsEnabled"/> turns the colors off and on. <see cref="GetPresentationsAsync"/> lists the ways to write a color when the provider
-/// implements <see cref="IColorPresentationProvider"/>, and <see cref="TryApplyPresentation"/> writes the one the user chose.
+/// <see cref="IsEnabled"/> turns the colors off and on. <see cref="GetPresentationsAsync"/> lists the ways to write a color when
+/// <see cref="DocumentColorControllerOptions.PresentationProvider"/> is set or the provider implements
+/// <see cref="IColorPresentationProvider"/>, and <see cref="TryApplyPresentation"/> writes the one the user chose.
 /// </para>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -48,6 +49,7 @@ public sealed partial class DocumentColorController : IDisposable
 
 	private readonly DocumentUri _documentUri;
 	private readonly IDocumentColorProvider _provider;
+	private readonly IColorPresentationProvider? _presenter;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Func<string> _getText;
 	private readonly Action<IReadOnlyList<DocumentColor>> _showColors;
@@ -78,8 +80,8 @@ public sealed partial class DocumentColorController : IDisposable
 	/// says.
 	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also presents a color
-	/// when it implements <see cref="IColorPresentationProvider"/>.
+	/// The provider the controller asks, which also presents a color when it implements
+	/// <see cref="IColorPresentationProvider"/> and the options name no other presenter.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
 	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
@@ -117,6 +119,7 @@ public sealed partial class DocumentColorController : IDisposable
 
 		_documentUri = documentUri;
 		_provider = provider;
+		_presenter = resolvedOptions.PresentationProvider ?? provider as IColorPresentationProvider;
 		_dispatcher = dispatcher;
 		_getText = hooks.GetText;
 		_showColors = hooks.ShowColors;
@@ -221,14 +224,16 @@ public sealed partial class DocumentColorController : IDisposable
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The presentations in the order the provider prefers, or an empty list when the provider cannot present colors,
+	/// The presentations in the order the presenter prefers, or an empty list when nothing can present colors,
 	/// the document changed since the colors on show were listed, or the controller is disposed or retired.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// A host with a color picker passes the picked color as <paramref name="replacement"/>, so the presentations write
-	/// the picked color in place of the text of <paramref name="color"/>. Only the presentations of the latest call
-	/// can be applied. A failure of the provider reaches the caller.
+	/// A host with a color picker passes the picked color as <paramref name="replacement"/>, so the presentations
+	/// write the picked color in place of the text of <paramref name="color"/>. Only the presentations of the latest
+	/// call can be applied. The presenter is <see cref="DocumentColorControllerOptions.PresentationProvider"/>
+	/// when the options set it, and the provider otherwise, when it implements <see cref="IColorPresentationProvider"/>.
+	/// A failure of the presenter reaches the caller.
 	/// </remarks>
 	public async Task<IReadOnlyList<ColorPresentation>> GetPresentationsAsync(
 		DocumentColor color,
@@ -236,7 +241,7 @@ public sealed partial class DocumentColorController : IDisposable
 		CancellationToken cancellationToken = default
 	)
 	{
-		if (_lifetime.IsDisposed || _isDocumentReplaced || _provider is not IColorPresentationProvider presenter)
+		if (_lifetime.IsDisposed || _isDocumentReplaced || _presenter is not { } presenter)
 			return [];
 
 		_dispatcher.VerifyAccess();

@@ -46,15 +46,18 @@ public static class DocumentColorControllerFactory
 	/// The document whose colors the controller shows: the URI that each request carries.
 	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also presents a color
-	/// when it implements <see cref="IColorPresentationProvider"/>.
+	/// The provider the controller asks, which also presents a color when it implements
+	/// <see cref="IColorPresentationProvider"/> and <paramref name="options"/> name no other presenter.
 	/// </param>
 	/// <param name="configureGenerator">
 	/// Configures the generator, for example to subscribe to <see cref="DocumentColorGenerator.ColorActivated"/>,
 	/// before the controller asks for the first colors, or <see langword="null"/> to keep its defaults. A host keeps
 	/// the generator to read the colors on show with <see cref="DocumentColorGenerator.Colors"/>.
 	/// </param>
-	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="options">
+	/// The controller options, or <see langword="null"/> to use the defaults; a host with a separate presenter
+	/// sets <see cref="DocumentColorControllerOptions.PresentationProvider"/>.
+	/// </param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
 	/// <exception cref="ArgumentNullException">

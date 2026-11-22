@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
@@ -24,6 +25,14 @@ public sealed record DocumentColorControllerOptions
 		get => _settleDelay;
 		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
 	}
+
+	/// <summary>The provider that lists the ways to write a color, or <see langword="null"/> for none.</summary>
+	/// <remarks>
+	/// A host that keeps the colors and the presentations in separate providers sets it, and it wins over the color
+	/// provider even when that one implements <see cref="IColorPresentationProvider"/>. Without it, the controller asks
+	/// the color provider, when that one implements the interface.
+	/// </remarks>
+	public IColorPresentationProvider? PresentationProvider { get; init; }
 
 	/// <summary>The options a controller uses when the host passes none.</summary>
 	public static DocumentColorControllerOptions Default { get; } = new();

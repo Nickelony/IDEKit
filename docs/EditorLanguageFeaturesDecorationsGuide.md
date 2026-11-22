@@ -268,6 +268,9 @@ generator!.ColorActivated += async (_, e) =>
 - `GetPresentationsAsync` asks for the presentations of a listed color, or of the color a host's picker chose
   when it passes `replacement`. It answers an empty list when the document changed since the colors on show
   were listed.
+- The presenter is the `PresentationProvider` of `DocumentColorControllerOptions` when the host sets it, and the
+  color provider otherwise, when that one implements `IColorPresentationProvider`. A host that keeps the colors
+  and the presentations in separate providers sets the option, and it wins over the color provider.
 - `TryApplyPresentation` writes the edit of a presentation, and its additional edits, as one undo step. It
   applies only a presentation of the latest `GetPresentationsAsync` call, and only while the text is the one
   the call asked about. It answers `false` otherwise, and when the edits overlap.

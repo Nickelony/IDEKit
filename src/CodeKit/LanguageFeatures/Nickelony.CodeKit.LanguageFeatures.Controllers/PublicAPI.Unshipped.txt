@@ -1175,6 +1175,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorContr
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions!
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.DocumentColorControllerOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.PresentationProvider.get -> Nickelony.CodeKit.LanguageFeatures.DocumentColors.IColorPresentationProvider?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.PresentationProvider.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.SettleDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.SettleDelay.init -> void
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.Equals(object? obj) -> bool
