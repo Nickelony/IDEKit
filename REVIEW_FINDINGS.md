@@ -132,3 +132,37 @@ Two checks outside the numbered findings:
   `CodeKit.Text`.
 - **A rule for format validation.** Not added to `CONVENTIONS.md`: the vocabulary row of the `...Labels` and
   `...Messages` records already states it, and the tests of each record refuse a wrong index.
+
+## 2026-11-22 (third review): 93b9b0dfb..fe8234b23
+
+- **A1**, should-fix. Three pages said that `Nickelony.Toolkit.DragAndDrop` references no other package, though it
+  references `Nickelony.Toolkit.Localization` for the check of its count format. Fixed in `e70e33cc9`: the package
+  readme, the drag-and-drop design and the namespaces guide name the one package.
+- **A2**, should-fix. A single `char`, `byte`, `short`, `ushort` or `sbyte` sample bound to the count overload of
+  `CompositeFormatValidation.Require`, so `Require("{5}", name, '?')` took 63 as the argument count and accepted a
+  text that throws where it is formatted. Fixed in `b23a7077c`: the sample form is `RequireWithSamples`, no
+  conversion crosses between the two names, and the tests pass a single `char`, `byte`, `short`, `sbyte`, `ushort`
+  and `int` sample and an enum sample. The localization guide and the `PublicAPI.Unshipped.txt` line follow.
+  `Require` with a count keeps its name and its meaning. No host outside this repository calls either overload.
+- **A3**, nit. `NoReasonFormat` was checked with an integer although its call formats an enum, so `{0:N0}` passed
+  the check and threw where the failure is reported. Fixed in `b23a7077c`: the check uses `RequireWithSamples` with
+  a `DocumentDeleteOutcome` sample, and a test refuses `{0:N0}` and accepts `{0:G}`.
+- **A4**, nit. The rule and the guard described different scopes. Fixed in `3f108f220`: the rule and the readme of
+  the guards say that the guard also names the record, rule 3 points at the exception that Living documentation
+  makes, and the scan of the guard reads JSON, plain text, XAML, AXAML and ignore files besides the files of the
+  spelling scan.
+- **A5**, nit. The paragraph about the build workflow named no category. Fixed in `b8cabebe4`: it names
+  `InteractiveWindow`, and the policy bullet no longer repeats that the category is deselected.
+- **A6**, nit. Three doc lines that earlier fixes joined into one line run past the wrap width (`ZA0901`). Not
+  changed: owner formatting pass.
+- **Stanza pins.** The `ZA` pins of `.editorconfig` used a retired numbering, so some of them named no rule. Fixed
+  in `085f6749d`: each of the 124 rules of the Stanza checkout has one pin in the `[*.cs]` section, with the
+  severity that Stanza's own `.editorconfig` gives it, under Stanza's headings. The three deviations that this
+  file carried (`ZA0016`, `ZA0053` and `ZA0402`) are gone, `ZA0010` and `ZA0012` are off as in Stanza, and the
+  `tests/**` section turns off `ZA0055` beside `ZA0052`, as Stanza does. `StanzaPinGuardTests` fails on an unpinned,
+  repeated or unknown `ZA` id and is inconclusive when the checkout is absent. The warnings that the pins surface
+  are left to the owner formatting pass: `ZA0402` 1033, `ZA0020` 706, `ZA0055` 204, `ZA0054` 19, `ZA0053` 3 and
+  `ZA0016` 2 are new, and `ZA0011`, `ZA0012`, `ZA0014`, `ZA0002` and `ZA0056` report fewer sites. `ZA1101` reports
+  215 sites that already existed, because the key `stanza_multiline_member_part` is not read; Stanza spells it
+  `stanza_multi_line_member_part`. Not changed: the options are outside the pins.
+- **Version.** `0feb6ea1a` versions the packages `1.0.0-preview.57`, because the public surface changed.
