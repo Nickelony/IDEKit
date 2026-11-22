@@ -15,7 +15,9 @@ namespace Nickelony.Repository.Tests;
 /// <remarks>
 /// The checkout is the one the build loaded its analyzers from: the test project bakes the evaluated
 /// <c>StanzaRepoRoot</c> property into the assembly, so a <c>-p:StanzaRepoRoot</c> argument moves the guard together
-/// with the analyzers. The guard is inconclusive when that checkout holds no rule pages.
+/// with the analyzers. The guard is inconclusive when the build loaded no Stanza analyzers, which is when the analyzer
+/// project of that checkout is missing, as <c>Directory.Build.props</c> decides. When the analyzers did load, a missing rule
+/// folder or a folder without a rule page fails the guard.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -27,10 +29,15 @@ public sealed partial class StanzaPinGuardTests
 	[TestMethod]
 	public void EditorConfig_PinsEachRuleOfTheStanzaCheckoutOnce()
 	{
-		string rules = Path.Combine(Path.GetFullPath(BuiltCheckout(), RepositoryPaths.Root()), "docs", "rules");
+		string checkout = Path.GetFullPath(BuiltCheckout(), RepositoryPaths.Root());
+		string analyzerProject = Path.Combine(checkout, "src", "Nickelony.Stanza.Analyzers", "Nickelony.Stanza.Analyzers.csproj");
 
-		if (!Directory.Exists(rules))
-			Assert.Inconclusive($"No Stanza checkout holds '{rules}', so the pins cannot be compared with its rules.");
+		if (!File.Exists(analyzerProject))
+			Assert.Inconclusive($"The build loaded no Stanza analyzers, because '{analyzerProject}' does not exist, so the pins cannot be compared with its rules.");
+
+		string rules = Path.Combine(checkout, "docs", "rules");
+
+		Assert.IsTrue(Directory.Exists(rules), $"The Stanza checkout '{checkout}' supplied the analyzers to the build but holds no rule folder '{rules}'.");
 
 		string[] ruleIds = [.. Directory.EnumerateFiles(rules, "ZA*.md").Select(file => RuleFileRegex().Match(Path.GetFileName(file)).Groups[1].Value)];
 
