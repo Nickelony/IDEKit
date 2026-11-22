@@ -27,6 +27,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Zoom;
 /// before the editor does, so no other control scrolls under the zoom. Create it on the thread of the editor
 /// and dispose it before the editor goes.
 /// </para>
+/// <para>
+/// <see cref="IsEnabled"/> turns the wheel zoom off and on without losing the subscription.
+/// While it is off, the handler leaves the wheel to the editor, which scrolls, and <see cref="ZoomBy"/> still zooms.
+/// </para>
 /// </remarks>
 public sealed class WheelZoomSubscription : IDisposable
 {
@@ -60,6 +64,14 @@ public sealed class WheelZoomSubscription : IDisposable
 
 	/// <summary>Raised after a turn of the wheel changed the font size of the editor.</summary>
 	public event EventHandler? FontSizeChanged;
+
+	/// <summary>Whether the wheel zooms the font while Ctrl is held; defaults to <see langword="true"/>.</summary>
+	/// <remarks>
+	/// A turn of the wheel while it is <see langword="false"/> is left unhandled, so the editor
+	/// scrolls as it would without the subscription. A host binds it to a setting, so the user turns the wheel zoom
+	/// off without losing the subscription.
+	/// </remarks>
+	public bool IsEnabled { get; set; } = true;
 
 	/// <summary>Zooms by a wheel delta, as the handler does for a turn of the wheel with Ctrl held.</summary>
 	/// <param name="delta">The delta in the units of the engine's wheel events; a positive delta zooms in.</param>
@@ -100,25 +112,28 @@ public sealed class WheelZoomSubscription : IDisposable
 #endif
 	}
 
+	// The wheel handler of each engine passes the state of the modifiers and the delta here, so one rule decides whether a turn zooms.
+	internal bool TryZoomWheel(bool isControlOnly, double delta)
+	{
+		if (!IsEnabled || !isControlOnly)
+			return false;
+
+		ZoomBy(delta);
+
+		return true;
+	}
+
 #if AVALONIA
 	private void HandlePointerWheel(object? sender, PointerWheelEventArgs e)
 	{
-		if (e.KeyModifiers != KeyModifiers.Control)
-			return;
-
-		ZoomBy(e.Delta.Y);
-
-		e.Handled = true;
+		if (TryZoomWheel(e.KeyModifiers == KeyModifiers.Control, e.Delta.Y))
+			e.Handled = true;
 	}
 #else
 	private void HandleMouseWheel(object sender, MouseWheelEventArgs e)
 	{
-		if (Keyboard.Modifiers != ModifierKeys.Control)
-			return;
-
-		ZoomBy(e.Delta);
-
-		e.Handled = true;
+		if (TryZoomWheel(Keyboard.Modifiers == ModifierKeys.Control, e.Delta))
+			e.Handled = true;
 	}
 #endif // AVALONIA
 }

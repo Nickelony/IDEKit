@@ -200,6 +200,8 @@ zoom.FontSizeChanged += (_, _) => settings.FontSize = editor.FontSize;
   up to whole notches.
 - The handler listens before the editor does, and a host that keeps several editors at one size follows
   `FontSizeChanged`. `ZoomBy` applies a wheel delta that a host with its own gesture produced.
+- `IsEnabled` turns the wheel zoom off and on without losing the subscription. While it is `false`, a turn of the
+  wheel stays unhandled, so the editor scrolls, and `ZoomBy` still zooms.
 - The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset.
 
 ## Save pass

@@ -124,6 +124,100 @@ public sealed class WheelZoomSubscriptionTests
 #endif // !AVALONIA
 
 	[TestMethod]
+	public void IsEnabled_DefaultsToTrue()
+	{
+		using var zoom = new WheelZoomSubscription(CreateEditor(14.0));
+
+		Assert.IsTrue(zoom.IsEnabled);
+	}
+
+	[TestMethod]
+	public void TryZoomWheel_WithCtrlHeld_ZoomsAndConsumesTheTurn()
+	{
+		TextEditor editor = CreateEditor(14.0);
+		int raised = 0;
+
+		using var zoom = new WheelZoomSubscription(editor);
+
+		zoom.FontSizeChanged += (_, _) => raised++;
+
+		Assert.IsTrue(zoom.TryZoomWheel(isControlOnly: true, Notch));
+		Assert.AreEqual(15.0, editor.FontSize);
+		Assert.AreEqual(1, raised);
+	}
+
+	[TestMethod]
+	public void TryZoomWheel_WithoutCtrl_ChangesNothingAndLeavesTheTurnToTheEditor()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor);
+
+		Assert.IsFalse(zoom.TryZoomWheel(isControlOnly: false, Notch));
+		Assert.AreEqual(14.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void IsEnabled_False_LeavesTheWheelToTheEditor()
+	{
+		TextEditor editor = CreateEditor(14.0);
+		int raised = 0;
+
+		using var zoom = new WheelZoomSubscription(editor) { IsEnabled = false };
+
+		zoom.FontSizeChanged += (_, _) => raised++;
+
+		Assert.IsFalse(zoom.TryZoomWheel(isControlOnly: true, Notch), "The turn stays unhandled, so the editor scrolls.");
+		Assert.AreEqual(14.0, editor.FontSize);
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
+	public void IsEnabled_TurnedOffAndOn_ZoomsAgain()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor);
+
+		zoom.IsEnabled = false;
+		Assert.IsFalse(zoom.TryZoomWheel(isControlOnly: true, Notch));
+
+		zoom.IsEnabled = true;
+		Assert.IsTrue(zoom.TryZoomWheel(isControlOnly: true, Notch));
+		Assert.AreEqual(15.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void IsEnabled_False_DoesNotCollectTheDeltasOfTheWheel()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor);
+
+		Assert.IsFalse(zoom.TryZoomWheel(isControlOnly: false, Notch / 2));
+
+		zoom.IsEnabled = false;
+		Assert.IsFalse(zoom.TryZoomWheel(isControlOnly: true, Notch / 2));
+
+		zoom.IsEnabled = true;
+
+		// Only the half notch of the enabled turn counts, so the notch is not complete yet.
+		Assert.IsTrue(zoom.TryZoomWheel(isControlOnly: true, Notch / 2));
+		Assert.AreEqual(14.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void ZoomBy_WhileDisabled_StillZoomsForAHostCommand()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSubscription(editor) { IsEnabled = false };
+
+		Assert.IsTrue(zoom.ZoomBy(Notch));
+		Assert.AreEqual(15.0, editor.FontSize);
+	}
+
+	[TestMethod]
 	public void Dispose_CalledTwice_IsHarmless()
 	{
 		TextEditor editor = CreateEditor(14.0);
