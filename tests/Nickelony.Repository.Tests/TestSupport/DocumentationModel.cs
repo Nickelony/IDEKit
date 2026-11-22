@@ -172,6 +172,28 @@ internal static partial class DocumentationModel
 		return violations;
 	}
 
+	/// <summary>Finds the text files of the repository that contain a text.</summary>
+	/// <param name="text">The text to find, matched by ordinal comparison.</param>
+	/// <param name="exceptFile">The repository path of a file that is not read, such as the file the text names.</param>
+	/// <returns>The repository path of each file that holds the text, in order.</returns>
+	internal static List<string> FilesContaining(string text, string exceptFile)
+	{
+		List<string> paths = [];
+
+		foreach (string file in SpellingFiles())
+		{
+			string path = RepoPath(file);
+
+			if (string.Equals(path, exceptFile, StringComparison.Ordinal))
+				continue;
+
+			if (File.ReadAllLines(file).Any(line => line.Contains(text, StringComparison.Ordinal)))
+				paths.Add(path);
+		}
+
+		return paths;
+	}
+
 	internal static List<string> ParagraphAndListItemRunsPastAim(int paragraphAim, int itemAim)
 	{
 		List<string> runs = [];
