@@ -1500,17 +1500,17 @@ Done when a tier added at run time takes a chord whose host tier cannot run, its
 command, and the guide states the order rule.
 
 ### LOC-1 - Word the count of an item in the plural forms of a language
-**Value 35 · M · feature · trigger-gated · Nickelony.Toolkit.FileOperations**
+**Value 35 · M · feature · trigger-gated · Nickelony.Toolkit.Localization**
 
 Trigger: a host that translates into a language with more than one plural form, such as Polish.
 
-A text that holds a count is one composite format string, so it cannot follow a language whose plural form depends
-on the number. The texts are `CopyItemsLabelFormat`, `MoveItemsLabelFormat`, `DeleteItemsLabelFormat` and
-`ItemCountFormat` of `FileOperationMessages`, `UnsavedManyFormat` of `DocumentFileOperationMessages`, and
-`PendingStatusFormat` of `ChangeReviewLabels`. `Nickelony.Toolkit.Localization` selects a CLDR plural form for a
-key, but a record cannot take one. A `Func<int, string>` beside each format doubles the members of every record, so
-one design settles the shape for all of them: a plural-forms value, or a hook that takes the count, with the plural
-rule of the host's language.
+A text that holds a count is one composite format string, so it cannot follow a language whose plural form depends on
+the number. The texts are `CopyItemsLabelFormat`, `MoveItemsLabelFormat`, `DeleteItemsLabelFormat` and
+`ItemCountFormat` of `FileOperationMessages`, `ItemCountFormat` of `DragOptions`, `UnsavedManyFormat` of
+`DocumentFileOperationMessages`, and `PendingStatusFormat` of `ChangeReviewLabels`. `Nickelony.Toolkit.Localization`
+selects a CLDR plural form for a key, but a record cannot take one. A `Func<int, string>` beside each format doubles
+the members of every record, so one design settles the shape for all of them: a plural-forms value, or a hook that
+takes the count, with the plural rule of the host's language.
 
 Done when a host words each count in a language with three plural forms, and no text is wrong for some number.
 
@@ -1520,12 +1520,12 @@ Done when a host words each count in a language with three plural forms, and no 
 Trigger: a full `dotnet test` run that fails one of them again, or a way to reproduce the failure.
 
 `CodeActionPresenterTests.RequestAsync_ReplacedActionsWithRefreshesOpenMenu_FocusesTheFirstItemWhenItsTitleIsGone` and
-`..._KeepsTheHighlightedActionByItsTitle` of the shared `Editor.LanguageFeatures.Tests` pass alone and in a loop under
-CPU load, and each failed once in a full solution run, with the focus on another item than the title says. The suspect
-is the real pointer: a test in another process parks the real cursor over a spot where the popup of this test appears,
-and a WPF menu item takes the keyboard focus on mouse enter, which the activation helper of the tests does not drop for
-a popup. The fix removes the pointer from the test, for example by dropping the mouse messages of the popup window as
-the helper does for mouse buttons, and does not widen a wait.
+`..._KeepsTheHighlightedActionByItsTitle` of the shared `Editor.LanguageFeatures.Tests` pass in a loop under CPU load,
+and each failed once, one in a full solution run and one in a run of their class alone, with the focus on another item
+than the title says. The suspect is the real pointer: a test in another process parks the real cursor over a spot
+where the popup of this test appears, and a WPF menu item takes the keyboard focus on mouse enter, which the
+activation helper of the tests does not drop for a popup. The fix removes the pointer from the test, for example by
+dropping the mouse messages of the popup window as the helper does for mouse buttons, and does not widen a wait.
 
 Done when a full run and a run with a second WPF test process that moves the cursor both pass the two tests twenty times
 in a row.
@@ -1580,6 +1580,35 @@ a focus change, so no peer can offer the focused row. Moving the input focus ont
 focus model in which those elements are reused as the list scrolls. Decide that model, or wait for a focus hook in Avalonia.
 
 Done when moving the focus with the arrow keys in the Avalonia sample raises a UI Automation focus change that names the row.
+
+### DOCKING-22 - Confirm the focus return of Dock.Avalonia after a floating window closes
+**Value 30 · S · test · trigger-gated · Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia**
+
+Trigger: a run of the Avalonia sample with a tool panel that floats into a window of its own.
+
+In WPF the keyboard focus belongs to the whole thread and is lost with the source of a closed window, so the AvalonDock
+presenter returns it to the editor. The Dock presenter sets only the focus of the Dock model, and the headless tests
+cannot show the keyboard focus, so no run shows whether Avalonia loses it too when a floating window closes. If it does,
+the hook needs an Avalonia counterpart of `FocusTargetOf`.
+
+Done when a run of the Avalonia sample shows where the keyboard focus stands after a floating window closes, and the
+presenter and a test return it to the editor if it is lost.
+
+### DOCKING-21 - Clear the remembered activation of a floating window when its close is canceled
+**Value 25 · S · feature · trigger-gated · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf**
+
+Trigger: a host that keeps a floating window open at the unsaved prompt and reports the focus moving.
+
+`EditorAvalonDockPresenter` remembers that a floating window was active at any of its `Closing` events, and it returns
+the focus to the editor when the window closes. AvalonDock cancels the first close of a window and closes it again once
+the tabs agree, when the window may be inactive already, so the memory has to outlive the first event. After a close
+that the host cancels at the unsaved prompt the memory stays, so a later close of the then inactive window moves the focus
+off the host element that holds it, such as a toolbar text box. Resetting on a later close or on deactivation drops the
+focus return of the ordinary close and fails two existing tests, so a reset has to tell the cancel of the host from the
+second close of AvalonDock.
+
+Done when a test that cancels a close at the unsaved prompt, focuses a text box of the host window and closes the then
+inactive window leaves the focus in the text box, and the existing focus tests pass.
 
 ### CORE-7 - Snapshot span access + resolver typing path
 **Value 25 · L · perf · measurement-gated · Nickelony.CodeKit.Text**
