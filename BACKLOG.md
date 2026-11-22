@@ -1530,6 +1530,17 @@ the helper does for mouse buttons, and does not widen a wait.
 Done when a full run and a run with a second WPF test process that moves the cursor both pass the two tests twenty times
 in a row.
 
+### TEST-2 - Find the race of the restart test of a canceled request under a full run
+**Value 30 · S · test · trigger-gated · Nickelony.Lsp.Provider.Tests**
+
+Trigger: a full `dotnet test` run that fails it again, or a way to reproduce the failure.
+
+`RestartStartedByACanceledRequest_StillCompletesAndReopensTheDocument` failed once in a full solution run and passed
+alone, in a loop of five runs, and in a rerun of its whole project. A test that passes alone and fails under load
+holds a race, so the fix removes the race and does not widen a wait.
+
+Done when the test passes twenty full runs in a row.
+
 ### CORE-2 - Stateful backward search for `FindReplaceOperations`
 **Value 30 · S · perf · trigger-gated · Nickelony.CodeKit.Editor**
 

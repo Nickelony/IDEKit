@@ -81,5 +81,7 @@ Two checks outside the numbered findings:
   focus of the Dock model, and the headless tests cannot show the keyboard focus, so no run here shows that
   Avalonia loses it too. Whether it does stays to be confirmed in the Avalonia sample, and the hook would then
   need an Avalonia twin of `FocusTargetOf`.
-- **Flaky refreshed code-action menu tests.** Not reproduced alone, in a loop or under CPU load, so the race
-  is not found. Filed as TEST-1 in `BACKLOG.md` in `f0f3c904e`, with the suspected cause.
+- **Flaky tests.** Two tests failed once in a full solution run and passed alone, in a loop and in a rerun, so the
+  race of neither is found. The refreshed code-action menu tests are filed as TEST-1 in `BACKLOG.md` in
+  `f0f3c904e`, with the suspected cause, and the restart test of a canceled request in `Nickelony.Lsp.Provider.Tests`
+  as TEST-2.
