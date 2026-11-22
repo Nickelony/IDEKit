@@ -464,7 +464,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		)
 		{
 			// The documents of a window that no area wants have a place in the groups of the editor area by now, so the window holds panes without
-			// documents, which the library closes with the window once its root group is empty.
+			// documents. The library closes such a window only on some paths, so the window closes here.
 			window.RootPanel?.Children.Clear();
 
 			CloseEmptied(window);

@@ -6,9 +6,9 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
 
 ## Owner steps
 
-- Push branch `overhaul`. The feed in `artifacts\packages` holds the 42 packages at `1.0.0-preview.50`, packed from
-  `85fd9d46`; the first pushed run is the first that executes the symlink tests (WS-60).
-- Review and commit tomb-gate4's branch `Nickelony/Toolkit-preview.50`. It moves every pin to `preview.50` and adopts
+- Push branch `overhaul`. The feed in `artifacts\packages` holds the packages at the `VersionSuffix` of
+  `Directory.Build.props`, and the first pushed run is the first that executes the symlink tests (WS-60).
+- Review and commit tomb-gate4's branch `Nickelony/Toolkit-preview.50`. It moves every pin to the packed version and adopts
   `DocumentReplacementTargetOutcome.StateUnknown`, the `ProcessRunOutcome.StartFailed` result at its three compiler call
   sites (with three new tests), and one `UiDispatcher.FromCurrent()` captured at composition. Its solution builds, and
   TombLib.Tests (940) and TombEditor.Tests (368) pass.

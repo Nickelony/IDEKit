@@ -70,8 +70,7 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// Returning <see langword="null"/> attaches nothing.
 	/// </para>
 	/// <para>
-	/// A WinForms host calls <c>EnableModelessKeyboardInterop</c> of its <c>ElementHost</c>
-	/// for the window here, because the message loop of WinForms does not pump the keyboard of a modeless WPF window.
+	/// A WinForms host enables the keyboard of the window here, as the docking guide says.
 	/// </para>
 	/// </remarks>
 	public Func<Window, IDisposable?>? AttachWindow { get; init; }
