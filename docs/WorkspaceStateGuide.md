@@ -82,9 +82,10 @@ var nested = new WorkspaceStateStore(
 ```
 
 - **The default marks nothing.** The factories and the constructor accept the options and touch nothing on disk.
-- **The write that creates the state folder marks once.** A folder that exists is left alone, so a user who makes it
-  visible or edits the ignore file keeps the change. A state folder that is deleted is marked again by the write that
-  creates it.
+- **The write that creates the state folder marks once.** A state folder that exists is left alone, so a user who
+  makes it visible or edits the ignore file keeps the change. A state folder that is deleted is marked again by the
+  write that creates it, and so is a container that exists, because the container is marked whenever the write creates
+  the state folder below it.
 - **`HideFolder` sets the hidden attribute of Windows.** It does nothing elsewhere, where a leading dot in the folder
   name hides it, and a folder that is hidden already stays so.
 - **An ignore file that exists is never replaced.** The store creates the file only when the name is free, writes the
@@ -94,9 +95,10 @@ var nested = new WorkspaceStateStore(
   and it names the state folder itself or a folder that contains it. Any other name throws an `ArgumentException`
   from the constructor or the factory, because the options never mark a folder that the host did not choose for its
   state. The write creates the whole path.
-- **A mark that fails fails the write.** The write reports `Failed` with the exception and writes no file, and it
-  removes the state folder that it created, so the next write marks the folder again. A marked folder that is
-  a link is refused as a state folder is.
+- **A mark that fails fails the write.** The write reports `Failed` with the exception and writes no state file. The
+  store hides the folder before it writes the ignore file and deletes an ignore file that it half wrote, so the state
+  folder that the write created is empty, and the write removes it. The next write then marks the folder again. A
+  marked folder that is a link is refused as a state folder is.
 
 ## Keys
 

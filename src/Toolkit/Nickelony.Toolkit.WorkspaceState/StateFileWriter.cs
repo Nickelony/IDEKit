@@ -203,7 +203,8 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 	}
 
 	// The next write must find the folder missing and mark it again, so a folder that this write created and could not mark does not stay unmarked.
-	// A folder that holds anything is not ours to remove, and the failure it reports then stands for the next write too.
+	// The applier hides the folder before it writes the ignore file and deletes a half-written one, so a new folder is empty at this point. A folder
+	// that holds anything else is not ours to remove.
 	private static void RemoveEmptyFolder(string stateFolderPath)
 	{
 		try

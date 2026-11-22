@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization.Metadata;
+using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
@@ -291,6 +292,49 @@ public sealed class WorkspaceStateStoreMarkTests
 
 		// The next write must find the state folder missing and mark it again, so the failed write removed the folder it had created.
 		Assert.IsFalse(Directory.Exists(state));
+	}
+
+	[TestMethod]
+	public async Task AHideThatFails_WithoutAContainer_LeavesNoFolderBehind_AndTheNextWriteMarksTheFolder()
+	{
+		using var temp = new TemporaryFolder();
+
+		string state = Path.Combine(temp.Path, ".state");
+		string ignoreFile = Path.Combine(state, ".gitignore");
+		bool failHide = true;
+		List<bool> ignoreFileExistedWhenHiding = [];
+
+		var store = new WorkspaceStateStore(
+			normalizedRootFolderPath: LocalPath.Normalize(temp.Path),
+			normalizedStateFolderPath: LocalPath.Normalize(state),
+			pathComparison: s_policy,
+			primitives: AtomicFilePrimitives.Default,
+			options: new WorkspaceStateStoreOptions { HideFolder = true, IgnoreFileContent = "*\n" },
+			hideFolder: _ =>
+			{
+				ignoreFileExistedWhenHiding.Add(File.Exists(ignoreFile));
+
+				if (failHide)
+					throw new UnauthorizedAccessException("The attribute cannot be set.");
+			}
+		);
+
+		WorkspaceStateWriteResult failed = await store.WriteAsync("a.bin", new byte[] { 1 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, failed.Outcome);
+
+		// The folder holds nothing, so the write removed it, and a folder that stays would never be marked.
+		Assert.IsFalse(Directory.Exists(state));
+
+		failHide = false;
+
+		WorkspaceStateWriteResult written = await store.WriteAsync("a.bin", new byte[] { 1 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, written.Outcome);
+		Assert.AreEqual("*\n", await File.ReadAllTextAsync(ignoreFile, Token));
+
+		// The folder is hidden before the ignore file exists, in the failed write and in the retry.
+		CollectionAssert.AreEqual(new[] { false, false }, ignoreFileExistedWhenHiding);
 	}
 
 	[TestMethod]

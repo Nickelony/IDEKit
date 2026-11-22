@@ -65,7 +65,8 @@ public sealed class WorkspaceStateStore
 		string normalizedStateFolderPath,
 		LocalPathComparisonPolicy pathComparison,
 		AtomicFilePrimitives primitives,
-		WorkspaceStateStoreOptions? options = null
+		WorkspaceStateStoreOptions? options = null,
+		Action<string>? hideFolder = null
 	)
 	{
 		RootFolderPath = normalizedRootFolderPath;
@@ -74,7 +75,7 @@ public sealed class WorkspaceStateStore
 
 		_writer = new StateFileWriter(
 			primitives,
-			markApplier: StateFolderMarkApplier.Create(normalizedRootFolderPath, normalizedStateFolderPath, comparison: pathComparison, options)
+			markApplier: StateFolderMarkApplier.Create(normalizedRootFolderPath, normalizedStateFolderPath, comparison: pathComparison, options, hideFolder)
 		);
 	}
 
