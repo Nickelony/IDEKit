@@ -95,11 +95,11 @@ WPF's low-level message.
 The consequence is that **on such a session the hosted tests drop their coverage**, and the run still
 reports success. On a session with a desktop, they run and assert normally.
 
-The build workflow deselects the category, so the hosted tests run on a developer machine only. Every test of
-`Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests` shows a real floating window through its host, so no
-test of that project is headless-safe and each of its classes carries the category. Run the project on a desktop session
-before a change to the adapter. The tests of the engine-free `Nickelony.CodeKit.Documents.Views.Docking.Tests` open no
-window, so the build workflow runs them.
+The build workflow deselects the `InteractiveWindow` category, so the hosted tests run on a developer machine
+only. Every test of `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests` shows a real floating window
+through its host, so no test of that project is headless-safe and each of its classes carries the category. Run the
+project on a desktop session before a change to the adapter. The tests of the engine-free
+`Nickelony.CodeKit.Documents.Views.Docking.Tests` open no window, so the build workflow runs them.
 
 A hosted window never holds the real foreground, so a test that needs it active calls
 `TestWindowActivation.Activate`. From then on Windows cannot change that state: a foreground change in another
@@ -134,7 +134,7 @@ The policy for the category:
   session); the release verification numbers are recorded from such a run.
 - Styled painting, margin rendering, and wheel/scroll behavior are asserted only where a desktop
   session exists. A green headless run is not evidence for those paths.
-- A headless run deselects the category with `--filter TestCategory!=InteractiveWindow`. The hosted classes carry
+- The filter of a headless run is `--filter TestCategory!=InteractiveWindow`. The hosted classes carry
   `[TestCategory(TestCategories.InteractiveWindow)]`, so a headless leg reports them as **excluded** instead of
   silently inconclusive.
 - The category is per class, so a class that mixes hosted and non-hosted tests loses both on a headless leg.
