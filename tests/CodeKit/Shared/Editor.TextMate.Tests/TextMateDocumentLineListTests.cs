@@ -501,6 +501,21 @@ public sealed class TextMateDocumentLineListTests
 		Assert.AreSequenceEqual(["alpha\n", "beta\n"], GetSnapshotLines(lineList));
 	}
 
+	[TestMethod]
+	public void DocumentLineList_ATokenizerThatReadsOrPublishesAfterTheDispose_FindsTheLineListUsable()
+	{
+		var document = new TextDocument("alpha\nbeta");
+		var lineList = new TextMateDocumentLineList(document);
+		var model = new TMModel(lineList);
+
+		lineList.Dispose();
+
+		// The tokenizer may still be inside a pass when the session ends, and it reads lines and reports its tokens until the pass is done.
+		Assert.AreEqual("alpha\n", lineList.GetLineTextIncludingTerminators(0).ToString());
+
+		lineList.RevalidateAcrossChanges(new ModelTokensChangedEvent([], model));
+	}
+
 	private static List<string> GetLineScopes(TMModel model, int lineIndex)
 	{
 		List<TMToken> tokens = model.GetLineTokens(lineIndex) ?? throw new AssertFailedException($"Line {lineIndex} has no tokens.");

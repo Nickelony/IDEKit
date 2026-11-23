@@ -122,7 +122,9 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 	{
 		lock (_syncRoot)
 		{
-			_oldestReadGeneration.Value = Math.Min(_oldestReadGeneration.Value, _changeGeneration);
+			// The tokenizer can still read after the dispose, when the thread local is already released.
+			if (Volatile.Read(ref _isDisposed) == 0)
+				_oldestReadGeneration.Value = Math.Min(_oldestReadGeneration.Value, _changeGeneration);
 
 			// The empty line is a tolerant sentinel, not a real line: callers must pass an index in
 			// 0..GetNumberOfLines()-1, and this leniency exists only so the tokenizer's probe of a line a
@@ -159,6 +161,10 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 			return;
 
 		_document.Changed -= HandleDocumentChanged;
+
+		// A read holds the lock while it uses the thread local, so the release waits for it and later reads see the flag.
+		lock (_syncRoot)
+			_oldestReadGeneration.Dispose();
 	}
 
 	/// <summary>
@@ -180,11 +186,18 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 	/// </remarks>
 	internal void RevalidateAcrossChanges(ModelTokensChangedEvent published)
 	{
-		int oldestRead = _oldestReadGeneration.Value;
+		int oldestRead;
 
-		_oldestReadGeneration.Value = int.MaxValue;
+		lock (_syncRoot)
+		{
+			if (Volatile.Read(ref _isDisposed) != 0)
+				return;
 
-		if (Volatile.Read(ref _isDisposed) != 0 || oldestRead >= Volatile.Read(ref _changeGeneration))
+			oldestRead = _oldestReadGeneration.Value;
+			_oldestReadGeneration.Value = int.MaxValue;
+		}
+
+		if (oldestRead >= Volatile.Read(ref _changeGeneration))
 			return;
 
 		if (published.Ranges is not { Count: > 0 } ranges || ranges.Any(range => range.FromLineNumber < 1))
