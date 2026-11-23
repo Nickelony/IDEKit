@@ -182,7 +182,8 @@ guide describes.
 `EditorThemeColorApplier.Apply` writes each color as a solid brush under its key, as the override of [a few
 keys](#change-a-few-keys) does, so it outranks the Light and Dark entries. The drawn surfaces and the styles
 follow the write without a redraw by the host. The handle that `Apply` returns puts back what the write
-replaced, so disposing it returns the editors to the theme variant. A host disposes the handle of the previous theme
+replaced, so disposing it returns the editors to the theme variant. Only a key that the dictionary holds itself counts as
+replaced: a brush that a merged dictionary supplies stays with that dictionary, so a later swap of the merged palette still shows. A host disposes the handle of the previous theme
 before it applies the next one, so a key that the next theme does not name shows its own value again, which is the
 mapping of the host for a key beside the editor. The map also colors the breadcrumb bar, the sticky
 scroll strip, the hover and signature popup, the completion popup, the code-action menu, the inline decorations and

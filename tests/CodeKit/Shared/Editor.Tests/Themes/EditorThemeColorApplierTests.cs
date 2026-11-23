@@ -39,6 +39,23 @@ public sealed class EditorThemeColorApplierTests
 	private static ResourceDictionary CreateResources() => [];
 #endif
 
+	private static ResourceDictionary CreateHostPalette(Color background)
+	{
+		ResourceDictionary palette = new();
+		palette[EditorResourceKeys.EditorSurfaceBackground] = new SolidColorBrush(background);
+		return palette;
+	}
+
+#if AVALONIA
+	private static object? Lookup(IResourceDictionary resources, object key)
+	{
+		resources.TryGetResource(key, null, out object? value);
+		return value;
+	}
+#else
+	private static object? Lookup(ResourceDictionary resources, object key) => resources[key];
+#endif
+
 	[TestMethod]
 	public void Apply_AColorKeyedByTheNameOfAKey_WritesASolidBrushUnderTheKey()
 	{
@@ -89,6 +106,48 @@ public sealed class EditorThemeColorApplierTests
 
 		Assert.HasCount(1, resources);
 		Assert.AreSame(original, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
+	[TestMethod]
+	public void Dispose_AKeyThatAMergedDictionarySupplies_IsRemovedSoALaterSwapOfThatDictionaryShows()
+	{
+		var resources = CreateResources();
+		resources.MergedDictionaries.Add(CreateHostPalette(Color.FromRgb(0xFF, 0, 0)));
+
+		IDisposable lease = EditorThemeColorApplier.Apply(
+			resources,
+			Colors((nameof(EditorResourceKeys.EditorSurfaceBackground), ArgbColor.Black))
+		);
+
+		Assert.AreEqual(Color.FromRgb(0, 0, 0), ColorOf(Lookup(resources, EditorResourceKeys.EditorSurfaceBackground)));
+
+		lease.Dispose();
+
+		Assert.HasCount(0, resources);
+		Assert.AreEqual(Color.FromRgb(0xFF, 0, 0), ColorOf(Lookup(resources, EditorResourceKeys.EditorSurfaceBackground)));
+
+		resources.MergedDictionaries[0] = CreateHostPalette(Color.FromRgb(0, 0xFF, 0));
+
+		Assert.AreEqual(Color.FromRgb(0, 0xFF, 0), ColorOf(Lookup(resources, EditorResourceKeys.EditorSurfaceBackground)));
+	}
+
+	[TestMethod]
+	public void Dispose_AKeyThatTheDictionaryHoldsAndAMergedDictionarySupplies_PutsBackTheValueOfTheDictionaryItself()
+	{
+		var resources = CreateResources();
+		Brush own = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		resources.MergedDictionaries.Add(CreateHostPalette(Color.FromRgb(0xFF, 0, 0)));
+		resources[EditorResourceKeys.EditorSurfaceBackground] = own;
+
+		IDisposable lease = EditorThemeColorApplier.Apply(
+			resources,
+			Colors((nameof(EditorResourceKeys.EditorSurfaceBackground), ArgbColor.Black))
+		);
+
+		lease.Dispose();
+
+		Assert.HasCount(1, resources);
+		Assert.AreSame(own, resources[EditorResourceKeys.EditorSurfaceBackground]);
 	}
 
 	[DataRow(typeof(FileLoadException))]

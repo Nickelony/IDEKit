@@ -103,7 +103,8 @@ public static class EditorThemeColorApplier
 	/// of <c>LanguageFeaturesResourceKeys</c> or of <c>MarkdownResourceKeys</c>.
 	/// </param>
 	/// <returns>
-	/// A handle that puts back what the write replaced and removes what it added; disposing it twice does nothing.
+	/// A handle that puts back what the write replaced in the dictionary itself and removes every other key it wrote;
+	/// disposing it twice does nothing.
 	/// </returns>
 	public static IDisposable Apply(ResourceDictionary resources, IReadOnlyDictionary<string, ArgbColor> colors)
 	{
@@ -117,7 +118,7 @@ public static class EditorThemeColorApplier
 			if (FindKey(name) is not { } key)
 				continue;
 
-			overwritten.Add(new OverwrittenEntry(key, Contains(resources, key, out object? previous), previous));
+			overwritten.Add(new OverwrittenEntry(key, HoldsOwn(resources, key, out object? previous), previous));
 			resources[key] = color.ToBrush();
 		}
 
@@ -163,13 +164,21 @@ public static class EditorThemeColorApplier
 		return null;
 	}
 
-	private static bool Contains(ResourceDictionary resources, object key, out object? value)
+	// Only an entry of the dictionary itself counts, because a key that a merged dictionary supplies belongs to the host's own palette,
+	// and a copy of it in this dictionary would hide the next swap of that palette. The Avalonia lookup already reads no merged dictionary.
+	private static bool HoldsOwn(ResourceDictionary resources, object key, out object? value)
 	{
 #if AVALONIA
 		return resources.TryGetValue(key, out value);
 #else
-		value = resources.Contains(key) ? resources[key] : null;
-		return resources.Contains(key);
+		if (!resources.Keys.Cast<object>().Contains(key))
+		{
+			value = null;
+			return false;
+		}
+
+		value = resources[key];
+		return true;
 #endif // AVALONIA
 	}
 
