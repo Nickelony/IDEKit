@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free fuzzy matching and scoring of text for any caller: a subsequence matcher with the scoring of the VS Code quick open, the word matcher of its command palette, and an approximate matcher that tolerates a typo.</Description>
+		<Description>Dependency-free fuzzy matching and scoring of text for any caller: a subsequence matcher with the scoring of the VS Code quick open, the word matcher of its command palette, an approximate matcher that tolerates a typo, and a suggester of the nearest known name to a mistyped one.</Description>
 		<PackageTags>fuzzy-matching;fuzzy-search;scoring;text;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

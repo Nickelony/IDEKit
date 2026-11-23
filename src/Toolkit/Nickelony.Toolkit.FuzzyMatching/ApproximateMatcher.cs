@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Runtime.CompilerServices;
 
 namespace Nickelony.Toolkit.FuzzyMatching;
 
@@ -114,14 +113,14 @@ public static class ApproximateMatcher
 			currentStart[0] = row;
 
 			if (ignoreCase)
-				textCharacter = FoldCase(textCharacter);
+				textCharacter = CaseFolding.Fold(textCharacter);
 
 			for (int column = 1; column < width; column++)
 			{
 				char queryCharacter = query[column - 1];
 
 				if (ignoreCase)
-					queryCharacter = FoldCase(queryCharacter);
+					queryCharacter = CaseFolding.Fold(queryCharacter);
 
 				int cost = previousCost[column - 1] + (queryCharacter == textCharacter ? 0 : 1);
 				int start = previousStart[column - 1];
@@ -152,11 +151,6 @@ public static class ApproximateMatcher
 
 		return new ApproximateMatch(bestDistance, new MatchRange(bestStart, bestEnd - bestStart));
 	}
-
-	// Two units fold to the same value exactly when string.Equals with OrdinalIgnoreCase calls them equal. The invariant upper case matches it for
-	// every unit except the long s, which the invariant upper case maps to S while string.Equals keeps it apart; a surrogate folds to itself.
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static char FoldCase(char character) => character == '\x017F' ? character : char.ToUpperInvariant(character);
 
 	// Takes a candidate path into a cell when it is cheaper, or when it costs the same and starts later.
 	private static void Improve(int candidateCost, int candidateStart, ref int cost, ref int start)

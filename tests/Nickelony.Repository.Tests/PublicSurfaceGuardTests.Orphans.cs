@@ -672,6 +672,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.FuzzyMatching: EditDistanceCalculator",
+			"scenario: A host that compares a typed name with one known name, such as a setting key with its default spelling, measures the edits within a bound of its own (FuzzyMatchingGuide)."
+		),
+
+		(
+			"Toolkit.FuzzyMatching: NameSuggester",
+			"scenario: A host that rejects an unknown setting key, command-line switch or command id offers the nearest known name from the known set (FuzzyMatchingGuide)."
+		),
+
+		(
+			"Toolkit.FuzzyMatching: NameSuggestion",
+			"scenario: A host that offers several known names for a mistyped one reads each name and its distance from the list of NameSuggester (FuzzyMatchingGuide)."
+		),
+
+		(
 			"CodeKit.Editor: BookmarkSidecarStore",
 			"adopter: tomb-gate4 TextEditorServiceComposition builds one with the extension of its bookmark sidecars."
 		),

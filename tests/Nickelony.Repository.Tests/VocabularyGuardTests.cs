@@ -66,6 +66,11 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 
 			.. Nouns(
+				"Mapping a UTF-16 unit to the form that an ordinal ignore-case comparison treats as equal, named as Unicode names it, which no table word names.",
+				"Folding"
+			),
+
+			.. Nouns(
 				"The faded text and the proposal of an inline completion, named as editors name them, which no table word names.",
 				"Ghost",
 				"Suggestion"

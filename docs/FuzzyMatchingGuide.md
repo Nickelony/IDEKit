@@ -2,8 +2,8 @@
 
 `Nickelony.Toolkit.FuzzyMatching` scores text against a query for any list that filters as the user types. `FuzzyMatcher` is the
 subsequence matcher scored like VS Code's Quick Open, `WordMatcher` is the word matcher of its Command Palette, and
-`ApproximateMatcher` finds a query that has a typo. The package references nothing, and
-the [quick pick](QuickPickGuide.md) builds its filter modes on it.
+`ApproximateMatcher` finds a query that has a typo, and `NameSuggester` names the closest known name to a mistyped
+one. The package references nothing, and the [quick pick](QuickPickGuide.md) builds its filter modes on it.
 
 ## Score a list
 
@@ -141,3 +141,49 @@ MatchRange where = best.Range;                                   // offset 0, le
 - **The search takes time proportional to the product of the two lengths.** Its memory is proportional to the query,
   and it allocates nothing for a query of ordinary length. A host that searches a very long text with a very long
   query pays for that product.
+
+## Suggest a known name
+
+`ApproximateMatcher` looks for a query inside a longer text. `NameSuggester` answers a different question: which name of
+a known set is closest to what the user typed, as for an unknown setting key, command-line switch or command id.
+
+```csharp
+string[] known = ["--verbose", "--version", "--quiet"];
+
+if (NameSuggester.TryFindNearest("--qiuet", known, StringComparison.Ordinal, out string? nearest))
+    Console.WriteLine($"Did you mean {nearest}?");                // --quiet
+
+IReadOnlyList<NameSuggestion> options = NameSuggester.Suggest("--verson", known, StringComparison.Ordinal);
+// --version at distance 1, then --verbose at distance 3
+```
+
+- **`TryFindNearest` answers only when one name is clearly nearest.** It returns `false` when no name is within the
+  bound, and when two or more share the lowest distance, so a host does not guess between them. An empty input
+  matches nothing.
+- **`Suggest` lists the names to offer.** It returns each name within the bound as a `NameSuggestion`, ordered by
+  distance and then by the order of the candidates, and cuts the list to `maxCount`, which is `3` unless the host
+  passes another.
+- **The bound defaults from the length of the input.** `GetDefaultMaxDistance` is `1` for an input of two or three
+  characters, `2` for four to seven and `3` from eight on, and it stays below the length, so an input of one
+  character matches only an equal name. A host that wants another bound passes `maxDistance`.
+- **A name listed twice counts once.** Names that differ only in case stay apart, so under
+  `StringComparison.OrdinalIgnoreCase` they tie at distance 0.
+- **The case choice is the host's.** Both methods take `StringComparison.Ordinal` or
+  `StringComparison.OrdinalIgnoreCase` and throw for any other value, as `Find` does.
+
+Both methods measure with `EditDistanceCalculator.TryCalculate`, which a host can call for a pair of its own:
+
+```csharp
+bool within = EditDistanceCalculator.TryCalculate("tset", "test", 1, StringComparison.Ordinal, out int edits);   // true, 1
+```
+
+- **The distance is the optimal string alignment distance.** An insertion, a deletion, a substitution and the swap
+  of two neighboring characters each cost 1, so `tset` is one edit from `test`, where the Levenshtein distance counts
+  two. No substring is edited twice, so `ca` to `abc` costs 3.
+- **The method answers within a bound.** It returns `false`, with `0` as the distance, when the distance is larger than
+  `maxDistance`, and it stops as soon as no alignment can stay within it. A bound of `0` asks whether the strings
+  are equal, and a bound beyond the longer length changes nothing.
+- **The strings compare as a whole, one UTF-16 unit at a time.** Case folds as in `Find`, so a swap of the two halves
+  of a surrogate pair counts as one swap of units.
+- **The calculation takes time proportional to the length times the bound.** It allocates nothing for a string of
+  ordinary length, and the calculator is safe to call from several threads.

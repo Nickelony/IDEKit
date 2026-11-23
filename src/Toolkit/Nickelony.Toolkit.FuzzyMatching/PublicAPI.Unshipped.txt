@@ -91,3 +91,23 @@ Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.FuzzyMatch(int score, Nickelony.Toolk
 Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.Compare(T? left, T? right) -> int
 Nickelony.Toolkit.FuzzyMatching.HighlightSplitter
 static Nickelony.Toolkit.FuzzyMatching.HighlightSplitter.Split(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! highlights) -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator
+static Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator.TryCalculate(string! source, string! target, int maxDistance, System.StringComparison comparison, out int distance) -> bool
+Nickelony.Toolkit.FuzzyMatching.NameSuggester
+static Nickelony.Toolkit.FuzzyMatching.NameSuggester.GetDefaultMaxDistance(int inputLength) -> int
+static Nickelony.Toolkit.FuzzyMatching.NameSuggester.Suggest(string! input, System.Collections.Generic.IEnumerable<string!>! candidates, System.StringComparison comparison, int? maxDistance = null, int maxCount = 3) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.NameSuggestion!>!
+static Nickelony.Toolkit.FuzzyMatching.NameSuggester.TryFindNearest(string! input, System.Collections.Generic.IEnumerable<string!>! candidates, System.StringComparison comparison, out string? nearest, int? maxDistance = null) -> bool
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.<Clone>$() -> Nickelony.Toolkit.FuzzyMatching.NameSuggestion!
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.Deconstruct(out string! Name, out int Distance) -> void
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.Distance.get -> int
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.Distance.init -> void
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.Equals(Nickelony.Toolkit.FuzzyMatching.NameSuggestion? other) -> bool
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.Name.get -> string!
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.Name.init -> void
+Nickelony.Toolkit.FuzzyMatching.NameSuggestion.NameSuggestion(string! Name, int Distance) -> void
+override Nickelony.Toolkit.FuzzyMatching.NameSuggestion.Equals(object? obj) -> bool
+override Nickelony.Toolkit.FuzzyMatching.NameSuggestion.GetHashCode() -> int
+override Nickelony.Toolkit.FuzzyMatching.NameSuggestion.ToString() -> string!
+static Nickelony.Toolkit.FuzzyMatching.NameSuggestion.operator !=(Nickelony.Toolkit.FuzzyMatching.NameSuggestion? left, Nickelony.Toolkit.FuzzyMatching.NameSuggestion? right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.NameSuggestion.operator ==(Nickelony.Toolkit.FuzzyMatching.NameSuggestion? left, Nickelony.Toolkit.FuzzyMatching.NameSuggestion? right) -> bool
