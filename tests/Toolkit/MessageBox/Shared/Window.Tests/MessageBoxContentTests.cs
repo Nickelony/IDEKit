@@ -14,6 +14,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Nickelony.Testing;
 using Brush = System.Windows.Media.Brush;
 using Element = System.Windows.FrameworkElement;
 using IconSource = System.Windows.Media.ImageSource;
@@ -52,6 +53,26 @@ public sealed class MessageBoxContentTests
 		Assert.IsNotNull(content.InputPart);
 		Assert.IsNotNull(content.InputMessagePart);
 		Assert.IsNotNull(content.ButtonsPart);
+	}
+
+	[TestMethod]
+	public void TheText_OfTheMessageAndTheButtons_IgnoresAnImplicitTextBlockStyleOfTheHost()
+	{
+		using IDisposable hostStyle = HostTextBlockStyle.Install();
+
+		var content = new MessageBoxContent { Icon = MessageBoxIcon.Question, Message = "Text" };
+
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) },
+			_ => { }
+		);
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		HostTextBlockStyle.LayOut(content);
+
+		Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(content).Any(static block => block.Text == "Text"), "The message draws as text.");
+		Assert.IsEmpty(HostTextBlockStyle.Offenders(content), "The text takes the foreground of the content.");
 	}
 
 	[TestMethod]

@@ -16,6 +16,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
@@ -239,6 +240,28 @@ public sealed partial class MessageBoxContent
 	/// </summary>
 	internal void Dismiss() => _dismiss?.Invoke();
 
+#if !AVALONIA
+	private static readonly DataTemplate s_buttonTextTemplate = CreateButtonTextTemplate();
+
+	private static DataTemplate CreateButtonTextTemplate()
+	{
+		var text = new FrameworkElementFactory(typeof(TextBlock));
+
+		text.SetBinding(TextBlock.TextProperty, new Binding());
+
+		text.SetBinding(
+			TextBlock.ForegroundProperty,
+			new Binding(nameof(Foreground)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1) }
+		);
+
+		var template = new DataTemplate { VisualTree = text };
+
+		template.Seal();
+
+		return template;
+	}
+#endif // !AVALONIA
+
 	private static bool IsFiniteNonNegative(double value) => double.IsFinite(value) && value >= 0.0;
 
 	private static bool IsPositive(double value) => value > 0.0;
@@ -335,14 +358,27 @@ public sealed partial class MessageBoxContent
 		if (MessagePart is null)
 			return;
 
-		MessagePart.Content = Message is string text
-			? new TextBlock
-			{
-				Text = text,
-				TextWrapping = TextWrapping.Wrap,
-				MaxWidth = MaxTextWidth,
-			}
-			: Message;
+		MessagePart.Content = Message is string text ? CreateMessageText(text) : Message;
+	}
+
+	// The text draws with the foreground of the content, bound to it because a text block that inherits its foreground takes the one that an implicit
+	// TextBlock style of the host sets.
+	private TextBlock CreateMessageText(string text)
+	{
+		var block = new TextBlock
+		{
+			Text = text,
+			TextWrapping = TextWrapping.Wrap,
+			MaxWidth = MaxTextWidth,
+		};
+
+#if AVALONIA
+		block.Bind(TextBlock.ForegroundProperty, this.GetObservable(ForegroundProperty));
+#else
+		block.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(Foreground)) { Source = this });
+#endif // AVALONIA
+
+		return block;
 	}
 
 	private void UpdateInput()
@@ -427,6 +463,12 @@ public sealed partial class MessageBoxContent
 
 		ApplyButtonMetrics(button);
 		ApplyButtonStyle(button, styleKey);
+
+#if !AVALONIA
+		// A text block that inherits its foreground takes the one that an implicit TextBlock style of the host sets, so the label gets one that binds the button.
+		if (content is string)
+			button.ContentTemplate = s_buttonTextTemplate;
+#endif // !AVALONIA
 
 #if AVALONIA
 		// Avalonia reads the name of a button from its content as written, so the underscore of an access key would be read out.
