@@ -608,3 +608,7 @@ studio's own defects, so this section records only what changed in the packages.
   The default set of kind and severity icons is not built: TombIDE draws its own, and a set needs a theme-aware element in WPF and in Avalonia
   that is worth designing apart from this batch.
 - **Version.** `267dedb36` versions the packages `1.0.0-preview.67`.
+- **Test count.** The full run of the solution after the last change of code reported 28,940 passed, 0 failed and 110 skipped tests in 102
+  test projects, and no run was aborted. An earlier full run of the same tree aborted when a WPF test host lost its render thread
+  (`UCEERR_RENDERTHREADFAILURE`) and failed `Soak_FolderOperationsOverTrackedFiles_LeaveEveryTrackedDocumentAgreeingWithItsFile` with seed
+  1573429609; the soak passed fifteen runs of its own class afterwards, and nothing that the batch changed reads a stamp or a folder move.
