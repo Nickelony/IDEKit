@@ -42,8 +42,10 @@ TextMateTokenStyle function = theme.SemanticStyles.Resolve("function"); // for a
 
 ## Remarks
 
-- **The map is complete.** A key that the file leaves out holds the color of the Dark or the Light theme of its package, chosen by the
-  kind of the theme, and a high-contrast kind takes the dark or the light colors. The kind is the one the host passes, which is the
+- **The keys of the editor are always present.** A key that the file leaves out holds the color of the Dark or the Light theme of its
+  package, chosen by the kind of the theme, and a high-contrast kind takes the dark or the light colors. The keys of the breadcrumb bar,
+  the sticky scroll strip, the popups, the inline decorations and the Markdown renderer are present only when the file names a source of
+  them, so a host that maps those surfaces to its own palette keeps its mapping under a theme that does not describe them. The kind is the one the host passes, which is the
   `uiTheme` of a Visual Studio Code extension, else the `type` of the file, else the one the luminance of `editor.background` shows,
   because the light themes of Visual Studio Code have no `type`.
 - **A color with an alpha composes over the editor background** where the surface is a text or a stroke, and keeps its alpha where the

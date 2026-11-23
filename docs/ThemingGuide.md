@@ -156,8 +156,13 @@ guide describes.
 - **A fault is a result, not an exception.** The `ColorThemeIssue` holds the file, which is the included file
   when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
   shape, and an unreadable include each produce one.
-- **The color map is complete.** A key that the file leaves out takes the Dark or the Light color of its
-  package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
+- **The editor keys are always present.** A key of the editor itself that the file leaves out takes the Dark or
+  the Light color of its package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
+- **The keys beside the editor are present only when the file names a source of them.** The 35 keys of the
+  breadcrumb bar, the sticky scroll strip, the popups, the inline decorations and the Markdown renderer
+  (the rows of the table below from `breadcrumb.background` on) are left out of `ColorTheme.Colors` when the file
+  sets none of their sources, so `EditorThemeColorApplier.Apply` leaves the host's own mapping of those surfaces
+  alone. A file that names one source, such as `editor.background` for the breadcrumb bar, writes that key only.
 - **High-contrast kinds take the Dark colors, and `HighContrastLight` takes the Light colors.** They do so
   because the contrast of a theme follows the operating system.
 - **Alpha follows the surface.** A color that a surface draws over the text keeps its alpha, so a selection or
@@ -177,7 +182,9 @@ guide describes.
 `EditorThemeColorApplier.Apply` writes each color as a solid brush under its key, as the override of [a few
 keys](#change-a-few-keys) does, so it outranks the Light and Dark entries. The drawn surfaces and the styles
 follow the write without a redraw by the host. The handle that `Apply` returns puts back what the write
-replaced, so disposing it returns the editors to the theme variant. The map also colors the breadcrumb bar, the sticky
+replaced, so disposing it returns the editors to the theme variant. A host disposes the handle of the previous theme
+before it applies the next one, so a key that the next theme does not name shows its own value again, which is the
+mapping of the host for a key beside the editor. The map also colors the breadcrumb bar, the sticky
 scroll strip, the hover and signature popup, the completion popup, the code-action menu, the inline decorations and
 the rendered Markdown, so one `Apply` themes every surface beside the editor. A name that no key of
 `EditorResourceKeys`, of `LanguageFeaturesResourceKeys` or of `MarkdownResourceKeys` carries is skipped, and so is a

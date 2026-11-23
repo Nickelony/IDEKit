@@ -12,7 +12,13 @@ namespace Nickelony.CodeKit.Themes;
 /// that owns it (<c>EditorResourceKeys</c>, <c>LanguageFeaturesResourceKeys</c> or <c>MarkdownResourceKeys</c>),
 /// which is also the key string, so the neutral map holds no engine type. A mapping lists the keys of the file
 /// in order of preference. A key that the file leaves out takes its Dark and Light values from the theme files
-/// of the package that owns the key.
+/// of the package that owns the key, except for a key beside the editor.
+/// </para>
+/// <para>
+/// A key beside the editor (of the breadcrumb bar, the sticky scroll strip, the popups, the inline decorations
+/// and the Markdown renderer) is part of the result only when the file sets one of its sources. A host maps those
+/// surfaces to its own palette, so a theme that does not describe them must not replace that mapping with the
+/// defaults of the package. Their Dark and Light values only state the theme files, which a guard compares.
 /// </para>
 /// <para>
 /// A <see cref="Composed"/> mapping composes a color with an alpha over the editor background, because the surface
@@ -22,7 +28,7 @@ namespace Nickelony.CodeKit.Themes;
 /// </remarks>
 internal static class EditorColorMap
 {
-	internal static IReadOnlyList<ColorMapEntry> Entries { get; } =
+	private static readonly ColorMapEntry[] s_editorEntries =
 	[
 		Composed(key: "EditorSurfaceBackground", sources: "editor.background", dark: "#1E1E1E", light: "#FFFFFF"),
 		Composed(key: "EditorSurfaceForeground", sources: "editor.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
@@ -88,7 +94,10 @@ internal static class EditorColorMap
 		Overlay(key: "DiffPanelAddedWordBrush", sources: "diffEditor.insertedTextBackground", dark: "#802EA043", light: "#702EA043"),
 		Overlay(key: "DiffPanelRemovedLineBrush", sources: "diffEditor.removedLineBackground", dark: "#40F85149", light: "#30F85149"),
 		Overlay(key: "DiffPanelRemovedWordBrush", sources: "diffEditor.removedTextBackground", dark: "#80F85149", light: "#70F85149"),
+	];
 
+	private static readonly ColorMapEntry[] s_entriesBesideTheEditor =
+	[
 		Composed(key: "BreadcrumbBarBackground", sources: "breadcrumb.background|editor.background", dark: "#1E1E1E", light: "#FFFFFF"),
 		Composed(key: "BreadcrumbBarForeground", sources: "breadcrumb.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
 		Overlay(key: "BreadcrumbBarSegmentBackgroundHover", sources: "toolbar.hoverBackground", dark: "#28808080", light: "#28808080"),
@@ -139,6 +148,12 @@ internal static class EditorColorMap
 		Composed(key: "MarkdownRendererMutedForeground", sources: "descriptionForeground", dark: "#9D9D9D", light: "#737373"),
 	];
 
+	internal static IReadOnlyList<ColorMapEntry> Entries { get; } =
+	[
+		.. s_editorEntries,
+		.. s_entriesBesideTheEditor.Select(mapping => mapping with { OnlyWhenNamed = true }),
+	];
+
 	// The editor background is the backdrop of every other composed color, so it settles first.
 	private static readonly ColorMapEntry s_background = Entries.Single(mapping => mapping.Key == "EditorSurfaceBackground");
 
@@ -149,7 +164,7 @@ internal static class EditorColorMap
 
 	/// <summary>
 	/// Returns the color of every mapped theme resource key: the color that the file writes, or the color
-	/// of the kind's theme.
+	/// of the kind's theme. A key beside the editor is left out when the file sets none of its sources.
 	/// </summary>
 	/// <param name="fileColors">The colors of the file keyed by the names that the file uses.</param>
 	/// <param name="kind">The kind of the theme, which chooses the colors of the keys that the file leaves out.</param>
@@ -171,12 +186,10 @@ internal static class EditorColorMap
 		{
 			if (mapping == background)
 				colors[mapping.Key] = editorBackground;
-			else if (!TryFind(mapping, fileColors, out written))
+			else if (TryFind(mapping, fileColors, out written))
+				colors[mapping.Key] = mapping.KeepsAlpha ? written : ComposeOver(written, editorBackground);
+			else if (!mapping.OnlyWhenNamed)
 				colors[mapping.Key] = isDark ? mapping.Dark : mapping.Light;
-			else if (mapping.KeepsAlpha)
-				colors[mapping.Key] = written;
-			else
-				colors[mapping.Key] = ComposeOver(written, editorBackground);
 		}
 
 		return colors;

@@ -48,6 +48,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// </item>
 /// <item>
 /// <description>
+/// The method writes only the keys that the map holds, and the map of an imported theme holds the keys beside the editor
+/// (the breadcrumb bar, the sticky scroll strip, the popups, the inline decorations and the Markdown renderer) only for the
+/// surfaces that the theme describes, so a host that maps the others to its own palette keeps that mapping. The host disposes the handle of the previous theme before it applies the next,
+/// which puts its own values back under every key that the next map does not name.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The resources of the application color every editor, and the resources of an element color the editors below it.
 /// </description>
 /// </item>

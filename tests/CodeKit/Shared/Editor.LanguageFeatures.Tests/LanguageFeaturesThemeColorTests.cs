@@ -3,6 +3,7 @@ using Nickelony.Toolkit.ColorSpaces;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
+using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -69,5 +70,55 @@ public sealed class LanguageFeaturesThemeColorTests
 		lease.Dispose();
 
 		Assert.HasCount(0, resources);
+	}
+
+	[TestMethod]
+	public void Apply_AThemeThatNamesNoKeyBesideTheEditor_LeavesTheBrushesOfTheHostAlone()
+	{
+		var resources = CreateResources();
+		Brush breadcrumb = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		Brush hover = new SolidColorBrush(Color.FromRgb(4, 5, 6));
+		resources[LanguageFeaturesResourceKeys.BreadcrumbBarBackground] = breadcrumb;
+		resources[LanguageFeaturesResourceKeys.FeaturePopupChromeBackground] = hover;
+
+		using IDisposable _ = EditorThemeColorApplier.Apply(
+			resources,
+			new Dictionary<string, ArgbColor> { ["EditorSurfaceBackground"] = ArgbColor.Black }
+		);
+
+		Assert.AreSame(breadcrumb, resources[LanguageFeaturesResourceKeys.BreadcrumbBarBackground]);
+		Assert.AreSame(hover, resources[LanguageFeaturesResourceKeys.FeaturePopupChromeBackground]);
+	}
+
+	[TestMethod]
+	public void Apply_ThemesThatNameTheKeysAndThatDoNot_ChangeThemAndReturnThemToTheHost()
+	{
+		var resources = CreateResources();
+		Brush breadcrumb = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		Brush hover = new SolidColorBrush(Color.FromRgb(4, 5, 6));
+		resources[LanguageFeaturesResourceKeys.BreadcrumbBarBackground] = breadcrumb;
+		resources[LanguageFeaturesResourceKeys.FeaturePopupChromeBackground] = hover;
+
+		IDisposable naming = EditorThemeColorApplier.Apply(
+			resources,
+			new Dictionary<string, ArgbColor>
+			{
+				[nameof(LanguageFeaturesResourceKeys.BreadcrumbBarBackground)] = ArgbColor.FromRgb(0x10, 0x20, 0x30),
+				[nameof(LanguageFeaturesResourceKeys.FeaturePopupChromeBackground)] = ArgbColor.FromRgb(0x20, 0x30, 0x40),
+			}
+		);
+
+		Assert.AreEqual(Color.FromRgb(0x10, 0x20, 0x30), ColorOf(resources[LanguageFeaturesResourceKeys.BreadcrumbBarBackground]));
+		Assert.AreEqual(Color.FromRgb(0x20, 0x30, 0x40), ColorOf(resources[LanguageFeaturesResourceKeys.FeaturePopupChromeBackground]));
+
+		naming.Dispose();
+
+		using IDisposable _ = EditorThemeColorApplier.Apply(
+			resources,
+			new Dictionary<string, ArgbColor> { ["EditorSurfaceBackground"] = ArgbColor.Black }
+		);
+
+		Assert.AreSame(breadcrumb, resources[LanguageFeaturesResourceKeys.BreadcrumbBarBackground]);
+		Assert.AreSame(hover, resources[LanguageFeaturesResourceKeys.FeaturePopupChromeBackground]);
 	}
 }

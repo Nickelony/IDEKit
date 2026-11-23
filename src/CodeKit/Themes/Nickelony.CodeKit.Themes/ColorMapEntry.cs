@@ -15,4 +15,9 @@ namespace Nickelony.CodeKit.Themes;
 /// Whether a color of the file keeps its alpha; otherwise, a color with an alpha is composed
 /// over the editor background.
 /// </param>
-internal sealed record ColorMapEntry(string Key, string[] Sources, ArgbColor Dark, ArgbColor Light, bool KeepsAlpha);
+/// <param name="OnlyWhenNamed">
+/// Whether the key is part of the result only when the file sets one of its sources, so a file that leaves it out
+/// does not replace the color that a host maps to the surface. <paramref name="Dark"/> and <paramref name="Light"/>
+/// then only state the values of the theme files, which a guard compares and which the reader never returns.
+/// </param>
+internal sealed record ColorMapEntry(string Key, string[] Sources, ArgbColor Dark, ArgbColor Light, bool KeepsAlpha, bool OnlyWhenNamed = false);

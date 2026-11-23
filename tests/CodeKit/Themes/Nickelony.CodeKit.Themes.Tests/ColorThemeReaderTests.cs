@@ -204,12 +204,45 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
-	public void Read_ALightFileWithoutTheKeysOfThePopups_TakesTheLightColorsOfThePackages()
+	public void Read_ALightFileWithoutTheKeysOfThePopups_LeavesThemOutAndKeepsTheLightColorsOfTheEditor()
 	{
 		ColorTheme theme = Read("""{ "type": "light" }""");
 
-		Assert.AreEqual(ArgbColor.FromRgb(0xF0, 0xF0, 0xF0), theme.Colors["MarkdownRendererCodeBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x00, 0x66, 0xCC), theme.Colors["FeaturePopupChromeLinkForeground"]);
+		Assert.IsFalse(theme.Colors.ContainsKey("MarkdownRendererCodeBackground"));
+		Assert.IsFalse(theme.Colors.ContainsKey("FeaturePopupChromeLinkForeground"));
+		Assert.AreEqual(ArgbColor.FromRgb(0xFF, 0xFF, 0xFF), theme.Colors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xE2, 0xA5, 0x2C), theme.Colors["OverviewRulerWarningBrush"]);
+	}
+
+	[TestMethod]
+	public void Read_AFileThatNamesNoKeyBesideTheEditor_LeavesEachOfTheirKeysOut()
+	{
+		string[] prefixes =
+		[
+			"BreadcrumbBar", "StickyScrollStrip", "FeaturePopupChrome", "CompletionPresenter", "CodeActionPresenter", "DocumentHighlightRenderer",
+			"InlayHintGenerator", "InlineValueGenerator", "InlineCompletionGenerator", "CodeLensControllerFactory", "DocumentLinkColorizer",
+			"MarkdownRenderer",
+		];
+
+		foreach (string json in new[] { """{ "type": "dark" }""", """{ "type": "light", "colors": { "editorError.foreground": "#FF0000" } }""" })
+		{
+			ColorTheme theme = Read(json);
+
+			Assert.IsEmpty([.. theme.Colors.Keys.Where(key => prefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))]);
+			Assert.IsTrue(theme.Colors.ContainsKey("EditorSurfaceBackground"));
+		}
+	}
+
+	[TestMethod]
+	public void Read_AFileThatNamesOnlyTheEditorBackground_WritesOnlyTheKeysThatFollowItBesideTheEditor()
+	{
+		ColorTheme theme = Read("""{ "type": "dark", "colors": { "editor.background": "#112233" } }""");
+
+		Assert.IsTrue(theme.Colors.ContainsKey("BreadcrumbBarBackground"));
+		Assert.IsTrue(theme.Colors.ContainsKey("StickyScrollStripBackground"));
+		Assert.IsFalse(theme.Colors.ContainsKey("BreadcrumbBarForeground"));
+		Assert.IsFalse(theme.Colors.ContainsKey("CompletionPresenterPopupBackground"));
+		Assert.IsFalse(theme.Colors.ContainsKey("MarkdownRendererCodeBackground"));
 	}
 
 	[DataRow("#1E1E1E", ColorThemeKind.Dark, DisplayName = "DarkGrey")]
@@ -270,7 +303,7 @@ public sealed class ColorThemeReaderTests
 	public void Read_EveryTheme_HoldsTheSameKeys()
 	{
 		ColorTheme dark = Read(DarkTheme);
-		ColorTheme light = Read("""{ "type": "light" }""");
+		ColorTheme light = Read(DarkTheme.Replace("\"type\": \"dark\"", "\"type\": \"light\"", StringComparison.Ordinal));
 
 		Assert.AreSequenceEqual([.. dark.Colors.Keys], [.. light.Colors.Keys], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 		Assert.IsGreaterThan(30, dark.Colors.Count);
