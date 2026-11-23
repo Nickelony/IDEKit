@@ -46,11 +46,29 @@ public partial class FindBar : Control
 	/// <summary>Identifies the <see cref="HasProblem"/> dependency property.</summary>
 	public static readonly DependencyProperty HasProblemProperty = s_hasProblemPropertyKey.DependencyProperty;
 
+	/// <summary>
+	/// Identifies the <c>ShowsFocusBorder</c> attached property, which a button of the bar holds while it has the keyboard focus
+	/// and the focus came from the keyboard, the way the <c>:focus-visible</c> pseudo-class of Avalonia selects it.
+	/// </summary>
+	internal static readonly DependencyProperty ShowsFocusBorderProperty = DependencyProperty.RegisterAttached(
+		name: "ShowsFocusBorder",
+		propertyType: typeof(bool),
+		ownerType: typeof(FindBar),
+		defaultMetadata: new PropertyMetadata(false)
+	);
+
 	static FindBar()
 	{
 		DefaultStyleKeyProperty.OverrideMetadata(typeof(FindBar), new FrameworkPropertyMetadata(typeof(FindBar)));
 		FocusableProperty.OverrideMetadata(typeof(FindBar), new FrameworkPropertyMetadata(false));
+
+		EventManager.RegisterClassHandler(typeof(FindBar), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(HandleGotKeyboardFocus));
+		EventManager.RegisterClassHandler(typeof(FindBar), Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(HandleLostKeyboardFocus));
 	}
+
+	internal static bool GetShowsFocusBorder(DependencyObject element) => (bool)element.GetValue(ShowsFocusBorderProperty);
+
+	internal static void SetShowsFocusBorder(DependencyObject element, bool value) => element.SetValue(ShowsFocusBorderProperty, value);
 
 	/// <summary>
 	/// The corner radius of the bar, which the default theme reads
@@ -87,6 +105,22 @@ public partial class FindBar : Control
 	/// the counter for it.
 	/// </summary>
 	public bool HasProblem => (bool)GetValue(HasProblemProperty);
+
+	// A button shows its focus border only when the keyboard moved the focus to it, so a click leaves no border behind, as in Avalonia.
+	private static void HandleGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+	{
+		if (e.NewFocus is ButtonBase button)
+			SetShowsFocusBorder(button, ShowsFocusBorderAfter(InputManager.Current.MostRecentInputDevice));
+	}
+
+	// The focus that the keyboard moved shows the border. A click or a touch does not, and neither does a focus before any input.
+	internal static bool ShowsFocusBorderAfter(InputDevice? recentDevice) => recentDevice is KeyboardDevice;
+
+	private static void HandleLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+	{
+		if (e.OldFocus is ButtonBase button)
+			SetShowsFocusBorder(button, false);
+	}
 
 	/// <inheritdoc/>
 	public override void OnApplyTemplate()

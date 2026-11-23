@@ -126,7 +126,7 @@
 											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleForegroundChecked}}"
 										/>
 									</Trigger>
-									<Trigger Property="IsKeyboardFocused" Value="True">
+									<Trigger Property="local:FindBar.ShowsFocusBorder" Value="True">
 										<Setter
 											TargetName="Chrome"
 											Property="BorderBrush"
@@ -163,7 +163,7 @@
 											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonForegroundHover}}"
 										/>
 									</Trigger>
-									<Trigger Property="IsKeyboardFocused" Value="True">
+									<Trigger Property="local:FindBar.ShowsFocusBorder" Value="True">
 										<Setter
 											TargetName="Chrome"
 											Property="BorderBrush"
