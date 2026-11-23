@@ -81,6 +81,46 @@ public sealed class CompletionPopupKeyTests
 	[TestMethod]
 	[DataRow(Key.Enter, PhysicalKey.Enter)]
 	[DataRow(Key.Tab, PhysicalKey.Tab)]
+	public void InsertionKey_BeforeThePostedInitialSelection_InsertsTheBestMatchWhenItIsNotTheFirstItem(Key key, PhysicalKey physicalKey)
+	{
+		// The first item holds the typed word in the middle, and the second starts with it, which the list ranks higher.
+		using Opened opened = Open(["aprint", "print"], presentation: null, pumpInitialSelection: false, word: "pri");
+
+		Assert.IsTrue(opened.Raise(key, physicalKey));
+
+		Assert.AreEqual("print\nb", opened.Editor.Text);
+	}
+
+	[TestMethod]
+	[DataRow("o", new[] { "one", "oak", "oats" })]
+	[DataRow("pri", new[] { "aprint", "print", "Print", "PRINT", "printf" })]
+	[DataRow("Pri", new[] { "print", "aPrint", "Print", "PRINT" })]
+	[DataRow("print", new[] { "Print", "printf", "print", "PRINT" })]
+	[DataRow("sw", new[] { "StopWatch", "SwitchStatement", "swap", "sw", "Sw" })]
+	[DataRow("PL", new[] { "PrintLine", "pl", "Plural", "xPL" })]
+	[DataRow("x", new[] { "XmlNode", "ax", "xnode", "X" })]
+	[DataRow("ab", new[] { "cab", "Cab", "AlphaBeta", "abc", "ABc" })]
+	[DataRow("TIL", new[] { "TextInputLine", "til", "Tilde", "xtil" })]
+	public void InsertionKey_BeforeThePostedInitialSelection_InsertsWhatTheListSelectsOnceItsJobRuns(string word, string[] itemTexts)
+	{
+		string expected;
+
+		using (Opened pumped = Open(itemTexts, presentation: null, pumpInitialSelection: true, word))
+		{
+			Assert.IsNotNull(pumped.Popup.CompletionList.SelectedItem, "The list selects a best match for the word.");
+			expected = pumped.Popup.CompletionList.SelectedItem.Text;
+		}
+
+		using Opened opened = Open(itemTexts, presentation: null, pumpInitialSelection: false, word);
+
+		Assert.IsTrue(opened.Raise(Key.Enter, PhysicalKey.Enter));
+
+		Assert.AreEqual(expected + "\nb", opened.Editor.Text);
+	}
+
+	[TestMethod]
+	[DataRow(Key.Enter, PhysicalKey.Enter)]
+	[DataRow(Key.Tab, PhysicalKey.Tab)]
 	public void InsertionKey_BeforeThePostedInitialSelection_RunsNoOtherQueuedJob(Key key, PhysicalKey physicalKey)
 	{
 		using Opened opened = Open(["one", "oak", "oats"], presentation: null, pumpInitialSelection: false);
@@ -146,15 +186,15 @@ public sealed class CompletionPopupKeyTests
 
 	private static Opened Open(params string[] itemTexts) => Open(itemTexts, presentation: null);
 
-	private static Opened Open(string[] itemTexts, CompletionPresentationOptions? presentation, bool pumpInitialSelection = true)
+	private static Opened Open(string[] itemTexts, CompletionPresentationOptions? presentation, bool pumpInitialSelection = true, string word = "o")
 	{
-		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("o\nb");
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(word + "\nb");
 		CompletionSession session = CreateController(editor, presentation: presentation);
 
 		editor.TextArea.Focus();
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.IsTrue(session.Completion.OpenOrRefresh([.. itemTexts.Select(text => CreateItem(text))], TextRange.FromBounds(0, 1)));
+		Assert.IsTrue(session.Completion.OpenOrRefresh([.. itemTexts.Select(text => CreateItem(text))], TextRange.FromBounds(0, word.Length)));
 
 		if (pumpInitialSelection)
 			DispatcherTestHelpers.PumpUntilIdle();

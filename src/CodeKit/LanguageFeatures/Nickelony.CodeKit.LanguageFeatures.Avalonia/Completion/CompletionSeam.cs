@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -92,20 +93,119 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='ApplyPendingSelection']/*"/>
 	/// <remarks>
+	/// <para>
 	/// A list that filters applies the index of its best match in a job that it posts at the loaded priority,
-	/// and it has put the items that match into its list box already. So the first of them stands for the best match
-	/// until that job runs. Running the queued jobs here would run other work inside a key handler, which can close
-	/// or refresh the popup before the key reaches it.
+	/// and it has put the items that match into its list box already. So the item that this method selects is the
+	/// one that the list would pick: the highest match quality of the typed word, then the highest priority, then the
+	/// earlier item. Running the queued jobs here would run other work inside a key handler, which can close or refresh
+	/// the popup before the key reaches it.
+	/// </para>
+	/// <para>
+	/// The match quality is private to the list, so <see cref="FindBestMatch"/> repeats its ranking. The key tests
+	/// compare the two choices for a set of words, so a change of the list that ranks differently fails them. An item
+	/// that no quality accepts, as in a list that is not filtered, leaves the first item as the choice.
+	/// </para>
 	/// </remarks>
-	internal static void ApplyPendingSelection(CompletionPopup popup)
+	internal static void ApplyPendingSelection(CompletionPopup popup, string query)
 	{
 		CompletionListBox listBox = popup.CompletionList.ListBox;
 
-		if (listBox.SelectedItem is not null || listBox.Items.Count == 0 || listBox.Items[0] is not ICompletionData first)
+		if (listBox.SelectedItem is not null || listBox.Items.Count == 0)
 			return;
 
-		listBox.SelectedItem = first;
-		popup.CompletionList.ScrollIntoView(first);
+		ICompletionData? best = FindBestMatch([.. listBox.Items.OfType<ICompletionData>()], query, popup.CompletionList.IsFiltering) ?? listBox.Items[0] as ICompletionData;
+
+		if (best is null)
+			return;
+
+		listBox.SelectedItem = best;
+		popup.CompletionList.ScrollIntoView(best);
+	}
+
+	// Picks the item that the completion list selects for a query: the highest quality, then the highest priority, and the earlier item among equals.
+	private static ICompletionData? FindBestMatch(IReadOnlyList<ICompletionData> items, string query, bool isFiltering)
+	{
+		ICompletionData? best = null;
+		int bestQuality = -1;
+		double bestPriority = 0.0;
+
+		foreach (ICompletionData item in items)
+		{
+			int quality = GetMatchQuality(item.Text, query, isFiltering);
+
+			if (quality <= 0)
+				continue;
+
+			if (quality > bestQuality || (quality == bestQuality && item.Priority > bestPriority))
+			{
+				best = item;
+				bestQuality = quality;
+				bestPriority = item.Priority;
+			}
+		}
+
+		return best;
+	}
+
+	// The ranking of the completion list: 8 for the query itself, 7 for the same text in another case, 6 and 5 for a start of the item, 4 for
+	// the capital letters of a short query, 3 and 2 for a substring of a filtering list, 1 for the capital letters of a longer query, and -1 for no match.
+	private static int GetMatchQuality(string itemText, string query, bool isFiltering)
+	{
+		if (query == itemText)
+			return 8;
+
+		// The list compares by the current culture, so the same call keeps the ranking of the list.
+		if (CultureInfo.CurrentCulture.CompareInfo.Compare(itemText, query, CompareOptions.IgnoreCase) == 0)
+			return 7;
+
+		if (itemText.StartsWith(query, StringComparison.CurrentCulture))
+			return 6;
+
+		if (itemText.StartsWith(query, StringComparison.CurrentCultureIgnoreCase))
+			return 5;
+
+		bool? isCamelCase = null;
+
+		if (query.Length <= 2)
+		{
+			isCamelCase = MatchesCamelCase(itemText, query);
+
+			if (isCamelCase == true)
+				return 4;
+		}
+
+		if (isFiltering)
+		{
+			if (itemText.Contains(query, StringComparison.CurrentCulture))
+				return 3;
+
+			if (itemText.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+				return 2;
+		}
+
+		isCamelCase ??= MatchesCamelCase(itemText, query);
+
+		return isCamelCase == true ? 1 : -1;
+	}
+
+	// The first letter and each capital letter of the item, taken in turn, spell the query, whatever the case of the query.
+	private static bool MatchesCamelCase(string text, string query)
+	{
+		IEnumerable<char> initials = text.Take(1).Concat(text.Skip(1).Where(char.IsUpper));
+		int index = 0;
+
+		foreach (char initial in initials)
+		{
+			if (index > query.Length - 1)
+				return true;
+
+			if (char.ToUpperInvariant(query[index]) != char.ToUpperInvariant(initial))
+				return false;
+
+			index++;
+		}
+
+		return index >= query.Length;
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>

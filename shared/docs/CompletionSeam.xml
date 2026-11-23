@@ -51,6 +51,7 @@
 			  Selects an item of the completion popup when its list chose a best match but has not applied it yet.
 			</summary>
 			<param name="popup">The completion popup whose list selects its best match.</param>
+			<param name="query">The word that the list matches the items against.</param>
 		</member>
 
 		<member name="CreatePopup">

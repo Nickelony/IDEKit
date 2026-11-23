@@ -69,7 +69,7 @@ internal static class CompletionSeam
 	/// <remarks>
 	/// The list selects its best match at once, so there is nothing to do.
 	/// </remarks>
-	internal static void ApplyPendingSelection(CompletionPopup popup) => _ = popup;
+	internal static void ApplyPendingSelection(CompletionPopup popup, string query) => _ = (popup, query);
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	/// <remarks>

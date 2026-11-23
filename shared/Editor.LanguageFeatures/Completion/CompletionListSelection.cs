@@ -96,7 +96,7 @@ internal static class CompletionListSelection
 		if (completionList.SelectedItem is null)
 		{
 			SelectInitialItem(completionPopup, textArea, isListUnfiltered: !completionList.IsFiltering);
-			CompletionSeam.ApplyPendingSelection(completionPopup);
+			CompletionSeam.ApplyPendingSelection(completionPopup, GetQuery(completionPopup, textArea));
 		}
 
 		return completionList.SelectedItem is not null;
