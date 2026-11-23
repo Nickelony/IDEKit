@@ -47,7 +47,7 @@ var view = new TreeListView(controller, coordinator)
   outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **Icons are text, or what the host creates.** `IconGlyphs` returns the text for each icon key, such as an emoji or a glyph of an icon font.
   `IconFactory` takes the row and returns an `ImageSource`, which the default template draws, or an element, and a row where it returns `null`
-  shows the glyph; a host caches the image of each icon, because the view asks for each visible row whenever it draws.
+  shows the glyph; the view asks when a row comes into view or changes its key, so a host caches the image of each icon.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types,
   and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
 - **Cut, copy and paste go through `TreeListFileClipboard`.** Control+X, C and V map to clipboard keys of the controller, and the

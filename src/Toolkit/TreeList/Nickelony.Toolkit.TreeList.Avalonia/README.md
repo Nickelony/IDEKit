@@ -46,8 +46,8 @@ var view = new TreeListView(controller, coordinator)
 - **High contrast is a variant that the host selects.** Fluent has none, so the host assigns
   `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
 - **Icons are text, or what the host creates.** `IconGlyphs` returns the text for each icon key. `IconFactory` takes the row and returns an
-  `IImage`, which the default template draws, or a control, and a row where it returns `null` shows the glyph; a host caches the image of
-  each icon, because the view asks for each visible row whenever it draws.
+  `IImage`, which the default template draws, or a control, and a row where it returns `null` shows the glyph; the view asks when a row comes into
+  view or changes its key, so a host caches the image of each icon.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items, and a tree with its own hub stays
   apart.
 - **Cut, copy and paste go through `TreeListFileClipboard`.** Control or Command with X, C and V map to clipboard keys of the controller.

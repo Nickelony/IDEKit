@@ -1,12 +1,14 @@
 #if AVALONIA
 using Avalonia.Automation;
 using Element = Avalonia.Controls.Control;
+using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
 using System.Windows.Automation;
 using Element = System.Windows.FrameworkElement;
+using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
@@ -745,5 +747,141 @@ public sealed class TreeListViewTests
 
 		Assert.IsNull(host.View.IconFactory);
 		Assert.IsTrue(host.View.RealizedRows.All(row => Equals("glyph", row.IconPart!.Content)));
+	}
+
+	[TestMethod]
+	public void IconFactory_ARefreshThatChangesNoRow_DoesNotCallTheFactoryAgain()
+	{
+		using ViewTestHost host = new(Flat(40));
+		int calls = 0;
+
+		host.View.IconFactory = row =>
+		{
+			calls++;
+			return "icon of " + row.Key;
+		};
+
+		int callsAfterTheFirstDraw = calls;
+
+		host.View.Refresh();
+		host.View.Refresh();
+
+		Assert.IsGreaterThan(0, callsAfterTheFirstDraw);
+		Assert.AreEqual(callsAfterTheFirstDraw, calls);
+	}
+
+	[TestMethod]
+	public void IconFactory_AWheelStep_CallsTheFactoryOnlyForTheRowsThatComeIntoView()
+	{
+		using ViewTestHost host = new(Flat(40));
+		List<string?> asked = [];
+
+		host.View.IconFactory = row =>
+		{
+			asked.Add(row.Key as string);
+			return "icon of " + row.Key;
+		};
+
+		string?[] shownBefore = [.. host.View.RealizedRows.OrderBy(row => row.RowIndex).Select(row => row.Row!.Key as string)];
+
+		asked.Clear();
+		host.View.HandleWheel(1);
+
+		string?[] shownAfter = [.. host.View.RealizedRows.OrderBy(row => row.RowIndex).Select(row => row.Row!.Key as string)];
+		string?[] arrived = [.. shownAfter.Except(shownBefore)];
+
+		Assert.IsNotEmpty(arrived);
+		Assert.IsNotEmpty(shownAfter.Intersect(shownBefore), "A wheel step keeps some rows on screen.");
+
+		// The factory runs for each row that came into view, and for no other row.
+		Assert.AreSequenceEqual(arrived, [.. asked]);
+		Assert.IsTrue(host.View.RealizedRows.All(row => Equals("icon of " + row.Row!.Key, row.IconPart!.Content)));
+	}
+
+	[TestMethod]
+	public void IconFactory_AFolderThatExpands_AsksAgainForTheFolderAndTheRowsThatArrive()
+	{
+		FakeViewNode[] roots = [new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs"), new FakeViewNode("c.cs")), .. Flat(10)];
+
+		using ViewTestHost host = new(roots);
+		List<string?> asked = [];
+
+		host.View.IconFactory = row =>
+		{
+			asked.Add(row.Key as string);
+			return "icon of " + row.Key;
+		};
+
+		asked.Clear();
+		host.Controller.ToggleRow(0);
+
+		Assert.AreSequenceEqual<string?>(["a.cs", "b.cs", "c.cs", "src"], [.. asked.Order(StringComparer.Ordinal)]);
+		Assert.IsTrue(host.View.RealizedRows.All(row => Equals("icon of " + row.Row!.Key, row.IconPart!.Content)));
+	}
+
+	[TestMethod]
+	public void IconFactory_AnElementCachedPerKey_FollowsItsRowToAnotherPlace()
+	{
+		using ViewTestHost host = new(Flat(40));
+		Dictionary<object, Element> cache = [];
+
+		host.View.IconFactory = row =>
+		{
+			if (!cache.TryGetValue(row.Key!, out Element? icon))
+				cache[row.Key!] = icon = new Element { Width = 12.0, Height = 12.0 };
+
+			return icon;
+		};
+
+		host.UpdateLayout();
+
+		// A wheel step moves a row to another place, and that place takes the element while the place that showed it still holds it.
+		host.View.HandleWheel(1);
+		host.UpdateLayout();
+
+		host.View.HandleWheel(-1);
+		host.UpdateLayout();
+
+		Assert.IsTrue(host.View.RealizedRows.All(row => ReferenceEquals(cache[row.Row!.Key!], row.IconPart!.Content)));
+		Assert.IsTrue(
+			host.View.RealizedRows.All(row => TestHost.FindVisualDescendants<Element>(row.IconPart!).Contains(cache[row.Row!.Key!])),
+			"Each element is drawn by the place of its own row."
+		);
+	}
+
+	[TestMethod]
+	public void IconFactory_APlaceThatTheListHides_LetsGoOfItsElementSoAnotherPlaceMayShowIt()
+	{
+		FakeViewNode[] roots = [new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs"), new FakeViewNode("c.cs"))];
+
+		using ViewTestHost host = new(roots);
+		Dictionary<object, Element> cache = [];
+
+		host.View.IconFactory = row =>
+		{
+			if (!cache.TryGetValue(row.Key!, out Element? icon))
+				cache[row.Key!] = icon = new Element { Width = 12.0, Height = 12.0 };
+
+			return icon;
+		};
+
+		host.Controller.ToggleRow(0);
+		host.UpdateLayout();
+
+		TreeListRowElement[] places = [.. host.View.RealizedRows];
+
+		host.Controller.ToggleRow(0);
+		host.UpdateLayout();
+
+		TreeListRowElement[] hidden = [.. places.Where(place => place.RowIndex < 0)];
+
+		Assert.HasCount(3, hidden);
+		Assert.IsTrue(hidden.All(place => Equals(string.Empty, place.IconPart!.Content)));
+
+		host.Controller.ToggleRow(0);
+		host.UpdateLayout();
+
+		Assert.AreEqual(4, host.View.RealizedRowCount);
+		Assert.IsTrue(host.View.RealizedRows.All(row => ReferenceEquals(cache[row.Row!.Key!], row.IconPart!.Content)));
 	}
 }

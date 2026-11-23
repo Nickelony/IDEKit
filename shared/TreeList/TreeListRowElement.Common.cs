@@ -152,11 +152,35 @@ public sealed partial class TreeListRowElement
 		ShowRow();
 	}
 
-	/// <summary>Takes the row off the element, which the list hides.</summary>
+	/// <summary>
+	/// Takes the row off the element, which the list hides, and lets go of its icon so that a host that caches
+	/// an element can show it in another place.
+	/// </summary>
 	internal void Clear()
 	{
 		RowIndex = -1;
 		SetRow(null, listHasFocus: false);
+
+		SetIcon(string.Empty);
+	}
+
+	/// <summary>The content of the icon that the element shows.</summary>
+	internal object IconContent => _iconContent;
+
+	/// <summary>Lets go of the icon unless it is the one that the element is about to show again.</summary>
+	/// <param name="next">The content that the next bind gives the element.</param>
+	internal void ReleaseIcon(object next)
+	{
+		if (!Equals(_iconContent, next))
+			SetIcon(string.Empty);
+	}
+
+	private void SetIcon(object content)
+	{
+		_iconContent = content;
+
+		if (IconPart is not null)
+			IconPart.Content = content;
 	}
 
 	private void SetRow(TreeListRow? row, bool listHasFocus)

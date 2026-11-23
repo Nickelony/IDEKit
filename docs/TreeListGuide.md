@@ -234,8 +234,10 @@ shared source, so both answer the same way. The view is a lookless control that 
   draws, such as an emoji or a glyph of an icon font. `IconFactory` takes the whole `TreeListRow` and returns the
   content of the icon: an `ImageSource` (WPF) or an `IImage` (Avalonia), which the default template draws at its own
   size up to the width of the icon column, or an element. A row where the factory returns `null` shows
-  `IconGlyphs`. The view asks for each visible row whenever it draws, so a host caches the image of each icon, and it
-  returns a new element for each call, because an element has one parent.
+  `IconGlyphs`. The view asks when a row comes into view and when a row on screen changes its key, kind, expansion or
+  icon key, so scrolling asks only for the rows that arrive. A host caches the image of each icon, and it may cache an
+  element per key too, because the view takes an element out of a place before another place shows it. Setting
+  `IconFactory` or `IconGlyphs` asks again for every visible row.
 - **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, and the package ships their
   Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host includes, how it selects a
   variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and `IndentWidth` are properties of the view,

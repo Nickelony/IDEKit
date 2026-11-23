@@ -113,6 +113,26 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
+	public void ClearingARow_LetsGoOfItsIconSoAnotherElementMayShowIt()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		var icon = new Border { Width = 12.0, Height = 12.0 };
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: icon);
+		TextBlockStyleTestHelpers.LayOut(row);
+
+		row.Clear();
+		TextBlockStyleTestHelpers.LayOut(row);
+
+		Assert.AreEqual(string.Empty, row.IconPart!.Content);
+		Assert.IsEmpty(TestHost.FindVisualDescendants<Border>(row.IconPart!));
+	}
+
+	[TestMethod]
 	public void AGlyphBoundAfterAnImage_ReplacesTheImageWithText()
 	{
 		using ViewTestHost host = new([]);

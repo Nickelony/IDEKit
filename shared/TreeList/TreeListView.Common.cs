@@ -105,6 +105,8 @@ public sealed partial class TreeListView : IDisposable
 
 	private Func<string?, string?>? _iconGlyphs;
 	private Func<TreeListRow, object?>? _iconFactory;
+	private object[] _icons = [];
+	private bool _isIconRefreshNeeded;
 	private double _maxOffset;
 
 	private bool _hasFocus;
@@ -203,6 +205,8 @@ public sealed partial class TreeListView : IDisposable
 		set
 		{
 			_iconGlyphs = value;
+			_isIconRefreshNeeded = true;
+
 			Refresh();
 		}
 	}
@@ -220,10 +224,14 @@ public sealed partial class TreeListView : IDisposable
 	/// It returns <see langword="null"/> to fall back to <see cref="IconGlyphs"/> for that row.
 	/// </para>
 	/// <para>
-	/// The view calls the function for each visible row whenever it draws, so a host caches the image of an icon and
-	/// returns the same one for the same key; the presenter keeps what it shows while the value is the same object. An
-	/// element has one parent, so the function returns a new element for each call and never one that it returned before.
-	/// Setting the property draws the rows again, so a host that changes what the function returns sets it again.
+	/// The view calls the function when a row comes into view,
+	/// and again when a row on screen changes its <see cref="TreeListRow.Key"/>, <see cref="TreeListRow.Kind"/>,
+	/// <see cref="TreeListRow.IsExpanded"/> or <see cref="TreeListItemDescriptor.IconKey"/>, not for each draw,
+	/// so scrolling calls it only for the rows that arrive. A host caches the image of an icon and returns
+	/// the same one for the same key. It may create an element for each call or cache one per key, because the view
+	/// takes an element out of the place that shows it before another place shows it. Setting this property
+	/// or <see cref="IconGlyphs"/> calls the function again for every visible row, so a host that changes
+	/// what the function returns sets the property again.
 	/// </para>
 	/// </remarks>
 	public Func<TreeListRow, object?>? IconFactory
@@ -232,6 +240,8 @@ public sealed partial class TreeListView : IDisposable
 		set
 		{
 			_iconFactory = value;
+			_isIconRefreshNeeded = true;
+
 			Refresh();
 		}
 	}
@@ -336,6 +346,58 @@ public sealed partial class TreeListView : IDisposable
 	private object CreateIcon(TreeListRow row) =>
 		_iconFactory?.Invoke(row) ?? (object?)_iconGlyphs?.Invoke(row.Descriptor.IconKey) ?? string.Empty;
 
+	// The icons of the rows on screen, in the order of the rows. A row that stays on screen keeps its icon, in the place it had or in another one,
+	// so the factory of a host runs for the rows that arrive and not for each draw.
+	private object[] GetIcons(IReadOnlyList<TreeListRow> rows, Canvas canvas)
+	{
+		bool isRefreshNeeded = _isIconRefreshNeeded;
+
+		_isIconRefreshNeeded = false;
+
+		if (_icons.Length < rows.Count)
+			_icons = new object[Math.Max(rows.Count, _icons.Length * 2)];
+
+		Dictionary<TreeListIconIdentity, object>? shown = null;
+
+		for (int index = 0; index < rows.Count; index++)
+		{
+			TreeListRow row = rows[index];
+			TreeListRowElement element = GetVisual(index, canvas);
+			object? icon = null;
+
+			// A row that keeps its place keeps its icon, and a row that moved to another place takes the icon that the other place showed.
+			if (!isRefreshNeeded)
+			{
+				if (element.Row is { } current && TreeListIconIdentity.Of(current) == TreeListIconIdentity.Of(row))
+				{
+					icon = element.IconContent;
+				}
+				else
+				{
+					shown ??= CollectShownIcons();
+					shown.TryGetValue(TreeListIconIdentity.Of(row), out icon);
+				}
+			}
+
+			_icons[index] = icon ?? CreateIcon(row);
+		}
+
+		return _icons;
+	}
+
+	private Dictionary<TreeListIconIdentity, object> CollectShownIcons()
+	{
+		Dictionary<TreeListIconIdentity, object> shown = [];
+
+		foreach (TreeListRowElement visual in _visuals)
+		{
+			if (visual.Row is { } row)
+				shown.TryAdd(TreeListIconIdentity.Of(row), visual.IconContent);
+		}
+
+		return shown;
+	}
+
 	internal void Refresh()
 	{
 		if (_isDisposed || CanvasPart is not { } canvas)
@@ -378,21 +440,28 @@ public sealed partial class TreeListView : IDisposable
 		TreeListViewLayout layout = new(rowHeight, indentWidth, width);
 		IReadOnlyList<TreeListRow> rows = Controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / rowHeight) + 1);
 
-		for (int index = 0; index < rows.Count; index++)
-		{
-			TreeListRowElement element = GetVisual(index, canvas);
-			TreeListRow row = rows[index];
+		object[] icons = GetIcons(rows, canvas);
 
-			element.Bind(row, layout, listHasFocus: _hasFocus, iconContent: CreateIcon(row));
-			Canvas.SetLeft(element, 0.0);
-			Canvas.SetTop(element, (row.Index * rowHeight) - ScrollOffset);
-			TreeListSeam.SetVisible(element, true);
-		}
-
+		// An element that a host caches has one parent, so the places that stop showing it let go of it before the place that shows it next
+		// takes it, whichever place that is.
 		for (int index = rows.Count; index < _visuals.Count; index++)
 		{
 			TreeListSeam.SetVisible(_visuals[index], false);
 			_visuals[index].Clear();
+		}
+
+		for (int index = 0; index < rows.Count; index++)
+			_visuals[index].ReleaseIcon(icons[index]);
+
+		for (int index = 0; index < rows.Count; index++)
+		{
+			TreeListRowElement element = _visuals[index];
+			TreeListRow row = rows[index];
+
+			element.Bind(row, layout, listHasFocus: _hasFocus, iconContent: icons[index]);
+			Canvas.SetLeft(element, 0.0);
+			Canvas.SetTop(element, (row.Index * rowHeight) - ScrollOffset);
+			TreeListSeam.SetVisible(element, true);
 		}
 
 		bool isTopLevelChanged = UpdateNesting(rows);
