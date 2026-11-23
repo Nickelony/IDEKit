@@ -3,13 +3,17 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Host = Nickelony.Testing.AvaloniaToolkitTestHost;
 
 namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
 
 #else
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Host = Nickelony.Testing.WpfToolkitTestHost;
 
@@ -259,6 +263,31 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		Open(menu, owner);
 
 		Assert.AreEqual("icon:new", ((MenuItem)ItemsOf(menu)[0]!).Icon);
+
+		Close(menu);
+	}
+
+	[TestMethod]
+	public void CreateContextMenu_TakesTheImplicitContextMenuStyleOfTheHost()
+	{
+		using CommandSurface surface = CreateSurface(out _);
+
+		ContextMenu menu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["file.new"]);
+		Button owner = CreateOwner(menu);
+
+		// The host styles every context menu by its type, so the emitted menu takes the style without a reference to it.
+		var hostBrush = new SolidColorBrush(Colors.Magenta);
+
+#if AVALONIA
+		owner.Styles.Add(new Style(selector => selector.OfType<ContextMenu>()) { Setters = { new Setter(ContextMenu.BackgroundProperty, hostBrush) } });
+#else
+		owner.Resources[typeof(ContextMenu)] = new Style(typeof(ContextMenu)) { Setters = { new Setter(Control.BackgroundProperty, hostBrush) } };
+#endif // AVALONIA
+
+		using var window = Host.ShowInHostWindow(owner);
+		Open(menu, owner);
+
+		Assert.AreEqual(Colors.Magenta, ((SolidColorBrush)menu.Background!).Color);
 
 		Close(menu);
 	}

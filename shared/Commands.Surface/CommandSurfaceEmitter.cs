@@ -141,7 +141,7 @@ public static class CommandSurfaceEmitter
 	/// of that moment and the state of the commands then, and it opens on a right click and on the menu
 	/// key of the control it belongs to, which is the toolkit's own behavior for a <c>ContextMenu</c>. An empty list
 	/// does not open it. The surface follows the commands of an open menu until it closes, so the menu holds
-	/// nothing of the surface while it is closed.
+	/// nothing of the surface while it is closed. An implicit <c>ContextMenu</c> style of the host applies to it.
 	/// </remarks>
 	public static ContextMenu CreateContextMenu(
 		CommandSurface surface,
@@ -421,6 +421,12 @@ public static class CommandSurfaceEmitter
 	private sealed class EmittedContextMenu : ContextMenu
 	{
 		internal ContextMenuSession? Session { get; set; }
+
+		public EmittedContextMenu()
+		{
+			// WPF looks up an implicit style by the exact type of the element, so the subclass asks for the style of its base by reference.
+			SetResourceReference(StyleProperty, typeof(ContextMenu));
+		}
 
 		protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
 		{
