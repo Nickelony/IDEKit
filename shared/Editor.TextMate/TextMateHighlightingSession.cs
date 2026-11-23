@@ -356,6 +356,8 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 
 	void IModelTokensChangedListener.ModelTokensChanged(ModelTokensChangedEvent e)
 	{
+		LineList.RevalidateAcrossChanges(e);
+
 		if (Volatile.Read(ref _isDisposed) != 0 || LineColorsChanged is not { } handler)
 			return;
 

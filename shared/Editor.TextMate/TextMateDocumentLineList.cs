@@ -82,6 +82,12 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 	// work into a model that is already disposed. A change already inside the lock when Dispose runs still finishes.
 	private int _isDisposed;
 
+	// The tokenizer reads a line, tokenizes it without a lock, and then stores the tokens and marks the line valid, so a document
+	// change that lands in between has its invalidation overwritten by tokens of the text before the change. The generation counts
+	// the document changes, and each thread keeps the oldest generation at which it read a line since it last published tokens.
+	private readonly ThreadLocal<int> _oldestReadGeneration = new(static () => int.MaxValue);
+	private int _changeGeneration;
+
 	/// <param name="document">The document whose lines are tracked.</param>
 	internal TextMateDocumentLineList(TextDocument document)
 	{
@@ -116,6 +122,8 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 	{
 		lock (_syncRoot)
 		{
+			_oldestReadGeneration.Value = Math.Min(_oldestReadGeneration.Value, _changeGeneration);
+
 			// The empty line is a tolerant sentinel, not a real line: callers must pass an index in
 			// 0..GetNumberOfLines()-1, and this leniency exists only so the tokenizer's probe of a line a
 			// concurrent update has already removed completes.
@@ -153,6 +161,42 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 		_document.Changed -= HandleDocumentChanged;
 	}
 
+	/// <summary>
+	/// Invalidates the lines of a published token change again when a document change landed while the publishing
+	/// thread was tokenizing them.
+	/// </summary>
+	/// <param name="published">The token change that the model published from the calling thread.</param>
+	/// <remarks>
+	/// <para>
+	/// The model stores the tokens of a line without checking whether the line was invalidated after its text was read,
+	/// so a change that lands during the tokenization leaves the line valid with the tokens of the text
+	/// before the change, and nothing queues it again. The first line of a document that gets its text right
+	/// after tokenization starts is the usual victim.
+	/// </para>
+	/// <para>
+	/// Call it from the model's token-change listener, which the model invokes on the thread that tokenized the lines.
+	/// A call from a thread that read no line, or whose reads all followed the last change, does nothing.
+	/// </para>
+	/// </remarks>
+	internal void RevalidateAcrossChanges(ModelTokensChangedEvent published)
+	{
+		int oldestRead = _oldestReadGeneration.Value;
+
+		_oldestReadGeneration.Value = int.MaxValue;
+
+		if (Volatile.Read(ref _isDisposed) != 0 || oldestRead >= Volatile.Read(ref _changeGeneration))
+			return;
+
+		if (published.Ranges is not { Count: > 0 } ranges || ranges.Any(range => range.FromLineNumber < 1))
+		{
+			InvalidateLineRange(0, int.MaxValue - 1);
+			return;
+		}
+
+		foreach (var range in ranges)
+			InvalidateLineRange(range.FromLineNumber - 1, range.ToLineNumber - 1);
+	}
+
 	private void HandleDocumentChanged(object? sender, DocumentChangeEventArgs e)
 	{
 		int invalidatedStartLineIndex;
@@ -168,6 +212,7 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 				return;
 
 			(invalidatedStartLineIndex, invalidatedEndLineIndex) = ApplyChange(e);
+			_changeGeneration++;
 		}
 
 		// Enqueuing re-checks the flag because a dispose can land after the lock is released.
