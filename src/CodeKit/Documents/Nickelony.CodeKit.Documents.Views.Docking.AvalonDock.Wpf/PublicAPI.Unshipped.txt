@@ -1,6 +1,8 @@
 #nullable enable
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel!
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.AnchorId.get -> string?
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.AnchorId.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Content.get -> System.Windows.UIElement!
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Content.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.DockedPanel() -> void
@@ -11,12 +13,20 @@ Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.MinHeight.g
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.MinHeight.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.MinWidth.get -> double
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.MinWidth.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Relation.get -> Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Relation.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Side.get -> Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Side.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Size.get -> double
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Size.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Title.get -> string!
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Title.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind.Above = 2 -> Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind.Below = 1 -> Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind.Left = 3 -> Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind.Right = 4 -> Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind.TabbedWith = 5 -> Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanelRelationKind
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.AddPanel(Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel! panel) -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.CapturePanels() -> string!

@@ -23,14 +23,46 @@ public sealed record DockedPanel
 	public required UIElement Content { get; init; }
 
 	/// <summary>The edge the panel stands on until the user or a restored layout moves it.</summary>
+	/// <remarks>
+	/// A panel with an <see cref="AnchorId"/> stands on this edge only when its anchor is not in the layout.
+	/// </remarks>
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
+
+	/// <summary>
+	/// The <see cref="Id"/> of the panel this one stands beside, or <see langword="null"/> to use <see cref="Side"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The anchor is added before this panel, and a panel whose anchor is absent stands on its <see cref="Side"/>.
+	/// </para>
+	/// <para>
+	/// A floating anchor takes only a tab, so any other relation stands on <see cref="Side"/>.
+	/// </para>
+	/// <para>
+	/// An auto-hidden anchor hides this panel on the same edge, as a tab of its group or as a group beside it.
+	/// </para>
+	/// </remarks>
+	public string? AnchorId { get; init; }
+
+	/// <summary>
+	/// Where the panel stands by its <see cref="AnchorId"/>; defaults to <see cref="DockedPanelRelationKind.Below"/>.
+	/// </summary>
+	/// <remarks>
+	/// The value changes nothing while <see cref="AnchorId"/> is <see langword="null"/>.
+	/// </remarks>
+	public DockedPanelRelationKind Relation { get; init; } = DockedPanelRelationKind.Below;
 
 	/// <summary>
 	/// The width of a panel on the left or the right, or the height of a panel at the bottom,
 	/// in device-independent pixels.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The panel keeps the value until the user or a restored layout changes it.
+	/// </para>
+	/// <para>
+	/// A panel that starts a new row or column with its <see cref="AnchorId"/> shares the room equally with it instead.
+	/// </para>
 	/// </remarks>
 	public double Size { get; init; } = 250;
 

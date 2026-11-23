@@ -143,6 +143,9 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 
 	private void Place(LayoutAnchorable anchorable, DockedPanel panel)
 	{
+		if (panel.AnchorId is { } anchorId && Find(anchorId) is { } anchor && PlaceRelative(anchorable, panel, anchor))
+			return;
+
 		LayoutPanel root = manager.Layout.RootPanel;
 
 		root.Orientation = Orientation.Horizontal;
@@ -174,6 +177,83 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 				Center().Children.Add(new LayoutAnchorablePane(anchorable) { DockHeight = new GridLength(size) });
 				break;
 		}
+	}
+
+	// Stands a panel beside its anchor and tells whether it could: a floating anchor takes only a tab, and one without a place takes nothing.
+	private bool PlaceRelative(LayoutAnchorable anchorable, DockedPanel panel, LayoutAnchorable anchor)
+	{
+		// A hidden anchor has the root as its parent, and the container that it stood in is still in the layout while other panels keep it alive.
+		ILayoutContainer? container = anchor.IsHidden ? ((ILayoutPreviousContainer)anchor).PreviousContainer : anchor.Parent;
+
+		if (container is LayoutAnchorGroup autoHidden && autoHidden.Root == manager.Layout)
+		{
+			PlaceAutoHidden(anchorable, panel.Relation, autoHidden);
+			return true;
+		}
+
+		if (container is not LayoutAnchorablePane pane || pane.Root != manager.Layout)
+			return false;
+
+		if (panel.Relation == DockedPanelRelationKind.TabbedWith)
+		{
+			pane.Children.Add(anchorable);
+			return true;
+		}
+
+		if (pane.FindParent<LayoutFloatingWindow>() is not null || pane.Parent is not ILayoutOrientableGroup parent)
+			return false;
+
+		bool isVertical = panel.Relation is DockedPanelRelationKind.Below or DockedPanelRelationKind.Above;
+		bool isAfter = panel.Relation is DockedPanelRelationKind.Below or DockedPanelRelationKind.Right;
+
+		Orientation orientation = isVertical ? Orientation.Vertical : Orientation.Horizontal;
+
+		var added = new LayoutAnchorablePane(anchorable);
+
+		// A column that holds one pane takes the orientation of the relation. Any other column of the other orientation gets a group
+		// that holds the anchor pane and the new one, which takes the place and the size of the anchor pane.
+		if (parent.Orientation != orientation && parent.ChildrenCount == 1)
+			parent.Orientation = orientation;
+
+		int index = parent.IndexOfChild(pane);
+
+		if (parent.Orientation == orientation)
+		{
+			parent.InsertChildAt(isAfter ? index + 1 : index, added);
+
+			double size = double.IsFinite(panel.Size) && panel.Size > 0 ? panel.Size : 250;
+
+			if (isVertical)
+				added.DockHeight = new GridLength(size);
+			else
+				added.DockWidth = new GridLength(size);
+
+			return true;
+		}
+
+		// AvalonDock sizes the panes of a new group when it first lays the group out, so they share the room equally.
+		var group = new LayoutPanel { Orientation = orientation, DockWidth = pane.DockWidth, DockHeight = pane.DockHeight };
+
+		parent.ReplaceChild(pane, group);
+		group.Children.Add(pane);
+		group.Children.Insert(isAfter ? 1 : 0, added);
+
+		return true;
+	}
+
+	// An auto-hidden anchor has no pane, so the panel hides on its edge: as a tab of the group of the anchor, or as a group beside it.
+	private static void PlaceAutoHidden(LayoutAnchorable anchorable, DockedPanelRelationKind relation, LayoutAnchorGroup group)
+	{
+		if (relation == DockedPanelRelationKind.TabbedWith || group.Parent is not LayoutAnchorSide side)
+		{
+			group.Children.Add(anchorable);
+			return;
+		}
+
+		int index = side.IndexOfChild(group);
+		bool isAfter = relation is DockedPanelRelationKind.Below or DockedPanelRelationKind.Right;
+
+		side.InsertChildAt(isAfter ? index + 1 : index, new LayoutAnchorGroup { Children = { anchorable } });
 	}
 
 	// The column that holds the editor area above the bottom pane, made on the first panel that stands at the bottom.

@@ -220,10 +220,17 @@ window.Content = dock.Root;
   AvalonDock owns its size, auto-hide, and floating. `CapturePanels` returns the text that the serializer of
   AvalonDock writes, and that text holds the document panes as well. `RestorePanels` loads it, so the host
   saves the text beside the `EditorLayoutState` of `EditorLayout.Capture`.
+- **A panel stands beside another panel by `AnchorId` and `Relation`.** A `DockedPanelRelationKind` of `Below` or
+  `Above` puts it in the column of the anchor, `Left` or `Right` in its row, and `TabbedWith` makes it a tab of
+  the pane of the anchor. A column or row that runs the other way gets a group that holds the anchor pane and the new
+  one, which share the room equally. The anchor is added first. A panel whose anchor is absent stands on its `Side`,
+  and so does a panel whose anchor floats, because only `TabbedWith` joins a floating pane. A hidden anchor counts
+  while the pane that it left is in the layout. An auto-hidden anchor makes the panel auto-hide on the same edge,
+  as a tab of the group of the anchor or as a group beside it.
 - **A restore reattaches the panels.** `RestorePanels` reattaches each panel to its content by its id. It
   drops a saved panel that the application does not offer, and it adds a panel that the saved text lacks on
-  its own side. It sets the minimum size of each pane from the panels it holds, and it ignores every document
-  of the text.
+  its own side, or beside its anchor. It sets the minimum size of each pane from the panels it holds, and it
+  ignores every document of the text.
 - **A restore that fails leaves the layout as it was.** It throws for text that AvalonDock cannot read.
 - **A restore shows the editor area again.** The editor area is shown again in the new root of the library
   through a cleared map, so a floating window of the layout opens again.

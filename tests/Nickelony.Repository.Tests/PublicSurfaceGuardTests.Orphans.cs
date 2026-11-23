@@ -1302,6 +1302,11 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.Undo: UndoCaptureHandle",
 			"scenario: A host commits the capture of a change when the change succeeded and disposes it when the change failed (UndoGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views.Docking.AvalonDock.Wpf: DockedPanelRelationKind",
+			"scenario: A host stacks one panel below another in the same column, or makes it a tab of the pane of another panel, without writing the layout text of AvalonDock (DockingGuide)."
 		)
 	);
 }

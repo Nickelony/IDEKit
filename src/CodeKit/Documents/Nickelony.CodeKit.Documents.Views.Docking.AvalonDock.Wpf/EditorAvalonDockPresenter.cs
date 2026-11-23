@@ -185,16 +185,31 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	private static DependencyObject? Parent(DependencyObject element) =>
 		element is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
 
-	/// <summary>Adds a panel around the editor area and shows it.</summary>
+	/// <summary>Adds a panel around the editor area, on its side or beside its anchor, and shows it.</summary>
 	/// <param name="panel">The panel.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="panel"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">A panel with the same id was added before.</exception>
+	/// <exception cref="ArgumentException">
+	/// A panel with the same id was added before, or <see cref="DockedPanel.AnchorId"/> names the panel itself.
+	/// </exception>
+	/// <exception cref="InvalidEnumArgumentException">
+	/// <see cref="DockedPanel.Relation"/> is not a member of <see cref="DockedPanelRelationKind"/>.
+	/// </exception>
+	/// <remarks>
+	/// A panel without an <see cref="DockedPanel.AnchorId"/> stands on <see cref="DockedPanel.Side"/>, and a panel
+	/// with one stands beside that panel by <see cref="DockedPanel.Relation"/>.
+	/// </remarks>
 	public void AddPanel(DockedPanel panel)
 	{
 		ArgumentNullException.ThrowIfNull(panel);
 
 		if (_panels.Contains(panel.Id))
 			throw new ArgumentException($"A panel with the id '{panel.Id}' exists.", nameof(panel));
+
+		if (panel.AnchorId == panel.Id)
+			throw new ArgumentException($"The panel '{panel.Id}' cannot be its own anchor.", nameof(panel));
+
+		if (!Enum.IsDefined(panel.Relation))
+			throw new InvalidEnumArgumentException(nameof(panel), (int)panel.Relation, typeof(DockedPanelRelationKind));
 
 		_panels.Add(panel);
 	}
