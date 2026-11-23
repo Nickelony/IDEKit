@@ -181,6 +181,41 @@ public sealed class EditorThemeColorApplierTests
 	}
 
 	[TestMethod]
+	public void Dispose_AValueThatTheHostWroteBetweenTwoApplies_SurvivesTheDisposalOfBoth()
+	{
+		var resources = CreateResources();
+		Brush original = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		Brush hostBrush = new SolidColorBrush(Color.FromRgb(9, 8, 7));
+		resources[EditorResourceKeys.EditorSurfaceBackground] = original;
+
+		IDisposable first = ApplyBackground(resources, ArgbColor.Black);
+		resources[EditorResourceKeys.EditorSurfaceBackground] = hostBrush;
+		IDisposable second = ApplyBackground(resources, ArgbColor.White);
+
+		first.Dispose();
+		second.Dispose();
+
+		Assert.AreSame(hostBrush, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
+	[TestMethod]
+	public void Dispose_AKeyThatTheHostRemovedBetweenTwoApplies_StaysRemovedAfterTheDisposalOfBoth()
+	{
+		var resources = CreateResources();
+		Brush original = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		resources[EditorResourceKeys.EditorSurfaceBackground] = original;
+
+		IDisposable first = ApplyBackground(resources, ArgbColor.Black);
+		resources.Remove(EditorResourceKeys.EditorSurfaceBackground);
+		IDisposable second = ApplyBackground(resources, ArgbColor.White);
+
+		first.Dispose();
+		second.Dispose();
+
+		Assert.HasCount(0, resources);
+	}
+
+	[TestMethod]
 	public void Dispose_AValueThatTheHostWroteOverAKeyThatExisted_IsNotReplacedByTheValueFromBefore()
 	{
 		var resources = CreateResources();

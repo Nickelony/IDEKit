@@ -322,11 +322,16 @@ public static class EditorThemeColorApplier
 
 			if (position < live.Count - 1)
 			{
-				// A later write holds the key, so what this one would put back is what that one puts back when it is disposed.
+				// A later write holds the key, so what this one would put back is what that one puts back when it is disposed. That holds only
+				// when the later write replaced this one's brush: when the host wrote or removed the key in between, the later write recorded
+				// the host's value, which stays.
 				WriteState next = live[position + 1];
 
-				next.Existed = state.Existed;
-				next.Previous = state.Previous;
+				if (next.Existed && ReferenceEquals(next.Previous, state.Brush))
+				{
+					next.Existed = state.Existed;
+					next.Previous = state.Previous;
+				}
 			}
 			else if (HoldsOwn(resources, state.Key, out object? current) && ReferenceEquals(current, state.Brush))
 			{
