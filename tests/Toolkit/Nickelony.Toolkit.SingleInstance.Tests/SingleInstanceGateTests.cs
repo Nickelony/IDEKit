@@ -220,6 +220,27 @@ public sealed class SingleInstanceGateTests
 		Assert.AreEqual(SingleInstanceSendOutcome.HeldByAnotherOwner, await SingleInstanceGate.SendAsync(name, ["x"], Token));
 	}
 
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task ASquatterOfLowIntegrityOnThePipeName_IsReportedAsHeldByAnotherOwner_AndNeverSeesTheArguments()
+	{
+		string name = UniqueName();
+
+		// No instance runs, and a process of low integrity of the same user serves the name, so the owner check of the client passes.
+		await using NamedPipeServerStream squatter = FakeLowIntegrityServer.Serve(SingleInstanceGate.PipeNameOf(name));
+
+		Task accepted = squatter.WaitForConnectionAsync(Token);
+
+		Assert.AreEqual(SingleInstanceSendOutcome.HeldByAnotherOwner, await SingleInstanceGate.SendAsync(name, ["a-level-of-the-user.prj2"], Token));
+
+		await accepted;
+
+		// The hand-over hung up before it wrote the arguments, so the squatter reads the end of the stream.
+		Assert.AreEqual(0, await ReadOrZeroAsync(squatter));
+	}
+
 	[SupportedOSPlatform("windows")]
 	private static NamedPipeServerStream CreatePipeClosedToTheCurrentUser(string pipeName)
 	{

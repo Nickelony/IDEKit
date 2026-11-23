@@ -234,8 +234,9 @@ public sealed class SingleInstanceGate : IDisposable
 	/// A hand-over that finds no owner, or gets no acknowledgment, within five seconds
 	/// ends as <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance may then call
 	/// <see cref="TryAcquire"/> again to become the owner. A pipe of the name that belongs to another user
-	/// or to an elevated process ends as <see cref="SingleInstanceSendOutcome.HeldByAnotherOwner"/>, which no owner
-	/// of this user causes, so the instance can start without the gate.
+	/// or to an elevated process, or a pipe that a process of lower integrity serves, ends as
+	/// <see cref="SingleInstanceSendOutcome.HeldByAnotherOwner"/>, which no owner of this user causes, so the instance can start
+	/// without the gate. The hand-over writes nothing to such a pipe.
 	/// </remarks>
 	public static async Task<SingleInstanceSendOutcome> SendAsync(
 		string appName,
@@ -253,6 +254,11 @@ public sealed class SingleInstanceGate : IDisposable
 		try
 		{
 			await client.ConnectAsync((int)s_connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
+
+			// The arguments can name files, and a process of low integrity can serve the name while no instance runs, so the label of the server
+			// is checked before anything is written.
+			UserPipe.VerifyServer(client);
+
 			await SingleInstanceMessageCodec.WriteAsync(client, arguments, cancellationToken).ConfigureAwait(false);
 
 			byte[] acknowledgment = new byte[1];

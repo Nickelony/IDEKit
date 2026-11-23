@@ -4,24 +4,26 @@ using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 
-namespace Nickelony.Toolkit.Commands.Mcp.Tests;
+namespace Nickelony.Toolkit.Testing;
 
 /// <summary>
-/// Serves a pipe name as a process of low integrity would while the bridge is off: the same user owns it, and its label is low.
+/// Serves a pipe name as a process of low integrity would while the application is off: the same user owns it, and its label is low.
 /// </summary>
 /// <remarks>
 /// A process of low integrity creates its pipe with the low label. The squatter labels the pipe of the test process the same way, which a
-/// process may do for a level at or below its own, and which needs no privilege.
+/// process may do for a level at or below its own, and which needs no privilege. A pipe that the process creates with an explicit label
+/// would do as well, but a label that the pipe gets after its creation is the one the managed pipe security can set.
 /// </remarks>
 [SupportedOSPlatform("windows")]
 internal static class FakeLowIntegrityServer
 {
 	private const uint LabelSecurityInformation = 0x10;
 
-	/// <summary>Creates the server end of a pipe and gives it the low integrity label.</summary>
+	/// <summary>Creates the server end of a pipe and gives it an integrity label.</summary>
 	/// <param name="pipeName">The name of the pipe.</param>
+	/// <param name="levelAlias">The SDDL alias of the level of the label; <c>LW</c> is low and <c>ME</c> is medium.</param>
 	/// <returns>The server end, which the caller disposes.</returns>
-	public static NamedPipeServerStream Serve(string pipeName)
+	public static NamedPipeServerStream Serve(string pipeName, string levelAlias = "LW")
 	{
 		var security = new PipeSecurity();
 
@@ -44,14 +46,14 @@ internal static class FakeLowIntegrityServer
 			additionalAccessRights: PipeAccessRights.TakeOwnership
 		);
 
-		SetLowLabel(server.SafePipeHandle.DangerousGetHandle());
+		SetLabel(server.SafePipeHandle.DangerousGetHandle(), levelAlias);
 
 		return server;
 	}
 
-	private static void SetLowLabel(IntPtr handle)
+	private static void SetLabel(IntPtr handle, string levelAlias)
 	{
-		if (!ConvertStringSecurityDescriptorToSecurityDescriptor("S:(ML;;NW;;;LW)", 1, out IntPtr descriptor, out _))
+		if (!ConvertStringSecurityDescriptorToSecurityDescriptor($"S:(ML;;NW;;;{levelAlias})", 1, out IntPtr descriptor, out _))
 			throw new InvalidOperationException("The label descriptor cannot be built.");
 
 		try

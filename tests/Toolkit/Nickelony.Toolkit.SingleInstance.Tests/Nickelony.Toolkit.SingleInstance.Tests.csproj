@@ -29,6 +29,7 @@
 	</Target>
 
 	<ItemGroup>
+		<Compile Include="..\TestSupport\FakeLowIntegrityServer.cs" Link="TestSupport\FakeLowIntegrityServer.cs" />
 		<Compile Include="..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
 		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 		<Compile Include="..\TestSupport\RecordingUiDispatcher.cs" Link="TestSupport\RecordingUiDispatcher.cs" />
