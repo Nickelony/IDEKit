@@ -258,9 +258,10 @@ public sealed class EditorLayout
 	/// <paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.
 	/// </exception>
 	/// <remarks>
-	/// <see cref="Open"/> with <c>isPreview</c> replaces the preview tab of its group, so a host that wants a lookup
-	/// beside its code opens it here instead. The new group holds a tab of its own even when another group shows
-	/// the document already.
+	/// <see cref="Open"/> with <c>isPreview</c> replaces the preview tab of its group, so a host that wants
+	/// a lookup beside its code opens it here instead. The new group holds a tab of its own even when another group
+	/// shows the document already. Every call makes a new group, so a host that opens a lookup more than once keeps
+	/// the <see cref="EditorTab.Group"/> of the first tab and opens the later lookups into it with <see cref="Open"/>.
 	/// </remarks>
 	public EditorTab OpenBeside(
 		DocumentUri documentUri,

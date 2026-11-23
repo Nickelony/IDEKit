@@ -41,8 +41,8 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   on the first edit of a preview tab.
 - **`OpenBeside` opens a preview tab into a new group.** It makes a group beside another group and shows the
   document in it, so a lookup that opens beside the code leaves the preview tab of the code group alone.
-  The new tab belongs to the new group, which `EditorTab.Group` names, and later previews of that group go
-  through `Open` with its group.
+  The new tab belongs to the new group, which `EditorTab.Group` names. Every call makes a new group, so a host that
+  opens a lookup more than once keeps that group and opens the later previews into it through `Open` with its group.
 
 > [!WARNING]
 > The layout closes a replaced preview tab without asking, so a preview tab that was edited and not kept open
