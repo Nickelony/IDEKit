@@ -361,3 +361,12 @@ B1, B2 and B4 with probe tests before they were fixed.
 - **B10**, nit. The comment of `RequestAttemptRunner.RecordTimeout` stated the cap of the due moment unclearly. Fixed in
   `1514c3e4e`.
 - **Version.** `0e47c11e6` versions the packages `1.0.0-preview.64`.
+- **Test count.** The first full run of `preview.64` reported 27,732 passed against 28,704 for `bd81a6ff4`, with the same 110 skipped
+  tests. The whole gap was one project: the test host of `Nickelony.CodeKit.Editor.Wpf.Tests` crashed in WPF
+  (`UCEERR_RENDERTHREADFAILURE` in the render thread of a window of the test) after 325 of its 1,314 tests, which the summary
+  line of `dotnet test` still shows as `Passed!`. The project passes all 1,314 tests alone and in a second full run, so the
+  crash is the environment and not a change of this review: no category, filter or discovery change dropped a test. The second
+  full run of `609466a9f` reported 28,721 passed, 0 failed, 110 skipped, and no aborted run. Against `bd81a6ff4` the differences
+  are the 17 new tests (AvalonDock relation +12, Avalonia completion +2, tree list +1, message box +2); a flaky failure in the
+  language-feature WPF suite of the baseline run did not recur. A run is read for the line `Test Run Aborted` as well as for
+  the totals. No shipped code changed, so the packages stay `1.0.0-preview.64`.
