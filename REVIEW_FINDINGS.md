@@ -1109,3 +1109,107 @@ and the find bar. Each item is its own commit, and the version `1.0.0-preview.71
   suffix on a capped count, as the find widget does), and the sample was not driven through the agent bridge.
 - **Test count.** The full run of the solution reported 29,099 passed, 0 failed and 110 skipped tests in 102 test projects, and no run was aborted. The one change of the tree after that run is this record.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the 98 packages of `1.0.0-preview.71`.
+
+## Verification of preview.71 (Opus)
+
+Independent review of `08c6e740d..5516cb0ac` (9 commits). Read the full diff, ran the touched test classes on both engines, and ran cheap
+mutations against the source (each reverted with `git checkout`; no code change is committed). Line numbers are those of `5516cb0ac`.
+
+### Findings
+
+1. **Medium. Avalonia: Tab through the find bar no longer shows the focus ring.** `shared/Editor/FindReplace/FindBar.Common.cs:1107` and
+   `:1109` call `Focus()` with no navigation method. Avalonia sets `:focus-visible` only for `NavigationMethod.Tab` or `Directional`, and the
+   bar's tunnel `KeyDown` handler now handles Tab before the engine's own keyboard navigation, so the `:focus-visible` styles of
+   `Themes/FindBar.axaml:346` (flat buttons) and `:390` (chevron) never apply. A keyboard user who tabs to the match switches, the steps, close
+   or the replace buttons sees no focus indicator; before this batch the engine's Tab navigation showed it. Confirmed with a throwaway probe in
+   the Avalonia test project: after two `MoveFocus(false)` calls the match case switch has the focus and no `:focus-visible`;
+   `Focus(NavigationMethod.Tab)` on the same control sets it. WPF is unaffected (its `ShowsFocusBorder` reads the most recent input device).
+   Fix: move the focus call behind the engine seam and pass `NavigationMethod.Tab` on Avalonia, also for the editor at either end; pin it with a
+   test that reads `:focus-visible` after `MoveFocus`.
+2. **Medium. The "press inside the popup" tests do not pin the inside filter.** With `IsInside` forced to `false` in both `PopupSeam`s
+   (`Avalonia/Presentation/PopupSeam.cs:74`, `Wpf/Presentation/PopupSeam.cs:73`) every test still passes on both engines, including
+   `Hover_PointerPressedInsideThePopup_KeepsThePopupOpen`, `SignatureHelp_PointerPressedInsideThePopup_KeepsThePopupOpen` and
+   `CompletionPopupClosingTests.PointerPressedInTheList_KeepsThePopupOpen`. A press raised on the chrome, the frame or the list never reaches the
+   text area's route (the WPF popup has no logical parent; the Avalonia popup root routes to the `Popup`, which has no visual parent), so the tests
+   pass whether or not the filter works. Either the filter is dead code in both engines, or the real route differs from the test's and nothing
+   guards it. Fix: raise the press on the text area with a source inside the chrome (WPF `Source`/`OriginalSource`, Avalonia `source:`) so the
+   filter is exercised, or drop the filter and record that a press in a popup never routes to the text area.
+3. **Low. The removal of the press handler is not pinned.** Deleting `_pointerPress?.Dispose()` from `FeaturePopupPresenter.Close`
+   (`FeaturePopupPresenter.cs:270`) and from both `CompletionPopupSession.UnsubscribeFromEngine` passes all 123 popup tests per engine.
+   `SignatureHelp_PressSubscriptionOfAClosedPopup_IsRemoved` and `PointerPressedAfterTheCloseOfThePopup_ClosesNothingAgain` cannot fail, because
+   a press on a closed popup is a no-op either way. A regression would add one `PreviewMouseDown`/`PointerPressed` handler to the text area per show
+   for the life of the editor. Fix: an internal "has press subscription" probe on the presenter and the session, asserted after the close.
+4. **Low. The scroll guard of the hover is not pinned.** Removing `if (_textArea.TextView.ScrollOffset != _scrollOffset)`
+   (`FeaturePopupPresenter.cs:298`) passes all 1123 tests of the WPF language-features project. The comment says the view raises
+   `ScrollOffsetChanged` for a layout that keeps its offset; if that holds, a regression closes every hover on such a layout. Fix: a test that
+   raises the event with an unchanged offset (a re-measure, or the same offset set again) and asserts the hover stays.
+5. **Low. A hover request in flight survives a caret move.** Only a press, a text change (the context version is `DocumentVersion`,
+   `HoverControllerFactory.cs:114`) and a new pointer offset supersede a request. The popup's `CaretMove` close applies only once it is open, so
+   with the pointer at rest over a word, an arrow key pressed while the provider is still answering is followed by the hover opening. Visual Studio
+   Code's `_onKeyDown` hides the hover and cancels the computation. Fix: cancel the in-flight request on `Caret.PositionChanged` in the factory
+   wiring, or fold a caret version into the context version.
+6. **Low. `_isButtonDown` has no self-healing path.** `HoverPointerSource.cs:85` is cleared only by a release or a capture loss seen by the text area,
+   or by a leave. In Avalonia `PointerCaptureLost` is a direct event of the text area, so a capture held by another element is not seen. A press whose
+   release goes elsewhere while the pointer stays over the text area leaves the hover off until the next leave or press. Not reproduced; a
+   defensive gap. Fix: clear the flag on a move that reports no pressed button (WPF `MouseEventArgs` button states, Avalonia
+   `GetCurrentPoint(...).Properties`).
+7. **Low. The factory attaches the overlay a second time for a host that already did.** `DiagnosticsControllerFactory.cs:160` attaches whenever
+   `Layer` is still `Selection`. A host that reads the new public `AttachAboveSelection()` and calls it inside `configureRenderer` gets
+   `InvalidOperationException` from `Create`, and its own subscription keeps the layer in the view. A host that wants the old below-selection
+   drawing in the selection layer has no opt-out; only another layer turns the overlay off. Fix: skip the attach when the renderer has an overlay
+   already (an internal `IsAboveSelection`), and say in the parameter doc that `configureRenderer` must not attach it.
+8. **Low (behaviour change for hosts).** The factory's renderer is no longer in `TextView.BackgroundRenderers`, and assigning `renderer.Layer`
+   after `Create` no longer moves the underlines. A host that finds the renderer through `BackgroundRenderers.OfType<DiagnosticsRenderer>()`, or that
+   hides the underlines by removing it, now does nothing. TombIDE has no such code (searched). Fix: a release note in the changelog, not only the
+   guide bullet.
+9. **Medium (TombIDE adoption, not a library bug).** TombIDE fills `FindBarLabels` from `TombLib/TombLib.WPF/Resources/Localization/EN/TombIDE.json`,
+   which holds the old English texts (`Replace with`, `Match case`, `Show replace`, `Shift+Enter`, `Enter`, `Esc`, ...). The host values win, as the
+   batch intends, so TombIDE keeps the old capitalisation and key texts, and the two new members `FindBoxPlaceholder` and `ReplaceBoxPlaceholder`
+   have no key, so `ControlStringsTests.EveryTextOfAFilledRecord_HasAKeyInTheStringTable` fails on adoption. `Searching` is now the tooltip of the
+   counter, which shows `UnknownPosition`. Fix in TombIDE: add the two keys and update the English values when adopting preview.71.
+10. **Low (pre-existing, more reachable now).** Enter on a focused button of the bar steps to the next match instead of activating the button.
+    The bar's `PreviewKeyDown` (WPF `FindBar.cs:256`) and tunnel `KeyDown` (Avalonia `FindBar.cs:194`) report every focus outside the replace box as
+    `FindBox`, so Enter on Close, Replace All, the selection scope switch or Replace runs `Step`. The new Tab order makes those buttons a normal
+    keyboard stop. Visual Studio Code activates the focused button. Fix: treat Enter as a step only while the focus is within the query box (and as
+    replace within the replace box), and let a focused button handle it.
+11. **Low. Previous and next are disabled while a background search runs.** `FindBar.Common.cs:509` requires `!Controller.IsSearching`. In a
+    document large enough for the background search, every edit or keystroke that goes over the budget flashes both buttons disabled, and when one
+    of them holds the keyboard focus (reachable by Tab now) the engines move the focus off the disabled control and out of the bar, so Esc and Tab no
+    longer reach it. The find widget enables them from the match count only. Fix: keep the last finished state while a search runs.
+12. **Low (accessibility).** The default `ReplaceBoxName` (`FindBarLabels.cs:17`) is now `Replace`, the same name as the Replace button, so the group
+    holds an edit and a button with the same UI Automation name. The counter, a polite live region, now announces `No results` at each open with an
+    empty query and `?` at the start of each background search (it said `Searching...`). Fix: keep a distinct box name or add help text, and skip
+    the live-region event for the empty-query and searching states.
+13. **Low (engine divergence).** The WPF placeholder is an internal attached property (`Wpf/FindReplace/FindBar.cs:64`), so a host that replaces
+    the WPF template cannot bind it from XAML, while an Avalonia template binds the public `Watermark`. The WPF placeholder is also not exposed to
+    UI Automation. Fix: make the attached property public, or set `AutomationProperties.HelpText` from it as well.
+14. **Nit. The Tab tests call `MoveFocus` directly.** The key wiring at `FindBar.Common.cs:1018` is untested, and the tests assert that the walk
+    did not wrap, not that the editor got the focus. `MoveFocus` also returns `true` when the `Focus()` call fails, which swallows the Tab. Fix: raise
+    a Tab through the bar and assert `editor.TextArea.IsKeyboardFocusWithin` at either end.
+15. **Nit.** `shared/Editor/Diagnostics/DiagnosticsRenderer.cs:529` has a blank line right after the opening brace of `DrawUnderlines`, left from
+    the extraction.
+16. **Nit (doc).** `docs/EditorUsageVisualsGuide.md:136` says that assigning a pen does not redraw, but every pen setter calls `Invalidate()`. The
+    text predates the batch; the bullet just above it was rewritten in this batch.
+
+### Checked and sound
+
+- `FeaturePopupPresenter`: the caret, scroll, press, text and document subscriptions are added once on open and removed in `Close`; a show over an
+  open popup subscribes nothing again and recaptures the scroll offset. The press is read in the preview or tunnel stage with handled events
+  included, before the caret moves; any WPF button closes.
+- In-flight hover after a press: the press supersedes the request, and the completion re-checks `GetHoveredOffset`. Removing `!_isButtonDown` from
+  `GetHoveredOffset` fails `PointerPressed_WhileARequestIsInFlight_RejectsItsResult` and
+  `GetHoveredOffset_WhileAPointerButtonIsDown_ReturnsNullUntilItIsReleased` on both engines. The 300 ms grace matches the code and the guide. The grace
+  that the press arms runs after the close and finds nothing to hide.
+- `DiagnosticsOverlay`: inserted above the selection layer and below the text, not hit-testable, unsubscribes from the view on dispose, the detach is
+  idempotent (reference guard), the factory's `Detach` disposes it, no double draw when the renderer is also a background renderer, and a document
+  replacement keeps the layer valid (same view). Moving the layer to `Below` fails `Draw_UnderASelectionThatCoversTheRange_StillShowsTheUnderline`
+  on both engines.
+- `EditorThemeColorApplier.Release`: walked apply A / host H / apply B, A / host removal / B, A/B/C released in and out of order, and reverse order;
+  all leave the right value. Restoring the unconditional hand-off fails both new tests.
+- `TreeListFileClipboard` test hosts release the window or the lock when the constructor throws (test-only change). The contrast test reads real
+  brushes and fails on a missing one rather than passing.
+- Find bar: host label overrides still win; the new members are in `PublicAPI.Unshipped.txt` on all three projects; the `Shift+F3`, `F3` and
+  `Escape` texts name keys the bar handles; the WPF and Avalonia placeholders hide while the box has text; the navigation guide matches the code.
+- Test runs on this tree: language features WPF 1123 passed (full project); filtered popup, hover, completion, diagnostics, breadcrumb and contrast
+  classes WPF 100 and Avalonia 95 passed; editor find bar, renderer and theme classes WPF 174 and Avalonia 171 passed; `FindBarLabelsTests` 8 passed.
+- Not checked: real-input behaviour in a running host (no TombIDE run), Avalonia capture semantics during a selection drag outside the view.
