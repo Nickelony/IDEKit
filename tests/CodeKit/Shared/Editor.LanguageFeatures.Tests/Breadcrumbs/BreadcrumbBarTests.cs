@@ -320,6 +320,44 @@ public sealed class BreadcrumbBarTests
 	}
 
 	[TestMethod]
+	public void IconFactory_ForASymbol_ShowsTheIconBeforeTheNameOfItsSegmentAndInItsEntryOfTheList()
+	{
+		DocumentSymbol first = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+		DocumentSymbol second = new("second", DocumentSymbolKind.Function, TextRange.FromBounds(6, 12));
+		DocumentSymbolPathSegment segment = new(first, [first, second]);
+
+		var bar = new BreadcrumbBar();
+
+		bar.ShowPath([segment]);
+
+		Assert.AreEqual("first", bar.Segments.Children.OfType<Button>().Single().Content, "Without a factory a segment shows its name.");
+
+		var created = new List<DocumentSymbol>();
+
+		bar.IconFactory = symbol =>
+		{
+			created.Add(symbol);
+
+			return symbol.Name == "first" ? new Border() : null;
+		};
+
+		var content = (StackPanel)bar.Segments.Children.OfType<Button>().Single().Content!;
+
+		Assert.IsInstanceOfType<Border>(content.Children[0]);
+		Assert.AreEqual("first", ((TextBlock)content.Children[1]).Text);
+
+		ContextMenu menu = bar.CreateMenu(segment);
+
+		Assert.IsInstanceOfType<Border>(((MenuItem)menu.Items[0]).Icon);
+		Assert.IsNull(((MenuItem)menu.Items[1]).Icon, "A symbol that has no icon shows none.");
+		Assert.AreEqual(3, created.Count, "The factory ran once for the segment and once for each entry.");
+
+		bar.IconFactory = null;
+
+		Assert.AreEqual("first", bar.Segments.Children.OfType<Button>().Single().Content);
+	}
+
+	[TestMethod]
 	public void CreateMenu_ListsTheSiblingsAndTakesTheKeyedStyle()
 	{
 		DocumentSymbol first = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));

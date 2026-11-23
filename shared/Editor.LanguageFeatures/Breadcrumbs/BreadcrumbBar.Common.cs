@@ -1,10 +1,14 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 #if AVALONIA
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Layout;
+using Avalonia.Media;
+using Element = Avalonia.Controls.Control;
 using FontWeights = Avalonia.Media.FontWeight;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
@@ -14,6 +18,9 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Media;
+using Element = System.Windows.UIElement;
 using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
@@ -61,6 +68,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// The bar creates its segments itself, so a test or a host reads and configures them without a template.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// With an <see cref="IconFactory"/>, each segment and each entry of a list shows the icon of its symbol
+/// before its name.
+/// </description>
+/// </item>
 /// <item><description>The bar must be created and used on the thread that owns it.</description></item>
 /// <item>
 /// <description>
@@ -78,9 +91,14 @@ public sealed partial class BreadcrumbBar
 	/// <summary>The name that assistive technology reads for a bar that the host did not name.</summary>
 	internal const string AutomationName = "Breadcrumbs";
 
+	// The width and the height of an image that the icon factory returns.
+	private const double IconSize = 16.0;
+
 	private readonly StackPanel _segments = new() { Orientation = Orientation.Horizontal };
 
 	private ContentPresenter? _segmentsHost;
+
+	private Func<DocumentSymbol, object?>? _iconFactory;
 
 	private string _separator = "›";
 	private string _fileName = string.Empty;
@@ -107,6 +125,32 @@ public sealed partial class BreadcrumbBar
 				return;
 
 			_separator = value;
+
+			BuildSegments();
+		}
+	}
+
+	/// <summary>
+	/// The function that creates the icon of a symbol, which a segment and an entry of a list show before the name;
+	/// defaults to <see langword="null"/>, which shows names only.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The function returns an element, or an image (an <c>ImageSource</c> in WPF and an <c>IImage</c> in Avalonia)
+	/// that the bar draws at 16 by 16, or <see langword="null"/> for a symbol that has no icon. It runs on the thread
+	/// of the bar, once for the segment and once for the entry of the symbol in a list, so it returns a new element
+	/// for each call; an image may be shared.
+	/// </para>
+	/// <para>
+	/// A change builds the segments on show again.
+	/// </para>
+	/// </remarks>
+	public Func<DocumentSymbol, object?>? IconFactory
+	{
+		get => _iconFactory;
+		set
+		{
+			_iconFactory = value;
 
 			BuildSegments();
 		}
@@ -202,7 +246,7 @@ public sealed partial class BreadcrumbBar
 
 	private Button CreateSegment(DocumentSymbolPathSegment segment)
 	{
-		Button button = CreateButton(segment.Symbol.Name);
+		Button button = CreateButton(CreateSegmentContent(segment.Symbol));
 
 		button.Click += (_, _) => OpenList(button, segment);
 
@@ -229,9 +273,57 @@ public sealed partial class BreadcrumbBar
 		return gap;
 	}
 
-	private Button CreateButton(string text)
+	// A segment of a symbol with no icon keeps the plain name. With one, the content is the icon and the name side by side, and the name takes
+	// the foreground of the segment, because a text block that inherits its foreground takes the one that an implicit TextBlock style of the host sets.
+	private object CreateSegmentContent(DocumentSymbol symbol)
 	{
-		var button = new Button { Content = text, Focusable = false };
+		if (CreateIcon(symbol) is not { } icon)
+			return symbol.Name;
+
+		var name = new TextBlock { Text = symbol.Name, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(left: 4, top: 0, right: 0, bottom: 0) };
+
+#if AVALONIA
+		name.Bind(
+			TextBlock.ForegroundProperty,
+
+			new Binding(nameof(Button.Foreground))
+			{
+				RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(Button) },
+			}
+		);
+#else
+		name.SetBinding(
+			TextBlock.ForegroundProperty,
+			new Binding(nameof(Button.Foreground)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1) }
+		);
+#endif // AVALONIA
+
+		var panel = new StackPanel { Orientation = Orientation.Horizontal };
+
+		panel.Children.Add(icon);
+		panel.Children.Add(name);
+
+		return panel;
+	}
+
+	// The element of the icon of a symbol, or null when the factory has none. An image is drawn at the size of an icon of a menu.
+	private Element? CreateIcon(DocumentSymbol symbol)
+	{
+		return _iconFactory?.Invoke(symbol) switch
+		{
+			Element element => element,
+#if AVALONIA
+			IImage image => new Image { Source = image, Width = IconSize, Height = IconSize, VerticalAlignment = VerticalAlignment.Center },
+#else
+			ImageSource image => new Image { Source = image, Width = IconSize, Height = IconSize, VerticalAlignment = VerticalAlignment.Center },
+#endif // AVALONIA
+			_ => null,
+		};
+	}
+
+	private Button CreateButton(object content)
+	{
+		var button = new Button { Content = content, Focusable = false };
 
 		ApplySegmentStyle(button);
 
@@ -279,6 +371,9 @@ public sealed partial class BreadcrumbBar
 			var item = new MenuItem { Header = new TextBlock { Text = sibling.Name } };
 
 			AutomationProperties.SetName(item, sibling.Name);
+
+			if (CreateIcon(sibling) is { } icon)
+				item.Icon = icon;
 
 			// The symbol of the segment stands out, so the list shows where the caret is among its siblings.
 			if (ReferenceEquals(sibling, segment.Symbol))
