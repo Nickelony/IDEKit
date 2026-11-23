@@ -516,3 +516,6 @@ reference with 200,000 random pairs and every bound from 0 to 7 (no mismatch), a
 - **Outcome.** All eight findings are fixed. The delegate changed its shape as the verdict asked, so TombIDE builds on `1.0.0-preview.66`, which
   carries the context, and not on `preview.65`.
 - **Version.** `f05eef474` versions the packages `1.0.0-preview.66`.
+- **Test count.** The full run of the solution after the last change of code reported 28,883 passed, 0 failed and 110 skipped tests in 102 test projects,
+  and no run was aborted. One earlier full run failed `Typing_OverALongList_RealizesOnlyTheVisibleRows` of the WPF quick pick, which waits for the dispatcher for
+  15 seconds and timed out under the load of the whole run; it passes alone and in the next full run, and nothing it reads changed.
