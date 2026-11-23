@@ -552,17 +552,59 @@ in the probe worktree is longer than the Windows path limit; by reading, the fir
   file whose accented bytes happen to form valid UTF-8, which now reloads as UTF-8. Either add the encoding that the document last decoded
   or wrote to the fallback when the selector returns `null`, or state in the remarks and the guide that `NoBomEncodings` must hold every
   encoding the selector can return, and set it in the example.
+  Fixed in `2c4c878b5`: a read of the document that names no encoding, and a conflict resolution that adopts the disk, add the no-BOM
+  encoding that the baseline last decoded or wrote to the end of the candidates when the selector's list or the fallback lacks it. The
+  scenario of the finding is a test: an ASCII file opens as Windows-1252, an accent typed and committed gives `63 61 66 E9`, another
+  editor appends a line, and the reload and the resolution with the disk both succeed; the reload test fails against the old code.
+  The remarks of `SelectNoBomEncodings` and the guide say so.
 - **J2**, nit. The remarks of `IconFactory` (`TreeListView.Common.cs:231`) and the guide (`TreeListGuide.md:238`) say that a host may
   cache an element "per key", right after the sentence that caches an image by its icon key. An element cached per icon key is returned
   for two visible rows of the same kind, such as two folders, so the second place takes it from the first: Avalonia throws as H4 described,
   and WPF moves it, so the first folder shows no icon. Say per row key (`TreeListRow.Key`).
+  Fixed in `74c2e6701`: the remarks and the guide say that a host caches one frozen image for each icon key and, for an element, one
+  element for each row key, never for each icon key, because two visible rows of one kind share an icon key and an element has one place.
 - **J3**, nit. `_icons` (`TreeListView.Common.cs:108`, `357-385`) only grows and is never cleared, so after the visible rows shrink, and
   after `Dispose`, the view still references the images and elements of rows that are gone, which H5 removed from the places. Clear the
   entries from `rows.Count` on, or keep the array local to the draw.
+  Fixed in `74c2e6701`: the view clears the entries of `_icons` from `rows.Count` on after each draw and drops the array when it is
+  disposed.
 - **J4**, nit. The remarks of `SelectNoBomEncodings` (`DocumentOpen.cs:98`) say that the function runs on the thread that completes the
   read, but not that opens, reloads and resolutions of different documents call it at the same time. A host that caches in a plain
   `Dictionary` inside the function races. State that it must be safe to call from several threads.
+  Fixed in `2c4c878b5`: the remarks of `SelectNoBomEncodings` and the guide say that opens, reloads and resolutions of different
+  documents call it at the same time, so it must be safe to call from several threads.
 - **J5**, nit. `TreeListViewTests.cs:846`, added in `4a1edcbe8`, raises the Stanza warning ZA0001 (no blank line before the multi-line
   `Assert.IsTrue`).
+  Fixed in `74c2e6701`: a blank line stands before the multi-line assert.
 - **Verdict.** TombIDE can adopt `preview.66` as-is. Its session options already pass `[Utf8, Windows1252]` with the selector, so J1 does
   not reach it; a host that keeps the default `[Utf8]` fallback should wait for J1. J2 to J5 change no behavior that TombIDE uses.
+
+## 2026-11-23 (preview.67 batch): 9cc723da8..HEAD
+
+The fixes of J1 to J5 above, and the upstream items that the visual audit of the TombIDE studio found. The audit is the list of the
+studio's own defects, so this section records only what changed in the packages.
+
+- **Color map**, `ea0b5a121`. `EditorColorMap` maps 35 more keys of a Visual Studio Code theme onto keys of the language features and of
+  the Markdown renderer: `breadcrumb.*`, `editorStickyScroll.background`, `editorHoverWidget.*`, `editorSuggestWidget.*`,
+  `editorActionList.*`, `textLink.foreground`, `textCodeBlock.background`, the word highlights, the inlay hint, the inline value, the ghost
+  text and the code lens. `EditorThemeColorApplier` finds a name in `EditorResourceKeys`, then in the holders of the two sibling packages when
+  the application ships them, which it finds by name because those packages reference it. `tab.*` stays unmapped on purpose. The Dark and
+  Light defaults of each entry equal the theme files of its package, which the parity guard now reads for every owning package.
+- **Find bar**, `23d64b455`. The default template follows the VS Code find widget in both engines: a chevron column over two rows, flat
+  input frames with the border of the box at rest and the focus border while the keyboard is in the box, and the three match switches
+  inside the query box and the preserve-case switch inside the replace box. Buttons have no border until they are on or focused.
+  The icons are twelve geometry keys drawn as strokes in the foreground of the button. `FindBarToggleBorderBrushChecked`,
+  `FindBarInputBorderBrushFocused` and `FindBarButtonBorderBrushFocused` are new, the checked background is a translucent accent, and the input
+  border is transparent at rest in Light and Dark. The WPF `InputBox` style now has `BasedOn` and a flat template. The three caption
+  options of `FindBarLabels` are deleted, because the buttons show icons, and the part guard allows the three part names that the flat text
+  box needs under the names of the framework. `Focused` joins the state words of the key vocabulary.
+- **Document tab**, `baed7dd18`. The WPF tab template has four opt-in keys, and the default look is unchanged: a stripe of zero height, a
+  transparent look and no inset. The stripe and the inset have one value in every variant and live in `Generic.xaml`. The Avalonia dock
+  adapter has no tab template of its own, so the keys exist for WPF only.
+- **Small items**, `8aef13b9e`. The WPF breadcrumb menu shows its scroll bar only on overflow (Avalonia already did, and now says so). The
+  description and the kind of a completion row keep 12 pixels clear of the right edge. `TreeListRowElementExpanderFontSize` sizes the
+  expander triangle, and `TreeListRowElementReadOnlyFontStyle` switches the italic of read-only rows off.
+- **Optional items**, `51d61e3cf`. `BreadcrumbBar.IconFactory` puts an icon before the name of a segment and of each entry of a sibling list.
+  The default set of kind and severity icons is not built: TombIDE draws its own, and a set needs a theme-aware element in both engines
+  that is worth designing apart from this batch.
+- **Version.** `267dedb36` versions the packages `1.0.0-preview.67`.
