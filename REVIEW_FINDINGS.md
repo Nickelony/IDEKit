@@ -243,3 +243,58 @@ Two checks outside the numbered findings:
   change landed in between. A test starts a session on an empty document and replaces or inserts the text a hundred
   times in each engine, and it fails against the old code in the first rounds.
 - **Version.** `80d357f1d` versions the packages `1.0.0-preview.61`, because the public surface and the session changed.
+
+## 2026-11-23 (consumer report): 76cf15968..HEAD
+
+Gaps that the TombIDE consumer found, and what became of each.
+
+- **C1**, should-fix. A Tab or Enter pressed after the completion list opened and before it selected its best match
+  closed the list, inserted nothing and swallowed the key. The presenter selects the initial item in a job it posts
+  after the popup opens, and the Avalonia list posts its own best-match selection at the loaded priority, so the
+  input handler found no selected item. Fixed in `f54a583d5`: the handler selects the best match first (the
+  Avalonia seam runs the pending jobs of the list), and a list with nothing to insert closes and leaves the key to
+  the editor. A test in each engine presses the key right after the popup opened, for a list with a best match
+  and for one without. The headless key pipeline of Avalonia runs the posted work before it raises the key, so
+  that test raises the key on the text area itself.
+- **C2**, should-fix. The context menu that `CommandSurfaceEmitter.CreateContextMenu` returned in WPF was a private
+  subclass, and WPF looks up an implicit style by the exact type, so a host style for `ContextMenu` never
+  applied. Fixed in `45e27e96e`: the subclass asks for the style of its base by reference. The Avalonia emitter
+  already returns a plain `ContextMenu`. A test puts an implicit style into the owner and checks the opened menu in
+  each engine.
+- **C3**, should-fix. Text blocks of the library templates and rows inherited their foreground, which an implicit
+  `TextBlock` style of the host with a foreground setter overrides, so a selected row or a toggle glyph drew in
+  the color of the host. Fixed in `4a04ba125` (quick pick rows), `e8285b09d` (find bar), `313ef9409` (review
+  panel), `9e814756a` (tree list rows), `3becaa235` (message box message and WPF button labels), `f06ad8f22`
+  (completion rows) and `73cc9eecd` (drag preview): each text block binds the foreground of the control or the row
+  that holds it, so the states of that control reach the text. Each fix has a test that finds the text blocks
+  which a host style would override: Avalonia installs a real host style, and WPF reads where each foreground comes
+  from, because WPF applies an implicit style to template content only from the resources of the application, and
+  an application that a test creates breaks the window activation of the tests after it. Not changed: the
+  rename message of the tree list, the titles of the merge panel and the captions of the color picker, which take
+  their color from a style that the control sets itself (WPF) or from a style class (Avalonia), and the tests did
+  not probe them; a WPF template trigger on a text block loses to an implicit style too, so the one that remains is
+  the expander of the tree list, which takes no implicit style instead.
+- **C4**, should-fix. The `AttachWindow` hook of the AvalonDock presenter ran only for a window that the user
+  floats, because AvalonDock raises its created event for no other. A floating panel that `RestorePanels` brought
+  back never reached the hook, so the key bindings and the modeless keyboard interop of the host missed it. Fixed in
+  `fd2f065b6`: the presenter reads the windows of the manager after a restore and after the layout of the manager
+  changed, and hands each window without attachments to the hook, once. A test restores a layout with a floating
+  panel and checks that the hook ran once for the restored window. The floating document windows that the
+  presenter makes itself already reached the hook. The Dock presenter of Avalonia gets every window from the
+  factory event, which the factory raises for each window it opens, so it was not changed.
+- **C5**, nit (review of the TextMate race fix). The thread local of `TextMateDocumentLineList` was never disposed.
+  Fixed in `db524c45a`: `Dispose` releases it under the lock that every read and every revalidation holds, so a
+  tokenizer that is still inside a pass reads and reports without touching a released object. A test reads and
+  revalidates after the dispose.
+- **C6**, nit (review of the TextMate race fix). A keystroke during a long first tokenization invalidates the whole
+  published batch again. Not changed: the batch is bounded by what the model published, and narrowing it to the
+  lines that were read before the change would need the edit history, because the line indices shift with each edit.
+- **C7**, flaky tests. `GetHoverAsync_RestartsAfterConsecutiveTimeoutsOnSameConnectionGeneration` failed under load
+  at the base commit too (once in eight runs of the project with four copies running at once, and not in twenty
+  runs of the test alone), so it is not new. The cause: a timer can fire before the due moment that the start and
+  the timeout give, so the request that starts as soon as the timed-out one returns counted as one that waited
+  during the timeout and the streak stayed below the threshold. Fixed in `4ea12e8f3`: the due moment never passes
+  the clock when the timeout is recorded, and a test reads a clock that lags the timers by a millisecond and fails
+  without the fix. The eight loaded runs after the fix passed, where six of eight failed before it on this branch.
+  `TimeoutReset_FromASupersededGeneration_DoesNotClearTheActiveStreak` did not fail in any run.
+- **Version.** `8416f1909` versions the packages `1.0.0-preview.62`.
