@@ -1256,3 +1256,107 @@ touches the file, and the full run was built with `--no-incremental`.
 - **The record of the review.** The guards read `REVIEW_FINDINGS.md`, so the wording of the Opus section changed where a word is a census word or a British spelling; its content did not.
 - **Test count.** The full run of the solution, built with `--no-incremental`, reported 29,159 passed, 0 failed and 110 skipped tests in 102 test projects, and no run was aborted. The one change of the tree after that run is this record.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.72` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.72 (Opus)
+
+Independent review of `5516cb0ac..50049195e` (11 code commits and the record). Read the full diff, ran the touched test projects, and ran
+throwaway probes (removed after the run; no code change is committed): a Win32 probe that impersonates a low-integrity copy of the test
+token, and an Avalonia probe that logs the name changes of the counter's automation peer. Line numbers are those of `50049195e`.
+
+### Findings
+
+1. **Medium (Avalonia accessibility). The counter announces by the live setting of the state before.** `shared/Editor/FindReplace/FindBar.Common.cs:505`
+   sets `SummaryPart.Text` before `PublishSummaryToAutomation(announce)` at `:511` sets the live setting
+   (`Avalonia/FindReplace/FindBar.cs:119`). Avalonia raises `LiveRegionChanged` from the peer's `Name` change
+   (`Avalonia.Win32.Automation.AutomationNode.OnPeerPropertyChanged`: the name changed and `GetLiveSetting() != Off`), which happens
+   synchronously inside the `Text` setter, so the event reads the setting of the previous state. The probe logged, for the queries `foo`,
+   `absent`, empty and `foo`: `? of 3` live=Off, `1 of 3` live=Off, `No results` live=Polite, `? of 3` live=Off, `1 of 3` live=Off. So a
+   result that follows an unknown position (`1 of 3`, or the count that ends a background search) is never announced, and a `?` or an
+   empty-query `No results` that follows an announced result is announced: the reverse of what finding 12 asked for. WPF is right (it raises
+   the event itself after the setting). `Counter_AnnouncesOnlyTheResultsOfTheQuery` counts the `announce` flag, so it cannot see the order.
+   Fix: set the live setting before the text in `ShowSummary`, and pin it with a test that records the live setting at each `Name` change
+   of the peer.
+2. **Medium. The hand-over of a later instance does not verify its server.** `SingleInstanceGate.SendAsync`
+   (`src/Toolkit/Nickelony.Toolkit.SingleInstance/SingleInstanceGate.cs:251-255`) connects and writes the command line without
+   `UserPipe.VerifyServer`. A low-integrity process that serves the gate's pipe name while the application is closed makes `TryAcquire`
+   fail (the first instance cannot be created), and the next start then hands its command line (file paths) to the squatter, which
+   acknowledges it, so the start ends as `Delivered` and no window opens. With the check it would end as `HeldByAnotherOwner` and start
+   without the gate. The batch names the relay and the closer; the README and the method doc say a client calls it after every connect, and
+   the third client of the library does not. Fix: call it after the connect in `SendAsync` (the existing `UnauthorizedAccessException`
+   catch already maps to `HeldByAnotherOwner`) and add a squatter test there.
+3. **Low. A label that cannot be read escapes both callers as `InvalidOperationException`.** `PipeIntegrityReader.ReadLabel` throws it
+   (`PipeIntegrityReader.cs:55`), and so does `OfCurrentProcess` (`:104`). The probe shows a concrete case: after the server calls
+   `DisconnectNamedPipe`, the client still reports `IsConnected` and `GetSecurityInfo` returns 233 (`ERROR_PIPE_NOT_CONNECTED`). The relay
+   catches only cancellation, timeout and `UnauthorizedAccessException` around the connect (`CommandMcpRelay.cs:67-87`), so the agent's
+   process ends with an unhandled exception instead of exit code 1 and a sentence, which its doc promises; the catch of the closer at
+   `SingleInstanceCloser.cs:115` lacks it too, so `RequestAsync` faults although it "never faults for an I/O failure of a pipe". A server
+   of the library never disconnects (no `Disconnect()` in `src`), so the path needs a foreign server. Fix: map a failed read to
+   `UnauthorizedAccessException` in `VerifyWindowsServer` (fail closed) and document it, or catch it in both callers.
+4. **Low. No test pins the call in the closer.** No test of `Nickelony.Toolkit.SingleInstance.Tests` serves a low-labeled close pipe
+   (searched for the label helpers and `VerifyServer`), so deleting `UserPipe.VerifyServer(client)` at `SingleInstanceCloser.cs:85` passes.
+   Fix: a closer test with the low-labeled squatter of the relay test, expecting `Failed` and no request written.
+5. **Low (WPF visuals). The segment style loses the content alignment of the theme.** `OverridesDefaultStyle=True`
+   (`LanguageFeatures.Wpf/Themes/BreadcrumbBar.xaml:37`) drops every setter of the platform `Button` style, not only its foreground:
+   `HorizontalContentAlignment` and `VerticalContentAlignment` fall back to `Left` and `Top` from `Control`. The segments stretch to the
+   height of the horizontal panel, so a segment whose content is shorter than the tallest one (a name without an icon beside one with an
+   icon) now sits at the top instead of the middle. Found by reading; not measured in a window. Fix: add `Center` setters for both
+   alignments to the segment style.
+6. **Nit (doc). An explicit label at creation needs no privilege.** The probe created pipes with `CreateNamedPipe` and the descriptors
+   `D:(A;;GA;;;OW)S:(ML;;NW;;;ME)` and `...;;;LW)` from an unprivileged medium process, and both carried the label. The privilege error
+   that the batch saw comes from the managed `PipeSecurity` path, not from the kernel. `UserPipe.cs:26` and the preview.72 record state it
+   as a general rule. The default is still the right choice (a creator at medium or above gets no label, which reads as medium), so only
+   the sentence is wrong.
+7. **Nit (doc). The separator of the refusal key can occur in a client name.** `CommandMcpRefusalTracker.cs:57` says the cleaned name never
+   holds the control character `\u0001`, but `SanitizeClientName` only collapses white space (`char.IsWhiteSpace('\u0001')` is `false`).
+   No real collision follows, because the other half would have to be a command id holding `\u0001`; reword the comment, or strip control
+   characters in the cleaning, which would also keep them out of the approval dialog.
+8. **Nit. The hold table only shrinks on a lookup.** An expired entry leaves `_refusedAt` only when the same client asks for the same
+   command again (`CommandMcpRefusalTracker.cs:30`, `:50`), and the table now lives as long as the server instead of a session. Growth is
+   bounded by the refusals a user clicks, so it is harmless; pruning expired entries in `Record` would bound it by the cooldown.
+9. **Nit (tests).** `CreateServer_OnWindows_GivesThePipeALabelThatDeniesWritesFromBelow` (`UserPipeTests.cs:129`) reads the fallback of
+   the reader for a pipe with no label, `(Medium, NoWriteUp)`, so it passes whatever the pipe denies; the probe confirmed the denial itself
+   (a low thread can neither add an instance to, nor open for write, a medium pipe). The relay test keeps a debugging message
+   (`CommandMcpRelayTests.cs:210`) and an unused `accepted` task.
+10. **Nit. A blank line was added while one was removed.** `DiagnosticsControllerFactory.cs:110-111` now has two blank lines after
+    `IDisposable? overlay = null;`.
+11. **Nit (handles).** `VerifyServer` passes `SafePipeHandle.DangerousGetHandle()` (`UserPipe.cs:163`) without `DangerousAddRef`, so a
+    dispose on another thread during the check could reuse the handle value; `OfCurrentProcess` reads `WindowsIdentity.GetCurrent()`
+    (`PipeIntegrityReader.cs:93`), which is the thread token while a thread impersonates. Neither is reachable from the callers today.
+
+### Checked and sound
+
+- **D, the label check.** The ACL and ACE offsets (count at 4, ACEs at 8, mask at 4 and SID at 8 of the ACE) and the read of the last
+  sub-authority are right; no SACL or no label ACE reads as medium; the descriptor is freed, and nothing leaks on the error path. The probe
+  confirmed the premises on this machine: a pipe that a low-integrity token creates carries the low label; that token can neither raise the
+  label to medium nor remove it (both `SetSecurityInfo` calls failed, and the label stayed low); a low squatter passes the owner check of
+  `CurrentUserOnly`; a low token can neither add an instance to a medium pipe nor open it for write; an out-only client can read the label.
+  The comparison: a medium client accepts a medium server, a high client accepts a medium server (an unelevated squatter is still refused
+  by the owner check), a low client accepts low or above, and `System` passes. The closer refuses a legitimate instance only when that
+  instance itself runs at low integrity, which is the intent. The relay test fails without the call (exit code 0 after the squatter reads
+  the input).
+- **E, the hold.** One tracker per tool set, shared by every session; `Record` and `GetRemaining` lock; the clock is the monotonic
+  timestamp of `TimeProvider`; zero turns it off; the cooldown check and the record use the same cleaned name. A spoofed name can only hold
+  back the questions of the client it names, which fails closed (the command does not run); a new name escapes a hold, which a reconnect
+  already did before, so the hold guards against floods of dialogs and is not a security boundary. Clients without a name share one key.
+- **B, toolbar order.** A stable `OrderBy` per toolbar after the walk of the catalog, so equal orders keep the catalog order and the menus
+  are untouched; the separator travels with its command, and a leading one is dropped; the API files list the new signature and `Order`.
+  The new parameter of `WithToolbarPlacement` is a binary break for code compiled against preview.71, acceptable in a preview.
+- **C, input style.** WPF resolves the key once at construction and again on each `Loaded`, and sets the style only when it resolves (no
+  local value otherwise, so an implicit style of the host still applies); its `Loaded` handler runs before the one of the hint, so the
+  hint reads the new padding. Avalonia adds the class, which reaches the field because its style key is `TextBox`.
+- **A, breadcrumb.** The test fails with the old binding setters (the foreground is then not `Inherited`); `Focusable=false` makes the
+  lost focus visual moot.
+- **Fixes 1 to 16 of preview.71.** The Avalonia focus goes through `Focus(NavigationMethod.Tab)`; the removal of the popup filter is backed
+  by a test that routes a press from the content and counts none at the text area; the press and scroll guards and the caret version are
+  pinned; `_isButtonDown` follows each move; the attach of the factory is idempotent, and `HasAssignedLayer` is the opt-out; Enter is left to
+  a focused button, and both `Button` and `ToggleButton` take Enter in WPF (`KeyboardNavigation.AcceptsReturn` is `true` for `ButtonBase`);
+  the steps keep their state while a search runs; the names are distinct; the WPF placeholder is public and is the help text in WPF and in Avalonia.
+- **The dismissal table.** `docs/EditorLanguageFeaturesPopupDismissalGuide.md` matches the code: the hover alone reacts to the pointer
+  leaving (at once, or after the grace of 300 ms with `KeepOpenOverPopup` unless the pointer is over the popup); the signature help is
+  created with `PointerPress` only, and the completion session reads no leave, so both stay; the code-action menu stays. The flags of the
+  hover are `TextChange | CaretMove | Scroll | PointerPress` (`HoverPresenter.cs:155`), as the table says. No mismatch found.
+- **Test runs on this tree.** UserPipes 30, Commands.Mcp 291, SingleInstance 58 (3 skipped), Commands.Surface 38, Commands 456,
+  Commands.Surface WPF 24 and Avalonia 36; filtered find bar and renderer classes WPF 161 and Avalonia 159; filtered popup, hover,
+  completion, diagnostics, breadcrumb and parity classes WPF 653 and Avalonia 638; MessageBox WPF 188 and Avalonia 183; all passed.
+- Not checked: a real low-integrity process (the probe impersonates a low token on a thread, which the kernel treats the same way for
+  creation and access checks), a screen reader run, and the breadcrumb layout in a window.
