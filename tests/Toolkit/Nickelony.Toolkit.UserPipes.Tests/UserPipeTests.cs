@@ -1,4 +1,5 @@
 using System.IO.Pipes;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -110,6 +111,161 @@ public sealed class UserPipeTests
 
 		AssertDescriptor(client);
 	}
+
+	[TestMethod]
+	[DataRow(PipeIntegrity.Low, PipeIntegrity.Medium, false)]
+	[DataRow(PipeIntegrity.Low, PipeIntegrity.High, false)]
+	[DataRow(PipeIntegrity.Low, PipeIntegrity.Low, true)]
+	[DataRow(PipeIntegrity.Medium, PipeIntegrity.Medium, true)]
+	[DataRow(PipeIntegrity.Medium, PipeIntegrity.High, true)]
+	[DataRow(PipeIntegrity.High, PipeIntegrity.Medium, true)]
+	[DataRow(PipeIntegrity.System, PipeIntegrity.High, true)]
+	public void Accepts_AServerBelowTheMediumLevelAndBelowTheClient_IsRefused(int server, int client, bool accepted) =>
+		Assert.AreEqual(accepted, PipeIntegrity.Accepts(server, client));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task CreateServer_OnWindows_GivesThePipeALabelThatDeniesWritesFromBelow()
+	{
+		string pipeName = UserPipe.PipeName("app", UniqueName());
+
+		await using NamedPipeServerStream server = UserPipe.CreateServer(pipeName, isFirstInstance: true);
+
+		(int level, int policy) = PipeIntegrity.ReadLabel(server.SafePipeHandle.DangerousGetHandle());
+
+		// The default label of an object is the level of its creator with no write up, or the medium level of an object that has none.
+		Assert.IsGreaterThanOrEqualTo(PipeIntegrity.Medium, level);
+		Assert.AreEqual(PipeIntegrity.NoWriteUp, policy & PipeIntegrity.NoWriteUp);
+		Assert.IsTrue(PipeIntegrity.Accepts(level, PipeIntegrity.OfCurrentProcess()));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task VerifyServer_AServerOfTheLibrary_Passes()
+	{
+		string pipeName = UserPipe.PipeName("app", UniqueName());
+
+		await using NamedPipeServerStream server = UserPipe.CreateServer(pipeName, isFirstInstance: true);
+		await using NamedPipeClientStream client = UserPipe.CreateClient(pipeName);
+
+		Task accepted = server.WaitForConnectionAsync(TestContext.CancellationToken);
+
+		await client.ConnectAsync(5000, TestContext.CancellationToken);
+		await accepted;
+
+		UserPipe.VerifyServer(client);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task VerifyServer_ASquatterOfLowIntegrity_IsRefused()
+	{
+		string pipeName = UserPipe.PipeName("app", UniqueName());
+
+		// The squatter is the same user, so the owner check of the client passes, and it labels the pipe low as a process of low integrity does.
+		await using NamedPipeServerStream squatter = CreateServerWithLabel(pipeName, "LW");
+		await using NamedPipeClientStream client = UserPipe.CreateClient(pipeName);
+
+		Task accepted = squatter.WaitForConnectionAsync(TestContext.CancellationToken);
+
+		await client.ConnectAsync(5000, TestContext.CancellationToken);
+		await accepted;
+
+		Assert.ThrowsExactly<UnauthorizedAccessException>(() => UserPipe.VerifyServer(client));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task VerifyServer_APipeWithNoLabel_HasTheMediumLevelAndPasses()
+	{
+		string pipeName = UserPipe.PipeName("app", UniqueName());
+
+		await using NamedPipeServerStream server = new(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+		await using NamedPipeClientStream client = UserPipe.CreateClient(pipeName);
+
+		Task accepted = server.WaitForConnectionAsync(TestContext.CancellationToken);
+
+		await client.ConnectAsync(5000, TestContext.CancellationToken);
+		await accepted;
+
+		UserPipe.VerifyServer(client);
+	}
+
+	[TestMethod]
+	public void VerifyServer_AClientThatIsNotConnected_Throws()
+	{
+		using NamedPipeClientStream client = UserPipe.CreateClient(UserPipe.PipeName("app", UniqueName()));
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => UserPipe.VerifyServer(client));
+		Assert.ThrowsExactly<ArgumentNullException>(() => UserPipe.VerifyServer(null!));
+	}
+
+	// A process of low integrity creates its pipe with the low label. The test labels the pipe of the current process the same way, which a
+	// process may do for a level at or below its own, and which needs no privilege.
+	[SupportedOSPlatform("windows")]
+	private static NamedPipeServerStream CreateServerWithLabel(string pipeName, string levelAlias)
+	{
+		var security = new PipeSecurity();
+
+		using (var identity = WindowsIdentity.GetCurrent())
+		{
+			security.AddAccessRule(new PipeAccessRule(identity.User!, PipeAccessRights.FullControl, AccessControlType.Allow));
+			security.SetOwner(identity.Owner!);
+		}
+
+		NamedPipeServerStream server = NamedPipeServerStreamAcl.Create(
+			pipeName,
+			PipeDirection.InOut,
+			1,
+			PipeTransmissionMode.Byte,
+			PipeOptions.Asynchronous,
+			inBufferSize: 0,
+			outBufferSize: 0,
+			pipeSecurity: security,
+			inheritability: HandleInheritability.None,
+			additionalAccessRights: PipeAccessRights.TakeOwnership
+		);
+
+		SetLabel(server.SafePipeHandle.DangerousGetHandle(), levelAlias);
+
+		return server;
+	}
+
+	[SupportedOSPlatform("windows")]
+	private static void SetLabel(IntPtr handle, string levelAlias)
+	{
+		const uint LabelSecurityInformation = 0x10;
+
+		Assert.IsTrue(ConvertStringSecurityDescriptorToSecurityDescriptor($"S:(ML;;NW;;;{levelAlias})", 1, out IntPtr descriptor, out _));
+
+		try
+		{
+			Assert.IsTrue(GetSecurityDescriptorSacl(descriptor, out bool present, out IntPtr sacl, out _) && present);
+			Assert.AreEqual(0u, SetSecurityInfo(handle, 6, LabelSecurityInformation, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, sacl));
+		}
+		finally
+		{
+			_ = LocalFree(descriptor);
+		}
+	}
+
+	[DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptor(string sddl, int revision, out IntPtr descriptor, out int size);
+
+	[DllImport("advapi32.dll", SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool GetSecurityDescriptorSacl(IntPtr descriptor, [MarshalAs(UnmanagedType.Bool)] out bool present, out IntPtr sacl, [MarshalAs(UnmanagedType.Bool)] out bool defaulted);
+
+	[DllImport("advapi32.dll")]
+	private static extern uint SetSecurityInfo(IntPtr handle, int objectType, uint securityInfo, IntPtr owner, IntPtr group, IntPtr dacl, IntPtr sacl);
+
+	[DllImport("kernel32.dll")]
+	private static extern IntPtr LocalFree(IntPtr memory);
 
 	public required TestContext TestContext { get; set; }
 

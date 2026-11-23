@@ -7,3 +7,4 @@ static Nickelony.Toolkit.UserPipes.UserPipe.MaxInstances.get -> int
 static Nickelony.Toolkit.UserPipes.UserPipe.MaxNameLength.get -> int
 static Nickelony.Toolkit.UserPipes.UserPipe.PipeName(string! prefix, string! name) -> string!
 static Nickelony.Toolkit.UserPipes.UserPipe.ValidateName(string! name, string! parameterName) -> void
+static Nickelony.Toolkit.UserPipes.UserPipe.VerifyServer(System.IO.Pipes.NamedPipeClientStream! client) -> void

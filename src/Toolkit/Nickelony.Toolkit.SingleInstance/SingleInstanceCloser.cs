@@ -80,6 +80,10 @@ public static class SingleInstanceCloser
 		try
 		{
 			await client.ConnectAsync((int)s_connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
+
+			// The request names no secret, but a squatter of low integrity must not answer it as the instance.
+			UserPipe.VerifyServer(client);
+
 			await CloseRequestCodec.WriteRequestAsync(client, request.Reason, cancellationToken).ConfigureAwait(false);
 
 			(byte Status, string Reason)? answer = await CloseRequestCodec

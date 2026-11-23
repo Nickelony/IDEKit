@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -185,6 +186,57 @@ public sealed class CommandMcpRelayTests
 
 		Assert.AreEqual(0, await relay.WaitAsync(s_timeout));
 		Assert.AreEqual(string.Empty, error.ToString());
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task ASquatterOfLowIntegrityOnThePipeName_IsRefusedAndNeverSeesTheAgent()
+	{
+		string name = McpTestHost.UniqueName();
+
+		// The bridge is off, and a process of low integrity of the same user serves the name, so the owner check of the client passes.
+		await using NamedPipeServerStream squatter = LowIntegritySquatter.Serve(CommandMcpPipe.PipeName(name));
+
+		Task accepted = squatter.WaitForConnectionAsync();
+
+		using var input = new MemoryStream(Encoding.UTF8.GetBytes(InitializeRequest + Environment.NewLine));
+		using var output = new MemoryStream();
+		using var error = new StringWriter();
+
+		Task<int> run = CommandMcpRelay.RunAsync(name, input, output, error, connectTimeout: TimeSpan.FromSeconds(5), CancellationToken.None);
+
+		if (await Task.WhenAny(run, Task.Delay(8000)) != run)
+			Assert.Fail("hung; error=[" + error + "] squatterConnected=" + squatter.IsConnected + " outLen=" + output.Length + " inPos=" + input.Position);
+
+		int exitCode = await run;
+
+		Assert.AreEqual(1, exitCode);
+		Assert.Contains("lower integrity", error.ToString());
+		Assert.AreEqual(0, output.Length, "Nothing of the squatter reaches the agent.");
+
+		// The squatter read nothing from the agent: the relay hung up before it wrote.
+		Assert.IsFalse(squatter.IsConnected && squatter.CanRead && await ReadsAnything(squatter));
+	}
+
+	private static async Task<bool> ReadsAnything(Stream stream)
+	{
+		byte[] buffer = new byte[16];
+
+		using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+
+		try
+		{
+			return await stream.ReadAsync(buffer, cancellation.Token) > 0;
+		}
+		catch (OperationCanceledException)
+		{
+			return false;
+		}
+		catch (IOException)
+		{
+			return false;
+		}
 	}
 
 	[TestMethod]

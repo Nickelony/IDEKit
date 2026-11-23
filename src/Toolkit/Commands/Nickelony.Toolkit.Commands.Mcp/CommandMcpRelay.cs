@@ -60,6 +60,9 @@ public static class CommandMcpRelay
 		try
 		{
 			await pipe.ConnectAsync((int)connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
+
+			// A process of low integrity can serve the name while the bridge is off, and its owner is the current user, so the label tells it apart.
+			UserPipe.VerifyServer(pipe);
 		}
 		catch (OperationCanceledException)
 		{
@@ -78,7 +81,7 @@ public static class CommandMcpRelay
 		catch (UnauthorizedAccessException)
 		{
 			await error
-				.WriteLineAsync($"Cannot connect to the agent bridge '{name}', because its pipe is not open to the current user.")
+				.WriteLineAsync($"Cannot connect to the agent bridge '{name}', because its pipe is not open to the current user or is served by a process of lower integrity.")
 				.ConfigureAwait(false);
 
 			return 1;

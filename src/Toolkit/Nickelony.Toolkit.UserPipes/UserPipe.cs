@@ -9,6 +9,7 @@ namespace Nickelony.Toolkit.UserPipes;
 
 /// <summary>Derives the per-user pipe of an application name and opens the server and client ends of it.</summary>
 /// <remarks>
+/// <para>
 /// The server end admits the current user. On Windows it admits the user of the process
 /// token and denies network logons, because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open
 /// to a network logon of the same account. Elsewhere the pipe is a Unix socket, and the runtime closes each connection
@@ -16,6 +17,15 @@ namespace Nickelony.Toolkit.UserPipes;
 /// On Windows an elevated process owns the pipe as the Administrators group, which is the default owner of its token.
 /// The client end refuses a pipe whose owner differs from its own default owner, so an elevated and an unelevated
 /// process of one user do not reach each other.
+/// </para>
+/// <para>
+/// On Windows an object that a process creates has the mandatory integrity label of that process, or the medium level where it
+/// has none, and the default label denies a process of a lower level the write access, so a process of low integrity cannot open the
+/// server end to write. The client end must still know whom it talks to: <see cref="VerifyServer"/> refuses a connected server whose
+/// label is below the medium level and below the client's own, because a process of low integrity can serve a pipe name that nobody
+/// serves, and its owner is the same user. Setting an explicit label at creation needs the privilege of the security audit, so the
+/// server end leaves the default.
+/// </para>
 /// </remarks>
 public static class UserPipe
 {
@@ -129,6 +139,30 @@ public static class UserPipe
 		);
 	}
 
+	/// <summary>Checks that the server a client end connected to is no process of a lower integrity than the client trusts.</summary>
+	/// <param name="client">The client end of <see cref="CreateClient"/>, after it connected.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException"><paramref name="client"/> is not connected.</exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// On Windows, the label of the pipe is below the medium integrity level and below the integrity level of the client's process.
+	/// </exception>
+	/// <remarks>
+	/// A client calls it after every connect and talks to the server only when it returns. Elsewhere it does nothing, because the
+	/// runtime closes the connection to a peer of another user.
+	/// </remarks>
+	public static void VerifyServer(NamedPipeClientStream client)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		if (!client.IsConnected)
+			throw new InvalidOperationException("The client end is not connected.");
+
+		if (!OperatingSystem.IsWindows())
+			return;
+
+		VerifyWindowsServer(client.SafePipeHandle.DangerousGetHandle());
+	}
+
 	/// <summary>
 	/// Determines whether a server already listens on the pipe, by connecting to it and closing the connection at once.
 	/// </summary>
@@ -157,6 +191,16 @@ public static class UserPipe
 		{
 			return true;
 		}
+	}
+
+	[SupportedOSPlatform("windows")]
+	private static void VerifyWindowsServer(IntPtr pipeHandle)
+	{
+		(int serverLevel, _) = PipeIntegrity.ReadLabel(pipeHandle);
+		int clientLevel = PipeIntegrity.OfCurrentProcess();
+
+		if (!PipeIntegrity.Accepts(serverLevel, clientLevel))
+			throw new UnauthorizedAccessException("The pipe is served by a process of lower integrity than this one trusts.");
 	}
 
 	[SupportedOSPlatform("windows")]

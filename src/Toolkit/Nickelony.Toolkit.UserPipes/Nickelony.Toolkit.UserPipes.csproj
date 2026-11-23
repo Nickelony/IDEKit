@@ -4,4 +4,8 @@
 		<PackageTags>named-pipe;ipc;unix-socket;security;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.UserPipes.Tests" />
+	</ItemGroup>
 </Project>
