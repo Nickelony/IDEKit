@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <para>
 /// The text area offers each preview key press to its stacked input handlers before any command binding runs, so a key
 /// that the list consumes never reaches the editor. The keys that move the selection or insert the selected item belong
-/// to the list, and this handler adds Esc.
+/// to the list, and this handler adds Esc, and the selection of the best match for a key that inserts.
 /// </para>
 /// <para>
 /// The text area detaches the handler when it pops the stack, such as when the host sets another active input handler,
@@ -50,6 +50,14 @@ internal sealed class CompletionPopupInputHandler : TextAreaStackedInputHandler
 			e.Handled = true;
 			_popup.Close();
 
+			return;
+		}
+
+		// A key that inserts finds the best match even before the presenter selected it, and a list that holds nothing to insert closes, so
+		// the key reaches the editor as it would without a popup.
+		if (e.Key is Key.Tab or Key.Enter && !CompletionListSelection.EnsureSelection(_popup, _popup.TextArea))
+		{
+			_popup.Close();
 			return;
 		}
 

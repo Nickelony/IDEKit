@@ -62,6 +62,36 @@ public sealed class CompletionPopupKeyTests
 	}
 
 	[TestMethod]
+	[DataRow(Key.Enter, PhysicalKey.Enter)]
+	[DataRow(Key.Tab, PhysicalKey.Tab)]
+	public void InsertionKey_BeforeThePostedInitialSelection_InsertsTheBestMatch(Key key, PhysicalKey physicalKey)
+	{
+		using Opened opened = Open(["one", "oak", "oats"], presentation: null, pumpInitialSelection: false);
+
+		// The initial selection is posted after the popup opens, so the key arrives before the list has selected its best match.
+		Assert.AreEqual(-1, opened.SelectedIndex);
+
+		Assert.IsTrue(opened.Raise(key, physicalKey));
+
+		Assert.AreEqual("one\nb", opened.Editor.Text);
+		Assert.IsFalse(opened.Popup.IsOpen);
+	}
+
+	[TestMethod]
+	[DataRow(Key.Enter, PhysicalKey.Enter)]
+	[DataRow(Key.Tab, PhysicalKey.Tab)]
+	public void InsertionKey_WithNothingToCommit_ClosesThePopupAndLeavesTheKeyToTheEditor(Key key, PhysicalKey physicalKey)
+	{
+		// No item matches the replaced word, so the list has nothing to commit.
+		using Opened opened = Open(["zeta"], presentation: null, pumpInitialSelection: false);
+
+		_ = opened.Raise(key, physicalKey);
+
+		Assert.IsFalse(opened.Popup.IsOpen);
+		Assert.AreEqual(key == Key.Tab ? "\to\nb" : "\no\nb", opened.Editor.Text, "The editor acts on the key as it does without a popup.");
+	}
+
+	[TestMethod]
 	public void Escape_ClosesThePopup_AndTheEditorNeverSeesTheKey()
 	{
 		using Opened opened = Open("one", "oak");
@@ -98,7 +128,7 @@ public sealed class CompletionPopupKeyTests
 
 	private static Opened Open(params string[] itemTexts) => Open(itemTexts, presentation: null);
 
-	private static Opened Open(string[] itemTexts, CompletionPresentationOptions? presentation)
+	private static Opened Open(string[] itemTexts, CompletionPresentationOptions? presentation, bool pumpInitialSelection = true)
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("o\nb");
 		CompletionSession session = CreateController(editor, presentation: presentation);
@@ -108,7 +138,8 @@ public sealed class CompletionPopupKeyTests
 
 		Assert.IsTrue(session.Completion.OpenOrRefresh([.. itemTexts.Select(text => CreateItem(text))], TextRange.FromBounds(0, 1)));
 
-		DispatcherTestHelpers.PumpUntilIdle();
+		if (pumpInitialSelection)
+			DispatcherTestHelpers.PumpUntilIdle();
 
 		CompletionPopup popup =
 			session.Completion.PopupPresenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
@@ -133,6 +164,22 @@ public sealed class CompletionPopupKeyTests
 		{
 			hostWindow.KeyPress(key, modifiers: RawInputModifiers.None, physicalKey, keySymbol: null);
 			DispatcherTestHelpers.PumpUntilIdle();
+		}
+
+		// Raises the key on the text area at once, which the key pipeline of the headless platform does not: it runs the posted work first.
+		public bool Raise(Key key, PhysicalKey physicalKey)
+		{
+			var args = new KeyEventArgs
+			{
+				RoutedEvent = InputElement.KeyDownEvent,
+				Key = key,
+				PhysicalKey = physicalKey,
+				Source = Editor.TextArea,
+			};
+
+			Editor.TextArea.RaiseEvent(args);
+
+			return args.Handled;
 		}
 
 		public void Dispose()

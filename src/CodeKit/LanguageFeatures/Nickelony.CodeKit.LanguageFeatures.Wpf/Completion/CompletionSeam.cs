@@ -65,6 +65,12 @@ internal static class CompletionSeam
 	/// </remarks>
 	internal static void RefreshItems(CompletionPopup popup) => _ = popup;
 
+	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='ApplyPendingSelection']/*"/>
+	/// <remarks>
+	/// The list selects its best match at once, so there is nothing to do.
+	/// </remarks>
+	internal static void ApplyPendingSelection(CompletionPopup popup) => _ = popup;
+
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	/// <remarks>
 	/// The popup draws its own frame and styles it by key when it is created, so the height cap is the one value

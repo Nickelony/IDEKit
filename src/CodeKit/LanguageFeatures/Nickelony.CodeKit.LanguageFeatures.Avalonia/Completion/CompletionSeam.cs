@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
@@ -89,6 +90,13 @@ internal static class CompletionSeam
 		listBox.ItemsSource = null;
 		listBox.ItemsSource = popup.CompletionList.CompletionData;
 	}
+
+	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='ApplyPendingSelection']/*"/>
+	/// <remarks>
+	/// A list that filters applies the index of its best match in a job that it posts at the loaded priority,
+	/// so the jobs of that priority and above run now.
+	/// </remarks>
+	internal static void ApplyPendingSelection(CompletionPopup popup) => popup.TextArea.Dispatcher.RunJobs(DispatcherPriority.Loaded);
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	/// <remarks>

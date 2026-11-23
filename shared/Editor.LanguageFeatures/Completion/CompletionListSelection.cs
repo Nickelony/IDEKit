@@ -81,6 +81,27 @@ internal static class CompletionListSelection
 		ApplyPreselection(completionPopup);
 	}
 
+	/// <summary>Selects the best match when the list has none selected and tells whether one is.</summary>
+	/// <param name="completionPopup">The popup whose list is selected.</param>
+	/// <param name="textArea">The text area whose document holds the typed word.</param>
+	/// <returns><see langword="true"/> when an item is selected; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The presenter selects the initial item after the popup opened, so a key that arrives in between finds the list
+	/// without a selection although it holds a best match. The key selects it first instead of committing nothing.
+	/// </remarks>
+	internal static bool EnsureSelection(CompletionPopup completionPopup, TextArea textArea)
+	{
+		CompletionList completionList = completionPopup.CompletionList;
+
+		if (completionList.SelectedItem is null)
+		{
+			SelectInitialItem(completionPopup, textArea, isListUnfiltered: !completionList.IsFiltering);
+			CompletionSeam.ApplyPendingSelection(completionPopup);
+		}
+
+		return completionList.SelectedItem is not null;
+	}
+
 	/// <summary>
 	/// Re-filters the list against the typed word after its item set was replaced,
 	/// then applies the provider's preselection.

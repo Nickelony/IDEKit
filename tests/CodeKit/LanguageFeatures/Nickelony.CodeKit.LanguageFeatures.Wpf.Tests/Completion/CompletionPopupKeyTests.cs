@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPopupTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
@@ -73,6 +74,48 @@ public sealed class CompletionPopupKeyTests
 		Assert.IsTrue(selected.WasClosedWhenCompleted, "The popup closes before the item completes, so a handler the completion pushes stays.");
 		Assert.AreEqual("alpha", shown.Editor.Text);
 		Assert.IsFalse(shown.Popup.IsOpen);
+	}
+
+	[TestMethod]
+	[DataRow(Key.Enter)]
+	[DataRow(Key.Tab)]
+	public void InsertionKey_BeforeThePostedInitialSelection_InsertsTheBestMatch(Key key)
+	{
+		var hosted = CompletionTestHelpers.CreateHostedEditorController(text: "al");
+
+		using (hosted.HostWindow)
+		using (hosted.Completion)
+		using (hosted.Controller)
+		{
+			Assert.IsTrue(hosted.Completion.OpenOrRefresh([CompletionTestHelpers.CreateItem("alpha"), CompletionTestHelpers.CreateItem("beta")], TextRange.FromBounds(0, 2)));
+
+			// The initial selection is posted after the popup opens, so the key arrives before the list has selected its best match.
+			Assert.IsNull(hosted.Presenter.ActivePopup!.CompletionList.SelectedItem);
+			Assert.IsTrue(RaisePreviewKeyDown(hosted.Editor, key));
+
+			Assert.AreEqual("alpha", hosted.Editor.Text);
+			Assert.IsFalse(hosted.Presenter.IsPopupOpen);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(Key.Enter)]
+	[DataRow(Key.Tab)]
+	public void InsertionKey_WithNothingToCommit_ClosesThePopupAndLeavesTheKeyToTheEditor(Key key)
+	{
+		var hosted = CompletionTestHelpers.CreateHostedEditorController(text: "sample");
+
+		using (hosted.HostWindow)
+		using (hosted.Completion)
+		using (hosted.Controller)
+		{
+			// No item matches the replaced word, so the list has nothing to commit.
+			Assert.IsTrue(hosted.Completion.OpenOrRefresh([CompletionTestHelpers.CreateItem("zeta")], TextRange.FromBounds(0, 6)));
+			Assert.IsFalse(RaisePreviewKeyDown(hosted.Editor, key));
+
+			Assert.AreEqual("sample", hosted.Editor.Text);
+			Assert.IsFalse(hosted.Presenter.IsPopupOpen);
+		}
 	}
 
 	[TestMethod]
