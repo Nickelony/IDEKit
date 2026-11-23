@@ -3,6 +3,7 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
@@ -15,6 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
@@ -47,6 +49,7 @@ public sealed class DiagnosticsControllerFactoryTests
 	public void Create_ConfiguresTheRendererBeforeAddingIt_AndDisposeRemovesIt()
 	{
 		TextEditor editor = TestHost.CreateEditor("call error here");
+		int layerCount = editor.TextArea.TextView.Layers.Count;
 		bool? attachedWhenConfigured = null;
 
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
@@ -60,11 +63,34 @@ public sealed class DiagnosticsControllerFactoryTests
 		);
 
 		Assert.IsFalse(attachedWhenConfigured);
-		Assert.ContainsSingle(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+
+		// The renderer draws in a layer above the selection, so the background renderers hold none.
+		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+		Assert.AreEqual(layerCount + 1, editor.TextArea.TextView.Layers.Count);
 
 		controller.Dispose();
 
-		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+		Assert.AreEqual(layerCount, editor.TextArea.TextView.Layers.Count);
+	}
+
+	[TestMethod]
+	public void Create_RendererAssignedAnotherLayer_IsAddedToTheBackgroundRenderers()
+	{
+		TextEditor editor = TestHost.CreateEditor("call error here");
+		int layerCount = editor.TextArea.TextView.Layers.Count;
+
+		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
+			textArea: editor.TextArea,
+			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
+			provider: new ErrorWordProvider(),
+			source: null,
+			configureRenderer: renderer => renderer.Layer = KnownLayer.Background,
+			options: s_fastOptions
+		);
+
+		Assert.ContainsSingle(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+		Assert.AreEqual(layerCount, editor.TextArea.TextView.Layers.Count);
 	}
 
 	[TestMethod]

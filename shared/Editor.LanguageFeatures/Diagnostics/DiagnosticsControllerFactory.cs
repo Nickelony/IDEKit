@@ -7,6 +7,7 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
@@ -15,6 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
@@ -52,7 +54,8 @@ public static class DiagnosticsControllerFactory
 	/// </param>
 	/// <param name="configureRenderer">
 	/// Configures the renderer, for example its pens or its layer, before it is added to the text view,
-	/// or <see langword="null"/> to keep its defaults.
+	/// or <see langword="null"/> to keep its defaults. A renderer left on its default layer draws above the selection;
+	/// one that is assigned another layer draws in that layer.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
@@ -97,6 +100,9 @@ public static class DiagnosticsControllerFactory
 		var renderer = new DiagnosticsRenderer(textArea.TextView);
 		configureRenderer?.Invoke(renderer);
 
+		// The default layer sits below the selection, so a selection would hide the underlines; the host that assigned another layer keeps it.
+		IDisposable? overlay = null;
+
 		var tagColorizer = new DiagnosticTagColorizer(textArea.TextView);
 
 		DiagnosticsController? controller = null;
@@ -127,6 +133,7 @@ public static class DiagnosticsControllerFactory
 			textArea.DocumentChanged -= HandleDocumentChanged;
 			Attach(null);
 			renderer.ClearSegments();
+			overlay?.Dispose();
 			textArea.TextView.BackgroundRenderers.Remove(renderer);
 			tagColorizer.ClearSegments();
 			textArea.TextView.LineTransformers.Remove(tagColorizer);
@@ -149,7 +156,11 @@ public static class DiagnosticsControllerFactory
 			Detach = Detach,
 		};
 
-		textArea.TextView.BackgroundRenderers.Add(renderer);
+		if (renderer.Layer == KnownLayer.Selection)
+			overlay = renderer.AttachAboveSelection();
+		else
+			textArea.TextView.BackgroundRenderers.Add(renderer);
+
 		textArea.TextView.LineTransformers.Add(tagColorizer);
 
 		textArea.DocumentChanged += HandleDocumentChanged;

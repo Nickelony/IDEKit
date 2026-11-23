@@ -137,7 +137,9 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		var colorizer = new SemanticTokensColorizer(editor.TextArea.TextView, new StubSemanticTokenStyleResolver());
 		editor.TextArea.TextView.LineTransformers.Add(colorizer);
 
-		// The controller installs its renderer in the text view, and its disposal removes it again.
+		// The controller installs the layer of its renderer in the text view, and its disposal removes it again.
+		int layerCount = editor.TextArea.TextView.Layers.Count;
+
 		using (
 			DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
 				textArea: editor.TextArea,
@@ -148,10 +150,10 @@ public sealed class LanguageFeaturesWiringScenarioTests
 			)
 		)
 		{
-			Assert.ContainsSingle(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+			Assert.AreEqual(layerCount + 1, editor.TextArea.TextView.Layers.Count);
 		}
 
-		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+		Assert.AreEqual(layerCount, editor.TextArea.TextView.Layers.Count);
 
 		editor.TextArea.LeftMargins.Remove(codeActionPresenter.Margin);
 		editor.TextArea.TextView.LineTransformers.Remove(colorizer);

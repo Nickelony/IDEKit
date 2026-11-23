@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia;
@@ -58,8 +59,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// </item>
 /// <item>
 /// <description>
-/// The renderer draws in <see cref="KnownLayer.Selection"/> by default, and <see cref="Layer"/> describes
-/// when to change it.
+/// The renderer draws in <see cref="KnownLayer.Selection"/> by default, below the selection, and <see cref="Layer"/> describes
+/// when to change it. <see cref="AttachAboveSelection"/> draws the underlines above the selection instead, so a selection
+/// does not hide them.
 /// </description>
 /// </item>
 /// <item>
@@ -130,6 +132,9 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	private readonly TextView _textView;
 
+	// The overlay that draws above the selection while it is attached, or null while the underlines draw in the layer.
+	private DiagnosticsOverlay? _overlay;
+
 	// The applied segments, anchored to the document they were applied to; null stands for no applied set.
 	private TextSegmentCollection<UnderlineSegment>? _segments;
 	private UnderlineSegment[] _segmentsByIndex = [];
@@ -148,7 +153,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		set
 		{
 			_errorPen = value;
-			_textView.InvalidateLayer(Layer);
+			Invalidate();
 		}
 	}
 
@@ -165,7 +170,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		set
 		{
 			_warningPen = value;
-			_textView.InvalidateLayer(Layer);
+			Invalidate();
 		}
 	}
 
@@ -182,7 +187,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		set
 		{
 			_informationPen = value;
-			_textView.InvalidateLayer(Layer);
+			Invalidate();
 		}
 	}
 
@@ -199,7 +204,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		set
 		{
 			_hintPen = value;
-			_textView.InvalidateLayer(Layer);
+			Invalidate();
 		}
 	}
 
@@ -222,7 +227,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			_figureBuilder.Options = value;
 			_geometryKey = null;
 
-			_textView.InvalidateLayer(Layer);
+			Invalidate();
 		}
 	}
 
@@ -265,7 +270,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			dashPattern: s_hintDashPattern
 		);
 
-		void Redraw(object? sender, EventArgs e) => _textView.InvalidateLayer(Layer);
+		void Redraw(object? sender, EventArgs e) => Invalidate();
 
 		_errorPenSource.Changed += Redraw;
 		_warningPenSource.Changed += Redraw;
@@ -282,6 +287,59 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>The number of times the underline geometry was built from the visible segments.</summary>
 	internal int GeometryBuildCount { get; private set; }
+
+	/// <summary>
+	/// Draws the underlines in a layer of their own above the selection of the view, so a selection never hides them,
+	/// instead of in <see cref="Layer"/>.
+	/// </summary>
+	/// <returns>A subscription whose disposal removes the layer, after which the renderer draws in <see cref="Layer"/> again.</returns>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns the text view, or the layer is attached already.
+	/// </exception>
+	/// <remarks>
+	/// The layer draws below the text, like <see cref="Layer"/>, and above the selection, like the underlines of Visual Studio Code.
+	/// A renderer that is also in the <c>BackgroundRenderers</c> of the view draws nothing there while the layer is attached.
+	/// </remarks>
+	public IDisposable AttachAboveSelection()
+	{
+		_textView.Dispatcher.VerifyAccess();
+
+		if (_overlay is not null)
+			throw new InvalidOperationException("The underlines are drawn above the selection already.");
+
+		var overlay = new DiagnosticsOverlay(_textView, DrawUnderlines);
+
+		_textView.InsertLayer(overlay, KnownLayer.Selection, LayerInsertionPosition.Above);
+		_overlay = overlay;
+
+		// The pass that the background renderers made no longer draws the underlines, so both layers repaint.
+		_textView.InvalidateLayer(Layer);
+		overlay.InvalidateVisual();
+
+		return new ActionSubscription(() => DetachOverlay(overlay));
+	}
+
+	private void DetachOverlay(DiagnosticsOverlay overlay)
+	{
+		if (!ReferenceEquals(_overlay, overlay))
+			return;
+
+		_overlay = null;
+
+		_textView.Layers.Remove(overlay);
+		overlay.Dispose();
+
+		_textView.InvalidateLayer(Layer);
+	}
+
+	// Repaints the layer that draws the underlines.
+	private void Invalidate()
+	{
+		if (_overlay is { } overlay)
+			overlay.InvalidateVisual();
+		else
+			_textView.InvalidateLayer(Layer);
+	}
 
 	/// <summary>
 	/// Replaces the underlined segments with a new set, anchored to the document
@@ -342,7 +400,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		_segmentsByIndex = byIndex;
 		_segmentsDocument = document;
 
-		_textView.InvalidateLayer(Layer);
+		Invalidate();
 	}
 
 	/// <summary>Removes every underlined segment and redraws the layer.</summary>
@@ -366,7 +424,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		_informationGeometry = null;
 		_hintGeometry = null;
 
-		_textView.InvalidateLayer(Layer);
+		Invalidate();
 	}
 
 	/// <summary>Returns where an applied segment sits in the document as it is now.</summary>
@@ -459,6 +517,15 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	{
 		ArgumentNullException.ThrowIfNull(textView);
 		ArgumentNullException.ThrowIfNull(drawingContext);
+
+		// The overlay draws while it is attached, so the layer pass of a renderer that is also in the background renderers adds nothing.
+		if (_overlay is null)
+			DrawUnderlines(textView, drawingContext);
+	}
+
+	// Draws the underlines of the applied segments that the view shows.
+	private void DrawUnderlines(TextView textView, DrawingContext drawingContext)
+	{
 
 		// The renderer runs inside a render pass; a view that has not completed a layout pass
 		// (its visual lines are invalid) or has no document cannot be drawn against.

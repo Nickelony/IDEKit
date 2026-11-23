@@ -127,8 +127,10 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 - `TryFindSegmentAt` answers the segment at an offset of the edited text, as its index in the applied list, and
   `TryGetSegmentRange` answers where the segment of an index sits now.
 - A document replaced in the view draws nothing until the next `ApplySegments`.
-- The renderer draws in the selection layer by default; assign `DiagnosticsRenderer.Layer` before attaching it
-  when another layer is needed.
+- Added to the `BackgroundRenderers` of a view, the renderer draws in the selection layer, below the selection, and an opaque
+  selection hides the underlines. `DiagnosticsRenderer.AttachAboveSelection()` draws them in a layer of their own above
+  the selection instead, as Visual Studio Code does, and disposing its result returns the drawing to `Layer`.
+  `DiagnosticsControllerFactory` attaches that layer unless `configureRenderer` assigns another `Layer`.
 - The colors are the keys `DiagnosticsRendererErrorBrush`, `DiagnosticsRendererWarningBrush`, `DiagnosticsRendererInformationBrush` and
   `DiagnosticsRendererHintBrush`, so a switch of the theme variant repaints the underlines. A pen that the host assigns outranks its key,
   and assigning `null` returns to it. Assigning a pen does not redraw, so invalidate the view after it, for example with `TextView.Redraw()`.

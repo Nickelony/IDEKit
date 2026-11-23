@@ -57,6 +57,7 @@ Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticTagColorizer.ApplySegments(Sy
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticTagColorizer.ClearSegments() -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticTagColorizer.DiagnosticTagColorizer(ICSharpCode.AvalonEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.AttachAboveSelection() -> System.IDisposable!
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ApplySegments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ClearSegments() -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.DiagnosticsRenderer(ICSharpCode.AvalonEdit.Rendering.TextView! textView) -> void
