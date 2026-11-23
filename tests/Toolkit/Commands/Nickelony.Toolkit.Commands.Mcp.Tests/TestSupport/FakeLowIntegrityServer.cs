@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 /// process may do for a level at or below its own, and which needs no privilege.
 /// </remarks>
 [SupportedOSPlatform("windows")]
-internal static class LowIntegritySquatter
+internal static class FakeLowIntegrityServer
 {
 	private const uint LabelSecurityInformation = 0x10;
 

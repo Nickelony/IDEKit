@@ -50,8 +50,7 @@ internal sealed class CommandMcpApprovalGate
 
 	private readonly CancellationToken _cancellationToken;
 	private readonly SemaphoreSlim _turn;
-	private readonly TimeProvider _time;
-	private readonly Dictionary<string, long> _refusedAt = new(StringComparer.Ordinal);
+	private readonly CommandMcpRefusalTracker _refusals;
 	private readonly Func<Action, Task> _invokeOnHandlerThread;
 	private readonly ILogger _logger;
 	private readonly object _sync = new();
@@ -72,7 +71,12 @@ internal sealed class CommandMcpApprovalGate
 	/// or <see langword="null"/> for <see cref="DefaultNoticeInterval"/>.
 	/// </param>
 	/// <param name="timeProvider">
-	/// The clock of the refusal cooldown, or <see langword="null"/> for the system clock.
+	/// The clock of the refusal cooldown, or <see langword="null"/> for the system clock; it is read only
+	/// when <paramref name="refusalHold"/> is <see langword="null"/>.
+	/// </param>
+	/// <param name="refusalHold">
+	/// The hold that every session of the server shares, so a refusal outlives the session that heard it, or <see langword="null"/>
+	/// for a hold of this gate alone.
 	/// </param>
 	internal CommandMcpApprovalGate(
 		CommandMcpServerOptions options,
@@ -81,7 +85,8 @@ internal sealed class CommandMcpApprovalGate
 		CancellationToken cancellationToken,
 		Func<Action, Task>? invokeOnHandlerThread = null,
 		TimeSpan? noticeInterval = null,
-		TimeProvider? timeProvider = null
+		TimeProvider? timeProvider = null,
+		CommandMcpRefusalTracker? refusalHold = null
 	)
 	{
 		IsEnabled = options.ApproveAsync is not null;
@@ -96,7 +101,7 @@ internal sealed class CommandMcpApprovalGate
 		_noticeInterval = noticeInterval ?? DefaultNoticeInterval;
 
 		RefusalCooldown = options.RefusalCooldown;
-		_time = timeProvider ?? TimeProvider.System;
+		_refusals = refusalHold ?? new CommandMcpRefusalTracker(options.RefusalCooldown, timeProvider ?? TimeProvider.System);
 	}
 
 	/// <summary>
@@ -114,28 +119,13 @@ internal sealed class CommandMcpApprovalGate
 	/// <summary>How long a refusal holds the question for the same command back.</summary>
 	internal TimeSpan RefusalCooldown { get; }
 
-	/// <summary>How much of the cooldown after a refusal of a command is left.</summary>
+	/// <summary>How much of the cooldown after a refusal of a command to a client is left.</summary>
 	/// <param name="commandId">The id of the command.</param>
+	/// <param name="clientName">The name the client gave itself.</param>
 	/// <returns>
-	/// The time left, or <see cref="TimeSpan.Zero"/> when the command was not refused or the cooldown is over.
+	/// The time left, or <see cref="TimeSpan.Zero"/> when the client was not refused the command or the cooldown is over.
 	/// </returns>
-	internal TimeSpan GetCooldownRemaining(string commandId)
-	{
-		lock (_sync)
-		{
-			if (!_refusedAt.TryGetValue(commandId, out long refusedAt))
-				return TimeSpan.Zero;
-
-			TimeSpan left = RefusalCooldown - _time.GetElapsedTime(refusedAt);
-
-			if (left > TimeSpan.Zero)
-				return left;
-
-			_refusedAt.Remove(commandId);
-
-			return TimeSpan.Zero;
-		}
-	}
+	internal TimeSpan GetCooldownRemaining(string commandId, string clientName) => _refusals.GetRemaining(clientName, commandId);
 
 	/// <summary>Waits until the host has approved the command in this session, or has not.</summary>
 	/// <param name="command">The command the agent asked to run.</param>
@@ -193,7 +183,7 @@ internal sealed class CommandMcpApprovalGate
 		CancellationToken cancellationToken
 	)
 	{
-		if (GetCooldownRemaining(command.Id) > TimeSpan.Zero)
+		if (GetCooldownRemaining(command.Id, clientName) > TimeSpan.Zero)
 			return (CommandMcpApprovalOutcome.CoolingDown, string.Empty);
 
 		QuestionState ask;
@@ -300,11 +290,8 @@ internal sealed class CommandMcpApprovalGate
 
 		// The entry goes before the answer is published, so a call that reads a refusal and tries again finds no entry. After a refusal it finds the
 		// cooldown instead, which is recorded first for the same reason.
-		if (outcome == CommandMcpApprovalOutcome.Denied && RefusalCooldown > TimeSpan.Zero)
-		{
-			lock (_sync)
-				_refusedAt[request.Command.Id] = _time.GetTimestamp();
-		}
+		if (outcome == CommandMcpApprovalOutcome.Denied)
+			_refusals.Record(request.ClientName, request.Command.Id);
 
 		// Only an allowance for the session keeps its entry, so every other answer, allow once included, lets the next call ask again.
 		if (outcome != CommandMcpApprovalOutcome.Allowed)

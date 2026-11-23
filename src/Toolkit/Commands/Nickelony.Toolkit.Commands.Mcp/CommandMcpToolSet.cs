@@ -108,6 +108,12 @@ internal sealed class CommandMcpToolSet(
 	/// </summary>
 	internal SemaphoreSlim ApprovalTurn { get; } = new(1, 1);
 
+	/// <summary>
+	/// The refusals that the sessions share, keyed by the client and the command, so an agent that reconnects is not asked at once
+	/// about a command that the user refused it a moment ago.
+	/// </summary>
+	internal CommandMcpRefusalTracker RefusalHold { get; } = new(options.RefusalCooldown, TimeProvider.System);
+
 	/// <summary>Creates the definitions of the tools, which are the whole contract an agent reads.</summary>
 	private static IList<Tool> CreateTools()
 	{
@@ -710,7 +716,7 @@ internal sealed class CommandMcpToolSet(
 
 				return CommandMcpToolResultFactory.CreateError(
 					CommandMcpToolResultFactory.Refused,
-					$"The user at the application did not allow the command '{id}' a moment ago, so the bridge did not ask again and it did not run. A call asks again after {Duration(approvals.GetCooldownRemaining(id))}."
+					$"The user at the application did not allow the command '{id}' a moment ago, so the bridge did not ask again and it did not run. A call asks again after {Duration(approvals.GetCooldownRemaining(id, clientName))}."
 				);
 
 			case CommandMcpApprovalOutcome.TimedOut:

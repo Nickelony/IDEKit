@@ -115,10 +115,11 @@ The policy is fixed, so an agent can expect it:
   that raised the question. A call with other arguments that waited for an `AllowOnce` answer asks for itself,
   because the user did not see its arguments.
 - **A refusal holds the question back for a short time.** A `Refuse` ends the call as `Refused`, and the same
-  command in the same session answers `Refused` without a question until `RefusalCooldown` has passed. So an
-  agent that retries at once raises one dialog, not one for each call.
+  command for the same client answers `Refused` without a question until `RefusalCooldown` has passed, in the session that
+  heard the refusal and in every other session of the server. So an agent that retries at once, or reconnects, raises one
+  dialog, not one for each call. The client is the cleaned name that it gave itself.
 - **The cooldown names the time left.** The answer names the seconds that remain. Another command and another
-  session are asked as before, and `TimeSpan.Zero` turns the cooldown off.
+  client are asked as before, and `TimeSpan.Zero` turns the cooldown off.
 - **A missing answer, a fault and a canceled question are never remembered.** An answer that does not arrive
   within `ApprovalTimeout` and a callback that throws end the call as `Refused`, and the next call asks again.
   The text says so, and a thrown exception never reaches the agent.

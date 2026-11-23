@@ -89,12 +89,14 @@ internal sealed class McpTestHost : IAsyncDisposable
 	}
 
 	/// <summary>Connects a client to the pipe and completes the MCP handshake.</summary>
-	public async Task<McpClient> ConnectAsync()
+	/// <param name="clientName">The name the client gives itself, or <see langword="null"/> for the default of the library.</param>
+	public async Task<McpClient> ConnectAsync(string? clientName = null)
 	{
 		NamedPipeClientStream pipe = ConnectPipe(Name);
 		await pipe.ConnectAsync(5000);
 
-		McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
+		McpClientOptions? options = clientName is null ? null : new McpClientOptions { ClientInfo = new Implementation { Name = clientName, Version = "1" } };
+		McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe), options);
 
 		lock (_clients)
 			_clients.Add((client, pipe));

@@ -113,15 +113,15 @@ public sealed class UserPipeTests
 	}
 
 	[TestMethod]
-	[DataRow(PipeIntegrity.Low, PipeIntegrity.Medium, false)]
-	[DataRow(PipeIntegrity.Low, PipeIntegrity.High, false)]
-	[DataRow(PipeIntegrity.Low, PipeIntegrity.Low, true)]
-	[DataRow(PipeIntegrity.Medium, PipeIntegrity.Medium, true)]
-	[DataRow(PipeIntegrity.Medium, PipeIntegrity.High, true)]
-	[DataRow(PipeIntegrity.High, PipeIntegrity.Medium, true)]
-	[DataRow(PipeIntegrity.System, PipeIntegrity.High, true)]
+	[DataRow(PipeIntegrityReader.Low, PipeIntegrityReader.Medium, false)]
+	[DataRow(PipeIntegrityReader.Low, PipeIntegrityReader.High, false)]
+	[DataRow(PipeIntegrityReader.Low, PipeIntegrityReader.Low, true)]
+	[DataRow(PipeIntegrityReader.Medium, PipeIntegrityReader.Medium, true)]
+	[DataRow(PipeIntegrityReader.Medium, PipeIntegrityReader.High, true)]
+	[DataRow(PipeIntegrityReader.High, PipeIntegrityReader.Medium, true)]
+	[DataRow(PipeIntegrityReader.System, PipeIntegrityReader.High, true)]
 	public void Accepts_AServerBelowTheMediumLevelAndBelowTheClient_IsRefused(int server, int client, bool accepted) =>
-		Assert.AreEqual(accepted, PipeIntegrity.Accepts(server, client));
+		Assert.AreEqual(accepted, PipeIntegrityReader.Accepts(server, client));
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
@@ -132,12 +132,12 @@ public sealed class UserPipeTests
 
 		await using NamedPipeServerStream server = UserPipe.CreateServer(pipeName, isFirstInstance: true);
 
-		(int level, int policy) = PipeIntegrity.ReadLabel(server.SafePipeHandle.DangerousGetHandle());
+		(int level, int policy) = PipeIntegrityReader.ReadLabel(server.SafePipeHandle.DangerousGetHandle());
 
 		// The default label of an object is the level of its creator with no write up, or the medium level of an object that has none.
-		Assert.IsGreaterThanOrEqualTo(PipeIntegrity.Medium, level);
-		Assert.AreEqual(PipeIntegrity.NoWriteUp, policy & PipeIntegrity.NoWriteUp);
-		Assert.IsTrue(PipeIntegrity.Accepts(level, PipeIntegrity.OfCurrentProcess()));
+		Assert.IsGreaterThanOrEqualTo(PipeIntegrityReader.Medium, level);
+		Assert.AreEqual(PipeIntegrityReader.NoWriteUp, policy & PipeIntegrityReader.NoWriteUp);
+		Assert.IsTrue(PipeIntegrityReader.Accepts(level, PipeIntegrityReader.OfCurrentProcess()));
 	}
 
 	[TestMethod]

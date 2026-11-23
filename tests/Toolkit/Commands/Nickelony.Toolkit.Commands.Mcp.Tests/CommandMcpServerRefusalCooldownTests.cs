@@ -58,7 +58,7 @@ public sealed class CommandMcpServerRefusalCooldownTests
 		time.Advance(TimeSpan.FromSeconds(29));
 
 		Assert.AreEqual(CommandMcpApprovalOutcome.CoolingDown, await AskAsync(gate));
-		Assert.AreEqual(TimeSpan.FromSeconds(1), gate.GetCooldownRemaining("rooms.list"));
+		Assert.AreEqual(TimeSpan.FromSeconds(1), gate.GetCooldownRemaining("rooms.list", "test"));
 		Assert.HasCount(1, callback.Asks);
 
 		time.Advance(TimeSpan.FromSeconds(2));
@@ -67,7 +67,7 @@ public sealed class CommandMcpServerRefusalCooldownTests
 
 		Assert.AreEqual(CommandMcpApprovalOutcome.Allowed, await AskAsync(gate));
 		Assert.HasCount(2, callback.Asks);
-		Assert.AreEqual(TimeSpan.Zero, gate.GetCooldownRemaining("rooms.list"));
+		Assert.AreEqual(TimeSpan.Zero, gate.GetCooldownRemaining("rooms.list", "test"));
 	}
 
 	[TestMethod]
@@ -129,7 +129,7 @@ public sealed class CommandMcpServerRefusalCooldownTests
 	}
 
 	[TestMethod]
-	public async Task RunCommand_ARefusalInOneSession_DoesNotSilenceTheQuestionInAnother()
+	public async Task RunCommand_ARefusalOfAClient_HoldsAcrossItsSessionsAndNotForAnotherClient()
 	{
 		var probe = new RecordingApprovalCallback { Decide = _ => false };
 
@@ -138,13 +138,50 @@ public sealed class CommandMcpServerRefusalCooldownTests
 			serverOptions: probe.Options(refusalCooldown: TimeSpan.FromSeconds(60))
 		);
 
-		McpClient one = await host.ConnectAsync();
-		McpClient other = await host.ConnectAsync();
+		McpClient first = await host.ConnectAsync("coder");
+		CallToolResult refused = await first.CallAsync("run_command", """{"id":"rooms.list"}""");
 
-		await one.CallAsync("run_command", """{"id":"rooms.list"}""");
+		Assert.AreEqual(true, refused.IsError);
+
+		// The agent reconnects, as it does after a restart, and its new session is held back as the old one was.
+		await host.DisconnectAsync(first);
+
+		McpClient again = await host.ConnectAsync("coder");
+		CallToolResult held = await again.CallAsync("run_command", """{"id":"rooms.list"}""");
+
+		Assert.HasCount(1, probe.Asks, "A refusal outlives the session that heard it, so the same client is not asked at once.");
+		Assert.Contains("did not allow the command", held.Text());
+
+		// A second session of the same client at the same time shares the hold.
+		McpClient parallel = await host.ConnectAsync("coder");
+		await parallel.CallAsync("run_command", """{"id":"rooms.list"}""");
+
+		Assert.HasCount(1, probe.Asks);
+
+		// Another client, and another command for the same client, are asked.
+		McpClient other = await host.ConnectAsync("reviewer");
 		await other.CallAsync("run_command", """{"id":"rooms.list"}""");
+		await again.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1,"rooms":[3]}}""");
 
-		Assert.HasCount(2, probe.Asks);
+		Assert.HasCount(3, probe.Asks);
+	}
+
+	[TestMethod]
+	public void RefusalHold_KeysOnTheClientAndTheCommand_AndEndsAfterTheDuration()
+	{
+		var time = new FakeTimeProvider();
+		var hold = new CommandMcpRefusalTracker(TimeSpan.FromSeconds(30), time);
+
+		hold.Record("coder", "rooms.list");
+
+		Assert.AreEqual(TimeSpan.FromSeconds(30), hold.GetRemaining("coder", "rooms.list"));
+		Assert.AreEqual(TimeSpan.Zero, hold.GetRemaining("reviewer", "rooms.list"));
+		Assert.AreEqual(TimeSpan.Zero, hold.GetRemaining("coder", "rooms.rotate"));
+		Assert.AreEqual(TimeSpan.Zero, hold.GetRemaining(string.Empty, "rooms.list"));
+
+		time.Advance(TimeSpan.FromSeconds(31));
+
+		Assert.AreEqual(TimeSpan.Zero, hold.GetRemaining("coder", "rooms.list"));
 	}
 
 	[TestMethod]

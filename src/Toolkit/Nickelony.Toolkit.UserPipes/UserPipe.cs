@@ -196,10 +196,10 @@ public static class UserPipe
 	[SupportedOSPlatform("windows")]
 	private static void VerifyWindowsServer(IntPtr pipeHandle)
 	{
-		(int serverLevel, _) = PipeIntegrity.ReadLabel(pipeHandle);
-		int clientLevel = PipeIntegrity.OfCurrentProcess();
+		(int serverLevel, _) = PipeIntegrityReader.ReadLabel(pipeHandle);
+		int clientLevel = PipeIntegrityReader.OfCurrentProcess();
 
-		if (!PipeIntegrity.Accepts(serverLevel, clientLevel))
+		if (!PipeIntegrityReader.Accepts(serverLevel, clientLevel))
 			throw new UnauthorizedAccessException("The pipe is served by a process of lower integrity than this one trusts.");
 	}
 

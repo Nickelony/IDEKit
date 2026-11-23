@@ -196,7 +196,7 @@ public sealed class CommandMcpRelayTests
 		string name = McpTestHost.UniqueName();
 
 		// The bridge is off, and a process of low integrity of the same user serves the name, so the owner check of the client passes.
-		await using NamedPipeServerStream squatter = LowIntegritySquatter.Serve(CommandMcpPipe.PipeName(name));
+		await using NamedPipeServerStream squatter = FakeLowIntegrityServer.Serve(CommandMcpPipe.PipeName(name));
 
 		Task accepted = squatter.WaitForConnectionAsync();
 

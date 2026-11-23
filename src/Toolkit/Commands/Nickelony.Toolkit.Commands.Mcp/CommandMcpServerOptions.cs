@@ -130,8 +130,8 @@ public sealed record CommandMcpServerOptions
 	/// <remarks>
 	/// <para>
 	/// An agent that is refused tends to call again at once, and each call raised a dialog.
-	/// Only a refusal starts the cooldown, for that command in that session: a timeout or a callback that throws
-	/// ends the call without one, and another command or another session is asked as before. The answer names
+	/// Only a refusal starts the cooldown, for that command and that client, whichever session it comes from: a timeout or a callback that throws
+	/// ends the call without one, and another command or another client is asked as before. The client is the cleaned name that it gave itself. The answer names
 	/// the seconds that remain, and the server instructions tell the agent to stop and tell the user what it needs.
 	/// </para>
 	/// </remarks>

@@ -42,7 +42,8 @@ internal sealed class CommandMcpSession(
 			logger,
 			turn: tools.ApprovalTurn,
 			cancellationToken: disconnected.Token,
-			invokeOnHandlerThread: tools.InvokeOnHandlerThreadAsync
+			invokeOnHandlerThread: tools.InvokeOnHandlerThreadAsync,
+			refusalHold: tools.RefusalHold
 		);
 
 		var server = McpServer.Create(transport, CreateOptions(approvals, disconnected.Token));

@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.UserPipes;
 /// the owner check of the client end passes. The label tells the squatter apart: an object that a low-integrity process creates carries
 /// that level, and a client of medium integrity refuses a server below it.
 /// </remarks>
-internal static class PipeIntegrity
+internal static class PipeIntegrityReader
 {
 	/// <summary>The relative identifier of the low integrity level.</summary>
 	internal const int Low = 0x1000;
