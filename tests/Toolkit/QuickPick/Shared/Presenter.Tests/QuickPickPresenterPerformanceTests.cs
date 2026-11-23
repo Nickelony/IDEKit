@@ -31,10 +31,7 @@ public sealed class QuickPickPresenterPerformanceTests
 
 		using var host = new QuickPickPresenterTestHost(provider);
 
-		host.Open();
-
-		DispatcherTestHelpers.PumpUntil(() => host.Presenter.List.Items.Count > 100);
-		TestQuickPickInput.UpdateLayout(host.Presenter.List);
+		OpenWithRows(host);
 
 		string[] queries = ["i", "it", "ite", "item", "item1", "item12", "item123", "item12", "item1", "item", "ite", "it", "i"];
 
@@ -53,14 +50,27 @@ public sealed class QuickPickPresenterPerformanceTests
 		Assert.IsLessThan(MaxRealizedRows, mostRealized, "A keystroke realizes the visible rows, whatever the number of rows.");
 	}
 
+	private static void OpenWithRows(QuickPickPresenterTestHost host)
+	{
+		host.Open();
+
+		host.PumpUntil("the list to hold the first rows", () => host.Presenter.List.Items.Count > 100);
+		TestQuickPickInput.UpdateLayout(host.Presenter.List);
+	}
+
 	// Types the text, waits for the controller to publish the rows that answer it, and lays the list out, which templates the visible containers.
+	// The measure is the count of containers, which a closed session would not change, so a session that the machine dismissed, such as by a
+	// change of the foreground window in another process, is opened again instead of failing the measure.
 	private static void Type(QuickPickPresenterTestHost host, string text)
 	{
+		if (!host.Controller.State.IsOpen)
+			OpenWithRows(host);
+
 		IReadOnlyList<QuickPickRow> before = host.Controller.State.Rows;
 
 		host.Type(text);
 
-		DispatcherTestHelpers.PumpUntil(() => !ReferenceEquals(host.Controller.State.Rows, before));
+		host.PumpUntil($"the rows that answer '{text}'", () => !ReferenceEquals(host.Controller.State.Rows, before));
 		DispatcherTestHelpers.PumpUntilIdle();
 		TestQuickPickInput.UpdateLayout(host.Presenter.List);
 	}

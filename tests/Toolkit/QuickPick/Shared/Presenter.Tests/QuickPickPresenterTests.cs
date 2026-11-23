@@ -42,6 +42,27 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void ATimedOutWait_NamesWhatItWaitedForAndTheCallThatClosedTheSession()
+	{
+		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha"));
+
+		host.Open();
+		host.Controller.Dismiss();
+
+		string state = host.DescribeState();
+
+		Assert.Contains("closed", state);
+		Assert.Contains(nameof(QuickPickController.Dismiss), state);
+
+		var failure = Assert.ThrowsExactly<AssertFailedException>(() =>
+			host.PumpUntil("a row that never comes", () => false, timeout: TimeSpan.FromMilliseconds(50.0))
+		);
+
+		Assert.Contains("Timed out waiting for a row that never comes.", failure.Message);
+		Assert.Contains("The session is closed", failure.Message);
+	}
+
+	[TestMethod]
 	public void Open_ShowsThePopupWithTheFirstRowActive()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta", "gamma"));
