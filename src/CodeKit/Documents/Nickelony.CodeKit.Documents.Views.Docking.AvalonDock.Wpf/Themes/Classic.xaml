@@ -46,6 +46,8 @@
 		x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushSelected}"
 		Color="{x:Static SystemColors.WindowTextColor}"
 	/>
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive}" Color="{x:Static SystemColors.GrayTextColor}" />
 	<SolidColorBrush
 		x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground}"
 		Color="{x:Static SystemColors.ControlColor}"

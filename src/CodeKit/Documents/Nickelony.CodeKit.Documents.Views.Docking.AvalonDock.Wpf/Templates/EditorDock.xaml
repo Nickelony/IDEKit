@@ -30,7 +30,14 @@
 					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
 
-				<local:EditorTabStrip x:Name="HeaderPanel" Grid.Row="0" Grid.Column="0" IsItemsHost="true" KeyboardNavigation.TabIndex="1" />
+				<local:EditorTabStrip
+						x:Name="HeaderPanel"
+						Grid.Row="0"
+						Grid.Column="0"
+						Margin="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripPadding}}"
+						IsItemsHost="true"
+						KeyboardNavigation.TabIndex="1"
+					/>
 
 				<avalonDockControls:DropDownButton
 					x:Name="MenuDropDownButton"
@@ -131,6 +138,14 @@
 					SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
 				/>
 			</Border>
+
+			<Border
+				x:Name="Accent"
+				Height="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness}}"
+				VerticalAlignment="Top"
+				Background="Transparent"
+				IsHitTestVisible="False"
+			/>
 		</Grid>
 
 		<ControlTemplate.Triggers>
@@ -149,10 +164,28 @@
 					Property="Foreground"
 					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundSelected}}"
 				/>
+				<Setter
+					TargetName="Accent"
+					Property="Background"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush}}"
+				/>
 				<Setter Property="Panel.ZIndex" Value="1" />
 				<Setter Property="Margin" Value="0,0,0,-2" />
 				<Setter TargetName="Content" Property="Margin" Value="0,0,0,3" />
 			</Trigger>
+
+			<!-- The selected tab of a group that does not hold the active document takes the dimmed accent. -->
+			<MultiDataTrigger>
+				<MultiDataTrigger.Conditions>
+					<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsSelected}" Value="True" />
+					<Condition Binding="{Binding IsActive}" Value="False" />
+				</MultiDataTrigger.Conditions>
+				<Setter
+					TargetName="Accent"
+					Property="Background"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive}}"
+				/>
+			</MultiDataTrigger>
 			<MultiTrigger>
 				<MultiTrigger.Conditions>
 					<Condition Property="IsMouseOver" Value="true" />

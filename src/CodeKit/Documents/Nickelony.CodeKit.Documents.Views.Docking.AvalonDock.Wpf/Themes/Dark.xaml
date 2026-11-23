@@ -15,6 +15,8 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrush}" Color="#3F3F46" />
 	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushHover}" Color="#007ACC" />
 	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushSelected}" Color="#3F3F46" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush}" Color="Transparent" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive}" Color="Transparent" />
 	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground}" Color="#2D2D30" />
 	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonForeground}" Color="#D4D4D4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled}" Color="#858585" />

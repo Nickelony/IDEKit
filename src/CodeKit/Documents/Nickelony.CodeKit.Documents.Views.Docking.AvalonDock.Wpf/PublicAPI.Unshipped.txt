@@ -69,6 +69,10 @@ static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDock
 static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushSelected.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripPadding.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundSelected.get -> System.Windows.ComponentResourceKey!

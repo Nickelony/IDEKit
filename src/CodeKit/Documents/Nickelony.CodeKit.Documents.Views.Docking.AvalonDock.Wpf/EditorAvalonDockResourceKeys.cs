@@ -30,7 +30,10 @@ public static class EditorAvalonDockResourceKeys
 	public static ResourceKey EditorAvalonDockPresenterTabBackgroundHover { get; } =
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabBackgroundHover));
 
-	/// <summary>The background of the selected tab, which joins the content below it.</summary>
+	/// <summary>
+	/// The background of the selected tab, which joins the content below it; a host that wants the tab to take
+	/// the background of the editor sets it to the brush of <c>EditorSurfaceBackground</c>.
+	/// </summary>
 	public static ResourceKey EditorAvalonDockPresenterTabBackgroundSelected { get; } =
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabBackgroundSelected));
 
@@ -57,6 +60,35 @@ public static class EditorAvalonDockResourceKeys
 	/// <summary>The border brush of the selected tab.</summary>
 	public static ResourceKey EditorAvalonDockPresenterTabBorderBrushSelected { get; } =
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabBorderBrushSelected));
+
+	/// <summary>
+	/// The inset of the tabs from the left edge of the strip, as a <c>Thickness</c>; defaults to <c>0</c>, so the first
+	/// tab touches the edge.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabStripPadding { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabStripPadding));
+
+	/// <summary>
+	/// The brush of the accent stripe along the top edge of the selected tab, while the group of the tab
+	/// holds the active document, which shows only while <see cref="EditorAvalonDockPresenterTabAccentThickness"/>
+	/// is above zero.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabAccentBrush { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabAccentBrush));
+
+	/// <summary>
+	/// The brush of the accent stripe of the selected tab while its group does not hold the active document,
+	/// which a host dims to show where the focus is not.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabAccentBrushInactive { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabAccentBrushInactive));
+
+	/// <summary>
+	/// The height of the accent stripe, as a <c>double</c> in device-independent pixels; defaults to <c>0</c>, so a tab
+	/// draws no stripe until a host sets it, for example to <c>2</c>.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabAccentThickness { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabAccentThickness));
 
 	/// <summary>The background behind the arrow of the button that lists the tabs of a pane.</summary>
 	public static ResourceKey EditorAvalonDockPresenterMenuButtonBackground { get; } =

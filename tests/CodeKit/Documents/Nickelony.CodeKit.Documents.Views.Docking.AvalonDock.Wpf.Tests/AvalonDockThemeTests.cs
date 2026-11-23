@@ -126,6 +126,90 @@ public sealed class AvalonDockThemeTests
 		Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(StripBackground(scene)));
 	}
 
+	[TestMethod]
+	public async Task ATab_ByDefault_DrawsNoAccentStripeAndTheFirstTabTouchesTheEdgeOfTheStrip()
+	{
+		await using AvalonDockTestHost scene = OpenTwoTabs();
+
+		Assert.AreEqual(0.0, AccentOf(SelectedTab(scene)).ActualHeight);
+		Assert.AreEqual(new Thickness(0), Find<EditorTabStrip>(scene.Manager).First().Margin);
+	}
+
+	[TestMethod]
+	public async Task TheAccentKeys_OfAHost_DrawTheStripeOnTheSelectedTabAndLeaveTheOthersAlone()
+	{
+		await using AvalonDockTestHost scene = OpenTwoTabs();
+
+		var active = new SolidColorBrush(Color.FromRgb(0x00, 0x7F, 0xD4));
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness] = 2.0;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush] = active;
+
+		scene.DocumentOf("b").IsActive = true;
+
+		AvalonDockTestHost.Settle();
+
+		Border accent = AccentOf(SelectedTab(scene));
+
+		Assert.AreEqual(2.0, accent.ActualHeight);
+		Assert.AreSame(active, accent.Background);
+
+		foreach (TabItem tab in Find<TabItem>(scene.Manager).Where(tab => !tab.IsSelected))
+			Assert.AreEqual(0, ColorOf(AccentOf(tab).Background).A, "A tab that is not selected shows no stripe.");
+	}
+
+	[TestMethod]
+	public async Task TheSelectedTab_OfAGroupThatDoesNotHoldTheActiveDocument_TakesTheDimmedStripe()
+	{
+		await using AvalonDockTestHost scene = OpenTwoTabs();
+
+		var active = new SolidColorBrush(Color.FromRgb(0x00, 0x7F, 0xD4));
+		var dimmed = new SolidColorBrush(Color.FromRgb(0x5C, 0x5C, 0x5C));
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness] = 2.0;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush] = active;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive] = dimmed;
+
+		scene.DocumentOf("b").IsActive = true;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(active, AccentOf(SelectedTab(scene)).Background);
+
+		// The focus leaves the documents, for example for a tool window, so the selected tab is no longer the active one.
+		scene.Manager.Layout.ActiveContent = null;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(dimmed, AccentOf(SelectedTab(scene)).Background);
+	}
+
+	[TestMethod]
+	public async Task TheStripPaddingKey_OfAHost_InsetsTheTabsFromTheLeftEdge()
+	{
+		await using AvalonDockTestHost scene = OpenTwoTabs();
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripPadding] = new Thickness(left: 6, top: 0, right: 0, bottom: 0);
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual(new Thickness(left: 6, top: 0, right: 0, bottom: 0), Find<EditorTabStrip>(scene.Manager).First().Margin);
+	}
+
+	[TestMethod]
+	public async Task TheSelectedTabBackgroundKey_SetToTheBrushOfTheEditorSurface_MakesTheTabTakeTheEditorBackground()
+	{
+		await using AvalonDockTestHost scene = OpenTwoTabs();
+
+		var editor = new SolidColorBrush(Color.FromRgb(0x1E, 0x24, 0x2B));
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected] = editor;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(editor, Selected(scene).Background);
+	}
+
 	private static AvalonDockTestHost OpenTwoTabs()
 	{
 		var scene = new AvalonDockTestHost();
@@ -163,6 +247,10 @@ public sealed class AvalonDockThemeTests
 	}
 
 	private static TextBlock TitleOf(TabItem tab) => Find<TextBlock>(tab).First(text => text.Text == ((LayoutDocument)tab.DataContext).Title);
+
+	private static TabItem SelectedTab(AvalonDockTestHost scene) => Find<TabItem>(scene.Manager).First(tab => tab.IsSelected);
+
+	private static Border AccentOf(TabItem tab) => (Border)tab.Template.FindName("Accent", tab);
 
 	private static Border BorderOf(TabItem tab) => (Border)tab.Template.FindName("Bd", tab);
 

@@ -156,6 +156,12 @@ colors. The title bars of the panels, the drop overlays, the frames of the float
 AvalonDock's own, and the [docking guide](DockingGuide.md#the-theme-of-the-manager) says how a host themes
 them.
 
+A tab draws no accent stripe and no inset by default. A host opts in by setting the thickness of the stripe, for example
+to `2`, and the two brushes: the selected tab takes `EditorAvalonDockPresenterTabAccentBrush` while its group holds the
+active document and `EditorAvalonDockPresenterTabAccentBrushInactive` while the focus is elsewhere. To make the
+selected tab take the editor background, the host sets `EditorAvalonDockPresenterTabBackgroundSelected` to the brush
+of `EditorSurfaceBackground`.
+
 | Surface | Key | Sets |
 | --- | --- | --- |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabStripBackground` | The background of the strip that holds the tabs of a document pane, which also shows behind the menu button |
@@ -168,6 +174,10 @@ them.
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrush` | The border brush of a tab that is neither selected nor under the pointer |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrushHover` | The border brush of an unselected tab while the pointer is over it |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrushSelected` | The border brush of the selected tab |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabStripPadding` | The inset of the tabs from the left edge of the strip; the default is no inset |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentBrush` | The brush of the accent stripe along the top edge of the selected tab while its group holds the active document; the default draws none |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentBrushInactive` | The brush of the accent stripe of the selected tab while its group does not hold the active document |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentThickness` | The height of the accent stripe, in device-independent pixels; the default is zero |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonBackground` | The background behind the arrow of the button that lists the tabs of a pane |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonForeground` | The color of the arrow of the button that lists the tabs of a pane |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterForegroundDisabled` | The color of the text of a disabled pane and of a disabled tab |
