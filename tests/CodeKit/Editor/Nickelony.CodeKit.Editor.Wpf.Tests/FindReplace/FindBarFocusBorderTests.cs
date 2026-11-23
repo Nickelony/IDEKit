@@ -82,14 +82,15 @@ public sealed class FindBarFocusBorderTests
 	}
 
 	// A click moves the focus through the mouse device, and a posted mouse message does not focus a button of a window that is not in the
-	// foreground, so the test names the mouse as the last device that the input manager saw, which is what a click leaves behind.
-	private static void NoteTheMouseAsTheRecentDevice()
+	// foreground, so the test names the mouse as the last device that the input manager saw, which is what a click leaves behind. The caller
+	// puts the earlier device back, so the input manager of the thread is as the test found it.
+	private static void NoteAsTheRecentDevice(InputDevice? device)
 	{
 		MethodInfo? setter = s_mostRecentInputDevice?.GetSetMethod(nonPublic: true);
 
 		Assert.IsNotNull(setter, "WPF no longer lets the test set the most recent input device.");
 
-		_ = setter.Invoke(InputManager.Current, [Mouse.PrimaryDevice]);
+		_ = setter.Invoke(InputManager.Current, [device]);
 	}
 
 	[TestMethod]
@@ -150,12 +151,22 @@ public sealed class FindBarFocusBorderTests
 		_ = Keyboard.Focus(queryBox);
 		DispatcherTestHelpers.PumpUntil(() => !FindBar.GetShowsFocusBorder(focused));
 
-		NoteTheMouseAsTheRecentDevice();
-		_ = Keyboard.Focus(focused);
-		DispatcherTestHelpers.PumpUntil(() => focused.IsKeyboardFocused);
+		InputDevice? keyboardDevice = InputManager.Current.MostRecentInputDevice;
 
-		Assert.IsFalse(FindBar.GetShowsFocusBorder(focused), "A focus that follows a click leaves no border behind.");
-		Assert.AreEqual(Colors.Transparent, ((SolidColorBrush)chrome.BorderBrush).Color);
+		NoteAsTheRecentDevice(Mouse.PrimaryDevice);
+
+		try
+		{
+			_ = Keyboard.Focus(focused);
+			DispatcherTestHelpers.PumpUntil(() => focused.IsKeyboardFocused);
+
+			Assert.IsFalse(FindBar.GetShowsFocusBorder(focused), "A focus that follows a click leaves no border behind.");
+			Assert.AreEqual(Colors.Transparent, ((SolidColorBrush)chrome.BorderBrush).Color);
+		}
+		finally
+		{
+			NoteAsTheRecentDevice(keyboardDevice);
+		}
 	}
 
 	[TestMethod]
