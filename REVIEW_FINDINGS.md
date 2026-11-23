@@ -204,3 +204,42 @@ Two checks outside the numbered findings:
   tracked documents, and only then settles the start and publishes `Ready`, so that the provider never reports ready
   while documents the replay owes are missing on the server. A reopen that is visible on the client before the state
   changes is the intended order. Fixed in `d88a5f3db`: the test polls with `TestPolling.ForConditionAsync` for `Ready`.
+
+## 2026-11-22 (fourth review): eca0bdf98..8bd9f4f4b
+
+- **1**, should-fix. The conversion half of `ThemeSemanticTokenStyleResolver` was a copy of the one in
+  `TextMateThemeStyleResolver`: the decoration fields, the brush cache and the conversion. Fixed in `942442657`: the
+  public `TextRunStyleCache` of `Nickelony.CodeKit.Editor.{Engine}` converts a color and four traits to a
+  `TextRunStyle` once, and both resolvers call it, for WPF and Avalonia. `15050116f` renames its key type to a word of the
+  vocabulary table. Tests pin the sharing, the decorations by location and the frozen WPF values.
+- **2**, should-fix. The summary of `DocumentColorControllerOptions.PresentationProvider` said that `null` means no
+  presentations, but `null` asks the color provider when it implements `IColorPresentationProvider`. Fixed in
+  `cbcf5308c`. A host whose color provider implements the interface still cannot disable the presentations through
+  the options; nothing asks for that, so it stays.
+- **3**, should-fix (test). The wheel zoom tests called the `TryZoomWheel` seam only. Fixed in `0190d5336`: Avalonia
+  raises a synthesized `PointerWheelEventArgs` with Control, and WPF raises a `PreviewMouseWheel` while the Control key
+  state of the test thread is set, which marks the test inconclusive where the session cannot set it. Each checks
+  `Handled` and the font size with `IsEnabled` off and on.
+- **4**, nit. The remark claimed that the resolver draws many tokens without allocating. Fixed in `942442657`: it says
+  that equal styles share one brush and one decoration collection. Not changed: a cache of the neutral style by token
+  type, modifiers and language, because no benchmark shows that the walk over the rules matters.
+- **5**, nit. The resolver tests counted decorations without checking which ones. Fixed in `b4f591f30`: they assert
+  the location of each decoration, that tokens with equal traits share one collection even when their colors differ,
+  and, on WPF, that the collections are frozen.
+- **6**, nit. The sample created a resolver for each theme. Fixed in `e10bbb3a1`: it keeps one resolver and assigns its
+  `Styles`.
+- **7**, nit. Docs and metadata that the dependency change left behind. Fixed in `4f39705ae` and `cbcf5308c`: the
+  namespaces column of the import map, the descriptions and tags of both language-feature packages, the Themes readme
+  and the remarks of `IColorPresentationProvider`.
+- **8**, nit. New `///` blocks that Stanza lays out (`ZA0901`, `ZA0054`). Fixed in `942442657`, `cbcf5308c`,
+  `4f39705ae` and `9f7961d2c`: only the lines the branch wrote were re-wrapped, and the directive padding and the
+  existing code were left alone.
+- **Consumer report.** `TextMateHighlightingSession` lost the tokens of the first line for good when the text of an empty
+  document was replaced right after `Start`; TombIDE worked around it by starting the session with the first text.
+  TextMateSharp stores the tokens of a line and marks it valid without checking that the line was invalidated after its
+  text was read, so a change during the tokenization of the empty first line left it valid with the tokens of the empty
+  text, and nothing queued it again. Fixed in `b82a22a4f`: the line list counts the document changes and the oldest
+  generation each thread read a line at, and the session invalidates the lines of a published token change again when a
+  change landed in between. A test starts a session on an empty document and replaces or inserts the text a hundred
+  times in each engine, and it fails against the old code in the first rounds.
+- **Version.** `80d357f1d` versions the packages `1.0.0-preview.61`, because the public surface and the session changed.
