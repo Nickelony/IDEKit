@@ -93,6 +93,10 @@ and is composite.
   a key of its package, and a host does the same for an engine control of its own through the key holder
   (section 5.4). An Avalonia style selects a style class that the creating code adds, and never the type,
   because a type selector in our include would restyle every instance of the engine control in the host.
+- **A text block of a template binds its foreground.** A text block that inherits its foreground takes the one
+  that an implicit `TextBlock` style of the host sets, because a style setter beats an inherited value. A text
+  block of a template or of a row therefore binds the foreground of the control or the row that holds it, so
+  the states of that control, such as a selected row, reach the text.
 - **The text editor is a hosted engine control.** Its colors are look: the background, the foreground, the
   selection, the line numbers, the current line, the link text and AvalonEdit's static folding placeholder
   brush. The Editor package owns their keys, which start with `EditorSurface`, the name of the public type that
