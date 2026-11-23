@@ -205,8 +205,9 @@ scroll strip, the hover and signature popup, the completion popup, the code-acti
 the rendered Markdown, so one `Apply` themes every surface beside the editor. A name that no key of
 `EditorResourceKeys`, of `LanguageFeaturesResourceKeys` or of `MarkdownResourceKeys` carries is skipped, and so is a
 name of a package that the application does not ship. The holders of the language features and of the Markdown renderer are found by
-name, so a trimmed application keeps them through two `DynamicDependency` attributes of the applier, and a holder whose assembly is
-present but cannot load is left out once with a trace warning, not rethrown by every later `Apply`.
+name. The `DynamicDependency` attributes of the applier keep them and the keys of the editor in a trimmed Avalonia application, and a
+host that ships neither package publishes trimmed without a trim warning. A holder whose assembly is present but cannot load is left
+out once with a trace warning, not rethrown by every later `Apply`.
 
 ### The keys that an import writes
 

@@ -51,10 +51,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// </item>
 /// <item>
 /// <description>
-/// The method writes only the keys that the map holds, and the map of an imported theme holds the keys beside the editor
-/// (the breadcrumb bar, the sticky scroll strip, the popups, the inline decorations and the Markdown renderer) only for the
-/// surfaces that the theme describes, so a host that maps the others to its own palette keeps that mapping. The host disposes the handle of the previous theme before it applies the next,
-/// which puts its own values back under every key that the next map does not name.
+/// The method writes only the keys that the map holds, and the map
+/// of an imported theme holds the keys beside the editor (the breadcrumb bar, the sticky scroll strip, the popups,
+/// the inline decorations and the Markdown renderer) only for the surfaces that the theme describes, so a host
+/// that maps the others to its own palette keeps that mapping. The host disposes the handle of the previous theme
+/// before it applies the next, which puts its own values back under every key that the next map does not name.
 /// </description>
 /// </item>
 /// <item>
@@ -64,9 +65,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// </item>
 /// <item>
 /// <description>
-/// The key holders of the language features and of the Markdown renderer are found by name, because their packages reference
-/// this one. Two <see cref="DynamicDependencyAttribute"/> attributes keep the holders and their keys in a trimmed application, and
-/// a holder whose assembly is present but cannot load is left out once, with a trace warning, instead of failing every call.
+/// The key holders of the language features and of the Markdown renderer are found by name, because their packages
+/// reference this one. Three <see cref="DynamicDependencyAttribute"/> attributes keep the holders and their keys
+/// in a trimmed application, which publishes without a trim warning when a package is absent, and a holder
+/// whose assembly is present but cannot load is left out once, with a trace warning, instead of failing every call.
 /// </description>
 /// </item>
 /// <item>
@@ -126,10 +128,16 @@ public static class EditorThemeColorApplier
 	}
 
 	// The packages of the language features and of the Markdown renderer reference this one, so their key holders are found by name. A
-	// package that the application does not ship has no holder, and its names are skipped. The two dependencies keep the holders and their
+	// package that the application does not ship has no holder, and its names are skipped. The dependencies keep the holders and their
 	// keys in a trimmed application, which the string of a name alone would not.
+	[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(EditorResourceKeys))]
 	[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, LanguageFeaturesHolder, LanguageFeaturesAssembly)]
 	[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, MarkdownHolder, MarkdownAssembly)]
+	[UnconditionalSuppressMessage(
+		"Trimming",
+		"IL2035",
+		Justification = "A package that the application does not ship has no assembly to resolve, and its keys are then skipped by name."
+	)]
 	internal static List<Type> FindHolders(Func<string, Type?> resolve)
 	{
 		List<Type> holders = [typeof(EditorResourceKeys)];
@@ -151,8 +159,18 @@ public static class EditorThemeColorApplier
 		return holders;
 	}
 
+	[UnconditionalSuppressMessage(
+		"Trimming",
+		"IL2057",
+		Justification = "The two holders that the name can resolve to are kept by the dependencies of FindHolders."
+	)]
 	private static Type? ResolveType(string assemblyQualifiedName) => Type.GetType(assemblyQualifiedName, throwOnError: false);
 
+	[UnconditionalSuppressMessage(
+		"Trimming",
+		"IL2075",
+		Justification = "Every type of the list is a holder whose public properties the dependencies of FindHolders keep."
+	)]
 	private static object? FindKey(string name)
 	{
 		foreach (Type holder in s_holders.Value)
