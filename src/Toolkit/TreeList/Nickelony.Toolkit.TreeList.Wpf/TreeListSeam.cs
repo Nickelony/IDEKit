@@ -43,8 +43,13 @@ internal static class TreeListSeam
 	}
 
 	// Makes a text block draw with the foreground of an element, which it would otherwise inherit, so a TextBlock style of the host cannot override it.
-	internal static void BindForeground(TextBlock block, Control owner) =>
-		block.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(Control.Foreground)) { Source = owner });
+	// A binding of WPF holds its source weakly, so a block that leaves needs no release and there is no subscription to return.
+	internal static IDisposable? BindForeground(TextBlock block, Control owner)
+	{
+		_ = block.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(Control.Foreground)) { Source = owner });
+
+		return null;
+	}
 
 	internal static double GetWidth(Element element) => element.ActualWidth;
 

@@ -55,7 +55,8 @@ internal static class TreeListSeam
 	}
 
 	// Makes a text block draw with the foreground of a control, which it would otherwise inherit, so a TextBlock style of the host cannot override it.
-	internal static void BindForeground(TextBlock block, TemplatedControl owner) =>
+	// The subscription keeps the block alive for as long as the control lives, so the caller disposes it when the block leaves.
+	internal static IDisposable? BindForeground(TextBlock block, TemplatedControl owner) =>
 		block.Bind(TextBlock.ForegroundProperty, owner.GetObservable(TemplatedControl.ForegroundProperty));
 
 	internal static double GetWidth(Element element) => element.Bounds.Width;

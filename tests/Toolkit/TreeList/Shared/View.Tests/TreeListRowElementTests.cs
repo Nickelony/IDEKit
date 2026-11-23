@@ -1,9 +1,11 @@
 using Nickelony.Toolkit.FuzzyMatching;
 #if AVALONIA
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
@@ -136,6 +138,52 @@ public sealed class TreeListRowElementTests
 
 		Assert.AreSequenceEqual(["a", "/", "b", "/", "c"], row.LabelPart!.Children.Cast<TextBlock>().Select(block => block.Text));
 	}
+
+#if AVALONIA
+	[TestMethod]
+	public void ALabelTextBlockThatTheRowDrops_IsReleasedWithItsForegroundSubscription()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		WeakReference dropped = BindACompactRowThenAPlainOne(row);
+
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+
+		for (int pass = 0; pass < 3; pass++)
+		{
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+		}
+
+		Assert.IsFalse(dropped.IsAlive, "The row still holds the text block that it removed from the label.");
+		Assert.AreSequenceEqual(["file.cs"], row.LabelPart!.Children.Cast<TextBlock>().Select(static block => block.Text));
+	}
+
+	// The call stays out of line, so no local of the test keeps the dropped text block alive.
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference BindACompactRowThenAPlainOne(TreeListRowElement row)
+	{
+		row.Bind(
+			row: Item("a/b/c") with
+			{
+				Descriptor = new TreeListItemDescriptor("a/b/c") { Segments = ["a", "b", "c"] },
+			},
+
+			layout: s_layout,
+			listHasFocus: false,
+			iconGlyph: string.Empty
+		);
+
+		var dropped = new WeakReference(row.LabelPart!.Children[4]);
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+
+		return dropped;
+	}
+#endif // AVALONIA
 
 	[TestMethod]
 	public void TheLightTheme_GivesTheLightValuesOfTheKeys()
