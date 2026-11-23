@@ -261,13 +261,15 @@ internal sealed class DocumentOpener
 					return result;
 				}
 
-				// The options may choose the candidates from the bytes of this read, so a file never needs a second read to pick its encoding.
-				IReadOnlyList<TextEncoding> noBomEncodings = options.ChooseNoBomEncodings(file);
-
+				// The options may choose the candidates from the path and the bytes of this read, so a file never needs a second read to pick
+				// its encoding.
 				DocumentOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
 					file,
 					currentFormat: options.NewFileFormat,
-					noBomEncodings: noBomEncodings,
+					documentUri: documentUri,
+					selector: options.SelectNoBomEncodings,
+					fallback: options.NoBomEncodings,
+					selectorFailureCode: DocumentOperationFailureCodes.LoadFailed,
 					out string content,
 					out TextFileFormat fileFormat
 				);
@@ -296,7 +298,8 @@ internal sealed class DocumentOpener
 							content,
 							fileFormat,
 							onDiskStamp: file.OnDiskStamp,
-							noBomEncodings: noBomEncodings
+							noBomEncodings: options.NoBomEncodings,
+							noBomEncodingSelector: options.SelectNoBomEncodings
 						);
 
 						// The snapshot is created before the document becomes tracked: an exception while

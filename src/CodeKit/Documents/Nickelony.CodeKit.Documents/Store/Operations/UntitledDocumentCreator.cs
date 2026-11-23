@@ -64,7 +64,8 @@ internal sealed class UntitledDocumentCreator
 				content: initialText,
 				fileFormat: options.NewFileFormat,
 				onDiskStamp: FileStamp.Missing,
-				noBomEncodings: options.NoBomEncodings
+				noBomEncodings: options.NoBomEncodings,
+				noBomEncodingSelector: options.SelectNoBomEncodings
 			);
 
 			// The snapshot is created before the document becomes tracked, as an open does, so an exception while snapshotting leaves nothing behind.

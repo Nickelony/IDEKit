@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
@@ -89,32 +88,33 @@ public sealed record DocumentOpenOptions
 	}
 
 	/// <summary>
-	/// Chooses the candidate encodings for one existing file from the bytes that the open has read; defaults to
-	/// <see langword="null"/>, which uses <see cref="NoBomEncodings"/> for every file.
+	/// Chooses the candidate encodings for one existing file from its path and the bytes that a read returned;
+	/// defaults to <see langword="null"/>, which uses <see cref="NoBomEncodings"/> for every file.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The function receives the bytes of the read that the decode uses, so the host decides without a second read. It
-	/// returns the candidates for that file, as <see cref="NoBomEncodings"/> lists them, or <see langword="null"/> to
-	/// keep <see cref="NoBomEncodings"/>. A list that is empty or names an encoding twice fails the open with the
-	/// <c>LoadFailed</c> failure code, and so does a function that throws.
+	/// The function receives a <see cref="DocumentEncodingContext"/> and returns the candidates for that read,
+	/// as <see cref="NoBomEncodings"/> lists them, or <see langword="null"/> to use <see cref="NoBomEncodings"/>.
+	/// It runs outside the store lock, on the thread that completes the read, and must not call the store.
 	/// </para>
 	/// <para>
-	/// The function runs outside the store lock, on the thread that completes the read, and must not call the
-	/// store. It runs for an existing file only: a missing path has no bytes, so <see cref="NewFileFormat"/> decides, and
-	/// so does a file system that returns decoded content. It sees every existing file, including one that starts with a
-	/// byte-order mark, which decides the encoding whatever the returned candidates are.
+	/// It runs for an existing file only: a missing path has no bytes, so <see cref="NewFileFormat"/> decides,
+	/// and so does a file system that returns decoded content. A byte-order mark decides the encoding
+	/// whatever the returned candidates are.
 	/// </para>
 	/// <para>
-	/// The returned list is the document's candidate list afterwards, for a reload and a conflict resolution, as the
-	/// value of <see cref="NoBomEncodings"/> is for a document opened without this function. A host that opens ASCII-only
-	/// files as Windows-1252 and every other file as it does by default returns
-	/// <c>Ascii.IsValid(bytes.Span) ? [TextEncoding.Windows1252] : null</c>. The document then records Windows-1252 for an
-	/// ASCII-only file, so a character typed later saves in that code page, whereas a file with a byte-order mark or
-	/// with non-ASCII UTF-8 text opens as it does without the function.
+	/// The document keeps the function. A reload that names no encoding and a conflict resolution that adopts the disk
+	/// call it again with the bytes they read, so a file that another program rewrites in another encoding decodes
+	/// with the candidates that suit it. A reload that names an encoding, and a commit or a save-as that persists
+	/// another encoding without a byte-order mark, make that encoding the only candidate and end its use.
+	/// </para>
+	/// <para>
+	/// A list that is empty or names an encoding twice fails the operation, and so does a function that throws,
+	/// with the code of that operation's failed read: <c>LoadFailed</c> for an open, <c>ReadFailed</c> for a reload
+	/// or a conflict resolution. An <see cref="OperationCanceledException"/> cancels the operation instead.
 	/// </para>
 	/// </remarks>
-	public Func<ReadOnlyMemory<byte>, IReadOnlyList<TextEncoding>?>? SelectNoBomEncodings { get; init; }
+	public Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?>? SelectNoBomEncodings { get; init; }
 
 	/// <summary>
 	/// The format of a new document, for a requested path that does not exist; defaults to UTF-8 without a byte-order
@@ -135,17 +135,6 @@ public sealed record DocumentOpenOptions
 	/// so that a missing file reports <see cref="DocumentOpenOutcome.NotFound"/> instead of new content.
 	/// </remarks>
 	public bool CreateIfMissing { get; init; } = true;
-
-	// Settles the candidates that decode one read: the list that SelectNoBomEncodings chose from the bytes of the read, or NoBomEncodings.
-	internal IReadOnlyList<TextEncoding> ChooseNoBomEncodings(FileReadResult file)
-	{
-		if (SelectNoBomEncodings is not { } select || file.RawBytes is not { } bytes)
-			return NoBomEncodings;
-
-		IReadOnlyList<TextEncoding>? chosen = select(bytes);
-
-		return chosen is null ? NoBomEncodings : ValidateNoBomEncodings(chosen, nameof(SelectNoBomEncodings));
-	}
 
 	private static ReadOnlyCollection<TextEncoding> ValidateNoBomEncodings(IReadOnlyList<TextEncoding> value, string parameterName = nameof(NoBomEncodings))
 	{

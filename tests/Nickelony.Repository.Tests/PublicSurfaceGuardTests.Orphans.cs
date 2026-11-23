@@ -1068,6 +1068,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents: DocumentEncodingContext",
+			"scenario: A host that picks the candidate encodings of a file by its path or its bytes sets DocumentOpenOptions.SelectNoBomEncodings and reads the context (DocumentStoreFileSystemGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views.Wpf: EditorUndoRecorderOptions",
 			"scenario: A host whose users type fast turns the merge of typed characters into one step off, or widens its window (DocumentViewsHistoryGuide)."
 		),

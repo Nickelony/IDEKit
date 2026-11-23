@@ -1,6 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
@@ -71,6 +72,72 @@ internal sealed class StampedFileWorker
 					exception
 				)
 			);
+		}
+	}
+
+	// Decodes a read with the candidates that the selector chooses from the path and the bytes, or with the fallback list when there is no
+	// selector, no bytes to look at, or the selector returned null. A selector problem says nothing about the file, so it reports the
+	// operation's own failure code instead of a classified one. A cancellation is no failure and passes through.
+	internal static DocumentOperationFailure? DecodeContent(
+		FileReadResult file,
+		TextFileFormat currentFormat,
+		DocumentUri documentUri,
+		Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?>? selector,
+		IReadOnlyList<TextEncoding> fallback,
+		string selectorFailureCode,
+		out string content,
+		out TextFileFormat fileFormat
+	)
+	{
+		DocumentOperationFailure? selectionFailure = ChooseNoBomEncodings(
+			selector,
+			fallback,
+			documentUri,
+			file,
+			failureCode: selectorFailureCode,
+			out IReadOnlyList<TextEncoding> candidates
+		);
+
+		if (selectionFailure is not null)
+		{
+			content = string.Empty;
+			fileFormat = default;
+
+			return selectionFailure;
+		}
+
+		return DecodeContent(file, currentFormat, noBomEncodings: candidates, out content, out fileFormat);
+	}
+
+	private static DocumentOperationFailure? ChooseNoBomEncodings(
+		Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?>? selector,
+		IReadOnlyList<TextEncoding> fallback,
+		DocumentUri documentUri,
+		FileReadResult file,
+		string failureCode,
+		out IReadOnlyList<TextEncoding> candidates
+	)
+	{
+		candidates = fallback;
+
+		if (selector is null || file.RawBytes is not { } bytes)
+			return null;
+
+		try
+		{
+			IReadOnlyList<TextEncoding>? chosen = selector(new DocumentEncodingContext(documentUri, bytes));
+
+			if (chosen is null)
+				return null;
+
+			TextFileCodec.ValidateCandidates(chosen, nameof(DocumentOpenOptions.SelectNoBomEncodings));
+
+			candidates = chosen;
+			return null;
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			return new DocumentOperationFailure(failureCode, $"{nameof(DocumentOpenOptions.SelectNoBomEncodings)} failed: {exception.Message}", exception);
 		}
 	}
 

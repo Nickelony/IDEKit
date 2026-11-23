@@ -288,13 +288,30 @@ internal sealed class DocumentPersister
 			);
 		}
 
-		DocumentOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
-			file,
-			currentFormat: document.FileFormat,
-			noBomEncodings: document.NoBomEncodings,
-			out string content,
-			out TextFileFormat fileFormat
-		);
+		// The file changed outside the store, so the selector of the document chooses the candidates again from the bytes of this read.
+		string content;
+		TextFileFormat fileFormat;
+		DocumentOperationFailure? decodeFailure;
+
+		try
+		{
+			decodeFailure = StampedFileWorker.DecodeContent(
+				file,
+				currentFormat: document.FileFormat,
+				documentUri: operation.CapturedSnapshot.DocumentUri,
+				selector: document.NoBomEncodingSelector,
+				fallback: document.NoBomEncodings,
+				selectorFailureCode: DocumentOperationFailureCodes.ReadFailed,
+				out content,
+				out fileFormat
+			);
+		}
+		catch (OperationCanceledException)
+		{
+			// Only the selector of the host can throw it, and a cancellation from there cancels the resolution like the caller's token does.
+			lock (_syncRoot)
+				return CreateConflictResolutionResult(request, DocumentConflictResolutionOutcome.Canceled, CreateSnapshot(document));
+		}
 
 		if (decodeFailure is not null)
 		{

@@ -168,28 +168,40 @@ unless the bytes hold a byte that it leaves undefined, in which case a candidate
 code page such as Shift-JIS accepts many sequences that are Windows-1250 text. With `[Utf8, <code page>]`, a
 UTF-8 file with one bad byte opens entirely in the code page, and a save writes it back in that code page.
 
-A host that picks the candidates per file sets `DocumentOpenOptions.SelectNoBomEncodings`. The open passes it the bytes
-it has already read, so the choice costs no second read:
+A host that picks the candidates per file sets `DocumentOpenOptions.SelectNoBomEncodings`. The function receives a
+`DocumentEncodingContext` with the `DocumentUri` of the file and the bytes the open has already read, so the choice
+costs no second read and can depend on the path as well as on the content:
 
 ```csharp
 DocumentOpenOptions options = DocumentOpenOptions.Default with
 {
-    // Open an ASCII-only file as Windows-1252, so a character typed later saves in that code page.
-    SelectNoBomEncodings = bytes => Ascii.IsValid(bytes.Span) ? [TextEncoding.Windows1252] : null,
+    // Open an ASCII-only game script as Windows-1252, so a character typed later saves in that code page.
+    // A Lua file and a file with other content keep the default candidates.
+    SelectNoBomEncodings = context =>
+        !context.DocumentUri.GetFilePath().EndsWith(".lua", StringComparison.OrdinalIgnoreCase)
+        && Ascii.IsValid(context.Bytes.Span)
+            ? [TextEncoding.Windows1252]
+            : null,
 };
 ```
 
-- **A returned list replaces `NoBomEncodings` for that file.** `null` keeps `NoBomEncodings`, and a list that is empty
-  or names an encoding twice fails the open with `LoadFailed`, as does a function that throws.
+- **A returned list replaces `NoBomEncodings` for that read.** `null` keeps `NoBomEncodings`, and a list that is empty
+  or names an encoding twice fails the operation.
 - **The function sees every existing file.** A byte-order mark still decides the encoding whatever the list is, so
   the host leaves a file with a mark and a file of non-ASCII UTF-8 text alone by returning `null` for it, as the
   example does for both.
 - **A missing path and a read that returns decoded content never call it.** There are no bytes to look at, so
   `NewFileFormat` decides the first and the file system decided the second.
-- **The chosen list stays with the document.** A later reload and conflict resolution decode with it, as they do with
-  `NoBomEncodings` for a document opened without the function. A single-byte code page first in the list accepts
-  nearly every byte sequence, so a file that is rewritten as UTF-8 text decodes as Windows-1252 until the host
-  reloads it with an encoding.
+- **The document keeps the function.** A reload that names no encoding and a conflict resolution that adopts the disk
+  call it again with the bytes they read, so a file that another program rewrites as UTF-8 decodes as UTF-8 even
+  though a single-byte code page first in the list would accept nearly every byte sequence. A reload that does not
+  read the file, such as `Unchanged`, does not call it.
+- **A reload with an encoding and a commit in another encoding end its use.** The encoding of that reload or commit
+  becomes the document's only candidate, as the paragraphs below say, and a later read does not call the function.
+- **A function that throws fails the operation.** The failure code is the one the operation reports for a failed
+  read, `LoadFailed` for an open and `ReadFailed` for a reload or a conflict resolution, and never `AccessDenied` or
+  `InvalidEncoding`, because those describe the file and not the function. An `OperationCanceledException` is no
+  failure: the open, the reload or the conflict resolution reports `Canceled`.
 - **The function runs outside the store lock and must not call the store.**
 
 A recorded format is the format the store reads back with. A commit or a save-as that persists a no-BOM

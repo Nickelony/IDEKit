@@ -243,17 +243,45 @@ internal sealed class DocumentReloader
 			}
 		}
 
-		// A requested encoding replaces the document's candidates for this read only.
-		IReadOnlyList<TextEncoding> candidates = request.Encoding is { } requestedEncoding ? [requestedEncoding] : document.NoBomEncodings;
-
+		// A requested encoding replaces the document's candidates for this read only. Without one, the file may have been rewritten in
+		// another encoding, so the selector of the document chooses again from the bytes of this read.
 		// A missing file has no on-disk format to adopt: the document keeps its current format.
-		DocumentOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
-			file,
-			currentFormat: document.FileFormat,
-			noBomEncodings: candidates,
-			out string content,
-			out TextFileFormat fileFormat
-		);
+		string content;
+		TextFileFormat fileFormat;
+		DocumentOperationFailure? decodeFailure;
+
+		try
+		{
+			if (request.Encoding is { } requestedEncoding)
+			{
+				decodeFailure = StampedFileWorker.DecodeContent(
+					file,
+					currentFormat: document.FileFormat,
+					noBomEncodings: [requestedEncoding],
+					out content,
+					out fileFormat
+				);
+			}
+			else
+			{
+				decodeFailure = StampedFileWorker.DecodeContent(
+					file,
+					currentFormat: document.FileFormat,
+					documentUri: operation.CapturedSnapshot.DocumentUri,
+					selector: document.NoBomEncodingSelector,
+					fallback: document.NoBomEncodings,
+					selectorFailureCode: DocumentOperationFailureCodes.ReadFailed,
+					out content,
+					out fileFormat
+				);
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			// Only the selector of the host can throw it, and a cancellation from there cancels the reload like the caller's token does.
+			lock (_syncRoot)
+				return CreateReloadResult(request, DocumentReloadOutcome.Canceled, CreateSnapshot(document));
+		}
 
 		if (decodeFailure is not null)
 		{

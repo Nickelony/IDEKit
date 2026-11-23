@@ -115,6 +115,15 @@ Nickelony.CodeKit.Documents.DocumentDeleteResult.RequestedIdentity.get -> Nickel
 Nickelony.CodeKit.Documents.DocumentDeleteResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentDeleteResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentDeleteResult.Snapshot.init -> void
+Nickelony.CodeKit.Documents.DocumentEncodingContext
+Nickelony.CodeKit.Documents.DocumentEncodingContext.Bytes.get -> System.ReadOnlyMemory<byte>
+Nickelony.CodeKit.Documents.DocumentEncodingContext.Bytes.init -> void
+Nickelony.CodeKit.Documents.DocumentEncodingContext.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out System.ReadOnlyMemory<byte> Bytes) -> void
+Nickelony.CodeKit.Documents.DocumentEncodingContext.DocumentEncodingContext() -> void
+Nickelony.CodeKit.Documents.DocumentEncodingContext.DocumentEncodingContext(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, System.ReadOnlyMemory<byte> Bytes) -> void
+Nickelony.CodeKit.Documents.DocumentEncodingContext.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.DocumentEncodingContext.DocumentUri.init -> void
+Nickelony.CodeKit.Documents.DocumentEncodingContext.Equals(Nickelony.CodeKit.Documents.DocumentEncodingContext other) -> bool
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.DeleteFailed = 5 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
@@ -229,7 +238,7 @@ Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.get -> Nickelony.T
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>!
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.init -> void
-Nickelony.CodeKit.Documents.DocumentOpenOptions.SelectNoBomEncodings.get -> System.Func<System.ReadOnlyMemory<byte>, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>?>?
+Nickelony.CodeKit.Documents.DocumentOpenOptions.SelectNoBomEncodings.get -> System.Func<Nickelony.CodeKit.Documents.DocumentEncodingContext, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>?>?
 Nickelony.CodeKit.Documents.DocumentOpenOptions.SelectNoBomEncodings.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenOutcome
 Nickelony.CodeKit.Documents.DocumentOpenOutcome.AlreadyOpen = 2 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
@@ -809,6 +818,7 @@ override Nickelony.CodeKit.Documents.DocumentDeleteRequest.ToString() -> string!
 override Nickelony.CodeKit.Documents.DocumentDeleteResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.DocumentDeleteResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentDeleteResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.DocumentEncodingContext.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.ToString() -> string!
@@ -917,6 +927,8 @@ static Nickelony.CodeKit.Documents.DocumentDeleteRequest.operator !=(Nickelony.C
 static Nickelony.CodeKit.Documents.DocumentDeleteRequest.operator ==(Nickelony.CodeKit.Documents.DocumentDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentDeleteRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentDeleteResult.operator !=(Nickelony.CodeKit.Documents.DocumentDeleteResult? left, Nickelony.CodeKit.Documents.DocumentDeleteResult? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentDeleteResult.operator ==(Nickelony.CodeKit.Documents.DocumentDeleteResult? left, Nickelony.CodeKit.Documents.DocumentDeleteResult? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentEncodingContext.operator !=(Nickelony.CodeKit.Documents.DocumentEncodingContext left, Nickelony.CodeKit.Documents.DocumentEncodingContext right) -> bool
+static Nickelony.CodeKit.Documents.DocumentEncodingContext.operator ==(Nickelony.CodeKit.Documents.DocumentEncodingContext left, Nickelony.CodeKit.Documents.DocumentEncodingContext right) -> bool
 static Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.operator !=(Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.operator ==(Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? left, Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.operator !=(Nickelony.CodeKit.Documents.DocumentFolderDeleteResult? left, Nickelony.CodeKit.Documents.DocumentFolderDeleteResult? right) -> bool
@@ -1008,6 +1020,8 @@ virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.MoveA
 virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.MoveDirectoryAsync(string! sourcePath, string! destinationPath, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileMoveResult!>!
 virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.ReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileReadResult!>!
 virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.WriteFileAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileReplacementResult!>!
+~override Nickelony.CodeKit.Documents.DocumentEncodingContext.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Documents.DocumentEncodingContext.ToString() -> string
 ~override Nickelony.CodeKit.Documents.DocumentKey.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Documents.DocumentKey.ToString() -> string
 ~override Nickelony.CodeKit.Documents.DocumentRequestIdentity.Equals(object obj) -> bool

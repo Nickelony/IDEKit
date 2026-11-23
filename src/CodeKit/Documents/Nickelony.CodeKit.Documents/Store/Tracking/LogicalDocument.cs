@@ -30,7 +30,8 @@ internal sealed class LogicalDocument
 		string content,
 		TextFileFormat fileFormat,
 		FileStamp onDiskStamp,
-		IReadOnlyList<TextEncoding> noBomEncodings
+		IReadOnlyList<TextEncoding> noBomEncodings,
+		Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?>? noBomEncodingSelector = null
 	)
 	{
 		_syncRoot = syncRoot;
@@ -44,6 +45,7 @@ internal sealed class LogicalDocument
 		PersistedFileFormat = fileFormat;
 		OnDiskStamp = onDiskStamp;
 		NoBomEncodings = noBomEncodings;
+		NoBomEncodingSelector = noBomEncodingSelector;
 	}
 
 	internal DocumentKey DocumentKey { get; }
@@ -68,10 +70,14 @@ internal sealed class LogicalDocument
 
 	internal FileStamp OnDiskStamp { get; private set; }
 
-	// The candidates that decode a file without a byte-order mark. A reload that asked for an encoding, and a write that persisted another
-	// encoding, replace them under the store lock. Reads outside the lock belong to operations that hold this document's disk gate, as
-	// those writers do.
+	// The candidates that decode a file without a byte-order mark when no selector chooses them. A reload that asked for an encoding, and a
+	// write that persisted another encoding, replace them under the store lock and drop the selector. Reads outside the lock belong to
+	// operations that hold this document's disk gate, as those writers do.
 	internal IReadOnlyList<TextEncoding> NoBomEncodings { get; private set; }
+
+	// The host function that chooses the candidates from each read, which a reload and a conflict resolution call again. The same lock rules
+	// as NoBomEncodings hold.
+	internal Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?>? NoBomEncodingSelector { get; private set; }
 
 	internal SemaphoreSlim DiskOperationGate { get; } = new(1, 1);
 
@@ -159,7 +165,7 @@ internal sealed class LogicalDocument
 		RequireStoreLock();
 
 		if (!fileFormat.HasBom && fileFormat.Encoding != PersistedFileFormat.Encoding)
-			NoBomEncodings = [fileFormat.Encoding];
+			RestrictNoBomEncodings(fileFormat.Encoding);
 
 		PersistedContent = content;
 		PersistedFileFormat = fileFormat;
@@ -207,7 +213,10 @@ internal sealed class LogicalDocument
 		OnDiskStamp = onDiskStamp;
 	}
 
-	/// <summary>Makes one encoding the only candidate that decodes a file without a byte-order mark.</summary>
+	/// <summary>
+	/// Makes one encoding the only candidate that decodes a file without a byte-order mark, and drops the selector,
+	/// so no later read chooses other candidates.
+	/// </summary>
 	/// <param name="encoding">The encoding a reload was asked for and decoded the file with.</param>
 	/// <remarks>
 	/// Requires the store lock.
@@ -215,7 +224,9 @@ internal sealed class LogicalDocument
 	internal void RestrictNoBomEncodings(TextEncoding encoding)
 	{
 		RequireStoreLock();
+
 		NoBomEncodings = [encoding];
+		NoBomEncodingSelector = null;
 	}
 
 	private void RequireStoreLock()
