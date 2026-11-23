@@ -1,6 +1,7 @@
 <!--
 	The default style and template of BreadcrumbBar, the keyed styles of its segments and of the list of their siblings, and the keys that are the same in
-	every variant. The bar shows its panel of segments in a host part. A style of this assembly never reaches a platform type by itself, so the bar sets the
+	every variant. A segment sets no foreground and no font of its own, so it inherits them from the bar through the tree: a segment built before the bar
+	has a template or a place in a tree takes them when it joins, with no binding to resolve. The bar shows its panel of segments in a host part. A style of this assembly never reaches a platform type by itself, so the bar sets the
 	style of a segment and of the list by key when it creates them. The template of the list drops the icon gutter that the platform menu draws in a fixed
 	color, which would stay light on a dark menu.
 -->
@@ -32,9 +33,8 @@
 	</Style>
 
 	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyle}" TargetType="{x:Type Button}">
-		<Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type local:BreadcrumbBar}}}" />
-		<Setter Property="FontFamily" Value="{Binding FontFamily, RelativeSource={RelativeSource AncestorType={x:Type local:BreadcrumbBar}}}" />
-		<Setter Property="FontSize" Value="{Binding FontSize, RelativeSource={RelativeSource AncestorType={x:Type local:BreadcrumbBar}}}" />
+		<!-- The theme style of the platform button sets the foreground of its own, which would hide the one that the segment inherits from the bar. -->
+		<Setter Property="OverridesDefaultStyle" Value="True" />
 		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="BorderThickness" Value="0" />
 		<Setter Property="Padding" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding}}" />

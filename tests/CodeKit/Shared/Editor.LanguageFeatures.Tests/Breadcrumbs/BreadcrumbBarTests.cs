@@ -225,6 +225,39 @@ public sealed class BreadcrumbBarTests
 	}
 
 	[TestMethod]
+	public void Segments_BuiltBeforeTheTemplateAndTheTree_TakeTheForegroundAndTheFontOfTheBarByInheritance()
+	{
+		// The order of a host that keeps the bar out of the tree until it has symbols: the segments exist first, and the bar gets its template last.
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+		Brush foreground = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+
+		bar.Resources[LanguageFeaturesResourceKeys.BreadcrumbBarForeground] = foreground;
+		bar.FontSize = 17.0;
+
+		Assert.AreEqual(0, bar.TemplateApplyCount);
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+
+			Assert.HasCount(2, segments);
+
+			foreach (Button segment in segments)
+			{
+				Assert.AreEqual(ColorOf(foreground), ColorOf(segment.Foreground));
+				Assert.AreEqual(17.0, segment.FontSize);
+
+#if !AVALONIA
+				// The segment resolves nothing of its own: a value of its style that binds to the bar would wait for the bar to be found, and this one is
+				// inherited from the bar through the tree.
+				Assert.AreEqual(BaseValueSource.Inherited, DependencyPropertyHelper.GetValueSource(segment, Control.ForegroundProperty).BaseValueSource);
+				Assert.AreEqual(BaseValueSource.Inherited, DependencyPropertyHelper.GetValueSource(segment, Control.FontSizeProperty).BaseValueSource);
+#endif
+			}
+		}
+	}
+
+	[TestMethod]
 	public void Show_BarCollapsedWhileItWasBuilt_ColorsTheTextOnceItIsVisible()
 	{
 		(BreadcrumbBar bar, Border host, Brush foreground) = CreateBarThatWasBuiltBeforeItsKeyExisted();
