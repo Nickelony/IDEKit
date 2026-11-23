@@ -27,6 +27,7 @@
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestMethodAttribute.cs" Link="TestSupport\AvaloniaTestMethodAttribute.cs" />
 		<Compile Include="..\..\TestSupport\TestThreads.cs" Link="TestSupport\TestThreads.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\DispatcherTestHelpers.cs" Link="TestSupport\DispatcherTestHelpers.cs" />
+		<Compile Include="..\..\..\TestSupport\Avalonia\HostTextBlockStyle.cs" Link="TestSupport\HostTextBlockStyle.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\TestWindowActivation.cs" Link="TestSupport\TestWindowActivation.cs" />
 		<Compile Include="..\..\TestSupport\FakeEditTarget.cs" Link="TestSupport\FakeEditTarget.cs" />
 		<Compile Include="..\..\TestSupport\RecordingEditTarget.cs" Link="TestSupport\RecordingEditTarget.cs" />

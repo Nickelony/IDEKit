@@ -90,7 +90,13 @@
 							<ToggleButton Name="PART_MatchCase" Classes="flat" Content="Aa" />
 							<ToggleButton Name="PART_MatchWholeWord" Classes="flat" Content="W" />
 							<ToggleButton Name="PART_UseRegex" Classes="flat" Content=".*" />
-							<TextBlock Name="PART_Summary" MinWidth="64" Margin="6,0,6,0" VerticalAlignment="Center" />
+							<TextBlock
+								Name="PART_Summary"
+								MinWidth="64"
+								Margin="6,0,6,0"
+								VerticalAlignment="Center"
+								Foreground="{TemplateBinding Foreground}"
+							/>
 							<Button Name="PART_Previous" Classes="flat" Content="↑" />
 							<Button Name="PART_Next" Classes="flat" Content="↓" />
 							<ToggleButton Name="PART_SelectionScope" Classes="flat" Content="{ReflectionBinding Labels.SelectionScopeCaption, RelativeSource={RelativeSource TemplatedParent}}" />

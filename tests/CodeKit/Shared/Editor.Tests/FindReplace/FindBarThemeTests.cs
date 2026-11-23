@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.FindReplace;
 #if AVALONIA
+using Avalonia.Controls;
 using Avalonia.Media;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
@@ -8,6 +9,8 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
@@ -44,6 +47,35 @@ public sealed class FindBarThemeTests
 			Assert.IsNotNull(bar.MatchCasePart);
 			Assert.IsNotNull(bar.SummaryPart);
 			Assert.AreEqual(1, bar.TemplateApplyCount);
+		}
+	}
+
+	[TestMethod]
+	public void TheText_OfTheButtonsAndTheCounter_IgnoresAnImplicitTextBlockStyleOfTheHost()
+	{
+		using IDisposable host = HostTextBlockStyle.Install();
+
+		var bar = new FindBar(TestHost.CreateEditor("foo"));
+
+		using (TestHost.Realize(bar))
+		{
+#if AVALONIA
+			DispatcherTestHelpers.PumpUntilIdle();
+#else
+			// A control that no window shows applies the template of a nested control only when that control is realized as well.
+			for (int pass = 0; pass < 2; pass++)
+			{
+				foreach (FrameworkElement part in TestHost.FindVisualDescendants<FrameworkElement>(bar).ToArray())
+					_ = part.ApplyTemplate();
+			}
+
+			bar.Measure(new Size(800.0, 600.0));
+			bar.Arrange(new Rect(0.0, 0.0, 800.0, 600.0));
+			bar.UpdateLayout();
+#endif // AVALONIA
+
+			Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(bar).Any(static block => block.GetType() == typeof(TextBlock)), "The buttons draw their glyphs as text.");
+			Assert.IsEmpty(HostTextBlockStyle.Offenders(bar), "The text takes the foreground of its button from the bar.");
 		}
 	}
 
