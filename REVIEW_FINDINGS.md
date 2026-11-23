@@ -694,7 +694,7 @@ dimmed brush wins while `LayoutDocument.IsActive` is false.
   Fixed in `843c5faf3`: the toggles already hand the focus back to the query box on a click, so the difference lay in the buttons that keep it,
   such as the chevron. WPF now triggers on an internal attached property `FindBar.ShowsFocusBorder`, which a class handler sets from the
   last input device (the keyboard shows the border, a click or no input does not) and clears on the loss of the focus, as `:focus-visible` does
-  in Avalonia. The query frame keeps its focus-within trigger in both engines.
+  in Avalonia. The query frame keeps its focus-within trigger in WPF and in Avalonia.
 - **K6**, nit. In Light and Dark the input border is transparent at rest (`Light.xaml:30`, `FindBar.axaml:21`). The Light query box is
   then white on `#F3F3F3`, about 1.1:1, so the edge of the box shows only while it has the focus. WCAG 1.4.11 asks for 3:1 on the
   boundary of an input. HighContrast and Classic are fine. Record this as a deliberate VS Code look, or give Light a faint border.
@@ -727,3 +727,26 @@ dimmed brush wins while `LayoutDocument.IsActive` is false.
 - **Verdict.** TombIDE can adopt `preview.67` as-is: nothing is a blocker. K2, K4 and K7 to K9 do not reach what TombIDE uses today,
   and K1, K3, K5 and K6 change only how things look. Before adoption, check K1 in the studio, because the editor theme now colors the
   popups, the breadcrumb menu and the Markdown in place of the DarkUI bridge. Also check the larger explorer chevron (K3).
+
+## 2026-11-23 (preview.68 batch): 9c361aaba..HEAD
+
+The fixes of K1 to K9 above, one commit for each finding, and the version `1.0.0-preview.68` of `919f80f22`. A host sees these differences
+from `preview.67`:
+
+- **Keys beside the editor.** `ColorTheme.Colors` holds a key of the breadcrumb bar, the sticky scroll strip, the popups, the inline decorations
+  or the Markdown renderer only when the file names a source of it, so `EditorThemeColorApplier.Apply` leaves the other keys to the host.
+  A host that read a Dark or Light default from the map for one of these 35 keys gets no entry for it.
+- **Tree list expander.** `TreeListRowElementExpanderFontSize` has no default value: the triangle follows the font of the row, as in
+  `preview.66`, until a host sets the key. The place of the triangle is at least 16 and grows with the size, and `TreeListViewLayout` is
+  internal, so no public API changes.
+- **Breadcrumb segment.** Its button always has the automation name of its symbol.
+- **Find bar.** `FindBarInputBorderBrush` is `#858585` in the Light themes. A WPF button shows `FindBarButtonBorderBrushFocused` only for a focus
+  that the keyboard moved.
+- **Theme applier.** A sibling holder that cannot load is left out with a trace warning, and the holders carry `DynamicDependency` attributes.
+- **Documents.** The guide example for `SelectNoBomEncodings` lists `NoBomEncodings = [Utf8, Windows1252]`, and the remarks say that the
+  read-back of the selector ends with the document. Behavior is unchanged.
+- **Test count.** The full run of the solution reported 28,967 passed, 0 failed and 110 skipped tests in 102 test projects, and no run was
+  aborted. The first full run of the final tree had two failures. `NoBannedPhrases` failed on the wording of this record and passed after the
+  fix. `Typing_OverALongList_RealizesOnlyTheVisibleRows` of the WPF quick pick timed out in `PumpUntil` while the run held the machine, and
+  passed on a rerun of its project; no change of this batch reaches the quick pick. The totals take the passing rerun of each of those two projects.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the packages of `1.0.0-preview.68`.
