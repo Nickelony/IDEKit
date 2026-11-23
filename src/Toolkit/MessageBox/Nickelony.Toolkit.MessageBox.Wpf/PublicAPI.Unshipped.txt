@@ -123,6 +123,7 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.LightThemeUri.get
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInputStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry.get -> System.Windows.ComponentResourceKey!

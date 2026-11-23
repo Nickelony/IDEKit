@@ -110,6 +110,7 @@ override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ToString(
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentBorderBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentButtonStyleClass.get -> string!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInputStyleClass.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentErrorIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry.get -> string!

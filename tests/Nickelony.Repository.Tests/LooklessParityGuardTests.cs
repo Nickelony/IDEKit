@@ -73,6 +73,11 @@ public sealed partial class LooklessParityGuardTests
 		"undefined keys",
 
 		(
+			"Nickelony.Toolkit.MessageBox: MessageBoxContentInputStyle",
+			"The WPF style of the text field of a prompt, which a host defines to restyle the field without walking the visual tree; the theme leaves the field to the style of the text box type. Avalonia styles the class that the box adds to the field."
+		),
+
+		(
 			"Nickelony.Toolkit.MessageBox: MessageBoxContentButtonStyle",
 			"The WPF style of the message box buttons, which a host defines to style them apart from its other buttons; the theme leaves the buttons to the style of the button type. Avalonia styles the class that the box adds to each button."
 		),

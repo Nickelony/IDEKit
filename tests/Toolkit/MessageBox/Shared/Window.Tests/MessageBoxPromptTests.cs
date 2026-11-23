@@ -51,6 +51,77 @@ public sealed class MessageBoxPromptTests
 	}
 
 	[TestMethod]
+	[DataRow(MessageBoxPresentationMode.Window)]
+	[DataRow(MessageBoxPresentationMode.Overlay)]
+	public void TheInputStyleOfTheContent_StylesTheFieldWithoutAWalkOfTheTree(MessageBoxPresentationMode mode)
+	{
+#if !AVALONIA
+		var style = new Style(typeof(TextBox));
+#endif // AVALONIA
+
+		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<MessageBoxPromptResult> result = MessageBoxWindowTestHelpers.PresentPromptAsync(
+				owner,
+
+				options: MessageBoxWindowOptions.Default with
+				{
+					Presentation = mode,
+#if !AVALONIA
+					ConfigureContent = content => content.Resources[MessageBoxResourceKeys.MessageBoxContentInputStyle] = style,
+#endif // AVALONIA
+				},
+
+				MessageBoxPromptOptions.Default,
+				out MessageBoxContent content
+			);
+
+#if AVALONIA
+			Assert.IsTrue(FieldOf(content).Classes.Contains(MessageBoxResourceKeys.MessageBoxContentInputStyleClass));
+#else
+			// The field looks the key up from where it sits once it is loaded.
+			content.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
+			Assert.AreSame(style, FieldOf(content).Style);
+#endif // AVALONIA
+
+			MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
+			_ = MessageBoxWindowTestHelpers.Await(result);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheInputStyleKey_WithNoResource_LeavesTheStyleOfTheTextBoxType()
+	{
+		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<MessageBoxPromptResult> result = Present(owner, MessageBoxPresentationMode.Overlay, MessageBoxPromptOptions.Default, out MessageBoxContent content);
+
+#if !AVALONIA
+			// A local style that no key supplied would hide the implicit style of the host.
+			Assert.IsNull(FieldOf(content).ReadLocalValue(FrameworkElement.StyleProperty) as Style);
+#else
+			Assert.IsTrue(FieldOf(content).Classes.Contains(MessageBoxResourceKeys.MessageBoxContentInputStyleClass));
+#endif // AVALONIA
+
+			MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
+			_ = MessageBoxWindowTestHelpers.Await(result);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void ThePrompt_StartsWithTheInitialValue_AndPutsTheFocusInTheField()
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();

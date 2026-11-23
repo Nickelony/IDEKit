@@ -252,6 +252,9 @@ and the [theming guide](ThemingGuide.md) owns how a key reaches the controls.
 - **A style of the buttons.** The theme leaves `MessageBoxResourceKeys.MessageBoxContentButtonStyle` undefined. A WPF
   host defines a `Style` for `Button` under it, and an Avalonia host writes a style for the class
   `MessageBoxContentButtonStyleClass`, so the buttons of a message box look apart from the other buttons of the host.
+- **A style of the text field of a prompt.** The theme leaves `MessageBoxResourceKeys.MessageBoxContentInputStyle` undefined. A WPF
+  host defines a `Style` for `TextBox` under it, which the field looks up once it is loaded, and an Avalonia host writes a style
+  for the class `MessageBoxContentInputStyleClass`, so a host restyles the field without searching the visual tree for it.
 - **A button can take its own style.** The `MessageBoxButton<TOutcome>.StyleKey` of one button wins for that button. The
   button that answers Enter has `IsDefault` set, which a WPF button style triggers on and an Avalonia style selects as
   `Button[IsDefault=true]`.

@@ -19,9 +19,10 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// one without spelling it.
 /// </para>
 /// <para>
-/// A WPF host defines the style of the message box buttons under <c>MessageBoxContentButtonStyle</c>
-/// and of the window under <c>MessageBoxWindowStyle</c>, and the theme leaves both undefined. An Avalonia host styles
-/// the classes <c>MessageBoxContentButtonStyleClass</c> and <c>MessageBoxWindowStyleClass</c> instead.
+/// A WPF host defines the style of the message box buttons under <c>MessageBoxContentButtonStyle</c>,
+/// of the text field of a prompt under <c>MessageBoxContentInputStyle</c> and of the window under <c>MessageBoxWindowStyle</c>,
+/// and the theme leaves all three undefined. An Avalonia host styles the classes <c>MessageBoxContentButtonStyleClass</c>,
+/// <c>MessageBoxContentInputStyleClass</c> and <c>MessageBoxWindowStyleClass</c> instead.
 /// </para>
 /// </remarks>
 public static class MessageBoxResourceKeys
@@ -101,6 +102,12 @@ public static class MessageBoxResourceKeys
 	public static string MessageBoxContentButtonStyleClass { get; } = "nickelony-message-box-button";
 
 	/// <summary>
+	/// The style class that the text field of a prompt carries, which a host styles to restyle the field without
+	/// searching the visual tree for it; the theme styles none.
+	/// </summary>
+	public static string MessageBoxContentInputStyleClass { get; } = "nickelony-message-box-input";
+
+	/// <summary>
 	/// The style class that a message box window carries, which a host styles to restyle the window;
 	/// the theme styles none.
 	/// </summary>
@@ -125,6 +132,16 @@ public static class MessageBoxResourceKeys
 	/// when no resource has it.
 	/// </remarks>
 	public static ResourceKey MessageBoxContentButtonStyle { get; } = Create(typeof(MessageBoxContent), nameof(MessageBoxContentButtonStyle));
+
+	/// <summary>
+	/// The style of the text field of a prompt, which a host defines to restyle the field without searching the visual
+	/// tree for it; the theme defines none.
+	/// </summary>
+	/// <remarks>
+	/// A message box looks it up as a resource key of a <c>Style</c> for <c>TextBox</c>, from the field once it is loaded,
+	/// and keeps the style of the text box type when no resource has it.
+	/// </remarks>
+	public static ResourceKey MessageBoxContentInputStyle { get; } = Create(typeof(MessageBoxContent), nameof(MessageBoxContentInputStyle));
 
 	/// <summary>
 	/// The style of a message box window, which a host defines to restyle the window, because an implicit style

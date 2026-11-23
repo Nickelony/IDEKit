@@ -35,6 +35,8 @@ internal sealed class MessageBoxPromptInput
 	{
 		_textBox = new PromptTextBox(prompt.ClearLabel) { Text = prompt.InitialValue };
 
+		ApplyInputStyle();
+
 		if (accessibleName is { Length: > 0 })
 			AutomationProperties.SetName(_textBox, accessibleName);
 
@@ -57,6 +59,26 @@ internal sealed class MessageBoxPromptInput
 
 	/// <summary>The text of the field, which the box reads on the UI thread when it answers.</summary>
 	internal string Text => _textBox.Text ?? string.Empty;
+
+	// A host styles the field without walking the tree: a class of the field in Avalonia, and in WPF the style that the key names, which the field
+	// looks up from where it sits once it is loaded. A local style value from a key that finds nothing would hide the implicit style of the host,
+	// so the style is set only once the key resolves.
+	private void ApplyInputStyle()
+	{
+#if AVALONIA
+		_textBox.Classes.Add(MessageBoxResourceKeys.MessageBoxContentInputStyleClass);
+#else
+		void Resolve()
+		{
+			if (_textBox.TryFindResource(MessageBoxResourceKeys.MessageBoxContentInputStyle) is Style style && !ReferenceEquals(_textBox.Style, style))
+				_textBox.Style = style;
+		}
+
+		Resolve();
+
+		_textBox.Loaded += (_, _) => Resolve();
+#endif // AVALONIA
+	}
 
 #if !AVALONIA
 	// A WPF text box has no hint of its own, so a text block lies over its text area while the text is empty, takes no input, and follows the padding and
