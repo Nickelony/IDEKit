@@ -77,6 +77,7 @@ public sealed partial class TreeListRowElement
 	internal const string LabelPartName = "PART_Label";
 	internal const string BadgePartName = "PART_Badge";
 
+	// The width of the place of the triangle at the default size, and the least that the place has: a larger triangle widens it.
 	internal const double ExpanderWidth = 16.0;
 	internal const double IconWidth = 20.0;
 
@@ -89,6 +90,9 @@ public sealed partial class TreeListRowElement
 
 	private TreeListViewLayout _layout;
 	private object _iconContent = string.Empty;
+
+	// Whether the triangle holds the size that the key of the host sets, which the element clears again when the key goes.
+	private bool _isExpanderFontSizeSet;
 
 	/// <summary>The list that the row belongs to.</summary>
 	internal TreeListView View { get; }
@@ -203,7 +207,7 @@ public sealed partial class TreeListRowElement
 		if (LabelPart is null || row.Descriptor.Segments.Count < 2)
 			return -1;
 
-		double left = (row.Depth * layout.IndentWidth) + ExpanderWidth + IconWidth;
+		double left = (row.Depth * layout.IndentWidth) + layout.ExpanderWidth + IconWidth;
 
 		for (int index = 0; index < LabelPart.Children.Count; index++)
 		{
@@ -225,6 +229,7 @@ public sealed partial class TreeListRowElement
 
 		IndentPart = indent;
 		ExpanderPart = expander;
+		_isExpanderFontSizeSet = false;
 		IconPart = icon;
 		LabelPart = label;
 		BadgePart = badge;
@@ -239,6 +244,22 @@ public sealed partial class TreeListRowElement
 		ShowRow();
 	}
 
+	// A key of the host sets the size of the triangle. Without it, the triangle keeps the font that it inherits from the row,
+	// or the one that a template gives it.
+	private void ShowExpanderFontSize(TextBlock expander)
+	{
+		if (TreeListSeam.TryGetExpanderFontSize(this, out double size))
+		{
+			expander.FontSize = size;
+			_isExpanderFontSizeSet = true;
+		}
+		else if (_isExpanderFontSizeSet)
+		{
+			TreeListSeam.ClearFontSize(expander);
+			_isExpanderFontSizeSet = false;
+		}
+	}
+
 	// The parts hold what the bound row shows, so a template that arrives after the bind shows the row too.
 	private void ShowRow()
 	{
@@ -249,7 +270,12 @@ public sealed partial class TreeListRowElement
 			IndentPart.Width = row.Depth * _layout.IndentWidth;
 
 		if (ExpanderPart is not null)
+		{
+			ExpanderPart.Width = _layout.ExpanderWidth;
 			ExpanderPart.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
+
+			ShowExpanderFontSize(ExpanderPart);
+		}
 
 		if (IconPart is not null)
 			IconPart.Content = _iconContent;

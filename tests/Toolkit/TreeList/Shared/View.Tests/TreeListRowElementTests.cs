@@ -518,19 +518,44 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
-	public void TheExpander_TakesItsFontSizeFromTheKey_AndAHostKeyChangesIt()
+	public void TheExpander_ByDefaultFollowsTheFontSizeOfTheRow_AndAHostKeyChangesIt()
 	{
 		using ViewTestHost host = new([]);
-		TreeListRowElement byDefault = new(host.View);
-		TreeListRowElement larger = new(host.View);
+		TreeListRowElement byDefault = new(host.View) { FontSize = 20.0 };
+		TreeListRowElement larger = new(host.View) { FontSize = 20.0 };
 
 		larger.Resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 18.0;
 
 		using IDisposable scope = TestHost.Realize(byDefault);
 		using IDisposable largerScope = TestHost.Realize(larger);
 
-		Assert.AreEqual(14.0, byDefault.ExpanderPart!.FontSize);
+		byDefault.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+		larger.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.AreEqual(20.0, byDefault.ExpanderPart!.FontSize, "Without the key the triangle takes the font of the row.");
 		Assert.AreEqual(18.0, larger.ExpanderPart!.FontSize);
+
+		larger.Resources.Remove(TreeListResourceKeys.TreeListRowElementExpanderFontSize);
+		larger.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.AreEqual(20.0, larger.ExpanderPart.FontSize, "A key that goes lets the triangle follow the row again.");
+	}
+
+	[TestMethod]
+	public void TheExpanderPlace_TakesTheWidthOfTheLayout_SoALargerTriangleIsNotClipped()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.AreEqual(TreeListRowElement.ExpanderWidth, row.ExpanderPart!.Width);
+
+		row.Bind(row: Item(), layout: s_layout with { ExpanderWidth = 30.0 }, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.AreEqual(30.0, row.ExpanderPart.Width);
 	}
 
 	[TestMethod]

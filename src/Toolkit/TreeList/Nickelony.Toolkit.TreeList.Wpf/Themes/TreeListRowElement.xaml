@@ -11,7 +11,6 @@
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackground}" Color="Transparent" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrush}" Color="Transparent" />
 	<Thickness x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderThickness}">1</Thickness>
-	<sys:Double x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementExpanderFontSize}">14</sys:Double>
 	<FontStyle x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle}">Italic</FontStyle>
 
 	<Style TargetType="{x:Type local:TreeListRowElement}">
@@ -45,7 +44,6 @@
 								<TextBlock
 									x:Name="PART_Expander"
 									VerticalAlignment="Center"
-									FontSize="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementExpanderFontSize}}"
 									Style="{x:Null}"
 									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}}"
 									TextAlignment="Center"

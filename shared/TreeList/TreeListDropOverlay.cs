@@ -51,7 +51,7 @@ internal sealed class TreeListDropOverlay
 		if (!visible)
 			return;
 
-		double left = (state.IndicatorLevel * layout.IndentWidth) + TreeListRowElement.ExpanderWidth;
+		double left = (state.IndicatorLevel * layout.IndentWidth) + layout.ExpanderWidth;
 
 		_line.Width = Math.Max(0.0, layout.Width - left);
 

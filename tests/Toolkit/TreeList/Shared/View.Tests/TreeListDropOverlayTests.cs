@@ -78,6 +78,27 @@ public sealed class TreeListDropOverlayTests
 	}
 
 	[TestMethod]
+	public void TheLineOfADrag_StartsAfterAnExpanderPlaceThatGrowsWithTheSizeOfTheTriangle()
+	{
+		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
+		double y = (2 * ViewTestHost.RowHeight) + 18.0;
+
+		host.View.FontSize = 12.0;
+		_ = host.View.HandleDragOver(Over(y));
+		Assert.AreEqual(TreeListRowElement.ExpanderWidth, Canvas.GetLeft(Find<DropLine>(host)), "A font of the usual size leaves the place at 16.");
+
+		host.View.FontSize = 24.0;
+		host.View.Refresh();
+		_ = host.View.HandleDragOver(Over(y));
+		Assert.AreEqual(24.0, Canvas.GetLeft(Find<DropLine>(host)), "A row font that is larger than the place widens it.");
+
+		host.View.Resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 30.0;
+		host.View.Refresh();
+		_ = host.View.HandleDragOver(Over(y));
+		Assert.AreEqual(30.0, Canvas.GetLeft(Find<DropLine>(host)), "The key of the host sets the size, whatever the row font.");
+	}
+
+	[TestMethod]
 	public void ADragOverAContainer_ShowsTheHighlightOfItsRow_AndNoLine()
 	{
 		using ViewTestHost host = new(Tree());

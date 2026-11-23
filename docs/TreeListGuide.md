@@ -243,7 +243,9 @@ shared source, so both answer the same way. The view is a lookless control that 
   Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host includes, how it selects a
   variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and `IndentWidth` are properties of the view,
   and a host restyles the rows with a style or a template of `TreeListRowElement`. `TreeListRowElementExpanderFontSize`
-  sizes the triangle that expands a row, and a host that marks rows read-only without wanting them slanted sets
+  sizes the triangle that expands a row, which follows the font size of the row until a host sets the key, and its place
+  of 16 grows to that size so that a larger triangle is not clipped (the hit area, the drop line and the rename box
+  move with it), and a host that marks rows read-only without wanting them slanted sets
   `TreeListRowElementReadOnlyFontStyle` to normal.
 - **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a `DropLine`,
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the

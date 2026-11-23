@@ -59,6 +59,23 @@ internal static class TreeListSeam
 	internal static IDisposable? BindForeground(TextBlock block, TemplatedControl owner) =>
 		block.Bind(TextBlock.ForegroundProperty, owner.GetObservable(TemplatedControl.ForegroundProperty));
 
+	// The font size that a host sets for the triangle that expands a row, which is absent while the triangle follows the font of its row.
+	internal static bool TryGetExpanderFontSize(Element owner, out double size)
+	{
+		bool isFound = owner.TryFindResource(TreeListResourceKeys.TreeListRowElementExpanderFontSize, owner.ActualThemeVariant, out object? found);
+
+		if (isFound && found is double value)
+		{
+			size = value;
+			return true;
+		}
+
+		size = 0.0;
+		return false;
+	}
+
+	internal static void ClearFontSize(TextBlock block) => block.ClearValue(TextBlock.FontSizeProperty);
+
 	internal static double GetWidth(Element element) => element.Bounds.Width;
 
 	internal static double GetHeight(Element element) => element.Bounds.Height;

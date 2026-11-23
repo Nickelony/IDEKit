@@ -443,7 +443,7 @@ public sealed partial class TreeListView : IDisposable
 			_isUpdatingScrollBar = false;
 		}
 
-		TreeListViewLayout layout = new(rowHeight, indentWidth, width);
+		TreeListViewLayout layout = new(rowHeight, indentWidth, width, ExpanderWidth);
 		IReadOnlyList<TreeListRow> rows = Controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / rowHeight) + 1);
 
 		object[] icons = GetIcons(rows, canvas);
@@ -660,7 +660,19 @@ public sealed partial class TreeListView : IDisposable
 		return row < Controller.RowCount ? row : -1;
 	}
 
-	private TreeListViewLayout CurrentLayout() => new(RowHeight, IndentWidth, CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart));
+	private TreeListViewLayout CurrentLayout() =>
+		new(RowHeight, IndentWidth, CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart), ExpanderWidth);
+
+	// The place of the triangle is as wide as a triangle of the size that the rows draw, so a large size does not clip the glyph.
+	private double ExpanderWidth
+	{
+		get
+		{
+			double fontSize = TreeListSeam.TryGetExpanderFontSize(this, out double size) ? size : FontSize;
+
+			return Math.Max(TreeListRowElement.ExpanderWidth, Math.Ceiling(fontSize));
+		}
+	}
 
 	internal bool HandleKey(TreeListKeyInput input)
 	{
@@ -744,7 +756,7 @@ public sealed partial class TreeListView : IDisposable
 	private bool IsOnExpander(double x, TreeListRow row)
 	{
 		double left = row.Depth * IndentWidth;
-		return x >= left && x < left + TreeListRowElement.ExpanderWidth;
+		return x >= left && x < left + ExpanderWidth;
 	}
 
 	internal void HandleMoved(TreeListPointerInput input)

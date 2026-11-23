@@ -90,6 +90,11 @@ public sealed partial class LooklessParityGuardTests
 		(
 			"Nickelony.CodeKit.Editor: DiagnosticTagColorizerUnnecessaryOpacity",
 			"The opacity of unnecessary text, which a host defines to fade it more or less; the colorizer fades by the default its key documents in every variant."
+		),
+
+		(
+			"Nickelony.Toolkit.TreeList: TreeListRowElementExpanderFontSize",
+			"The font size of the triangle that expands a row, which a host defines to size it apart from the row; without it the triangle follows the font size of the row, as it did before the key existed."
 		)
 	);
 

@@ -106,7 +106,7 @@ internal sealed class TreeListRenameOverlay
 			return;
 		}
 
-		double left = (row.Depth * layout.IndentWidth) + TreeListRowElement.ExpanderWidth + TreeListRowElement.IconWidth - 2.0;
+		double left = (row.Depth * layout.IndentWidth) + layout.ExpanderWidth + TreeListRowElement.IconWidth - 2.0;
 		double top = (state.RowIndex * layout.RowHeight) - offset;
 
 		bool opening = !IsOpen;
