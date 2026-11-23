@@ -45,7 +45,7 @@ public sealed class TextRunStyleCache
 	private static readonly TextDecorationCollection s_strikethroughDecorations = CloneDecorations(TextDecorations.Strikethrough);
 	private static readonly TextDecorationCollection s_underlineAndStrikethroughDecorations = CreateCombinedDecorations();
 
-	private readonly ConcurrentDictionary<Formatting, TextRunStyle> _styles = new();
+	private readonly ConcurrentDictionary<StyleKey, TextRunStyle> _styles = new();
 
 	/// <summary>Returns the style for a formatting, converting it on first use.</summary>
 	/// <param name="foreground">The foreground color, or <see langword="null"/> to keep the text color.</param>
@@ -67,18 +67,18 @@ public sealed class TextRunStyleCache
 		if (foreground is null && !isBold && !isItalic && !isUnderline && !isStrikethrough)
 			return TextRunStyle.Empty;
 
-		return _styles.GetOrAdd(new Formatting(foreground, isBold, isItalic, isUnderline, isStrikethrough), CreateStyle);
+		return _styles.GetOrAdd(new StyleKey(foreground, isBold, isItalic, isUnderline, isStrikethrough), CreateStyle);
 	}
 
-	private static TextRunStyle CreateStyle(Formatting formatting)
+	private static TextRunStyle CreateStyle(StyleKey key)
 	{
-		Brush? foreground = formatting.Foreground is { } color ? color.ToBrush() : null;
+		Brush? foreground = key.Foreground is { } color ? color.ToBrush() : null;
 
 		return new TextRunStyle(
 			foreground,
-			IsBold: formatting.IsBold,
-			IsItalic: formatting.IsItalic,
-			TextDecorations: SelectDecorations(formatting.IsUnderline, formatting.IsStrikethrough)
+			IsBold: key.IsBold,
+			IsItalic: key.IsItalic,
+			TextDecorations: SelectDecorations(key.IsUnderline, key.IsStrikethrough)
 		);
 	}
 
@@ -122,5 +122,5 @@ public sealed class TextRunStyleCache
 		return clone;
 	}
 
-	private readonly record struct Formatting(ArgbColor? Foreground, bool IsBold, bool IsItalic, bool IsUnderline, bool IsStrikethrough);
+	private readonly record struct StyleKey(ArgbColor? Foreground, bool IsBold, bool IsItalic, bool IsUnderline, bool IsStrikethrough);
 }
