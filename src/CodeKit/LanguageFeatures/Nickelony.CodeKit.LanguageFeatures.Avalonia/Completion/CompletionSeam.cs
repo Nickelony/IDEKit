@@ -4,7 +4,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
@@ -94,9 +93,20 @@ internal static class CompletionSeam
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='ApplyPendingSelection']/*"/>
 	/// <remarks>
 	/// A list that filters applies the index of its best match in a job that it posts at the loaded priority,
-	/// so the jobs of that priority and above run now.
+	/// and it has put the items that match into its list box already. So the first of them stands for the best match
+	/// until that job runs. Running the queued jobs here would run other work inside a key handler, which can close
+	/// or refresh the popup before the key reaches it.
 	/// </remarks>
-	internal static void ApplyPendingSelection(CompletionPopup popup) => popup.TextArea.Dispatcher.RunJobs(DispatcherPriority.Loaded);
+	internal static void ApplyPendingSelection(CompletionPopup popup)
+	{
+		CompletionListBox listBox = popup.CompletionList.ListBox;
+
+		if (listBox.SelectedItem is not null || listBox.Items.Count == 0 || listBox.Items[0] is not ICompletionData first)
+			return;
+
+		listBox.SelectedItem = first;
+		popup.CompletionList.ScrollIntoView(first);
+	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	/// <remarks>

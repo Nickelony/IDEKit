@@ -1,5 +1,6 @@
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -75,6 +76,23 @@ public sealed class CompletionPopupKeyTests
 
 		Assert.AreEqual("one\nb", opened.Editor.Text);
 		Assert.IsFalse(opened.Popup.IsOpen);
+	}
+
+	[TestMethod]
+	[DataRow(Key.Enter, PhysicalKey.Enter)]
+	[DataRow(Key.Tab, PhysicalKey.Tab)]
+	public void InsertionKey_BeforeThePostedInitialSelection_RunsNoOtherQueuedJob(Key key, PhysicalKey physicalKey)
+	{
+		using Opened opened = Open(["one", "oak", "oats"], presentation: null, pumpInitialSelection: false);
+
+		bool otherJobRan = false;
+
+		Dispatcher.UIThread.Post(() => otherJobRan = true, DispatcherPriority.Loaded);
+
+		Assert.IsTrue(opened.Raise(key, physicalKey));
+
+		Assert.IsFalse(otherJobRan, "The key handler must not run the queued work of the dispatcher.");
+		Assert.AreEqual("one\nb", opened.Editor.Text);
 	}
 
 	[TestMethod]

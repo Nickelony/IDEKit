@@ -48,7 +48,7 @@
 
 		<member name="ApplyPendingSelection">
 			<summary>
-			  Applies the selection that the list of the completion popup chose but has not applied yet.
+			  Selects an item of the completion popup when its list chose a best match but has not applied it yet.
 			</summary>
 			<param name="popup">The completion popup whose list selects its best match.</param>
 		</member>

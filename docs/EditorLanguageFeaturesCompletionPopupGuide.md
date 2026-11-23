@@ -26,8 +26,9 @@ While the popup is open, the text area offers each preview key press to its list
 runs:
 
 - Up, Down, Page Up, Page Down, Home and End move the selection, and Enter and Tab insert the selected item.
-  A key that arrives before the list selected its best match selects it first. A list with nothing to
-  insert closes, and the key reaches the editor as it does without a popup.
+  A key that arrives before the list selected its best match selects an item first, and on Avalonia that is the
+  first item of a list that filters, because the engine applies its own choice in a queued job that the key never
+  runs. A list with nothing to insert closes, and the key reaches the editor as it does without a popup.
 - Esc closes the popup.
 - Every other key, typed characters and Backspace included, reaches the editor. The caret that the key moves
   filters the list by the text between the start of the range and the caret.
