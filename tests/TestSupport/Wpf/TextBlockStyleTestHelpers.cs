@@ -20,7 +20,7 @@ namespace Nickelony.Testing;
 /// takes no implicit style.
 /// </para>
 /// </remarks>
-internal static class HostTextBlockStyle
+internal static class TextBlockStyleTestHelpers
 {
 	/// <summary>Stands for the host style, which a WPF test cannot install without an application.</summary>
 	/// <returns>A scope that does nothing.</returns>
@@ -40,35 +40,39 @@ internal static class HostTextBlockStyle
 				_ = part.ApplyTemplate();
 		}
 
-		root.Measure(new Size(800.0, 600.0));
-		root.Arrange(new Rect(0.0, 0.0, 800.0, 600.0));
+		root.Measure(new Size(width: 800.0, height: 600.0));
+		root.Arrange(new Rect(x: 0.0, y: 0.0, width: 800.0, height: 600.0));
 		root.UpdateLayout();
 	}
 
 	/// <summary>Finds the text blocks below the element that draw with a foreground that a host style would override.</summary>
 	/// <param name="root">The element to search, which is laid out.</param>
 	/// <returns>The text blocks whose foreground is inherited or comes from a style, which a control that sets its own has none of.</returns>
-	public static IReadOnlyList<TextBlock> Offenders(DependencyObject root) =>
+	public static IReadOnlyList<TextBlock> Offenders(DependencyObject root)
+	{
+		return
 		[
 			.. WpfToolkitTestHost
 				.FindVisualDescendants<TextBlock>(root)
 				.Where(static block => block.GetType() == typeof(TextBlock) && !string.IsNullOrEmpty(block.Text))
 				.Where(static block => !IsSetByTheControl(block) && !IgnoresImplicitStyles(block)),
 		];
+	}
 
 	// The values that a template or the element sets outrank an implicit style, and everything below them, an inherited value included, loses to it.
 	private static bool IsSetByTheControl(TextBlock block) =>
 		DependencyPropertyHelper.GetValueSource(block, TextBlock.ForegroundProperty).BaseValueSource is BaseValueSource.Local or BaseValueSource.ParentTemplate;
 
 	// A template that sets the style of a text block to null keeps the implicit style from applying.
-	private static bool IgnoresImplicitStyles(TextBlock block) =>
-		block.Style is null
-		&& DependencyPropertyHelper.GetValueSource(block, FrameworkElement.StyleProperty).BaseValueSource is BaseValueSource.Local or BaseValueSource.ParentTemplate;
+	private static bool IgnoresImplicitStyles(TextBlock block)
+	{
+		return block.Style is null
+			&& DependencyPropertyHelper.GetValueSource(block, FrameworkElement.StyleProperty).BaseValueSource is BaseValueSource.Local or BaseValueSource.ParentTemplate;
+	}
 
 	private sealed class NullScope : IDisposable
 	{
 		internal static NullScope Instance { get; } = new();
-
 		public void Dispose() { }
 	}
 }

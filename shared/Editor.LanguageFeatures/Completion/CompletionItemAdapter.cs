@@ -218,7 +218,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	private object CreateContent()
 	{
-		TextBlock label = BindToRow(new TextBlock { Text = Item.Label });
+		var label = BindToRow(new TextBlock { Text = Item.Label });
 
 		if (_isDeprecated)
 			label.TextDecorations = TextDecorations.Strikethrough;
@@ -228,8 +228,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 		// The detail follows the label, and the description sits at the right edge of the row, because the completion list spans its rows across
 		// its width. The spacer column keeps the two apart when the texts fill the row.
-		TextBlock detail = BindToRow(new TextBlock { Text = Item.LabelDetails?.Detail, Opacity = DetailOpacity });
-		TextBlock description = BindToRow(new TextBlock { Text = KindLabel ?? Item.LabelDetails?.Description, Opacity = DescriptionOpacity });
+		var detail = BindToRow(new TextBlock { Text = Item.LabelDetails?.Detail, Opacity = DetailOpacity });
+		var description = BindToRow(new TextBlock { Text = KindLabel ?? Item.LabelDetails?.Description, Opacity = DescriptionOpacity });
 		var labelAndDetail = new StackPanel { Orientation = Orientation.Horizontal };
 
 		labelAndDetail.Children.Add(label);

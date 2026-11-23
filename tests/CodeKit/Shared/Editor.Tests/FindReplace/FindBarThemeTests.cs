@@ -52,16 +52,16 @@ public sealed class FindBarThemeTests
 	[TestMethod]
 	public void TheText_OfTheButtonsAndTheCounter_IgnoresAnImplicitTextBlockStyleOfTheHost()
 	{
-		using IDisposable host = HostTextBlockStyle.Install();
+		using IDisposable host = TextBlockStyleTestHelpers.Install();
 
 		var bar = new FindBar(TestHost.CreateEditor("foo"));
 
 		using (TestHost.Realize(bar))
 		{
-			HostTextBlockStyle.LayOut(bar);
+			TextBlockStyleTestHelpers.LayOut(bar);
 
 			Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(bar).Any(static block => block.GetType() == typeof(TextBlock)), "The buttons draw their glyphs as text.");
-			Assert.IsEmpty(HostTextBlockStyle.Offenders(bar), "The text takes the foreground of its button from the bar.");
+			Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(bar), "The text takes the foreground of its button from the bar.");
 		}
 	}
 

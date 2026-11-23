@@ -21,7 +21,7 @@
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
-		<Compile Include="..\..\..\TestSupport\Wpf\HostTextBlockStyle.cs" Link="TestSupport\HostTextBlockStyle.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\TextBlockStyleTestHelpers.cs" Link="TestSupport\TextBlockStyleTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestClassAttribute.cs" Link="TestSupport\WpfTestClassAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfTestMethodAttribute.cs" Link="TestSupport\WpfTestMethodAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\TestDispatcherShutdown.cs" Link="TestSupport\TestDispatcherShutdown.cs" />

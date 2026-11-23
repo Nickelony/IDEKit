@@ -422,7 +422,7 @@ public static class CommandSurfaceEmitter
 	{
 		internal ContextMenuSession? Session { get; set; }
 
-		public EmittedContextMenu()
+		internal EmittedContextMenu()
 		{
 			// WPF looks up an implicit style by the exact type of the element, so the subclass asks for the style of its base by reference.
 			SetResourceReference(StyleProperty, typeof(ContextMenu));

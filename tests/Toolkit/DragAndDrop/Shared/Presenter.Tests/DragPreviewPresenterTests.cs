@@ -48,16 +48,16 @@ public sealed class DragPreviewPresenterTests
 	[TestMethod]
 	public void TheText_OfThePreview_IgnoresAnImplicitTextBlockStyleOfTheHost()
 	{
-		using IDisposable hostStyle = HostTextBlockStyle.Install();
+		using IDisposable hostStyle = TextBlockStyleTestHelpers.Install();
 
 		var preview = new DragPreview { Content = s_model };
 
 		using IDisposable scope = TestHost.Realize(preview);
 
-		HostTextBlockStyle.LayOut(preview);
+		TextBlockStyleTestHelpers.LayOut(preview);
 
 		Assert.IsNotEmpty(TestHost.FindVisualDescendants<TextBlock>(preview), "The preview draws its label as text.");
-		Assert.IsEmpty(HostTextBlockStyle.Offenders(preview), "The text takes the foreground of the preview.");
+		Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(preview), "The text takes the foreground of the preview.");
 	}
 
 	[TestMethod]

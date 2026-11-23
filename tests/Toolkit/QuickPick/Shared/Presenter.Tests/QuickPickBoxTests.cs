@@ -344,7 +344,7 @@ public sealed class QuickPickBoxTests
 			],
 		};
 
-		using IDisposable host = HostTextBlockStyle.Install();
+		using IDisposable host = TextBlockStyleTestHelpers.Install();
 
 		using IDisposable scope = TestHost.Realize(box);
 
@@ -352,7 +352,7 @@ public sealed class QuickPickBoxTests
 		box.SetActiveRow(1);
 		TestQuickPickInput.LayOut(box);
 
-		Assert.IsEmpty(HostTextBlockStyle.Offenders(box), "The text takes the foreground of the box, and of the selected row, from the control.");
+		Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(box), "The text takes the foreground of the box, and of the selected row, from the control.");
 
 		var selectedColor = ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowForegroundSelected));
 

@@ -65,7 +65,7 @@ public sealed class CompletionPopupRowTests
 	[TestMethod]
 	public void TheText_OfARow_IgnoresAnImplicitTextBlockStyleOfTheHost()
 	{
-		using IDisposable hostStyle = HostTextBlockStyle.Install();
+		using IDisposable hostStyle = TextBlockStyleTestHelpers.Install();
 
 		(
 			TextEditor Editor,
@@ -95,7 +95,7 @@ public sealed class CompletionPopupRowTests
 			var container = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromIndex(0);
 
 			Assert.HasCount(3, WpfTestHost.FindVisualDescendants<TextBlock>(container).Where(static block => block.GetType() == typeof(TextBlock)));
-			Assert.IsEmpty(HostTextBlockStyle.Offenders(container), "The label, the detail and the description take the foreground of their row.");
+			Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(container), "The label, the detail and the description take the foreground of their row.");
 		}
 	}
 }

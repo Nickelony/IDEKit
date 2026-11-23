@@ -10,7 +10,7 @@ namespace Nickelony.Testing;
 /// Plays a host whose <c>TextBlock</c> style sets a foreground, so a test finds the text that a library control
 /// leaves to the inherited foreground.
 /// </summary>
-internal static class HostTextBlockStyle
+internal static class TextBlockStyleTestHelpers
 {
 	/// <summary>The color that the host style gives every text block it reaches.</summary>
 	public static Color HostColor { get; } = Colors.Magenta;
@@ -21,6 +21,7 @@ internal static class HostTextBlockStyle
 	{
 		var brush = new ImmutableSolidColorBrush(HostColor);
 		var style = new Style(selector => selector.OfType<TextBlock>()) { Setters = { new Setter(TextBlock.ForegroundProperty, brush) } };
+
 		Styles styles = Application.Current!.Styles;
 
 		styles.Add(style);

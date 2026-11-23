@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using TextMateSharp.Grammars;
 using TextMateSharp.Model;
 #if AVALONIA
@@ -68,6 +69,11 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// </item>
 /// </list>
 /// </remarks>
+[SuppressMessage(
+	"Design",
+	"CA1001:Types that own disposable fields should be disposable",
+	Justification = "The base list declares Dispose, which releases the thread local under the lock of the reads."
+)]
 internal sealed class TextMateDocumentLineList : AbstractLineList
 {
 	// The line feed that ends every snapshot line. TextMateSharp appends one to a line that lacks it, and VS Code tokenizes every line of its model as

@@ -58,7 +58,7 @@ public sealed class MessageBoxContentTests
 	[TestMethod]
 	public void TheText_OfTheMessageAndTheButtons_IgnoresAnImplicitTextBlockStyleOfTheHost()
 	{
-		using IDisposable hostStyle = HostTextBlockStyle.Install();
+		using IDisposable hostStyle = TextBlockStyleTestHelpers.Install();
 
 		var content = new MessageBoxContent { Icon = MessageBoxIcon.Question, Message = "Text" };
 
@@ -69,10 +69,10 @@ public sealed class MessageBoxContentTests
 
 		using IDisposable scope = TestHost.Realize(content);
 
-		HostTextBlockStyle.LayOut(content);
+		TextBlockStyleTestHelpers.LayOut(content);
 
 		Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(content).Any(static block => block.Text == "Text"), "The message draws as text.");
-		Assert.IsEmpty(HostTextBlockStyle.Offenders(content), "The text takes the foreground of the content.");
+		Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(content), "The text takes the foreground of the content.");
 	}
 
 	[TestMethod]

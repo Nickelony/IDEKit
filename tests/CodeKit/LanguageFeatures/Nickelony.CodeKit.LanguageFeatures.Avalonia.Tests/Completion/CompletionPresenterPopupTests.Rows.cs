@@ -57,7 +57,7 @@ public sealed partial class CompletionPresenterPopupTests
 	[TestMethod]
 	public void TheText_OfARow_IgnoresATextBlockStyleOfTheHost()
 	{
-		using IDisposable hostStyle = HostTextBlockStyle.Install();
+		using IDisposable hostStyle = TextBlockStyleTestHelpers.Install();
 
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController();
@@ -85,7 +85,7 @@ public sealed partial class CompletionPresenterPopupTests
 			var container = (ListBoxItem)listBox.ContainerFromIndex(0)!;
 
 			Assert.HasCount(3, container.GetVisualDescendants().OfType<TextBlock>());
-			Assert.IsEmpty(HostTextBlockStyle.Offenders(container), "The label, the detail and the description take the foreground of their row.");
+			Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(container), "The label, the detail and the description take the foreground of their row.");
 		}
 	}
 }

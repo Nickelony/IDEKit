@@ -75,7 +75,8 @@ public sealed class TreeListRowElementTests
 	[TestMethod]
 	public void TheText_OfARow_IgnoresAnImplicitTextBlockStyleOfTheHost()
 	{
-		using IDisposable hostStyle = HostTextBlockStyle.Install();
+		using IDisposable hostStyle = TextBlockStyleTestHelpers.Install();
+
 		using ViewTestHost host = new([]);
 		TreeListRowElement row = new(host.View);
 
@@ -94,10 +95,10 @@ public sealed class TreeListRowElementTests
 			iconGlyph: "#"
 		);
 
-		HostTextBlockStyle.LayOut(row);
+		TextBlockStyleTestHelpers.LayOut(row);
 
 		Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(row).Count() >= 4, "The badge, the expander, the icon and the label draw text.");
-		Assert.IsEmpty(HostTextBlockStyle.Offenders(row), "The text takes its foreground from the row.");
+		Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(row), "The text takes its foreground from the row.");
 	}
 
 	[TestMethod]
