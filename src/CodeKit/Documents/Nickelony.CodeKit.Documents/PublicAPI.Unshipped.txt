@@ -229,6 +229,8 @@ Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.get -> Nickelony.T
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>!
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.init -> void
+Nickelony.CodeKit.Documents.DocumentOpenOptions.SelectNoBomEncodings.get -> System.Func<System.ReadOnlyMemory<byte>, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>?>?
+Nickelony.CodeKit.Documents.DocumentOpenOptions.SelectNoBomEncodings.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenOutcome
 Nickelony.CodeKit.Documents.DocumentOpenOutcome.AlreadyOpen = 2 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
 Nickelony.CodeKit.Documents.DocumentOpenOutcome.Canceled = 7 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome

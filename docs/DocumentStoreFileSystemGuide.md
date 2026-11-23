@@ -168,6 +168,30 @@ unless the bytes hold a byte that it leaves undefined, in which case a candidate
 code page such as Shift-JIS accepts many sequences that are Windows-1250 text. With `[Utf8, <code page>]`, a
 UTF-8 file with one bad byte opens entirely in the code page, and a save writes it back in that code page.
 
+A host that picks the candidates per file sets `DocumentOpenOptions.SelectNoBomEncodings`. The open passes it the bytes
+it has already read, so the choice costs no second read:
+
+```csharp
+DocumentOpenOptions options = DocumentOpenOptions.Default with
+{
+    // Open an ASCII-only file as Windows-1252, so a character typed later saves in that code page.
+    SelectNoBomEncodings = bytes => Ascii.IsValid(bytes.Span) ? [TextEncoding.Windows1252] : null,
+};
+```
+
+- **A returned list replaces `NoBomEncodings` for that file.** `null` keeps `NoBomEncodings`, and a list that is empty
+  or names an encoding twice fails the open with `LoadFailed`, as does a function that throws.
+- **The function sees every existing file.** A byte-order mark still decides the encoding whatever the list is, so
+  the host leaves a file with a mark and a file of non-ASCII UTF-8 text alone by returning `null` for it, as the
+  example does for both.
+- **A missing path and a read that returns decoded content never call it.** There are no bytes to look at, so
+  `NewFileFormat` decides the first and the file system decided the second.
+- **The chosen list stays with the document.** A later reload and conflict resolution decode with it, as they do with
+  `NoBomEncodings` for a document opened without the function. A single-byte code page first in the list accepts
+  nearly every byte sequence, so a file that is rewritten as UTF-8 text decodes as Windows-1252 until the host
+  reloads it with an encoding.
+- **The function runs outside the store lock and must not call the store.**
+
 A recorded format is the format the store reads back with. A commit or a save-as that persists a no-BOM
 encoding other than the one the document last decoded or saved with makes that encoding the document's only
 candidate, so an external rewrite of the file in the same encoding decodes with it.
