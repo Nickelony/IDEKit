@@ -9,6 +9,7 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
@@ -88,6 +89,26 @@ public sealed class EditorThemeColorApplierTests
 
 		Assert.HasCount(1, resources);
 		Assert.AreSame(original, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
+	[DataRow(typeof(FileLoadException))]
+	[DataRow(typeof(BadImageFormatException))]
+	[TestMethod]
+	public void FindHolders_AnAssemblyThatIsPresentButCannotLoad_LeavesItsHolderOutInsteadOfThrowing(Type exceptionType)
+	{
+		List<Type> holders = EditorThemeColorApplier.FindHolders(_ => throw (Exception)Activator.CreateInstance(exceptionType)!);
+
+		Assert.AreSequenceEqual<Type>([typeof(EditorResourceKeys)], holders);
+	}
+
+	[TestMethod]
+	public void FindHolders_AHolderThatTheResolverFinds_IsListedAfterTheEditorHolder()
+	{
+		List<Type> holders = EditorThemeColorApplier.FindHolders(name =>
+			name.StartsWith("Nickelony.CodeKit.Markdown.", StringComparison.Ordinal) ? typeof(string) : null
+		);
+
+		Assert.AreSequenceEqual<Type>([typeof(EditorResourceKeys), typeof(string)], holders);
 	}
 
 	[TestMethod]

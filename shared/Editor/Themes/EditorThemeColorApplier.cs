@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
@@ -7,6 +9,7 @@ using ResourceDictionary = Avalonia.Controls.IResourceDictionary;
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
 #else
+using System.IO;
 using System.Windows;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 
@@ -60,19 +63,38 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// </description>
 /// </item>
 /// <item>
+/// <description>
+/// The key holders of the language features and of the Markdown renderer are found by name, because their packages reference
+/// this one. Two <see cref="DynamicDependencyAttribute"/> attributes keep the holders and their keys in a trimmed application, and
+/// a holder whose assembly is present but cannot load is left out once, with a trace warning, instead of failing every call.
+/// </description>
+/// </item>
+/// <item>
 /// <description>A resource dictionary belongs to the thread of the UI, so the method runs there.</description>
 /// </item>
 /// </list>
 /// </remarks>
 public static class EditorThemeColorApplier
 {
-	private static readonly (string Package, string Holder)[] s_siblingHolders =
+#if AVALONIA
+	private const string Engine = "Avalonia";
+#else
+	private const string Engine = "Wpf";
+#endif // AVALONIA
+
+	private const string LanguageFeaturesAssembly = "Nickelony.CodeKit.LanguageFeatures." + Engine;
+	private const string MarkdownAssembly = "Nickelony.CodeKit.Markdown." + Engine;
+	private const string LanguageFeaturesHolder = LanguageFeaturesAssembly + ".LanguageFeaturesResourceKeys";
+	private const string MarkdownHolder = MarkdownAssembly + ".MarkdownResourceKeys";
+
+	private static readonly (string Assembly, string Holder)[] s_siblingHolders =
 	[
-		("LanguageFeatures", "LanguageFeaturesResourceKeys"),
-		("Markdown", "MarkdownResourceKeys"),
+		(LanguageFeaturesAssembly, "LanguageFeaturesResourceKeys"),
+		(MarkdownAssembly, "MarkdownResourceKeys"),
 	];
 
-	private static readonly Lazy<List<Type>> s_holders = new(FindHolders);
+	// A holder that cannot be found or loaded is left out once, so the list is the same for every call.
+	private static readonly Lazy<List<Type>> s_holders = new(() => FindHolders(ResolveType));
 
 	/// <summary>Writes each color of the map as a brush under its key.</summary>
 	/// <param name="resources">The resources that receive the brushes.</param>
@@ -103,27 +125,32 @@ public static class EditorThemeColorApplier
 	}
 
 	// The packages of the language features and of the Markdown renderer reference this one, so their key holders are found by name. A
-	// package that the application does not ship has no holder, and its names are skipped.
-	private static List<Type> FindHolders()
+	// package that the application does not ship has no holder, and its names are skipped. The two dependencies keep the holders and their
+	// keys in a trimmed application, which the string of a name alone would not.
+	[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, LanguageFeaturesHolder, LanguageFeaturesAssembly)]
+	[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, MarkdownHolder, MarkdownAssembly)]
+	internal static List<Type> FindHolders(Func<string, Type?> resolve)
 	{
-#if AVALONIA
-		const string Engine = "Avalonia";
-#else
-		const string Engine = "Wpf";
-#endif // AVALONIA
-
 		List<Type> holders = [typeof(EditorResourceKeys)];
 
-		foreach ((string package, string holder) in s_siblingHolders)
+		foreach ((string assembly, string holder) in s_siblingHolders)
 		{
-			string assembly = $"Nickelony.CodeKit.{package}.{Engine}";
-
-			if (Type.GetType($"{assembly}.{holder}, {assembly}", throwOnError: false) is { } type)
-				holders.Add(type);
+			try
+			{
+				if (resolve($"{assembly}.{holder}, {assembly}") is { } type)
+					holders.Add(type);
+			}
+			catch (Exception exception) when (exception is FileLoadException or BadImageFormatException)
+			{
+				// An assembly that is present but cannot load leaves its keys out, which the application would also miss without the package.
+				Trace.TraceWarning($"The assembly {assembly} could not be loaded, so the colors of its keys are not applied: {exception.Message}");
+			}
 		}
 
 		return holders;
 	}
+
+	private static Type? ResolveType(string assemblyQualifiedName) => Type.GetType(assemblyQualifiedName, throwOnError: false);
 
 	private static object? FindKey(string name)
 	{
