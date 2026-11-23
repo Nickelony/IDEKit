@@ -16,6 +16,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Nickelony.Testing;
 using Brush = System.Windows.Media.Brush;
@@ -155,6 +156,40 @@ public sealed class MessageBoxContentTests
 		using HostWindow window = TestHost.ShowInHostWindow(content);
 
 		PresentationSource source = PresentationSource.FromVisual(window) ?? throw new InvalidOperationException("The host window has no presentation source.");
+
+		Assert.IsTrue(AccessKeyManager.IsKeyRegistered(source, "Y"));
+		Assert.IsTrue(AccessKeyManager.IsKeyRegistered(source, "O"));
+
+		_ = AccessKeyManager.ProcessKey(source, "o", isMultiple: false);
+
+		Assert.AreEqual(MessageBoxOutcome.No, answered);
+	}
+
+	[TestMethod]
+	public void AnAccessKey_PressedOverAMessageOnlySource_ChoosesItsButton()
+	{
+		MessageBoxOutcome? answered = null;
+		var content = new MessageBoxContent { Message = "Text" };
+
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[] { new("_Yes", MessageBoxOutcome.Yes), new("N_o", MessageBoxOutcome.No) },
+			outcome => answered = outcome
+		);
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		// A message-only window gives the content the presentation source that registers its access keys, and it shows nothing, so no desktop
+		// is needed.
+		using var source = new HwndSource(
+			new HwndSourceParameters("MessageBoxAccessKeyTest") { ParentWindow = new IntPtr(-3), Width = 0, Height = 0 }
+		)
+		{
+			RootVisual = content,
+		};
+
+		content.Measure(new Size(300.0, 200.0));
+		content.Arrange(new Rect(0.0, 0.0, 300.0, 200.0));
+		content.UpdateLayout();
 
 		Assert.IsTrue(AccessKeyManager.IsKeyRegistered(source, "Y"));
 		Assert.IsTrue(AccessKeyManager.IsKeyRegistered(source, "O"));

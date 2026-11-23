@@ -260,9 +260,33 @@ public sealed class TreeListRowElementTests
 		Assert.AreSequenceEqual(["file.cs"], row.LabelPart!.Children.Cast<TextBlock>().Select(static block => block.Text));
 	}
 
+	[TestMethod]
+	public void ALabelPanelThatTheTemplateFillsFirst_ReleasesTheSubscriptionOfEveryBlockThatTheRowDrops()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		// A template can put a block of its own in the label panel, so the index of a block in the panel is not the index of its subscription.
+		row.LabelPart!.Children.Add(new TextBlock());
+
+		WeakReference dropped = BindACompactRowThenAPlainOne(row, droppedIndex: 1);
+
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+
+		for (int pass = 0; pass < 3; pass++)
+		{
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+		}
+
+		Assert.IsFalse(dropped.IsAlive, "The row still holds the text block that it removed from the label.");
+	}
+
 	// The call stays out of line, so no local of the test keeps the dropped text block alive.
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private static WeakReference BindACompactRowThenAPlainOne(TreeListRowElement row)
+	private static WeakReference BindACompactRowThenAPlainOne(TreeListRowElement row, int droppedIndex = 4)
 	{
 		row.Bind(
 			row: Item("a/b/c") with
@@ -275,7 +299,7 @@ public sealed class TreeListRowElementTests
 			iconContent: string.Empty
 		);
 
-		var dropped = new WeakReference(row.LabelPart!.Children[4]);
+		var dropped = new WeakReference(row.LabelPart!.Children[droppedIndex]);
 
 		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 

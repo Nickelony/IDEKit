@@ -206,7 +206,9 @@ internal static class CompletionTestHelpers
 
 	/// <summary>Creates a completion data item for tests with the shared wrapping description.</summary>
 	/// <param name="description">The item description, or <see langword="null"/> for none.</param>
-	internal static StubCompletionData CreateItem(string text, string? description = "A description that must wrap.") => new(text, description);
+	/// <param name="priority">The priority that ranks the item among items of the same match quality.</param>
+	internal static StubCompletionData CreateItem(string text, string? description = "A description that must wrap.", double priority = 0.0) =>
+		new(text, description, priority: priority);
 
 	/// <summary>Resolves the editor's completion tooltip of a window for tooltip-state assertions.</summary>
 	internal static ToolTip GetCompletionTooltip(CompletionPopup completionPopup) => completionPopup.Tooltip;

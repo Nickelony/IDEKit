@@ -34,6 +34,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// <param name="commitCharacters">
 /// The characters that accept the item when typed, or <see langword="null"/> when the item declares none.
 /// </param>
+/// <param name="priority">The priority that the list ranks the item by among items of the same match quality.</param>
 internal sealed class StubCompletionData(
 	string text,
 	object? description = null,
@@ -42,7 +43,8 @@ internal sealed class StubCompletionData(
 #else
 	ImageSource? image = null,
 #endif
-	IReadOnlyList<string>? commitCharacters = null
+	IReadOnlyList<string>? commitCharacters = null,
+	double priority = 0.0
 ) : ICompletionData, ICompletionPreselection, ICompletionCommitCharacters
 {
 	/// <inheritdoc/>
@@ -62,7 +64,7 @@ internal sealed class StubCompletionData(
 	public object Description => description!;
 
 	/// <inheritdoc/>
-	public double Priority => 0.0;
+	public double Priority => priority;
 
 	/// <inheritdoc/>
 	public bool IsPreselected { get; set; }

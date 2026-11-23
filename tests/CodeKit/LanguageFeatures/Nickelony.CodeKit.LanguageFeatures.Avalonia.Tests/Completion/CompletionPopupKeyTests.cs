@@ -119,6 +119,35 @@ public sealed class CompletionPopupKeyTests
 	}
 
 	[TestMethod]
+	[DataRow("pri", new[] { "print", "printf" }, new[] { 0.0, 5.0 })]
+	[DataRow("pri", new[] { "printf", "print" }, new[] { 5.0, 0.0 })]
+	[DataRow("pri", new[] { "print", "printf", "prime" }, new[] { 1.0, 3.0, 3.0 })]
+	[DataRow("pri", new[] { "aprint", "print" }, new[] { 9.0, 0.0 })]
+	[DataRow("pri", new[] { "Print", "print" }, new[] { 9.0, 0.0 })]
+	[DataRow("PL", new[] { "PrintLine", "pl", "Plural" }, new[] { 0.0, 0.0, 2.0 })]
+	[DataRow("x", new[] { "xa", "xb", "xc" }, new[] { -1.0, -2.0, -3.0 })]
+	public void InsertionKey_BeforeThePostedInitialSelection_InsertsWhatTheListSelectsAmongItemsOfDifferentPriorities(
+		string word,
+		string[] itemTexts,
+		double[] priorities
+	)
+	{
+		string expected;
+
+		using (Opened pumped = Open(itemTexts, presentation: null, pumpInitialSelection: true, word, priorities))
+		{
+			Assert.IsNotNull(pumped.Popup.CompletionList.SelectedItem, "The list selects a best match for the word.");
+			expected = pumped.Popup.CompletionList.SelectedItem.Text;
+		}
+
+		using Opened opened = Open(itemTexts, presentation: null, pumpInitialSelection: false, word, priorities);
+
+		Assert.IsTrue(opened.Raise(Key.Enter, PhysicalKey.Enter));
+
+		Assert.AreEqual(expected + "\nb", opened.Editor.Text);
+	}
+
+	[TestMethod]
 	[DataRow(Key.Enter, PhysicalKey.Enter)]
 	[DataRow(Key.Tab, PhysicalKey.Tab)]
 	public void InsertionKey_BeforeThePostedInitialSelection_RunsNoOtherQueuedJob(Key key, PhysicalKey physicalKey)
@@ -186,7 +215,13 @@ public sealed class CompletionPopupKeyTests
 
 	private static Opened Open(params string[] itemTexts) => Open(itemTexts, presentation: null);
 
-	private static Opened Open(string[] itemTexts, CompletionPresentationOptions? presentation, bool pumpInitialSelection = true, string word = "o")
+	private static Opened Open(
+		string[] itemTexts,
+		CompletionPresentationOptions? presentation,
+		bool pumpInitialSelection = true,
+		string word = "o",
+		double[]? priorities = null
+	)
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(word + "\nb");
 		CompletionSession session = CreateController(editor, presentation: presentation);
@@ -194,7 +229,7 @@ public sealed class CompletionPopupKeyTests
 		editor.TextArea.Focus();
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.IsTrue(session.Completion.OpenOrRefresh([.. itemTexts.Select(text => CreateItem(text))], TextRange.FromBounds(0, word.Length)));
+		Assert.IsTrue(session.Completion.OpenOrRefresh([.. itemTexts.Select((text, index) => CreateItem(text, priority: priorities?[index] ?? 0.0))], TextRange.FromBounds(0, word.Length)));
 
 		if (pumpInitialSelection)
 			DispatcherTestHelpers.PumpUntilIdle();
