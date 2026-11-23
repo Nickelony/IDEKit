@@ -46,7 +46,7 @@
 
 		<Setter Property="ContentTemplate">
 			<DataTemplate x:DataType="local:DragPreviewModel">
-				<TextBlock Text="{Binding Label}" />
+				<TextBlock Foreground="{Binding $parent[local:DragPreview].Foreground}" Text="{Binding Label}" />
 			</DataTemplate>
 		</Setter>
 
