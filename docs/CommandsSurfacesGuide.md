@@ -171,6 +171,10 @@ Console.WriteLine(item.IsChecked); // True
   entry.
 - **The order follows the catalog.** Menus, submenus and toolbars appear in the order the catalog first names
   them, and a command with no placement is in none of them.
+- **A toolbar has an order of its own.** `WithToolbarPlacement("Main", order: -1)` puts the command before the buttons
+  that set none, which have the order `0`, and a higher order puts it after them. Commands of the same order keep the
+  catalog order, and the order of a menu never changes, so a host puts Back and Forward first on a toolbar without
+  moving them in the menu bar. A separator that `beginsGroup` asks for comes before its command wherever the command lands.
 - **A command that needs arguments cannot be placed.** A menu item sends none, so `WithMenuPlacement` and
   `WithToolbarPlacement` refuse it; a preset of it is placed instead.
 - **The title stays plain text.** `WithAccessKey` names one letter or digit of it, and the surface marks its first

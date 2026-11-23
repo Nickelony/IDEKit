@@ -265,6 +265,9 @@ public sealed class CommandSurface : IDisposable
 
 		List<MenuNode> toolbarOrder = [];
 
+		// The commands of a toolbar in the order of the catalog, which their placement order then arranges.
+		var toolbarCommands = new Dictionary<string, List<(int Order, bool BeginsGroup, SurfaceCommand Command)>>(StringComparer.Ordinal);
+
 		foreach (CommandDescriptor descriptor in _runner.Catalog.Descriptors)
 		{
 			CommandPlacement? menuPlacement = descriptor.MenuPlacement;
@@ -292,10 +295,18 @@ public sealed class CommandSurface : IDisposable
 					toolbar = new MenuNode(toolbarPlacement.Container, toolbarPlacement.Container);
 					toolbars[toolbarPlacement.Container] = toolbar;
 					toolbarOrder.Add(toolbar);
+					toolbarCommands[toolbarPlacement.Container] = [];
 				}
 
-				toolbar.Add(toolbarPlacement.BeginsGroup, Create(descriptor));
+				toolbarCommands[toolbarPlacement.Container].Add((toolbarPlacement.Order, toolbarPlacement.BeginsGroup, Create(descriptor)));
 			}
+		}
+
+		// The sort is stable, so commands of the same order keep the catalog order, and the order of the menus is never touched.
+		foreach (MenuNode toolbar in toolbarOrder)
+		{
+			foreach ((_, bool beginsGroup, SurfaceCommand command) in toolbarCommands[toolbar.Name].OrderBy(item => item.Order))
+				toolbar.Add(beginsGroup, command);
 		}
 
 		Menus = [.. menus.ToEntries(_hooks).OfType<SurfaceMenu>()];

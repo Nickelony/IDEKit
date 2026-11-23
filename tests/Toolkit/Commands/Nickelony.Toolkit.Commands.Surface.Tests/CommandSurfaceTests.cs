@@ -61,6 +61,40 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void Toolbars_FollowThePlacementOrder_ApartFromTheMenusAndKeepTheCatalogOrderForTheSameOrder()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("file.save", "Save").WithMenuPlacement("File").WithToolbarPlacement("Main"),
+			TestSurfaceCatalogs.Action("edit.undo", "Undo").WithMenuPlacement("File").WithToolbarPlacement("Main"),
+			TestSurfaceCatalogs.Action("nav.back", "Back").WithMenuPlacement("File").WithToolbarPlacement("Main", order: -2),
+			TestSurfaceCatalogs.Action("nav.forward", "Forward").WithMenuPlacement("File").WithToolbarPlacement("Main", order: -1),
+			TestSurfaceCatalogs.Action("view.zoom", "Zoom").WithMenuPlacement("File").WithToolbarPlacement("Main", order: 5),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		// The toolbar puts Back and Forward first and Zoom last, and the commands of the order 0 keep their catalog order between them.
+		Assert.AreSequenceEqual(["nav.back", "nav.forward", "file.save", "edit.undo", "view.zoom"], Describe(surface.Toolbars.Single().Entries));
+
+		// The menu is the catalog order, whatever the toolbar does.
+		Assert.AreSequenceEqual(["file.save", "edit.undo", "nav.back", "nav.forward", "view.zoom"], Describe(surface.Menus.Single().Entries));
+	}
+
+	[TestMethod]
+	public void Toolbars_ASeparatorStaysBeforeItsCommandWhereverTheCommandLands()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main"),
+			TestSurfaceCatalogs.Action("b", "B").WithToolbarPlacement("Main", beginsGroup: true, order: 1),
+			TestSurfaceCatalogs.Action("c", "C").WithToolbarPlacement("Main", order: 0),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["a", "c", "-", "b"], Describe(surface.Toolbars.Single().Entries));
+	}
+
+	[TestMethod]
 	public void HeaderText_MarksTheAccessKeyInThePlainTitle_AndDoublesAnUnderscore()
 	{
 		CommandCatalog catalog = new([

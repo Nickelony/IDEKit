@@ -560,14 +560,18 @@ public sealed class CommandDescriptor
 	/// <param name="beginsGroup">
 	/// Whether a separator comes before the command, unless the command is the first one of its toolbar.
 	/// </param>
+	/// <param name="order">
+	/// Where the toolbar puts the command among its buttons, lowest first, apart from the order of the menus; defaults to <c>0</c>.
+	/// Commands with the same order keep the order of the catalog, so a negative value puts a command before the others.
+	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="toolbar"/> is empty, whitespace-only or a path, or the command needs arguments,
 	/// because a toolbar button sends none.
 	/// </exception>
-	public CommandDescriptor WithToolbarPlacement(string toolbar, bool beginsGroup = false)
+	public CommandDescriptor WithToolbarPlacement(string toolbar, bool beginsGroup = false, int order = 0)
 	{
-		var placement = new CommandPlacement(toolbar, beginsGroup, isPath: false);
+		var placement = new CommandPlacement(toolbar, beginsGroup, isPath: false, order);
 		RequireRunsWithoutArguments();
 
 		return Copy(GetSurface() with { ToolbarPlacement = placement });

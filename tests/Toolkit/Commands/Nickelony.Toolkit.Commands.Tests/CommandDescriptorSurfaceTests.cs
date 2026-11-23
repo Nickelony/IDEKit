@@ -40,6 +40,8 @@ public sealed class CommandDescriptorSurfaceTests
 		Assert.IsTrue(menu.BeginsGroup);
 		Assert.AreEqual("Main", placed.ToolbarPlacement!.Container);
 		Assert.IsFalse(placed.ToolbarPlacement.BeginsGroup);
+		Assert.AreEqual(0, placed.ToolbarPlacement.Order, "A toolbar order that nobody gave is the catalog order.");
+		Assert.AreEqual(0, menu.Order);
 		Assert.AreEqual("reset", placed.IconId);
 		Assert.IsTrue(placed.IsCheckable);
 		Assert.IsTrue(placed.GetIsChecked());
@@ -73,6 +75,15 @@ public sealed class CommandDescriptorSurfaceTests
 
 	[TestMethod]
 	public void WithMenuPlacement_ANullPath_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => Plain().WithMenuPlacement(null!));
+
+	[TestMethod]
+	public void WithToolbarPlacement_AnOrder_IsKeptOnThePlacementAndNeverOnTheMenu()
+	{
+		CommandDescriptor placed = Plain().WithMenuPlacement("File").WithToolbarPlacement("Main", order: -3);
+
+		Assert.AreEqual(-3, placed.ToolbarPlacement!.Order);
+		Assert.AreEqual(0, placed.MenuPlacement!.Order);
+	}
 
 	[TestMethod]
 	[DataRow("")]

@@ -1,13 +1,13 @@
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Says which menu or toolbar lists a command and whether a separator comes before it.</summary>
+/// <summary>Says which menu or toolbar lists a command, whether a separator comes before it, and where a toolbar puts it.</summary>
 /// <remarks>
 /// <see cref="CommandDescriptor.WithMenuPlacement"/> and <see cref="CommandDescriptor.WithToolbarPlacement"/>
 /// create it.
 /// </remarks>
 public sealed class CommandPlacement
 {
-	internal CommandPlacement(string container, bool beginsGroup, bool isPath)
+	internal CommandPlacement(string container, bool beginsGroup, bool isPath, int order = 0)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(container);
 
@@ -19,6 +19,7 @@ public sealed class CommandPlacement
 
 		Container = container;
 		BeginsGroup = beginsGroup;
+		Order = order;
 	}
 
 	/// <summary>The menu path, whose names a slash separates, or the name of the toolbar.</summary>
@@ -26,4 +27,13 @@ public sealed class CommandPlacement
 
 	/// <summary>Whether a separator comes before the command, unless it is the first one of its container.</summary>
 	public bool BeginsGroup { get; }
+
+	/// <summary>
+	/// Where a toolbar puts the command among its buttons, lowest first; <c>0</c> unless <see cref="CommandDescriptor.WithToolbarPlacement"/> was given another.
+	/// </summary>
+	/// <remarks>
+	/// Commands with the same order keep the order of the catalog, so a toolbar of commands that set none follows the catalog.
+	/// A menu ignores it, because a menu always follows the catalog.
+	/// </remarks>
+	public int Order { get; }
 }

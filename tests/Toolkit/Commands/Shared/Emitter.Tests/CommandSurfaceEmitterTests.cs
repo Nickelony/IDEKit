@@ -366,6 +366,25 @@ public sealed class CommandSurfaceEmitterTests
 	}
 
 	[TestMethod]
+	public void CreateToolbar_PutsTheButtonsInThePlacementOrder_WhileTheMenuKeepsTheCatalogOrder()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("file.save", "Save").WithMenuPlacement("File").WithToolbarPlacement("Main"),
+			TestSurfaceCatalogs.Action("nav.back", "Back").WithMenuPlacement("File").WithToolbarPlacement("Main", order: -1),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		IReadOnlyList<object> buttons = ControlsOf(CommandSurfaceEmitter.CreateToolbar(surface, "Main"));
+
+		Assert.AreEqual("Back", ((Button)buttons[0]).Content);
+		Assert.AreEqual("Save", ((Button)buttons[1]).Content);
+
+		// The menu keeps the catalog order.
+		Assert.AreEqual("Save", ((SurfaceCommand)surface.Menus.Single().Entries[0]).Title);
+	}
+
+	[TestMethod]
 	public void CreateToolbar_ANameThatNoCommandUses_IsEmpty()
 	{
 		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));

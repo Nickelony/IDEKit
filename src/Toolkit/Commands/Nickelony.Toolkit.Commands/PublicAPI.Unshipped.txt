@@ -52,7 +52,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.WithMenuPlacement(string! menu, boo
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSearchAliases(params string![]! searchAliases) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSingleRun() -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithTitle(string! title) -> Nickelony.Toolkit.Commands.CommandDescriptor!
-Nickelony.Toolkit.Commands.CommandDescriptor.WithToolbarPlacement(string! toolbar, bool beginsGroup = false) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithToolbarPlacement(string! toolbar, bool beginsGroup = false, int order = 0) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandInvalidArgumentsException
 Nickelony.Toolkit.Commands.CommandInvalidArgumentsException.CommandInvalidArgumentsException(string! reason) -> void
 Nickelony.Toolkit.Commands.CommandInvalidArgumentsException.CommandInvalidArgumentsException(string! reason, System.Exception? innerException) -> void
@@ -63,6 +63,7 @@ Nickelony.Toolkit.Commands.CommandKind.Query = 1 -> Nickelony.Toolkit.Commands.C
 Nickelony.Toolkit.Commands.CommandPlacement
 Nickelony.Toolkit.Commands.CommandPlacement.BeginsGroup.get -> bool
 Nickelony.Toolkit.Commands.CommandPlacement.Container.get -> string!
+Nickelony.Toolkit.Commands.CommandPlacement.Order.get -> int
 Nickelony.Toolkit.Commands.CommandProgress
 Nickelony.Toolkit.Commands.CommandProgress.<Clone>$() -> Nickelony.Toolkit.Commands.CommandProgress!
 Nickelony.Toolkit.Commands.CommandProgress.CommandProgress(double? Fraction, string? Message = null) -> void
