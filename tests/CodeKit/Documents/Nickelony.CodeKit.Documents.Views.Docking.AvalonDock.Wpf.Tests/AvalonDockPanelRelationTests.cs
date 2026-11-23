@@ -476,6 +476,36 @@ public sealed class AvalonDockPanelRelationTests
 		Assert.AreSame(PaneOf(scene, "explorer"), PaneOf(scene, "outline"));
 	}
 
+	[TestMethod]
+	public async Task PanelsPlacedOneByOneBesideAnAnchorInAPaneGroup_NestGroupsOfAlternatingOrientation_AndNoGroupHoldsOnePane()
+	{
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("neighbor"));
+
+		_ = DockBeside(scene, anchorId: "explorer", moved: "neighbor", orientation: Orientation.Horizontal);
+
+		// Each panel stands beside the one that the previous placement made, so every step needs a group of the other orientation.
+		scene.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: DockedPanelRelationKind.Below));
+		scene.Presenter.AddPanel(Panel("problems", anchorId: "outline", relation: DockedPanelRelationKind.Right));
+		scene.Presenter.AddPanel(Panel("calls", anchorId: "problems", relation: DockedPanelRelationKind.Below));
+		AvalonDockTestHost.Settle();
+
+		LayoutAnchorablePaneGroup[] groups = [.. scene.Root.Descendents().OfType<LayoutAnchorablePaneGroup>()];
+
+		Assert.HasCount(4, groups, "The first group and one for each of the three placements.");
+		Assert.AreEqual(5, scene.Root.Descendents().OfType<LayoutAnchorablePane>().Count(), "No panel leaves the layout.");
+
+		foreach (LayoutAnchorablePaneGroup group in groups)
+		{
+			Assert.IsGreaterThanOrEqualTo(2, group.ChildrenCount, "A group of one child is a level that holds nothing.");
+
+			if (group.Parent is LayoutAnchorablePaneGroup outer)
+				Assert.AreNotEqual(outer.Orientation, group.Orientation, "A group inside a group of the same orientation is one level too many.");
+		}
+	}
+
 	// Makes what the drop target of AvalonDock makes when the user docks a panel beside another one: a pane group that holds the pane of the anchor and a pane
 	// of the moved panel.
 	private static LayoutAnchorablePaneGroup DockBeside(AvalonDockTestHost scene, string anchorId, string moved, Orientation orientation)
