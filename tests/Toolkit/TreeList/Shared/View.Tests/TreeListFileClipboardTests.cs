@@ -76,8 +76,17 @@ public sealed class TreeListFileClipboardTests
 
 		public ClipboardHost()
 		{
-			_window.Show();
-			Clipboard = new TreeListFileClipboard((Border)_window.Content!);
+			try
+			{
+				_window.Show();
+				Clipboard = new TreeListFileClipboard((Border)_window.Content!);
+			}
+			catch
+			{
+				// A host that never finishes its construction is never disposed, so the window closes here.
+				_window.Dispose();
+				throw;
+			}
 		}
 
 		public void Dispose() => _window.Dispose();
@@ -91,7 +100,20 @@ public sealed class TreeListFileClipboardTests
 
 		private readonly FileStream _machineWideTurn = TakeTurn();
 
-		public ClipboardHost() => Clipboard = new TreeListFileClipboard(new Border());
+		public ClipboardHost()
+		{
+			try
+			{
+				Clipboard = new TreeListFileClipboard(new Border());
+			}
+			catch
+			{
+				// A host that never finishes its construction is never disposed, so a constructor that throws would keep the lock until the
+				// finalizer of the stream ran, and every other test process would wait for it.
+				_machineWideTurn.Dispose();
+				throw;
+			}
+		}
 
 		public void Dispose() => _machineWideTurn.Dispose();
 
