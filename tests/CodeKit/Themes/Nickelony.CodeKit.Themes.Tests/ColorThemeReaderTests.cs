@@ -195,12 +195,25 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
-	public void Read_ABreadcrumbAndStickyScrollBackgroundThatTheFileLeavesOut_FollowTheEditorBackground()
+	public void Read_ADescribedBreadcrumbBarWithoutABackground_FollowsTheEditorBackgroundOfTheFile()
 	{
-		ColorTheme theme = Read("""{ "type": "dark", "colors": { "editor.background": "#112233" } }""");
+		ColorTheme theme = Read(
+			"""{ "type": "dark", "colors": { "editor.background": "#112233", "breadcrumb.foreground": "#A0B0C0" } }"""
+		);
 
 		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.Colors["BreadcrumbBarBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.Colors["StickyScrollStripBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.Colors["BreadcrumbBarForeground"]);
+	}
+
+	[TestMethod]
+	public void Read_ADescribedStickyScrollStrip_TakesItsTextFromTheEditorForegroundOfTheFile()
+	{
+		ColorTheme theme = Read(
+			"""{ "type": "light", "colors": { "editor.foreground": "#223344", "editorStickyScroll.background": "#EEEEEE" } }"""
+		);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0xEE, 0xEE, 0xEE), theme.Colors["StickyScrollStripBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x33, 0x44), theme.Colors["StickyScrollStripForeground"]);
 	}
 
 	[TestMethod]
@@ -234,15 +247,99 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
-	public void Read_AFileThatNamesOnlyTheEditorBackground_WritesOnlyTheKeysThatFollowItBesideTheEditor()
+	public void Read_AFileThatNamesOnlyKeysThatSeveralSurfacesShare_LeavesEverySurfaceBesideTheEditorOut()
 	{
-		ColorTheme theme = Read("""{ "type": "dark", "colors": { "editor.background": "#112233" } }""");
+		ColorTheme theme = Read(
+			"""
+			{
+				"type": "light",
+				"colors": {
+					"editor.background": "#FAFAFA",
+					"editor.foreground": "#202020",
+					"editorWidget.background": "#EEEEEE",
+					"editorWidget.foreground": "#303030",
+					"editorWidget.border": "#CCCCCC",
+					"textLink.foreground": "#0066CC",
+					"descriptionForeground": "#606060",
+				},
+			}
+			"""
+		);
 
-		Assert.IsTrue(theme.Colors.ContainsKey("BreadcrumbBarBackground"));
-		Assert.IsTrue(theme.Colors.ContainsKey("StickyScrollStripBackground"));
-		Assert.IsFalse(theme.Colors.ContainsKey("BreadcrumbBarForeground"));
-		Assert.IsFalse(theme.Colors.ContainsKey("CompletionPresenterPopupBackground"));
-		Assert.IsFalse(theme.Colors.ContainsKey("MarkdownRendererCodeBackground"));
+		Assert.IsEmpty([.. theme.Colors.Keys.Where(key => SurfaceKeys.Any(surface => surface.Value.Contains(key)))]);
+	}
+
+	// Each surface that draws its text over its own background, with a key of the file that describes that surface alone.
+	private static readonly Dictionary<string, string[]> SurfaceKeys = new()
+	{
+		["breadcrumb.background"] = ["BreadcrumbBarBackground", "BreadcrumbBarForeground"],
+		["breadcrumb.foreground"] = ["BreadcrumbBarBackground", "BreadcrumbBarForeground"],
+		["breadcrumbPicker.background"] = ["BreadcrumbBarMenuBackground", "BreadcrumbBarMenuForeground", "BreadcrumbBarMenuBorderBrush"],
+		["editorStickyScroll.background"] = ["StickyScrollStripBackground", "StickyScrollStripForeground"],
+		["editorHoverWidget.background"] = HoverKeys,
+		["editorHoverWidget.foreground"] = HoverKeys,
+		["editorHoverWidget.border"] = HoverKeys,
+		["textBlockQuote.border"] = HoverKeys,
+		["textCodeBlock.background"] = HoverKeys,
+		["editorSuggestWidget.background"] = CompletionKeys,
+		["editorSuggestWidget.foreground"] = CompletionKeys,
+		["editorSuggestWidget.border"] = CompletionKeys,
+		["editorActionList.background"] = ["CodeActionPresenterMenuBackground", "CodeActionPresenterMenuForeground", "CodeActionPresenterMenuBorderBrush"],
+		["editorActionList.foreground"] = ["CodeActionPresenterMenuBackground", "CodeActionPresenterMenuForeground", "CodeActionPresenterMenuBorderBrush"],
+	};
+
+	private static string[] HoverKeys =>
+	[
+		"FeaturePopupChromeBackground",
+		"FeaturePopupChromeForeground",
+		"FeaturePopupChromeLinkForeground",
+		"FeaturePopupChromeBorderBrush",
+		"MarkdownRendererForeground",
+		"MarkdownRendererLinkForeground",
+		"MarkdownRendererBorderBrush",
+		"MarkdownRendererCodeBackground",
+		"MarkdownRendererMutedForeground",
+	];
+
+	private static string[] CompletionKeys =>
+	[
+		"CompletionPresenterPopupBackground",
+		"CompletionPresenterPopupForeground",
+		"CompletionPresenterPopupBorderBrush",
+		"CompletionPresenterTooltipBackground",
+		"CompletionPresenterTooltipForeground",
+		"CompletionPresenterTooltipBorderBrush",
+	];
+
+	[TestMethod]
+	public void Read_AKeyThatOneSurfaceOwns_WritesEveryKeyOfThatSurfaceAndNoKeyOfAnother()
+	{
+		foreach (string type in new[] { "light", "dark" })
+		{
+			foreach ((string describingKey, string[] surface) in SurfaceKeys)
+			{
+				ColorTheme theme = Read($$"""{ "type": "{{type}}", "colors": { "{{describingKey}}": "#336699" } }""");
+
+				string[] written = [.. theme.Colors.Keys.Where(key => SurfaceKeys.Values.Any(keys => keys.Contains(key)))];
+
+				Assert.AreSequenceEqual(surface.Order(StringComparer.Ordinal), written.Order(StringComparer.Ordinal), $"{type} file with {describingKey}");
+			}
+		}
+	}
+
+	[DataRow("light", "#1E1E1E", DisplayName = "LightFile")]
+	[DataRow("dark", "#D4D4D4", DisplayName = "DarkFile")]
+	[TestMethod]
+	public void Read_ADescribedSurfaceThatTheFileGivesNoText_TakesTheTextOfTheKindOfTheFileSoNoSourceIsMixed(string type, string defaultText)
+	{
+		ColorTheme theme = Read(
+			$$"""{ "type": "{{type}}", "colors": { "editor.foreground": "#FF00FF", "editorHoverWidget.background": "#336699" } }"""
+		);
+
+		Assert.IsTrue(ArgbColor.TryParse(defaultText, out ArgbColor expectedText));
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x66, 0x99), theme.Colors["FeaturePopupChromeBackground"]);
+		Assert.AreEqual(expectedText, theme.Colors["FeaturePopupChromeForeground"]);
+		Assert.AreEqual(expectedText, theme.Colors["MarkdownRendererForeground"]);
 	}
 
 	[DataRow("#1E1E1E", ColorThemeKind.Dark, DisplayName = "DarkGrey")]

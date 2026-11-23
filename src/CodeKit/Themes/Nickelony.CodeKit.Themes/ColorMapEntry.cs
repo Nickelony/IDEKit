@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.Themes;
 /// over the editor background.
 /// </param>
 /// <param name="OnlyWhenNamed">
-/// Whether the key is part of the result only when the file sets one of its sources, so a file that leaves it out
+/// Whether the key is part of the result only when the file describes it or its surface, so a file that leaves it out
 /// does not replace the color that a host maps to the surface. <paramref name="Dark"/> and <paramref name="Light"/>
 /// then only state the values of the theme files, which a guard compares and which the reader never returns.
 /// </param>

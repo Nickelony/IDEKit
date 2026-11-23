@@ -27,8 +27,8 @@ namespace Nickelony.CodeKit.Themes;
 /// such as <c>EditorSurfaceBackground</c>, so a host writes each color to the resource of that name.
 /// A key of the editor that the file leaves out holds the color of the Dark or the Light theme of the package
 /// that owns the key, chosen by <see cref="Kind"/>. A key of the breadcrumb bar, the sticky scroll strip, the popups,
-/// the inline decorations or the Markdown renderer is part of the map only when the file sets one of its sources,
-/// so a host that colors those surfaces itself keeps its colors under a theme that does not describe them. A color that the file writes with an alpha is composed
+/// the inline decorations or the Markdown renderer is part of the map only when the file describes it, and a bar, a menu or a popup
+/// is written whole, so a host that colors those surfaces itself keeps its colors under a theme that does not describe them. A color that the file writes with an alpha is composed
 /// over the editor background when the surface it colors needs an opaque value, and keeps its alpha when the surface
 /// draws over text.
 /// </para>

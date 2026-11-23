@@ -16,9 +16,19 @@ namespace Nickelony.CodeKit.Themes;
 /// </para>
 /// <para>
 /// A key beside the editor (of the breadcrumb bar, the sticky scroll strip, the popups, the inline decorations
-/// and the Markdown renderer) is part of the result only when the file sets one of its sources. A host maps those
-/// surfaces to its own palette, so a theme that does not describe them must not replace that mapping with the
-/// defaults of the package. Their Dark and Light values only state the theme files, which a guard compares.
+/// and the Markdown renderer) is part of the result only when the file describes it. A host maps those surfaces
+/// to its own palette, so a theme that does not describe them must not replace that mapping with the defaults
+/// of the package. Their Dark and Light values only state the theme files, which a guard compares.
+/// </para>
+/// <para>
+/// The colors of a popup,
+/// a menu or a bar are drawn over each other, so they come from one theme or none. Such a surface is described
+/// when the file sets one of the keys that belong to that surface alone (the breadcrumb colors for the breadcrumb bar,
+/// the hover widget colors for the hover and the Markdown in it), and a key that several surfaces share,
+/// such as <c>editor.background</c> or <c>editorWidget.border</c>, does not describe any of them. A described surface
+/// writes every key of its group: the color of the file, or else the color that the Dark or the Light
+/// theme of the package holds for the kind of the theme. An undescribed surface writes none. A key that stands alone,
+/// such as an inlay hint foreground, is part of the result when the file sets one of its sources.
 /// </para>
 /// <para>
 /// A <see cref="Composed"/> mapping composes a color with an alpha over the editor background, because the surface
@@ -141,11 +151,70 @@ internal static class EditorColorMap
 		Composed(key: "InlineCompletionGeneratorForeground", sources: "editorGhostText.foreground", dark: "#8C8C8C", light: "#808080"),
 		Composed(key: "CodeLensControllerFactoryLensForeground", sources: "editorCodeLens.foreground", dark: "#919191", light: "#808080"),
 		Composed(key: "DocumentLinkColorizerForeground", sources: "editorLink.activeForeground|textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
-		Composed(key: "MarkdownRendererForeground", sources: "editorHoverWidget.foreground|editor.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "MarkdownRendererForeground", sources: "editorHoverWidget.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
 		Composed(key: "MarkdownRendererLinkForeground", sources: "textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
 		Composed(key: "MarkdownRendererBorderBrush", sources: "textBlockQuote.border", dark: "#454545", light: "#D9D9D9"),
 		Composed(key: "MarkdownRendererCodeBackground", sources: "textCodeBlock.background", dark: "#2D2D30", light: "#F0F0F0"),
 		Composed(key: "MarkdownRendererMutedForeground", sources: "descriptionForeground", dark: "#9D9D9D", light: "#737373"),
+	];
+
+	// The keys that are drawn over each other on one background, with the file keys that describe that surface and no other.
+	private static readonly Surface[] s_surfaces =
+	[
+		new(
+			Keys: ["BreadcrumbBarBackground", "BreadcrumbBarForeground"],
+			DescribedBy: ["breadcrumb.background", "breadcrumb.foreground"]
+		),
+
+		new(
+			Keys: ["BreadcrumbBarMenuBackground", "BreadcrumbBarMenuForeground", "BreadcrumbBarMenuBorderBrush"],
+			DescribedBy: ["breadcrumbPicker.background"]
+		),
+
+		new(Keys: ["StickyScrollStripBackground", "StickyScrollStripForeground"], DescribedBy: ["editorStickyScroll.background"]),
+
+		new(
+			Keys:
+			[
+				"FeaturePopupChromeBackground",
+				"FeaturePopupChromeForeground",
+				"FeaturePopupChromeLinkForeground",
+				"FeaturePopupChromeBorderBrush",
+				"MarkdownRendererForeground",
+				"MarkdownRendererLinkForeground",
+				"MarkdownRendererBorderBrush",
+				"MarkdownRendererCodeBackground",
+				"MarkdownRendererMutedForeground",
+			],
+
+			DescribedBy:
+			[
+				"editorHoverWidget.background",
+				"editorHoverWidget.foreground",
+				"editorHoverWidget.border",
+				"textBlockQuote.border",
+				"textCodeBlock.background",
+			]
+		),
+
+		new(
+			Keys:
+			[
+				"CompletionPresenterPopupBackground",
+				"CompletionPresenterPopupForeground",
+				"CompletionPresenterPopupBorderBrush",
+				"CompletionPresenterTooltipBackground",
+				"CompletionPresenterTooltipForeground",
+				"CompletionPresenterTooltipBorderBrush",
+			],
+
+			DescribedBy: ["editorSuggestWidget.background", "editorSuggestWidget.foreground", "editorSuggestWidget.border"]
+		),
+
+		new(
+			Keys: ["CodeActionPresenterMenuBackground", "CodeActionPresenterMenuForeground", "CodeActionPresenterMenuBorderBrush"],
+			DescribedBy: ["editorActionList.background", "editorActionList.foreground"]
+		),
 	];
 
 	internal static IReadOnlyList<ColorMapEntry> Entries { get; } =
@@ -157,6 +226,7 @@ internal static class EditorColorMap
 	// The editor background is the backdrop of every other composed color, so it settles first.
 	private static readonly ColorMapEntry s_background = Entries.Single(mapping => mapping.Key == "EditorSurfaceBackground");
 
+	private static readonly HashSet<string> s_surfaceKeys = new(s_surfaces.SelectMany(surface => surface.Keys), StringComparer.Ordinal);
 	private static readonly HashSet<string> s_sources = new(Entries.SelectMany(mapping => mapping.Sources), StringComparer.Ordinal);
 
 	/// <summary>Tells whether a key of a theme file colors any theme resource key.</summary>
@@ -164,7 +234,8 @@ internal static class EditorColorMap
 
 	/// <summary>
 	/// Returns the color of every mapped theme resource key: the color that the file writes, or the color
-	/// of the kind's theme. A key beside the editor is left out when the file sets none of its sources.
+	/// of the kind's theme. A key beside the editor is left out unless the file describes it, or describes the surface
+	/// that it belongs to, as the remarks say.
 	/// </summary>
 	/// <param name="fileColors">The colors of the file keyed by the names that the file uses.</param>
 	/// <param name="kind">The kind of the theme, which chooses the colors of the keys that the file leaves out.</param>
@@ -180,15 +251,20 @@ internal static class EditorColorMap
 			? ComposeOver(written, defaultBackground)
 			: defaultBackground;
 
+		HashSet<string> describedKeys = [.. s_surfaces.Where(surface => surface.DescribedBy.Any(fileColors.ContainsKey)).SelectMany(surface => surface.Keys)];
 		Dictionary<string, ArgbColor> colors = new(Entries.Count, StringComparer.Ordinal);
 
 		foreach (ColorMapEntry mapping in Entries)
 		{
+			bool isSurfaceKey = s_surfaceKeys.Contains(mapping.Key);
+
 			if (mapping == background)
 				colors[mapping.Key] = editorBackground;
+			else if (isSurfaceKey && !describedKeys.Contains(mapping.Key))
+				continue;
 			else if (TryFind(mapping, fileColors, out written))
 				colors[mapping.Key] = mapping.KeepsAlpha ? written : ComposeOver(written, editorBackground);
-			else if (!mapping.OnlyWhenNamed)
+			else if (!mapping.OnlyWhenNamed || isSurfaceKey)
 				colors[mapping.Key] = isDark ? mapping.Dark : mapping.Light;
 		}
 
@@ -234,6 +310,8 @@ internal static class EditorColorMap
 		color = default;
 		return false;
 	}
+
+	private sealed record Surface(string[] Keys, string[] DescribedBy);
 
 	private static ColorMapEntry Composed(string key, string sources, string dark, string light) =>
 		Create(key, sources, dark, light, keepsAlpha: false);

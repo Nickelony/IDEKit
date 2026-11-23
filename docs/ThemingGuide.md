@@ -158,11 +158,26 @@ guide describes.
   shape, and an unreadable include each produce one.
 - **The editor keys are always present.** A key of the editor itself that the file leaves out takes the Dark or
   the Light color of its package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
-- **The keys beside the editor are present only when the file names a source of them.** The 35 keys of the
+- **The keys beside the editor are present only when the file describes them.** The 35 keys of the
   breadcrumb bar, the sticky scroll strip, the popups, the inline decorations and the Markdown renderer
   (the rows of the table below from `breadcrumb.background` on) are left out of `ColorTheme.Colors` when the file
-  sets none of their sources, so `EditorThemeColorApplier.Apply` leaves the host's own mapping of those surfaces
-  alone. A file that names one source, such as `editor.background` for the breadcrumb bar, writes that key only.
+  does not describe them, so `EditorThemeColorApplier.Apply` leaves the host's own mapping of those surfaces
+  alone. A key that stands alone, such as `editorInlayHint.foreground`, is described by its own source.
+- **A bar, a menu or a popup is written whole or not at all.** Its text is drawn over its background, so the
+  colors of one surface come from one theme. A surface is described by a key of the file that belongs to it alone,
+  and a key that several surfaces share (`editor.background`, `editor.foreground`, `editorWidget.background`,
+  `editorWidget.foreground`, `editorWidget.border`, `textLink.foreground`) describes none of them. A described surface
+  writes every one of its keys, from the file where it sets one and from the Dark or the Light colors of the
+  package otherwise, so a Light theme on a Dark host never leaves light text over a dark popup or the reverse.
+
+  | Surface | The file keys that describe it |
+  | --- | --- |
+  | Breadcrumb bar | `breadcrumb.background`, `breadcrumb.foreground` |
+  | Breadcrumb menu | `breadcrumbPicker.background` |
+  | Sticky scroll strip | `editorStickyScroll.background` |
+  | Hover and its Markdown | `editorHoverWidget.background`, `editorHoverWidget.foreground`, `editorHoverWidget.border`, `textBlockQuote.border`, `textCodeBlock.background` |
+  | Completion popup and its tooltip | `editorSuggestWidget.background`, `editorSuggestWidget.foreground`, `editorSuggestWidget.border` |
+  | Code action menu | `editorActionList.background`, `editorActionList.foreground` |
 - **High-contrast kinds take the Dark colors, and `HighContrastLight` takes the Light colors.** They do so
   because the contrast of a theme follows the operating system.
 - **Alpha follows the surface.** A color that a surface draws over the text keeps its alpha, so a selection or
@@ -267,7 +282,7 @@ compares the Dark and Light colors of each key that the reader uses with the ent
 | `editorGhostText.foreground` | `InlineCompletionGeneratorForeground` | Composes over the background |
 | `editorCodeLens.foreground` | `CodeLensControllerFactoryLensForeground` | Composes over the background |
 | `editorLink.activeForeground`, then `textLink.foreground` | `DocumentLinkColorizerForeground` | Composes over the background |
-| `editorHoverWidget.foreground`, then `editor.foreground` | `MarkdownRendererForeground` | Composes over the background |
+| `editorHoverWidget.foreground` | `MarkdownRendererForeground` | Composes over the background |
 | `textLink.foreground` | `MarkdownRendererLinkForeground` | Composes over the background |
 | `textBlockQuote.border` | `MarkdownRendererBorderBrush` | Composes over the background |
 | `textCodeBlock.background` | `MarkdownRendererCodeBackground` | Composes over the background |
