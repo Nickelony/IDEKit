@@ -27,7 +27,7 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarBorderBrush}" Color="#C8C8C8" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputForeground}" Color="#1F1F1F" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrush}" Color="#00C8C8C8" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrush}" Color="#858585" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrushFocused}" Color="#0090F1" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonBackgroundHover}" Color="#E0E0E0" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonForegroundHover}" Color="#1F1F1F" />

@@ -34,6 +34,38 @@ public sealed class FindBarThemeTests
 
 	private static Brush CreateBrush(Color color) => new SolidColorBrush(color);
 
+	private static Color ResourceColorOf(FindBar bar, object key)
+	{
+#if AVALONIA
+		Assert.IsTrue(bar.TryFindResource(key, bar.ActualThemeVariant, out object? value), "The theme defines the key.");
+
+		return ColorOf((Brush)value!);
+#else
+		return ColorOf((Brush)bar.FindResource(key));
+#endif
+	}
+
+	// The contrast ratio of two opaque colors, from their relative luminance as the Web Content Accessibility Guidelines define it.
+	private static double ContrastRatio(Color first, Color second)
+	{
+		double a = RelativeLuminance(first);
+		double b = RelativeLuminance(second);
+
+		return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+	}
+
+	private static double RelativeLuminance(Color color)
+	{
+		static double Linear(byte channel)
+		{
+			double value = channel / 255.0;
+
+			return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+		}
+
+		return (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
+	}
+
 	[TestMethod]
 	public void Realize_FindsThePartsOfTheDefaultTemplate()
 	{
@@ -75,6 +107,23 @@ public sealed class FindBarThemeTests
 			Assert.AreEqual(Color.FromRgb(0x1F, 0x1F, 0x1F), ColorOf(bar.Foreground));
 			Assert.AreEqual(Color.FromRgb(0xC8, 0xC8, 0xC8), ColorOf(bar.BorderBrush));
 			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(bar.FindBoxPart!.Background));
+		}
+	}
+
+	[TestMethod]
+	public void Realize_GivesTheLightQueryBoxAnEdgeOfAtLeastThreeToOneAgainstItsBackdropAndItself()
+	{
+		var bar = new FindBar(TestHost.CreateEditor("foo"));
+
+		using (TestHost.Realize(bar))
+		{
+			Color edge = ResourceColorOf(bar, EditorResourceKeys.FindBarInputBorderBrush);
+
+			Assert.AreEqual(255, edge.A, "The edge is opaque at rest.");
+
+			// Non-text contrast of a boundary, which the box needs against the bar around it and against its own background.
+			Assert.IsGreaterThanOrEqualTo(3.0, ContrastRatio(edge, ColorOf(bar.Background)));
+			Assert.IsGreaterThanOrEqualTo(3.0, ContrastRatio(edge, ColorOf(bar.FindBoxPart!.Background)));
 		}
 	}
 
