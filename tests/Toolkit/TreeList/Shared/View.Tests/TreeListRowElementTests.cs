@@ -567,6 +567,60 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
+	public void TheExpander_OfAListWhoseFontSizeIsInherited_FollowsTheFontSizeOfTheAncestor()
+	{
+		using ViewTestHost host = new([.. Enumerable.Range(0, 3).Select(index => new FakeViewNode($"item{index}"))]);
+
+		TreeListRowElement row = host.View.RealizedRows.First();
+
+#if AVALONIA
+		host.Window.FontSize = 26.0;
+#else
+		Border ancestor = new() { Child = host.View };
+		TextElement.SetFontSize(ancestor, 26.0);
+#endif // AVALONIA
+
+		Assert.AreEqual(26.0, host.View.FontSize, "The list inherits the size of its ancestor.");
+		Assert.AreEqual(26.0, row.ExpanderPart!.FontSize, "The inherited size reaches the glyph.");
+		Assert.AreEqual(26.0, row.ExpanderPart.Width, "The place follows the glyph.");
+	}
+
+	[TestMethod]
+	public void TheExpander_OfAList_TakesTheKeyOfAResourceDictionaryAboveTheList()
+	{
+		using ViewTestHost host = new([.. Enumerable.Range(0, 3).Select(index => new FakeViewNode($"item{index}"))]);
+
+		TreeListRowElement row = host.View.RealizedRows.First();
+
+#if AVALONIA
+		// An Avalonia list reads the resources of the application, which a test of that engine reaches through its application object.
+		var resources = Application.Current!.Resources;
+#else
+		// A WPF test runs without an application, so the dictionary of an ancestor stands for the resources above the list.
+		Border ancestor = new() { Child = host.View };
+		var resources = ancestor.Resources;
+#endif // AVALONIA
+
+		try
+		{
+			resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 30.0;
+
+			Assert.AreEqual(30.0, row.ExpanderPart!.FontSize, "A key that a dictionary above the list holds refreshes the list.");
+			Assert.AreEqual(30.0, row.ExpanderPart.Width);
+		}
+		finally
+		{
+#if AVALONIA
+			_ = resources.Remove(TreeListResourceKeys.TreeListRowElementExpanderFontSize);
+#else
+			resources.Remove(TreeListResourceKeys.TreeListRowElementExpanderFontSize);
+#endif // AVALONIA
+		}
+
+		Assert.AreNotEqual(30.0, row.ExpanderPart.FontSize, "A key that goes puts the list font back.");
+	}
+
+	[TestMethod]
 	public void TheExpanderPlace_TakesTheWidthOfTheLayout_SoALargerTriangleIsNotClipped()
 	{
 		using ViewTestHost host = new([]);

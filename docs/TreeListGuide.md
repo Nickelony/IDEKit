@@ -243,8 +243,10 @@ shared source, so both answer the same way. The view is a lookless control that 
   Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host includes, how it selects a
   variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and `IndentWidth` are properties of the view,
   and a host restyles the rows with a style or a template of `TreeListRowElement`. `TreeListRowElementExpanderFontSize`
-  sizes the triangle that expands a row, which takes the font size of the list, as the rows do, until a host sets the key.
-  The list resolves the size when it refreshes, and it refreshes when the key or its `FontSize` changes. Its place
+  sizes the triangle that expands a row, which always takes the font size of the list, as the rows do, until a host sets
+  the key, so a style that sets the font of `TreeListRowElement` alone does not change the triangle.
+  The list resolves the size when it refreshes, and it refreshes when the key or its `FontSize` changes, whether the key
+  comes from the list, an ancestor or the application, and whether the size is its own or inherited. Its place
   of 16 grows to that size so that a larger triangle is not clipped (the hit area, the drop line and the rename box
   move with it), and a host that marks rows read-only without wanting them slanted sets
   `TreeListRowElementReadOnlyFontStyle` to normal.
