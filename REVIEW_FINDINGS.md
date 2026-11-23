@@ -402,3 +402,71 @@ that touch this repository.
 - **Test count.** The full run of the solution after the last change of code reported 28,845 passed, 0 failed and 110 skipped tests in 102 test projects,
   and no run was aborted. A run of the `AvalonDockPanelRelationTests` class alone aborts the test host with a cross-thread error of a WPF
   window, with or without the new test, while the project passes whole.
+
+## 2026-11-23 (checkpoint review of the phase 6 gaps): 7aa4e949a..45d22fc97
+
+A read of G1 to G3 and #22 to #25 before TombIDE takes `1.0.0-preview.65`. No blocker. The reviewer ran the FuzzyMatching,
+TreeList WPF and Avalonia, and encoding-selection tests (all pass) and probed `EditDistanceCalculator` against a full-table
+reference with 200,000 random pairs and every bound from 0 to 7 (no mismatch), and `CaseFolding` against
+`OrdinalIgnoreCase` for every BMP unit (no mismatch).
+
+- **H1**, should-fix. `SelectNoBomEncodings` (`DocumentOpen.cs:117`) receives the bytes and not the path, so a policy that
+  depends on the kind of file cannot live in shared options. TombIDE opens an ASCII-only game script as Windows-1252 and
+  any other file with `[Utf8, Windows1252]` (`DocumentSession.OpenOptionsFor`, `IsGameScript(path)`). The session-wide
+  options that `DocumentDraftRestorer`, `WorkspaceEditApplier` and `DocumentHistoryTracker` use to open files themselves
+  cannot carry that rule: a selector there would also turn an ASCII-only `.lua` file into Windows-1252, so the host keeps
+  its own pre-open of closed scripts. The selector helps only inside a per-call closure over the path. While the member is
+  unshipped, pass a context, such as a `readonly record struct` with the `DocumentUri` and the bytes, which can also grow
+  later without breaking hosts.
+- **H2**, should-fix. A reload decodes with the list the open chose (`DocumentReloader.cs:247`), as the batch says. Scenario: an
+  ASCII-only script opens as `[Windows1252]`, then a checkout rewrites it as UTF-8 with `C3 A9`. The watcher reload shows the
+  two characters `A-tilde` and `copyright` with no failure, because Windows-1252 maps both bytes, and the next accent the user
+  types is saved as one Windows-1252 byte, so the file mixes two encodings. Under the default candidates the reload would
+  have read UTF-8. TombIDE has the same gap today through `OpenOptionsFor`, so this is not a regression for it, but the
+  library now owns the contract. Keep the selector with the document and run it again on a reload that names no encoding,
+  unless a commit or save-as has already restricted the candidates.
+- **H3**, nit. The remarks of `SelectNoBomEncodings` (`DocumentOpen.cs:100`) say that a throwing function fails the open with the
+  `LoadFailed` code. The catch in `DocumentOpener.cs:313-327` classifies the exception instead. An
+  `UnauthorizedAccessException` reports `AccessDenied`, a `DecoderFallbackException` reports `InvalidEncoding`, and an
+  `OperationCanceledException` makes the outcome `Canceled`. So a selector that reads a sidecar file and is denied reports a
+  permission problem with the script. Wrap the call and report `LoadFailed`, or document the classification. Also, no test
+  covers the claim that conflict resolution keeps the chosen list. The code path (`DocumentPersister.cs:294`) reads
+  `document.NoBomEncodings`, so it holds by reading, but nothing pins it.
+- **H4**, should-fix. `IconFactory` runs for every visible row on every `Refresh` (`TreeListView.Common.cs:386`). That
+  happens on each scroll event, wheel step, focus change, controller state change and drag auto-scroll tick. For an element
+  icon, the contract (`TreeListView.Common.cs:223-225`) requires a new element on every call. With 40 visible rows, one wheel
+  step therefore creates 40 elements and lays them out again. A host that caches one element per key, as the remarks tell it
+  to do for images, throws "already a child of another Visual" as soon as a scroll moves a row to another slot, because
+  slot 0 takes the element before slot 1 releases it. Image icons are fine. Either call the factory only when a slot gets a
+  different row key or `IconKey`, clearing that memory when `IconFactory` is set, or take a data template for host-drawn
+  icons instead of elements. TombIDE does not set `IconFactory` yet.
+- **H5**, nit. `Clear` (`TreeListRowElement.Common.cs:156`) keeps `_iconContent` and `IconPart.Content` on a slot that
+  `Refresh` hides (`TreeListView.Common.cs:392-396`). A hidden slot therefore keeps the image or element of the host alive
+  until it is reused, and an element there still has its parent if the host returns it again. Reset the icon content to
+  `string.Empty` in `Clear`.
+- **H6**, nit. Two statements in `EditDistanceCalculator` are wrong or incomplete. The remarks (`EditDistanceCalculator.cs:22-23`)
+  say that swapping the two halves of a surrogate pair costs two substitutions. It costs 1, as the test
+  `TryCalculate_SwapOfTheHalvesOfASurrogatePair_CountsAsOneSwapOfUnits` and the guide say, and a probe returns 1. The
+  `comparison` parameter names `OrdinalIgnoreCase` without saying that it differs from `string.Equals` above the BMP: on .NET 8,
+  `TryCalculate("\U00010400", "\U00010428", 0, OrdinalIgnoreCase, out _)` is `false` while `string.Equals` with the same
+  comparison is `true`. A test pins this behavior, so state it on the parameter, which now reads as the BCL comparison.
+- **H7**, nit. `NameSuggester` removes duplicates with `StringComparer.Ordinal` whatever the comparison is (`NameSuggester.cs:87`,
+  `162`). Under `OrdinalIgnoreCase`, `TryFindNearest("foo", ["Foo", "FOO"], ...)` returns `false` because both are exact
+  matches, and `Suggest("fo", ["Foo", "foo", "FOO"], ...)` fills all three slots with one name. The guide states this, but
+  the XML docs (`NameSuggester.cs:44`, `121`) say only that "a repeated name counts once". For a case-insensitive script
+  language whose command list merges two sources with different casing, the "did you mean" disappears. Use
+  `StringComparer.FromComparison(comparison)`, or qualify the XML doc.
+- **H8**, nit. Three tests pin less than their entries claim:
+  - The #24 test `ALabelThatShrinksAndGrowsAgain_StillFollowsTheForegroundOfTheRowInEveryBlock` passes against the old
+    index-keyed list too. By reading, the old code added one entry for each new block and released the entries from
+    `needed` after the removal, so the indexes stayed aligned. The change is a robustness refactor and the test is a fair
+    behavior test, but it is not a regression test.
+  - The #23 test carries `TestCategories.InteractiveWindow` (`MessageBoxContentTests.cs:143`), which the build workflow
+    deselects (B9), so CI never presses the access key. Check whether the hidden-window host registers access keys, or
+    record that the test runs only locally.
+  - The #22 key tests create every item with the same priority, so the priority tie-break of `FindBestMatch`
+    (`CompletionSeam.cs:139`, Avalonia) is never compared with the list. Add one data row with items of equal quality and
+    different priorities.
+- **Verdict.** TombIDE can take `preview.65` as-is. No existing call changes behavior: `Bind` is internal, an `IconGlyphs`
+  host draws the same text, and the new options default to `null`. It should not build on `SelectNoBomEncodings` until H1
+  settles the delegate's shape, because that fix changes its signature.
