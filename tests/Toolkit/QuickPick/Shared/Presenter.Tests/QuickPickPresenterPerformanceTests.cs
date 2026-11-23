@@ -21,6 +21,8 @@ public sealed class QuickPickPresenterPerformanceTests
 	// The list shows ten rows; the virtualizing panel may keep a few more than that around the viewport.
 	private const int MaxRealizedRows = 30;
 
+	public required TestContext TestContext { get; set; }
+
 	[TestMethod]
 	[TestCategory(TestCategories.Performance)]
 	public void Typing_OverALongList_RealizesOnlyTheVisibleRows()
@@ -61,10 +63,13 @@ public sealed class QuickPickPresenterPerformanceTests
 	// Types the text, waits for the controller to publish the rows that answer it, and lays the list out, which templates the visible containers.
 	// The measure is the count of containers, which a closed session would not change, so a session that the machine dismissed, such as by a
 	// change of the foreground window in another process, is opened again instead of failing the measure.
-	private static void Type(QuickPickPresenterTestHost host, string text)
+	private void Type(QuickPickPresenterTestHost host, string text)
 	{
 		if (!host.Controller.State.IsOpen)
+		{
+			TestContext.WriteLine($"The session was dismissed before '{text}', so the test opens it again. {host.DescribeState()}");
 			OpenWithRows(host);
+		}
 
 		IReadOnlyList<QuickPickRow> before = host.Controller.State.Rows;
 
