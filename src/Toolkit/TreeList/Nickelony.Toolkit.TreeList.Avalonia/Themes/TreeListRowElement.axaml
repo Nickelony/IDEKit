@@ -43,6 +43,8 @@
 	<SolidColorBrush x:Key="TreeListRowElementBackground" Color="Transparent" />
 	<SolidColorBrush x:Key="TreeListRowElementBorderBrush" Color="Transparent" />
 	<Thickness x:Key="TreeListRowElementBorderThickness">1</Thickness>
+	<x:Double x:Key="TreeListRowElementExpanderFontSize">14</x:Double>
+	<FontStyle x:Key="TreeListRowElementReadOnlyFontStyle">Italic</FontStyle>
 
 	<ControlTheme x:Key="{x:Type local:TreeListRowElement}" TargetType="local:TreeListRowElement">
 		<Setter Property="Background" Value="{DynamicResource TreeListRowElementBackground}" />
@@ -71,7 +73,12 @@
 
 						<StackPanel Orientation="Horizontal">
 							<Border Name="PART_Indent" />
-							<TextBlock Name="PART_Expander" VerticalAlignment="Center" TextAlignment="Center" />
+							<TextBlock
+								Name="PART_Expander"
+								FontSize="{DynamicResource TreeListRowElementExpanderFontSize}"
+								VerticalAlignment="Center"
+								TextAlignment="Center"
+							/>
 							<ContentPresenter Name="PART_Icon" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
 								<ContentPresenter.DataTemplates>
 									<DataTemplate x:DataType="x:String">
@@ -100,7 +107,7 @@
 		</Style>
 
 		<Style Selector="^:read-only">
-			<Setter Property="FontStyle" Value="Italic" />
+			<Setter Property="FontStyle" Value="{DynamicResource TreeListRowElementReadOnlyFontStyle}" />
 		</Style>
 
 		<Style Selector="^:dimmed">

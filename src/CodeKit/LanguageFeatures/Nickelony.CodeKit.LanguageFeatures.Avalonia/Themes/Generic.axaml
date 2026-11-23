@@ -71,6 +71,7 @@
 		<Setter Property="Background" Value="{DynamicResource BreadcrumbBarMenuBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource BreadcrumbBarMenuForeground}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource BreadcrumbBarMenuBorderBrush}" />
+		<Setter Property="(ScrollViewer.VerticalScrollBarVisibility)" Value="Auto" />
 	</Style>
 
 	<Style Selector="ContextMenu.nickelony-code-action-menu">

@@ -349,6 +349,16 @@ public sealed class BreadcrumbBarTests
 
 		Assert.IsTrue(MenuTemplateTestHelpers.ShowsOnlyItems(menu), "The platform template wraps the items in a grid that draws the gutter.");
 	}
+
+	[TestMethod]
+	public void CreateMenu_ShowsTheScrollBarOnlyWhenTheSiblingsOverflow()
+	{
+		DocumentSymbol first = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		ContextMenu menu = new BreadcrumbBar().CreateMenu(new DocumentSymbolPathSegment(first, [first]));
+
+		Assert.AreEqual(ScrollBarVisibility.Auto, MenuTemplateTestHelpers.VerticalScrollBarVisibilityOf(menu), "A short list draws no bar.");
+	}
 #endif // !AVALONIA
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider

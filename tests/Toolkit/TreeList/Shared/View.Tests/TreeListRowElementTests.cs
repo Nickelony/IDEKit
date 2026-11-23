@@ -485,6 +485,55 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
+	public void AReadOnlyItem_WhenTheHostSetsTheReadOnlyFontStyleToNormal_IsNoLongerItalic()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+#if AVALONIA
+		row.Resources[TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle] = FontStyle.Normal;
+#else
+		row.Resources[TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle] = FontStyles.Normal;
+#endif // AVALONIA
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(
+			row: Item() with
+			{
+				Descriptor = new TreeListItemDescriptor("file.cs") { IsReadOnly = true },
+			},
+
+			layout: s_layout,
+			listHasFocus: false,
+			iconContent: string.Empty
+		);
+
+		Assert.IsTrue(row.IsReadOnly);
+		Assert.IsFalse(IsItalic(row), "The row stays read-only and the font style follows the key.");
+
+		row.Bind(row: Item() with { Kind = TreeListRowKind.Loading }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.IsTrue(IsItalic(row), "A loading row keeps its own italic.");
+	}
+
+	[TestMethod]
+	public void TheExpander_TakesItsFontSizeFromTheKey_AndAHostKeyChangesIt()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement byDefault = new(host.View);
+		TreeListRowElement larger = new(host.View);
+
+		larger.Resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 18.0;
+
+		using IDisposable scope = TestHost.Realize(byDefault);
+		using IDisposable largerScope = TestHost.Realize(larger);
+
+		Assert.AreEqual(14.0, byDefault.ExpanderPart!.FontSize);
+		Assert.AreEqual(18.0, larger.ExpanderPart!.FontSize);
+	}
+
+	[TestMethod]
 	public void ADimmedRow_TakesTheDimmedForeground_AndASelectedOneKeepsTheSelectionColors()
 	{
 		using ViewTestHost host = new([]);

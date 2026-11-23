@@ -101,6 +101,16 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
+	public void Content_TheDescriptionAndTheKind_StayClearOfAScrollBarThatTheListDrawsOverTheRows()
+	{
+		var described = new CompletionItemAdapter(new CompletionItem("print") { LabelDetails = new CompletionLabelDetails { Description = "game.lua" } });
+		var kind = CreateShowingKind(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember });
+
+		foreach (CompletionItemAdapter data in new[] { described, kind })
+			Assert.IsGreaterThanOrEqualTo(10.0, ((TextBlock)((Grid)data.Content).Children[1]).Margin.Right);
+	}
+
+	[TestMethod]
 	public void Content_ItemWithLabelDetailsAndTheDeprecatedTag_StrikesOnlyTheLabelThrough()
 	{
 		var data = new CompletionItemAdapter(

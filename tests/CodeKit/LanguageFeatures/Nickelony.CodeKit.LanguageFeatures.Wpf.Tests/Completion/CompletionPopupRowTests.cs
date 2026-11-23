@@ -53,10 +53,10 @@ public sealed class CompletionPopupRowTests
 					var container = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromIndex(0);
 					TextBlock description = WpfTestHost.FindVisualDescendants<TextBlock>(container).Single(block => block.Text == "function");
 
-					// The description ends where the content of the container ends, which a row that kept its natural width would not reach.
+					// The description ends where the content of the container ends less the room it keeps for a scroll bar, which a row that kept its natural width would not reach.
 					double rightEdge = description.TranslatePoint(new Point(description.ActualWidth, 0), container).X;
 
-					Assert.AreEqual(container.ActualWidth - container.Padding.Right - container.BorderThickness.Right, rightEdge, delta: 1.0);
+					Assert.AreEqual(container.ActualWidth - container.Padding.Right - container.BorderThickness.Right - description.Margin.Right, rightEdge, delta: 1.0);
 				}
 			}
 		}

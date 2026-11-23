@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIA
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
@@ -66,6 +67,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	// The least width between the label with its detail and the description.
 	private const double DescriptionGap = 16;
+
+	// The space that keeps the description clear of the scroll bar, which the list draws over its rows when the editor surface overlays it.
+	private const double ScrollBarClearance = 12;
 
 	private readonly bool _isDeprecated;
 	private readonly bool _showsKind;
@@ -240,6 +244,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = DescriptionGap });
 		row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+		description.Margin = new Thickness(left: 0, top: 0, right: ScrollBarClearance, bottom: 0);
 
 		Grid.SetColumn(description, 2);
 

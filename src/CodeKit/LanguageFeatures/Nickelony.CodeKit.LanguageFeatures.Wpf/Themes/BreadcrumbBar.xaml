@@ -84,7 +84,7 @@
 						Padding="{TemplateBinding Padding}"
 						SnapsToDevicePixels="True"
 					>
-						<ScrollViewer CanContentScroll="True">
+						<ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
 							<ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
 						</ScrollViewer>
 					</Border>

@@ -76,6 +76,20 @@ public static class TreeListResourceKeys
 	public static ResourceKey TreeListRowElementBorderThickness { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderThickness));
 
+	/// <summary>
+	/// The font size of the triangle that expands a row, as a <c>double</c> in device-independent pixels;
+	/// defaults to <c>14</c>.
+	/// </summary>
+	public static ResourceKey TreeListRowElementExpanderFontSize { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementExpanderFontSize));
+
+	/// <summary>
+	/// The font style of the text of a read-only row, as a <c>FontStyle</c>; defaults to italic, and a host that marks
+	/// rows read-only without wanting them slanted sets it to normal.
+	/// </summary>
+	public static ResourceKey TreeListRowElementReadOnlyFontStyle { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementReadOnlyFontStyle));
+
 	/// <summary>The background of a selected row while the list has the keyboard focus.</summary>
 	public static ResourceKey TreeListRowElementBackgroundSelected { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBackgroundSelected));

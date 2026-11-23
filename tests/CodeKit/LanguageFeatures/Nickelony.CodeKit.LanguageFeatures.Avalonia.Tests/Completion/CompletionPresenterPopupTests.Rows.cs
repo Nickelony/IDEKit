@@ -45,10 +45,10 @@ public sealed partial class CompletionPresenterPopupTests
 					Grid contentRow = container.GetVisualDescendants().OfType<Grid>().Single(grid => grid.ColumnDefinitions.Count == 3);
 					TextBlock description = contentRow.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "function");
 
-					// The description sits at the right edge of the row, and the row spans the container less its padding.
+					// The description sits at the right edge of the row less the room it keeps for a scroll bar, and the row spans the container less its padding.
 					double rightEdge = description.TranslatePoint(new Point(description.Bounds.Width, 0), container)!.Value.X;
 
-					Assert.AreEqual(container.Bounds.Width - container.Padding.Right, rightEdge, delta: 1.0);
+					Assert.AreEqual(container.Bounds.Width - container.Padding.Right - description.Margin.Right, rightEdge, delta: 1.0);
 				}
 			}
 		}

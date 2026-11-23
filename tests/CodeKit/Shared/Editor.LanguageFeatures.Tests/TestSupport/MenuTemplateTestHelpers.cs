@@ -20,6 +20,15 @@ internal static class MenuTemplateTestHelpers
 		return FindScrollViewer(menu)?.Content is ItemsPresenter;
 	}
 
+	/// <summary>Reads when the scroll viewer of a menu shows its vertical scroll bar.</summary>
+	internal static ScrollBarVisibility? VerticalScrollBarVisibilityOf(ContextMenu menu)
+	{
+		menu.ApplyTemplate();
+		menu.Measure(new Size(400.0, 400.0));
+
+		return FindScrollViewer(menu)?.VerticalScrollBarVisibility;
+	}
+
 	private static ScrollViewer? FindScrollViewer(DependencyObject root)
 	{
 		for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
