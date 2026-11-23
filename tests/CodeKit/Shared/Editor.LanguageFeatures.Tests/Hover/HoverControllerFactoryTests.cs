@@ -250,6 +250,20 @@ public sealed class HoverControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void CaretMoves_WhileARequestIsInFlight_RejectsItsResult()
+	{
+		using var scenario = new InFlightHover();
+
+		// The pointer rests over a word while a key moves the caret, as Visual Studio Code cancels the hover on a key.
+		scenario.Editor.CaretOffset = 3;
+
+		scenario.Answer.SetResult(new HoverInformation("hover"));
+		scenario.Complete();
+
+		Assert.IsEmpty(scenario.Displays);
+	}
+
+	[TestMethod]
 	public void ViewScrollsAfterThePointerLeft_EvaluatesNothing()
 	{
 		TextEditor editor = TestHost.CreateEditor(string.Join("\n", Enumerable.Repeat("sample", 50)));

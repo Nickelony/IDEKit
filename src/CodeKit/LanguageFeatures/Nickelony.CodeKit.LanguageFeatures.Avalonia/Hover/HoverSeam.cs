@@ -28,9 +28,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 internal static class HoverSeam
 {
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='SubscribePointer']/*"/>
-	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point> moved, Action left)
+	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point, bool> moved, Action left)
 	{
-		void MovedHandler(object? sender, PointerEventArgs e) => moved(e.GetPosition(textArea));
+		void MovedHandler(object? sender, PointerEventArgs e)
+		{
+			PointerPointProperties properties = e.GetCurrentPoint(textArea).Properties;
+
+			moved(
+				e.GetPosition(textArea),
+				properties.IsLeftButtonPressed
+					|| properties.IsRightButtonPressed
+					|| properties.IsMiddleButtonPressed
+					|| properties.IsXButton1Pressed
+					|| properties.IsXButton2Pressed
+			);
+		}
 		void LeftHandler(object? sender, PointerEventArgs e) => left();
 
 		textArea.AddHandler(

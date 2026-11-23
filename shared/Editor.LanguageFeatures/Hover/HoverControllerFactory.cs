@@ -109,9 +109,9 @@ public static class HoverControllerFactory
 			requestHover: () => _ = controller?.RequestAsync()
 		);
 
-		// Without a host context version, a change of the text discards the hover in flight, because the text it describes moved.
+		// Without a host context version, a change of the text or a move of the caret discards the hover in flight, because the text it describes moved.
 		if (hooks.ContextVersionProvider is null)
-			hooks = hooks.WithContextVersionProvider(() => pointerSource.DocumentVersion);
+			hooks = hooks.WithContextVersionProvider(() => pointerSource.ContextVersion);
 
 		try
 		{

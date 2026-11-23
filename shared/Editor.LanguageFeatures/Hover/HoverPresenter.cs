@@ -166,7 +166,7 @@ public sealed class HoverPresenter : IDisposable
 		}
 
 		if (presentation.AnchorAtPointer)
-			_pointerSubscription = HoverSeam.SubscribePointer(textArea, moved: position => _pointer = position, left: () => _pointer = null);
+			_pointerSubscription = HoverSeam.SubscribePointer(textArea, moved: (position, _) => _pointer = position, left: () => _pointer = null);
 	}
 
 	/// <summary>Whether the hover popup is open.</summary>

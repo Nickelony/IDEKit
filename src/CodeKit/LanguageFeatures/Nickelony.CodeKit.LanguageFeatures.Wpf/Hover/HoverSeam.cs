@@ -25,9 +25,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 internal static class HoverSeam
 {
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='SubscribePointer']/*"/>
-	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point> moved, Action left)
+	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point, bool> moved, Action left)
 	{
-		void MovedHandler(object sender, MouseEventArgs e) => moved(e.GetPosition(textArea));
+		void MovedHandler(object sender, MouseEventArgs e) =>
+			moved(
+				e.GetPosition(textArea),
+				e.LeftButton == MouseButtonState.Pressed
+					|| e.RightButton == MouseButtonState.Pressed
+					|| e.MiddleButton == MouseButtonState.Pressed
+					|| e.XButton1 == MouseButtonState.Pressed
+					|| e.XButton2 == MouseButtonState.Pressed
+			);
 		void LeftHandler(object sender, MouseEventArgs e) => left();
 
 		var movedRoutedHandler = new MouseEventHandler(MovedHandler);

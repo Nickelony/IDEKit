@@ -125,17 +125,19 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 			_document.TextChanged += HandleDocumentTextChanged;
 
 		textArea.DocumentChanged += HandleTextAreaDocumentChanged;
+		textArea.Caret.PositionChanged += HandleCaretMoved;
 	}
 
 	/// <summary>
-	/// A counter that every change of the text area's text, and every document that replaces
-	/// the text area's document, advances.
+	/// A counter that every change of the text area's text, every document that replaces the text area's document,
+	/// and every move of its caret advances.
 	/// </summary>
 	/// <remarks>
 	/// <see cref="HoverControllerFactory"/> passes it as the controller's context version
-	/// when the host supplies none, so a hover whose document changed while it was in flight shows nothing.
+	/// when the host supplies none, so a hover whose text or caret changed while it was in flight shows nothing, as Visual
+	/// Studio Code cancels the hover on a key.
 	/// </remarks>
-	internal int DocumentVersion { get; private set; }
+	internal int ContextVersion { get; private set; }
 
 	/// <inheritdoc/>
 	public int? GetHoveredOffset() => _pointerPosition is { } pointerPosition && !_isButtonDown ? _offsetFromPoint(pointerPosition) : null;
@@ -152,6 +154,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 			_textArea.TextView.ScrollOffsetChanged -= HandleScrolled;
 
 		_textArea.DocumentChanged -= HandleTextAreaDocumentChanged;
+		_textArea.Caret.PositionChanged -= HandleCaretMoved;
 
 		if (_document is not null)
 			_document.TextChanged -= HandleDocumentTextChanged;
@@ -166,8 +169,11 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		}
 	}
 
-	private void HandleMoved(Point position)
+	private void HandleMoved(Point position, bool isButtonDown)
 	{
+		// A move that reports no pressed button ends a press whose release this text area never saw, such as one that another element captured.
+		_isButtonDown = isButtonDown;
+
 		if (_pointerPosition == position)
 			return;
 
@@ -209,7 +215,9 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		_requestHover?.Invoke();
 	}
 
-	private void HandleDocumentTextChanged(object? sender, EventArgs e) => DocumentVersion++;
+	private void HandleDocumentTextChanged(object? sender, EventArgs e) => ContextVersion++;
+
+	private void HandleCaretMoved(object? sender, EventArgs e) => ContextVersion++;
 
 	private void HandleTextAreaDocumentChanged(object? sender, EventArgs e)
 	{
@@ -221,6 +229,6 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		if (_document is not null)
 			_document.TextChanged += HandleDocumentTextChanged;
 
-		DocumentVersion++;
+		ContextVersion++;
 	}
 }

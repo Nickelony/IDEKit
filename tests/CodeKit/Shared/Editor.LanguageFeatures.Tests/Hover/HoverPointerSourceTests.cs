@@ -221,31 +221,67 @@ public sealed class HoverPointerSourceTests
 	}
 
 	[TestMethod]
-	public void DocumentVersion_AdvancesOnEveryTextChangeAndDocumentSwap()
+	public void ContextVersion_AdvancesOnEveryTextChangeDocumentSwapAndCaretMove()
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 		TextDocument first = editor.Document;
 
 		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
 
-		int initial = source.DocumentVersion;
+		int initial = source.ContextVersion;
 
 		first.Insert(0, "x");
-		int afterEdit = source.DocumentVersion;
+		int afterEdit = source.ContextVersion;
 
 		editor.Document = new TextDocument("other");
-		int afterSwap = source.DocumentVersion;
+		int afterSwap = source.ContextVersion;
 
 		// The text area shows another document now, so a change of the swapped-out one leaves the version where it is.
 		first.Insert(0, "y");
-		int afterOldDocumentEdit = source.DocumentVersion;
+		int afterOldDocumentEdit = source.ContextVersion;
 
 		editor.Document.Insert(0, "z");
 
 		Assert.IsGreaterThan(initial, afterEdit);
 		Assert.IsGreaterThan(afterEdit, afterSwap);
 		Assert.AreEqual(afterSwap, afterOldDocumentEdit);
-		Assert.IsGreaterThan(afterOldDocumentEdit, source.DocumentVersion);
+		Assert.IsGreaterThan(afterOldDocumentEdit, source.ContextVersion);
+	}
+
+	[TestMethod]
+	public void ContextVersion_AdvancesOnACaretMove_AndNotOnACaretThatStaysWhereItIs()
+	{
+		TextEditor editor = TestHost.CreateEditor("sample");
+
+		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+
+		int initial = source.ContextVersion;
+
+		editor.CaretOffset = 3;
+		int afterMove = source.ContextVersion;
+
+		editor.CaretOffset = 3;
+
+		Assert.IsGreaterThan(initial, afterMove);
+		Assert.AreEqual(afterMove, source.ContextVersion);
+	}
+
+	[TestMethod]
+	public void GetHoveredOffset_AMoveThatReportsNoPressedButton_EndsAPressWhoseReleaseWasNeverSeen()
+	{
+		TextEditor editor = TestHost.CreateEditor("sample");
+
+		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+		TestPointerPressEvents.RaisePress(editor.TextArea);
+
+		Assert.IsNull(source.GetHoveredOffset());
+
+		// The release went to another element that held the pointer, so the text area saw no release and no capture loss.
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+
+		Assert.AreEqual(3, source.GetHoveredOffset());
 	}
 
 	[TestMethod]
