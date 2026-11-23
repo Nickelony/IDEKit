@@ -242,6 +242,57 @@ public sealed class EditorLayout
 		return tab;
 	}
 
+	/// <summary>Opens a document in a new group beside another group, so no group loses its preview tab.</summary>
+	/// <param name="documentUri">The document to show.</param>
+	/// <param name="beside">The group the new group stands beside, in any area.</param>
+	/// <param name="kind">Which side of <paramref name="beside"/> the new group stands on.</param>
+	/// <param name="tag">The host's object for the new tab.</param>
+	/// <param name="activate">Whether the new tab becomes the active tab; otherwise, the active group stays.</param>
+	/// <param name="isPreview">Whether the new tab is a preview tab, which a later preview replaces.</param>
+	/// <returns>The new unpinned tab, which is the only tab of the new group.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="beside"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="beside"/> is not a group of this layout.</exception>
+	/// <exception cref="InvalidEnumArgumentException">
+	/// <paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.
+	/// </exception>
+	/// <remarks>
+	/// <see cref="Open"/> with <c>isPreview</c> replaces the preview tab of its group, so a host that wants a lookup
+	/// beside its code opens it here instead. The new group holds a tab of its own even when another group shows
+	/// the document already.
+	/// </remarks>
+	public EditorTab OpenBeside(
+		DocumentUri documentUri,
+		EditorGroup beside,
+		EditorSplitKind kind,
+		object? tag = null,
+		bool activate = true,
+		bool isPreview = false
+	)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(beside);
+
+		RequireGroup(beside);
+		RequireKind(kind);
+		EditorGroup created = NewGroup(beside.Area);
+		EditorTree.InsertBeside(area: beside.Area, target: beside, node: created, kind);
+		var tab = new EditorTab(documentUri, tag, isPinned: false) { IsPreview = isPreview };
+
+		Attach(created, tab, index: null);
+
+		// The only tab of a group is shown whatever the caller asks, but a group that was not the active group stays so.
+		if (activate)
+			Show(created, tab);
+		else
+			ShowTab(created, tab);
+
+		Publish();
+
+		return tab;
+	}
+
 	/// <summary>Makes a preview tab a tab that the next preview does not replace.</summary>
 	/// <param name="tab">The tab to keep open; a tab that is no preview changes nothing.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>

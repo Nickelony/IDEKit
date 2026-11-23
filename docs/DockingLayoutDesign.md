@@ -152,6 +152,9 @@ public sealed class EditorLayout
     public EditorTab Split(
         EditorTab tab, EditorSplitKind kind, object? tag = null, DocumentUri? documentUri = null);
     public EditorGroup MoveToNewGroup(EditorTab tab, EditorGroup beside, EditorSplitKind kind);
+    public EditorTab OpenBeside(
+        DocumentUri documentUri, EditorGroup beside, EditorSplitKind kind,
+        object? tag = null, bool activate = true, bool isPreview = false);
     public EditorArea Float(EditorTab tab, WindowBounds? bounds = null);
     public EditorArea Float(EditorGroup group, WindowBounds? bounds = null);
     public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitKind? kind);  // null merges
