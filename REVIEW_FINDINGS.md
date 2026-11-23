@@ -590,7 +590,7 @@ studio's own defects, so this section records only what changed in the packages.
   text and the code lens. `EditorThemeColorApplier` finds a name in `EditorResourceKeys`, then in the holders of the two sibling packages when
   the application ships them, which it finds by name because those packages reference it. `tab.*` stays unmapped on purpose. The Dark and
   Light defaults of each entry equal the theme files of its package, which the parity guard now reads for every owning package.
-- **Find bar**, `23d64b455`. The default template follows the VS Code find widget in both engines: a chevron column over two rows, flat
+- **Find bar**, `23d64b455`. The default template follows the VS Code find widget in WPF and in Avalonia: a chevron column over two rows, flat
   input frames with the border of the box at rest and the focus border while the keyboard is in the box, and the three match switches
   inside the query box and the preserve-case switch inside the replace box. Buttons have no border until they are on or focused.
   The icons are twelve geometry keys drawn as strokes in the foreground of the button. `FindBarToggleBorderBrushChecked`,
@@ -605,6 +605,6 @@ studio's own defects, so this section records only what changed in the packages.
   description and the kind of a completion row keep 12 pixels clear of the right edge. `TreeListRowElementExpanderFontSize` sizes the
   expander triangle, and `TreeListRowElementReadOnlyFontStyle` switches the italic of read-only rows off.
 - **Optional items**, `51d61e3cf`. `BreadcrumbBar.IconFactory` puts an icon before the name of a segment and of each entry of a sibling list.
-  The default set of kind and severity icons is not built: TombIDE draws its own, and a set needs a theme-aware element in both engines
+  The default set of kind and severity icons is not built: TombIDE draws its own, and a set needs a theme-aware element in WPF and in Avalonia
   that is worth designing apart from this batch.
 - **Version.** `267dedb36` versions the packages `1.0.0-preview.67`.
