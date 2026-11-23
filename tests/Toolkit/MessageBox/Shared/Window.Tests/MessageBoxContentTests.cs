@@ -1,8 +1,10 @@
 #if AVALONIA
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Brush = Avalonia.Media.IBrush;
 using Element = Avalonia.Controls.Control;
 using IconSource = Avalonia.Media.IImage;
@@ -74,6 +76,68 @@ public sealed class MessageBoxContentTests
 		Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(content).Any(static block => block.Text == "Text"), "The message draws as text.");
 		Assert.IsEmpty(TextBlockStyleTestHelpers.Offenders(content), "The text takes the foreground of the content.");
 	}
+
+#if AVALONIA
+	[TestMethod]
+	public void AMessageTextBlockThatANewMessageReplaces_IsReleasedWithItsForegroundSubscription()
+	{
+		var content = new MessageBoxContent { Message = "First" };
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		WeakReference replaced = ReplaceTheMessage(content);
+
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+
+		for (int pass = 0; pass < 3; pass++)
+		{
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+		}
+
+		Assert.IsFalse(replaced.IsAlive, "The content still holds the text block of the replaced message.");
+		Assert.AreEqual("Second", Assert.IsInstanceOfType<TextBlock>(content.MessagePart!.Content).Text);
+	}
+
+	// The call stays out of line, so no local of the test keeps the replaced text block alive.
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference ReplaceTheMessage(MessageBoxContent content)
+	{
+		var replaced = new WeakReference(content.MessagePart!.Content);
+
+		content.Message = "Second";
+
+		return replaced;
+	}
+#endif // AVALONIA
+
+#if !AVALONIA
+	[TestMethod]
+	public void AButtonLabel_KeepsItsAccessKey_AndDrawsNoUnderscore()
+	{
+		var content = new MessageBoxContent { Message = "Text" };
+
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[] { new("_Yes", MessageBoxOutcome.Yes), new("N_o", MessageBoxOutcome.No) },
+			_ => { }
+		);
+
+		using IDisposable scope = TestHost.Realize(content);
+
+		TextBlockStyleTestHelpers.LayOut(content);
+
+		Assert.AreSequenceEqual(["_Yes", "N_o"], TestHost.FindVisualDescendants<AccessText>(content).Select(static access => access.Text));
+
+		// An access text parses the underscore itself, which a plain text block never does.
+		Assert.IsEmpty(
+			TestHost
+				.FindVisualDescendants<TextBlock>(content)
+				.Where(static block => block.Text.Contains('_') && VisualTreeHelper.GetParent(block) is not AccessText),
+
+			"A label with an access key is drawn as plain text."
+		);
+	}
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void ABox_AppliesItsTemplateOnce_AndAPropertyChangeUpdatesTheSameParts()

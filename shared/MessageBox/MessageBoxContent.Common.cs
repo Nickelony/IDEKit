@@ -78,6 +78,11 @@ public sealed partial class MessageBoxContent
 	private Action? _stopListeningToInput;
 	private Func<bool>? _cancel;
 	private Action? _dismiss;
+
+#if AVALONIA
+	private IDisposable? _messageForeground;
+#endif // AVALONIA
+
 	private bool _isAnswered;
 
 	/// <summary>The buttons of the box, left to right, which a test clicks.</summary>
@@ -245,12 +250,13 @@ public sealed partial class MessageBoxContent
 
 	private static DataTemplate CreateButtonTextTemplate()
 	{
-		var text = new FrameworkElementFactory(typeof(TextBlock));
+		// An access text keeps the underscore of a label as the access key of the button, which a text block would draw.
+		var text = new FrameworkElementFactory(typeof(AccessText));
 
-		text.SetBinding(TextBlock.TextProperty, new Binding());
+		text.SetBinding(AccessText.TextProperty, new Binding());
 
 		text.SetBinding(
-			TextBlock.ForegroundProperty,
+			AccessText.ForegroundProperty,
 			new Binding(nameof(Foreground)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1) }
 		);
 
@@ -358,6 +364,12 @@ public sealed partial class MessageBoxContent
 		if (MessagePart is null)
 			return;
 
+#if AVALONIA
+		// The text block that leaves stays subscribed to the foreground of the content until its subscription is released.
+		_messageForeground?.Dispose();
+		_messageForeground = null;
+#endif // AVALONIA
+
 		MessagePart.Content = Message is string text ? CreateMessageText(text) : Message;
 	}
 
@@ -373,7 +385,7 @@ public sealed partial class MessageBoxContent
 		};
 
 #if AVALONIA
-		block.Bind(TextBlock.ForegroundProperty, this.GetObservable(ForegroundProperty));
+		_messageForeground = block.Bind(TextBlock.ForegroundProperty, this.GetObservable(ForegroundProperty));
 #else
 		block.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(Foreground)) { Source = this });
 #endif // AVALONIA
