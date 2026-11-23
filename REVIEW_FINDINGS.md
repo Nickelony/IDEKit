@@ -992,3 +992,59 @@ the local feed: the theme reader on the bundled TombIDE themes, and a trimmed se
   - **Test count.** The full run of the solution reported 29,010 passed, 0 failed and 110 skipped tests in 102 test projects, and no run
     was aborted. The one change of the tree after that run is this record.
   - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the 98 packages of `1.0.0-preview.70`.
+
+## 2026-11-23 (verification of the preview.70 fixes): 8702039c1..fd94be408
+
+A read of the fixes of M1, L1 to L4, the quick pick and the clipboard lock, before TombIDE takes `1.0.0-preview.70`. The reviewer ran the
+Repository guard (293 passed), Themes (76), Editor WPF (1,348) and Avalonia (1,335), LanguageFeatures WPF (1,099) and Avalonia (1,089),
+Markdown WPF (275) and Avalonia (255), TreeList WPF (137) and Avalonia (158) and QuickPick WPF (83) test projects one at a time, without a
+category filter: no failure. Two probes ran on a copy of the tree outside the checkout, which was then removed.
+
+- **M1, verified, with one host-side consequence (should-fix in TombIDE, not in the library).** `ApplyContent`
+  (`CompletionTooltipPresenter.cs:458-460`) aliases after the tooltip is open, so `Resolve` reads where the tooltip is drawn, and each
+  selection calls it again through `ShowDescription`. The probe removed the call: the tooltip test then fails in five of the sixteen
+  cases with 1.1:1 to 1.5:1 in WPF and in Avalonia, the cases and ratios that the outcome record names. The value copy is right for WPF,
+  where an entry cannot point at another key. A theme or palette switch while the tooltip is open leaves the Markdown on the old values
+  until the next selection; the guide says so, and in TombIDE the options dialog closes the popup first, so no fix is needed. The copies
+  live in the resources of the tooltip of one popup and are replaced at each documentation, so nothing grows. `AliasKeys` has to be
+  public because the language features package calls it and the `InternalsVisibleTo` guard allows grants to test assemblies only; the
+  name-to-name shape matches `Apply`. The replaced `ConfigureTooltip` value is documented in the completion popup guide. The four keys
+  have defaults in WPF Light, Dark and Classic and in the Avalonia Light, Dark and HighContrast variants, at parity (the WPF Aero
+  files are empty on purpose and `Generic.xaml` merges Light), and `LooklessParityGuardTests` passes.
+  - **Host consequence.** TombIDE keeps `PalettePopupColors`, which puts the palette over the `LanguageFeaturesResourceKeys` and
+    `MarkdownResourceKeys` entries that `NickelonyThemeBridge.xaml` defines. That bridge defines the tooltip background, foreground and
+    border (`NickelonyThemeBridge.xaml:98-100`) but not the four new keys. When a theme file describes the suggest widget, the map writes
+    those four from the file or the kind, and the palette does not override them. Scenario: `light_modern` on the Dark palette. The
+    tooltip background and its Markdown text come from the palette (dark, light text), but the code background is `#F8F8F8`, the muted
+    text `#3B3B3B` and the link `#005FB8`. Inline code becomes light text on a near-white box. `OneDark-Pro` and `ayu-light` have the same
+    shape on the opposite palette. With `preview.69` the Markdown read the renderer keys, which the bridge maps, so keeping the workaround
+    unchanged regresses inline code, links and secondary text. TombIDE has two ways out: drop `PalettePopupColors`, so every popup key
+    follows the editor theme, or add `CompletionPresenterTooltipLinkForeground`, `...DividerBrush`, `...CodeBackground` and
+    `...MutedForeground` to the bridge, mapped like the renderer keys (`Color_Text_Info`, `Color_Border`, `Color_Background_Alternative`,
+    `Color_Text_Muted`).
+  - **Test gap, low.** `CompletionTooltipMarkdownThemeTests` measures only the body text (`TextBrushOf`, `:154`) against the tooltip
+    background. The code background, link and muted pairing, which the four new keys exist for, is not measured, so the scenario above
+    would pass. Add a check of the inline code foreground over `CompletionPresenterTooltipCodeBackground`.
+- **L1, low (residual).** `Release` (`EditorThemeColorApplier.cs:318-340`) hands the recorded value of a handle to the next live write
+  without checking that the next write replaced this one. Scenario: apply A, the host writes H under the key, apply B (B records H),
+  dispose A (B now records the value from before A), dispose B. The key gets the value from before A, or is removed, and H is lost,
+  against the remarks ("a value that the host writes under a key after the write stays"). A probe test fails in WPF and in Avalonia. A
+  host removal between A and B has the same shape. Fix: hand over only when `ReferenceEquals(next.Previous, state.Brush)` and
+  `next.Existed`. Otherwise keep what the next write recorded. The same-instance case is right: `ToBrush` creates a new brush for each
+  write, so a key holds the brush of the handle only when the host writes back the very value it read, which is what the handle wrote.
+  TombIDE does not hit the residual case, because it applies once and disposes before the next apply. The other orders and host writes
+  are verified, and so is `ConditionalWeakTable`, which keys on the dictionary and frees its state with it.
+- **L2, verified.** Both overlays are in the breadcrumb bar surface (`EditorColorMap.cs:169-177`), and the theme reader tests pin both
+  sides.
+- **L3, verified.** The new tests cover a key above the list and an inherited font size, and the guide states the behavior change.
+- **L4, verified.** The test saves the earlier device before the click case and puts it back in a `finally`.
+- **Quick pick, verified.** The reopen is written with `DescribeState()`.
+- **Clipboard, verified.** `FileShare.None` on `%TEMP%\Nickelony.Tests.SystemClipboard.lock` excludes other processes and other tests of
+  the same process. The handle closes on dispose, or when the process dies. The timeout path throws a `TimeoutException` with the last
+  sharing violation as its inner exception. A file left behind is empty and is opened again with `OpenOrCreate`, so it is harmless, and
+  `%TEMP%` is per user, like the clipboard session. No other test project still uses the old semaphore name. Nit: the lock is a field
+  initializer, so a throwing `TreeListFileClipboard` constructor leaves the stream to the finalizer, and other processes wait for it up
+  to the timeout.
+- **Verdict.** The library side of `preview.70` is sound. TombIDE can adopt it once it either drops `PalettePopupColors` or adds the four
+  new keys to its bridge. Adopting it with the workaround unchanged makes inline code, links and secondary text in the completion
+  documentation unreadable for themes that describe the suggest widget on the opposite palette.
