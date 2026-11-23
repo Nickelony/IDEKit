@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
@@ -60,6 +61,26 @@ internal static class PopupSeam
 		return rootWindow != IntPtr.Zero && !PopupWindowInterop.IsForeground(rootWindow);
 	}
 
+	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='SubscribePointerPress']/*"/>
+	/// <remarks>
+	/// The press is read in the preview stage, before the text area moves its caret, so a popup that closes on it never
+	/// sees the caret move that the press causes.
+	/// </remarks>
+	internal static IDisposable SubscribePointerPress(TextArea textArea, DependencyObject popupContent, Action pressed)
+	{
+		void PressHandler(object sender, MouseButtonEventArgs e)
+		{
+			if (!IsInside(popupContent, e.OriginalSource))
+				pressed();
+		}
+
+		var handler = new MouseButtonEventHandler(PressHandler);
+
+		textArea.AddHandler(UIElement.PreviewMouseDownEvent, handler, handledEventsToo: true);
+
+		return new ActionSubscription(() => textArea.RemoveHandler(UIElement.PreviewMouseDownEvent, handler));
+	}
+
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='SubscribeClosing']/*"/>
 	/// <remarks>
 	/// The popup also closes when the text area is unloaded, because a text area that leaves the tree without holding
@@ -108,5 +129,21 @@ internal static class PopupSeam
 
 			hostDeactivation?.Dispose();
 		});
+	}
+
+	// A press in a popup can route to the text area it belongs to, so the source is walked up to the content of the popup.
+	private static bool IsInside(DependencyObject container, object? source)
+	{
+		var current = source as DependencyObject;
+
+		while (current is not null)
+		{
+			if (ReferenceEquals(current, container))
+				return true;
+
+			current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current);
+		}
+
+		return false;
 	}
 }

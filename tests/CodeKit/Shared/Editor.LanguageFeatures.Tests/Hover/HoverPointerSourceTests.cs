@@ -132,6 +132,65 @@ public sealed class HoverPointerSourceTests
 	}
 
 	[TestMethod]
+	public void GetHoveredOffset_WhileAPointerButtonIsDown_ReturnsNullUntilItIsReleased()
+	{
+		TextEditor editor = TestHost.CreateEditor("sample");
+
+		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+		TestPointerPressEvents.RaisePress(editor.TextArea);
+
+		// A pointer that selects or presses reads no text, so a hover that was in flight when the button went down has no target.
+		Assert.IsNull(source.GetHoveredOffset());
+
+		TestPointerPressEvents.RaiseRelease(editor.TextArea);
+
+		Assert.AreEqual(3, source.GetHoveredOffset());
+	}
+
+	[TestMethod]
+	public void GetHoveredOffset_AfterThePointerLeftWhileAButtonWasDown_ResolvesAgainOnceItMovedBack()
+	{
+		TextEditor editor = TestHost.CreateEditor("sample");
+
+		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+		TestPointerPressEvents.RaisePress(editor.TextArea);
+		TestHoverPointerEvents.RaiseLeft(editor.TextArea);
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+
+		// A release that the text area never saw, because the pointer left it with the button down, does not keep the hover away.
+		Assert.AreEqual(3, source.GetHoveredOffset());
+	}
+
+	[TestMethod]
+	public void RestingPointer_PressedBeforeItRested_AsksOnceAtThePressAndNotAgainWhileTheButtonIsDown()
+	{
+		TextEditor editor = TestHost.CreateEditor("sample");
+
+		int requests = 0;
+
+		using var source = new HoverPointerSource(
+			editor.TextArea,
+			offsetFromPoint: static _ => 3,
+			restDelay: TimeSpan.FromMilliseconds(10),
+			requestHover: () => requests++
+		);
+
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+		TestPointerPressEvents.RaisePress(editor.TextArea);
+
+		// The press asks the controller at once, which finds no target and hides the tooltip, and cancels the request that was waiting for the rest.
+		Assert.AreEqual(1, requests);
+
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100));
+
+		Assert.AreEqual(1, requests);
+	}
+
+	[TestMethod]
 	public void GetHoveredOffset_AfterThePointerLeftAndMovedBack_ResolvesAgain()
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");

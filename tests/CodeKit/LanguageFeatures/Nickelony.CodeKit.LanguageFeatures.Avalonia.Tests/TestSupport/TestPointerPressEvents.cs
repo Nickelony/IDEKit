@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Editing;
@@ -52,5 +53,40 @@ internal static class TestPointerPressEvents
 		}
 
 		return handledWhileTunneling;
+	}
+
+	/// <summary>Raises a press of the left button on an element, which tunnels from the root to the element and bubbles back.</summary>
+	/// <param name="element">The element that receives the press, such as the text area or the frame of a popup.</param>
+	public static void RaisePress(Interactive element)
+	{
+		element.RaiseEvent(
+			new PointerPressedEventArgs(
+				source: element,
+				pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+				rootVisual: (Visual)element,
+				rootVisualPosition: default,
+				timestamp: 0UL,
+				properties: new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
+				KeyModifiers.None
+			)
+		);
+	}
+
+	/// <summary>Raises the release of the left button on the text area.</summary>
+	/// <param name="textArea">The text area that receives the release.</param>
+	public static void RaiseRelease(TextArea textArea)
+	{
+		textArea.RaiseEvent(
+			new PointerReleasedEventArgs(
+				source: textArea,
+				pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+				rootVisual: textArea,
+				rootVisualPosition: default,
+				timestamp: 0UL,
+				properties: new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased),
+				KeyModifiers.None,
+				MouseButton.Left
+			)
+		);
 	}
 }

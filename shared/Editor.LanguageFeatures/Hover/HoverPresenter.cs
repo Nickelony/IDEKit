@@ -39,8 +39,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <item>
 /// <description>
 /// The popup closes on any change of the document's text, typed, deleted, pasted or applied
-/// from another view, when the text area replaces its document, on Esc, when the text area loses keyboard focus,
-/// and when its window deactivates. A show while the window is inactive hides it instead.
+/// from another view, on a move of the caret after it opened, on a scroll of the view, on a press of a pointer button
+/// in the text area outside the popup, when the text area replaces its document, on Esc, when the text area loses keyboard
+/// focus, and when its window deactivates. A show while the window is inactive hides it instead.
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesPopupDismissalGuide.md">The dismissal guide</see>
+/// compares each rule with Visual Studio Code.
 /// </description>
 /// </item>
 /// <item>
@@ -71,8 +74,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </remarks>
 public sealed class HoverPresenter : IDisposable
 {
-	// A hide waits this long for the pointer to reach the popup, which a pointer crossing from the hovered text onto the popup needs.
-	private static readonly TimeSpan s_hideGrace = TimeSpan.FromMilliseconds(250);
+	// A hide waits this long for the pointer to reach the popup, which a pointer crossing from the hovered text onto the popup needs. The delay is
+	// the default of the hiding delay of the hover in Visual Studio Code.
+	private static readonly TimeSpan s_hideGrace = TimeSpan.FromMilliseconds(300);
 
 	private readonly Func<HoverInformation?, Diagnostic?, PopupContent?> _buildContent;
 	private readonly TextArea _textArea;
@@ -146,7 +150,11 @@ public sealed class HoverPresenter : IDisposable
 		_quickFixes = quickFixes;
 		_quickFixLabel = presentation.QuickFixLabel;
 
-		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: true, readsPointerOverPopup);
+		Popup = new FeaturePopupPresenter(
+			textArea,
+			dismissedBy: FeaturePopupDismissalKinds.TextChange | FeaturePopupDismissalKinds.CaretMove | FeaturePopupDismissalKinds.Scroll | FeaturePopupDismissalKinds.PointerPress,
+			readsPointerOverPopup
+		);
 
 		// A popup that closes on its own, such as on an edit, leaves no content for the answer of a request to join.
 		Popup.Dismissed += (_, _) => CancelQuickFixRequest();

@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 internal sealed partial class CompletionPopupSession
 {
 	private WindowBase? _owner;
+	private IDisposable? _pointerPress;
 
 	private partial void SubscribeToEngine()
 	{
@@ -18,6 +19,9 @@ internal sealed partial class CompletionPopupSession
 		_textArea.PointerWheelChanged += HandlePointerWheelChanged;
 		_textArea.DetachedFromVisualTree += HandleDetached;
 		_textArea.TextView.ScrollOffsetChanged += HandleScrolled;
+
+		// A press elsewhere in the editor ends the completion, as a click that moves the caret does, and a press in the list does not.
+		_pointerPress = PopupSeam.SubscribePointerPress(_textArea, _popup.CompletionList, _popup.Close);
 
 		if (_owner is not null)
 		{
@@ -33,6 +37,9 @@ internal sealed partial class CompletionPopupSession
 		_textArea.PointerWheelChanged -= HandlePointerWheelChanged;
 		_textArea.DetachedFromVisualTree -= HandleDetached;
 		_textArea.TextView.ScrollOffsetChanged -= HandleScrolled;
+
+		_pointerPress?.Dispose();
+		_pointerPress = null;
 
 		if (_owner is not null)
 		{

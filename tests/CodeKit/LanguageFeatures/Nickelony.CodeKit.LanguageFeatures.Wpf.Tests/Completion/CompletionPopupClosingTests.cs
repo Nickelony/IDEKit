@@ -127,6 +127,41 @@ public sealed class CompletionPopupClosingTests
 	}
 
 	[TestMethod]
+	public void PointerPressedInTheTextAreaInsideTheRange_ClosesThePopup()
+	{
+		using ShownPopup shown = Show(text: "sample", startOffset: 0, endOffset: 5);
+
+		TestPointerPressEvents.RaisePress(shown.Editor.TextArea);
+
+		// A click that moves the caret ends the completion even when the caret stays inside the range.
+		Assert.IsFalse(shown.Popup.IsOpen);
+	}
+
+	[TestMethod]
+	public void PointerPressedInTheList_KeepsThePopupOpen()
+	{
+		using ShownPopup shown = Show(text: "sample", startOffset: 0, endOffset: 5);
+
+		TestPointerPressEvents.RaisePress(shown.Popup.Frame);
+
+		Assert.IsTrue(shown.Popup.IsOpen);
+	}
+
+	[TestMethod]
+	public void PointerPressedAfterTheCloseOfThePopup_ClosesNothingAgain()
+	{
+		using ShownPopup shown = Show(text: "sample", startOffset: 0, endOffset: 5);
+		int closed = 0;
+
+		shown.Popup.Closed += (_, _) => closed++;
+		shown.Popup.Close();
+
+		TestPointerPressEvents.RaisePress(shown.Editor.TextArea);
+
+		Assert.AreEqual(1, closed, "The session that the close ended no longer listens to the presses of the text area.");
+	}
+
+	[TestMethod]
 	public void FocusStaysInTheTextArea_KeepsThePopupOpen()
 	{
 		using ShownPopup shown = Show();

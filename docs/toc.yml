@@ -140,6 +140,8 @@
           href: EditorLanguageFeaturesCompletionGuide.md
         - name: Language-features completion popup
           href: EditorLanguageFeaturesCompletionPopupGuide.md
+        - name: Language-features popup dismissal
+          href: EditorLanguageFeaturesPopupDismissalGuide.md
         - name: Language-features decorations
           href: EditorLanguageFeaturesDecorationsGuide.md
         - name: Language-features navigation

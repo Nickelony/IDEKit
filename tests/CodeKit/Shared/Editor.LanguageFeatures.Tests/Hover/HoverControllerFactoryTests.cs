@@ -236,6 +236,20 @@ public sealed class HoverControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void PointerPressed_WhileARequestIsInFlight_RejectsItsResult()
+	{
+		using var scenario = new InFlightHover();
+
+		TestPointerPressEvents.RaisePress(scenario.Editor.TextArea);
+
+		// The press leaves the pointer with no hover target, so the answer that arrives after it shows nothing.
+		scenario.Answer.SetResult(new HoverInformation("hover"));
+		scenario.Complete();
+
+		Assert.IsEmpty(scenario.Displays);
+	}
+
+	[TestMethod]
 	public void ViewScrollsAfterThePointerLeft_EvaluatesNothing()
 	{
 		TextEditor editor = TestHost.CreateEditor(string.Join("\n", Enumerable.Repeat("sample", 50)));

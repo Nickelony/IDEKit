@@ -28,4 +28,23 @@ internal static class TestPointerPressEvents
 		textArea.RaiseEvent(e);
 		return e.Handled;
 	}
+
+	/// <summary>Raises the previewed press of a button of the text area, which every button raises before its own event.</summary>
+	/// <param name="element">The element that receives the press, such as the text area or the frame of a popup.</param>
+	/// <param name="button">The button that goes down.</param>
+	public static void RaisePress(UIElement element, MouseButton button = MouseButton.Left)
+	{
+		element.RaiseEvent(
+			new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, button) { RoutedEvent = UIElement.PreviewMouseDownEvent, Source = element }
+		);
+	}
+
+	/// <summary>Raises the previewed release of the left button of the text area.</summary>
+	/// <param name="textArea">The text area that receives the release.</param>
+	public static void RaiseRelease(TextArea textArea)
+	{
+		textArea.RaiseEvent(
+			new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseUpEvent, Source = textArea }
+		);
+	}
 }

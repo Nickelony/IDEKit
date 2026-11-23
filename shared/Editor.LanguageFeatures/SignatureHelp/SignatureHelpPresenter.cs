@@ -25,8 +25,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 /// </item>
 /// <item>
 /// <description>
-/// The popup closes on Esc, when the text area loses keyboard focus, when its window deactivates, when the text area
-/// replaces its document, and when the toolkit closes it. It raises <see cref="Dismissed"/> for each of those.
+/// The popup closes on Esc, on a press of a pointer button in the text area outside the popup, when the text area loses
+/// keyboard focus, when its window deactivates, when the text area replaces its document, and when the toolkit closes it.
+/// It raises <see cref="Dismissed"/> for each of those.
 /// </description>
 /// </item>
 /// <item><description>Typed text leaves the popup open, because the call it describes goes on.</description></item>
@@ -76,7 +77,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 		_textArea = textArea;
 		_buildContent = buildContent;
 
-		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: false);
+		Popup = new FeaturePopupPresenter(textArea, FeaturePopupDismissalKinds.PointerPress);
 		Popup.Dismissed += HandlePopupDismissed;
 
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
@@ -84,7 +85,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 
 	/// <summary>Raised when the popup closed on its own, such as on Esc or on a document replacement.</summary>
 	/// <remarks>
-	/// The closes are Esc, the focus loss of the text area, the deactivation of its window, a document replacement,
+	/// The closes are Esc, a press of a pointer button in the text area, the focus loss of the text area, the deactivation of its window, a document replacement,
 	/// and the toolkit closing the popup. <see cref="Hide"/> and a show that hides the popup raise nothing, so a host
 	/// that hides the popup itself hears only the closes it did not make. A controller that the factory wired
 	/// to the presenter is dismissed on each of these closes before the event is raised.

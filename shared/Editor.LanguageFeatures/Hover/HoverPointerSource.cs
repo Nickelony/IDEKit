@@ -51,6 +51,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </item>
 /// <item>
 /// <description>
+/// While a pointer button is down, the source reports no offset and asks for no hover, because the pointer is
+/// selecting or pressing and not reading. A press cancels the pending request and asks the controller once, which finds
+/// no offset and hides the tooltip and supersedes a request in flight. The hover returns with the next move after the
+/// release.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A move to the position the pointer already holds, and a scroll event that leaves the offset
 /// where it was, rearm nothing. A platform reports such a move when a window under a resting pointer appears or closes,
 /// as a hover popup that typing hid does, and a rearm would bring the hidden hover back.
@@ -61,6 +69,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 internal sealed class HoverPointerSource : IHoverPointerSource
 {
 	private readonly IDisposable _subscription;
+	private readonly IDisposable _pressSubscription;
 	private readonly TextArea _textArea;
 	private readonly Func<Point, int?> _offsetFromPoint;
 	private readonly UiDispatcher? _dispatcher;
@@ -71,6 +80,9 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	// The pointer events write it and the controller reads it on the text area's thread; Dispose clears it on whichever thread disposes the
 	// controller.
 	private Point? _pointerPosition;
+
+	// Whether a pointer button is down since the last release, capture loss or exit.
+	private bool _isButtonDown;
 
 	// The document whose changes the version counts, which follows each document that replaces the text area's document.
 	private TextDocument? _document;
@@ -105,6 +117,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		}
 
 		_subscription = HoverSeam.SubscribePointer(textArea, HandleMoved, HandleLeft);
+		_pressSubscription = HoverSeam.SubscribePress(textArea, HandlePressed, HandleReleased);
 
 		_document = textArea.Document;
 
@@ -125,7 +138,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	internal int DocumentVersion { get; private set; }
 
 	/// <inheritdoc/>
-	public int? GetHoveredOffset() => _pointerPosition is { } pointerPosition ? _offsetFromPoint(pointerPosition) : null;
+	public int? GetHoveredOffset() => _pointerPosition is { } pointerPosition && !_isButtonDown ? _offsetFromPoint(pointerPosition) : null;
 
 	/// <inheritdoc/>
 	public void Dispose()
@@ -133,6 +146,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		_pointerPosition = null;
 
 		_subscription.Dispose();
+		_pressSubscription.Dispose();
 
 		if (_requestHover is not null)
 			_textArea.TextView.ScrollOffsetChanged -= HandleScrolled;
@@ -159,9 +173,19 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 
 		_pointerPosition = position;
 
-		if (_requestHover is not null)
+		if (_requestHover is not null && !_isButtonDown)
 			_rest?.Arm(_requestHover);
 	}
+
+	private void HandlePressed()
+	{
+		_isButtonDown = true;
+
+		_rest?.Cancel();
+		_requestHover?.Invoke();
+	}
+
+	private void HandleReleased() => _isButtonDown = false;
 
 	private void HandleScrolled(object? sender, EventArgs e)
 	{
@@ -172,13 +196,14 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 
 		_scrollOffset = scrollOffset;
 
-		if (_pointerPosition is not null && _requestHover is not null)
+		if (_pointerPosition is not null && _requestHover is not null && !_isButtonDown)
 			_rest?.Arm(_requestHover);
 	}
 
 	private void HandleLeft()
 	{
 		_pointerPosition = null;
+		_isButtonDown = false;
 
 		_rest?.Cancel();
 		_requestHover?.Invoke();

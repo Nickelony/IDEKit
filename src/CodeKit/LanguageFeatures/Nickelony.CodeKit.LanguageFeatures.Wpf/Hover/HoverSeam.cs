@@ -42,6 +42,27 @@ internal static class HoverSeam
 		});
 	}
 
+	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='SubscribePress']/*"/>
+	internal static IDisposable SubscribePress(TextArea textArea, Action pressed, Action released)
+	{
+		void PressedHandler(object sender, MouseButtonEventArgs e) => pressed();
+		void ReleasedHandler(object sender, MouseEventArgs e) => released();
+
+		var pressedRoutedHandler = new MouseButtonEventHandler(PressedHandler);
+		var releasedRoutedHandler = new MouseButtonEventHandler(ReleasedHandler);
+
+		textArea.AddHandler(UIElement.PreviewMouseDownEvent, pressedRoutedHandler, handledEventsToo: true);
+		textArea.AddHandler(UIElement.PreviewMouseUpEvent, releasedRoutedHandler, handledEventsToo: true);
+		textArea.LostMouseCapture += ReleasedHandler;
+
+		return new ActionSubscription(() =>
+		{
+			textArea.RemoveHandler(UIElement.PreviewMouseDownEvent, pressedRoutedHandler);
+			textArea.RemoveHandler(UIElement.PreviewMouseUpEvent, releasedRoutedHandler);
+			textArea.LostMouseCapture -= ReleasedHandler;
+		});
+	}
+
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='CreateQuickFixPanel']/*"/>
 	internal static UIElement CreateQuickFixPanel(UIElement content) => new StackPanel { Children = { content } };
 

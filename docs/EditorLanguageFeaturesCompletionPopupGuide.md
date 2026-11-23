@@ -49,6 +49,7 @@ The popup closes by these rules:
 | A removal ends where the range starts, such as Backspace after the character that opened completion | `CompletionPopupSession` |
 | The text area replaces its document; the controller dismisses the presenter for the same event | `CompletionPopupSession` |
 | The text area loses the keyboard focus, or its window deactivates or minimizes, checked after the pending input | `CompletionPopupSession` |
+| A pointer button goes down in the text area outside the popup, which ends the completion as a click that moves the caret does | `CompletionPopupSession` |
 | The text area unloads, or the line scrolls out of view | `CompletionPopupSession` |
 | An item is inserted by Enter, Tab, a click or a commit character; the popup closes before the item completes | `CompletionPopup` |
 | The filtered list is empty and `DismissWhenEmpty` is on | `CompletionPresenter` |

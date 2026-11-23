@@ -9,6 +9,8 @@ Each feature group has its own page:
   commits, and the typing triggers that open the list.
 - The [completion popup page](EditorLanguageFeaturesCompletionPopupGuide.md) owns the popup that shows the
   list, its sizing and tooltip, and the requests and late answers that refresh it.
+- The [popup dismissal page](EditorLanguageFeaturesPopupDismissalGuide.md) owns the events that close the hover,
+  the signature help, the completion popup and the code-action menu, and how they compare with Visual Studio Code.
 - The [decorations page](EditorLanguageFeaturesDecorationsGuide.md) owns the features that mark text in place:
   semantic tokens, diagnostics, document highlights, inlay hints, document colors, and inline values.
 - The [navigation page](EditorLanguageFeaturesNavigationGuide.md) owns the structure of a document and the

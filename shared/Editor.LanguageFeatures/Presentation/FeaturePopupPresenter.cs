@@ -40,8 +40,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// When the presenter is created with <c>closesOnTextChange</c>, the popup also closes on any change
-/// of the document's text, typed or not.
+/// The <see cref="FeaturePopupDismissalKinds"/> that the presenter is created with adds the events that close it for one
+/// feature: a change of the text, a caret move, a scroll and a press of a pointer button elsewhere in the text area.
 /// </description>
 /// </item>
 /// <item>
@@ -58,7 +58,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 /// <item>
 /// <description>
 /// The anchor is a text anchor, so it follows an edit before it, and the popup moves with the text
-/// when the view scrolls.
+/// when the view scrolls, unless it closes on a scroll.
 /// </description>
 /// </item>
 /// <item>
@@ -77,28 +77,31 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	private const double PointerHeight = 20;
 
 	private readonly TextArea _textArea;
-	private readonly bool _closesOnTextChange;
+	private readonly FeaturePopupDismissalKinds _dismissedBy;
 	private readonly Func<bool>? _readsPointerOver;
 
 	private IDisposable? _closing;
+	private IDisposable? _pointerPress;
 	private TextDocument? _document;
 	private TextAnchor? _anchor;
 	private Rect? _placement;
+	private Vector _scrollOffset;
 	private bool _isDisposed;
 
 	/// <param name="textArea">The text area the popup is placed against and whose events close it.</param>
-	/// <param name="closesOnTextChange">
-	/// Whether a change of the document's text closes the popup, as it does for a hover, whose text moved,
-	/// and not for a signature, whose call goes on.
+	/// <param name="dismissedBy">
+	/// The events that close the popup besides the ones every popup closes on. A hover closes on all of them, because
+	/// the text it describes moved or the pointer left it, and a signature closes on a press only, because its call
+	/// goes on while the caret and the text change.
 	/// </param>
 	/// <param name="readsPointerOver">
 	/// Replaces the engine's answer to whether the pointer is over the frame, which a test uses
 	/// because it has no pointer to put there, or <see langword="null"/> to ask the engine.
 	/// </param>
-	internal FeaturePopupPresenter(TextArea textArea, bool closesOnTextChange, Func<bool>? readsPointerOver = null)
+	internal FeaturePopupPresenter(TextArea textArea, FeaturePopupDismissalKinds dismissedBy, Func<bool>? readsPointerOver = null)
 	{
 		_textArea = textArea;
-		_closesOnTextChange = closesOnTextChange;
+		_dismissedBy = dismissedBy;
 		_readsPointerOver = readsPointerOver;
 
 		Popup = PopupSeam.CreatePopup(textArea, Chrome);
@@ -184,6 +187,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		TextDocument document = _textArea.Document!;
 
 		Chrome.Content = content;
+		_scrollOffset = _textArea.TextView.ScrollOffset;
 		_anchor = anchorOffset is { } offset ? document.CreateAnchor(Math.Clamp(offset, 0, document.TextLength)) : null;
 
 		// An edit that removes the text around the anchor moves it to the edit instead of deleting it, so the placement read on a scroll
@@ -218,8 +222,14 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		_textArea.DocumentChanged += HandleDocumentReplaced;
 		_textArea.TextView.ScrollOffsetChanged += HandleScrolled;
 
-		if (_closesOnTextChange)
+		if (_dismissedBy.HasFlag(FeaturePopupDismissalKinds.TextChange))
 			document.TextChanged += HandleTextChanged;
+
+		if (_dismissedBy.HasFlag(FeaturePopupDismissalKinds.CaretMove))
+			_textArea.Caret.PositionChanged += HandleCaretMoved;
+
+		if (_dismissedBy.HasFlag(FeaturePopupDismissalKinds.PointerPress))
+			_pointerPress = PopupSeam.SubscribePointerPress(_textArea, Chrome, CloseOnItsOwn);
 
 		return true;
 	}
@@ -255,6 +265,10 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		_textArea.DocumentChanged -= HandleDocumentReplaced;
 		_textArea.TextView.ScrollOffsetChanged -= HandleScrolled;
+		_textArea.Caret.PositionChanged -= HandleCaretMoved;
+
+		_pointerPress?.Dispose();
+		_pointerPress = null;
 
 		if (_document is not null)
 			_document.TextChanged -= HandleTextChanged;
@@ -274,8 +288,19 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 	private void HandleTextChanged(object? sender, EventArgs e) => CloseOnItsOwn();
 
+	private void HandleCaretMoved(object? sender, EventArgs e) => CloseOnItsOwn();
+
 	private void HandleScrolled(object? sender, EventArgs e)
 	{
+		if (_dismissedBy.HasFlag(FeaturePopupDismissalKinds.Scroll))
+		{
+			// The view raises the event for a layout that left its offset where it was, which is no scroll.
+			if (_textArea.TextView.ScrollOffset != _scrollOffset)
+				CloseOnItsOwn();
+
+			return;
+		}
+
 		if (IsOpen && _anchor is not null && _textArea.Document is { } document)
 		{
 			_placement = AnchorBelow(document, _anchor.Offset);

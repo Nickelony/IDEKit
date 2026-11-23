@@ -8,6 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 internal sealed partial class CompletionPopupSession
 {
 	private Window? _owner;
+	private IDisposable? _pointerPress;
 
 	private partial void SubscribeToEngine()
 	{
@@ -17,6 +18,9 @@ internal sealed partial class CompletionPopupSession
 		_textArea.MouseWheel += HandleMouseWheel;
 		_textArea.Unloaded += HandleUnloaded;
 		_textArea.TextView.ScrollOffsetChanged += HandleScrolled;
+
+		// A press elsewhere in the editor ends the completion, as a click that moves the caret does, and a press in the list does not.
+		_pointerPress = PopupSeam.SubscribePointerPress(_textArea, _popup.Frame, _popup.Close);
 
 		if (_owner is not null)
 		{
@@ -33,6 +37,9 @@ internal sealed partial class CompletionPopupSession
 		_textArea.MouseWheel -= HandleMouseWheel;
 		_textArea.Unloaded -= HandleUnloaded;
 		_textArea.TextView.ScrollOffsetChanged -= HandleScrolled;
+
+		_pointerPress?.Dispose();
+		_pointerPress = null;
 
 		if (_owner is not null)
 		{

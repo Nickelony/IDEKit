@@ -13,6 +13,20 @@
 			<returns>A subscription that removes the handlers when it is disposed.</returns>
 		</member>
 
+		<member name="SubscribePress">
+			<summary>
+			  Subscribes the handlers for a press of a pointer button in the text area and for the end of that press,
+			  including for events a child already handled.
+			</summary>
+			<param name="textArea">The text area whose pointer buttons are tracked.</param>
+			<param name="pressed">The handler that runs when a button goes down.</param>
+			<param name="released">
+			  The handler that runs when a button goes up, and when the text area loses the capture of the pointer, which
+			  ends a press without a release.
+			</param>
+			<returns>A subscription that removes the handlers when it is disposed.</returns>
+		</member>
+
 		<member name="CreateQuickFixPanel">
 			<summary>
 			  Creates the panel that stacks the content of a hover over the row of its quick fixes, which the row joins
