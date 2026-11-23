@@ -327,7 +327,8 @@ internal sealed class RequestAttemptRunner
 	{
 		// The due moment is the start plus the timeout, not the clock when this continuation runs, because the continuation can lag behind the
 		// fire and a request that started in between must still count as one that did not wait during it. A timer can also fire a little before
-		// the due moment, so the due moment never passes the clock now: the request that starts as soon as this one returns did not wait during it.
+		// the due moment, so the due moment is capped at the clock now: a request that starts as soon as this one returns starts at or after the
+		// due moment, so it did not wait during the timeout.
 		long timeoutTicks = (long)(_requestTimeout.TotalSeconds * _timeProvider.TimestampFrequency);
 
 		(int timeoutCount, bool counted, bool restartDue) = _timeouts.RecordTimeout(
