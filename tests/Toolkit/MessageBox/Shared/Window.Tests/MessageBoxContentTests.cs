@@ -15,6 +15,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Nickelony.Testing;
 using Brush = System.Windows.Media.Brush;
@@ -136,6 +137,31 @@ public sealed class MessageBoxContentTests
 
 			"A label with an access key is drawn as plain text."
 		);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void AnAccessKey_PressedInAShownBox_ChoosesItsButton()
+	{
+		MessageBoxOutcome? answered = null;
+		var content = new MessageBoxContent { Message = "Text" };
+
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[] { new("_Yes", MessageBoxOutcome.Yes), new("N_o", MessageBoxOutcome.No) },
+			outcome => answered = outcome
+		);
+
+		// An access text registers its key only while a window shows it.
+		using HostWindow window = TestHost.ShowInHostWindow(content);
+
+		PresentationSource source = PresentationSource.FromVisual(window) ?? throw new InvalidOperationException("The host window has no presentation source.");
+
+		Assert.IsTrue(AccessKeyManager.IsKeyRegistered(source, "Y"));
+		Assert.IsTrue(AccessKeyManager.IsKeyRegistered(source, "O"));
+
+		_ = AccessKeyManager.ProcessKey(source, "o", isMultiple: false);
+
+		Assert.AreEqual(MessageBoxOutcome.No, answered);
 	}
 #endif // !AVALONIA
 

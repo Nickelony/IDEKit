@@ -22,6 +22,7 @@
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
+		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\TextBlockStyleTestHelpers.cs" Link="TestSupport\TextBlockStyleTestHelpers.cs" />
 	</ItemGroup>
 
