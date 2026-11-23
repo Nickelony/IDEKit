@@ -326,6 +326,47 @@ public sealed class RequestAttemptRunnerTests
 	}
 
 	[TestMethod]
+	public async Task SendAsync_WhenTheTimerFiresBeforeTheDueMoment_CountsARequestThatStartedRightAfterwards()
+	{
+		var time = new FakeTimeProvider();
+		var clock = new LaggingClockProvider(time);
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 5);
+
+		int started = 0;
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, token) =>
+			{
+				_ = Interlocked.Increment(ref started);
+				return DelayUntilCanceledAsync(token);
+			},
+		};
+
+		RequestAttemptRunner runner = CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromSeconds(10), timeProvider: clock);
+
+		// The timer fires a millisecond before the due moment that the clock reads, as a coarse system timer does.
+		Task<RequestAttemptResult<string>> first = AttemptAsync(runner, client);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref started) == 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		clock.Lag = TimeSpan.FromMilliseconds(1.0);
+		time.Advance(TimeSpan.FromSeconds(10));
+
+		_ = await first.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Task<RequestAttemptResult<string>> second = AttemptAsync(runner, client);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref started) == 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		time.Advance(TimeSpan.FromSeconds(10));
+
+		_ = await second.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(2, timeouts.ConsecutiveTimeouts, "The second request did not wait during the first timeout, so it counts.");
+	}
+
+	[TestMethod]
 	public async Task SendAsync_WhenTheClientDeclinesTheUnhealthyMark_StillFallsBackAndLogsAtDebug()
 	{
 		using var logger = new RecordingLogger();
@@ -640,6 +681,19 @@ public sealed class RequestAttemptRunnerTests
 		await Assert
 			.ThrowsExactlyAsync<OperationCanceledException>(() => AttemptAsync(CreateRunner(), client, cancellationToken: cancellation.Token))
 			.ConfigureAwait(false);
+	}
+
+	// Reads the clock of another provider a little behind its timers, so a timer can fire before the due moment that the clock shows.
+	private sealed class LaggingClockProvider(FakeTimeProvider inner) : TimeProvider
+	{
+		public TimeSpan Lag { get; set; }
+		public override long TimestampFrequency => inner.TimestampFrequency;
+
+		public override long GetTimestamp() => inner.GetTimestamp() - (long)(Lag.TotalSeconds * inner.TimestampFrequency);
+		public override DateTimeOffset GetUtcNow() => inner.GetUtcNow();
+
+		public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+			inner.CreateTimer(callback, state, dueTime, period);
 	}
 
 	public required TestContext TestContext { get; set; }

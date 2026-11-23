@@ -326,13 +326,14 @@ internal sealed class RequestAttemptRunner
 	private void RecordTimeout(ILanguageServerClient client, string method, long connectionGeneration, long startedTimestamp)
 	{
 		// The due moment is the start plus the timeout, not the clock when this continuation runs, because the continuation can lag behind the
-		// fire and a request that started in between must still count as one that did not wait during it.
+		// fire and a request that started in between must still count as one that did not wait during it. A timer can also fire a little before
+		// the due moment, so the due moment never passes the clock now: the request that starts as soon as this one returns did not wait during it.
 		long timeoutTicks = (long)(_requestTimeout.TotalSeconds * _timeProvider.TimestampFrequency);
 
 		(int timeoutCount, bool counted, bool restartDue) = _timeouts.RecordTimeout(
 			connectionGeneration,
 			startedTimestamp,
-			startedTimestamp + timeoutTicks
+			Math.Min(startedTimestamp + timeoutTicks, _timeProvider.GetTimestamp())
 		);
 
 		int restartThreshold = _timeouts.RestartThreshold;
