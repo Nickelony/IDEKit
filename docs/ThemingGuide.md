@@ -200,7 +200,8 @@ follow the write without a redraw by the host. The handle that `Apply` returns p
 replaced, so disposing it returns the editors to the theme variant. Only a key that the dictionary holds itself counts as
 replaced: a brush that a merged dictionary supplies stays with that dictionary, so a later swap of the merged palette still shows. A host disposes the handle of the previous theme
 before it applies the next one, so a key that the next theme does not name shows its own value again, which is the
-mapping of the host for a key beside the editor. The map also colors the breadcrumb bar, the sticky
+mapping of the host for a key beside the editor. Handles can be disposed in any order: a handle puts a key back only
+while the key still holds its brush, so a value that the host writes under a key after the write stays. The map also colors the breadcrumb bar, the sticky
 scroll strip, the hover and signature popup, the completion popup, the code-action menu, the inline decorations and
 the rendered Markdown, so one `Apply` themes every surface beside the editor. A name that no key of
 `EditorResourceKeys`, of `LanguageFeaturesResourceKeys` or of `MarkdownResourceKeys` carries is skipped, and so is a

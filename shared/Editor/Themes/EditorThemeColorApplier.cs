@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -98,6 +99,8 @@ public static class EditorThemeColorApplier
 	// A holder that cannot be found or loaded is left out once, so the list is the same for every call.
 	private static readonly Lazy<List<Type>> s_holders = new(() => FindHolders(ResolveType));
 
+	private static readonly ConditionalWeakTable<object, Dictionary<object, List<Layer>>> s_layers = [];
+
 	/// <summary>Writes each color of the map as a brush under its key.</summary>
 	/// <param name="resources">The resources that receive the brushes.</param>
 	/// <param name="colors">
@@ -105,26 +108,34 @@ public static class EditorThemeColorApplier
 	/// of <c>LanguageFeaturesResourceKeys</c> or of <c>MarkdownResourceKeys</c>.
 	/// </param>
 	/// <returns>
-	/// A handle that puts back what the write replaced in the dictionary itself and removes every other key it wrote;
-	/// disposing it twice does nothing.
+	/// A handle that puts back what the write replaced in the dictionary itself and removes every other key it wrote,
+	/// for each key that still holds the brush of this write; disposing it twice does nothing.
 	/// </returns>
+	/// <remarks>
+	/// Handles of one dictionary can be disposed in any order. A handle that is disposed while a later one holds the
+	/// key hands what it would put back to that later handle, and a value that the host writes under a key
+	/// after the write stays.
+	/// </remarks>
 	public static IDisposable Apply(ResourceDictionary resources, IReadOnlyDictionary<string, ArgbColor> colors)
 	{
 		ArgumentNullException.ThrowIfNull(resources);
 		ArgumentNullException.ThrowIfNull(colors);
 
-		List<OverwrittenEntry> overwritten = [];
+		List<Layer> layers = [];
 
 		foreach ((string name, ArgbColor color) in colors)
 		{
 			if (FindKey(name) is not { } key)
 				continue;
 
-			overwritten.Add(new OverwrittenEntry(key, HoldsOwn(resources, key, out object? previous), previous));
-			resources[key] = color.ToBrush();
+			Layer layer = new(key, color.ToBrush(), HoldsOwn(resources, key, out object? previous), previous);
+
+			LayersOf(resources, key).Add(layer);
+			resources[key] = layer.Brush;
+			layers.Add(layer);
 		}
 
-		return new Lease(resources, overwritten);
+		return new Lease(resources, layers);
 	}
 
 	// The packages of the language features and of the Markdown renderer reference this one, so their key holders are found by name. A
@@ -200,9 +211,33 @@ public static class EditorThemeColorApplier
 #endif // AVALONIA
 	}
 
-	private readonly record struct OverwrittenEntry(object Key, bool Existed, object? Previous);
+	// The writes that are still live under a key, oldest first, so a handle that is disposed out of order can pass on what it would put back.
+	private static List<Layer> LayersOf(ResourceDictionary resources, object key)
+	{
+		Dictionary<object, List<Layer>> byKey = s_layers.GetOrCreateValue(resources);
 
-	private sealed class Lease(ResourceDictionary resources, List<OverwrittenEntry> overwritten) : IDisposable
+		if (!byKey.TryGetValue(key, out List<Layer>? layers))
+		{
+			layers = [];
+			byKey[key] = layers;
+		}
+
+		return layers;
+	}
+
+	// One write of one key: the brush it wrote, and what the dictionary held under the key before it (Previous, when Existed).
+	private sealed class Layer(object key, object brush, bool existed, object? previous)
+	{
+		internal object Key { get; } = key;
+
+		internal object Brush { get; } = brush;
+
+		internal bool Existed { get; set; } = existed;
+
+		internal object? Previous { get; set; } = previous;
+	}
+
+	private sealed class Lease(ResourceDictionary resources, List<Layer> layers) : IDisposable
 	{
 		private bool _isDisposed;
 
@@ -213,15 +248,32 @@ public static class EditorThemeColorApplier
 
 			_isDisposed = true;
 
-			for (int index = overwritten.Count - 1; index >= 0; index--)
-			{
-				OverwrittenEntry entry = overwritten[index];
+			for (int index = layers.Count - 1; index >= 0; index--)
+				Release(layers[index]);
+		}
 
-				if (entry.Existed)
-					resources[entry.Key] = entry.Previous;
-				else
-					resources.Remove(entry.Key);
+		private void Release(Layer layer)
+		{
+			List<Layer> live = LayersOf(resources, layer.Key);
+			int position = live.IndexOf(layer);
+
+			if (position < live.Count - 1)
+			{
+				// A later write holds the key, so what this one would put back is what that one puts back when it is disposed.
+				Layer next = live[position + 1];
+
+				next.Existed = layer.Existed;
+				next.Previous = layer.Previous;
 			}
+			else if (HoldsOwn(resources, layer.Key, out object? current) && ReferenceEquals(current, layer.Brush))
+			{
+				if (layer.Existed)
+					resources[layer.Key] = layer.Previous;
+				else
+					resources.Remove(layer.Key);
+			}
+
+			live.RemoveAt(position);
 		}
 	}
 }

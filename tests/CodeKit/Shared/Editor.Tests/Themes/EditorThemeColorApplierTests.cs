@@ -108,6 +108,93 @@ public sealed class EditorThemeColorApplierTests
 		Assert.AreSame(original, resources[EditorResourceKeys.EditorSurfaceBackground]);
 	}
 
+#if AVALONIA
+	private static IDisposable ApplyBackground(IResourceDictionary resources, ArgbColor color) =>
+#else
+	private static IDisposable ApplyBackground(ResourceDictionary resources, ArgbColor color) =>
+#endif
+		EditorThemeColorApplier.Apply(resources, Colors((nameof(EditorResourceKeys.EditorSurfaceBackground), color)));
+
+	[TestMethod]
+	public void Dispose_HandlesDisposedInTheOrderTheyWereApplied_LeaveNoBrushOfEitherInTheDictionary()
+	{
+		var resources = CreateResources();
+
+		IDisposable first = ApplyBackground(resources, ArgbColor.Black);
+		IDisposable second = ApplyBackground(resources, ArgbColor.White);
+
+		first.Dispose();
+
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(resources[EditorResourceKeys.EditorSurfaceBackground]));
+
+		second.Dispose();
+
+		Assert.HasCount(0, resources);
+	}
+
+	[TestMethod]
+	public void Dispose_HandlesDisposedInTheOrderTheyWereApplied_PutBackTheValueThatThereWasBeforeBoth()
+	{
+		var resources = CreateResources();
+		Brush original = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		resources[EditorResourceKeys.EditorSurfaceBackground] = original;
+
+		IDisposable first = ApplyBackground(resources, ArgbColor.Black);
+		IDisposable second = ApplyBackground(resources, ArgbColor.White);
+
+		first.Dispose();
+		second.Dispose();
+
+		Assert.AreSame(original, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
+	[TestMethod]
+	public void Dispose_HandlesDisposedInReverseOrder_PutBackEachValueInTurn()
+	{
+		var resources = CreateResources();
+
+		IDisposable first = ApplyBackground(resources, ArgbColor.Black);
+		IDisposable second = ApplyBackground(resources, ArgbColor.White);
+
+		second.Dispose();
+
+		Assert.AreEqual(Color.FromRgb(0, 0, 0), ColorOf(resources[EditorResourceKeys.EditorSurfaceBackground]));
+
+		first.Dispose();
+
+		Assert.HasCount(0, resources);
+	}
+
+	[TestMethod]
+	public void Dispose_AValueThatTheHostWroteWhileTheHandleLives_StaysInTheDictionary()
+	{
+		var resources = CreateResources();
+		Brush hostBrush = new SolidColorBrush(Color.FromRgb(9, 8, 7));
+
+		IDisposable lease = ApplyBackground(resources, ArgbColor.Black);
+		resources[EditorResourceKeys.EditorSurfaceBackground] = hostBrush;
+
+		lease.Dispose();
+
+		Assert.AreSame(hostBrush, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
+	[TestMethod]
+	public void Dispose_AValueThatTheHostWroteOverAKeyThatExisted_IsNotReplacedByTheValueFromBefore()
+	{
+		var resources = CreateResources();
+		Brush original = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		Brush hostBrush = new SolidColorBrush(Color.FromRgb(9, 8, 7));
+		resources[EditorResourceKeys.EditorSurfaceBackground] = original;
+
+		IDisposable lease = ApplyBackground(resources, ArgbColor.Black);
+		resources[EditorResourceKeys.EditorSurfaceBackground] = hostBrush;
+
+		lease.Dispose();
+
+		Assert.AreSame(hostBrush, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
 	[TestMethod]
 	public void Dispose_AKeyThatAMergedDictionarySupplies_IsRemovedSoALaterSwapOfThatDictionaryShows()
 	{
