@@ -6,6 +6,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Themes;
 #if AVALONIA
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -31,6 +32,10 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 using Nickelony.CodeKit.Markdown.Wpf;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
+using FlowDocument = System.Windows.Documents.FlowDocument;
+using Hyperlink = System.Windows.Documents.Hyperlink;
+using InlineUIContainer = System.Windows.Documents.InlineUIContainer;
+using Run = System.Windows.Documents.Run;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -49,7 +54,10 @@ public sealed class CompletionTooltipMarkdownThemeTests
 	// The ratio that the Web Content Accessibility Guidelines ask of body text.
 	private const double MinimumContrast = 4.5;
 
-	private const string Documentation = "**Formats** its arguments, as `string.format` does.";
+	// The ratio that the guidelines ask of the text of a link and of secondary text, which the theme blends toward its surface.
+	private const double MinimumAccentContrast = 3.0;
+
+	private const string Documentation = "**Formats** its arguments, as `string.format` does, see [the manual](https://example.com) ![diagram](diagram.png).";
 
 	// Each file has the shape of a theme that ships with a host: which of the two surfaces it names, and the colors it pairs.
 	private static readonly (string Name, string Json)[] s_themes =
@@ -150,14 +158,75 @@ public sealed class CompletionTooltipMarkdownThemeTests
 		return (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
 	}
 
-	// The color that the rendered Markdown gives its body text.
-	private static object? TextBrushOf(UIElement content)
+	// The colors that the rendered Markdown gives the kinds of text of the documentation.
+	private sealed record MarkdownColors(object? Text, object? Link, object? CodeText, object? CodeBackground, object? Muted);
+
+	private static MarkdownColors ColorsOf(UIElement content)
 	{
 #if AVALONIA
-		return content.GetLogicalDescendants().OfType<TextBlock>().First().Foreground;
+		List<ILogical> descendants = [.. content.GetLogicalDescendants()];
+
+		TextBlock body = descendants.OfType<TextBlock>().First();
+		TextBlock link = descendants.OfType<TextBlock>().First(text => TextOf(text) == "the manual");
+		TextBlock code = descendants.OfType<TextBlock>().First(text => TextOf(text) == "string.format");
+		Border chip = descendants.OfType<Border>().First(border => ReferenceEquals(border.Child, code));
+		Run muted = descendants.OfType<Run>().First(run => run.Text is { } text && text.Contains("diagram", StringComparison.OrdinalIgnoreCase));
+
+		return new MarkdownColors(body.Foreground, link.Foreground, code.Foreground, chip.Background, muted.Foreground);
 #else
-		return ((FlowDocumentScrollViewer)content).Document.Foreground;
+		FlowDocument document = ((FlowDocumentScrollViewer)content).Document;
+		List<object> descendants = [.. Descendants(document)];
+
+		Hyperlink link = descendants.OfType<Hyperlink>().First();
+		TextBlock code = descendants.OfType<TextBlock>().First(text => text.Text == "string.format");
+		Border chip = descendants.OfType<Border>().First(border => ReferenceEquals(border.Child, code));
+		Run muted = descendants.OfType<Run>().First(run => run.Text.Contains("diagram", StringComparison.OrdinalIgnoreCase));
+
+		return new MarkdownColors(document.Foreground, link.Foreground, code.Foreground, chip.Background, muted.Foreground);
 #endif
+	}
+
+#if AVALONIA
+	private static string TextOf(TextBlock text) => text.Text ?? string.Concat(text.Inlines?.OfType<Run>().Select(run => run.Text) ?? []);
+#else
+	private static IEnumerable<object> Descendants(object parent)
+	{
+		if (parent is not DependencyObject element)
+			yield break;
+
+		foreach (object child in LogicalTreeHelper.GetChildren(element))
+		{
+			yield return child;
+
+			foreach (object descendant in Descendants(child))
+				yield return descendant;
+		}
+
+		// The chip of an inline code span is a container that holds a visual child, which no logical walk of the document reaches.
+		if (element is InlineUIContainer { Child: { } chip })
+		{
+			yield return chip;
+
+			foreach (object descendant in Descendants(chip))
+				yield return descendant;
+		}
+	}
+#endif
+
+	// Names each pairing of the rendered Markdown that falls below the contrast it needs, so one failure lists every unreadable pair.
+	private static IEnumerable<string> Unreadable(MarkdownColors colors, object? background)
+	{
+		if (ContrastRatio(colors.Text, background) < MinimumContrast)
+			yield return $"body text {ContrastRatio(colors.Text, background):0.0}:1";
+
+		if (ContrastRatio(colors.Link, background) < MinimumAccentContrast)
+			yield return $"link {ContrastRatio(colors.Link, background):0.0}:1";
+
+		if (ContrastRatio(colors.Muted, background) < MinimumAccentContrast)
+			yield return $"muted text {ContrastRatio(colors.Muted, background):0.0}:1";
+
+		if (ContrastRatio(colors.CodeText, colors.CodeBackground) < MinimumContrast)
+			yield return $"inline code over its chip {ContrastRatio(colors.CodeText, colors.CodeBackground):0.0}:1";
 	}
 
 	private static void UseVariant(HostWindow window, bool isDark)
@@ -184,8 +253,8 @@ public sealed class CompletionTooltipMarkdownThemeTests
 		return EditorThemeColorApplier.Apply(window.Resources, result.Theme!.Colors);
 	}
 
-	// The Markdown text of the rendered hover and the background of the frame that holds it.
-	private static (object? Text, object? Background) MeasureHover(string themeJson, bool isDark)
+	// The colors of the rendered hover and the background of the frame that holds it.
+	private static (MarkdownColors Colors, object? Background) MeasureHover(string themeJson, bool isDark)
 	{
 		using var host = new PopupTestHost("first line");
 
@@ -201,11 +270,11 @@ public sealed class CompletionTooltipMarkdownThemeTests
 
 		presenter.Show(new HoverInformation("hover"), null, 0);
 
-		return (TextBrushOf(content!), presenter.Popup.Chrome.Background);
+		return (ColorsOf(content!), presenter.Popup.Chrome.Background);
 	}
 
-	// The Markdown text of the rendered documentation in the completion tooltip and the background of the tooltip.
-	private static (object? Text, object? Background) MeasureCompletion(string themeJson, bool isDark)
+	// The colors of the rendered documentation in the completion tooltip and the background of the tooltip.
+	private static (MarkdownColors Colors, object? Background) MeasureCompletion(string themeJson, bool isDark)
 	{
 		var hooks = new CompletionPresenterHooks { BuildMarkdownContent = markdown => MarkdownRenderer.CreateContent(markdown) };
 
@@ -235,14 +304,14 @@ public sealed class CompletionTooltipMarkdownThemeTests
 
 					Assert.IsInstanceOfType<UIElement>(tooltip.Content, "The tooltip shows the rendered Markdown.");
 
-					return (TextBrushOf((UIElement)tooltip.Content!), tooltip.Background);
+					return (ColorsOf((UIElement)tooltip.Content!), tooltip.Background);
 				}
 			}
 		}
 	}
 
 	[TestMethod]
-	public void CompletionTooltip_RenderedMarkdown_ContrastsWithTheBackgroundOfTheTooltipForEveryThemeOnALightAndADarkHost()
+	public void CompletionTooltip_RenderedMarkdown_TextLinkCodeAndMutedTextContrastWithTheirBackgroundsForEveryThemeOnALightAndADarkHost()
 	{
 		List<string> failures = [];
 
@@ -250,19 +319,18 @@ public sealed class CompletionTooltipMarkdownThemeTests
 		{
 			foreach (bool isDark in new[] { false, true })
 			{
-				(object? text, object? background) = MeasureCompletion(json, isDark);
-				double contrast = ContrastRatio(text, background);
+				(MarkdownColors colors, object? background) = MeasureCompletion(json, isDark);
 
-				if (contrast < MinimumContrast)
-					failures.Add($"{name} on a {(isDark ? "Dark" : "Light")} host: {contrast:0.0}:1");
+				foreach (string reading in Unreadable(colors, background))
+					failures.Add($"{name} on a {(isDark ? "Dark" : "Light")} host: {reading}");
 			}
 		}
 
-		Assert.IsEmpty(failures, "The Markdown text of the completion tooltip must pair with its background: " + string.Join("; ", failures));
+		Assert.IsEmpty(failures, "The Markdown of the completion tooltip must pair with its background: " + string.Join("; ", failures));
 	}
 
 	[TestMethod]
-	public void Hover_RenderedMarkdown_ContrastsWithTheBackgroundOfTheFrameForEveryThemeOnALightAndADarkHost()
+	public void Hover_RenderedMarkdown_TextLinkCodeAndMutedTextContrastWithTheirBackgroundsForEveryThemeOnALightAndADarkHost()
 	{
 		List<string> failures = [];
 
@@ -270,14 +338,13 @@ public sealed class CompletionTooltipMarkdownThemeTests
 		{
 			foreach (bool isDark in new[] { false, true })
 			{
-				(object? text, object? background) = MeasureHover(json, isDark);
-				double contrast = ContrastRatio(text, background);
+				(MarkdownColors colors, object? background) = MeasureHover(json, isDark);
 
-				if (contrast < MinimumContrast)
-					failures.Add($"{name} on a {(isDark ? "Dark" : "Light")} host: {contrast:0.0}:1");
+				foreach (string reading in Unreadable(colors, background))
+					failures.Add($"{name} on a {(isDark ? "Dark" : "Light")} host: {reading}");
 			}
 		}
 
-		Assert.IsEmpty(failures, "The Markdown text of the hover must pair with its background: " + string.Join("; ", failures));
+		Assert.IsEmpty(failures, "The Markdown of the hover must pair with its background: " + string.Join("; ", failures));
 	}
 }
