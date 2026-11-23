@@ -950,3 +950,45 @@ the local feed: the theme reader on the bundled TombIDE themes, and a trimmed se
 - **Verdict.** TombIDE can adopt `preview.69`: nothing is a blocker and every affected project passes. Keep the palette override of the
   popup keys (or at least scope the Markdown of the completion tooltip to the completion colors) until M1 is fixed; dropping it now makes
   the completion documentation unreadable for the TombIDE dark themes on the Light palette and the TombIDE light themes on the Dark palette.
+- **Outcomes of M1 and the nits (preview.70).** One commit for each finding, and the version `1.0.0-preview.70` of the commit before this
+  record. A host sees these differences from `preview.69`:
+  - **M1, fixed in `48cb73bec`.** The completion tooltip gives the keys of the Markdown renderer the values of its own keys while it shows a
+    rendered documentation, through the new `EditorThemeColorApplier.AliasKeys(element, aliases)`. The mapping is
+    `MarkdownRendererForeground` from `CompletionPresenterTooltipForeground` and the link, border, code background and muted keys from
+    the new `CompletionPresenterTooltipLinkForeground`, `...DividerBrush`, `...CodeBackground` and `...MutedForeground`. The language
+    features package references no renderer, so the names are strings and the applier finds the holders by name as before. The alias is a
+    copy of the value that the open tooltip resolves, because a dictionary entry cannot refer to another key in WPF, and the tooltip takes
+    it again at each documentation, so a palette switch reaches an open tooltip at the next selection. The change is the same in WPF and in Avalonia. What a host sees: the
+    text, link, quote and table lines, code background and secondary text of a documentation in the completion tooltip follow the
+    background of the tooltip, whether it comes from the theme file, from the Light or Dark theme of the package or from a key of the host
+    on the window or the application; the hover keeps the keys of the renderer, and a host that wrote a renderer key on the tooltip in
+    `ConfigureTooltip` has it replaced. The map writes the four new keys with the completion surface (39 keys beside the editor), and the
+    `PalettePopupColors` override of TombIDE is not needed for the completion documentation. A host that overrides the colors of the
+    tooltip sets the `CompletionPresenterTooltip` keys and nothing else. Tests: `CompletionTooltipMarkdownThemeTests` reads the text of the
+    rendered Markdown against the background of the hover frame and of the tooltip for eight theme shapes (hover foreground and
+    background only in a dark and a light file, hover foreground only, both surfaces in a dark and a light file, the suggest widget
+    only, the code block background only, and no popup key) on a Light and a Dark host, and requires 4.5:1. Without the alias the
+    tooltip test fails with 1.1:1 to 1.5:1 in five of the sixteen cases, in WPF and in Avalonia. No theme file of the reviewer ships in
+    this repository, so a probe outside the tree ran the same test over every `*.json` of the theme folders of the TombIDE checkout
+    (the seven TombIDE themes including `vs15`, `monokai`, `obsidian`, `sharplua-classic`, `tomorrow-night`, `tomorrow` and `ng-center`,
+    and the VS Code files including `dark_modern`): all pass in the hover and the tooltip, in WPF and in Avalonia, except `tokyo-night-light-color-theme.json`.
+    That file says `"type": "dark"` with a light editor background, so the kind default of its hover text is light on a light hover
+    background (1.1:1 in the hover as well); it is a defect of the file and not of this change. The probe was removed.
+  - **L1, fixed in `1884689d2`.** `Apply` keeps the writes that are live under a key, and a handle puts a key back or removes it only
+    while the key still holds the brush of its own write. A handle that is disposed while a later one holds the key hands what it
+    would put back to that later handle, so apply A, apply B, dispose A, dispose B leaves nothing of A. A value that the host writes
+    under a key while the handle lives stays. Tests for both cases and for the reverse order, in WPF and in Avalonia.
+  - **L2, fixed in `11ad64a66`.** `BreadcrumbBarSegmentBackgroundHover` and `...Pressed` belong to the breadcrumb bar surface, so a file
+    that names only `toolbar.hoverBackground` writes neither, and a described bar writes both from the file or from the kind.
+  - **L3, fixed in `509f55b45`.** Tests for a key that a dictionary above the list holds (the application resources in Avalonia, an
+    ancestor in WPF, because the WPF tests run without an application) and for a font size that the list inherits from an ancestor.
+    The list guide says that the glyph always takes the font size of the list until the key is set, so a style that sets the font of
+    `TreeListRowElement` alone no longer changes the triangle.
+  - **L4, fixed in `0c5e4b5f0`.** The test puts the earlier most recent input device back in a `finally` after the click case.
+  - **Quick pick, fixed in `50cdbfd5b`.** The performance test writes `DescribeState()` to the test output when it opens a dismissed
+    session again.
+  - **Clipboard, fixed in `fe2e38e87`.** The WPF clipboard host takes an exclusive lock file in the temp folder (`FileShare.None`, retried
+    for a minute), which the system releases when a process dies, and disposes the handle. The empty file stays in the temp folder.
+  - **Test count.** The full run of the solution reported 29,010 passed, 0 failed and 110 skipped tests in 102 test projects, and no run
+    was aborted. The one change of the tree after that run is this record.
+  - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the 98 packages of `1.0.0-preview.70`.
