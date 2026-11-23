@@ -82,26 +82,38 @@ public sealed class TreeListFileClipboardTests
 
 		public void Dispose() => _window.Dispose();
 #else
-		// The system clipboard has one holder at a time for the whole machine, and the test projects run in processes of their own. A semaphore
-		// that every process of a test run shares keeps a second process out for as long as a test holds the clipboard, so two processes do not
-		// starve each other by retrying in step. A semaphore, not a mutex, because a test that awaits can resume on another thread.
-		private readonly Semaphore _machineWideTurn = TakeTurn();
+		// The system clipboard has one holder at a time for the whole machine, and the test projects run in processes of their own. An
+		// exclusive lock file in the temp folder, which every process of a test run opens, keeps a second process out for as long as a test
+		// holds the clipboard, so two processes do not starve each other by retrying in step. The operating system releases the lock when its
+		// process ends, so a process that dies inside a test leaves no turn held, and the lock has no thread affinity, so a test that awaits
+		// can resume on another thread.
+		private static readonly TimeSpan s_turnTimeout = TimeSpan.FromSeconds(60.0);
+
+		private readonly FileStream _machineWideTurn = TakeTurn();
 
 		public ClipboardHost() => Clipboard = new TreeListFileClipboard(new Border());
 
-		public void Dispose() => _machineWideTurn.Release();
+		public void Dispose() => _machineWideTurn.Dispose();
 
-		private static Semaphore TakeTurn()
+		private static FileStream TakeTurn()
 		{
-			var turn = new Semaphore(initialCount: 1, maximumCount: 1, name: "Nickelony.Tests.SystemClipboard");
+			string path = Path.Combine(Path.GetTempPath(), "Nickelony.Tests.SystemClipboard.lock");
+			var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
-			if (!turn.WaitOne(TimeSpan.FromSeconds(60.0)))
+			while (true)
 			{
-				turn.Dispose();
-				throw new TimeoutException("Another test process kept the system clipboard for a minute.");
-			}
+				try
+				{
+					return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+				}
+				catch (IOException exception)
+				{
+					if (stopwatch.Elapsed >= s_turnTimeout)
+						throw new TimeoutException("Another test process kept the system clipboard for a minute.", exception);
 
-			return turn;
+					Thread.Sleep(50);
+				}
+			}
 		}
 #endif // AVALONIA
 
