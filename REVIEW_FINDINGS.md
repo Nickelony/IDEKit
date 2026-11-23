@@ -317,3 +317,47 @@ Gaps that the TombIDE consumer found, and what became of each.
   the panes of a new group when it first lays the group out, so the two share the room equally, and the Dock adapter
   of Avalonia, which the host did not ask for.
 - **Version.** `8416f1909` versions the packages `1.0.0-preview.62`, and `cad719b21` versions them `1.0.0-preview.63`.
+
+## 2026-11-23 (checkpoint review): 76cf15968..bd81a6ff4
+
+A read of the docking, message box, tree list and completion changes that the TombIDE consumer needed. The reviewer confirmed
+B1, B2 and B4 with probe tests before they were fixed.
+
+- **B1**, blocker. A panel placed by `AnchorId` replaced the pane of its anchor with a `LayoutPanel`. When the pane stood in a
+  `LayoutAnchorablePaneGroup`, which AvalonDock creates whenever the user docks a panel beside another, the replace was
+  a silent no-op, the anchor pane moved into a detached group, and neither panel stayed in the layout. Fixed in `8c33883db`: a
+  pane group gets a group of its own kind, as the drop target of AvalonDock makes. Tests put the anchor in a pane group
+  that stands in a row and in a column, for every relation, and check a restore of a layout that lacks the panel. The
+  cross-orientation cases fail against the old code.
+- **B2**, blocker. The WPF button label template drew a plain text block, so `"_Ja"` showed its underscore and the button
+  answered no access key. Fixed in `8a601f02d`: the template uses an access text with the bound text and foreground. A
+  test checks that the labels sit in access texts and that no plain text block shows an underscore. It does not read the
+  drawn text, because an access text of a control that no window shows keeps the underscore in WPF too.
+- **B3**, should-fix. The Avalonia tree list rows dropped the subscription that `Bind` returned for each label text
+  block, and the Avalonia message text did the same, so a removed block stayed subscribed for the life of the row or the
+  content. Fixed in `95064b554` (tree list) and `8a601f02d` (message text): the seam returns the subscription, and the
+  owner disposes it when the block leaves. The WPF binding holds its source weakly, so it returns nothing. Tests drop a block
+  and check that it is collectable; they fail without the fix.
+- **B4**, should-fix. The lookup that lets a panel placed by side join the pane of another panel on its side included
+  panels that an anchor placed, whose `Side` is only a fallback, so `outline` on the left became a tab of the bottom
+  output pane. Fixed in `8c33883db`: the lookup skips anchored panels. A test fails against the old code.
+- **B5**, should-fix. `ApplyPendingSelection` ran every dispatcher job at the loaded priority or above inside the Tab and
+  Enter key handler. Fixed in `e269057b7`: the seam selects the first item of the list box, which the filtering list has
+  filled already, and leaves the engine's selection job to run later, so the item can differ from the best match of the
+  engine only in the moment before that job. It replaces the pump that the fix of **C1** added. A test queues a job,
+  presses the key before the initial selection and checks that the job has not run; it fails against the old code.
+- **B6**, nit. The `RestorePanels` remarks said a missing panel is added "at its own side". Fixed in `8c33883db`: they name
+  the anchor case.
+- **B7**, nit. The default panel size `250` stood in two files. Fixed in `8c33883db`: `DockedPanel.DefaultSize` is an
+  internal constant that the property and the placement read.
+- **B8**, nit. Repeated `OpenBeside` calls stack new groups. Not changed in behavior, because a host that keeps its group
+  and opens later lookups through `Open` has no stacking, and an option would only restate that. Documented in `d87c3f0c1`: the
+  remarks and the tabs guide say that every call makes a new group and that a host reuses the group of the first tab.
+- **B9**, nit. The AvalonDock relation tests carried the `InteractiveWindow` category, which the build workflow deselects, and
+  the WPF foreground tests read a value source that cannot see an access text. Fixed in `8c33883db`: the test host can
+  leave its window hidden, so the relation tests, which read the layout model only, run in the workflow (30 tests of that
+  project pass under the workflow filter, where none did), and the test that floats a panel keeps the category. The access
+  key test of **B2** reads the visual tree, not the value source.
+- **B10**, nit. The comment of `RequestAttemptRunner.RecordTimeout` stated the cap of the due moment unclearly. Fixed in
+  `1514c3e4e`.
+- **Version.** `0e47c11e6` versions the packages `1.0.0-preview.64`.
