@@ -71,7 +71,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <item>
 /// <description>
 /// With an <see cref="IconFactory"/>, each segment and each entry of a list shows the icon of its symbol
-/// before its name.
+/// before its name, and the function runs for each segment on every path that is shown and for each entry on every
+/// opening of a list.
 /// </description>
 /// </item>
 /// <item><description>The bar must be created and used on the thread that owns it.</description></item>
@@ -138,8 +139,18 @@ public sealed partial class BreadcrumbBar
 	/// <para>
 	/// The function returns an element, or an image (an <c>ImageSource</c> in WPF and an <c>IImage</c> in Avalonia)
 	/// that the bar draws at 16 by 16, or <see langword="null"/> for a symbol that has no icon. It runs on the thread
-	/// of the bar, once for the segment and once for the entry of the symbol in a list, so it returns a new element
-	/// for each call; an image may be shared.
+	/// of the bar, so it returns a new element for each call; an image may be shared.
+	/// </para>
+	/// <para>
+	/// The bar calls the function once for each segment on every build of the segments, which every
+	/// <see cref="ShowPath"/> does, and once for each sibling of the segment on every opening of its list, which
+	/// builds an entry for each sibling without virtualization. A file of 500 top-level functions therefore asks for
+	/// 500 icons at each opening, so a host caches one image for each kind and returns it for every call.
+	/// </para>
+	/// <para>
+	/// An exception that the function throws is not caught: it leaves <see cref="ShowPath"/> or the opening of the list
+	/// to its caller, as the icon factory of the tree list does, so the function returns <see langword="null"/>
+	/// for a symbol that it cannot draw.
 	/// </para>
 	/// <para>
 	/// A change builds the segments on show again.

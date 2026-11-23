@@ -214,8 +214,11 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
   host sets them on the bar.
 - A separator shows the `Separator` text, and changing it builds the segments again.
 - A host that sets `BreadcrumbBar.IconFactory` shows an icon before the name of each segment and of each entry of a
-  list. The function returns an element or an image for a symbol, or `null` for a symbol without one, and it runs
-  once for the segment and once for the entry of the symbol in a list.
+  list. The function returns an element or an image for a symbol, or `null` for a symbol without one. The bar calls
+  it for each segment on every `ShowPath`, and for each sibling of a segment on every opening of its list, with no
+  virtualization, so a file of 500 top-level functions asks for 500 icons at each opening, and a host caches one image
+  for each kind. A function that throws is not caught: the exception leaves `ShowPath` or the opening of the list,
+  as it does for the `IconFactory` of the tree list, so a symbol that cannot be drawn returns `null`.
 - The colors come from the keys of `LanguageFeaturesResourceKeys` that start with `BreadcrumbBar`, so a switch
   of the theme variant restyles the bar with no call.
 - The segments take no keyboard focus, but the list of a segment is a context menu, which takes it while the

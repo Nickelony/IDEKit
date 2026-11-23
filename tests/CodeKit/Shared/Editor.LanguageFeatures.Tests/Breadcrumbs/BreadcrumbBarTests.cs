@@ -320,6 +320,16 @@ public sealed class BreadcrumbBarTests
 	}
 
 	[TestMethod]
+	public void IconFactory_ThatThrows_LeavesShowPathToTheCaller()
+	{
+		DocumentSymbol symbol = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		var bar = new BreadcrumbBar { IconFactory = _ => throw new InvalidOperationException("No icon.") };
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => bar.ShowPath([new DocumentSymbolPathSegment(symbol, [symbol])]));
+	}
+
+	[TestMethod]
 	public void IconFactory_ForASymbol_ShowsTheIconBeforeTheNameOfItsSegmentAndInItsEntryOfTheList()
 	{
 		DocumentSymbol first = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
@@ -353,7 +363,11 @@ public sealed class BreadcrumbBarTests
 
 		Assert.IsInstanceOfType<Border>(((MenuItem)menu.Items[0]).Icon);
 		Assert.IsNull(((MenuItem)menu.Items[1]).Icon, "A symbol that has no icon shows none.");
-		Assert.AreEqual(3, created.Count, "The factory ran once for the segment and once for each entry.");
+		Assert.AreEqual(3, created.Count, "The factory ran once for the segment and once for each entry of one opening.");
+
+		bar.CreateMenu(segment);
+
+		Assert.AreEqual(5, created.Count, "Every opening of the list asks for the icon of each sibling again.");
 
 		bar.IconFactory = null;
 
