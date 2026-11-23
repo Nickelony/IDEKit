@@ -9,8 +9,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The color theme import maps the keys of a Visual Studio Code theme file to keys of the editor holder, and the colors
-/// that it uses for a key that a file leaves out are the Dark and Light values of the theme files, so the table
+/// The color theme import maps the keys of a Visual Studio Code theme file to keys of the editor, language-feature and Markdown
+/// holders, and the colors that it uses for a key that a file leaves out are the Dark and Light values of the theme files, so the table
 /// of the reader, the holder, the engines and the theming guide stay one list.
 /// </summary>
 /// <remarks>
@@ -23,40 +23,56 @@ public sealed partial class LooklessParityGuardTests
 	private static readonly Regex s_importMapping = ImportMapping();
 
 	[TestMethod]
-	public void EveryKeyOfTheColorThemeImportIsAKeyOfTheEditorHolderWithTheColorsOfBothThemes()
+	public void EveryKeyOfTheColorThemeImportIsAKeyOfAHolderWithTheColorsOfBothThemes()
 	{
 		var mappings = ReadImportMappings().Select(mapping => (mapping.Key, mapping.Dark, mapping.Light)).ToList();
 
-		LooklessPackage editor = Packages().Single(package => package.Name == "Nickelony.CodeKit.Editor");
-		HashSet<string> holderKeys = [.. KeysOf(editor.Holder!).Keys];
+		// A key belongs to the package whose holder declares it, and the theme files of that package hold its colors.
+		string[] importedPackages = ["Nickelony.CodeKit.Editor", "Nickelony.CodeKit.LanguageFeatures", "Nickelony.CodeKit.Markdown"];
 
+		List<(LooklessPackage Package, HashSet<string> Keys)> holders =
+		[
+			.. Packages()
+				.Where(package => importedPackages.Contains(package.Name))
+				.Select(package => (package, new HashSet<string>(KeysOf(package.Holder!).Keys))),
+		];
+
+		Assert.HasCount(importedPackages.Length, holders, "A package that the import colors has no holder that the guard can read.");
+
+		Dictionary<string, (string Engine, string Variant, Dictionary<string, uint> Colors)[]> themes = [];
 		List<string> violations = [];
 
-		foreach (
-			(string engine, Dictionary<string, uint> dark, Dictionary<string, uint> light) in new[]
-			{
-				("WPF", ThemeColorsOfWpf(editor, "Dark"), ThemeColorsOfWpf(editor, "Light")),
-				("Avalonia", ThemeColorsOfAvalonia(editor, "Dark"), ThemeColorsOfAvalonia(editor, "Light")),
-			}
-		)
+		foreach ((string key, string darkText, string lightText) in mappings)
 		{
-			foreach ((string key, string darkText, string lightText) in mappings)
-			{
-				if (!holderKeys.Contains(key))
-				{
-					violations.Add($"{key}: the reader maps it, and the editor holder declares no such key.");
-					break;
-				}
+			LooklessPackage[] owners = [.. holders.Where(holder => holder.Keys.Contains(key)).Select(holder => holder.Package)];
 
-				foreach (
-					(string variant, string text, Dictionary<string, uint> colors) in new[] { ("Dark", darkText, dark), ("Light", lightText, light) }
-				)
-				{
-					if (!colors.TryGetValue(key, out uint expected))
-						violations.Add($"{key}: the {engine} {variant} theme defines no color for the key.");
-					else if (ParseThemeColor(text) is not uint actual || actual != expected)
-						violations.Add($"{key}: the reader holds {text} for {variant} and the {engine} {variant} theme holds #{expected:X8}.");
-				}
+			if (owners.Length != 1)
+			{
+				violations.Add($"{key}: the reader maps it, and {owners.Length} holders of the imported packages declare such a key.");
+				continue;
+			}
+
+			LooklessPackage owner = owners[0];
+
+			if (!themes.TryGetValue(owner.Name, out (string Engine, string Variant, Dictionary<string, uint> Colors)[]? ownerThemes))
+			{
+				themes[owner.Name] = ownerThemes =
+				[
+					("WPF", "Dark", ThemeColorsOfWpf(owner, "Dark")),
+					("WPF", "Light", ThemeColorsOfWpf(owner, "Light")),
+					("Avalonia", "Dark", ThemeColorsOfAvalonia(owner, "Dark")),
+					("Avalonia", "Light", ThemeColorsOfAvalonia(owner, "Light")),
+				];
+			}
+
+			foreach ((string engine, string variant, Dictionary<string, uint> colors) in ownerThemes)
+			{
+				string text = variant == "Dark" ? darkText : lightText;
+
+				if (!colors.TryGetValue(key, out uint expected))
+					violations.Add($"{key}: the {engine} {variant} theme defines no color for the key.");
+				else if (ParseThemeColor(text) is not uint actual || actual != expected)
+					violations.Add($"{key}: the reader holds {text} for {variant} and the {engine} {variant} theme holds #{expected:X8}.");
 			}
 		}
 

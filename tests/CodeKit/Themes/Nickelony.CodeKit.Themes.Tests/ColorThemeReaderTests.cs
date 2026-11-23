@@ -160,6 +160,58 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(lightSelection, theme.Colors["EditorSurfaceSelectionBrush"]);
 	}
 
+	[TestMethod]
+	public void Read_TheKeysOfTheBreadcrumbStickyScrollHoverSuggestLinkAndCodeBlock_ColorTheSurfacesBesideTheEditor()
+	{
+		ColorTheme theme = Read(
+			"""
+			{
+				"type": "dark",
+				"colors": {
+					"breadcrumb.background": "#102030",
+					"breadcrumb.foreground": "#A0B0C0",
+					"editorStickyScroll.background": "#203040",
+					"editorHoverWidget.background": "#304050",
+					"editorHoverWidget.foreground": "#C0D0E0",
+					"editorSuggestWidget.background": "#405060",
+					"textLink.foreground": "#3FA9F5",
+					"textCodeBlock.background": "#0A0B0C",
+				},
+			}
+			"""
+		);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x20, 0x30), theme.Colors["BreadcrumbBarBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.Colors["BreadcrumbBarForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x30, 0x40), theme.Colors["StickyScrollStripBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x30, 0x40, 0x50), theme.Colors["FeaturePopupChromeBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xC0, 0xD0, 0xE0), theme.Colors["FeaturePopupChromeForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xC0, 0xD0, 0xE0), theme.Colors["MarkdownRendererForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x40, 0x50, 0x60), theme.Colors["CompletionPresenterPopupBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.Colors["FeaturePopupChromeLinkForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.Colors["MarkdownRendererLinkForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.Colors["DocumentLinkColorizerForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x0A, 0x0B, 0x0C), theme.Colors["MarkdownRendererCodeBackground"]);
+	}
+
+	[TestMethod]
+	public void Read_ABreadcrumbAndStickyScrollBackgroundThatTheFileLeavesOut_FollowTheEditorBackground()
+	{
+		ColorTheme theme = Read("""{ "type": "dark", "colors": { "editor.background": "#112233" } }""");
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.Colors["BreadcrumbBarBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.Colors["StickyScrollStripBackground"]);
+	}
+
+	[TestMethod]
+	public void Read_ALightFileWithoutTheKeysOfThePopups_TakesTheLightColorsOfThePackages()
+	{
+		ColorTheme theme = Read("""{ "type": "light" }""");
+
+		Assert.AreEqual(ArgbColor.FromRgb(0xF0, 0xF0, 0xF0), theme.Colors["MarkdownRendererCodeBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x00, 0x66, 0xCC), theme.Colors["FeaturePopupChromeLinkForeground"]);
+	}
+
 	[DataRow("#1E1E1E", ColorThemeKind.Dark, DisplayName = "DarkGrey")]
 	[DataRow("#000000", ColorThemeKind.Dark, DisplayName = "Black")]
 	[DataRow("#7F7F7F", ColorThemeKind.Dark, DisplayName = "JustBelowTheMiddle")]

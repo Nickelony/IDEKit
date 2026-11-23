@@ -177,8 +177,11 @@ guide describes.
 `EditorThemeColorApplier.Apply` writes each color as a solid brush under its key, as the override of [a few
 keys](#change-a-few-keys) does, so it outranks the Light and Dark entries. The drawn surfaces and the styles
 follow the write without a redraw by the host. The handle that `Apply` returns puts back what the write
-replaced, so disposing it returns the editors to the theme variant. A name in the map that no key of
-`EditorResourceKeys` carries is skipped.
+replaced, so disposing it returns the editors to the theme variant. The map also colors the breadcrumb bar, the sticky
+scroll strip, the hover and signature popup, the completion popup, the code-action menu, the inline decorations and
+the rendered Markdown, so one `Apply` themes every surface beside the editor. A name that no key of
+`EditorResourceKeys`, of `LanguageFeaturesResourceKeys` or of `MarkdownResourceKeys` carries is skipped, and so is a
+name of a package that the application does not ship.
 
 ### The keys that an import writes
 
@@ -224,6 +227,41 @@ compares the Dark and Light colors of each key that the reader uses with the ent
 | `diffEditor.insertedTextBackground` | `DiffPanelAddedWordBrush` | Keeps the alpha |
 | `diffEditor.removedLineBackground` | `DiffPanelRemovedLineBrush` | Keeps the alpha |
 | `diffEditor.removedTextBackground` | `DiffPanelRemovedWordBrush` | Keeps the alpha |
+| `breadcrumb.background`, then `editor.background` | `BreadcrumbBarBackground` | Composes over the background |
+| `breadcrumb.foreground` | `BreadcrumbBarForeground` | Composes over the background |
+| `toolbar.hoverBackground` | `BreadcrumbBarSegmentBackgroundHover` | Keeps the alpha |
+| `toolbar.activeBackground` | `BreadcrumbBarSegmentBackgroundPressed` | Keeps the alpha |
+| `breadcrumbPicker.background`, then `editorWidget.background` | `BreadcrumbBarMenuBackground` | Composes over the background |
+| `editorWidget.foreground` | `BreadcrumbBarMenuForeground` | Composes over the background |
+| `editorWidget.border` | `BreadcrumbBarMenuBorderBrush` | Composes over the background |
+| `editorStickyScroll.background`, then `editor.background` | `StickyScrollStripBackground` | Composes over the background |
+| `editor.foreground` | `StickyScrollStripForeground` | Composes over the background |
+| `editorHoverWidget.background` | `FeaturePopupChromeBackground` | Composes over the background |
+| `editorHoverWidget.foreground` | `FeaturePopupChromeForeground` | Composes over the background |
+| `textLink.foreground` | `FeaturePopupChromeLinkForeground` | Composes over the background |
+| `editorHoverWidget.border` | `FeaturePopupChromeBorderBrush` | Composes over the background |
+| `editorSuggestWidget.background` | `CompletionPresenterPopupBackground` | Composes over the background |
+| `editorSuggestWidget.foreground` | `CompletionPresenterPopupForeground` | Composes over the background |
+| `editorSuggestWidget.border` | `CompletionPresenterPopupBorderBrush` | Composes over the background |
+| `editorSuggestWidget.background` | `CompletionPresenterTooltipBackground` | Composes over the background |
+| `editorSuggestWidget.foreground` | `CompletionPresenterTooltipForeground` | Composes over the background |
+| `editorSuggestWidget.border` | `CompletionPresenterTooltipBorderBrush` | Composes over the background |
+| `editorActionList.background`, then `editorWidget.background` | `CodeActionPresenterMenuBackground` | Composes over the background |
+| `editorActionList.foreground`, then `editorWidget.foreground` | `CodeActionPresenterMenuForeground` | Composes over the background |
+| `editorWidget.border` | `CodeActionPresenterMenuBorderBrush` | Composes over the background |
+| `editor.wordHighlightTextBackground` | `DocumentHighlightRendererTextBrush` | Keeps the alpha |
+| `editor.wordHighlightBackground` | `DocumentHighlightRendererReadBrush` | Keeps the alpha |
+| `editor.wordHighlightStrongBackground` | `DocumentHighlightRendererWriteBrush` | Keeps the alpha |
+| `editorInlayHint.foreground` | `InlayHintGeneratorForeground` | Composes over the background |
+| `editor.inlineValuesForeground` | `InlineValueGeneratorForeground` | Composes over the background |
+| `editorGhostText.foreground` | `InlineCompletionGeneratorForeground` | Composes over the background |
+| `editorCodeLens.foreground` | `CodeLensControllerFactoryLensForeground` | Composes over the background |
+| `editorLink.activeForeground`, then `textLink.foreground` | `DocumentLinkColorizerForeground` | Composes over the background |
+| `editorHoverWidget.foreground`, then `editor.foreground` | `MarkdownRendererForeground` | Composes over the background |
+| `textLink.foreground` | `MarkdownRendererLinkForeground` | Composes over the background |
+| `textBlockQuote.border` | `MarkdownRendererBorderBrush` | Composes over the background |
+| `textCodeBlock.background` | `MarkdownRendererCodeBackground` | Composes over the background |
+| `descriptionForeground` | `MarkdownRendererMutedForeground` | Composes over the background |
 
 The colors of the workbench, such as the tree list, the tabs, the quick pick and the message box, are not
 read, and neither are the fonts of a theme or a `tokenColors` that names a TextMate theme file instead of

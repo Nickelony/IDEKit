@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.Themes;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A mapping names the theme resource key by the name of its property in <c>EditorResourceKeys</c>,
+/// A mapping names the theme resource key by the name of its property in the key holder of the package
+/// that owns it (<c>EditorResourceKeys</c>, <c>LanguageFeaturesResourceKeys</c> or <c>MarkdownResourceKeys</c>),
 /// which is also the key string, so the neutral map holds no engine type. A mapping lists the keys of the file
 /// in order of preference. A key that the file leaves out takes its Dark and Light values from the theme files
 /// of the package that owns the key.
@@ -87,6 +88,55 @@ internal static class EditorColorMap
 		Overlay(key: "DiffPanelAddedWordBrush", sources: "diffEditor.insertedTextBackground", dark: "#802EA043", light: "#702EA043"),
 		Overlay(key: "DiffPanelRemovedLineBrush", sources: "diffEditor.removedLineBackground", dark: "#40F85149", light: "#30F85149"),
 		Overlay(key: "DiffPanelRemovedWordBrush", sources: "diffEditor.removedTextBackground", dark: "#80F85149", light: "#70F85149"),
+
+		Composed(key: "BreadcrumbBarBackground", sources: "breadcrumb.background|editor.background", dark: "#1E1E1E", light: "#FFFFFF"),
+		Composed(key: "BreadcrumbBarForeground", sources: "breadcrumb.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Overlay(key: "BreadcrumbBarSegmentBackgroundHover", sources: "toolbar.hoverBackground", dark: "#28808080", light: "#28808080"),
+		Overlay(key: "BreadcrumbBarSegmentBackgroundPressed", sources: "toolbar.activeBackground", dark: "#40808080", light: "#40808080"),
+		Composed(key: "BreadcrumbBarMenuBackground", sources: "breadcrumbPicker.background|editorWidget.background", dark: "#252526", light: "#FFFFFF"),
+		Composed(key: "BreadcrumbBarMenuForeground", sources: "editorWidget.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "BreadcrumbBarMenuBorderBrush", sources: "editorWidget.border", dark: "#555555", light: "#A0A0A0"),
+		Composed(key: "StickyScrollStripBackground", sources: "editorStickyScroll.background|editor.background", dark: "#1E1E1E", light: "#FFFFFF"),
+		Composed(key: "StickyScrollStripForeground", sources: "editor.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "FeaturePopupChromeBackground", sources: "editorHoverWidget.background", dark: "#252526", light: "#FFFFFF"),
+		Composed(key: "FeaturePopupChromeForeground", sources: "editorHoverWidget.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "FeaturePopupChromeLinkForeground", sources: "textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
+		Composed(key: "FeaturePopupChromeBorderBrush", sources: "editorHoverWidget.border", dark: "#555555", light: "#A0A0A0"),
+		Composed(key: "CompletionPresenterPopupBackground", sources: "editorSuggestWidget.background", dark: "#252526", light: "#FFFFFF"),
+		Composed(key: "CompletionPresenterPopupForeground", sources: "editorSuggestWidget.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "CompletionPresenterPopupBorderBrush", sources: "editorSuggestWidget.border", dark: "#555555", light: "#A0A0A0"),
+		Composed(key: "CompletionPresenterTooltipBackground", sources: "editorSuggestWidget.background", dark: "#252526", light: "#FFFFFF"),
+		Composed(key: "CompletionPresenterTooltipForeground", sources: "editorSuggestWidget.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "CompletionPresenterTooltipBorderBrush", sources: "editorSuggestWidget.border", dark: "#555555", light: "#A0A0A0"),
+
+		Composed(
+			key: "CodeActionPresenterMenuBackground",
+			sources: "editorActionList.background|editorWidget.background",
+			dark: "#252526",
+			light: "#FFFFFF"
+		),
+
+		Composed(
+			key: "CodeActionPresenterMenuForeground",
+			sources: "editorActionList.foreground|editorWidget.foreground",
+			dark: "#D4D4D4",
+			light: "#1E1E1E"
+		),
+
+		Composed(key: "CodeActionPresenterMenuBorderBrush", sources: "editorWidget.border", dark: "#555555", light: "#A0A0A0"),
+		Overlay(key: "DocumentHighlightRendererTextBrush", sources: "editor.wordHighlightTextBackground", dark: "#40A0A0A0", light: "#38808080"),
+		Overlay(key: "DocumentHighlightRendererReadBrush", sources: "editor.wordHighlightBackground", dark: "#583794FF", light: "#4858AAFF"),
+		Overlay(key: "DocumentHighlightRendererWriteBrush", sources: "editor.wordHighlightStrongBackground", dark: "#70CCA700", light: "#58E2A52C"),
+		Composed(key: "InlayHintGeneratorForeground", sources: "editorInlayHint.foreground", dark: "#969696", light: "#808080"),
+		Composed(key: "InlineValueGeneratorForeground", sources: "editor.inlineValuesForeground", dark: "#969696", light: "#808080"),
+		Composed(key: "InlineCompletionGeneratorForeground", sources: "editorGhostText.foreground", dark: "#8C8C8C", light: "#808080"),
+		Composed(key: "CodeLensControllerFactoryLensForeground", sources: "editorCodeLens.foreground", dark: "#919191", light: "#808080"),
+		Composed(key: "DocumentLinkColorizerForeground", sources: "editorLink.activeForeground|textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
+		Composed(key: "MarkdownRendererForeground", sources: "editorHoverWidget.foreground|editor.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "MarkdownRendererLinkForeground", sources: "textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
+		Composed(key: "MarkdownRendererBorderBrush", sources: "textBlockQuote.border", dark: "#454545", light: "#D9D9D9"),
+		Composed(key: "MarkdownRendererCodeBackground", sources: "textCodeBlock.background", dark: "#2D2D30", light: "#F0F0F0"),
+		Composed(key: "MarkdownRendererMutedForeground", sources: "descriptionForeground", dark: "#9D9D9D", light: "#737373"),
 	];
 
 	// The editor background is the backdrop of every other composed color, so it settles first.

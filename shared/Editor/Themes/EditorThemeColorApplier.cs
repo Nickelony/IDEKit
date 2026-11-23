@@ -22,13 +22,16 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// Each entry of the map names a key of <see cref="EditorResourceKeys"/> and gives its color, which the applier writes
+/// Each entry of the map names a key of one of the holders below and gives its color, which the applier writes
 /// as a solid brush under that key.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A name that is no key of the holder is skipped, so one map can serve the key holders of several packages.
+/// A name that is no key of a holder is skipped.
+/// The holders are <see cref="EditorResourceKeys"/> and, when the application ships the package,
+/// the key holder of the language features and the one of the Markdown renderer, so one map colors the breadcrumb bar,
+/// the sticky scroll strip, the hover, the completion popup and the rendered Markdown as well as the editor.
 /// </description>
 /// </item>
 /// <item>
@@ -55,9 +58,20 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// </remarks>
 public static class EditorThemeColorApplier
 {
+	private static readonly (string Package, string Holder)[] s_siblingHolders =
+	[
+		("LanguageFeatures", "LanguageFeaturesResourceKeys"),
+		("Markdown", "MarkdownResourceKeys"),
+	];
+
+	private static readonly Lazy<List<Type>> s_holders = new(FindHolders);
+
 	/// <summary>Writes each color of the map as a brush under its key.</summary>
 	/// <param name="resources">The resources that receive the brushes.</param>
-	/// <param name="colors">The colors keyed by the name of a key of <see cref="EditorResourceKeys"/>.</param>
+	/// <param name="colors">
+	/// The colors keyed by the name of a key of <see cref="EditorResourceKeys"/>,
+	/// of <c>LanguageFeaturesResourceKeys</c> or of <c>MarkdownResourceKeys</c>.
+	/// </param>
 	/// <returns>
 	/// A handle that puts back what the write replaced and removes what it added; disposing it twice does nothing.
 	/// </returns>
@@ -70,7 +84,7 @@ public static class EditorThemeColorApplier
 
 		foreach ((string name, ArgbColor color) in colors)
 		{
-			if (typeof(EditorResourceKeys).GetProperty(name, BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is not { } key)
+			if (FindKey(name) is not { } key)
 				continue;
 
 			overwritten.Add(new OverwrittenEntry(key, Contains(resources, key, out object? previous), previous));
@@ -78,6 +92,40 @@ public static class EditorThemeColorApplier
 		}
 
 		return new Lease(resources, overwritten);
+	}
+
+	// The packages of the language features and of the Markdown renderer reference this one, so their key holders are found by name. A
+	// package that the application does not ship has no holder, and its names are skipped.
+	private static List<Type> FindHolders()
+	{
+#if AVALONIA
+		const string Engine = "Avalonia";
+#else
+		const string Engine = "Wpf";
+#endif // AVALONIA
+
+		List<Type> holders = [typeof(EditorResourceKeys)];
+
+		foreach ((string package, string holder) in s_siblingHolders)
+		{
+			string assembly = $"Nickelony.CodeKit.{package}.{Engine}";
+
+			if (Type.GetType($"{assembly}.{holder}, {assembly}", throwOnError: false) is { } type)
+				holders.Add(type);
+		}
+
+		return holders;
+	}
+
+	private static object? FindKey(string name)
+	{
+		foreach (Type holder in s_holders.Value)
+		{
+			if (holder.GetProperty(name, BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is { } key)
+				return key;
+		}
+
+		return null;
 	}
 
 	private static bool Contains(ResourceDictionary resources, object key, out object? value)
