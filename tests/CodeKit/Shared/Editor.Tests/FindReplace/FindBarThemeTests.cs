@@ -9,7 +9,6 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
@@ -59,20 +58,7 @@ public sealed class FindBarThemeTests
 
 		using (TestHost.Realize(bar))
 		{
-#if AVALONIA
-			DispatcherTestHelpers.PumpUntilIdle();
-#else
-			// A control that no window shows applies the template of a nested control only when that control is realized as well.
-			for (int pass = 0; pass < 2; pass++)
-			{
-				foreach (FrameworkElement part in TestHost.FindVisualDescendants<FrameworkElement>(bar).ToArray())
-					_ = part.ApplyTemplate();
-			}
-
-			bar.Measure(new Size(800.0, 600.0));
-			bar.Arrange(new Rect(0.0, 0.0, 800.0, 600.0));
-			bar.UpdateLayout();
-#endif // AVALONIA
+			HostTextBlockStyle.LayOut(bar);
 
 			Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(bar).Any(static block => block.GetType() == typeof(TextBlock)), "The buttons draw their glyphs as text.");
 			Assert.IsEmpty(HostTextBlockStyle.Offenders(bar), "The text takes the foreground of its button from the bar.");

@@ -16,7 +16,8 @@ namespace Nickelony.Testing;
 /// </para>
 /// <para>
 /// An implicit style applies to the exact type <see cref="TextBlock"/> only, so a text block of a subclass is not
-/// counted, and a text block without text draws nothing.
+/// counted, a text block without text draws nothing, and a text block whose template sets its style to <see langword="null"/>
+/// takes no implicit style.
 /// </para>
 /// </remarks>
 internal static class HostTextBlockStyle
@@ -24,6 +25,25 @@ internal static class HostTextBlockStyle
 	/// <summary>Stands for the host style, which a WPF test cannot install without an application.</summary>
 	/// <returns>A scope that does nothing.</returns>
 	public static IDisposable Install() => NullScope.Instance;
+
+	/// <summary>Applies the templates below an element that no window shows, and lays it out, so its text blocks exist.</summary>
+	/// <param name="root">The element to lay out.</param>
+	/// <remarks>
+	/// A control that no window shows applies the template of a nested control only when that control is applied as
+	/// well, and a content presenter makes its content when it is applied.
+	/// </remarks>
+	public static void LayOut(FrameworkElement root)
+	{
+		for (int pass = 0; pass < 3; pass++)
+		{
+			foreach (FrameworkElement part in WpfToolkitTestHost.FindVisualDescendants<FrameworkElement>(root).ToArray())
+				_ = part.ApplyTemplate();
+		}
+
+		root.Measure(new Size(800.0, 600.0));
+		root.Arrange(new Rect(0.0, 0.0, 800.0, 600.0));
+		root.UpdateLayout();
+	}
 
 	/// <summary>Finds the text blocks below the element that draw with a foreground that a host style would override.</summary>
 	/// <param name="root">The element to search, which is laid out.</param>
@@ -33,12 +53,17 @@ internal static class HostTextBlockStyle
 			.. WpfToolkitTestHost
 				.FindVisualDescendants<TextBlock>(root)
 				.Where(static block => block.GetType() == typeof(TextBlock) && !string.IsNullOrEmpty(block.Text))
-				.Where(static block => !IsSetByTheControl(block)),
+				.Where(static block => !IsSetByTheControl(block) && !IgnoresImplicitStyles(block)),
 		];
 
 	// The values that a template or the element sets outrank an implicit style, and everything below them, an inherited value included, loses to it.
 	private static bool IsSetByTheControl(TextBlock block) =>
 		DependencyPropertyHelper.GetValueSource(block, TextBlock.ForegroundProperty).BaseValueSource is BaseValueSource.Local or BaseValueSource.ParentTemplate;
+
+	// A template that sets the style of a text block to null keeps the implicit style from applying.
+	private static bool IgnoresImplicitStyles(TextBlock block) =>
+		block.Style is null
+		&& DependencyPropertyHelper.GetValueSource(block, FrameworkElement.StyleProperty).BaseValueSource is BaseValueSource.Local or BaseValueSource.ParentTemplate;
 
 	private sealed class NullScope : IDisposable
 	{

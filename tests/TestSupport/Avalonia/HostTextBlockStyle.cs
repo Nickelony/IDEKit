@@ -28,6 +28,10 @@ internal static class HostTextBlockStyle
 		return new Scope(styles, style);
 	}
 
+	/// <summary>Lays out a control that the headless window shows, so its text blocks exist.</summary>
+	/// <param name="root">The control to lay out.</param>
+	public static void LayOut(Control root) => root.UpdateLayout();
+
 	/// <summary>Finds the text blocks below the control that draw with the color of the host style.</summary>
 	/// <param name="root">The control to search, which is laid out.</param>
 	/// <returns>The text blocks whose foreground is the host color, which a control that binds its own foreground has none of.</returns>

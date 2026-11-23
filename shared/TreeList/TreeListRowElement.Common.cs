@@ -225,7 +225,7 @@ public sealed partial class TreeListRowElement
 			IconPart.Content = _iconGlyph;
 
 		if (LabelPart is not null)
-			ShowLabel(LabelPart, row);
+			ShowLabel(this, LabelPart, row);
 
 		if (BadgePart is not null)
 		{
@@ -236,13 +236,19 @@ public sealed partial class TreeListRowElement
 		}
 	}
 
-	private static void ShowLabel(StackPanel label, TreeListRow row)
+	private static void ShowLabel(TreeListRowElement owner, StackPanel label, TreeListRow row)
 	{
 		IReadOnlyList<string> segments = row.Descriptor.Segments.Count > 1 ? row.Descriptor.Segments : [row.Descriptor.Label];
 		int needed = (segments.Count * 2) - 1;
 
 		while (label.Children.Count < needed)
-			label.Children.Add(new TextBlock { VerticalAlignment = VerticalAlignment.Center });
+		{
+			var block = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+
+			// The text takes the foreground of the row, which an implicit TextBlock style of the host would override if the block inherited it.
+			TreeListSeam.BindForeground(block, owner);
+			label.Children.Add(block);
+		}
 
 		while (label.Children.Count > needed)
 			label.Children.RemoveAt(label.Children.Count - 1);

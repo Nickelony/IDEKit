@@ -73,6 +73,34 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
+	public void TheText_OfARow_IgnoresAnImplicitTextBlockStyleOfTheHost()
+	{
+		using IDisposable hostStyle = HostTextBlockStyle.Install();
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(
+			row: Item("a/b") with
+			{
+				IsExpandable = true,
+				IsSelected = true,
+				Descriptor = new TreeListItemDescriptor("a/b") { Segments = ["a", "b"], Decoration = new TreeListDecoration { Badge = "M" } },
+			},
+
+			layout: s_layout,
+			listHasFocus: true,
+			iconGlyph: "#"
+		);
+
+		HostTextBlockStyle.LayOut(row);
+
+		Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(row).Count() >= 4, "The badge, the expander, the icon and the label draw text.");
+		Assert.IsEmpty(HostTextBlockStyle.Offenders(row), "The text takes its foreground from the row.");
+	}
+
+	[TestMethod]
 	public void ARowBoundBeforeTheTemplate_ShowsItsTextOnceTheTemplateIsApplied()
 	{
 		using ViewTestHost host = new([]);

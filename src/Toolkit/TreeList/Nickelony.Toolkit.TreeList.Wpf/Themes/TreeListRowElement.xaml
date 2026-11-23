@@ -29,19 +29,31 @@
 						SnapsToDevicePixels="True"
 					>
 						<DockPanel LastChildFill="True">
-							<TextBlock x:Name="PART_Badge" Margin="8,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontWeight="SemiBold" />
+							<TextBlock
+								x:Name="PART_Badge"
+								Margin="8,0,8,0"
+								VerticalAlignment="Center"
+								DockPanel.Dock="Right"
+								FontWeight="SemiBold"
+								Foreground="{TemplateBinding Foreground}"
+							/>
 							<StackPanel Orientation="Horizontal">
 								<Border x:Name="PART_Indent" />
 								<TextBlock
 									x:Name="PART_Expander"
 									VerticalAlignment="Center"
+									Style="{x:Null}"
 									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}}"
 									TextAlignment="Center"
 								/>
 								<ContentPresenter x:Name="PART_Icon" VerticalAlignment="Center">
 									<ContentPresenter.ContentTemplate>
 										<DataTemplate>
-											<TextBlock Text="{Binding}" TextAlignment="Center" />
+											<TextBlock
+												Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type local:TreeListRowElement}}}"
+												Text="{Binding}"
+												TextAlignment="Center"
+											/>
 										</DataTemplate>
 									</ContentPresenter.ContentTemplate>
 								</ContentPresenter>

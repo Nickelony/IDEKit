@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -40,6 +41,10 @@ internal static class TreeListSeam
 		foreach ((string runText, bool isBold) in runs)
 			block.Inlines.Add(new Run(runText) { FontWeight = isBold ? FontWeights.Bold : FontWeights.Normal });
 	}
+
+	// Makes a text block draw with the foreground of an element, which it would otherwise inherit, so a TextBlock style of the host cannot override it.
+	internal static void BindForeground(TextBlock block, Control owner) =>
+		block.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(Control.Foreground)) { Source = owner });
 
 	internal static double GetWidth(Element element) => element.ActualWidth;
 

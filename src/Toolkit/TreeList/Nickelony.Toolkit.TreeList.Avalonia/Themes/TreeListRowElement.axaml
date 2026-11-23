@@ -60,12 +60,25 @@
 					BorderThickness="{TemplateBinding BorderThickness}"
 				>
 					<DockPanel LastChildFill="True">
-						<TextBlock Name="PART_Badge" Margin="8,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontWeight="SemiBold" />
+						<TextBlock
+							Name="PART_Badge"
+							Margin="8,0,8,0"
+							VerticalAlignment="Center"
+							DockPanel.Dock="Right"
+							FontWeight="SemiBold"
+							Foreground="{TemplateBinding Foreground}"
+						/>
 
 						<StackPanel Orientation="Horizontal">
 							<Border Name="PART_Indent" />
 							<TextBlock Name="PART_Expander" VerticalAlignment="Center" TextAlignment="Center" />
-							<ContentPresenter Name="PART_Icon" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+							<ContentPresenter Name="PART_Icon" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+								<ContentPresenter.ContentTemplate>
+									<DataTemplate x:DataType="x:String">
+										<TextBlock Foreground="{Binding $parent[local:TreeListRowElement].Foreground}" Text="{Binding}" />
+									</DataTemplate>
+								</ContentPresenter.ContentTemplate>
+							</ContentPresenter>
 							<StackPanel Name="PART_Label" VerticalAlignment="Center" Orientation="Horizontal" />
 						</StackPanel>
 					</DockPanel>
