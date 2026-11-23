@@ -297,4 +297,23 @@ Gaps that the TombIDE consumer found, and what became of each.
   the clock when the timeout is recorded, and a test reads a clock that lags the timers by a millisecond and fails
   without the fix. The eight loaded runs after the fix passed, where six of eight failed before it on this branch.
   `TimeoutReset_FromASupersededGeneration_DoesNotClearTheActiveStreak` did not fail in any run.
-- **Version.** `8416f1909` versions the packages `1.0.0-preview.62`.
+- **C8**, should-fix. `EditorLayout.Open` with `isPreview` replaces the preview tab of the target group, so a host that
+  opens a lookup into a new group beside its code (the "open to the side" pattern) first had to call `KeepOpen` on each
+  preview tab of the code group, or the lookup replaced the code tab of the user. TombIDE did that before it moved
+  the new tab with `MoveToNewGroup`. Fixed in `7049145e1`: `OpenBeside` makes the group beside another group and
+  opens the document in it, with the same `tag`, `activate` and `isPreview` as `Open`, so no other group is
+  touched. `Open` keeps its behavior. `EditorLayout` is engine-free, so the Dock and the AvalonDock adapters take
+  the method as it is. Tests check that the preview tab of the code group stays, that a later preview of the new
+  group replaces only its own preview tab, the activation, a document that another group shows already, a
+  floating area and the rejected arguments.
+- **C9**, should-fix. `EditorAvalonDockPresenter.AddPanel` placed a panel by side only, so a host that wanted panel B
+  below panel A, or as a tab of the group of A, wrote AvalonDock layout text and handed it to `RestorePanels`. Fixed in
+  `36ceb44c5`: a `DockedPanel` takes an `AnchorId` and a `Relation` (`DockedPanelRelationKind`: `Below`, `Above`,
+  `Left`, `Right` or `TabbedWith`). A docked anchor gets the panel in its column or row, with a group that
+  holds both panes where the column runs the other way. A hidden anchor counts while the pane it left is in the layout,
+  and an auto-hidden anchor makes the panel auto-hide on the same edge. A panel whose anchor is absent, or floats
+  (except for `TabbedWith`), stands on its side, and a restore places a panel that the saved text lacks beside its anchor.
+  Not changed: the size of a panel that starts a new row or column with its anchor, because AvalonDock resets the size of
+  the panes of a new group when it first lays the group out, so the two share the room equally, and the Dock adapter
+  of Avalonia, which the host did not ask for.
+- **Version.** `8416f1909` versions the packages `1.0.0-preview.62`, and `cad719b21` versions them `1.0.0-preview.63`.
