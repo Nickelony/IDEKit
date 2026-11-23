@@ -55,6 +55,7 @@
 						Source="{Binding Icon}"
 					/>
 					<TextBlock
+						Foreground="{Binding $parent[ContentPresenter].Foreground}"
 						Margin="16,0,0,0"
 						VerticalAlignment="Center"
 						DockPanel.Dock="Right"
@@ -64,8 +65,13 @@
 					/>
 					<StackPanel VerticalAlignment="Center" ClipToBounds="True">
 						<StackPanel Orientation="Horizontal">
-							<TextBlock Classes.deprecated="{Binding IsDeprecated}" local:QuickPickBox.HighlightRuns="{Binding TextRuns}" />
 							<TextBlock
+								Foreground="{Binding $parent[ContentPresenter].Foreground}"
+								Classes.deprecated="{Binding IsDeprecated}"
+								local:QuickPickBox.HighlightRuns="{Binding TextRuns}"
+							/>
+							<TextBlock
+								Foreground="{Binding $parent[ContentPresenter].Foreground}"
 								Margin="8,0,0,0"
 								IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
 								Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}"
@@ -73,6 +79,7 @@
 							/>
 						</StackPanel>
 						<TextBlock
+							Foreground="{Binding $parent[ContentPresenter].Foreground}"
 							IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}"
 							Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}"
 							Text="{Binding Detail}"
@@ -82,11 +89,21 @@
 			</DataTemplate>
 
 			<DataTemplate x:Key="SeparatorRow" x:DataType="local:QuickPickRowModel">
-				<TextBlock Margin="8,6,8,2" Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}" Text="{Binding Text}" />
+				<TextBlock
+					Foreground="{Binding $parent[ContentPresenter].Foreground}"
+					Margin="8,6,8,2"
+					Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}"
+					Text="{Binding Text}"
+				/>
 			</DataTemplate>
 
 			<DataTemplate x:Key="MessageRow" x:DataType="local:QuickPickRowModel">
-				<TextBlock Margin="8,6,8,6" Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}" Text="{Binding Text}" />
+				<TextBlock
+					Foreground="{Binding $parent[ContentPresenter].Foreground}"
+					Margin="8,6,8,6"
+					Opacity="{DynamicResource QuickPickBoxRowOpacityDimmed}"
+					Text="{Binding Text}"
+				/>
 			</DataTemplate>
 		</ControlTheme.Resources>
 

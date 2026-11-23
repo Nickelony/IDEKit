@@ -324,6 +324,43 @@ public sealed class QuickPickBoxTests
 	}
 
 	[TestMethod]
+	public void TheText_OfEveryKindOfRow_IgnoresAnImplicitTextBlockStyleOfTheHost()
+	{
+		var item = new QuickPickItem("save", "Save File")
+		{
+			Description = "File",
+			Detail = "Writes the document",
+			TrailingText = "Ctrl+S",
+			LabelHighlights = [new(0, 4)],
+		};
+
+		var box = new QuickPickBox
+		{
+			Rows =
+			[
+				Model(QuickPickRow.ForSeparator("Files")),
+				Model(QuickPickRow.ForItem(item)),
+				Model(QuickPickRow.ForMessage("No matching results")),
+			],
+		};
+
+		using IDisposable host = HostTextBlockStyle.Install();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		TestQuickPickInput.LayOut(box);
+		box.SetActiveRow(1);
+		TestQuickPickInput.LayOut(box);
+
+		Assert.IsEmpty(HostTextBlockStyle.Offenders(box), "The text takes the foreground of the box, and of the selected row, from the control.");
+
+		var selectedColor = ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowForegroundSelected));
+
+		foreach (var block in TestHost.FindVisualDescendants<TextBlock>(TestQuickPickInput.ContainerOf(box.List!, 1)))
+			Assert.AreEqual(selectedColor, ColorOf(block.Foreground), "The text of the selected row takes the selected foreground.");
+	}
+
+	[TestMethod]
 	public void ABoxThatAHostFillsItself_ShowsTheRowsOfItsOwnModelsWithoutAPresenter()
 	{
 		var item = new QuickPickItem("save", "Save File") { TrailingText = "Ctrl+S" };
