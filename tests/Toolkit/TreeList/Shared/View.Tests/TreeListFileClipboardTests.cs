@@ -82,9 +82,27 @@ public sealed class TreeListFileClipboardTests
 
 		public void Dispose() => _window.Dispose();
 #else
+		// The system clipboard has one holder at a time for the whole machine, and the test projects run in processes of their own. A semaphore
+		// that every process of a test run shares keeps a second process out for as long as a test holds the clipboard, so two processes do not
+		// starve each other by retrying in step. A semaphore, not a mutex, because a test that awaits can resume on another thread.
+		private readonly Semaphore _machineWideTurn = TakeTurn();
+
 		public ClipboardHost() => Clipboard = new TreeListFileClipboard(new Border());
 
-		public void Dispose() { }
+		public void Dispose() => _machineWideTurn.Release();
+
+		private static Semaphore TakeTurn()
+		{
+			var turn = new Semaphore(initialCount: 1, maximumCount: 1, name: "Nickelony.Tests.SystemClipboard");
+
+			if (!turn.WaitOne(TimeSpan.FromSeconds(60.0)))
+			{
+				turn.Dispose();
+				throw new TimeoutException("Another test process kept the system clipboard for a minute.");
+			}
+
+			return turn;
+		}
 #endif // AVALONIA
 
 		public TreeListFileClipboard Clipboard { get; }
