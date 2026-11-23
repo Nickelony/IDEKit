@@ -17,6 +17,8 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.Avalonia\Nickelony.CodeKit.LanguageFeatures.Avalonia.csproj" />
+		<!-- The completion tooltip shows the Markdown of the renderer, and the tests that read its colors need the renderer. -->
+		<ProjectReference Include="..\..\..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown.Avalonia\Nickelony.CodeKit.Markdown.Avalonia.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

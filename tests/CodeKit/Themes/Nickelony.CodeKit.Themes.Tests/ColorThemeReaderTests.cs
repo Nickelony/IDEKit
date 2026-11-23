@@ -228,6 +228,30 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
+	public void Read_ADescribedSuggestWidget_WritesTheKeysOfTheMarkdownOfItsTooltipFromTheFileAndFromTheKindOfTheTheme()
+	{
+		ColorTheme theme = Read(
+			"""{ "type": "light", "colors": { "editorSuggestWidget.background": "#EEEEEE", "textCodeBlock.background": "#E0E0E0" } }"""
+		);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0xE0, 0xE0, 0xE0), theme.Colors["CompletionPresenterTooltipCodeBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x00, 0x66, 0xCC), theme.Colors["CompletionPresenterTooltipLinkForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xD9, 0xD9, 0xD9), theme.Colors["CompletionPresenterTooltipDividerBrush"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x73, 0x73, 0x73), theme.Colors["CompletionPresenterTooltipMutedForeground"]);
+	}
+
+	[TestMethod]
+	public void Read_ADescribedHover_LeavesTheKeysOfTheMarkdownOfTheCompletionTooltipOut()
+	{
+		ColorTheme theme = Read(
+			"""{ "type": "dark", "colors": { "editorHoverWidget.foreground": "#DCDCDC", "textCodeBlock.background": "#0A0A0A" } }"""
+		);
+
+		Assert.IsFalse(theme.Colors.Keys.Any(key => key.StartsWith("CompletionPresenterTooltip", StringComparison.Ordinal)));
+		Assert.AreEqual(ArgbColor.FromRgb(0x0A, 0x0A, 0x0A), theme.Colors["MarkdownRendererCodeBackground"]);
+	}
+
+	[TestMethod]
 	public void Read_ADescribedStickyScrollStrip_TakesItsTextFromTheEditorForegroundOfTheFile()
 	{
 		ColorTheme theme = Read(
@@ -339,6 +363,10 @@ public sealed class ColorThemeReaderTests
 		"CompletionPresenterTooltipBackground",
 		"CompletionPresenterTooltipForeground",
 		"CompletionPresenterTooltipBorderBrush",
+		"CompletionPresenterTooltipLinkForeground",
+		"CompletionPresenterTooltipDividerBrush",
+		"CompletionPresenterTooltipCodeBackground",
+		"CompletionPresenterTooltipMutedForeground",
 	];
 
 	[TestMethod]

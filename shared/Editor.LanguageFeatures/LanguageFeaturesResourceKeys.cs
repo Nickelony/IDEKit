@@ -108,6 +108,25 @@ public static class LanguageFeaturesResourceKeys
 	public static ResourceKey CompletionPresenterTooltipBorderBrush { get; } =
 		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderBrush));
 
+	/// <summary>The color of the text of a link in the rendered Markdown documentation of the completion tooltip.</summary>
+	public static ResourceKey CompletionPresenterTooltipLinkForeground { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipLinkForeground));
+
+	/// <summary>
+	/// The brush that paints the lines of the rendered Markdown documentation of the completion tooltip: the bar of
+	/// a quote, the border of a table and of code, and a thematic break.
+	/// </summary>
+	public static ResourceKey CompletionPresenterTooltipDividerBrush { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipDividerBrush));
+
+	/// <summary>The background of the code in the rendered Markdown documentation of the completion tooltip.</summary>
+	public static ResourceKey CompletionPresenterTooltipCodeBackground { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipCodeBackground));
+
+	/// <summary>The color of the secondary text in the rendered Markdown documentation of the completion tooltip.</summary>
+	public static ResourceKey CompletionPresenterTooltipMutedForeground { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipMutedForeground));
+
 	/// <summary>The thickness of the border of the completion tooltip, as a <c>Thickness</c>.</summary>
 	public static ResourceKey CompletionPresenterTooltipBorderThickness { get; } =
 		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderThickness));

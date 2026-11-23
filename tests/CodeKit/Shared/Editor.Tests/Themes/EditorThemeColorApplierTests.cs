@@ -11,6 +11,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
@@ -235,6 +236,69 @@ public sealed class EditorThemeColorApplierTests
 
 		Assert.HasCount(1, resources);
 		Assert.AreSame(own, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
+	[TestMethod]
+	public void AliasKeys_TheValueOfTheSourceKey_ComesToTheElementUnderTheNameOfTheKey()
+	{
+		Border scope = new();
+		Brush source = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		scope.Resources[EditorResourceKeys.EditorSurfaceBackground] = source;
+
+		EditorThemeColorApplier.AliasKeys(
+			scope,
+			new Dictionary<string, string>
+			{
+				[nameof(EditorResourceKeys.EditorSurfaceForeground)] = nameof(EditorResourceKeys.EditorSurfaceBackground),
+			}
+		);
+
+		Assert.AreSame(source, scope.Resources[EditorResourceKeys.EditorSurfaceForeground]);
+	}
+
+	[TestMethod]
+	public void AliasKeys_ASourceThatChangedBetweenTwoCalls_ReplacesTheCopy()
+	{
+		Border scope = new();
+		Brush first = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		Brush second = new SolidColorBrush(Color.FromRgb(4, 5, 6));
+		Dictionary<string, string> aliases = new()
+		{
+			[nameof(EditorResourceKeys.EditorSurfaceForeground)] = nameof(EditorResourceKeys.EditorSurfaceBackground),
+		};
+
+		scope.Resources[EditorResourceKeys.EditorSurfaceBackground] = first;
+		EditorThemeColorApplier.AliasKeys(scope, aliases);
+
+		scope.Resources[EditorResourceKeys.EditorSurfaceBackground] = second;
+		EditorThemeColorApplier.AliasKeys(scope, aliases);
+
+		Assert.AreSame(second, scope.Resources[EditorResourceKeys.EditorSurfaceForeground]);
+	}
+
+	[TestMethod]
+	public void AliasKeys_ANameThatNoHolderCarries_IsSkipped()
+	{
+		Border scope = new();
+		scope.Resources[EditorResourceKeys.EditorSurfaceBackground] = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+
+		EditorThemeColorApplier.AliasKeys(
+			scope,
+			new Dictionary<string, string>
+			{
+				["NoSuchKey"] = nameof(EditorResourceKeys.EditorSurfaceBackground),
+				[nameof(EditorResourceKeys.EditorSurfaceForeground)] = "NoSuchSource",
+			}
+		);
+
+		Assert.HasCount(1, scope.Resources);
+	}
+
+	[TestMethod]
+	public void AliasKeys_NullArguments_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorThemeColorApplier.AliasKeys(null!, new Dictionary<string, string>()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorThemeColorApplier.AliasKeys(new Border(), null!));
 	}
 
 	[DataRow(typeof(FileLoadException))]

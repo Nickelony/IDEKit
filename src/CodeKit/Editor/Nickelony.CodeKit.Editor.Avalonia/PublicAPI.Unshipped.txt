@@ -479,6 +479,7 @@ static Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.operator ==(
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.ApplyStyle(AvaloniaEdit.TextEditor! editor) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.GetLineHeightRatio(AvaloniaEdit.TextEditor! editor) -> double
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.SetLineHeightRatio(AvaloniaEdit.TextEditor! editor, double value) -> void
+static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier.AliasKeys(Avalonia.Controls.Control! scope, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! aliases) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier.Apply(Avalonia.Controls.IResourceDictionary! resources, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! colors) -> System.IDisposable!
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblemProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisibleProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!

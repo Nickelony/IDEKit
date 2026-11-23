@@ -8,12 +8,14 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Avalonia.Controls;
 using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using TooltipContent = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -73,6 +75,17 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		Message = "Failed to resolve completion tooltip content."
 	)]
 	private static partial void LogTooltipResolutionFailed(ILogger logger, Exception? exception);
+
+	// The keys that the Markdown renderer reads, which this package cannot name because it references no renderer, each with the key of the
+	// tooltip that takes its place inside the tooltip.
+	private static readonly Dictionary<string, string> s_markdownKeys = new(StringComparer.Ordinal)
+	{
+		["MarkdownRendererForeground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground),
+		["MarkdownRendererLinkForeground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipLinkForeground),
+		["MarkdownRendererBorderBrush"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipDividerBrush),
+		["MarkdownRendererCodeBackground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipCodeBackground),
+		["MarkdownRendererMutedForeground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipMutedForeground),
+	};
 
 	private readonly PlacementMode _placement;
 	private readonly double _horizontalOffset;
@@ -419,9 +432,11 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		// The editor's stock selection-changed handler (which renders strings in a wrapping TextBlock) and this
 		// debounced path, which additionally awaits the description resolver and updates the presentation state,
 		// write this tooltip; reproduce the stock wrapping so the rendering matches.
+		TooltipContent? renderedMarkdown = null;
+
 		tooltip.Content = content switch
 		{
-			MarkupContent { Kind: MarkupKind.Markdown } markdown when BuildMarkdown(markdown.Value) is { } rendered => rendered,
+			MarkupContent { Kind: MarkupKind.Markdown } markdown when BuildMarkdown(markdown.Value) is { } rendered => renderedMarkdown = rendered,
 			MarkupContent markup => CreateText(markup.Value),
 			string text => CreateText(text),
 			_ => content,
@@ -438,6 +453,11 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 			tooltip.InvalidateMeasure();
 			tooltip.InvalidateVisual();
 		}
+
+		// The tooltip draws its own background, so its Markdown reads the colors of the tooltip and not the ones that the hover gives the
+		// renderer. The values come from where the open tooltip is drawn.
+		if (renderedMarkdown is not null)
+			EditorThemeColorApplier.AliasKeys(tooltip, s_markdownKeys);
 	}
 
 	private static TextBlock CreateText(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };

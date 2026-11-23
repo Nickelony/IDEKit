@@ -352,6 +352,10 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipCodeBackground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipDividerBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipLinkForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipMutedForeground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyleClass.get -> string!

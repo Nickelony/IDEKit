@@ -481,6 +481,7 @@ static Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.operator ==(Nicke
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.ApplyStyle(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.GetLineHeightRatio(ICSharpCode.AvalonEdit.TextEditor! editor) -> double
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.SetLineHeightRatio(ICSharpCode.AvalonEdit.TextEditor! editor, double value) -> void
+static Nickelony.CodeKit.Editor.Wpf.Themes.EditorThemeColorApplier.AliasKeys(System.Windows.FrameworkElement! scope, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! aliases) -> void
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorThemeColorApplier.Apply(System.Windows.ResourceDictionary! resources, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! colors) -> System.IDisposable!
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadiusProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HasProblemProperty -> System.Windows.DependencyProperty!

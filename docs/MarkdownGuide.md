@@ -197,6 +197,10 @@ override that never follows the variant, and the border and the code background 
 surface through the blend ratios. A host that sets only the foreground keeps the keys of the colors that
 derive from the surface. The [theming guide](ThemingGuide.md) says how a host includes the theme.
 
+The completion tooltip is the exception to the shared keys: it gives the renderer the colors of its own keys, so the
+documentation pairs with the background of the tooltip, as the [completion popup guide](EditorLanguageFeaturesCompletionPopupGuide.md)
+says.
+
 A theme is a neutral value that can be constructed on any thread, and the engine brushes and font families
 it resolves to are created lazily on first use, so they are first materialized on the thread that renders
 with the theme.

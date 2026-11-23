@@ -349,6 +349,10 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipCodeBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipDividerBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipLinkForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipMutedForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle.get -> System.Windows.ComponentResourceKey!

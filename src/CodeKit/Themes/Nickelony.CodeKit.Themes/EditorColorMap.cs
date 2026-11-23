@@ -127,6 +127,10 @@ internal static class EditorColorMap
 		Composed(key: "CompletionPresenterTooltipBackground", sources: "editorSuggestWidget.background", dark: "#252526", light: "#FFFFFF"),
 		Composed(key: "CompletionPresenterTooltipForeground", sources: "editorSuggestWidget.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
 		Composed(key: "CompletionPresenterTooltipBorderBrush", sources: "editorSuggestWidget.border", dark: "#555555", light: "#A0A0A0"),
+		Composed(key: "CompletionPresenterTooltipLinkForeground", sources: "textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
+		Composed(key: "CompletionPresenterTooltipDividerBrush", sources: "textBlockQuote.border", dark: "#454545", light: "#D9D9D9"),
+		Composed(key: "CompletionPresenterTooltipCodeBackground", sources: "textCodeBlock.background", dark: "#2D2D30", light: "#F0F0F0"),
+		Composed(key: "CompletionPresenterTooltipMutedForeground", sources: "descriptionForeground", dark: "#9D9D9D", light: "#737373"),
 
 		Composed(
 			key: "CodeActionPresenterMenuBackground",
@@ -213,6 +217,10 @@ internal static class EditorColorMap
 				"CompletionPresenterTooltipBackground",
 				"CompletionPresenterTooltipForeground",
 				"CompletionPresenterTooltipBorderBrush",
+				"CompletionPresenterTooltipLinkForeground",
+				"CompletionPresenterTooltipDividerBrush",
+				"CompletionPresenterTooltipCodeBackground",
+				"CompletionPresenterTooltipMutedForeground",
 			],
 
 			DescribedBy: ["editorSuggestWidget.background", "editorSuggestWidget.foreground", "editorSuggestWidget.border"]

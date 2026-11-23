@@ -137,6 +137,14 @@ The tooltip is placed by `CompletionPresentationOptions.TooltipPlacement` and `T
 always apply to the item list that the tooltip is anchored to. The colors, border and padding of the tooltip
 are the `LanguageFeaturesResourceKeys` keys that start with `CompletionPresenterTooltip`.
 
+The rendered Markdown of the tooltip reads those keys, not the ones that the hover gives the renderer, so the text of
+the documentation pairs with the background of the tooltip whatever theme colors the hover has. When the tooltip shows
+the element that `BuildMarkdownContent` returned, it gives the keys of the Markdown renderer the values of
+`CompletionPresenterTooltipForeground`, `...LinkForeground`, `...DividerBrush`, `...CodeBackground` and
+`...MutedForeground` through `EditorThemeColorApplier.AliasKeys`. The values are copies that the tooltip takes each time it
+shows a documentation, so a theme change reaches the tooltip at the next selection. A host that sets one of the
+renderer keys on the tooltip itself, in `ConfigureTooltip`, has the value replaced.
+
 `ConfigureTooltip` runs after the placement, so a host can make a final change to the tooltip. It runs only
 when a popup opens, not when an open popup refreshes in place.
 

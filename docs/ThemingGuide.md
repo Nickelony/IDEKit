@@ -158,7 +158,7 @@ guide describes.
   shape, and an unreadable include each produce one.
 - **The editor keys are always present.** A key of the editor itself that the file leaves out takes the Dark or
   the Light color of its package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
-- **The keys beside the editor are present only when the file describes them.** The 35 keys of the
+- **The keys beside the editor are present only when the file describes them.** The 39 keys of the
   breadcrumb bar, the sticky scroll strip, the popups, the inline decorations and the Markdown renderer
   (the rows of the table below from `breadcrumb.background` on) are left out of `ColorTheme.Colors` when the file
   does not describe them, so `EditorThemeColorApplier.Apply` leaves the host's own mapping of those surfaces
@@ -176,7 +176,7 @@ guide describes.
   | Breadcrumb menu | `breadcrumbPicker.background` |
   | Sticky scroll strip | `editorStickyScroll.background` |
   | Hover and its Markdown | `editorHoverWidget.background`, `editorHoverWidget.foreground`, `editorHoverWidget.border`, `textBlockQuote.border`, `textCodeBlock.background` |
-  | Completion popup and its tooltip | `editorSuggestWidget.background`, `editorSuggestWidget.foreground`, `editorSuggestWidget.border` |
+  | Completion popup, its tooltip and the Markdown in the tooltip | `editorSuggestWidget.background`, `editorSuggestWidget.foreground`, `editorSuggestWidget.border` |
   | Code action menu | `editorActionList.background`, `editorActionList.foreground` |
 - **High-contrast kinds take the Dark colors, and `HighContrastLight` takes the Light colors.** They do so
   because the contrast of a theme follows the operating system.
@@ -203,7 +203,7 @@ before it applies the next one, so a key that the next theme does not name shows
 mapping of the host for a key beside the editor. Handles can be disposed in any order: a handle puts a key back only
 while the key still holds its brush, so a value that the host writes under a key after the write stays. The map also colors the breadcrumb bar, the sticky
 scroll strip, the hover and signature popup, the completion popup, the code-action menu, the inline decorations and
-the rendered Markdown, so one `Apply` themes every surface beside the editor. A name that no key of
+the rendered Markdown, so one `Apply` themes every surface beside the editor. The Markdown that the completion tooltip shows reads the keys of the tooltip, which the tooltip gives the renderer through `EditorThemeColorApplier.AliasKeys`, so a theme that describes the hover and not the completion popup (or the reverse) leaves the documentation readable in both. A name that no key of
 `EditorResourceKeys`, of `LanguageFeaturesResourceKeys` or of `MarkdownResourceKeys` carries is skipped, and so is a
 name of a package that the application does not ship. The holders of the language features and of the Markdown renderer are found by
 name. The `DynamicDependency` attributes of the applier keep them and the keys of the editor in a trimmed Avalonia application, and a
@@ -273,6 +273,10 @@ compares the Dark and Light colors of each key that the reader uses with the ent
 | `editorSuggestWidget.background` | `CompletionPresenterTooltipBackground` | Composes over the background |
 | `editorSuggestWidget.foreground` | `CompletionPresenterTooltipForeground` | Composes over the background |
 | `editorSuggestWidget.border` | `CompletionPresenterTooltipBorderBrush` | Composes over the background |
+| `textLink.foreground` | `CompletionPresenterTooltipLinkForeground` | Composes over the background |
+| `textBlockQuote.border` | `CompletionPresenterTooltipDividerBrush` | Composes over the background |
+| `textCodeBlock.background` | `CompletionPresenterTooltipCodeBackground` | Composes over the background |
+| `descriptionForeground` | `CompletionPresenterTooltipMutedForeground` | Composes over the background |
 | `editorActionList.background`, then `editorWidget.background` | `CodeActionPresenterMenuBackground` | Composes over the background |
 | `editorActionList.foreground`, then `editorWidget.foreground` | `CodeActionPresenterMenuForeground` | Composes over the background |
 | `editorWidget.border` | `CodeActionPresenterMenuBorderBrush` | Composes over the background |

@@ -4,8 +4,10 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
+using Avalonia.Controls;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using ResourceDictionary = Avalonia.Controls.IResourceDictionary;
+using ScopeElement = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
@@ -13,6 +15,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 using System.IO;
 using System.Windows;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using ScopeElement = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
@@ -99,7 +102,7 @@ public static class EditorThemeColorApplier
 	// A holder that cannot be found or loaded is left out once, so the list is the same for every call.
 	private static readonly Lazy<List<Type>> s_holders = new(() => FindHolders(ResolveType));
 
-	private static readonly ConditionalWeakTable<object, Dictionary<object, List<Layer>>> s_layers = [];
+	private static readonly ConditionalWeakTable<object, Dictionary<object, List<WriteState>>> s_states = [];
 
 	/// <summary>Writes each color of the map as a brush under its key.</summary>
 	/// <param name="resources">The resources that receive the brushes.</param>
@@ -121,21 +124,63 @@ public static class EditorThemeColorApplier
 		ArgumentNullException.ThrowIfNull(resources);
 		ArgumentNullException.ThrowIfNull(colors);
 
-		List<Layer> layers = [];
+		List<WriteState> states = [];
 
 		foreach ((string name, ArgbColor color) in colors)
 		{
 			if (FindKey(name) is not { } key)
 				continue;
 
-			Layer layer = new(key, color.ToBrush(), HoldsOwn(resources, key, out object? previous), previous);
+			WriteState state = new(key, color.ToBrush(), HoldsOwn(resources, key, out object? previous), previous);
 
-			LayersOf(resources, key).Add(layer);
-			resources[key] = layer.Brush;
-			layers.Add(layer);
+			StatesOf(resources, key).Add(state);
+			resources[key] = state.Brush;
+			states.Add(state);
 		}
 
-		return new Lease(resources, layers);
+		return new Lease(resources, states);
+	}
+
+	/// <summary>
+	/// Gives an element the current value of one theme key under the name of another key, so the content that the element
+	/// shows reads the key of its own surface where it reads the other one.
+	/// </summary>
+	/// <param name="scope">The element whose resources receive the values, which has to be placed where its surface is drawn.</param>
+	/// <param name="aliases">
+	/// The name of each key to read from another key, mapped to the name of the key it takes its value from, as the names of the
+	/// holders that <see cref="Apply"/> reads.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// A key that the element cannot resolve is removed from its resources, so the content falls back to the key that
+	/// the application gives it. A pair with a name that no holder carries is skipped.
+	/// </para>
+	/// <para>
+	/// The value is a copy, which the call takes where the element is, so call it again after the element moves or the theme
+	/// of the application changes. The content refreshes when its key is replaced.
+	/// </para>
+	/// </remarks>
+	public static void AliasKeys(ScopeElement scope, IReadOnlyDictionary<string, string> aliases)
+	{
+		ArgumentNullException.ThrowIfNull(scope);
+		ArgumentNullException.ThrowIfNull(aliases);
+
+		foreach ((string name, string sourceName) in aliases)
+		{
+			if (FindKey(name) is not { } key || FindKey(sourceName) is not { } sourceKey)
+				continue;
+
+			object? value = Resolve(scope, sourceKey);
+
+			if (value is null)
+			{
+				RemoveOwn(scope, key);
+				continue;
+			}
+
+			if (!HoldsOwn(scope.Resources, key, out object? current) || !ReferenceEquals(current, value))
+				scope.Resources[key] = value;
+		}
 	}
 
 	// The packages of the language features and of the Markdown renderer reference this one, so their key holders are found by name. A
@@ -193,6 +238,24 @@ public static class EditorThemeColorApplier
 		return null;
 	}
 
+#if AVALONIA
+	private static object? Resolve(ScopeElement scope, object key) => scope.TryFindResource(key, scope.ActualThemeVariant, out object? value) ? value : null;
+#else
+	private static object? Resolve(ScopeElement scope, object key) => scope.TryFindResource(key);
+#endif // AVALONIA
+
+	private static void RemoveOwn(ScopeElement scope, object key)
+	{
+		if (!HoldsOwn(scope.Resources, key, out _))
+			return;
+
+#if AVALONIA
+		_ = scope.Resources.Remove(key);
+#else
+		scope.Resources.Remove(key);
+#endif // AVALONIA
+	}
+
 	// Only an entry of the dictionary itself counts, because a key that a merged dictionary supplies belongs to the host's own palette,
 	// and a copy of it in this dictionary would hide the next swap of that palette. The Avalonia lookup already reads no merged dictionary.
 	private static bool HoldsOwn(ResourceDictionary resources, object key, out object? value)
@@ -212,21 +275,21 @@ public static class EditorThemeColorApplier
 	}
 
 	// The writes that are still live under a key, oldest first, so a handle that is disposed out of order can pass on what it would put back.
-	private static List<Layer> LayersOf(ResourceDictionary resources, object key)
+	private static List<WriteState> StatesOf(ResourceDictionary resources, object key)
 	{
-		Dictionary<object, List<Layer>> byKey = s_layers.GetOrCreateValue(resources);
+		Dictionary<object, List<WriteState>> byKey = s_states.GetOrCreateValue(resources);
 
-		if (!byKey.TryGetValue(key, out List<Layer>? layers))
+		if (!byKey.TryGetValue(key, out List<WriteState>? states))
 		{
-			layers = [];
-			byKey[key] = layers;
+			states = [];
+			byKey[key] = states;
 		}
 
-		return layers;
+		return states;
 	}
 
 	// One write of one key: the brush it wrote, and what the dictionary held under the key before it (Previous, when Existed).
-	private sealed class Layer(object key, object brush, bool existed, object? previous)
+	private sealed class WriteState(object key, object brush, bool existed, object? previous)
 	{
 		internal object Key { get; } = key;
 
@@ -237,7 +300,7 @@ public static class EditorThemeColorApplier
 		internal object? Previous { get; set; } = previous;
 	}
 
-	private sealed class Lease(ResourceDictionary resources, List<Layer> layers) : IDisposable
+	private sealed class Lease(ResourceDictionary resources, List<WriteState> states) : IDisposable
 	{
 		private bool _isDisposed;
 
@@ -248,29 +311,29 @@ public static class EditorThemeColorApplier
 
 			_isDisposed = true;
 
-			for (int index = layers.Count - 1; index >= 0; index--)
-				Release(layers[index]);
+			for (int index = states.Count - 1; index >= 0; index--)
+				Release(states[index]);
 		}
 
-		private void Release(Layer layer)
+		private void Release(WriteState state)
 		{
-			List<Layer> live = LayersOf(resources, layer.Key);
-			int position = live.IndexOf(layer);
+			List<WriteState> live = StatesOf(resources, state.Key);
+			int position = live.IndexOf(state);
 
 			if (position < live.Count - 1)
 			{
 				// A later write holds the key, so what this one would put back is what that one puts back when it is disposed.
-				Layer next = live[position + 1];
+				WriteState next = live[position + 1];
 
-				next.Existed = layer.Existed;
-				next.Previous = layer.Previous;
+				next.Existed = state.Existed;
+				next.Previous = state.Previous;
 			}
-			else if (HoldsOwn(resources, layer.Key, out object? current) && ReferenceEquals(current, layer.Brush))
+			else if (HoldsOwn(resources, state.Key, out object? current) && ReferenceEquals(current, state.Brush))
 			{
-				if (layer.Existed)
-					resources[layer.Key] = layer.Previous;
+				if (state.Existed)
+					resources[state.Key] = state.Previous;
 				else
-					resources.Remove(layer.Key);
+					resources.Remove(state.Key);
 			}
 
 			live.RemoveAt(position);
