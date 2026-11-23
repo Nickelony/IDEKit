@@ -649,18 +649,32 @@ dimmed brush wins while `LayoutDocument.IsActive` is false.
 
   Record this as a visible change for hosts. Also consider writing a sibling key only when the file names one of its sources, or put
   the sibling holders behind an option, so a host bridge keeps the surfaces that the theme does not describe.
+  Fixed in `e56300847`: `EditorColorMap` marks the 35 keys beside the editor as written only when named. `ColorThemeReader` leaves one of
+  them out of `ColorTheme.Colors` when the file sets none of its sources, so `EditorThemeColorApplier.Apply` never touches it, and a host's own
+  breadcrumb, popup, hover and Markdown brushes stay. A theme that names `editor.background` still writes `BreadcrumbBarBackground` and
+  `StickyScrollStripBackground`, which list it as a source. The keys of the editor itself keep their Dark and Light defaults. A handle
+  that is disposed before the next `Apply` puts the host's value back under a key that the next theme does not name, and the doc comments of
+  the applier, `ColorTheme`, the Themes README and the theming guide say so. Tests: the reader leaves the keys out for a file without their
+  sources, and the applier keeps a host brush, changes it for a theme that names it and returns it for a theme that does not.
 - **K2**, should-fix. With an `IconFactory`, the content of a segment button becomes a `StackPanel` of the icon and the name
   (`BreadcrumbBar.Common.cs:278-306`). Before, it was the name string. WPF derives the automation name of a button from string or
   `TextBlock` content only, so the segment loses its name: a probe button with that content reports an empty name where the string
   button reports `first`. Avalonia was not probed. The entries of the list set `AutomationProperties.Name` themselves, but the
   segments do not. Set it to `symbol.Name` in `CreateSegment` (`:326` creates the button), and assert it in
   `IconFactory_ForASymbol_ShowsTheIconBeforeTheNameOfItsSegmentAndInItsEntryOfTheList` (`BreadcrumbBarTests.cs:323`).
+  Fixed in `150e832f1`: `CreateSegment` sets `AutomationProperties.Name` to `symbol.Name` in WPF and in Avalonia, and the icon test asserts it
+  with and without a factory.
 - **K3**, should-fix. `TreeListRowElementExpanderFontSize` changes the default look. Before, the triangle inherited the row font
   (`Style="{x:Null}"` stops implicit styles). Its size is now a fixed 14 (`TreeListRowElement.xaml:14`, `.axaml:46`). In WPF the default
   grows from the 12 of the system font. A host such as DarkUI, which sets 11, sees a larger chevron. A host with a large tree font now
   sees a smaller one, because the triangle no longer follows the row font. Avalonia under Fluent keeps 14 unless the host sets a font
   size. The batch section and the guide present the key as opt-in. Record it as a default change of the TreeList packages. Also say
   that the place is a fixed `ExpanderWidth` of 16 (`TreeListRowElement.Common.cs:80`), so a size much above that clips the glyph.
+  Fixed in `a14173957`: the key is an opt-in override again and the theme files no longer define it, so the triangle follows the font of the row as
+  in `preview.66`. The row element sets the size from the key only when the key resolves, and clears it again when the key goes. The place of
+  the triangle is `Math.Max(16, Math.Ceiling(size))`, where the size is the key or the font of the list. It travels in
+  `TreeListViewLayout.ExpanderWidth`, so the hit area of the triangle, the drop line, the rename box and the compact label hit test follow it.
+  The guard gets one row for an undefined key.
 - **K4**, should-fix (documentation). J1 holds only while the document stays open. The guide example
   (`DocumentStoreFileSystemGuide.md:176-186`) keeps the default `[Utf8]` fallback. Scenario: an ASCII script opens as Windows-1252 and
   `cafe` with an accent is committed as `63 61 66 E9`. After the document is closed, reopening the file fails with `InvalidEncoding`,
@@ -668,29 +682,48 @@ dimmed brush wins while `LayoutDocument.IsActive` is false.
   `DocumentHistoryTracker` opens the file with the session options. The remarks (`DocumentOpen.cs:107-112`) say that the store reads
   back what it wrote, without that limit. Set `NoBomEncodings = [TextEncoding.Utf8, TextEncoding.Windows1252]` in the example, or say
   that the guarantee ends when the document closes. TombIDE already passes both encodings.
+  Fixed in `0ab535827`: no small code change makes the reopen work, because the selector is the only way to name the encoding and it returns
+  `null` for the bytes. The remarks of `SelectNoBomEncodings` and the guide say that the guarantee ends with the document and that
+  `NoBomEncodings` must list every encoding the selector can return for a file that the store reopens, and the guide example lists
+  `[Utf8, Windows1252]`. Two tests pin the failure with the default list and the reopen with both listed.
 - **K5**, nit. WPF and Avalonia show the focus border of the find bar buttons on different triggers. WPF uses `IsKeyboardFocused`
   (`FindBar.xaml:129`, `:166`) and Avalonia uses `:focus-visible` (`FindBar.axaml:334`, `:378`). A switch keeps the focus after a mouse
   click, because nothing hands it back to the query box (`FocusQueryBox` runs only on open). In WPF, a clicked switch therefore shows
   the focus border, and the query frame shows its focus border through `IsKeyboardFocusWithin`. Avalonia shows neither. Either
   return the focus to the query box after a click of a switch, as the VS Code widget does, or record the difference.
+  Fixed in `843c5faf3`: the toggles already hand the focus back to the query box on a click, so the difference lay in the buttons that keep it,
+  such as the chevron. WPF now triggers on an internal attached property `FindBar.ShowsFocusBorder`, which a class handler sets from the
+  last input device (the keyboard shows the border, a click or no input does not) and clears on the loss of the focus, as `:focus-visible` does
+  in Avalonia. The query frame keeps its focus-within trigger in both engines.
 - **K6**, nit. In Light and Dark the input border is transparent at rest (`Light.xaml:30`, `FindBar.axaml:21`). The Light query box is
   then white on `#F3F3F3`, about 1.1:1, so the edge of the box shows only while it has the focus. WCAG 1.4.11 asks for 3:1 on the
   boundary of an input. HighContrast and Classic are fine. Record this as a deliberate VS Code look, or give Light a faint border.
+  Fixed in `54440ac8f`: `FindBarInputBorderBrush` is an opaque `#858585` in the WPF and Avalonia Light themes, 3.3:1 against the bar and 3.7:1
+  against the box, and a test measures it. Dark keeps its transparent edge, as the VS Code look has it.
 - **K7**, nit. The lookup by name (`EditorThemeColorApplier.cs:99-115`) has two weak spots. First, `Type.GetType(..., throwOnError:
   false)` still throws `FileLoadException` or `BadImageFormatException` for an assembly that is present but cannot load. The
   `Lazy` at `:67` caches that exception, so every later `Apply` throws. Second, the type names are built at run time, so a trimmed
   Avalonia host loses the sibling holders silently. Catch those two exceptions, and add `DynamicDependency` attributes for the two
   holders.
+  Fixed in `d6eb9dd69`: the lookup catches `FileLoadException` and `BadImageFormatException`, traces a warning once and leaves the holder out for
+  good, so a later `Apply` does not rethrow. The two sibling holders have `DynamicDependency` attributes. A registration would need a call
+  from every host, so reflection stays. Tests cover both exceptions.
 - **K8**, nit. `TheSelectedTab_OfAGroupThatDoesNotHoldTheActiveDocument_TakesTheDimmedStripe` (`AvalonDockThemeTests.cs:162`) has one
   group and sets `ActiveContent = null` (`:180`). It never covers the case its name describes, two groups with the active document in
   one, and no test covers a floating document window. By reading, the binding to `LayoutDocument.IsActive` (`EditorDock.xaml:181`) is
   right for both, because only one document is active per manager. A two-group test would pin it. The summary of
   `EditorAvalonDockPresenterTabAccentBrushInactive` should also say that every group dims while a tool window has the focus.
+  Fixed in `b17c42fc2`: two tests, one with two groups and one with a floating window (its content hangs on an `HwndHost`), pin that the active
+  stripe follows the active document and the other selected tabs are dimmed. The summary of `EditorAvalonDockPresenterTabAccentBrushInactive`
+  and the keys guide say that every group dims while a tool window has the focus.
 - **K9**, nit. Each `ShowPath` rebuilds the segments without comparing paths, and each opening of a list builds an entry for every
   sibling, with no virtualization. The factory therefore runs again on every symbol refresh and every list opening: for a file of 500
   top-level functions, that is 500 elements per opening. A factory that throws propagates out of `ShowPath`. The remarks say "once
   for the segment and once for the entry", which reads as once in all. Say once per build of the segments and per opening of the
   list, and say what a throwing factory does.
+  Fixed in `bf27e1770`: the remarks and the guide say that the factory runs for each segment on every `ShowPath` and for each sibling on every opening of
+  a list, and name the cost of 500 icons. A throwing factory is not caught, because `TreeListView.IconFactory` does not catch one either and
+  the contracts match; the remarks say so, and a test pins that the exception leaves `ShowPath`.
 - **Verdict.** TombIDE can adopt `preview.67` as-is: nothing is a blocker. K2, K4 and K7 to K9 do not reach what TombIDE uses today,
   and K1, K3, K5 and K6 change only how things look. Before adoption, check K1 in the studio, because the editor theme now colors the
   popups, the breadcrumb menu and the Markdown in place of the DarkUI bridge. Also check the larger explorer chevron (K3).
