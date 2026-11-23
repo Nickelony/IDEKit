@@ -162,7 +162,14 @@ internal static class EditorColorMap
 	private static readonly Surface[] s_surfaces =
 	[
 		new(
-			Keys: ["BreadcrumbBarBackground", "BreadcrumbBarForeground"],
+			Keys:
+			[
+				"BreadcrumbBarBackground",
+				"BreadcrumbBarForeground",
+				"BreadcrumbBarSegmentBackgroundHover",
+				"BreadcrumbBarSegmentBackgroundPressed",
+			],
+
 			DescribedBy: ["breadcrumb.background", "breadcrumb.foreground"]
 		),
 

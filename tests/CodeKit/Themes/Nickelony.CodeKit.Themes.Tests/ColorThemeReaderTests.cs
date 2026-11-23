@@ -206,6 +206,28 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
+	public void Read_AFileThatNamesTheOverlaysOfTheBreadcrumbBarAndNotTheBar_LeavesTheOverlaysOut()
+	{
+		ColorTheme theme = Read(
+			"""{ "type": "dark", "colors": { "toolbar.hoverBackground": "#FFFFFF20", "toolbar.activeBackground": "#FFFFFF40" } }"""
+		);
+
+		Assert.IsFalse(theme.Colors.ContainsKey("BreadcrumbBarSegmentBackgroundHover"));
+		Assert.IsFalse(theme.Colors.ContainsKey("BreadcrumbBarSegmentBackgroundPressed"));
+	}
+
+	[TestMethod]
+	public void Read_ADescribedBreadcrumbBar_WritesTheOverlaysFromTheFileAndFromTheKindOfTheTheme()
+	{
+		ColorTheme theme = Read(
+			"""{ "type": "dark", "colors": { "breadcrumb.foreground": "#A0B0C0", "toolbar.hoverBackground": "#FFFFFF20" } }"""
+		);
+
+		Assert.AreEqual(new ArgbColor(A: 0x20, R: 0xFF, G: 0xFF, B: 0xFF), theme.Colors["BreadcrumbBarSegmentBackgroundHover"]);
+		Assert.AreEqual(new ArgbColor(A: 0x40, R: 0x80, G: 0x80, B: 0x80), theme.Colors["BreadcrumbBarSegmentBackgroundPressed"]);
+	}
+
+	[TestMethod]
 	public void Read_ADescribedStickyScrollStrip_TakesItsTextFromTheEditorForegroundOfTheFile()
 	{
 		ColorTheme theme = Read(
@@ -272,8 +294,8 @@ public sealed class ColorThemeReaderTests
 	// Each surface that draws its text over its own background, with a key of the file that describes that surface alone.
 	private static readonly Dictionary<string, string[]> SurfaceKeys = new()
 	{
-		["breadcrumb.background"] = ["BreadcrumbBarBackground", "BreadcrumbBarForeground"],
-		["breadcrumb.foreground"] = ["BreadcrumbBarBackground", "BreadcrumbBarForeground"],
+		["breadcrumb.background"] = BreadcrumbKeys,
+		["breadcrumb.foreground"] = BreadcrumbKeys,
 		["breadcrumbPicker.background"] = ["BreadcrumbBarMenuBackground", "BreadcrumbBarMenuForeground", "BreadcrumbBarMenuBorderBrush"],
 		["editorStickyScroll.background"] = ["StickyScrollStripBackground", "StickyScrollStripForeground"],
 		["editorHoverWidget.background"] = HoverKeys,
@@ -287,6 +309,14 @@ public sealed class ColorThemeReaderTests
 		["editorActionList.background"] = ["CodeActionPresenterMenuBackground", "CodeActionPresenterMenuForeground", "CodeActionPresenterMenuBorderBrush"],
 		["editorActionList.foreground"] = ["CodeActionPresenterMenuBackground", "CodeActionPresenterMenuForeground", "CodeActionPresenterMenuBorderBrush"],
 	};
+
+	private static string[] BreadcrumbKeys =>
+	[
+		"BreadcrumbBarBackground",
+		"BreadcrumbBarForeground",
+		"BreadcrumbBarSegmentBackgroundHover",
+		"BreadcrumbBarSegmentBackgroundPressed",
+	];
 
 	private static string[] HoverKeys =>
 	[
