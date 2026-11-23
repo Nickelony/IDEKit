@@ -84,8 +84,8 @@ public sealed partial class TreeListRowElement
 	private static readonly string s_expandedGlyph = char.ConvertFromUtf32(0x25BE);
 	private static readonly string s_collapsedGlyph = char.ConvertFromUtf32(0x25B8);
 
-	// The subscription that keeps the label text block at the same index of the label panel on the foreground of the row.
-	private readonly List<IDisposable?> _labelForegrounds = [];
+	// The subscription that keeps each label text block on the foreground of the row, found by the block so that no index of the label panel has to match.
+	private readonly Dictionary<TextBlock, IDisposable> _labelForegrounds = [];
 
 	private TreeListViewLayout _layout;
 	private object _iconContent = string.Empty;
@@ -196,8 +196,8 @@ public sealed partial class TreeListRowElement
 
 	private void AttachParts(Border? indent, TextBlock? expander, ContentPresenter? icon, StackPanel? label, TextBlock? badge)
 	{
-		// A new label panel starts without text blocks, so the subscriptions of the old one go with them.
-		ReleaseLabelForegrounds(from: 0);
+		// The text blocks of the old label panel go with it, and so do their subscriptions.
+		ReleaseLabelForegrounds();
 
 		IndentPart = indent;
 		ExpanderPart = expander;
@@ -252,14 +252,17 @@ public sealed partial class TreeListRowElement
 			var block = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
 
 			// The text takes the foreground of the row, which an implicit TextBlock style of the host would override if the block inherited it.
-			owner._labelForegrounds.Add(TreeListSeam.BindForeground(block, owner));
+			if (TreeListSeam.BindForeground(block, owner) is { } subscription)
+				owner._labelForegrounds.Add(block, subscription);
+
 			label.Children.Add(block);
 		}
 
 		while (label.Children.Count > needed)
+		{
+			owner.ReleaseLabelForeground((TextBlock)label.Children[label.Children.Count - 1]);
 			label.Children.RemoveAt(label.Children.Count - 1);
-
-		owner.ReleaseLabelForegrounds(from: needed);
+		}
 
 		// The ranges are those of the joined label, so each segment reads the part that lies over it, after the slashes of the segments before.
 		int offset = 0;
@@ -283,15 +286,18 @@ public sealed partial class TreeListRowElement
 	}
 
 	// A removed text block stays subscribed to the foreground of the row until its subscription is released.
-	private void ReleaseLabelForegrounds(int from)
+	private void ReleaseLabelForeground(TextBlock block)
 	{
-		if (from >= _labelForegrounds.Count)
-			return;
+		if (_labelForegrounds.Remove(block, out IDisposable? subscription))
+			subscription.Dispose();
+	}
 
-		for (int index = from; index < _labelForegrounds.Count; index++)
-			_labelForegrounds[index]?.Dispose();
+	private void ReleaseLabelForegrounds()
+	{
+		foreach (IDisposable subscription in _labelForegrounds.Values)
+			subscription.Dispose();
 
-		_labelForegrounds.RemoveRange(from, _labelForegrounds.Count - from);
+		_labelForegrounds.Clear();
 	}
 
 	// The ranges that touch a stretch of the label, moved so they start at the stretch.

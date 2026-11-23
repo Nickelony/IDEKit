@@ -195,6 +195,28 @@ public sealed class TreeListRowElementTests
 		Assert.AreSequenceEqual(["a", "/", "b", "/", "c"], row.LabelPart!.Children.Cast<TextBlock>().Select(block => block.Text));
 	}
 
+	[TestMethod]
+	public void ALabelThatShrinksAndGrowsAgain_StillFollowsTheForegroundOfTheRowInEveryBlock()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		TreeListRow compact = Item("a/b/c") with { Descriptor = new TreeListItemDescriptor("a/b/c") { Segments = ["a", "b", "c"] } };
+
+		row.Bind(row: compact, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+		row.Bind(row: compact, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		row.Foreground = new SolidColorBrush(Colors.Red);
+
+		TextBlock[] blocks = [.. row.LabelPart!.Children.Cast<TextBlock>()];
+
+		Assert.HasCount(5, blocks);
+		Assert.IsTrue(blocks.All(block => ColorOf(block.Foreground) == Colors.Red), "Each block of the label follows the foreground of the row.");
+	}
+
 #if AVALONIA
 	[TestMethod]
 	public void ALabelTextBlockThatTheRowDrops_IsReleasedWithItsForegroundSubscription()
