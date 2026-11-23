@@ -248,6 +248,9 @@ public sealed partial class BreadcrumbBar
 	{
 		Button button = CreateButton(CreateSegmentContent(segment.Symbol));
 
+		// A segment with an icon has a panel for its content, which gives a button no name, so the name comes from the symbol.
+		AutomationProperties.SetName(button, segment.Symbol.Name);
+
 		button.Click += (_, _) => OpenList(button, segment);
 
 		return button;

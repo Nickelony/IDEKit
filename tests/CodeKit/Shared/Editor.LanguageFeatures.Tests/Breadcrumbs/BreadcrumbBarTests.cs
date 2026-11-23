@@ -331,6 +331,7 @@ public sealed class BreadcrumbBarTests
 		bar.ShowPath([segment]);
 
 		Assert.AreEqual("first", bar.Segments.Children.OfType<Button>().Single().Content, "Without a factory a segment shows its name.");
+		Assert.AreEqual("first", AutomationProperties.GetName(bar.Segments.Children.OfType<Button>().Single()));
 
 		var created = new List<DocumentSymbol>();
 
@@ -341,8 +342,10 @@ public sealed class BreadcrumbBarTests
 			return symbol.Name == "first" ? new Border() : null;
 		};
 
-		var content = (StackPanel)bar.Segments.Children.OfType<Button>().Single().Content!;
+		Button segmentButton = bar.Segments.Children.OfType<Button>().Single();
+		var content = (StackPanel)segmentButton.Content!;
 
+		Assert.AreEqual("first", AutomationProperties.GetName(segmentButton), "A segment with an icon keeps the name of its symbol for assistive technology.");
 		Assert.IsInstanceOfType<Border>(content.Children[0]);
 		Assert.AreEqual("first", ((TextBlock)content.Children[1]).Text);
 
