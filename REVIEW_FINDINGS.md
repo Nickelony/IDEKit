@@ -519,3 +519,50 @@ reference with 200,000 random pairs and every bound from 0 to 7 (no mismatch), a
 - **Test count.** The full run of the solution after the last change of code reported 28,883 passed, 0 failed and 110 skipped tests in 102 test projects,
   and no run was aborted. One earlier full run failed `Typing_OverALongList_RealizesOnlyTheVisibleRows` of the WPF quick pick, which waits for the dispatcher for
   15 seconds and timed out under the load of the whole run; it passes alone and in the next full run, and nothing it reads changed.
+
+## 2026-11-23 (verification of the checkpoint fixes): 1cecfe37b..bbdaf9faf
+
+A read of the fixes of H1 to H8 and a run of the affected tests before TombIDE takes `1.0.0-preview.66`. The CodeKit.Documents, TreeList
+WPF and Avalonia, FuzzyMatching, LanguageFeatures Avalonia, MessageBox WPF and Repository tests pass (954, 130, 151, 245, 1,080, 185 and
+293 passed, 3 skipped, none failed). In a probe worktree with the fixes reverted, the three new call-count tests of H4 fail in WPF, they and
+the cached-element test fail in Avalonia, the new #24 test fails in Avalonia, and the three new H7 tests fail. The #23 test runs under the
+filter of the build workflow. The #22 rows were not run against a seam without the tie-break, because the output path of that test project
+in the probe worktree is longer than the Windows path limit; by reading, the first row (`print` at 0 and `printf` at 5, both prefixes of
+`pri`) makes the list select `printf` and such a seam insert `print`, so the test fails there.
+
+- **H1 to H3**, verified, with J1 below. Every decode of a read goes through `StampedFileWorker.DecodeContent`: the open, a reload without
+  an encoding and a resolution with the disk call the selector, and a reload with an encoding does not. A selector failure is built inside
+  the worker with the code of the operation, so no path reaches `ClassifyReadFailure`. An `OperationCanceledException` reaches the catch
+  of the open and the new catches of the reload and the resolution, which return `Canceled` as the other early returns of those methods do.
+  The selector is read outside the lock only under the disk gate, as `NoBomEncodings` is, and `RestrictNoBomEncodings` replaces the list
+  and drops the selector together under the lock.
+- **H4 and H5**, verified. The identity is unique among the visible rows, because a loading, error or placeholder row carries the key of
+  its parent and `Kind` tells it apart. The hidden places are cleared first, and every place whose next icon differs lets go of its icon
+  before any place binds, so an Avalonia `ContentPresenter`, which swaps its child as soon as the content changes, never takes a control
+  that another place still holds. A refresh while the Avalonia view is detached from the logical tree was not probed.
+- **H6 to H8**, verified as the entries state them.
+- **J1**, should-fix. The selector now runs again on each reload, but a commit in the encoding that the selector chose keeps it
+  (`LogicalDocument.cs:167` restricts only when the encoding changes), and the document keeps `options.NoBomEncodings` as the fallback,
+  not the chosen list (`DocumentOpener.cs:301`). With the selector of the guide (`DocumentStoreFileSystemGuide.md:180`) and the default
+  `NoBomEncodings` of `[Utf8]`, the store cannot reload a file that it wrote itself. Scenario: an ASCII-only script opens as Windows-1252,
+  the user types an accent and commits (`63 61 66 E9`), and another editor appends a line. The watcher reload calls the selector, which
+  returns `null` for the non-ASCII bytes, `[Utf8]` rejects `E9`, and the reload fails with `ReadFailed` and `InvalidEncoding`; a
+  resolution with the disk fails the same way. Under `preview.65` the document kept `[Windows1252]` and reloaded. A probe test confirmed
+  the failure. TombIDE is not affected, because its shared fallback is `[Utf8, Windows1252]`; there the residual case is a Windows-1252
+  file whose accented bytes happen to form valid UTF-8, which now reloads as UTF-8. Either add the encoding that the document last decoded
+  or wrote to the fallback when the selector returns `null`, or state in the remarks and the guide that `NoBomEncodings` must hold every
+  encoding the selector can return, and set it in the example.
+- **J2**, nit. The remarks of `IconFactory` (`TreeListView.Common.cs:231`) and the guide (`TreeListGuide.md:238`) say that a host may
+  cache an element "per key", right after the sentence that caches an image by its icon key. An element cached per icon key is returned
+  for two visible rows of the same kind, such as two folders, so the second place takes it from the first: Avalonia throws as H4 described,
+  and WPF moves it, so the first folder shows no icon. Say per row key (`TreeListRow.Key`).
+- **J3**, nit. `_icons` (`TreeListView.Common.cs:108`, `357-385`) only grows and is never cleared, so after the visible rows shrink, and
+  after `Dispose`, the view still references the images and elements of rows that are gone, which H5 removed from the places. Clear the
+  entries from `rows.Count` on, or keep the array local to the draw.
+- **J4**, nit. The remarks of `SelectNoBomEncodings` (`DocumentOpen.cs:98`) say that the function runs on the thread that completes the
+  read, but not that opens, reloads and resolutions of different documents call it at the same time. A host that caches in a plain
+  `Dictionary` inside the function races. State that it must be safe to call from several threads.
+- **J5**, nit. `TreeListViewTests.cs:846`, added in `4a1edcbe8`, raises the Stanza warning ZA0001 (no blank line before the multi-line
+  `Assert.IsTrue`).
+- **Verdict.** TombIDE can adopt `preview.66` as-is. Its session options already pass `[Utf8, Windows1252]` with the selector, so J1 does
+  not reach it; a host that keeps the default `[Utf8]` fallback should wait for J1. J2 to J5 change no behavior that TombIDE uses.
