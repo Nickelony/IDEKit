@@ -151,7 +151,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		root.Orientation = Orientation.Horizontal;
 
 		LayoutAnchorablePane? beside = _panels
-			.Where(other => other.Side == panel.Side && other.Id != panel.Id)
+			.Where(other => other.Side == panel.Side && other.Id != panel.Id && other.AnchorId is null)
 			.Select(other => Find(other.Id)?.Parent as LayoutAnchorablePane)
 			.FirstOrDefault(pane => pane is not null && pane.FindParent<LayoutFloatingWindow>() is null);
 
@@ -161,7 +161,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 			return;
 		}
 
-		double size = double.IsFinite(panel.Size) && panel.Size > 0 ? panel.Size : 250;
+		double size = SizeOf(panel);
 
 		switch (panel.Side)
 		{
@@ -221,7 +221,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		{
 			parent.InsertChildAt(isAfter ? index + 1 : index, added);
 
-			double size = double.IsFinite(panel.Size) && panel.Size > 0 ? panel.Size : 250;
+			double size = SizeOf(panel);
 
 			if (isVertical)
 				added.DockHeight = new GridLength(size);
@@ -231,15 +231,21 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 			return true;
 		}
 
-		// AvalonDock sizes the panes of a new group when it first lays the group out, so they share the room equally.
-		var group = new LayoutPanel { Orientation = orientation, DockWidth = pane.DockWidth, DockHeight = pane.DockHeight };
+		// AvalonDock sizes the panes of a new group when it first lays the group out, so they share the room equally. A pane group takes panes and
+		// pane groups only, so a pane that the user docked beside another one gets a group of its own kind, as the drop target of AvalonDock makes.
+		ILayoutGroup group = parent is LayoutAnchorablePaneGroup
+			? new LayoutAnchorablePaneGroup { Orientation = orientation, DockWidth = pane.DockWidth, DockHeight = pane.DockHeight }
+			: new LayoutPanel { Orientation = orientation, DockWidth = pane.DockWidth, DockHeight = pane.DockHeight };
 
 		parent.ReplaceChild(pane, group);
-		group.Children.Add(pane);
-		group.Children.Insert(isAfter ? 1 : 0, added);
+
+		group.InsertChildAt(0, pane);
+		group.InsertChildAt(isAfter ? 1 : 0, added);
 
 		return true;
 	}
+
+	private static double SizeOf(DockedPanel panel) => double.IsFinite(panel.Size) && panel.Size > 0 ? panel.Size : DockedPanel.DefaultSize;
 
 	// An auto-hidden anchor has no pane, so the panel hides on its edge: as a tab of the group of the anchor, or as a group beside it.
 	private static void PlaceAutoHidden(LayoutAnchorable anchorable, DockedPanelRelationKind relation, LayoutAnchorGroup group)

@@ -248,10 +248,12 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// A panel that the application added is matched to the saved one by its id and keeps its content. A saved panel
-	/// that the application does not offer is dropped, a panel that the saved layout lacks is added at its own side,
-	/// and the minimum sizes of the panels are set again. The tabs of the editor area never come from the text:
-	/// they stay as the layout has them.
+	/// A panel that the application added is matched
+	/// to the saved one by its id and keeps its content. A saved panel that the application does not offer is dropped,
+	/// a panel that the saved layout lacks stands beside its <see cref="DockedPanel.AnchorId"/>
+	/// when that anchor is in the layout and on its <see cref="DockedPanel.Side"/> otherwise. The panels get
+	/// their minimum sizes again. The tabs of the editor area never come from the text: they stay as the layout
+	/// has them.
 	/// </para>
 	/// <para>
 	/// A text that AvalonDock cannot read throws, and the layout stays as it was.

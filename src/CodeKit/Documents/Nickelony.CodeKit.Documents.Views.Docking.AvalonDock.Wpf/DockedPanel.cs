@@ -11,6 +11,9 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// </remarks>
 public sealed record DockedPanel
 {
+	// The size of a panel that names none, and of one whose size is not a positive finite number.
+	internal const double DefaultSize = 250;
+
 	/// <summary>
 	/// The id that <see cref="EditorAvalonDockPresenter.ShowPanel"/> and a saved layout name the panel by.
 	/// </summary>
@@ -24,7 +27,12 @@ public sealed record DockedPanel
 
 	/// <summary>The edge the panel stands on until the user or a restored layout moves it.</summary>
 	/// <remarks>
+	/// <para>
 	/// A panel with an <see cref="AnchorId"/> stands on this edge only when its anchor is not in the layout.
+	/// </para>
+	/// <para>
+	/// A panel without an <see cref="AnchorId"/> joins the pane of another such panel on its edge as a tab.
+	/// </para>
 	/// </remarks>
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
@@ -64,7 +72,7 @@ public sealed record DockedPanel
 	/// A panel that starts a new row or column with its <see cref="AnchorId"/> shares the room equally with it instead.
 	/// </para>
 	/// </remarks>
-	public double Size { get; init; } = 250;
+	public double Size { get; init; } = DefaultSize;
 
 	/// <summary>
 	/// The width that the panel keeps when the user drags a splitter, in device-independent pixels, or 0 for none.

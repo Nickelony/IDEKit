@@ -226,7 +226,9 @@ window.Content = dock.Root;
   one, which share the room equally. The anchor is added first. A panel whose anchor is absent stands on its `Side`,
   and so does a panel whose anchor floats, because only `TabbedWith` joins a floating pane. A hidden anchor counts
   while the pane that it left is in the layout. An auto-hidden anchor makes the panel auto-hide on the same edge,
-  as a tab of the group of the anchor or as a group beside it.
+  as a tab of the group of the anchor or as a group beside it. An anchor that the user docked beside another pane
+  sits in a pane group of AvalonDock, and the panel stands in that group in every relation. A panel without an
+  anchor joins the pane of another panel on its `Side` only when that panel has no anchor either.
 - **A restore reattaches the panels.** `RestorePanels` reattaches each panel to its content by its id. It
   drops a saved panel that the application does not offer, and it adds a panel that the saved text lacks on
   its own side, or beside its anchor. It sets the minimum size of each pane from the panels it holds, and it

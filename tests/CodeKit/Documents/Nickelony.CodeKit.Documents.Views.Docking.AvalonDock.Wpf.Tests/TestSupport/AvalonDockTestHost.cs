@@ -25,9 +25,13 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	private readonly DocumentViewCoordinator _coordinator;
 	private readonly HostWindow _window;
 	private readonly DockPanel _content;
+	private readonly bool _isShown;
 
 	/// <param name="logger">The logger of the presenter, or <see langword="null"/> to log nothing.</param>
-	public AvalonDockTestHost(ILogger? logger = null)
+	/// <param name="show">
+	/// Whether the host window is shown; a test that only reads the layout model leaves it hidden, so it needs no interactive desktop.
+	/// </param>
+	public AvalonDockTestHost(ILogger? logger = null, bool show = true)
 	{
 		var dispatcher = UiDispatcher.FromCurrent();
 
@@ -100,7 +104,10 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 			ShowInTaskbar = false,
 		};
 
-		_window.Show();
+		_isShown = show;
+
+		if (show)
+			_window.Show();
 
 		Settle();
 	}
@@ -204,7 +211,8 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 		Closer.Dispose();
 
-		_window.Close();
+		if (_isShown)
+			_window.Close();
 
 		await _coordinator.DisposeAsync();
 		await _store.DisposeAsync();

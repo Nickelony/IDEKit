@@ -7,7 +7,6 @@ using Nickelony.Testing;
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
 [STATestClass]
-[TestCategory(TestCategories.InteractiveWindow)]
 public sealed class AvalonDockPanelRelationTests
 {
 	private static DockedPanel Panel(
@@ -41,7 +40,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelBelowADockedPanel_StandsInTheSameColumn_UnderIt()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: DockedPanelRelationKind.Below));
@@ -64,7 +63,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelAboveADockedPanel_StandsInTheSameColumn_OverIt()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: DockedPanelRelationKind.Above));
@@ -79,7 +78,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task ThreePanelsBelowEachOther_ShareOneColumnInOrder()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("a"));
 		scene.Presenter.AddPanel(Panel("b", anchorId: "a"));
@@ -95,7 +94,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelRightOrLeftOfADockedPanel_StandsInTheRowOfTheFrame()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("right", anchorId: "explorer", relation: DockedPanelRelationKind.Right));
@@ -114,7 +113,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelBelowABottomPanel_StandsInTheColumnUnderThePanelOfTheEditor()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
 		scene.Presenter.AddPanel(Panel("errors", anchorId: "output", relation: DockedPanelRelationKind.Below));
@@ -130,7 +129,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelRightOfABottomPanel_SharesTheRowOfTheBottomPane()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
 		scene.Presenter.AddPanel(Panel("errors", anchorId: "output", relation: DockedPanelRelationKind.Right));
@@ -146,7 +145,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelBesideAnAnchorInARowOrColumnThatRunsItsWay_KeepsItsSize()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel(id: "right", anchorId: "explorer", relation: DockedPanelRelationKind.Right, size: 111));
@@ -162,7 +161,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task ATabbedPanel_JoinsThePaneOfItsAnchor_WhateverItsOwnSide()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
 		scene.Presenter.AddPanel(Panel(id: "errors", side: DockedPanelSide.Left, anchorId: "output", relation: DockedPanelRelationKind.TabbedWith));
@@ -173,7 +172,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelWhoseAnchorIsAbsent_StandsOnItsSide()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel(id: "output", side: DockedPanelSide.Bottom, anchorId: "missing", relation: DockedPanelRelationKind.Below));
 		AvalonDockTestHost.Settle();
@@ -186,7 +185,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelBelowAnAutoHiddenPanel_HidesInAGroupOfItsOwnAfterIt()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		AnchorableOf(scene, "explorer").ToggleAutoHide();
@@ -211,7 +210,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelAboveAnAutoHiddenPanel_HidesInAGroupOfItsOwnBeforeIt()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		AnchorableOf(scene, "explorer").ToggleAutoHide();
@@ -228,7 +227,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task ATabbedPanelOfAnAutoHiddenPanel_HidesInTheGroupOfTheAnchor()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		AnchorableOf(scene, "explorer").ToggleAutoHide();
@@ -243,7 +242,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelBelowAHiddenPanel_StandsBelowThePaneThatStillHoldsItsNeighbor()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("search"));
@@ -260,7 +259,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task APanelBelowAHiddenPanelThatLeftNoPane_StandsOnItsSide()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.HidePanel("explorer");
@@ -274,6 +273,7 @@ public sealed class AvalonDockPanelRelationTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
 	public async Task APanelBelowAFloatingPanel_StandsOnItsSide_AndATabbedOneJoinsTheFloatingPane()
 	{
 		await using var scene = new AvalonDockTestHost();
@@ -298,7 +298,7 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task ARelativePanel_GetsTheMinimumHeightOfItsPane()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("outline", anchorId: "explorer", minHeight: 60));
@@ -309,13 +309,13 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task ARestoredLayout_PlacesAPanelThatItLacks_BesideItsAnchor()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 
 		string state = scene.Presenter.CapturePanels();
 
-		await using var other = new AvalonDockTestHost();
+		await using var other = new AvalonDockTestHost(show: false);
 
 		other.Presenter.AddPanel(Panel("explorer"));
 		other.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: DockedPanelRelationKind.Below));
@@ -331,14 +331,14 @@ public sealed class AvalonDockPanelRelationTests
 	[TestMethod]
 	public async Task ARestoredLayout_KeepsTheSavedPlaceOfARelativePanel()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: DockedPanelRelationKind.Below));
 
 		string state = scene.Presenter.CapturePanels();
 
-		await using var other = new AvalonDockTestHost();
+		await using var other = new AvalonDockTestHost(show: false);
 
 		other.Presenter.AddPanel(Panel("explorer"));
 		other.Presenter.AddPanel(Panel("outline", DockedPanelSide.Right));
@@ -352,9 +352,154 @@ public sealed class AvalonDockPanelRelationTests
 	}
 
 	[TestMethod]
+	[DataRow(DockedPanelRelationKind.Below, Orientation.Horizontal)]
+	[DataRow(DockedPanelRelationKind.Below, Orientation.Vertical)]
+	[DataRow(DockedPanelRelationKind.Above, Orientation.Horizontal)]
+	[DataRow(DockedPanelRelationKind.Above, Orientation.Vertical)]
+	[DataRow(DockedPanelRelationKind.Left, Orientation.Horizontal)]
+	[DataRow(DockedPanelRelationKind.Left, Orientation.Vertical)]
+	[DataRow(DockedPanelRelationKind.Right, Orientation.Horizontal)]
+	[DataRow(DockedPanelRelationKind.Right, Orientation.Vertical)]
+	public async Task APanelBesideAnAnchorInAPaneGroup_StandsBesideIt_AndNoPanelLeavesTheLayout(
+		DockedPanelRelationKind relation,
+		Orientation groupOrientation
+	)
+	{
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("neighbor"));
+
+		LayoutAnchorablePaneGroup group = DockBeside(scene, anchorId: "explorer", moved: "neighbor", orientation: groupOrientation);
+
+		scene.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: relation));
+		AvalonDockTestHost.Settle();
+
+		LayoutAnchorablePane explorer = PaneOf(scene, "explorer");
+		LayoutAnchorablePane neighbor = PaneOf(scene, "neighbor");
+		LayoutAnchorablePane outline = PaneOf(scene, "outline");
+
+		bool isVertical = relation is DockedPanelRelationKind.Below or DockedPanelRelationKind.Above;
+		bool isAfter = relation is DockedPanelRelationKind.Below or DockedPanelRelationKind.Right;
+
+		Assert.AreSame(group.Parent, scene.Root.RootPanel, "The group keeps its place in the frame.");
+		Assert.IsTrue(group.Children.Contains(neighbor), "The pane that the user docked stays where it was.");
+
+		if (isVertical == (groupOrientation == Orientation.Vertical))
+		{
+			Assert.AreSame(group, outline.Parent);
+			Assert.AreEqual(group.IndexOfChild(explorer) + (isAfter ? 1 : -1), group.IndexOfChild(outline));
+
+			return;
+		}
+
+		LayoutAnchorablePaneGroup nested = Assert.IsInstanceOfType<LayoutAnchorablePaneGroup>(explorer.Parent);
+
+		Assert.AreSame(group, nested.Parent);
+		Assert.AreEqual(isVertical ? Orientation.Vertical : Orientation.Horizontal, nested.Orientation);
+		Assert.AreSequenceEqual(isAfter ? [explorer, outline] : [outline, explorer], nested.Children);
+		Assert.IsTrue(group.Children.Contains(neighbor));
+	}
+
+	[TestMethod]
+	public async Task ATabbedPanelOfAnAnchorInAPaneGroup_JoinsThePaneOfTheAnchor()
+	{
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("neighbor"));
+
+		_ = DockBeside(scene, anchorId: "explorer", moved: "neighbor", orientation: Orientation.Horizontal);
+
+		scene.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: DockedPanelRelationKind.TabbedWith));
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(PaneOf(scene, "explorer"), PaneOf(scene, "outline"));
+		Assert.AreNotSame(PaneOf(scene, "explorer"), PaneOf(scene, "neighbor"));
+	}
+
+	[TestMethod]
+	public async Task ARestoredLayout_PlacesAPanelThatItLacks_BesideAnAnchorInAPaneGroup()
+	{
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("neighbor"));
+
+		_ = DockBeside(scene, anchorId: "explorer", moved: "neighbor", orientation: Orientation.Horizontal);
+
+		string state = scene.Presenter.CapturePanels();
+
+		await using var other = new AvalonDockTestHost(show: false);
+
+		other.Presenter.AddPanel(Panel("explorer"));
+		other.Presenter.AddPanel(Panel("neighbor"));
+		other.Presenter.AddPanel(Panel("outline", anchorId: "explorer", relation: DockedPanelRelationKind.Below));
+
+		other.Presenter.RestorePanels(state);
+		AvalonDockTestHost.Settle();
+
+		LayoutAnchorablePaneGroup nested = Assert.IsInstanceOfType<LayoutAnchorablePaneGroup>(PaneOf(other, "outline").Parent);
+
+		Assert.AreSame(nested, PaneOf(other, "explorer").Parent);
+		Assert.AreEqual(Orientation.Vertical, nested.Orientation);
+		Assert.IsNotNull(PaneOf(other, "neighbor").Parent);
+	}
+
+	[TestMethod]
+	public async Task ASidePanel_NeverJoinsThePaneOfAPanelThatStandsByItsAnchor()
+	{
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+		scene.Presenter.AddPanel(Panel("problems", anchorId: "output", relation: DockedPanelRelationKind.Below));
+		scene.Presenter.AddPanel(Panel("outline", DockedPanelSide.Left));
+
+		AvalonDockTestHost.Settle();
+
+		LayoutAnchorablePane outline = PaneOf(scene, "outline");
+
+		Assert.AreNotSame(PaneOf(scene, "problems"), outline);
+		Assert.AreNotSame(PaneOf(scene, "output"), outline);
+		Assert.AreSame(scene.Root.RootPanel, outline.Parent);
+		Assert.AreEqual(0, scene.Root.RootPanel.IndexOfChild(outline), "The panel stands on the left edge.");
+	}
+
+	[TestMethod]
+	public async Task ASidePanel_StillJoinsThePaneOfAnotherPanelOnItsSide()
+	{
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("outline"));
+
+		Assert.AreSame(PaneOf(scene, "explorer"), PaneOf(scene, "outline"));
+	}
+
+	// Makes what the drop target of AvalonDock makes when the user docks a panel beside another one: a pane group that holds the pane of the anchor and a pane
+	// of the moved panel.
+	private static LayoutAnchorablePaneGroup DockBeside(AvalonDockTestHost scene, string anchorId, string moved, Orientation orientation)
+	{
+		LayoutAnchorable movedPanel = AnchorableOf(scene, moved);
+		LayoutAnchorablePane anchorPane = PaneOf(scene, anchorId);
+		LayoutPanel parent = Assert.IsInstanceOfType<LayoutPanel>(anchorPane.Parent);
+
+		_ = anchorPane.Children.Remove(movedPanel);
+
+		var group = new LayoutAnchorablePaneGroup { Orientation = orientation, DockWidth = anchorPane.DockWidth, DockHeight = anchorPane.DockHeight };
+
+		parent.ReplaceChild(anchorPane, group);
+
+		group.Children.Add(anchorPane);
+		group.Children.Add(new LayoutAnchorablePane(movedPanel));
+
+		return group;
+	}
+
+	[TestMethod]
 	public async Task APanelThatIsItsOwnAnchor_OrHasAnUnknownRelation_IsRefused()
 	{
-		await using var scene = new AvalonDockTestHost();
+		await using var scene = new AvalonDockTestHost(show: false);
 
 		_ = Assert.Throws<ArgumentException>(() => scene.Presenter.AddPanel(Panel("explorer", anchorId: "explorer")));
 		_ = Assert.ThrowsExactly<InvalidEnumArgumentException>(() => scene.Presenter.AddPanel(Panel("outline", relation: (DockedPanelRelationKind)9)));
