@@ -370,3 +370,35 @@ B1, B2 and B4 with probe tests before they were fixed.
   are the 17 new tests (AvalonDock relation +12, Avalonia completion +2, tree list +1, message box +2); a flaky failure in the
   language-feature WPF suite of the baseline run did not recur. A run is read for the line `Test Run Aborted` as well as for
   the totals. No shipped code changed, so the packages stay `1.0.0-preview.64`.
+
+## 2026-11-23 (phase 6 review of the TombIDE consumer): 7aa4e949a..bbcdbe37f
+
+The three library gaps that the owner approved after the TombIDE phase 5 and phase 6 reviews, and the four nits of the phase 6 review
+that touch this repository.
+
+- **G1**, gap. No API answered which name of a known set is closest to what the user typed: `ApproximateMatcher` finds a typo inside a
+  longer text and `FuzzyMatcher` scores a quick pick. Fixed in `6f64765c0`: `EditDistanceCalculator.TryCalculate` measures the optimal string
+  alignment distance of two whole strings within a bound, and `NameSuggester` returns the one nearest name or a ranked list, with a bound
+  derived from the length of the input. Tests compare the calculator with a full-table reference, and the case folding is the one of
+  `ApproximateMatcher`.
+- **G2**, gap (phase 5 review, #12). A host that opens ASCII-only game script files as Windows-1252 had to read the file a second time to
+  choose the candidate encodings. Fixed in `34ec027e3`: `DocumentOpenOptions.SelectNoBomEncodings` takes the bytes of the read that the
+  decode uses. A byte-order mark still decides the encoding, a missing path never calls it, and the list it returns is the candidate list of the
+  document afterwards. Not changed: a reload does not call the function again, because the document keeps the candidates that the open chose.
+- **G3**, gap. `TreeListView` drew only the glyph text of `IconGlyphs`. Fixed in `a89eab04f`: `IconFactory` takes the row and returns an
+  `ImageSource`, an `IImage` or an element, and `IconGlyphs` stays the default for a row where the factory returns `null`.
+- **#22**, nit. The Avalonia completion seam selected the first item when a key outran the list, not the best match. Fixed in `8bdd149f3`: the
+  seam repeats the match quality of the list and picks the item that the list would pick. A test compares the two choices for nine words, so a
+  change of the ranking of the list fails it.
+- **#23**, nit. The access key test of the WPF message box never pressed the key. Fixed in `59641dddd`: a test shows the box in a window and
+  processes the access key through `AccessKeyManager`.
+- **#24**, nit. The tree list label subscriptions relied on the index of the text block. Fixed in `01c9ae51e`: a subscription is kept by its
+  text block, and a test shrinks and grows a label in the WPF and the Avalonia view.
+- **#25**, nit. The placement beside an anchor in a pane group nests a group of the same kind. Not changed: a group of the other orientation is
+  the only nesting that a placement makes, a group of the same orientation takes the pane directly, and AvalonDock has no collapse call to make.
+  Pinned in `5fbc17c76`: a test places panels one by one and checks that no group holds one child or sits in a group of its own orientation.
+- **Not done.** A restore from the recycle bin needs the native `IFileTrash`, which no package here wraps. It stays a known gap.
+- **Version.** `bbcdbe37f` versions the packages `1.0.0-preview.65`.
+- **Test count.** The full run of the solution after the last change of code reported 28,845 passed, 0 failed and 110 skipped tests in 102 test projects,
+  and no run was aborted. A run of the `AvalonDockPanelRelationTests` class alone aborts the test host with a cross-thread error of a WPF
+  window, with or without the new test, while the project passes whole.
