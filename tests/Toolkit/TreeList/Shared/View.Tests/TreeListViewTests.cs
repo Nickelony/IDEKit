@@ -670,4 +670,80 @@ public sealed class TreeListViewTests
 
 		Assert.IsNotEmpty(keys);
 	}
+
+	[TestMethod]
+	public void IconGlyphs_AreTheTextOfTheIconOfEveryRealizedRow()
+	{
+		using ViewTestHost host = new(Flat(3));
+
+		host.View.IconGlyphs = _ => "■";
+
+		Assert.IsNotEmpty(host.View.RealizedRows);
+		Assert.IsTrue(host.View.RealizedRows.All(row => Equals("■", row.IconPart!.Content)));
+	}
+
+	[TestMethod]
+	public void IconFactory_ReceivesTheRowsOfTheViewportAndItsContentIsTheIcon()
+	{
+		using ViewTestHost host = new(Flat(3));
+		List<TreeListRow> received = [];
+
+		host.View.IconFactory = row =>
+		{
+			received.Add(row);
+			return "icon of " + row.Key;
+		};
+
+		Assert.IsNotEmpty(received);
+		Assert.IsTrue(received.All(row => row.Key is string key && key.StartsWith("item", StringComparison.Ordinal)));
+		Assert.AreEqual(3, host.View.RealizedRows.Count());
+		Assert.IsTrue(host.View.RealizedRows.All(row => Equals("icon of " + row.Row!.Key, row.IconPart!.Content)));
+	}
+
+	[TestMethod]
+	public void IconFactory_ReturningAnElement_PutsThatElementInTheIconPart()
+	{
+		using ViewTestHost host = new(Flat(1));
+		Element icon = new();
+
+		host.View.IconFactory = _ => icon;
+
+		Assert.AreSame(icon, host.View.RealizedRows.Single().IconPart!.Content);
+	}
+
+	[TestMethod]
+	public void IconFactory_WinsOverTheGlyphsAndReturningNullFallsBackToThem()
+	{
+		using ViewTestHost host = new(Flat(3));
+
+		host.View.IconGlyphs = _ => "glyph";
+		host.View.IconFactory = row => Equals(row.Key, "item1") ? "factory" : null;
+
+		string?[] contents = [.. host.View.RealizedRows.OrderBy(row => row.RowIndex).Select(row => row.IconPart!.Content as string)];
+
+		Assert.AreSequenceEqual<string?>(["glyph", "factory", "glyph"], contents);
+	}
+
+	[TestMethod]
+	public void IconFactory_ReturningNullWithNoGlyphs_DrawsNoIcon()
+	{
+		using ViewTestHost host = new(Flat(2));
+
+		host.View.IconFactory = _ => null;
+
+		Assert.IsTrue(host.View.RealizedRows.All(row => Equals(string.Empty, row.IconPart!.Content)));
+	}
+
+	[TestMethod]
+	public void IconFactory_SetToNull_ReturnsTheRowsToTheGlyphs()
+	{
+		using ViewTestHost host = new(Flat(2));
+
+		host.View.IconGlyphs = _ => "glyph";
+		host.View.IconFactory = _ => "factory";
+		host.View.IconFactory = null;
+
+		Assert.IsNull(host.View.IconFactory);
+		Assert.IsTrue(host.View.RealizedRows.All(row => Equals("glyph", row.IconPart!.Content)));
+	}
 }

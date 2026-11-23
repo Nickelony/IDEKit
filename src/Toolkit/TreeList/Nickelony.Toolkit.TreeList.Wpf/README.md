@@ -45,8 +45,9 @@ var view = new TreeListView(controller, coordinator)
   `Nickelony.Toolkit.DragAndDrop.Wpf`, keyed by `DragAndDropResourceKeys`, so one look serves any control that takes a drop.
 - **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml`
   outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
-- **Rows are drawn by the view, with text.** `IconGlyphs` returns the text for each icon key, such as an emoji or a glyph of an icon font;
-  a host that wants images draws its own rows.
+- **Icons are text, or what the host creates.** `IconGlyphs` returns the text for each icon key, such as an emoji or a glyph of an icon font.
+  `IconFactory` takes the row and returns an `ImageSource`, which the default template draws, or an element, and a row where it returns `null`
+  shows the glyph; a host caches the image of each icon, because the view asks for each visible row whenever it draws.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types,
   and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
 - **Cut, copy and paste go through `TreeListFileClipboard`.** Control+X, C and V map to clipboard keys of the controller, and the

@@ -1,6 +1,7 @@
 using Nickelony.Toolkit.FuzzyMatching;
 #if AVALONIA
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
@@ -17,6 +18,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Brush = System.Windows.Media.Brush;
 using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
@@ -65,13 +67,67 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item() with { IsExpandable = true, IsExpanded = true }, layout: s_layout, listHasFocus: false, iconGlyph: "#");
+		row.Bind(row: Item() with { IsExpandable = true, IsExpanded = true }, layout: s_layout, listHasFocus: false, iconContent: "#");
 
 		Assert.AreEqual(16.0, row.IndentPart!.Width);
 		Assert.AreEqual(char.ConvertFromUtf32(0x25BE), row.ExpanderPart!.Text);
 		Assert.AreEqual("#", row.IconPart!.Content);
 		Assert.AreEqual(1, row.LabelPart!.Children.Count);
 		Assert.AreEqual("file.cs", ((TextBlock)row.LabelPart.Children[0]).Text);
+	}
+
+	[TestMethod]
+	public void AnImageAsIconContent_IsDrawnByAnImageOfTheDefaultTemplate()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		object source = NewImage();
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: source);
+		TextBlockStyleTestHelpers.LayOut(row);
+
+		Image image = TestHost.FindVisualDescendants<Image>(row.IconPart!).Single();
+
+		Assert.AreSame(source, image.Source);
+		Assert.IsEmpty(TestHost.FindVisualDescendants<TextBlock>(row.IconPart!), "The icon draws no text for an image.");
+	}
+
+	[TestMethod]
+	public void AnElementAsIconContent_IsDrawnAsItIs()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		var icon = new Border { Width = 12.0, Height = 12.0 };
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: icon);
+		TextBlockStyleTestHelpers.LayOut(row);
+
+		Assert.AreSame(icon, TestHost.FindVisualDescendants<Border>(row.IconPart!).Single());
+		Assert.IsEmpty(TestHost.FindVisualDescendants<TextBlock>(row.IconPart!));
+	}
+
+	[TestMethod]
+	public void AGlyphBoundAfterAnImage_ReplacesTheImageWithText()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: NewImage());
+		TextBlockStyleTestHelpers.LayOut(row);
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: "#");
+		TextBlockStyleTestHelpers.LayOut(row);
+
+		Assert.IsEmpty(TestHost.FindVisualDescendants<Image>(row.IconPart!));
+		Assert.AreEqual("#", TestHost.FindVisualDescendants<TextBlock>(row.IconPart!).Single().Text);
 	}
 
 	[TestMethod]
@@ -94,7 +150,7 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: true,
-			iconGlyph: "#"
+			iconContent: "#"
 		);
 
 		TextBlockStyleTestHelpers.LayOut(row);
@@ -109,7 +165,7 @@ public sealed class TreeListRowElementTests
 		using ViewTestHost host = new([]);
 		TreeListRowElement row = new(host.View);
 
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: "#");
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: "#");
 
 		using IDisposable scope = TestHost.Realize(row);
 
@@ -133,7 +189,7 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: false,
-			iconGlyph: string.Empty
+			iconContent: string.Empty
 		);
 
 		Assert.AreSequenceEqual(["a", "/", "b", "/", "c"], row.LabelPart!.Children.Cast<TextBlock>().Select(block => block.Text));
@@ -174,12 +230,12 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: false,
-			iconGlyph: string.Empty
+			iconContent: string.Empty
 		);
 
 		var dropped = new WeakReference(row.LabelPart!.Children[4]);
 
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		return dropped;
 	}
@@ -193,7 +249,7 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(row.Foreground));
 		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.ExpanderPart!.Foreground));
@@ -290,7 +346,7 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: true, iconGlyph: string.Empty);
+		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
 
 		Assert.IsTrue(row.IsSelected);
 		Assert.IsTrue(row.IsSelectionActive);
@@ -298,13 +354,13 @@ public sealed class TreeListRowElementTests
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.ExpanderPart!.Foreground));
 
-		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.IsFalse(row.IsSelectionActive);
 		Assert.AreEqual(Color.FromRgb(0xE0, 0xE0, 0xE0), ColorOf(row.Background));
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(row.Foreground));
 
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: true, iconGlyph: string.Empty);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
 
 		Assert.AreEqual(Colors.Transparent, ColorOf(row.Background));
 	}
@@ -317,12 +373,12 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item(isFocused: true), layout: s_layout, listHasFocus: true, iconGlyph: string.Empty);
+		row.Bind(row: Item(isFocused: true), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
 
 		Assert.IsTrue(row.IsCurrent);
 		Assert.AreEqual(Color.FromRgb(0x00, 0x5A, 0x9E), ColorOf(row.BorderBrush));
 
-		row.Bind(row: Item(isFocused: true), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item(isFocused: true), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual(Colors.Transparent, ColorOf(row.BorderBrush));
 	}
@@ -335,7 +391,7 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item() with { Kind = TreeListRowKind.Loading }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item() with { Kind = TreeListRowKind.Loading }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.IsTrue(row.IsMuted);
 		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.Foreground));
@@ -349,7 +405,7 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: false,
-			iconGlyph: string.Empty
+			iconContent: string.Empty
 		);
 
 		Assert.IsFalse(row.IsMuted);
@@ -357,7 +413,7 @@ public sealed class TreeListRowElementTests
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(row.Foreground));
 		Assert.IsTrue(IsItalic(row));
 
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.IsFalse(IsItalic(row));
 	}
@@ -370,7 +426,7 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item() with { Decoration = TreeListDecoration.Dimmed }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item() with { Decoration = TreeListDecoration.Dimmed }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual(TreeListDecorationKind.Dimmed, row.DecorationKind);
 		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.Foreground));
@@ -385,12 +441,12 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: true,
-			iconGlyph: string.Empty
+			iconContent: string.Empty
 		);
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.Foreground));
 
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual(TreeListDecorationKind.None, row.DecorationKind);
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(row.Foreground));
@@ -415,14 +471,14 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: false,
-			iconGlyph: string.Empty
+			iconContent: string.Empty
 		);
 
 		Assert.AreEqual("M", row.BadgePart!.Text);
 		Assert.IsTrue(IsShown(row.BadgePart));
 		Assert.AreEqual("work/file.cs" + Environment.NewLine + "Modified", TooltipOf(row));
 
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.IsFalse(IsShown(row.BadgePart));
 		Assert.IsNull(TooltipOf(row));
@@ -444,12 +500,12 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: false,
-			iconGlyph: string.Empty
+			iconContent: string.Empty
 		);
 
 		Assert.AreSequenceEqual([("f", true), ("ile.", false), ("cs", true)], RunsOf((TextBlock)row.LabelPart!.Children[0]));
 
-		row.Bind(row: Item("file.cs"), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(row: Item("file.cs"), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual("file.cs", ((TextBlock)row.LabelPart!.Children[0]).Text);
 		Assert.AreSequenceEqual([("file.cs", false)], RunsOf((TextBlock)row.LabelPart.Children[0]));
@@ -475,7 +531,7 @@ public sealed class TreeListRowElementTests
 
 			layout: s_layout,
 			listHasFocus: false,
-			iconGlyph: string.Empty
+			iconContent: string.Empty
 		);
 
 		TextBlock[] blocks = [.. row.LabelPart!.Children.Cast<TextBlock>()];
@@ -581,4 +637,23 @@ public sealed class TreeListRowElementTests
 		return ((SolidColorBrush)brush!).Color;
 #endif // AVALONIA
 	}
+
+	// A small image of the engine, which the default template of the icon draws with an image element.
+	private static object NewImage()
+	{
+#if AVALONIA
+		return new EmptyImage();
+#else
+		return BitmapSource.Create(pixelWidth: 2, pixelHeight: 2, dpiX: 96.0, dpiY: 96.0, PixelFormats.Gray8, palette: null, new byte[4], stride: 2);
+#endif // AVALONIA
+	}
+
+#if AVALONIA
+	private sealed class EmptyImage : IImage
+	{
+		public Size Size => new(2.0, 2.0);
+
+		public void Draw(DrawingContext context, Rect sourceRect, Rect destRect) { }
+	}
+#endif // AVALONIA
 }

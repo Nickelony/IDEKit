@@ -34,7 +34,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// <item>
 /// <description>
 /// The default template names <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block)
-/// and <c>PART_Icon</c> (a content presenter whose content is the glyph text).
+/// and <c>PART_Icon</c> (a content presenter whose content is the glyph text, or what <c>IconFactory</c> returns).
 /// </description>
 /// </item>
 /// <item>
@@ -88,7 +88,7 @@ public sealed partial class TreeListRowElement
 	private readonly List<IDisposable?> _labelForegrounds = [];
 
 	private TreeListViewLayout _layout;
-	private string _iconGlyph = string.Empty;
+	private object _iconContent = string.Empty;
 
 	/// <summary>The list that the row belongs to.</summary>
 	internal TreeListView View { get; }
@@ -129,8 +129,8 @@ public sealed partial class TreeListRowElement
 	/// <param name="row">The row to show.</param>
 	/// <param name="layout">The measures of the list.</param>
 	/// <param name="listHasFocus">Whether the keyboard focus is in the list.</param>
-	/// <param name="iconGlyph">The text that the icon shows.</param>
-	internal void Bind(TreeListRow row, TreeListViewLayout layout, bool listHasFocus, string iconGlyph)
+	/// <param name="iconContent">The content that the icon shows, such as glyph text, an image or an element.</param>
+	internal void Bind(TreeListRow row, TreeListViewLayout layout, bool listHasFocus, object iconContent)
 	{
 		RowIndex = row.Index;
 
@@ -145,7 +145,7 @@ public sealed partial class TreeListRowElement
 		DecorationKind = row.Decoration?.Kind ?? TreeListDecorationKind.None;
 
 		_layout = layout;
-		_iconGlyph = iconGlyph;
+		_iconContent = iconContent;
 
 		TreeListSeam.SetToolTip(this, JoinTooltips(row.Descriptor.Tooltip, row.Decoration?.Tooltip));
 		SetRow(row, listHasFocus);
@@ -228,7 +228,7 @@ public sealed partial class TreeListRowElement
 			ExpanderPart.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
 
 		if (IconPart is not null)
-			IconPart.Content = _iconGlyph;
+			IconPart.Content = _iconContent;
 
 		if (LabelPart is not null)
 			ShowLabel(this, LabelPart, row);

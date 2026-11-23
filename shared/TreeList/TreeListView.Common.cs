@@ -104,6 +104,7 @@ public sealed partial class TreeListView : IDisposable
 	private TreeListDropOverlay? _drop;
 
 	private Func<string?, string?>? _iconGlyphs;
+	private Func<TreeListRow, object?>? _iconFactory;
 	private double _maxOffset;
 
 	private bool _hasFocus;
@@ -192,7 +193,9 @@ public sealed partial class TreeListView : IDisposable
 	/// or <see langword="null"/> to draw no icon.
 	/// </summary>
 	/// <remarks>
-	/// The text can be an emoji or a glyph of an icon font. A host that wants images draws its own rows.
+	/// The text can be an emoji or a glyph of an icon font. A host that wants images, or icons it draws itself, sets
+	/// <see cref="IconFactory"/>, which this function backs up for each row where the factory returns
+	/// <see langword="null"/>.
 	/// </remarks>
 	public Func<string?, string?>? IconGlyphs
 	{
@@ -200,6 +203,35 @@ public sealed partial class TreeListView : IDisposable
 		set
 		{
 			_iconGlyphs = value;
+			Refresh();
+		}
+	}
+
+	/// <summary>
+	/// The function that creates the icon of a row from the row, or <see langword="null"/> to draw only
+	/// <see cref="IconGlyphs"/>; defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host maps <see cref="TreeListRow.Key"/> or <see cref="TreeListItemDescriptor.IconKey"/> to its own icons, such as
+	/// the images of an icon library or the icons that the shell shows for a file. The function returns the content of
+	/// the icon presenter: an <c>ImageSource</c> in WPF or an <c>IImage</c> in Avalonia, which the default template draws
+	/// at its own size up to the width of the icon column, an element, or any value that the template of a host draws.
+	/// It returns <see langword="null"/> to fall back to <see cref="IconGlyphs"/> for that row.
+	/// </para>
+	/// <para>
+	/// The view calls the function for each visible row whenever it draws, so a host caches the image of an icon and
+	/// returns the same one for the same key; the presenter keeps what it shows while the value is the same object. An
+	/// element has one parent, so the function returns a new element for each call and never one that it returned before.
+	/// Setting the property draws the rows again, so a host that changes what the function returns sets it again.
+	/// </para>
+	/// </remarks>
+	public Func<TreeListRow, object?>? IconFactory
+	{
+		get => _iconFactory;
+		set
+		{
+			_iconFactory = value;
 			Refresh();
 		}
 	}
@@ -300,6 +332,10 @@ public sealed partial class TreeListView : IDisposable
 		_preview.Close();
 	}
 
+	// The icon of a row: what the host's factory creates, else the glyph text of its key, else nothing.
+	private object CreateIcon(TreeListRow row) =>
+		_iconFactory?.Invoke(row) ?? (object?)_iconGlyphs?.Invoke(row.Descriptor.IconKey) ?? string.Empty;
+
 	internal void Refresh()
 	{
 		if (_isDisposed || CanvasPart is not { } canvas)
@@ -347,7 +383,7 @@ public sealed partial class TreeListView : IDisposable
 			TreeListRowElement element = GetVisual(index, canvas);
 			TreeListRow row = rows[index];
 
-			element.Bind(row, layout, listHasFocus: _hasFocus, iconGlyph: _iconGlyphs?.Invoke(row.Descriptor.IconKey) ?? string.Empty);
+			element.Bind(row, layout, listHasFocus: _hasFocus, iconContent: CreateIcon(row));
 			Canvas.SetLeft(element, 0.0);
 			Canvas.SetTop(element, (row.Index * rowHeight) - ScrollOffset);
 			TreeListSeam.SetVisible(element, true);
