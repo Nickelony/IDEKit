@@ -362,6 +362,44 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
+	public async Task Open_AfterTheDocumentWasReleased_FailsWhenTheCandidatesLeaveOutTheCodePageTheSelectorChose()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("script.txt");
+
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+		DocumentCommitResult committed = await CommitCafeInWindows1252Async(store, path, OptionsOf(s_asciiAsWindows1252));
+
+		store.Release(new DocumentReleaseRequest(new(committed.Snapshot!.DocumentKey, committed.Snapshot.DocumentUri, committed.Snapshot.Version)));
+
+		// The guarantee of a document that reads back what it wrote ends with the document, and the selector returns null for the byte 0xE9.
+		DocumentOpenResult reopened = await store.OpenAsync(path, OptionsOf(s_asciiAsWindows1252), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentOpenOutcome.LoadFailed, reopened.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, reopened.Failure!.Code);
+	}
+
+	[TestMethod]
+	public async Task Open_AfterTheDocumentWasReleased_ReadsTheCodePageOfTheSelectorWhenTheCandidatesNameIt()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("script.txt");
+
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		DocumentOpenOptions options = OptionsOf(s_asciiAsWindows1252) with { NoBomEncodings = [TextEncoding.Utf8, TextEncoding.Windows1252] };
+		DocumentCommitResult committed = await CommitCafeInWindows1252Async(store, path, options);
+
+		store.Release(new DocumentReleaseRequest(new(committed.Snapshot!.DocumentKey, committed.Snapshot.DocumentUri, committed.Snapshot.Version)));
+
+		DocumentOpenResult reopened = await store.OpenAsync(path, options, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentOpenOutcome.Opened, reopened.Outcome);
+		Assert.AreEqual("café", reopened.Snapshot!.Content);
+		Assert.AreEqual(TextEncoding.Windows1252, reopened.Snapshot.FileFormat.Encoding);
+	}
+
+	[TestMethod]
 	public async Task Open_SelectorOfAPathRule_ReceivesTheDocumentUriOfEachFile()
 	{
 		using var temp = new TemporaryFolder();
@@ -834,6 +872,20 @@ public sealed class DocumentStoreEncodingSelectionTests
 
 		Assert.AreEqual(DocumentConflictResolutionOutcome.Canceled, resolved.Outcome);
 		Assert.AreEqual("unsaved", resolved.Snapshot!.Content);
+	}
+
+	// An ASCII script opens as Windows-1252 through the selector, and the typed character is committed as the byte 0xE9.
+	private async Task<DocumentCommitResult> CommitCafeInWindows1252Async(DocumentStore store, string path, DocumentOpenOptions options)
+	{
+		File.WriteAllBytes(path, "name"u8.ToArray());
+
+		DocumentSnapshot opened = (await store.OpenAsync(path, options, TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "café")).Snapshot!;
+		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+
+		return committed;
 	}
 
 	private static DocumentOpenOptions OptionsOf(Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?> select) =>

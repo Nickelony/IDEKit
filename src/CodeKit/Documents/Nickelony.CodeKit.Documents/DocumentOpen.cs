@@ -112,6 +112,14 @@ public sealed record DocumentOpenOptions
 	/// without a byte-order mark, make that encoding the only candidate and end its use.
 	/// </para>
 	/// <para>
+	/// That guarantee holds only while the document is open. A later open of the file, including the opens of
+	/// the draft restorer, the workspace edit applier and the history tracker with the options of a session, calls the
+	/// function with the bytes that the store wrote, and a function that returns <see langword="null"/> for them
+	/// leaves <see cref="NoBomEncodings"/> in charge. <see cref="NoBomEncodings"/> must therefore list every encoding
+	/// that the function can return for a file that the store reopens, or the reopen fails with the
+	/// <c>InvalidEncoding</c> failure code once a character outside the other candidates was typed.
+	/// </para>
+	/// <para>
 	/// A list that is empty or names an encoding twice fails the operation, and so does a function that throws,
 	/// with the code of that operation's failed read: <c>LoadFailed</c> for an open, <c>ReadFailed</c> for a reload
 	/// or a conflict resolution. An <see cref="OperationCanceledException"/> cancels the operation instead.

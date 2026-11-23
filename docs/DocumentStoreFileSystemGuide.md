@@ -175,6 +175,10 @@ costs no second read and can depend on the path as well as on the content:
 ```csharp
 DocumentOpenOptions options = DocumentOpenOptions.Default with
 {
+    // The candidates for every file that the function leaves alone, and for a later open of a file that the store wrote
+    // in Windows-1252, which the function returns null for once the file holds a character outside ASCII.
+    NoBomEncodings = [TextEncoding.Utf8, TextEncoding.Windows1252],
+
     // Open an ASCII-only game script as Windows-1252, so a character typed later saves in that code page.
     // A Lua file and a file with other content keep the default candidates.
     SelectNoBomEncodings = context =>
@@ -198,6 +202,12 @@ DocumentOpenOptions options = DocumentOpenOptions.Default with
   read the file, such as `Unchanged`, does not call it. Those reads also accept the no-BOM encoding that the
   document last decoded or wrote, after the other candidates, so a file that the store saved in the encoding the
   function chose reads back even when the function returns `null` for its new bytes.
+- **The list names every encoding the function can return.** The read-back above lasts while the document is open.
+  After the document is released, a later open of the file calls the function with the bytes the store wrote, and a
+  function that returns `null` for them leaves `NoBomEncodings`, so an open that finds a character outside the other
+  candidates fails with `InvalidEncoding`. The same holds for the opens that the draft restorer, the workspace edit
+  applier and the history tracker make with the options of a session. The example therefore lists Windows-1252
+  in `NoBomEncodings`, and a host lists each encoding its function can return for a file that the store reopens.
 - **A reload with an encoding and a commit in another encoding end its use.** The encoding of that reload or commit
   becomes the document's only candidate, as the paragraphs below say, and a later read does not call the function.
 - **A function that throws fails the operation.** The failure code is the one the operation reports for a failed
