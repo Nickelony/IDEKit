@@ -750,3 +750,82 @@ from `preview.67`:
   fix. `Typing_OverALongList_RealizesOnlyTheVisibleRows` of the WPF quick pick timed out in `PumpUntil` while the run held the machine, and
   passed on a rerun of its project; no change of this batch reaches the quick pick. The totals take the passing rerun of each of those two projects.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the packages of `1.0.0-preview.68`.
+
+## 2026-11-23 (verification of the preview.68 batch): ea30db7f2..773beda63
+
+A read of the fixes of K1 to K9 and of the visible changes that the preview.68 section lists, before TombIDE takes `1.0.0-preview.68`. The
+reviewer ran the Repository guard (293 passed), Themes (68), Documents (958 passed, 3 skipped), the AvalonDock dock (90), Editor WPF (1,336)
+and Avalonia (1,324), LanguageFeatures WPF (1,097) and Avalonia (1,087), TreeList WPF (134) and Avalonia (155) and QuickPick WPF (82) test
+projects one at a time, with no failure except one TreeList WPF failure in the first run, while a probe of the reviewer showed a window
+beside it; five later runs of that project passed, and the quiet log of that run does not name the test. Run side by side with the other
+WPF projects, Editor WPF also failed one unnamed test in one of five runs, and TreeList WPF failed the clipboard test that the flaky item names.
+K2, K4, K6, K8 and K9 are verified:
+the segment button carries `symbol.Name` in WPF and in Avalonia, the remarks and the guides say what the findings asked, `#858585` measures
+3.3:1 against `#F3F3F3` and 3.7:1 against white, and the two dock tests hold the active stripe on the active document. K7 is verified for the
+exceptions: they are what `Type.GetType` with `throwOnError: false` still throws for a present assembly that cannot load, and the list is
+built once. K5 is verified:
+the two class handlers are static and registered once in the static constructor, so they hold no bar and leak nothing, and
+`MostRecentInputDevice is KeyboardDevice` is the test that WPF itself makes before it shows a `FocusVisualStyle`. K1 and K3 close their
+findings for the case that the findings named, with the new findings below.
+
+- **L1**, should-fix (K1, WPF). The restore of the applier does not return a value that the host keeps in a merged dictionary.
+  `Contains` (`EditorThemeColorApplier.cs:166-172`) asks `ResourceDictionary.Contains` and the indexer, which both search the merged
+  dictionaries, so `Existed` is true and `Previous` is the brush of the host. `Lease.Dispose` (`:194`) then writes that brush into the
+  dictionary itself instead of removing the key. A probe showed it: a merged dictionary maps `K` to red, the applier writes blue and is
+  disposed, and `K` is now an own entry of red; swapping the merged dictionary for one that maps `K` to green still reads red. TombIDE passes
+  `Application.Resources` and merges a fresh copy of `NickelonyThemeBridge` on every palette swap, so each theme change pins the brushes of
+  the palette that was current into `Application.Resources`, and a later theme that does not name a key shows the pinned color of an old
+  palette instead of the current bridge. The K1 tests put the host brushes in the dictionary itself, so they pass. Record `Existed` from the
+  own entries only (`resources.Keys` lists only those in WPF) and remove the key otherwise, and add a test with the host brush in a merged
+  dictionary. Avalonia is right already: a probe showed that `IResourceDictionary.TryGetValue` does not read a merged dictionary.
+- **L2**, should-fix (K1). A theme that names one key of a surface now writes that key alone, so a background and its foreground can come
+  from two sources. The "named" test of `Resolve` (`EditorColorMap.cs:189-191`) counts the fallback sources too, and most surfaces list a
+  background source that themes set often and a foreground source that they set rarely. Examples: `BreadcrumbBarBackground` falls back to
+  `editor.background` (`:101`) while `BreadcrumbBarForeground` reads only `breadcrumb.foreground` (`:102`); `MarkdownRendererForeground`
+  falls back to `editor.foreground` (`:144`) while `FeaturePopupChromeBackground` reads only `editorHoverWidget.background` (`:110`); many
+  themes set `editorSuggestWidget.background` or `editorWidget.background` without the foreground. Scenario: a Light editor theme on a Dark
+  host. In `preview.67` the map wrote the Light default for the foreground; now the bar or popup takes the light background of the theme and
+  keeps the light text of the host, and the Markdown of a hover or of the chat transcript takes the dark text of the editor over the dark
+  popup of the host. Decide per surface (the bar, its menu, the sticky strip, the hover with the Markdown, the completion popup, the code
+  action menu) from the surface's own sources only, and when a surface is named, write all of its keys with the kind defaults for the
+  missing ones. Record the pairing rule in the theming guide.
+- **L3**, nit (K3). The size of the triangle and its place are read once per `Refresh`, no longer tracked. In `preview.67` the expander
+  bound the key with `DynamicResource`; now `TreeListSeam.TryGetExpanderFontSize` is read in `ShowRow` and in the `ExpanderWidth` getter
+  (`TreeListView.Common.cs:667-675`), and of its layout properties the view refreshes on a change of `RowHeight` or `IndentWidth` only. A host that changes the key
+  or the `FontSize` of the list at run time sees the old glyph or the old place until the next scroll, selection or expansion, and a larger
+  row font is clipped meanwhile. The getter also walks the resources on every pointer move over a row (`IsOnExpander`, `:759`) and once per
+  row per refresh. Resolve the size once per refresh into `TreeListViewLayout` and use it for the place and the glyph, and refresh on a
+  change of `FontSize` and of the resources. Also, the place follows the font of the list while the glyph follows the font of the row, so a
+  host style that sizes `TreeListRowElement` alone clips the glyph; the layout value would fix that too.
+- **L4**, nit (K5, test). The tests cannot reach the keyboard branch through input, but a real test is feasible. A probe showed that
+  `InputManager.ProcessInput` with a synthesized `KeyEventArgs` does not change `MostRecentInputDevice` and does not move the focus.
+  Posting `WM_KEYDOWN` and `WM_KEYUP` for `VK_TAB` to the `HwndSource` of an activated test window (the activation that
+  `TestWindowActivation` already sends) goes through `HwndKeyboardInputProvider`: `MostRecentInputDevice` became the keyboard, the Tab moved
+  the focus to the next button, and its `GotKeyboardFocus` handler saw a `KeyboardDevice`. So a test can focus the query box, post Tab until
+  a button of the bar takes the focus, and assert `ShowsFocusBorder` and the focused brush; then focus that button by code after a posted
+  mouse message, or set the internal setter of `InputManager.MostRecentInputDevice` to `Mouse.PrimaryDevice` by reflection, for the click
+  case. Posted `WM_LBUTTONDOWN` messages did not focus the button in the probe, so the click side needs the reflection or more work.
+- **L5**, nit (K7, not probed). The two `DynamicDependency` attributes name assemblies that a host may not ship. ILLink reports IL2035 for
+  an assembly that it cannot resolve, so a trimmed Avalonia host without the Markdown or the language feature package may see a trim warning
+  (folded into IL2104 by `TrimmerSingleWarn`). Check a trimmed publish of a host without the Markdown package before calling the trimming
+  story done.
+- **Flaky test.** `Typing_OverALongList_RealizesOnlyTheVisibleRows` (`QuickPickPresenterPerformanceTests.cs:26`) is fragile, but not
+  because 15 seconds is short. Alone it takes about a second for some 30 waits. The reviewer reproduced the timeout three times: twice
+  in three rounds of the QuickPick, TreeList, Editor and LanguageFeatures WPF projects run side by side, and once in 20 runs of the test
+  alone while another process ran the TreeList clipboard tests in a loop; 25 runs alone beside the four long WPF projects passed. Each
+  failure stopped at the same wait, `QuickPickPresenterTestHost.Type` (`QuickPickPresenterTestHost.cs:88`), which waits for the provider to
+  receive the typed query. That needs one 1 ms timer and one dispatcher post, so load does not stretch it to 15 seconds. The likely cause is
+  that the session was dismissed: `SetText` does nothing while no session is open (`QuickPickController.cs:242`), and the presenter
+  dismisses on `Window.Deactivated` and when the popup frame loses the keyboard focus (`QuickPickSeam.cs:177-196`), which a foreground or
+  focus change in another process can still reach past `TestWindowActivation`. In both side-by-side failures the TreeList test
+  `AFileAndAFolder_ComeBackWithTheCutFlag_AndTheClipboardEmptiesWhenCleared` ran in the same second, and in the second round it failed too
+  with `CLIPBRD_E_CANT_OPEN` after 15.5 seconds, so a process held the clipboard for as long as the quick pick waited. A hang dump was not
+  caught (a run under `--blame-hang-timeout 7s` did not reproduce in 60 tries), so the dismissal is inferred, not seen. Fix, in order:
+  make the waits of the test say what they waited for and the state they found (`Controller.State.IsOpen`, the last query of the
+  provider), and record a stack trace from `Controller.Changed` when `IsOpen` turns false, so the next failure names its cause; then keep
+  the perf test from depending on dismissal at all, for example by reopening the session when it was dismissed or by measuring through a
+  host that does not subscribe the dismissal; and only then think about the timeout. A longer timeout would not help a dismissed session.
+- **Verdict.** TombIDE can adopt `preview.68` as-is: nothing is a blocker, and L1 to L3 change colors and sizes only. Before
+  adoption, check two things in the studio: swap the palette, then pick an editor theme that names fewer popup or breadcrumb colors than
+  the one before (L1); and show a Light editor theme on a Dark palette and read the breadcrumb bar and a hover (L2). TombIDE writes its own
+  popup colors after the applier, which hides part of L2 but not the breadcrumb bar.
