@@ -1048,3 +1048,64 @@ category filter: no failure. Two probes ran on a copy of the tree outside the ch
 - **Verdict.** The library side of `preview.70` is sound. TombIDE can adopt it once it either drops `PalettePopupColors` or adds the four
   new keys to its bridge. Adopting it with the workaround unchanged makes inline code, links and secondary text in the completion
   documentation unreadable for themes that describe the suggest widget on the opposite palette.
+
+## 2026-11-23 (preview.71 batch): 08c6e740d..HEAD
+
+The batch of the popup dismissal rules, the squiggles under a selection, the leftovers of the preview.70 verification, the breadcrumb first paint
+and the find bar. Each item is its own commit, and the version `1.0.0-preview.71` is the last commit before this record.
+
+- **Research, how Visual Studio Code closes its popups.** Read on the main branch of `microsoft/vscode`: `contentHoverController.ts`,
+  `contentHoverWidgetWrapper.ts`, `suggestController.ts`, `suggestModel.ts`, `suggestWidget.ts`, `parameterHintsModel.ts`, `parameterHints.ts`,
+  `actionWidget.ts`, `contextview.ts`, `lightBulbWidget.ts` and the `editor.hover.*` options in `editorOptions.ts`. The rules, with their links, are in
+  `docs/EditorLanguageFeaturesPopupDismissalGuide.md`. Adopted for the CodeKit popups:
+
+  | Trigger | Hover | Signature help | Completion | Code-action menu |
+  | --- | --- | --- | --- | --- |
+  | Pointer leaves | Closes; with `KeepOpenOverPopup` after 300 ms unless the pointer is over the popup (`editor.hover.sticky`, `hidingDelay`) | Not applicable | Not applicable | Stays |
+  | Pointer button pressed elsewhere in the editor | Closes (new) | Closes (new) | Closes (new) | Platform menu closes on an outside press |
+  | Pointer button down | No hover requested and none shown, an answer in flight is dropped (new) | Not applicable | Not applicable | Not applicable |
+  | Caret moves | Closes (new) | Controller retriggers or dismisses | Filters in the range, closes outside it | Closes when the actions change |
+  | Text changes | Closes | Retriggers | Filters | Closes when the actions change |
+  | Scroll | Closes (new) | Follows the text | Follows the line, closes when it leaves the view | Stays |
+  | Editor loses focus | Closes | Closes | Closes after pending input | Closes |
+  | Window deactivates | Closes | Closes | Closes | Closes |
+  | Esc | Closes, key handled | Closes, key handled | Closes, key handled | Closes |
+  | Document replaced | Closes | Closes | Closes | Closes when the actions change |
+
+  Deviations, all documented: the hover also closes on blur and deactivation (the WPF popup is a topmost window), on any text change (Visual Studio
+  Code only cancels the pending computation) and on a caret move (Visual Studio Code closes it on the key); a caret that moved before the show does not
+  close the popup, so a host can show a hover for a caret position that a command set. The hover is not sticky by default, as `editor.hover.sticky` is on
+  in Visual Studio Code and `KeepOpenOverPopup` is off here; the grace is now the 300 ms default of `editor.hover.hidingDelay`, from 250 ms.
+- **Item 1, popup dismissal, fixed in `8eba5f44c`.** A press of any pointer button in the text area closes the hover, the signature help and the
+  completion popup, in WPF (`PreviewMouseDown`, handled events included) and in Avalonia (`PointerPressed`, tunnel). A press that starts inside the popup
+  closes nothing. `FeaturePopupPresenter` takes the events that close it as `FeaturePopupDismissalKinds`, so the hover closes on a text change, a caret move,
+  a scroll and a press, and the signature help on a press only. `HoverPointerSource` reports no offset while a button is down and asks the controller
+  once at the press, so a selection drag opens no hover. Tests in both engines raise each event: `PopupDismissalTests` (hover and signature help),
+  `CompletionPopupClosingTests`, `HoverPointerSourceTests` and `HoverControllerFactoryTests`.
+- **Item 2, squiggles under a selection, fixed in `fc358af5b`.** The Selection layer draws its selection after its background renderers, so an opaque
+  selection covered the underlines, and WPF AvalonEdit draws the renderers of no layer but Background and Selection. `DiagnosticsRenderer.AttachAboveSelection`
+  adds a layer of its own between the selection and the text, in both engines, and `DiagnosticsControllerFactory` attaches it unless `configureRenderer`
+  assigns another layer. The test renders a selected range and looks for the pen color in the bitmap; it failed before the change in both engines.
+- **Item 3, leftovers of the preview.70 verification.** L1 in `373f5b310`: `Release` hands the saved value to the next handle only when that handle's saved
+  value is the brush of the releasing one, so apply A, the host writes H, apply B, dispose A, dispose B leaves H, and the same for a host removal in between.
+  The contrast test in `049e8170d` also reads the link, the inline code over its chip, and the muted text of the rendered documentation, in the hover and in the
+  tooltip, on a Light and a Dark host; all pass, so the gap is closed without a finding. The clipboard lock in `fd6514bf6` is released when the construction of
+  the clipboard throws, in the WPF and the Avalonia host.
+- **Item 4, breadcrumb first paint: not reproduced in the library, in `d4a5b73dc`.** The bar takes its foreground from `DynamicResource` keys of its default
+  style, its segments take it by binding to the bar, and the label and separators by inheritance, and nothing is captured at construction or by `StaticResource`.
+  Probes built the bar before it had a tree, a template or its key, with the key on an ancestor before the show, after the first show, and with the bar collapsed
+  while its path was built, in WPF and in Avalonia, and every text took the key. Three tests pin that. TombIDE creates the bar `Collapsed` and shows it later,
+  which those tests cover. So the black text is not a value that the library leaves stale; the host should write the keys of the editor theme
+  (`BreadcrumbBarForeground` among them) into a dictionary of the bar's own resource chain before the first layout of the editor, and check that an ElementHost
+  does not put its WinForms `ForeColor` on the hosted root: a local `Foreground` on the bar outranks its style. This was not run in TombIDE.
+- **Item 5, the find bar like the find widget, fixed in `fb728d7f8`.** Compared with `findWidget.ts`, `findWidget.css` and `findModel.ts` of
+  `microsoft/vscode`. The bar had the chevron over two rows, the counter, the toggles and the icons already. New: placeholders `Find` and `Replace`
+  (`FindBoxPlaceholder`, `ReplaceBoxPlaceholder`); `No results` for an empty query too, red only for a query that finds nothing; `?` while a search runs, with
+  `Searching...` as its tooltip; previous and next disabled without a match; the replace buttons disabled while the query is empty; the selection scope switch
+  disabled without a selection unless it is on; counter minimum width 69; the capitalization of the texts of the find widget (`Match Case`, `Previous Match`,
+  `Toggle Replace`, ...) and the keys of its tooltips (`Previous Match (Shift+F3)`, `Next Match (F3)`, `Close (Escape)`); and Tab in the order of the widget,
+  with a step past either end returning the focus to the editor. One difference from the brief: the find widget enables the replace buttons for a non-empty
+  query and not for a match (`_updateButtons` in `findWidget.ts`), and the bar follows the source. Not done: the "More than N" cap text (the bar keeps its `+`
+  suffix on a capped count, as the find widget does), and the sample was not driven through the agent bridge.
+- **Test count.** The full run of the solution reported 29,099 passed, 0 failed and 110 skipped tests in 102 test projects, and no run was aborted. The one change of the tree after that run is this record.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the 98 packages of `1.0.0-preview.71`.
