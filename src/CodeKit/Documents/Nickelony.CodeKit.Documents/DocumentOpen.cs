@@ -96,6 +96,7 @@ public sealed record DocumentOpenOptions
 	/// The function receives a <see cref="DocumentEncodingContext"/> and returns the candidates for that read,
 	/// as <see cref="NoBomEncodings"/> lists them, or <see langword="null"/> to use <see cref="NoBomEncodings"/>.
 	/// It runs outside the store lock, on the thread that completes the read, and must not call the store.
+	/// Reads of different documents call it at the same time, so it must be safe to call from several threads.
 	/// </para>
 	/// <para>
 	/// It runs for an existing file only: a missing path has no bytes, so <see cref="NewFileFormat"/> decides,
@@ -103,10 +104,12 @@ public sealed record DocumentOpenOptions
 	/// whatever the returned candidates are.
 	/// </para>
 	/// <para>
-	/// The document keeps the function. A reload that names no encoding and a conflict resolution that adopts the disk
-	/// call it again with the bytes they read, so a file that another program rewrites in another encoding decodes
-	/// with the candidates that suit it. A reload that names an encoding, and a commit or a save-as that persists
-	/// another encoding without a byte-order mark, make that encoding the only candidate and end its use.
+	/// The document keeps the function. A reload that names no encoding and a conflict
+	/// resolution that adopts the disk call it again with the bytes they read, so a file that another program
+	/// rewrites in another encoding decodes with the candidates that suit it. Those reads also accept
+	/// the no-BOM encoding that the document last decoded or wrote, after the other candidates, so the store reads
+	/// back what it wrote. A reload that names an encoding, and a commit or a save-as that persists another encoding
+	/// without a byte-order mark, make that encoding the only candidate and end its use.
 	/// </para>
 	/// <para>
 	/// A list that is empty or names an encoding twice fails the operation, and so does a function that throws,

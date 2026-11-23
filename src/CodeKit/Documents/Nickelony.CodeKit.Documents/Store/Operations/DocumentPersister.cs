@@ -301,6 +301,7 @@ internal sealed class DocumentPersister
 				documentUri: operation.CapturedSnapshot.DocumentUri,
 				selector: document.NoBomEncodingSelector,
 				fallback: document.NoBomEncodings,
+				lastEncoding: document.LastNoBomEncoding,
 				selectorFailureCode: DocumentOperationFailureCodes.ReadFailed,
 				out content,
 				out fileFormat

@@ -195,14 +195,17 @@ DocumentOpenOptions options = DocumentOpenOptions.Default with
 - **The document keeps the function.** A reload that names no encoding and a conflict resolution that adopts the disk
   call it again with the bytes they read, so a file that another program rewrites as UTF-8 decodes as UTF-8 even
   though a single-byte code page first in the list would accept nearly every byte sequence. A reload that does not
-  read the file, such as `Unchanged`, does not call it.
+  read the file, such as `Unchanged`, does not call it. Those reads also accept the no-BOM encoding that the
+  document last decoded or wrote, after the other candidates, so a file that the store saved in the encoding the
+  function chose reads back even when the function returns `null` for its new bytes.
 - **A reload with an encoding and a commit in another encoding end its use.** The encoding of that reload or commit
   becomes the document's only candidate, as the paragraphs below say, and a later read does not call the function.
 - **A function that throws fails the operation.** The failure code is the one the operation reports for a failed
   read, `LoadFailed` for an open and `ReadFailed` for a reload or a conflict resolution, and never `AccessDenied` or
   `InvalidEncoding`, because those describe the file and not the function. An `OperationCanceledException` is no
   failure: the open, the reload or the conflict resolution reports `Canceled`.
-- **The function runs outside the store lock and must not call the store.**
+- **The function runs outside the store lock and must not call the store.** Reads of different documents call it at
+  the same time, so it must be safe to call from several threads, which a plain `Dictionary` cache is not.
 
 A recorded format is the format the store reads back with. A commit or a save-as that persists a no-BOM
 encoding other than the one the document last decoded or saved with makes that encoding the document's only

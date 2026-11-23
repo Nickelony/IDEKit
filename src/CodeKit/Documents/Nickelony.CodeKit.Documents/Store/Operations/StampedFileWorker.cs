@@ -77,13 +77,16 @@ internal sealed class StampedFileWorker
 
 	// Decodes a read with the candidates that the selector chooses from the path and the bytes, or with the fallback list when there is no
 	// selector, no bytes to look at, or the selector returned null. A selector problem says nothing about the file, so it reports the
-	// operation's own failure code instead of a classified one. A cancellation is no failure and passes through.
+	// operation's own failure code instead of a classified one. A cancellation is no failure and passes through. The encoding that the
+	// document last decoded or wrote joins the end of the candidates when they lack it, so the store can always read back what it wrote
+	// even when the selector, or the fallback, would not list that encoding for the bytes of this read.
 	internal static DocumentOperationFailure? DecodeContent(
 		FileReadResult file,
 		TextFileFormat currentFormat,
 		DocumentUri documentUri,
 		Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?>? selector,
 		IReadOnlyList<TextEncoding> fallback,
+		TextEncoding? lastEncoding,
 		string selectorFailureCode,
 		out string content,
 		out TextFileFormat fileFormat
@@ -105,6 +108,9 @@ internal sealed class StampedFileWorker
 
 			return selectionFailure;
 		}
+
+		if (lastEncoding is { } last && !candidates.Contains(last))
+			candidates = [.. candidates, last];
 
 		return DecodeContent(file, currentFormat, noBomEncodings: candidates, out content, out fileFormat);
 	}

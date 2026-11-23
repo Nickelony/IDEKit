@@ -304,6 +304,64 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
+	public async Task Reload_AfterACommitOfACharacterTypedInTheChosenCodePageAndAnExternalAppend_ReadsBackWhatTheStoreWrote()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("script.txt");
+
+		File.WriteAllBytes(path, "name"u8.ToArray());
+
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		// The options keep the default candidates, which hold only UTF-8, so Windows-1252 comes from the selector alone.
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(s_asciiAsWindows1252), TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "café")).Snapshot!;
+		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+
+		// Another editor appends a line. The selector returns null for the byte 0xE9, and UTF-8 alone would reject it.
+		File.AppendAllText(path, "\nmore", Encoding.ASCII);
+
+		DocumentReloadResult changed = await store.ReloadAsync(ReloadRequest(committed.Snapshot!), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReloadOutcome.Reloaded, changed.Outcome);
+		Assert.AreEqual("café\nmore", changed.Snapshot!.Content);
+		Assert.AreEqual(TextEncoding.Windows1252, changed.Snapshot.FileFormat.Encoding);
+	}
+
+	[TestMethod]
+	public async Task ResolveExternalConflict_UseDiskAfterACommitOfACharacterTypedInTheChosenCodePage_ReadsBackWhatTheStoreWrote()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("script.txt");
+
+		File.WriteAllBytes(path, "name"u8.ToArray());
+
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(s_asciiAsWindows1252), TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "café")).Snapshot!;
+		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+
+		DocumentSnapshot dirty = store.Replace(ReplaceRequest(committed.Snapshot!, "unsaved")).Snapshot!;
+
+		File.AppendAllText(path, "\nmore", Encoding.ASCII);
+
+		DocumentReloadResult conflict = await store.ReloadAsync(ReloadRequest(dirty), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, conflict.Outcome);
+
+		DocumentConflictResolutionResult resolved = await store.ResolveExternalConflictAsync(
+			ResolveWithDiskRequest(dirty, conflict.ObservedOnDiskStamp!.Value),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithDisk, resolved.Outcome);
+		Assert.AreEqual("café\nmore", resolved.Snapshot!.Content);
+	}
+
+	[TestMethod]
 	public async Task Open_SelectorOfAPathRule_ReceivesTheDocumentUriOfEachFile()
 	{
 		using var temp = new TemporaryFolder();

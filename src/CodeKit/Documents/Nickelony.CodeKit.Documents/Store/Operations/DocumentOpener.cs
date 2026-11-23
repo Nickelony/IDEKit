@@ -269,6 +269,7 @@ internal sealed class DocumentOpener
 					documentUri: documentUri,
 					selector: options.SelectNoBomEncodings,
 					fallback: options.NoBomEncodings,
+					lastEncoding: null,
 					selectorFailureCode: DocumentOperationFailureCodes.LoadFailed,
 					out string content,
 					out TextFileFormat fileFormat
