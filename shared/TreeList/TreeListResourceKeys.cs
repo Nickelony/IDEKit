@@ -78,11 +78,11 @@ public static class TreeListResourceKeys
 
 	/// <summary>
 	/// The font size of the triangle that expands a row, as a <c>double</c> in device-independent pixels;
-	/// not set by default, so the triangle follows the font size of the row.
+	/// not set by default, so the triangle takes the font size of the list, which its rows inherit.
 	/// </summary>
 	/// <remarks>
-	/// The place of the triangle is 16 wide and grows to the size that this key sets, so a larger size does not clip
-	/// the glyph. A host reads the key from the resources of the list or of the application.
+	/// The place of the triangle is 16 wide and grows to the size that this key sets, so a larger size
+	/// does not clip the glyph. A host reads the key from the resources of the list or of the application.
 	/// </remarks>
 	public static ResourceKey TreeListRowElementExpanderFontSize { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementExpanderFontSize));

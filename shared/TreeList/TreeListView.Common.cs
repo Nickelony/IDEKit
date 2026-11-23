@@ -109,6 +109,10 @@ public sealed partial class TreeListView : IDisposable
 	private bool _isIconRefreshNeeded;
 	private double _maxOffset;
 
+	// The place and the font size of the triangle, resolved by each refresh, so no row and no pointer move looks the key up.
+	private double _expanderWidth = TreeListRowElement.ExpanderWidth;
+	private double? _expanderFontSize;
+
 	private bool _hasFocus;
 	private bool _isUpdatingScrollBar;
 	private bool _isDisposed;
@@ -188,6 +192,8 @@ public sealed partial class TreeListView : IDisposable
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged += HandleDragStateChanged;
+
+		TrackExpanderFontSize();
 	}
 
 	/// <summary>
@@ -409,6 +415,8 @@ public sealed partial class TreeListView : IDisposable
 		if (_isDisposed || CanvasPart is not { } canvas)
 			return;
 
+		ResolveExpander();
+
 		double rowHeight = RowHeight;
 		double indentWidth = IndentWidth;
 
@@ -443,7 +451,13 @@ public sealed partial class TreeListView : IDisposable
 			_isUpdatingScrollBar = false;
 		}
 
-		TreeListViewLayout layout = new(rowHeight, indentWidth, width, ExpanderWidth);
+		TreeListViewLayout layout = new(
+			RowHeight: rowHeight,
+			IndentWidth: indentWidth,
+			Width: width,
+			ExpanderWidth: _expanderWidth,
+			ExpanderFontSize: _expanderFontSize
+		);
 		IReadOnlyList<TreeListRow> rows = Controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / rowHeight) + 1);
 
 		object[] icons = GetIcons(rows, canvas);
@@ -624,6 +638,9 @@ public sealed partial class TreeListView : IDisposable
 
 	private void FocusList() => TreeListSeam.FocusElement(this);
 
+	// Refreshes the list when the key of the triangle or the font size of the list changes, because the place of the triangle depends on both.
+	private partial void TrackExpanderFontSize();
+
 	private void HandleStateChanged(object? sender, EventArgs e) => Refresh();
 
 	private void HandleDragStateChanged(object? sender, EventArgs e) => Refresh();
@@ -661,17 +678,22 @@ public sealed partial class TreeListView : IDisposable
 	}
 
 	private TreeListViewLayout CurrentLayout() =>
-		new(RowHeight, IndentWidth, CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart), ExpanderWidth);
+		new(
+			RowHeight: RowHeight,
+			IndentWidth: IndentWidth,
+			Width: CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart),
+			ExpanderWidth: _expanderWidth,
+			ExpanderFontSize: _expanderFontSize
+		);
 
-	// The place of the triangle is as wide as a triangle of the size that the rows draw, so a large size does not clip the glyph.
-	private double ExpanderWidth
+	// The triangle takes the size that a key of the host sets, or else the font size of the list, which its rows inherit. The place of the
+	// triangle is as wide as a triangle of that size, so a large size does not clip the glyph and the slot and the glyph never differ.
+	private void ResolveExpander()
 	{
-		get
-		{
-			double fontSize = TreeListSeam.TryGetExpanderFontSize(this, out double size) ? size : FontSize;
+		double fontSize = TreeListSeam.TryGetExpanderFontSize(this, out double size) ? size : FontSize;
 
-			return Math.Max(TreeListRowElement.ExpanderWidth, Math.Ceiling(fontSize));
-		}
+		_expanderFontSize = fontSize;
+		_expanderWidth = Math.Max(TreeListRowElement.ExpanderWidth, Math.Ceiling(fontSize));
 	}
 
 	internal bool HandleKey(TreeListKeyInput input)
@@ -756,7 +778,7 @@ public sealed partial class TreeListView : IDisposable
 	private bool IsOnExpander(double x, TreeListRow row)
 	{
 		double left = row.Depth * IndentWidth;
-		return x >= left && x < left + ExpanderWidth;
+		return x >= left && x < left + _expanderWidth;
 	}
 
 	internal void HandleMoved(TreeListPointerInput input)

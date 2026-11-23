@@ -24,6 +24,11 @@ public sealed partial class TreeListView : TemplatedControl
 		validate: IsNonNegative
 	);
 
+	// Holds whatever the key of the triangle resolves to, so a change of the resource reaches the list and refreshes it.
+	private static readonly StyledProperty<object?> s_expanderFontSizeResourceProperty = AvaloniaProperty.Register<TreeListView, object?>(
+		"ExpanderFontSizeResource"
+	);
+
 	/// <summary>Identifies the <see cref="HasEditError"/> styled property.</summary>
 	public static readonly StyledProperty<bool> HasEditErrorProperty = AvaloniaProperty.Register<TreeListView, bool>(nameof(HasEditError));
 
@@ -37,6 +42,8 @@ public sealed partial class TreeListView : TemplatedControl
 	{
 		RowHeightProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
 		IndentWidthProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
+		FontSizeProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
+		s_expanderFontSizeResourceProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
 
 		HasEditErrorProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.PseudoClasses.Set(":has-edit-error", view.HasEditError));
 		HasEditWarningProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.PseudoClasses.Set(":has-edit-warning", view.HasEditWarning));
@@ -101,6 +108,10 @@ public sealed partial class TreeListView : TemplatedControl
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, TreeListResourceKeys.ThemeUri);
 	}
+
+	// The observable follows the resources of the list and of the application, and the theme variant, so a key that changes there refreshes the list.
+	private partial void TrackExpanderFontSize() =>
+		_ = this.Bind(s_expanderFontSizeResourceProperty, this.GetResourceObservable(TreeListResourceKeys.TreeListRowElementExpanderFontSize));
 
 	private static bool IsPositive(double value) => double.IsFinite(value) && value > 0.0;
 

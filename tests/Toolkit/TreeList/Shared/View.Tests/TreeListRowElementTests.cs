@@ -518,27 +518,52 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
-	public void TheExpander_ByDefaultFollowsTheFontSizeOfTheRow_AndAHostKeyChangesIt()
+	public void TheExpander_WithoutAFontSizeInTheLayout_FollowsTheFontOfTheRow_AndTheLayoutSizeSetsIt()
 	{
 		using ViewTestHost host = new([]);
-		TreeListRowElement byDefault = new(host.View) { FontSize = 20.0 };
-		TreeListRowElement larger = new(host.View) { FontSize = 20.0 };
+		TreeListRowElement row = new(host.View) { FontSize = 20.0 };
 
-		larger.Resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 18.0;
+		using IDisposable scope = TestHost.Realize(row);
 
-		using IDisposable scope = TestHost.Realize(byDefault);
-		using IDisposable largerScope = TestHost.Realize(larger);
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
-		byDefault.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
-		larger.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+		Assert.AreEqual(20.0, row.ExpanderPart!.FontSize, "Without a size in the layout the triangle takes the font of the row.");
 
-		Assert.AreEqual(20.0, byDefault.ExpanderPart!.FontSize, "Without the key the triangle takes the font of the row.");
-		Assert.AreEqual(18.0, larger.ExpanderPart!.FontSize);
+		row.Bind(row: Item(), layout: s_layout with { ExpanderFontSize = 18.0 }, listHasFocus: false, iconContent: string.Empty);
 
-		larger.Resources.Remove(TreeListResourceKeys.TreeListRowElementExpanderFontSize);
-		larger.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+		Assert.AreEqual(18.0, row.ExpanderPart.FontSize);
 
-		Assert.AreEqual(20.0, larger.ExpanderPart.FontSize, "A key that goes lets the triangle follow the row again.");
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.AreEqual(20.0, row.ExpanderPart.FontSize, "A layout without a size lets the triangle follow the row again.");
+	}
+
+	[TestMethod]
+	public void TheExpander_OfAList_TakesTheKeyOfTheHost_OrElseTheFontOfTheList_AndFollowsTheirChanges()
+	{
+		using ViewTestHost host = new([.. Enumerable.Range(0, 3).Select(index => new FakeViewNode($"item{index}"))]);
+
+		host.View.FontSize = 14.0;
+		host.View.Refresh();
+
+		TreeListRowElement row = host.View.RealizedRows.First();
+
+		Assert.AreEqual(14.0, row.ExpanderPart!.FontSize, "Without the key the glyph is on the font of the list, as the place is.");
+
+		host.View.Resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 30.0;
+
+		Assert.AreEqual(30.0, row.ExpanderPart.FontSize, "A key that arrives refreshes the list.");
+		Assert.AreEqual(30.0, row.ExpanderPart.Width, "The place and the glyph follow the same size.");
+
+		host.View.Resources.Remove(TreeListResourceKeys.TreeListRowElementExpanderFontSize);
+
+		Assert.AreEqual(14.0, row.ExpanderPart.FontSize, "A key that goes puts the list font back.");
+		Assert.AreEqual(TreeListRowElement.ExpanderWidth, row.ExpanderPart.Width);
+
+		host.View.FontSize = 24.0;
+
+		Assert.AreEqual(24.0, row.ExpanderPart.FontSize, "A new font size of the list refreshes the list.");
+		Assert.AreEqual(24.0, row.ExpanderPart.Width);
 	}
 
 	[TestMethod]

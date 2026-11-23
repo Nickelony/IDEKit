@@ -51,7 +51,7 @@ internal static class TreeListSeam
 		return null;
 	}
 
-	// The font size that a host sets for the triangle that expands a row, which is absent while the triangle follows the font of its row.
+	// The font size that a host sets for the triangle that expands a row, which is absent while the triangle takes the font of the list.
 	internal static bool TryGetExpanderFontSize(Element owner, out double size)
 	{
 		if (owner.TryFindResource(TreeListResourceKeys.TreeListRowElementExpanderFontSize) is double found)

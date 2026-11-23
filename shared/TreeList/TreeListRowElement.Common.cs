@@ -91,7 +91,7 @@ public sealed partial class TreeListRowElement
 	private TreeListViewLayout _layout;
 	private object _iconContent = string.Empty;
 
-	// Whether the triangle holds the size that the key of the host sets, which the element clears again when the key goes.
+	// Whether the triangle holds the size that the layout sets, which the element clears again when the layout has none.
 	private bool _isExpanderFontSizeSet;
 
 	/// <summary>The list that the row belongs to.</summary>
@@ -244,11 +244,11 @@ public sealed partial class TreeListRowElement
 		ShowRow();
 	}
 
-	// A key of the host sets the size of the triangle. Without it, the triangle keeps the font that it inherits from the row,
-	// or the one that a template gives it.
+	// The layout holds the size that the list resolved, so the triangle is on the font that its place is sized for. A layout without
+	// one leaves the triangle on the font that it inherits from the row, or the one that a template gives it.
 	private void ShowExpanderFontSize(TextBlock expander)
 	{
-		if (TreeListSeam.TryGetExpanderFontSize(this, out double size))
+		if (_layout.ExpanderFontSize is { } size)
 		{
 			expander.FontSize = size;
 			_isExpanderFontSizeSet = true;

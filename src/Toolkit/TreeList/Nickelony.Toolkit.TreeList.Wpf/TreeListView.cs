@@ -31,6 +31,14 @@ public sealed partial class TreeListView : Control
 		validateValueCallback: IsNonNegative
 	);
 
+	// Holds whatever the key of the triangle resolves to, so a change of the resource reaches the list and refreshes it.
+	private static readonly DependencyProperty s_expanderFontSizeResourceProperty = DependencyProperty.Register(
+		name: "ExpanderFontSizeResource",
+		propertyType: typeof(object),
+		ownerType: typeof(TreeListView),
+		typeMetadata: new PropertyMetadata(defaultValue: null, HandleLayoutChanged)
+	);
+
 	/// <summary>Identifies the <see cref="HasEditError"/> dependency property.</summary>
 	public static readonly DependencyProperty HasEditErrorProperty = s_hasEditErrorKey.DependencyProperty;
 
@@ -93,6 +101,18 @@ public sealed partial class TreeListView : Control
 			filterBox: GetTemplateChild(FilterInputPartName) as TextBox
 		);
 	}
+
+	/// <inheritdoc/>
+	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+	{
+		base.OnPropertyChanged(e);
+
+		if (e.Property == FontSizeProperty)
+			Refresh();
+	}
+
+	private partial void TrackExpanderFontSize() =>
+		SetResourceReference(s_expanderFontSizeResourceProperty, TreeListResourceKeys.TreeListRowElementExpanderFontSize);
 
 	private static DependencyPropertyKey RegisterState(string name)
 	{
