@@ -135,6 +135,9 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	// The overlay that draws above the selection while it is attached, or null while the underlines draw in the layer.
 	private DiagnosticsOverlay? _overlay;
 
+	// The layer the host assigned, or null while the renderer is on its default.
+	private KnownLayer? _layer;
+
 	// The applied segments, anchored to the document they were applied to; null stands for no applied set.
 	private TextSegmentCollection<UnderlineSegment>? _segments;
 	private UnderlineSegment[] _segmentsByIndex = [];
@@ -278,12 +281,24 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		_hintPenSource.Changed += Redraw;
 	}
 
-	/// <summary>The layer the renderer draws in.</summary>
+	/// <summary>The layer the renderer draws in when it is a background renderer of the view.</summary>
 	/// <remarks>
 	/// Defaults to <see cref="KnownLayer.Selection"/>; assign a different layer before attaching when the view
-	/// has no text area.
+	/// has no text area. <see cref="DiagnosticsControllerFactory"/> adds a renderer whose layer the host assigned, even
+	/// to <see cref="KnownLayer.Selection"/>, to the background renderers of the view, so that assignment keeps the underlines in
+	/// that layer, below the selection.
 	/// </remarks>
-	public KnownLayer Layer { get; set; } = KnownLayer.Selection;
+	public KnownLayer Layer
+	{
+		get => _layer ?? KnownLayer.Selection;
+		set => _layer = value;
+	}
+
+	/// <summary>Whether the host assigned <see cref="Layer"/>, even to its default, which a factory reads to leave the drawing in that layer.</summary>
+	public bool HasAssignedLayer => _layer is not null;
+
+	/// <summary>Whether <see cref="AttachAboveSelection"/> drew the underlines in the layer above the selection and nothing has removed it.</summary>
+	public bool IsAboveSelection => _overlay is not null;
 
 	/// <summary>The number of times the underline geometry was built from the visible segments.</summary>
 	internal int GeometryBuildCount { get; private set; }
@@ -526,7 +541,6 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	// Draws the underlines of the applied segments that the view shows.
 	private void DrawUnderlines(TextView textView, DrawingContext drawingContext)
 	{
-
 		// The renderer runs inside a render pass; a view that has not completed a layout pass
 		// (its visual lines are invalid) or has no document cannot be drawn against.
 		if (!textView.VisualLinesValid || textView.Document is null)

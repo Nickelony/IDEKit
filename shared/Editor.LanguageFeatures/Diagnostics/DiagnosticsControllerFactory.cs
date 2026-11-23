@@ -54,8 +54,10 @@ public static class DiagnosticsControllerFactory
 	/// </param>
 	/// <param name="configureRenderer">
 	/// Configures the renderer, for example its pens or its layer, before it is added to the text view,
-	/// or <see langword="null"/> to keep its defaults. A renderer left on its default layer draws above the selection;
-	/// one that is assigned another layer draws in that layer.
+	/// or <see langword="null"/> to keep its defaults. A renderer whose <see cref="DiagnosticsRenderer.Layer"/> the callback
+	/// leaves alone draws above the selection. One whose layer it assigns, to <see cref="KnownLayer.Selection"/> as well, is
+	/// a background renderer of the view and draws in that layer. A callback that calls
+	/// <see cref="DiagnosticsRenderer.AttachAboveSelection"/> itself keeps that layer, and the factory attaches no second one.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
@@ -72,6 +74,9 @@ public static class DiagnosticsControllerFactory
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
 	/// </exception>
 	/// <remarks>
+	/// The renderer is a background renderer of the text view only when the callback assigns its layer, so a host that looked it up
+	/// in <c>BackgroundRenderers</c>, or hid the underlines by removing it from there, holds the renderer it configured instead, and a change of
+	/// its <see cref="DiagnosticsRenderer.Layer"/> after the call moves nothing.
 	/// The underlines follow the edits
 	/// made after a set was shown, and <see cref="DiagnosticsController.FindAt"/> answers from their moved positions.
 	/// When the text area replaces its document, the controller clears its underlines and pulls
@@ -100,8 +105,9 @@ public static class DiagnosticsControllerFactory
 		var renderer = new DiagnosticsRenderer(textArea.TextView);
 		configureRenderer?.Invoke(renderer);
 
-		// The default layer sits below the selection, so a selection would hide the underlines; the host that assigned another layer keeps it.
+		// The layer above the selection that the factory attached, which the detach removes; a layer that the host attached stays the host's.
 		IDisposable? overlay = null;
+
 
 		var tagColorizer = new DiagnosticTagColorizer(textArea.TextView);
 
@@ -156,10 +162,12 @@ public static class DiagnosticsControllerFactory
 			Detach = Detach,
 		};
 
-		if (renderer.Layer == KnownLayer.Selection)
-			overlay = renderer.AttachAboveSelection();
-		else
+		// The default layer sits below the selection, so a selection would hide the underlines. A host that assigned a layer keeps it, and one that
+		// attached the layer above the selection already has it.
+		if (renderer.HasAssignedLayer)
 			textArea.TextView.BackgroundRenderers.Add(renderer);
+		else if (!renderer.IsAboveSelection)
+			overlay = renderer.AttachAboveSelection();
 
 		textArea.TextView.LineTransformers.Add(tagColorizer);
 

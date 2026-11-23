@@ -66,6 +66,8 @@ Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ErrorPen.get -> Sys
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ErrorPen.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.GeometryOptions.get -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions!
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.GeometryOptions.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.HasAssignedLayer.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.IsAboveSelection.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.HintPen.get -> System.Windows.Media.Pen!
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.HintPen.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.InformationPen.get -> System.Windows.Media.Pen!

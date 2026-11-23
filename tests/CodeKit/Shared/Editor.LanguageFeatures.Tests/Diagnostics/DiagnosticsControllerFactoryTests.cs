@@ -74,6 +74,57 @@ public sealed class DiagnosticsControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void Create_RendererAssignedTheSelectionLayer_IsABackgroundRendererAndDrawsBelowTheSelection()
+	{
+		TextEditor editor = TestHost.CreateEditor("call error here");
+		int layerCount = editor.TextArea.TextView.Layers.Count;
+
+		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
+			textArea: editor.TextArea,
+			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
+			provider: new ErrorWordProvider(),
+			source: null,
+			configureRenderer: renderer => renderer.Layer = KnownLayer.Selection,
+			options: s_fastOptions
+		);
+
+		// The host asked for the layer the renderer defaults to, which is the opt-out of the layer above the selection.
+		Assert.ContainsSingle(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+		Assert.AreEqual(layerCount, editor.TextArea.TextView.Layers.Count);
+	}
+
+	[TestMethod]
+	public void Create_CallbackThatAttachedTheLayerItself_GetsNoSecondLayerAndNoException()
+	{
+		TextEditor editor = TestHost.CreateEditor("call error here");
+		int layerCount = editor.TextArea.TextView.Layers.Count;
+		IDisposable? hostAttachment = null;
+
+		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
+			textArea: editor.TextArea,
+			DocumentUri,
+			identity: new DocumentIdentityPolicy(),
+			provider: new ErrorWordProvider(),
+			source: null,
+			configureRenderer: renderer => hostAttachment = renderer.AttachAboveSelection(),
+			options: s_fastOptions
+		);
+
+		Assert.IsNotNull(hostAttachment);
+		Assert.AreEqual(layerCount + 1, editor.TextArea.TextView.Layers.Count, "One layer: the host's, which the factory did not repeat.");
+		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
+
+		controller.Dispose();
+
+		Assert.AreEqual(layerCount + 1, editor.TextArea.TextView.Layers.Count, "The layer is the host's, so the host removes it.");
+
+		hostAttachment.Dispose();
+
+		Assert.AreEqual(layerCount, editor.TextArea.TextView.Layers.Count);
+	}
+
+	[TestMethod]
 	public void Create_RendererAssignedAnotherLayer_IsAddedToTheBackgroundRenderers()
 	{
 		TextEditor editor = TestHost.CreateEditor("call error here");

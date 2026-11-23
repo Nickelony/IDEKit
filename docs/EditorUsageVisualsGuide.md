@@ -130,10 +130,12 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 - Added to the `BackgroundRenderers` of a view, the renderer draws in the selection layer, below the selection, and an opaque
   selection hides the underlines. `DiagnosticsRenderer.AttachAboveSelection()` draws them in a layer of their own above
   the selection instead, as Visual Studio Code does, and disposing its result returns the drawing to `Layer`.
-  `DiagnosticsControllerFactory` attaches that layer unless `configureRenderer` assigns another `Layer`.
+  `DiagnosticsControllerFactory` attaches that layer, and adds the renderer to `BackgroundRenderers` only when
+  `configureRenderer` assigns `Layer`, `Selection` included, which keeps the underlines in that layer. A callback that calls
+  `AttachAboveSelection` itself keeps its layer, and the factory attaches no second one.
 - The colors are the keys `DiagnosticsRendererErrorBrush`, `DiagnosticsRendererWarningBrush`, `DiagnosticsRendererInformationBrush` and
   `DiagnosticsRendererHintBrush`, so a switch of the theme variant repaints the underlines. A pen that the host assigns outranks its key,
-  and assigning `null` returns to it. Assigning a pen does not redraw, so invalidate the view after it, for example with `TextView.Redraw()`.
+  and assigning `null` returns to it. Assigning a pen redraws the underlines.
 - `DiagnosticsRenderer.GeometryOptions` sets the shape of the underline of each severity and the layout of a squiggle:
   `ShapeSelector` maps a severity to `UnderlineShapeKind.Squiggle` or `Straight`, and `SquiggleAmplitude`,
   `SquigglePeriod` (at least `MinSquigglePeriod`), `SquiggleInset` and `StraightInset` size them. The defaults

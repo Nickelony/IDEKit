@@ -66,6 +66,8 @@ Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ErrorPen.get -
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ErrorPen.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.GeometryOptions.get -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions!
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.GeometryOptions.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.HasAssignedLayer.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.IsAboveSelection.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.HintPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.HintPen.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.InformationPen.get -> Avalonia.Media.IPen!

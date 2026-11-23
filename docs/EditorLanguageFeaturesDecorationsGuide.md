@@ -90,7 +90,10 @@ refreshes the whole document.
 `DiagnosticsRenderer` and a `DiagnosticTagColorizer` in the text view, asks an `IDiagnosticsProvider` once the
 edits settle, and shows what an `IDiagnosticsSource` pushes, such as the diagnostics of a language server. Its
 `identity` is the host's `DocumentIdentityPolicy`, which decides whether a pushed set names the document.
-Disposing the controller removes both installed parts. The colors of the renderer are theme keys, which the
+Disposing the controller removes both installed parts. The renderer draws in a layer above the selection, so a selection does
+not hide the underlines, and it is not in `TextView.BackgroundRenderers`: a host that finds or removes the renderer there holds
+the one it configured instead. `configureRenderer` can assign `Layer` to draw in a background layer as the renderer did before.
+The colors of the renderer are theme keys, which the
 [editor usage visuals guide](EditorUsageVisualsGuide.md#theming-the-visuals) describes.
 
 ```csharp
