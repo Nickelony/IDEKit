@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using AvalonDock.Controls;
 using AvalonDock.Layout;
 using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Testing;
@@ -235,6 +236,30 @@ public sealed class AvalonDockPanelLayoutTests
 
 		Assert.AreSame(scene.DocumentOf("b"), window.Descendents().OfType<LayoutDocument>().Single());
 		Assert.IsTrue(Assert.ContainsSingle(scene.Manager.FloatingWindows).IsVisible);
+	}
+
+	[TestMethod]
+	public async Task ARestoredLayout_HandsAFloatingPanelWindowToTheHostOnce()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		_ = scene.Open("a");
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		AnchorableOf(scene, "explorer").Float();
+		AvalonDockTestHost.Settle();
+
+		_ = Assert.ContainsSingle(scene.Attached);
+
+		string state = scene.Presenter.CapturePanels();
+
+		scene.Presenter.RestorePanels(state);
+		AvalonDockTestHost.Settle();
+
+		var restored = Assert.ContainsSingle(scene.Manager.FloatingWindows.OfType<LayoutAnchorableFloatingWindowControl>());
+
+		Assert.HasCount(2, scene.Attached, "The window that the restore brings back is handed to the host too, once.");
+		Assert.AreSame(restored, scene.Attached[1]);
 	}
 
 	[TestMethod]

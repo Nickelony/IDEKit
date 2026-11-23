@@ -192,7 +192,8 @@ window.Content = dock.Root;
 - **A reconcile waits while a window is dragged or a mouse button is held.** The move loop of the window
   system pumps the dispatcher, and a reconcile there would read a half-floated window.
 - **A floating window is the host's to attach.** `AttachWindow` hands each window to the host as it opens, so
-  the host can attach its key bindings. The handle that it returns is disposed when the window closes. A
+  the host can attach its key bindings, and a window that a restored layout brings back is handed over too.
+  The handle that it returns is disposed when the window closes. A
   window that the user moves, resizes, or maximizes asks for a reconcile through its own events, and its
   bounds go through `Nickelony.Toolkit.Windowing.Wpf`.
 - **A WinForms host enables the keyboard of the window in `AttachWindow`.** A floating window is a modeless

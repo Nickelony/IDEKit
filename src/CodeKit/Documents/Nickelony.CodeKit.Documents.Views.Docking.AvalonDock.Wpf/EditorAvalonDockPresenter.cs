@@ -250,6 +250,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		// The restore replaced the root of the library, so the editor area is shown in it again.
 		_synchronizer.Reconcile();
+
+		AttachFloatingWindows();
 	}
 
 	/// <summary>Stops following the layout and the library.</summary>
@@ -444,6 +446,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_target.Adopt();
 
 		Request();
+
+		// The windows of the new root stand in the manager once the load is done, so a layout that the host assigned on its own is read then.
+		_ = Root.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, AttachFloatingWindows);
 	}
 
 	private void Request()
@@ -494,6 +499,17 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		{
 			_logger.LogError(exception, "A close that the library asked for failed, so the tabs it names stay open.");
 		}
+	}
+
+	// The library raises its event only for a window that the user floats, and a layout that a restore loaded brings its floating windows back
+	// without it, so every window that stands in the manager and has no attachments yet gets them here.
+	private void AttachFloatingWindows()
+	{
+		if (_isDisposed)
+			return;
+
+		foreach (LayoutFloatingWindowControl window in Root.FloatingWindows.ToArray())
+			HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(window));
 	}
 
 	// A window that opens gets the attachments of the host. A window that the user resizes, moves or maximizes through the window system raises no

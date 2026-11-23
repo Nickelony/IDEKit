@@ -61,7 +61,8 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The presenter calls it on the UI thread once for each window.
+	/// The presenter calls it on the UI thread once for each window, whether the user floated it or a restored layout
+	/// brought it back.
 	/// </para>
 	/// <para>
 	/// It disposes the handle it returns when the window closes or the presenter is disposed.
