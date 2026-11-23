@@ -38,18 +38,18 @@ public sealed class FindBarAutomationTests
 			(string Part, string Name, string Role)[] expected =
 			[
 				(FindBar.FindInputPartName, "Find", "Edit"),
-				(FindBar.ReplaceInputPartName, "Replace with", "Edit"),
-				(FindBar.MatchCasePartName, "Match case", "Button"),
-				(FindBar.MatchWholeWordPartName, "Match whole word", "Button"),
-				(FindBar.UseRegexPartName, "Use regular expression", "Button"),
-				(FindBar.PreserveCasePartName, "Preserve case", "Button"),
-				(FindBar.SelectionScopePartName, "Find in selection", "Button"),
-				(FindBar.ReplaceTogglePartName, "Show replace", "Button"),
-				(FindBar.PreviousPartName, "Previous match", "Button"),
-				(FindBar.NextPartName, "Next match", "Button"),
+				(FindBar.ReplaceInputPartName, "Replace", "Edit"),
+				(FindBar.MatchCasePartName, "Match Case", "Button"),
+				(FindBar.MatchWholeWordPartName, "Match Whole Word", "Button"),
+				(FindBar.UseRegexPartName, "Use Regular Expression", "Button"),
+				(FindBar.PreserveCasePartName, "Preserve Case", "Button"),
+				(FindBar.SelectionScopePartName, "Find in Selection", "Button"),
+				(FindBar.ReplaceTogglePartName, "Toggle Replace", "Button"),
+				(FindBar.PreviousPartName, "Previous Match", "Button"),
+				(FindBar.NextPartName, "Next Match", "Button"),
 				(FindBar.ClosePartName, "Close", "Button"),
 				(FindBar.ReplacePartName, "Replace", "Button"),
-				(FindBar.ReplaceAllPartName, "Replace all", "Button"),
+				(FindBar.ReplaceAllPartName, "Replace All", "Button"),
 			];
 
 			foreach ((string part, string name, string role) in expected)
@@ -71,8 +71,8 @@ public sealed class FindBarAutomationTests
 		{
 			bar.Open(showReplace: false);
 
-			Assert.IsFalse(SummaryPeerOf(bar).IsControlElement(), "An empty counter says nothing.");
-			Assert.IsFalse(SummaryPeerOf(bar).IsContentElement(), "An empty counter says nothing.");
+			// An empty query has no result, and the counter says so.
+			Assert.AreEqual("No results", SummaryPeerOf(bar).GetName());
 
 			bar.Query = new FindQuery("foo");
 

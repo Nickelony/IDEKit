@@ -239,14 +239,31 @@
 												Padding="{TemplateBinding Padding}"
 												SnapsToDevicePixels="True"
 											>
-												<ScrollViewer
-													x:Name="PART_ContentHost"
-													Focusable="False"
-													HorizontalScrollBarVisibility="Hidden"
-													VerticalScrollBarVisibility="Hidden"
-													VerticalAlignment="Center"
-												/>
+												<Grid>
+													<ScrollViewer
+														x:Name="PART_ContentHost"
+														Focusable="False"
+														HorizontalScrollBarVisibility="Hidden"
+														VerticalScrollBarVisibility="Hidden"
+														VerticalAlignment="Center"
+													/>
+													<!-- The placeholder is the foreground of the box at a lower opacity, so it follows the theme without a key of its own. -->
+													<TextBlock
+														x:Name="Placeholder"
+														Text="{Binding (local:FindBar.Placeholder), RelativeSource={RelativeSource TemplatedParent}}"
+														Foreground="{TemplateBinding Foreground}"
+														Opacity="0.55"
+														IsHitTestVisible="False"
+														VerticalAlignment="Center"
+														Visibility="Collapsed"
+													/>
+												</Grid>
 											</Border>
+											<ControlTemplate.Triggers>
+												<Trigger Property="Text" Value="">
+													<Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+												</Trigger>
+											</ControlTemplate.Triggers>
 										</ControlTemplate>
 									</Setter.Value>
 								</Setter>
@@ -301,7 +318,7 @@
 										</StackPanel>
 									</Grid>
 								</Border>
-								<local:FindBarSummaryText x:Name="PART_Summary" MinWidth="64" Margin="8,0,6,0" VerticalAlignment="Center" />
+								<local:FindBarSummaryText x:Name="PART_Summary" MinWidth="69" Margin="8,0,6,0" VerticalAlignment="Center" />
 								<Button x:Name="PART_Previous" Style="{StaticResource FlatButton}">
 									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarPreviousIconGeometry}}" />
 								</Button>

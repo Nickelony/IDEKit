@@ -57,6 +57,17 @@ public partial class FindBar : Control
 		defaultMetadata: new PropertyMetadata(false)
 	);
 
+	/// <summary>
+	/// Identifies the <c>Placeholder</c> attached property, which a box of the bar holds as the text that its template shows
+	/// while the box is empty, the way <c>Watermark</c> of Avalonia is.
+	/// </summary>
+	internal static readonly DependencyProperty PlaceholderProperty = DependencyProperty.RegisterAttached(
+		name: "Placeholder",
+		propertyType: typeof(string),
+		ownerType: typeof(FindBar),
+		defaultMetadata: new PropertyMetadata(string.Empty)
+	);
+
 	static FindBar()
 	{
 		DefaultStyleKeyProperty.OverrideMetadata(typeof(FindBar), new FrameworkPropertyMetadata(typeof(FindBar)));
@@ -65,6 +76,10 @@ public partial class FindBar : Control
 		EventManager.RegisterClassHandler(typeof(FindBar), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(HandleGotKeyboardFocus));
 		EventManager.RegisterClassHandler(typeof(FindBar), Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(HandleLostKeyboardFocus));
 	}
+
+	internal static string GetPlaceholder(DependencyObject element) => (string)element.GetValue(PlaceholderProperty);
+
+	internal static void SetPlaceholder(DependencyObject element, string value) => element.SetValue(PlaceholderProperty, value);
 
 	internal static bool GetShowsFocusBorder(DependencyObject element) => (bool)element.GetValue(ShowsFocusBorderProperty);
 
@@ -172,6 +187,11 @@ public partial class FindBar : Control
 		if (SummaryPart is not null)
 			SummaryPart.ToolTip = toolTip;
 	}
+
+	// A hidden or disabled control takes no focus, and a control of the template that holds the keyboard focus within it counts as the one that has it.
+	private static bool CanTakeFocus(Control part) => part.IsVisible && part.IsEnabled && part.Focusable;
+
+	private static bool HasFocusWithin(Control part) => part.IsKeyboardFocusWithin;
 
 	private static void SetPartDescription(Control part, string name, string tooltip)
 	{

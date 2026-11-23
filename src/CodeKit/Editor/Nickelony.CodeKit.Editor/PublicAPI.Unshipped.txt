@@ -1813,6 +1813,10 @@ Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Equals(Nickelony.CodeKit.Edit
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBarLabels() -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxPlaceholder.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxPlaceholder.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxPlaceholder.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxPlaceholder.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxTooltip.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindBoxTooltip.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.InvalidPattern.get -> string!

@@ -119,8 +119,24 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// The names, tooltips and counter texts come from <see cref="Labels"/>, and a change of it applies while the bar
-/// is shown.
+/// The names, tooltips, placeholders and counter texts come from <see cref="Labels"/>, and a change of it applies
+/// while the bar is shown.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The counter reads <c>No results</c> while no match exists, <c>3 of 12</c> with the position of the current match,
+/// and <c>?</c> while a search runs or no match is current. It is red for a query that finds nothing. The previous
+/// and next buttons are disabled while no match exists, the replace buttons while the query is empty, and the
+/// selection scope switch while nothing is selected and the scope is off, as in the find widget of Visual Studio Code.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Tab moves the focus in the order of that find widget: the chevron, the query box, the replace box, the three match
+/// switches, the preserve-case switch, the previous and next buttons, the selection scope switch, the close
+/// button, and the replace buttons. A disabled or hidden control is skipped, and a Tab past either end returns the focus
+/// to the editor.
 /// </description>
 /// </item>
 /// <item><description>The call members run on the thread that owns the editor.</description></item>
@@ -345,6 +361,8 @@ public partial class FindBar
 		if (_replaceToggle is not null)
 			_replaceToggle.IsChecked = IsReplaceVisible;
 
+		UpdateStates();
+
 		SubscribeText(FindBoxPart, HandleQueryEdited);
 		SubscribeText(ReplaceBoxPart, HandleReplaceEdited);
 
@@ -429,6 +447,12 @@ public partial class FindBar
 			if (part is not null)
 				SetPartDescription(part, name, tooltip);
 		}
+
+		if (FindBoxPart is not null)
+			SetPlaceholder(FindBoxPart, labels.FindBoxPlaceholder);
+
+		if (ReplaceBoxPart is not null)
+			SetPlaceholder(ReplaceBoxPart, labels.ReplaceBoxPlaceholder);
 	}
 
 	private static string WithKey(FindBarLabels labels, string tooltip, string key) =>
@@ -446,6 +470,7 @@ public partial class FindBar
 	private void ShowReplaceRow(bool isShown)
 	{
 		SetReplaceVisible(isShown);
+		UpdateStates();
 
 		if (_replaceToggle is not null)
 			Assign(() => _replaceToggle.IsChecked = isShown);
@@ -473,6 +498,27 @@ public partial class FindBar
 		SetSummaryToolTip(toolTip);
 		PublishSummaryToAutomation();
 		SetHasProblem(isProblem);
+		UpdateStates();
+	}
+
+	// Disables a control that has nothing to act on, by the rules of the find widget of Visual Studio Code: the steps need a match, the replace
+	// buttons need a query, and the selection scope switch needs a selection to limit to or a scope to take off.
+	private void UpdateStates()
+	{
+		bool hasQuery = Controller.Query.Text.Length > 0;
+		bool hasMatch = hasQuery && !Controller.IsSearching && Controller.FailureKind == FindFailureKind.None && Controller.Matches.Count > 0;
+
+		SetEnabled(_parts?.Previous, IsOpen && hasMatch);
+		SetEnabled(_parts?.Next, IsOpen && hasMatch);
+		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery);
+		SetEnabled(_parts?.ReplaceAll, IsOpen && IsReplaceVisible && hasQuery);
+		SetEnabled(_selectionScope, IsOpen && (SelectionScopeOn || _editor.SelectionLength > 0));
+	}
+
+	private static void SetEnabled(Control? part, bool isEnabled)
+	{
+		if (part is not null && part.IsEnabled != isEnabled)
+			part.IsEnabled = isEnabled;
 	}
 
 	/// <summary>The query in the boxes and switches of the bar, which the bar keeps while it is closed.</summary>
@@ -584,6 +630,7 @@ public partial class FindBar
 		}
 
 		ApplyQuery();
+		UpdateStates();
 	}
 
 	/// <summary>Hides the bar, clears the highlights, and returns the focus to the editor.</summary>
@@ -596,6 +643,7 @@ public partial class FindBar
 
 		ShowBar(false);
 		ReleaseScope();
+		UpdateStates();
 
 		Controller.Query = FindQuery.Empty;
 
@@ -869,6 +917,8 @@ public partial class FindBar
 
 	private void HandleSelectionChanged()
 	{
+		UpdateStates();
+
 		if (!IsOpen || _isSelecting)
 			return;
 
@@ -891,7 +941,8 @@ public partial class FindBar
 	{
 		if (Controller.IsSearching)
 		{
-			ShowSummary(Labels.Searching, isProblem: false, null);
+			// The text of the find widget is a question mark while the position is unknown, and the tooltip says why.
+			ShowSummary(Labels.UnknownPosition, isProblem: false, Labels.Searching);
 			return;
 		}
 
@@ -908,17 +959,12 @@ public partial class FindBar
 			return;
 		}
 
-		if (Controller.Query.Text.Length == 0)
-		{
-			ShowSummary(string.Empty, isProblem: false, null);
-			return;
-		}
-
 		int count = Controller.Matches.Count;
 
 		if (count == 0)
 		{
-			ShowSummary(Labels.NoResults, isProblem: true, null);
+			// An empty query has no result either, and only a query that found nothing is a problem.
+			ShowSummary(Labels.NoResults, isProblem: Controller.Query.Text.Length > 0, null);
 			return;
 		}
 
@@ -969,6 +1015,9 @@ public partial class FindBar
 			return true;
 		}
 
+		if (key == Key.Tab && !control && !alt)
+			return MoveFocus(backwards: shift);
+
 		if (key == Key.Enter && control && alt)
 		{
 			_ = ReplaceAll();
@@ -1017,6 +1066,47 @@ public partial class FindBar
 		}
 
 		HandleQueryEdited();
+
+		return true;
+	}
+
+	// The order of the find widget of Visual Studio Code, which neither engine's own tab order produces from the nested panels of the template.
+	// A control that is hidden or disabled is skipped, so the replace controls drop out while the replace row is hidden.
+	internal bool MoveFocus(bool backwards)
+	{
+		if (_parts is not { } parts)
+			return false;
+
+		Control?[] order =
+		[
+			_replaceToggle,
+			FindBoxPart,
+			ReplaceBoxPart,
+			MatchCasePart,
+			_matchWholeWord,
+			_useRegex,
+			_preserveCase,
+			parts.Previous,
+			parts.Next,
+			_selectionScope,
+			parts.Close,
+			parts.Replace,
+			parts.ReplaceAll,
+		];
+
+		List<Control> reachable = [.. order.OfType<Control>().Where(CanTakeFocus)];
+		int current = reachable.FindIndex(HasFocusWithin);
+
+		if (current < 0)
+			return false;
+
+		int target = current + (backwards ? -1 : 1);
+
+		// A step past either end leaves the bar for the editor, as the focus leaves the find widget.
+		if (target < 0 || target >= reachable.Count)
+			_ = _editor.TextArea.Focus();
+		else
+			_ = reachable[target].Focus();
 
 		return true;
 	}

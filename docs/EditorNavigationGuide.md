@@ -69,11 +69,22 @@ that routes strokes through a key binding service.
 The bar is a lookless control, and the renderer reads its fills through the text view. So the keys of
 `EditorResourceKeys` color both, and they follow a switch of the theme variant, as the [theming
 guide](ThemingGuide.md) says. The bar is a group named `Find and replace`. Each field and button has a name
-for what it does, such as `Find`, `Replace with` and `Match case`, because the control shows an icon.
+for what it does, such as `Find`, `Replace` and `Match Case`, because the control shows an icon. The bar shows the
+find widget of Visual Studio Code:
+
+- **The boxes show a placeholder** while they are empty, `Find` and `Replace`.
+- **The counter reads `No results`, `3 of 12` or `?`.** `No results` shows for an empty query too, and it takes the
+  problem color only for a query that found nothing. `?` stands for a position that is unknown while a search runs
+  or no match is current.
+- **A control with nothing to act on is disabled.** The previous and next buttons need a match, the replace buttons need
+  a query, and the selection scope switch needs a selection or a scope that is on.
+- **Tab walks the controls in the order of the widget:** the chevron, the query box, the replace box, the three match
+  switches, the preserve-case switch, the previous and next buttons, the selection scope switch, the close button, and the
+  replace buttons. A step past either end returns the focus to the editor.
 
 A host that translates the bar assigns `FindBar.Labels`, a `FindBarLabels` record that holds those names, the
 tooltips, the counter texts and the two reasons that the `FindController`
-reports. The bar adds the key of a control to its tooltip, as in `Match case (Alt+C)`, through
+reports. The bar adds the key of a control to its tooltip, as in `Previous Match (Shift+F3)`, through
 `TooltipWithKeyFormat` and the `...KeyText` members, so a translation holds the words and the names of the keys. The
 counter shows `?` while no match is current and a `+` after a capped count, and `UnknownPosition` and
 `MoreMatchesSuffix` word them. The reason of an invalid regular expression is the message of the framework and stays

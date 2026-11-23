@@ -126,6 +126,13 @@ public partial class FindBar : TemplatedControl
 			ToolTip.SetTip(SummaryPart, toolTip);
 	}
 
+	private static void SetPlaceholder(TextBox box, string text) => box.Watermark = text;
+
+	// A hidden or disabled control takes no focus, and a control of the template that holds the keyboard focus within it counts as the one that has it.
+	private static bool CanTakeFocus(Control part) => part.IsEffectivelyVisible && part.IsEffectivelyEnabled && part.Focusable;
+
+	private static bool HasFocusWithin(Control part) => part.IsKeyboardFocusWithin;
+
 	private static void SetPartDescription(Control part, string name, string tooltip)
 	{
 		AutomationProperties.SetName(part, name);

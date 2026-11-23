@@ -156,7 +156,7 @@
 							</Border>
 							<TextBlock
 								Name="PART_Summary"
-								MinWidth="64"
+								MinWidth="69"
 								Margin="8,0,6,0"
 								VerticalAlignment="Center"
 								Foreground="{TemplateBinding Foreground}"
@@ -251,24 +251,36 @@
 			<Setter Property="Template">
 				<ControlTemplate>
 					<Border Background="{TemplateBinding Background}" CornerRadius="2" Padding="{TemplateBinding Padding}">
-						<ScrollViewer
-							Name="PART_ScrollViewer"
-							HorizontalScrollBarVisibility="Hidden"
-							VerticalScrollBarVisibility="Hidden"
-							VerticalAlignment="Center"
-						>
-							<TextPresenter
-								Name="PART_TextPresenter"
-								Text="{TemplateBinding Text, Mode=TwoWay}"
-								CaretIndex="{TemplateBinding CaretIndex}"
-								SelectionStart="{TemplateBinding SelectionStart}"
-								SelectionEnd="{TemplateBinding SelectionEnd}"
-								CaretBrush="{TemplateBinding CaretBrush}"
-								SelectionBrush="{TemplateBinding SelectionBrush}"
-								SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+						<Grid>
+							<ScrollViewer
+								Name="PART_ScrollViewer"
+								HorizontalScrollBarVisibility="Hidden"
+								VerticalScrollBarVisibility="Hidden"
 								VerticalAlignment="Center"
+							>
+								<TextPresenter
+									Name="PART_TextPresenter"
+									Text="{TemplateBinding Text, Mode=TwoWay}"
+									CaretIndex="{TemplateBinding CaretIndex}"
+									SelectionStart="{TemplateBinding SelectionStart}"
+									SelectionEnd="{TemplateBinding SelectionEnd}"
+									CaretBrush="{TemplateBinding CaretBrush}"
+									SelectionBrush="{TemplateBinding SelectionBrush}"
+									SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+									VerticalAlignment="Center"
+								/>
+							</ScrollViewer>
+							<!-- The placeholder is the foreground of the box at a lower opacity, so it follows the theme without a key of its own. -->
+							<TextBlock
+								Name="Placeholder"
+								Text="{TemplateBinding Watermark}"
+								Foreground="{TemplateBinding Foreground}"
+								Opacity="0.55"
+								IsHitTestVisible="False"
+								VerticalAlignment="Center"
+								IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}"
 							/>
-						</ScrollViewer>
+						</Grid>
 					</Border>
 				</ControlTemplate>
 			</Setter>

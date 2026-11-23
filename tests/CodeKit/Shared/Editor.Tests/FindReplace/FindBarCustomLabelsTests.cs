@@ -54,11 +54,11 @@ public sealed class FindBarCustomLabelsTests
 
 			Assert.AreEqual("Find", NameOf(PartOf(bar, FindBar.FindInputPartName)));
 			Assert.AreEqual("Find", TooltipOf(PartOf(bar, FindBar.FindInputPartName)));
-			Assert.AreEqual("Match case (Alt+C)", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
-			Assert.AreEqual("Show replace", TooltipOf(PartOf(bar, FindBar.ReplaceTogglePartName)));
-			Assert.AreEqual("Previous match (Shift+Enter)", TooltipOf(PartOf(bar, FindBar.PreviousPartName)));
-			Assert.AreEqual("Close (Esc)", TooltipOf(PartOf(bar, FindBar.ClosePartName)));
-			Assert.AreEqual("Replace all (Ctrl+Alt+Enter)", TooltipOf(PartOf(bar, FindBar.ReplaceAllPartName)));
+			Assert.AreEqual("Match Case (Alt+C)", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
+			Assert.AreEqual("Toggle Replace", TooltipOf(PartOf(bar, FindBar.ReplaceTogglePartName)));
+			Assert.AreEqual("Previous Match (Shift+F3)", TooltipOf(PartOf(bar, FindBar.PreviousPartName)));
+			Assert.AreEqual("Close (Escape)", TooltipOf(PartOf(bar, FindBar.ClosePartName)));
+			Assert.AreEqual("Replace All (Ctrl+Alt+Enter)", TooltipOf(PartOf(bar, FindBar.ReplaceAllPartName)));
 		}
 	}
 
@@ -73,11 +73,11 @@ public sealed class FindBarCustomLabelsTests
 			Assert.AreEqual("Suchen", NameOf(PartOf(bar, FindBar.FindInputPartName)));
 			Assert.AreEqual("Gross-/Kleinschreibung", NameOf(PartOf(bar, FindBar.MatchCasePartName)));
 			Assert.AreEqual("Gross-/Kleinschreibung beachten (Alt+C)", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
-			Assert.AreEqual("Vorheriger Treffer (Shift+Enter)", TooltipOf(PartOf(bar, FindBar.PreviousPartName)));
+			Assert.AreEqual("Vorheriger Treffer (Shift+F3)", TooltipOf(PartOf(bar, FindBar.PreviousPartName)));
 			Assert.AreEqual("Alle ersetzen (Ctrl+Alt+Enter)", TooltipOf(PartOf(bar, FindBar.ReplaceAllPartName)));
 
 			// A text that the host left alone stays English.
-			Assert.AreEqual("Match whole word", NameOf(PartOf(bar, FindBar.MatchWholeWordPartName)));
+			Assert.AreEqual("Match Whole Word", NameOf(PartOf(bar, FindBar.MatchWholeWordPartName)));
 		}
 	}
 
@@ -122,7 +122,7 @@ public sealed class FindBarCustomLabelsTests
 			Assert.AreEqual("Gross-/Kleinschreibung beachten [Alt+G]", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
 			Assert.AreEqual("Close [Esc.]", TooltipOf(PartOf(bar, FindBar.ClosePartName)));
 			Assert.AreEqual("Alle ersetzen [Strg+Alt+Eingabe]", TooltipOf(PartOf(bar, FindBar.ReplaceAllPartName)));
-			Assert.AreEqual("Next match", TooltipOf(PartOf(bar, FindBar.NextPartName)));
+			Assert.AreEqual("Next Match", TooltipOf(PartOf(bar, FindBar.NextPartName)));
 
 			bar.Open(showReplace: false);
 			bar.Query = new FindQuery("foo");
@@ -158,7 +158,7 @@ public sealed class FindBarCustomLabelsTests
 
 			Assert.AreEqual("No results", bar.SummaryText);
 			Assert.AreEqual("Find and replace", NameOf(bar));
-			Assert.AreEqual("Match case (Alt+C)", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
+			Assert.AreEqual("Match Case (Alt+C)", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
 		}
 	}
 
