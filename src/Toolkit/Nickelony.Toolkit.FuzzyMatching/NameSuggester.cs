@@ -41,7 +41,10 @@ public static class NameSuggester
 
 	/// <summary>Finds the one known name that is nearest to the typed name, when no other name is as near.</summary>
 	/// <param name="input">The typed name.</param>
-	/// <param name="candidates">The known names, which may repeat; a repeated name counts once.</param>
+	/// <param name="candidates">
+	/// The known names, which may repeat; names that are equal under <paramref name="comparison"/> count once, as the
+	/// first of them is spelled.
+	/// </param>
 	/// <param name="comparison">
 	/// The comparison,
 	/// which is <see cref="StringComparison.Ordinal"/> or <see cref="StringComparison.OrdinalIgnoreCase"/>.
@@ -84,7 +87,7 @@ public static class NameSuggester
 		if (input.Length == 0)
 			return false;
 
-		HashSet<string> seen = new(StringComparer.Ordinal);
+		HashSet<string> seen = new(StringComparer.FromComparison(comparison));
 		string? best = null;
 		bool tied = false;
 
@@ -118,7 +121,10 @@ public static class NameSuggester
 
 	/// <summary>Lists the known names within a distance of the typed name, nearest first.</summary>
 	/// <param name="input">The typed name.</param>
-	/// <param name="candidates">The known names, which may repeat; a repeated name counts once.</param>
+	/// <param name="candidates">
+	/// The known names, which may repeat; names that are equal under <paramref name="comparison"/> count once, as the
+	/// first of them is spelled.
+	/// </param>
 	/// <param name="comparison">
 	/// The comparison,
 	/// which is <see cref="StringComparison.Ordinal"/> or <see cref="StringComparison.OrdinalIgnoreCase"/>.
@@ -159,7 +165,7 @@ public static class NameSuggester
 		if (input.Length == 0)
 			return [];
 
-		HashSet<string> seen = new(StringComparer.Ordinal);
+		HashSet<string> seen = new(StringComparer.FromComparison(comparison));
 		List<NameSuggestion> found = [];
 
 		foreach (string candidate in candidates)

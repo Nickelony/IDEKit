@@ -20,7 +20,10 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// </para>
 /// <para>
 /// The calculator is stateless and safe to call from several threads. Each character compares as one UTF-16
-/// unit, so a swap of the two halves of a surrogate pair counts as two substitutions.
+/// unit, so a swap of the two halves of a surrogate pair costs 1, as any other swap of neighboring units does.
+/// <see cref="StringComparison.OrdinalIgnoreCase"/> folds the case of each unit on its own, so two characters above
+/// the Basic Multilingual Plane that differ only in case, such as U+10400 and U+10428, are one substitution apart,
+/// although <see cref="string.Equals(string, string, StringComparison)"/> reports them as equal.
 /// </para>
 /// </remarks>
 public static class EditDistanceCalculator
@@ -38,8 +41,9 @@ public static class EditDistanceCalculator
 	/// The largest distance of interest, which is not negative; <c>0</c> asks whether the strings are equal.
 	/// </param>
 	/// <param name="comparison">
-	/// The comparison,
-	/// which is <see cref="StringComparison.Ordinal"/> or <see cref="StringComparison.OrdinalIgnoreCase"/>.
+	/// The comparison, which is <see cref="StringComparison.Ordinal"/> or
+	/// <see cref="StringComparison.OrdinalIgnoreCase"/>; the second folds each UTF-16 unit on its own, so it differs
+	/// from <see cref="string.Equals(string, string, StringComparison)"/> above the Basic Multilingual Plane.
 	/// </param>
 	/// <param name="distance">
 	/// The edit distance when the method returns <see langword="true"/>, and <c>0</c> otherwise.

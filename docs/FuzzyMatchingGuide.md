@@ -166,8 +166,9 @@ IReadOnlyList<NameSuggestion> options = NameSuggester.Suggest("--verson", known,
 - **The bound defaults from the length of the input.** `GetDefaultMaxDistance` is `1` for an input of two or three
   characters, `2` for four to seven and `3` from eight on, and it stays below the length, so an input of one
   character matches only an equal name. A host that wants another bound passes `maxDistance`.
-- **A name listed twice counts once.** Names that differ only in case stay apart, so under
-  `StringComparison.OrdinalIgnoreCase` they tie at distance 0.
+- **A name listed twice counts once.** Names that are equal under the comparison are one name, and the first of them
+  is the one that is returned or listed, so under `StringComparison.OrdinalIgnoreCase` `Verbose` and `VERBOSE` are
+  one name that never ties with itself.
 - **The case choice is the host's.** Both methods take `StringComparison.Ordinal` or
   `StringComparison.OrdinalIgnoreCase` and throw for any other value, as `Find` does.
 
@@ -184,6 +185,8 @@ bool within = EditDistanceCalculator.TryCalculate("tset", "test", 1, StringCompa
   `maxDistance`, and it stops as soon as no alignment can stay within it. A bound of `0` asks whether the strings
   are equal, and a bound beyond the longer length changes nothing.
 - **The strings compare as a whole, one UTF-16 unit at a time.** Case folds as in `Find`, so a swap of the two halves
-  of a surrogate pair counts as one swap of units.
+  of a surrogate pair counts as one swap of units. `OrdinalIgnoreCase` folds each unit on its own, so two characters
+  above the Basic Multilingual Plane that differ only in case, such as U+10400 and U+10428, are one substitution
+  apart, although `string.Equals` reports them as equal.
 - **The calculation takes time proportional to the length times the bound.** It allocates nothing for a string of
   ordinary length, and the calculator is safe to call from several threads.

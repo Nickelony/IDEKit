@@ -152,11 +152,19 @@ public sealed class NameSuggesterTests
 	}
 
 	[TestMethod]
-	public void TryFindNearest_OrdinalIgnoreCase_NamesThatDifferOnlyInCaseTie()
+	public void TryFindNearest_OrdinalIgnoreCase_NamesThatDifferOnlyInCaseAreOneNameAndTheFirstSpellingWins()
 	{
-		string[] names = ["Verbose", "VERBOSE"];
+		Assert.IsTrue(NameSuggester.TryFindNearest("foo", ["Foo", "FOO"], StringComparison.OrdinalIgnoreCase, out string? nearest));
+		Assert.AreEqual("Foo", nearest);
 
-		Assert.IsFalse(NameSuggester.TryFindNearest("verbose", names, StringComparison.OrdinalIgnoreCase, out _));
+		Assert.IsTrue(NameSuggester.TryFindNearest("foo", ["FOO", "Foo"], StringComparison.OrdinalIgnoreCase, out nearest));
+		Assert.AreEqual("FOO", nearest);
+	}
+
+	[TestMethod]
+	public void TryFindNearest_Ordinal_NamesThatDifferOnlyInCaseStayApartAndTie()
+	{
+		Assert.IsFalse(NameSuggester.TryFindNearest("foo", ["Foo", "fOo"], StringComparison.Ordinal, out _));
 	}
 
 	[TestMethod]
@@ -266,13 +274,29 @@ public sealed class NameSuggesterTests
 	}
 
 	[TestMethod]
-	public void Suggest_OrdinalIgnoreCase_ListsNamesThatDifferOnlyInCaseAtDistanceZero()
+	public void Suggest_OrdinalIgnoreCase_ListsNamesThatDifferOnlyInCaseOnceByTheirFirstSpelling()
 	{
 		string[] names = ["Verbose", "VERBOSE", "Version"];
 
 		IReadOnlyList<NameSuggestion> suggestions = NameSuggester.Suggest("verbose", names, StringComparison.OrdinalIgnoreCase);
 
-		CollectionAssert.AreEqual(new[] { new NameSuggestion("Verbose", 0), new NameSuggestion("VERBOSE", 0) }, suggestions.ToArray());
+		CollectionAssert.AreEqual(new[] { new NameSuggestion("Verbose", 0) }, suggestions.ToArray());
+	}
+
+	[TestMethod]
+	public void Suggest_OrdinalIgnoreCase_ThreeSpellingsOfOneNameTakeOneSlot()
+	{
+		IReadOnlyList<NameSuggestion> suggestions = NameSuggester.Suggest("fo", ["Foo", "foo", "FOO"], StringComparison.OrdinalIgnoreCase);
+
+		CollectionAssert.AreEqual(new[] { new NameSuggestion("Foo", 1) }, suggestions.ToArray());
+	}
+
+	[TestMethod]
+	public void Suggest_Ordinal_NamesThatDifferOnlyInCaseStayApart()
+	{
+		IReadOnlyList<NameSuggestion> suggestions = NameSuggester.Suggest("Foo", ["Foo", "foo", "FOO"], StringComparison.Ordinal, maxDistance: 1);
+
+		CollectionAssert.AreEqual(new[] { new NameSuggestion("Foo", 0), new NameSuggestion("foo", 1) }, suggestions.ToArray());
 	}
 
 	[TestMethod]
