@@ -51,7 +51,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// <item>
 /// <description>
 /// While the bar is open, Enter and Shift+Enter in the query box select the next and the previous match,
-/// and Enter in the replace box replaces the current match.
+/// and Enter in the replace box replaces the current match. Enter on a focused button presses that button.
 /// </description>
 /// </item>
 /// <item>
@@ -126,9 +126,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// <item>
 /// <description>
 /// The counter reads <c>No results</c> while no match exists, <c>3 of 12</c> with the position of the current match,
-/// and <c>?</c> while a search runs or no match is current. It is red for a query that finds nothing. The previous
-/// and next buttons are disabled while no match exists, the replace buttons while the query is empty, and the
-/// selection scope switch while nothing is selected and the scope is off, as in the find widget of Visual Studio Code.
+/// and <c>?</c> while a search runs or no match is current. It is red for a query that finds nothing, and its live
+/// region announces the results of the query only, never an empty query or the <c>?</c> of a running search. The previous
+/// and next buttons are disabled while no match exists, and keep their state while a search runs, the replace buttons while
+/// the query is empty, and the selection scope switch while nothing is selected and the scope is off, as in the find
+/// widget of Visual Studio Code.
 /// </description>
 /// </item>
 /// <item>
@@ -239,6 +241,9 @@ public partial class FindBar
 
 	/// <summary>The text of the match counter, which the template shows in its summary part.</summary>
 	internal string SummaryText { get; private set; } = string.Empty;
+
+	/// <summary>The number of times the counter asked assistive technology to announce its text.</summary>
+	internal int SummaryAnnouncementCount { get; private set; }
 
 	/// <summary>The query box, or <see langword="null"/> while the template lacks it.</summary>
 	internal TextBox? FindBoxPart { get; private set; }
@@ -355,7 +360,7 @@ public partial class FindBar
 			SummaryPart.Text = SummaryText;
 
 		SetSummaryToolTip(_summaryToolTip);
-		PublishSummaryToAutomation();
+		PublishSummaryToAutomation(announce: false);
 		DescribeParts();
 
 		if (_replaceToggle is not null)
@@ -437,8 +442,10 @@ public partial class FindBar
 			(parts.Previous, labels.PreviousName, WithKey(labels, labels.PreviousTooltip, labels.PreviousKeyText)),
 			(parts.Next, labels.NextName, WithKey(labels, labels.NextTooltip, labels.NextKeyText)),
 			(parts.Close, labels.CloseName, WithKey(labels, labels.CloseTooltip, labels.CloseKeyText)),
-			(parts.Replace, labels.ReplaceName, WithKey(labels, labels.ReplaceTooltip, labels.ReplaceKeyText)),
-			(parts.ReplaceAll, labels.ReplaceAllName, WithKey(labels, labels.ReplaceAllTooltip, labels.ReplaceAllKeyText)),
+
+			// The buttons are named with their keys, as the find widget names them, so the replace box and the Replace button hold two names.
+			(parts.Replace, WithKey(labels, labels.ReplaceName, labels.ReplaceKeyText), WithKey(labels, labels.ReplaceTooltip, labels.ReplaceKeyText)),
+			(parts.ReplaceAll, WithKey(labels, labels.ReplaceAllName, labels.ReplaceAllKeyText), WithKey(labels, labels.ReplaceAllTooltip, labels.ReplaceAllKeyText)),
 		];
 
 		// A part shows a glyph or a short word, so the name that assistive technology reads is the label of the part, and the tooltip adds the key.
@@ -449,10 +456,10 @@ public partial class FindBar
 		}
 
 		if (FindBoxPart is not null)
-			SetPlaceholder(FindBoxPart, labels.FindBoxPlaceholder);
+			ApplyPlaceholder(FindBoxPart, labels.FindBoxPlaceholder);
 
 		if (ReplaceBoxPart is not null)
-			SetPlaceholder(ReplaceBoxPart, labels.ReplaceBoxPlaceholder);
+			ApplyPlaceholder(ReplaceBoxPart, labels.ReplaceBoxPlaceholder);
 	}
 
 	private static string WithKey(FindBarLabels labels, string tooltip, string key) =>
@@ -487,7 +494,9 @@ public partial class FindBar
 			FindBoxPart.SelectAll();
 	}
 
-	private void ShowSummary(string text, bool isProblem, string? toolTip)
+	// The counter is a live region, and it announces a result of the query only: an empty query at each open and the question mark of a search that
+	// runs say nothing a user needs.
+	private void ShowSummary(string text, bool isProblem, string? toolTip, bool announce)
 	{
 		SummaryText = text;
 		_summaryToolTip = toolTip;
@@ -495,8 +504,11 @@ public partial class FindBar
 		if (SummaryPart is not null)
 			SummaryPart.Text = text;
 
+		if (announce)
+			SummaryAnnouncementCount++;
+
 		SetSummaryToolTip(toolTip);
-		PublishSummaryToAutomation();
+		PublishSummaryToAutomation(announce);
 		SetHasProblem(isProblem);
 		UpdateStates();
 	}
@@ -506,10 +518,17 @@ public partial class FindBar
 	private void UpdateStates()
 	{
 		bool hasQuery = Controller.Query.Text.Length > 0;
-		bool hasMatch = hasQuery && !Controller.IsSearching && Controller.FailureKind == FindFailureKind.None && Controller.Matches.Count > 0;
 
-		SetEnabled(_parts?.Previous, IsOpen && hasMatch);
-		SetEnabled(_parts?.Next, IsOpen && hasMatch);
+		// A search that runs in the background has no count yet, and the find widget enables the steps from the count only, so the steps keep the
+		// state of the last count meanwhile. A step that a keystroke disabled while it held the focus would move the focus out of the bar.
+		if (!IsOpen || !Controller.IsSearching)
+		{
+			bool hasMatch = IsOpen && hasQuery && Controller.FailureKind == FindFailureKind.None && Controller.Matches.Count > 0;
+
+			SetEnabled(_parts?.Previous, hasMatch);
+			SetEnabled(_parts?.Next, hasMatch);
+		}
+
 		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery);
 		SetEnabled(_parts?.ReplaceAll, IsOpen && IsReplaceVisible && hasQuery);
 		SetEnabled(_selectionScope, IsOpen && (SelectionScopeOn || _editor.SelectionLength > 0));
@@ -942,7 +961,7 @@ public partial class FindBar
 		if (Controller.IsSearching)
 		{
 			// The text of the find widget is a question mark while the position is unknown, and the tooltip says why.
-			ShowSummary(Labels.UnknownPosition, isProblem: false, Labels.Searching);
+			ShowSummary(Labels.UnknownPosition, isProblem: false, Labels.Searching, announce: false);
 			return;
 		}
 
@@ -955,7 +974,7 @@ public partial class FindBar
 				_ => Labels.InvalidPattern,
 			};
 
-			ShowSummary(summary, isProblem: true, Controller.FailureMessage);
+			ShowSummary(summary, isProblem: true, Controller.FailureMessage, announce: true);
 			return;
 		}
 
@@ -964,7 +983,7 @@ public partial class FindBar
 		if (count == 0)
 		{
 			// An empty query has no result either, and only a query that found nothing is a problem.
-			ShowSummary(Labels.NoResults, isProblem: Controller.Query.Text.Length > 0, null);
+			ShowSummary(Labels.NoResults, isProblem: Controller.Query.Text.Length > 0, null, announce: Controller.Query.Text.Length > 0);
 			return;
 		}
 
@@ -972,7 +991,8 @@ public partial class FindBar
 		string total = Controller.HasMoreMatches ? countText + Labels.MoreMatchesSuffix : countText;
 		string current = Controller.CurrentIndex < 0 ? Labels.UnknownPosition : (Controller.CurrentIndex + 1).ToString(CultureInfo.InvariantCulture);
 
-		ShowSummary(string.Format(CultureInfo.CurrentCulture, Labels.MatchPositionFormat, current, total), isProblem: false, null);
+		// A position that is not known yet is not announced, and the position that follows it is.
+		ShowSummary(string.Format(CultureInfo.CurrentCulture, Labels.MatchPositionFormat, current, total), isProblem: false, null, announce: Controller.CurrentIndex >= 0);
 	}
 
 	private bool HandleKey(Key key, bool control, bool shift, bool alt, KeySourceKind source)
@@ -1007,6 +1027,15 @@ public partial class FindBar
 		return HandleBarKey(key, control, shift, alt, source);
 	}
 
+	// The part that holds the focus decides what Enter does: the query box steps, the replace box replaces, and a button takes the key itself.
+	private KeySourceKind SourceOfBarKey()
+	{
+		if (ReplaceBoxPart?.IsKeyboardFocusWithin == true)
+			return KeySourceKind.ReplaceBox;
+
+		return FindBoxPart is null || FindBoxPart.IsKeyboardFocusWithin ? KeySourceKind.FindBox : KeySourceKind.Other;
+	}
+
 	private bool HandleBarKey(Key key, bool control, bool shift, bool alt, KeySourceKind source)
 	{
 		if (key == Key.Escape)
@@ -1026,6 +1055,10 @@ public partial class FindBar
 
 		if (key == Key.Enter && !control && !alt)
 		{
+			// A focused button presses itself.
+			if (source == KeySourceKind.Other)
+				return false;
+
 			if (source == KeySourceKind.ReplaceBox)
 				_ = ReplaceCurrent();
 			else
@@ -1102,13 +1135,9 @@ public partial class FindBar
 
 		int target = current + (backwards ? -1 : 1);
 
-		// A step past either end leaves the bar for the editor, as the focus leaves the find widget.
-		if (target < 0 || target >= reachable.Count)
-			_ = _editor.TextArea.Focus();
-		else
-			_ = reachable[target].Focus();
-
-		return true;
+		// A step past either end leaves the bar for the editor, as the focus leaves the find widget. A focus that no control takes leaves the Tab
+		// to the engine, so it is not reported as handled.
+		return TakeFocus(target < 0 || target >= reachable.Count ? _editor.TextArea : reachable[target]);
 	}
 
 	/// <summary>The parts of one template, each <see langword="null"/> where the template lacks it.</summary>
@@ -1149,5 +1178,6 @@ public partial class FindBar
 		Editor,
 		FindBox,
 		ReplaceBox,
+		Other,
 	}
 }

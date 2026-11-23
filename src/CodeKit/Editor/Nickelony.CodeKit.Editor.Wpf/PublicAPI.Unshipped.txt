@@ -584,3 +584,6 @@ override Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor.ToString() -> 
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Labels.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Labels.set -> void
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.LabelsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.PlaceholderProperty -> System.Windows.DependencyProperty!
+static Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.GetPlaceholder(System.Windows.DependencyObject! element) -> string!
+static Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.SetPlaceholder(System.Windows.DependencyObject! element, string! value) -> void

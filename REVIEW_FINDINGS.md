@@ -1080,12 +1080,12 @@ and the find bar. Each item is its own commit, and the version `1.0.0-preview.71
   completion popup, in WPF (`PreviewMouseDown`, handled events included) and in Avalonia (`PointerPressed`, tunnel). A press that starts inside the popup
   closes nothing. `FeaturePopupPresenter` takes the events that close it as `FeaturePopupDismissalKinds`, so the hover closes on a text change, a caret move,
   a scroll and a press, and the signature help on a press only. `HoverPointerSource` reports no offset while a button is down and asks the controller
-  once at the press, so a selection drag opens no hover. Tests in both engines raise each event: `PopupDismissalTests` (hover and signature help),
+  once at the press, so a selection drag opens no hover. Tests in WPF and Avalonia raise each event: `PopupDismissalTests` (hover and signature help),
   `CompletionPopupClosingTests`, `HoverPointerSourceTests` and `HoverControllerFactoryTests`.
 - **Item 2, squiggles under a selection, fixed in `fc358af5b`.** The Selection layer draws its selection after its background renderers, so an opaque
   selection covered the underlines, and WPF AvalonEdit draws the renderers of no layer but Background and Selection. `DiagnosticsRenderer.AttachAboveSelection`
-  adds a layer of its own between the selection and the text, in both engines, and `DiagnosticsControllerFactory` attaches it unless `configureRenderer`
-  assigns another layer. The test renders a selected range and looks for the pen color in the bitmap; it failed before the change in both engines.
+  adds a layer of its own between the selection and the text, in WPF and Avalonia, and `DiagnosticsControllerFactory` attaches it unless `configureRenderer`
+  assigns another layer. The test renders a selected range and looks for the pen color in the bitmap; it failed before the change in WPF and Avalonia.
 - **Item 3, leftovers of the preview.70 verification.** L1 in `373f5b310`: `Release` hands the saved value to the next handle only when that handle's saved
   value is the brush of the releasing one, so apply A, the host writes H, apply B, dispose A, dispose B leaves H, and the same for a host removal in between.
   The contrast test in `049e8170d` also reads the link, the inline code over its chip, and the muted text of the rendered documentation, in the hover and in the
@@ -1112,7 +1112,7 @@ and the find bar. Each item is its own commit, and the version `1.0.0-preview.71
 
 ## Verification of preview.71 (Opus)
 
-Independent review of `08c6e740d..5516cb0ac` (9 commits). Read the full diff, ran the touched test classes on both engines, and ran cheap
+Independent review of `08c6e740d..5516cb0ac` (9 commits). Read the full diff, ran the touched test classes on WPF and Avalonia, and ran cheap
 mutations against the source (each reverted with `git checkout`; no code change is committed). Line numbers are those of `5516cb0ac`.
 
 ### Findings
@@ -1127,11 +1127,11 @@ mutations against the source (each reverted with `git checkout`; no code change 
    Fix: move the focus call behind the engine seam and pass `NavigationMethod.Tab` on Avalonia, also for the editor at either end; pin it with a
    test that reads `:focus-visible` after `MoveFocus`.
 2. **Medium. The "press inside the popup" tests do not pin the inside filter.** With `IsInside` forced to `false` in both `PopupSeam`s
-   (`Avalonia/Presentation/PopupSeam.cs:74`, `Wpf/Presentation/PopupSeam.cs:73`) every test still passes on both engines, including
+   (`Avalonia/Presentation/PopupSeam.cs:74`, `Wpf/Presentation/PopupSeam.cs:73`) every test still passes on WPF and Avalonia, including
    `Hover_PointerPressedInsideThePopup_KeepsThePopupOpen`, `SignatureHelp_PointerPressedInsideThePopup_KeepsThePopupOpen` and
    `CompletionPopupClosingTests.PointerPressedInTheList_KeepsThePopupOpen`. A press raised on the chrome, the frame or the list never reaches the
    text area's route (the WPF popup has no logical parent; the Avalonia popup root routes to the `Popup`, which has no visual parent), so the tests
-   pass whether or not the filter works. Either the filter is dead code in both engines, or the real route differs from the test's and nothing
+   pass whether or not the filter works. Either the filter is dead code in WPF and Avalonia, or the real route differs from the test's and nothing
    guards it. Fix: raise the press on the text area with a source inside the chrome (WPF `Source`/`OriginalSource`, Avalonia `source:`) so the
    filter is exercised, or drop the filter and record that a press in a popup never routes to the text area.
 3. **Low. The removal of the press handler is not pinned.** Deleting `_pointerPress?.Dispose()` from `FeaturePopupPresenter.Close`
@@ -1158,13 +1158,13 @@ mutations against the source (each reverted with `git checkout`; no code change 
    `InvalidOperationException` from `Create`, and its own subscription keeps the layer in the view. A host that wants the old below-selection
    drawing in the selection layer has no opt-out; only another layer turns the overlay off. Fix: skip the attach when the renderer has an overlay
    already (an internal `IsAboveSelection`), and say in the parameter doc that `configureRenderer` must not attach it.
-8. **Low (behaviour change for hosts).** The factory's renderer is no longer in `TextView.BackgroundRenderers`, and assigning `renderer.Layer`
+8. **Low (behavior change for hosts).** The factory's renderer is no longer in `TextView.BackgroundRenderers`, and assigning `renderer.Layer`
    after `Create` no longer moves the underlines. A host that finds the renderer through `BackgroundRenderers.OfType<DiagnosticsRenderer>()`, or that
    hides the underlines by removing it, now does nothing. TombIDE has no such code (searched). Fix: a release note in the changelog, not only the
    guide bullet.
 9. **Medium (TombIDE adoption, not a library bug).** TombIDE fills `FindBarLabels` from `TombLib/TombLib.WPF/Resources/Localization/EN/TombIDE.json`,
    which holds the old English texts (`Replace with`, `Match case`, `Show replace`, `Shift+Enter`, `Enter`, `Esc`, ...). The host values win, as the
-   batch intends, so TombIDE keeps the old capitalisation and key texts, and the two new members `FindBoxPlaceholder` and `ReplaceBoxPlaceholder`
+   batch intends, so TombIDE keeps the old capitalization and key texts, and the two new members `FindBoxPlaceholder` and `ReplaceBoxPlaceholder`
    have no key, so `ControlStringsTests.EveryTextOfAFilledRecord_HasAKeyInTheStringTable` fails on adoption. `Searching` is now the tooltip of the
    counter, which shows `UnknownPosition`. Fix in TombIDE: add the two keys and update the English values when adopting preview.71.
 10. **Low (pre-existing, more reachable now).** Enter on a focused button of the bar steps to the next match instead of activating the button.
@@ -1189,7 +1189,7 @@ mutations against the source (each reverted with `git checkout`; no code change 
 15. **Nit.** `shared/Editor/Diagnostics/DiagnosticsRenderer.cs:529` has a blank line right after the opening brace of `DrawUnderlines`, left from
     the extraction.
 16. **Nit (doc).** `docs/EditorUsageVisualsGuide.md:136` says that assigning a pen does not redraw, but every pen setter calls `Invalidate()`. The
-    text predates the batch; the bullet just above it was rewritten in this batch.
+    text predates the batch; the bullet directly above it was rewritten in this batch.
 
 ### Checked and sound
 
@@ -1198,18 +1198,18 @@ mutations against the source (each reverted with `git checkout`; no code change 
   included, before the caret moves; any WPF button closes.
 - In-flight hover after a press: the press supersedes the request, and the completion re-checks `GetHoveredOffset`. Removing `!_isButtonDown` from
   `GetHoveredOffset` fails `PointerPressed_WhileARequestIsInFlight_RejectsItsResult` and
-  `GetHoveredOffset_WhileAPointerButtonIsDown_ReturnsNullUntilItIsReleased` on both engines. The 300 ms grace matches the code and the guide. The grace
+  `GetHoveredOffset_WhileAPointerButtonIsDown_ReturnsNullUntilItIsReleased` on WPF and Avalonia. The 300 ms grace matches the code and the guide. The grace
   that the press arms runs after the close and finds nothing to hide.
 - `DiagnosticsOverlay`: inserted above the selection layer and below the text, not hit-testable, unsubscribes from the view on dispose, the detach is
   idempotent (reference guard), the factory's `Detach` disposes it, no double draw when the renderer is also a background renderer, and a document
   replacement keeps the layer valid (same view). Moving the layer to `Below` fails `Draw_UnderASelectionThatCoversTheRange_StillShowsTheUnderline`
-  on both engines.
+  on WPF and Avalonia.
 - `EditorThemeColorApplier.Release`: walked apply A / host H / apply B, A / host removal / B, A/B/C released in and out of order, and reverse order;
   all leave the right value. Restoring the unconditional hand-off fails both new tests.
 - `TreeListFileClipboard` test hosts release the window or the lock when the constructor throws (test-only change). The contrast test reads real
   brushes and fails on a missing one rather than passing.
-- Find bar: host label overrides still win; the new members are in `PublicAPI.Unshipped.txt` on all three projects; the `Shift+F3`, `F3` and
+- Find bar: host label overrides still win; the new members are in `PublicAPI.Unshipped.txt` in each project that holds the type; the `Shift+F3`, `F3` and
   `Escape` texts name keys the bar handles; the WPF and Avalonia placeholders hide while the box has text; the navigation guide matches the code.
 - Test runs on this tree: language features WPF 1123 passed (full project); filtered popup, hover, completion, diagnostics, breadcrumb and contrast
   classes WPF 100 and Avalonia 95 passed; editor find bar, renderer and theme classes WPF 174 and Avalonia 171 passed; `FindBarLabelsTests` 8 passed.
-- Not checked: real-input behaviour in a running host (no TombIDE run), Avalonia capture semantics during a selection drag outside the view.
+- Not checked: real-input behavior in a running host (no TombIDE run), Avalonia capture semantics during a selection drag outside the view.

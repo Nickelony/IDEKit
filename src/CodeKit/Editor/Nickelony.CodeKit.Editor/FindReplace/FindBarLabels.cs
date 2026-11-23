@@ -308,7 +308,10 @@ public sealed record FindBarLabels
 		init => _closeTooltip = value ?? throw new ArgumentNullException(nameof(CloseTooltip));
 	}
 
-	/// <summary>The name that assistive technology reads for the replace button; defaults to <c>Replace</c>.</summary>
+	/// <summary>
+	/// The name that assistive technology reads for the replace button, to which the bar appends <see cref="ReplaceKeyText"/>
+	/// through <see cref="TooltipWithKeyFormat"/>, so the button and the replace box hold two names; defaults to <c>Replace</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ReplaceName
 	{
@@ -328,7 +331,8 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The name that assistive technology reads for the replace all button; defaults to <c>Replace All</c>.
+	/// The name that assistive technology reads for the replace all button, to which the bar appends
+	/// <see cref="ReplaceAllKeyText"/> through <see cref="TooltipWithKeyFormat"/>; defaults to <c>Replace All</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ReplaceAllName

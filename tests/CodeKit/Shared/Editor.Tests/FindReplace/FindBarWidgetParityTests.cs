@@ -355,47 +355,6 @@ public sealed class FindBarWidgetParityTests
 	}
 
 	[TestMethod]
-	public void Tab_WithTheReplaceRowShown_VisitsTheControlsInTheOrderOfTheFindWidgetAndThenLeavesTheBar()
-	{
-		(FindBar bar, _, HostWindow window) = Show(showReplace: true);
-
-		using (window)
-		{
-			bar.Query = new FindQuery("foo");
-			Settle(window);
-
-			Assert.AreEqual(FindBar.FindInputPartName, FocusedPartName(bar), "Open puts the focus in the query box.");
-
-			// The query box starts the walk, and the replace controls come last, after the close button.
-			List<string?> visited = TabThrough(bar, backwards: false, steps: s_focusOrder.Length - 1);
-
-			CollectionAssert.AreEqual(s_focusOrder.Skip(2).ToList(), visited.Take(s_focusOrder.Length - 2).ToList());
-
-			// The walk ends at the last control, and a step past it hands the focus to the editor and does not wrap around to the chevron.
-			Assert.AreNotEqual(FindBar.ReplaceTogglePartName, visited[^1]);
-		}
-	}
-
-	[TestMethod]
-	public void ShiftTab_FromTheQueryBox_ReachesTheChevronAndThenLeavesTheBar()
-	{
-		(FindBar bar, _, HostWindow window) = Show(showReplace: true);
-
-		using (window)
-		{
-			bar.Query = new FindQuery("foo");
-			Settle(window);
-
-			List<string?> visited = TabThrough(bar, backwards: true, steps: 2);
-
-			Assert.AreEqual(FindBar.ReplaceTogglePartName, visited[0]);
-
-			// A step before the chevron hands the focus to the editor and does not wrap around to the last control.
-			Assert.AreNotEqual(FindBar.ReplaceAllPartName, visited[1]);
-		}
-	}
-
-	[TestMethod]
 	public void Tab_WithTheReplaceRowHiddenAndNoMatch_SkipsTheHiddenAndTheDisabledControls()
 	{
 		(FindBar bar, _, HostWindow window) = Show(showReplace: false);

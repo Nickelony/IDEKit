@@ -61,7 +61,7 @@ public partial class FindBar : Control
 	/// Identifies the <c>Placeholder</c> attached property, which a box of the bar holds as the text that its template shows
 	/// while the box is empty, the way <c>Watermark</c> of Avalonia is.
 	/// </summary>
-	internal static readonly DependencyProperty PlaceholderProperty = DependencyProperty.RegisterAttached(
+	public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.RegisterAttached(
 		name: "Placeholder",
 		propertyType: typeof(string),
 		ownerType: typeof(FindBar),
@@ -77,9 +77,27 @@ public partial class FindBar : Control
 		EventManager.RegisterClassHandler(typeof(FindBar), Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(HandleLostKeyboardFocus));
 	}
 
-	internal static string GetPlaceholder(DependencyObject element) => (string)element.GetValue(PlaceholderProperty);
+	/// <summary>Gets the text that a box of the bar shows while it is empty.</summary>
+	/// <param name="element">The box.</param>
+	/// <returns>The placeholder; empty when the bar set none.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
+	public static string GetPlaceholder(DependencyObject element)
+	{
+		ArgumentNullException.ThrowIfNull(element);
 
-	internal static void SetPlaceholder(DependencyObject element, string value) => element.SetValue(PlaceholderProperty, value);
+		return (string)element.GetValue(PlaceholderProperty);
+	}
+
+	/// <summary>Sets the text that a box of the bar shows while it is empty.</summary>
+	/// <param name="element">The box.</param>
+	/// <param name="value">The placeholder.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
+	public static void SetPlaceholder(DependencyObject element, string value)
+	{
+		ArgumentNullException.ThrowIfNull(element);
+
+		element.SetValue(PlaceholderProperty, value);
+	}
 
 	internal static bool GetShowsFocusBorder(DependencyObject element) => (bool)element.GetValue(ShowsFocusBorderProperty);
 
@@ -171,14 +189,14 @@ public partial class FindBar : Control
 	// announces a change only when its peer raises the event, which the peer can do once a client has asked.
 
 	// The default template's counter joins the control and content views by its own peer while it holds text.
-	private void PublishSummaryToAutomation()
+	private void PublishSummaryToAutomation(bool announce)
 	{
 		if (SummaryPart is null)
 			return;
 
-		AutomationProperties.SetLiveSetting(SummaryPart, AutomationLiveSetting.Polite);
+		AutomationProperties.SetLiveSetting(SummaryPart, announce ? AutomationLiveSetting.Polite : AutomationLiveSetting.Off);
 
-		if (!string.IsNullOrEmpty(SummaryText))
+		if (announce && !string.IsNullOrEmpty(SummaryText))
 			UIElementAutomationPeer.FromElement(SummaryPart)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 	}
 
@@ -192,6 +210,15 @@ public partial class FindBar : Control
 	private static bool CanTakeFocus(Control part) => part.IsVisible && part.IsEnabled && part.Focusable;
 
 	private static bool HasFocusWithin(Control part) => part.IsKeyboardFocusWithin;
+
+	// The placeholder is also the help text of the box, which is how assistive technology reads the text of an empty box.
+	private static void ApplyPlaceholder(TextBox box, string text)
+	{
+		SetPlaceholder(box, text);
+		AutomationProperties.SetHelpText(box, text);
+	}
+
+	private static bool TakeFocus(Control target) => target.Focus();
 
 	private static void SetPartDescription(Control part, string name, string tooltip)
 	{
@@ -254,7 +281,7 @@ public partial class FindBar : Control
 	private void AttachKeyHandlers()
 	{
 		PreviewKeyDown += (_, e) =>
-			e.Handled |= HandleKeyEvent(e, ReplaceBoxPart?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox);
+			e.Handled |= HandleKeyEvent(e, SourceOfBarKey());
 
 		_editor.TextArea.PreviewKeyDown += (_, e) => e.Handled |= HandleKeyEvent(e, KeySourceKind.Editor);
 	}

@@ -51,6 +51,21 @@ public sealed class BindingParityGuardTests
 		"parity differences",
 
 		(
+			"Editor: Wpf only: FindReplace.FindBar.GetPlaceholder",
+			"A WPF template binds the placeholder of a box through this attached property, and an Avalonia template binds the Watermark property of the box."
+		),
+
+		(
+			"Editor: Wpf only: FindReplace.FindBar.PlaceholderProperty",
+			"A WPF template binds the placeholder of a box through this attached property, and an Avalonia template binds the Watermark property of the box."
+		),
+
+		(
+			"Editor: Wpf only: FindReplace.FindBar.SetPlaceholder",
+			"A WPF template binds the placeholder of a box through this attached property, and an Avalonia template binds the Watermark property of the box."
+		),
+
+		(
 			"KeyBindings: Wpf only: KeyBindingDispatcherExtensions.HandleMouseDown",
 			"WPF names the event MouseDown and Avalonia names it PointerPressed, so each adapter handles the press by its toolkit's name: HandlePointerPressed in the Avalonia package."
 		),

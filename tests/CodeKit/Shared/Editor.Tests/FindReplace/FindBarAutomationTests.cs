@@ -48,8 +48,8 @@ public sealed class FindBarAutomationTests
 				(FindBar.PreviousPartName, "Previous Match", "Button"),
 				(FindBar.NextPartName, "Next Match", "Button"),
 				(FindBar.ClosePartName, "Close", "Button"),
-				(FindBar.ReplacePartName, "Replace", "Button"),
-				(FindBar.ReplaceAllPartName, "Replace All", "Button"),
+				(FindBar.ReplacePartName, "Replace (Enter)", "Button"),
+				(FindBar.ReplaceAllPartName, "Replace All (Ctrl+Alt+Enter)", "Button"),
 			];
 
 			foreach ((string part, string name, string role) in expected)

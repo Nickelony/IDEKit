@@ -111,12 +111,12 @@ public partial class FindBar : TemplatedControl
 
 	// The counter is a live region that a text block of a template does not list to automation by default, and an empty counter says nothing, so
 	// the block joins the content view only while it holds text.
-	private void PublishSummaryToAutomation()
+	private void PublishSummaryToAutomation(bool announce)
 	{
 		if (SummaryPart is null)
 			return;
 
-		AutomationProperties.SetLiveSetting(SummaryPart, AutomationLiveSetting.Polite);
+		AutomationProperties.SetLiveSetting(SummaryPart, announce ? AutomationLiveSetting.Polite : AutomationLiveSetting.Off);
 		AutomationProperties.SetAccessibilityView(SummaryPart, string.IsNullOrEmpty(SummaryText) ? AccessibilityView.Raw : AccessibilityView.Content);
 	}
 
@@ -126,7 +126,15 @@ public partial class FindBar : TemplatedControl
 			ToolTip.SetTip(SummaryPart, toolTip);
 	}
 
-	private static void SetPlaceholder(TextBox box, string text) => box.Watermark = text;
+	// The placeholder is also the help text of the box, which is how assistive technology reads the text of an empty box.
+	private static void ApplyPlaceholder(TextBox box, string text)
+	{
+		box.Watermark = text;
+		AutomationProperties.SetHelpText(box, text);
+	}
+
+	// A focus by Tab marks the control for :focus-visible, which the focus border of the buttons selects, as the focus of the engine's own Tab does.
+	private static bool TakeFocus(Control target) => target.Focus(NavigationMethod.Tab);
 
 	// A hidden or disabled control takes no focus, and a control of the template that holds the keyboard focus within it counts as the one that has it.
 	private static bool CanTakeFocus(Control part) => part.IsEffectivelyVisible && part.IsEffectivelyEnabled && part.Focusable;
@@ -193,8 +201,7 @@ public partial class FindBar : TemplatedControl
 		AddHandler(
 			KeyDownEvent,
 
-			(_, e) =>
-				e.Handled |= HandleKeyEvent(e, ReplaceBoxPart?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox),
+			(_, e) => e.Handled |= HandleKeyEvent(e, SourceOfBarKey()),
 
 			RoutingStrategies.Tunnel
 		);

@@ -76,8 +76,16 @@ find widget of Visual Studio Code:
 - **The counter reads `No results`, `3 of 12` or `?`.** `No results` shows for an empty query too, and it takes the
   problem color only for a query that found nothing. `?` stands for a position that is unknown while a search runs
   or no match is current.
-- **A control with nothing to act on is disabled.** The previous and next buttons need a match, the replace buttons need
-  a query, and the selection scope switch needs a selection or a scope that is on.
+- **A control with nothing to act on is disabled.** The previous and next buttons need a match, and keep the state of
+  the last count while a search runs in the background, so a button that holds the focus does not lose it to a keystroke.
+  The replace buttons need a query, and the selection scope switch needs a selection or a scope that is on.
+- **The two replace controls have two names.** The box is `Replace`, and the buttons are `Replace (Enter)` and
+  `Replace All (Ctrl+Alt+Enter)`. The counter is a live region that announces the results of the query, and not an empty
+  query or the `?` of a running search.
+- **Enter acts by the control that holds the focus.** In the query box it steps, in the replace box it replaces, and on
+  a button it presses the button.
+- **A WPF template binds the placeholder of a box** through the attached property `FindBar.Placeholder`, which is also
+  the help text of the box for assistive technology; an Avalonia template binds `Watermark`.
 - **Tab walks the controls in the order of the widget:** the chevron, the query box, the replace box, the three match
   switches, the preserve-case switch, the previous and next buttons, the selection scope switch, the close button, and the
   replace buttons. A step past either end returns the focus to the editor.
