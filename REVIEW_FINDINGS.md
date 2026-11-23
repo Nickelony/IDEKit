@@ -1213,3 +1213,46 @@ mutations against the source (each reverted with `git checkout`; no code change 
 - Test runs on this tree: language features WPF 1123 passed (full project); filtered popup, hover, completion, diagnostics, breadcrumb and contrast
   classes WPF 100 and Avalonia 95 passed; editor find bar, renderer and theme classes WPF 174 and Avalonia 171 passed; `FindBarLabelsTests` 8 passed.
 - Not checked: real-input behavior in a running host (no TombIDE run), Avalonia capture semantics during a selection drag outside the view.
+
+## 2026-11-23 (preview.72 batch): d4af149eb..HEAD
+
+The fixes of the Opus verification of preview.71, the three items of the TombIDE adoption (A to C) and the two of the review of its agent bridge (D and E). One commit for a
+finding or a small group, and the version `1.0.0-preview.72` is the last commit before this record. A mutation of the source, reverted after the run, shows that each new test fails
+without its fix. A mutation that is reverted by moving a file back leaves the file older than the build output, so the next build kept the mutated binary; the mutation script now
+touches the file, and the full run was built with `--no-incremental`.
+
+- **Finding 1, fixed in `82d1c9be0`.** The bar takes the focus through the seam: `Focus(NavigationMethod.Tab)` in Avalonia, so `:focus-visible` applies, also for the editor at either end. The
+  test reads the class after `MoveFocus`, and fails with the plain `Focus()`.
+- **Findings 2 to 4, fixed in `3494fab1a`.** A press that starts in a popup never reaches its text area in either engine (a test raises it on the content and counts the presses that reach the text
+  area, and none do), so the `IsInside` filter was dead code and is removed, with the `popupContent` parameter of `SubscribePointerPress`. The presenter and the completion session say whether they hold the
+  press handler, and the tests read it after several shows and closes; a test raises `ScrollOffsetChanged` for a layout that kept its offset. Deleting the `Dispose` of the handler and the scroll guard each
+  fails a test in WPF and in Avalonia.
+- **Findings 5 and 6, fixed in `c9912587f`.** The context version of the pointer source, renamed from the document version, also advances on a caret move, so a hover request in flight is dropped when a key moves the
+  caret. A pointer move carries whether any button is down, and the source takes its state from it, so a press whose release another element took no longer keeps the hover off. Each has a test and a mutation.
+- **Findings 7, 8, 15 and 16, fixed in `c496a7322`.** `DiagnosticsRenderer.HasAssignedLayer` and `IsAboveSelection` are public. The factory adds the renderer to the background renderers when the host assigned `Layer`, `Selection` included,
+  which is the opt-out, and attaches the layer above the selection otherwise, unless the callback attached it itself, which gets no second layer and no exception. The factory remarks and both guides say that the renderer is no
+  longer in `BackgroundRenderers` by default. There is no changelog file, because `AGENTS.md` forbids one; this record and the guides carry the note. The blank line and the guide bullet on the pens are fixed.
+- **Finding 9** is TombIDE's: it adds the two placeholder keys and updates the English values of `FindBarLabels` when it adopts these packages.
+- **Findings 10 to 14, fixed in `82d1c9be0`.** Enter steps only from the query box, replaces from the replace box and is left to a focused button. Previous and next keep the state of the last count while a search runs. The
+  replace buttons are named `Replace (Enter)` and `Replace All (Ctrl+Alt+Enter)` beside the box `Replace`. The counter announces only results of a query: not the empty query, not the `?` of a running search and not a position
+  that is unknown yet; an attempt to announce a text once was dropped, because a transient state of the controller made it flicker in WPF. The WPF placeholder is a public attached property, and the placeholder is the help text
+  of its box in WPF and Avalonia. The Tab tests raise real key events (the modifiers of the keyboard device cannot be pressed in WPF, so Shift+Tab there goes through `MoveFocus`), assert that the editor holds the focus past either end,
+  and `MoveFocus` returns `false` when no control takes the focus, so the Tab is left to the engine.
+- **A, breadcrumb segment, fixed in `47be137a1`.** The keyed WPF segment style bound its foreground, font family and font size to the ancestor bar. It sets none of them now and overrides the theme style of the platform
+  button, which set the foreground itself, so the segment inherits the values through the tree whenever it joins. I could not reproduce the black text with the old binding in a window, an `HwndSource` or a collapsed bar, so the test pins the cause that
+  TombIDE named: the segments exist before the template and the tree, and their foreground comes from inheritance (`BaseValueSource.Inherited`), which fails with the old style. The host override of the segment style key can be removed. Avalonia
+  already inherited.
+- **B, toolbar order, fixed in `c87b24b9c`.** `WithToolbarPlacement(toolbar, beginsGroup, order)` takes an order, `0` by default, and `CommandPlacement.Order` reads it. The surface arranges the buttons of a toolbar by a stable sort, so commands
+  without an order keep the catalog order, a negative order goes first, and the menus never change. A separator that `beginsGroup` asks for stays before its command. The guide says so; tests in the surface, the descriptor and both emitters.
+- **C, prompt input style, fixed in `2404a7621`.** A WPF host defines a `Style` under `MessageBoxResourceKeys.MessageBoxContentInputStyle`, which the field looks up once it is loaded and sets only when the key resolves, and an Avalonia host styles the
+  class `MessageBoxContentInputStyleClass`. Both are in the box guide, with tests for a window and an overlay.
+- **D, pipe squatting, fixed in `f36c88b7f`.** `UserPipe.VerifyServer(client)` reads the mandatory label of the connected pipe with `GetSecurityInfo` and refuses a server below the medium level and below the client's own, with
+  `UnauthorizedAccessException`; the agent bridge relay and the single instance closer call it after they connect. The tests label a pipe low after its creation, which a process may do for a level at or below its own, and show the relay
+  refusing it with exit code 1 before it writes anything. The server end needed no change: an object takes the label of its creator, or the medium level, with no write up, and an explicit label at creation needs the privilege of
+  the security audit (the creation failed with "A required privilege is not held"), so the server end keeps the default, which a test reads. The bridge guide says so.
+- **E, refusal hold, fixed in `d45324919`.** A tracker that every session of the server shares keeps the cooldown, keyed on the cleaned client name and the command, so an agent that reconnects, or a second session of it, is not asked again
+  while the hold lasts; another client and another command are asked. The old test that expected a question in another session now expects it for another client. The helper types took the names that the vocabulary guard accepts (`PipeIntegrityReader`,
+  `CommandMcpRefusalTracker`, `FakeLowIntegrityServer`).
+- **The record of the review.** The guards read `REVIEW_FINDINGS.md`, so the wording of the Opus section changed where a word is a census word or a British spelling; its content did not.
+- **Test count.** The full run of the solution, built with `--no-incremental`, reported 29,159 passed, 0 failed and 110 skipped tests in 102 test projects, and no run was aborted. The one change of the tree after that run is this record.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.72` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
