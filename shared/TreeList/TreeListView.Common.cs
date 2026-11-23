@@ -227,9 +227,11 @@ public sealed partial class TreeListView : IDisposable
 	/// The view calls the function when a row comes into view,
 	/// and again when a row on screen changes its <see cref="TreeListRow.Key"/>, <see cref="TreeListRow.Kind"/>,
 	/// <see cref="TreeListRow.IsExpanded"/> or <see cref="TreeListItemDescriptor.IconKey"/>, not for each draw,
-	/// so scrolling calls it only for the rows that arrive. A host caches the image of an icon and returns
-	/// the same one for the same key. It may create an element for each call or cache one per key, because the view
-	/// takes an element out of the place that shows it before another place shows it. Setting this property
+	/// so scrolling calls it only for the rows that arrive. A host caches one frozen image for each
+	/// <see cref="TreeListItemDescriptor.IconKey"/> and returns it for every row of that key. It may create an element
+	/// for each call or cache one for each <see cref="TreeListRow.Key"/>, never for each icon key, because two visible rows
+	/// of one kind share an icon key and an element has one place. The view takes an element out of the place that
+	/// shows it before another place shows it. Setting this property
 	/// or <see cref="IconGlyphs"/> calls the function again for every visible row, so a host that changes
 	/// what the function returns sets the property again.
 	/// </para>
@@ -340,6 +342,7 @@ public sealed partial class TreeListView : IDisposable
 
 		_tick?.Dispose();
 		_preview.Close();
+		_icons = [];
 	}
 
 	// The icon of a row: what the host's factory creates, else the glyph text of its key, else nothing.
@@ -381,6 +384,9 @@ public sealed partial class TreeListView : IDisposable
 
 			_icons[index] = icon ?? CreateIcon(row);
 		}
+
+		// The icons of rows that are gone are dropped, so the view does not keep the images or elements of the host alive.
+		Array.Clear(_icons, rows.Count, _icons.Length - rows.Count);
 
 		return _icons;
 	}

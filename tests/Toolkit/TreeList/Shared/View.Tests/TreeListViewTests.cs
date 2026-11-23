@@ -843,6 +843,7 @@ public sealed class TreeListViewTests
 		host.UpdateLayout();
 
 		Assert.IsTrue(host.View.RealizedRows.All(row => ReferenceEquals(cache[row.Row!.Key!], row.IconPart!.Content)));
+
 		Assert.IsTrue(
 			host.View.RealizedRows.All(row => TestHost.FindVisualDescendants<Element>(row.IconPart!).Contains(cache[row.Row!.Key!])),
 			"Each element is drawn by the place of its own row."
