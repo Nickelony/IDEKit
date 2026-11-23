@@ -874,3 +874,79 @@ findings for the case that the findings named, with the new findings below.
   - **Test count.** The full run of the solution reported 28,980 passed, 0 failed and 110 skipped tests in 102 test projects, and no
     run was aborted. No project needed a rerun. The one change of the tree after that run is this record.
   - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the packages of `1.0.0-preview.69`.
+
+## 2026-11-23 (verification of the preview.69 fixes): 264137b60..9be147ed8
+
+A read of the fixes of L1 to L5, of the quick pick waits and of the clipboard semaphore, before TombIDE takes `1.0.0-preview.69`. The
+reviewer ran the Repository guard (293 passed), Themes (72), Editor WPF (1,339) and Avalonia (1,326), LanguageFeatures WPF (1,097) and
+Avalonia (1,087), Markdown WPF (275) and Avalonia (255), TreeList WPF (135) and Avalonia (156) and QuickPick WPF (83) test projects one at a
+time, without a category filter, so the new `InteractiveWindow` test ran: no failure. Two probes outside the tree checked the packages of
+the local feed: the theme reader on the bundled TombIDE themes, and a trimmed self-contained publish of a minimal Avalonia host.
+
+- **L1, verified.** `HoldsOwn` (`EditorThemeColorApplier.cs:187-201`) reads `ResourceDictionary.Keys`, which lists the own entries only in
+  WPF, and the Avalonia `TryGetValue` reads no merged dictionary, as the new tests pin. The single applier that a host disposes before it
+  applies the next, which is what TombIDE does (one applier on `Application.Resources`, and the tab lease, with other keys, disposed
+  first), is right. Nit, not new: `Lease.Dispose` (`:209-225`) assumes that handles on one dictionary are disposed in reverse order and
+  that nobody else writes the keys in between. Apply A, apply B, dispose A, dispose B leaves the brush of A as an own entry (B recorded
+  it as the previous value), which is the pinning of L1 again; and a value that the host writes under a key of the map while the handle
+  lives is replaced by the recorded value, or removed, on dispose. Either say in the remarks that handles are disposed in reverse order
+  and that the applier owns its keys until then, or restore a key only while it still holds the brush that this handle wrote.
+- **M1**, should-fix (L2). The Markdown keys belong to the hover surface, but the Markdown renderer also draws the documentation of the
+  completion tooltip, over the background of the completion surface. `CompletionTooltipPresenter.cs:424` shows the element that the
+  host's `BuildMarkdownContent` returns, and with the default theme the renderer binds its text to `MarkdownRendererForeground`
+  (`MarkdownFlowDocumentEmitter.cs:47`), so a theme that describes one of the two surfaces and not the other mixes sources in the
+  completion tooltip. The probe shows it with the bundled TombIDE themes: `vs15` names `editorHoverWidget.foreground` and no
+  `editorSuggestWidget.*` key, so the map writes `MarkdownRendererForeground` `#DCDCDC` and no completion key. On the Light palette the
+  completion tooltip keeps the white background of the palette and its Markdown documentation is `#DCDCDC` on white, 1.4:1. The same holds
+  for `monokai`, `obsidian`, `sharplua-classic`, `tomorrow-night` and VS Code `dark_modern` (which describes the hover through
+  `textCodeBlock.background`) on the Light palette, and for `ng-center` (`#000000`) and `tomorrow` on the Dark palette. TombIDE passes
+  `BuildMarkdownContent` (`CompletionFeature.cs:51`), and its pending removal of `PalettePopupColors` exposes this; the new contrast check
+  of the studio tests covers the hover pair only. The chat transcript has the same shape: its text is `MarkdownRendererForeground` over
+  `ChatTranscriptViewBackground`, which no surface writes. Fix: either let the completion tooltip scope the Markdown keys to its own colors
+  (resources on the tooltip that map `MarkdownRenderer*` to the `CompletionPresenterTooltip*` keys), or describe the hover and the
+  completion popup as one popup surface, and add a test that renders a Markdown documentation in the completion tooltip under a theme that
+  describes only one of the two.
+- **L2, otherwise verified.** The six surfaces match the guide, the describing keys of one surface describe no other, and the shared keys
+  (`editor.*`, `editorWidget.*`, `textLink.foreground`, `descriptionForeground`) describe none. A described surface may still take a shared
+  fallback such as `editorWidget.foreground` for the breadcrumb menu or `textLink.foreground` for the links of the hover, but those come
+  from the same file, so the surface has one source. Dropping `editor.foreground` for `MarkdownRendererForeground` is right: a theme that
+  names only `editorHoverWidget.background` now takes the kind default for both `FeaturePopupChromeForeground` and the Markdown text, which
+  matches VS Code (the hover text falls back to the widget foreground, not to the editor text) and keeps the two equal. Nit:
+  `BreadcrumbBarSegmentBackgroundHover` and `...Pressed` (`EditorColorMap.cs:113-114`) stand alone, so a file that names
+  `toolbar.hoverBackground` without a breadcrumb key draws its overlay over the bar of the host; the overlays carry alpha, so the effect
+  is small, but they belong to the breadcrumb bar surface.
+- **L3, verified.** `ResolveExpander` runs once per `Refresh` and the row reads the size from the layout, so place and glyph agree, and
+  `IsOnExpander` reads the cached width. WPF refreshes through a resource reference on a private property and `OnPropertyChanged` for
+  `FontSize`, which also fires for an inherited change; Avalonia through a resource observable and a class handler on `FontSizeProperty`
+  (the same property object as the inherited `TextElement` one). The tests cover a key and a font size set on the list; a key in the
+  application resources and a font size inherited from an ancestor ride on the same propagation and are not tested. A behavior change
+  worth a line in the changes: the glyph now always takes the list size, so a host style that sets the font of `TreeListRowElement` alone
+  no longer changes the triangle.
+- **L4, verified.** The test posts real `WM_KEYDOWN` and `WM_KEYUP` for `VK_TAB` to the activated window, reaches a button, and checks the
+  border and the brush; the click side sets `MostRecentInputDevice` by reflection and asserts that the setter exists, so a WPF change fails
+  loudly. The category keeps it out of CI. Nit: the reflection leaves the mouse as the recent device for later tests of the process; no
+  test depends on it today.
+- **L5, verified by a probe.** A trimmed, self-contained publish (`PublishTrimmed`, `TrimmerSingleWarn` false) of a host that references
+  only `Nickelony.CodeKit.Editor.Avalonia` reported no warning and applied one key of three (the editor key; the Markdown and language
+  feature keys are skipped by name); the same host with the Markdown and language features packages, which its code never uses, reported no
+  warning and applied all three, so the dependencies keep those assemblies and their holders. The suppressions are narrow and their
+  justifications hold: IL2035 is the absent package, IL2057 is a private resolver fed only the two constant names, and IL2075 reads public
+  static properties of types that the dependencies keep. A renamed holder would be hidden by the IL2035 suppression in a trimmed build, but
+  the untrimmed theme color tests of the Markdown and language features resolve the same constants and would fail.
+- **Quick pick, verified.** The dismissal on `Window.Deactivated` and on a focus loss of the frame is the product behavior, and only the
+  performance test reopens (`QuickPickPresenterPerformanceTests.cs:66`), because it measures realized containers, not the session. The
+  presenter tests still fail a dismissed wait, now with the state and the stack of the close, so a real spontaneous close would still
+  surface there. Nit: the reopen is silent; write `host.DescribeState()` to the test output when it happens, so a run that reopens often
+  is visible. A dismissal inside `host.Type` itself still fails the performance test, now with a named cause.
+- **Clipboard semaphore**, nit. The host releases in `Dispose` and every test holds it in a `using`, so an exception or an assertion
+  releases it, and a timeout throws before the count is taken. Two gaps: the `Semaphore` handle is never disposed
+  (`TreeListFileClipboardTests.cs:92`), and a test process that dies inside a test (a kill by `--blame-hang-timeout`, a stopped debugger,
+  a crash) leaves the count at zero. Because each process that ran a clipboard test keeps its handle open until it exits, the object
+  outlives the dead holder whenever another such process is alive, and every clipboard test of that process then waits 60 seconds and
+  fails; it heals when the last handle closes, so it is not a lasting deadlock. A mutex fixes the crash case (`AbandonedMutexException`
+  hands the next waiter the turn), but the tests await, so it would need a dedicated thread to own it. Simpler: an exclusive lock file in
+  the temp folder opened with `FileShare.None`, retried for the same minute, which the system releases when the process dies and which has
+  no thread affinity; and dispose the handle in `Dispose`.
+- **Verdict.** TombIDE can adopt `preview.69`: nothing is a blocker and every affected project passes. Keep the palette override of the
+  popup keys (or at least scope the Markdown of the completion tooltip to the completion colors) until M1 is fixed; dropping it now makes
+  the completion documentation unreadable for the TombIDE dark themes on the Light palette and the TombIDE light themes on the Dark palette.
