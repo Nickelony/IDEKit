@@ -61,4 +61,41 @@ public sealed class CompletionPopupRowTests
 			}
 		}
 	}
+
+	[TestMethod]
+	public void TheText_OfARow_IgnoresAnImplicitTextBlockStyleOfTheHost()
+	{
+		using IDisposable hostStyle = HostTextBlockStyle.Install();
+
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionPopupPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted = CreateHostedEditorController();
+
+		using (hosted.HostWindow)
+		using (hosted.Completion)
+		using (hosted.Controller)
+		{
+			var item = new CompletionItem("print")
+			{
+				LabelDetails = new CompletionLabelDetails { Detail = "(...)", Description = "function" },
+			};
+
+			Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 0)));
+
+			CompletionPopup popup = hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+			ListBox listBox = popup.CompletionList.ListBox;
+
+			DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(0) is not null);
+			DispatcherTestHelpers.PumpUntilIdle();
+
+			var container = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromIndex(0);
+
+			Assert.HasCount(3, WpfTestHost.FindVisualDescendants<TextBlock>(container).Where(static block => block.GetType() == typeof(TextBlock)));
+			Assert.IsEmpty(HostTextBlockStyle.Offenders(container), "The label, the detail and the description take the foreground of their row.");
+		}
+	}
 }

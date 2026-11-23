@@ -7,6 +7,7 @@ using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIA
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
@@ -26,6 +27,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using ImageSource = System.Windows.Media.ImageSource;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
@@ -191,9 +193,32 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		}
 	}
 
+	// The text draws with the foreground of the list item that holds it, selected or not. It is bound because a text block that inherits its foreground
+	// takes the one that an implicit TextBlock style of the host sets.
+	private static TextBlock BindToRow(TextBlock block)
+	{
+#if AVALONIA
+		block.Bind(
+			TextBlock.ForegroundProperty,
+
+			new Binding(nameof(ListBoxItem.Foreground))
+			{
+				RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(ListBoxItem) },
+			}
+		);
+#else
+		block.SetBinding(
+			TextBlock.ForegroundProperty,
+			new Binding(nameof(ListBoxItem.Foreground)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) }
+		);
+#endif // AVALONIA
+
+		return block;
+	}
+
 	private object CreateContent()
 	{
-		var label = new TextBlock { Text = Item.Label };
+		TextBlock label = BindToRow(new TextBlock { Text = Item.Label });
 
 		if (_isDeprecated)
 			label.TextDecorations = TextDecorations.Strikethrough;
@@ -203,8 +228,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 		// The detail follows the label, and the description sits at the right edge of the row, because the completion list spans its rows across
 		// its width. The spacer column keeps the two apart when the texts fill the row.
-		var detail = new TextBlock { Text = Item.LabelDetails?.Detail, Opacity = DetailOpacity };
-		var description = new TextBlock { Text = KindLabel ?? Item.LabelDetails?.Description, Opacity = DescriptionOpacity };
+		TextBlock detail = BindToRow(new TextBlock { Text = Item.LabelDetails?.Detail, Opacity = DetailOpacity });
+		TextBlock description = BindToRow(new TextBlock { Text = KindLabel ?? Item.LabelDetails?.Description, Opacity = DescriptionOpacity });
 		var labelAndDetail = new StackPanel { Orientation = Orientation.Horizontal };
 
 		labelAndDetail.Children.Add(label);
