@@ -829,3 +829,48 @@ findings for the case that the findings named, with the new findings below.
   adoption, check two things in the studio: swap the palette, then pick an editor theme that names fewer popup or breadcrumb colors than
   the one before (L1); and show a Light editor theme on a Dark palette and read the breadcrumb bar and a hover (L2). TombIDE writes its own
   popup colors after the applier, which hides part of L2 but not the breadcrumb bar.
+- **Outcomes of L1 to L5 and the flaky tests (preview.69).** One commit for each finding, and the version `1.0.0-preview.69` of the
+  last commit. A host sees these differences from `preview.68`:
+  - **L1, fixed.** `EditorThemeColorApplier` counts a key as present only when the dictionary that it writes into holds that key itself,
+    and `Dispose` removes every other key it wrote. A brush that a merged dictionary supplies stays with that dictionary, so the next
+    swap of the merged palette shows, and `Application.Resources` holds no copy of an old palette. A value that the dictionary itself
+    held is still put back. Tests: a host brush in a merged dictionary (apply, dispose, swap, read) and the same key in the dictionary
+    and in a merged one, for WPF and Avalonia. The Avalonia lookup reads no merged dictionary, and the same tests pin that.
+  - **L2, fixed.** `EditorColorMap` groups the keys that are drawn over each other into surfaces: the breadcrumb bar, the breadcrumb
+    menu, the sticky scroll strip, the hover with its Markdown, the completion popup with its tooltip, and the code action menu. A file
+    describes a surface by the keys that belong to it alone (`breadcrumb.*`, `breadcrumbPicker.background`, `editorStickyScroll.background`,
+    `editorHoverWidget.*` with `textBlockQuote.border` and `textCodeBlock.background`, `editorSuggestWidget.*`, `editorActionList.*`),
+    and a key that several surfaces share (`editor.background`, `editor.foreground`, `editorWidget.*`, `textLink.foreground`,
+    `descriptionForeground`) describes none. A described surface writes every key, from the file or from the Dark or Light colors of
+    the theme kind, and an undescribed surface writes none, so a host keeps its own colors for it. Visible changes: a file that names
+    only `editor.background` no longer colors the breadcrumb bar or the sticky strip, a file that names only `editorWidget.*` no longer
+    colors the breadcrumb menu or the code action menu, and `MarkdownRendererForeground` reads `editorHoverWidget.foreground` alone,
+    so it matches the hover text. Tests: each describing key writes exactly its surface in a Light and in a Dark file, a surface with
+    a missing text color takes the text of the kind of the file, and a file that names only shared keys writes none. The theming guide
+    lists the surfaces and their describing keys.
+  - **L3, fixed.** The list resolves the size of the triangle once per refresh into `TreeListViewLayout`, which carries the place and
+    the font size, and the row puts the glyph on that size, so the place and the glyph never differ. Without the key the size is the
+    `FontSize` of the list, which its rows inherit. The list refreshes when the key or its `FontSize` changes, through a dynamic
+    resource reference of the list in WPF and a resource observable in Avalonia. No pointer move and no row looks the key up. The key
+    documentation and the list guide say so.
+  - **L4, fixed.** `FindBarFocusBorderTests` has a real test: the Tab key as `WM_KEYDOWN` and `WM_KEYUP` posted to the activated host
+    window moves the focus from the query box to a button, and the button draws the focused border. A posted mouse message does not
+    focus the button, so the click case sets the most recent input device of the input manager to the mouse by reflection, and a
+    focus after it draws no border. The test carries `TestCategories.InteractiveWindow`.
+  - **L5, found and fixed.** A trimmed publish of a minimal Avalonia host without the Markdown package and without the language
+    features package reported IL2035 for both `DynamicDependency` attributes, and it reported IL2075 and IL2057 for the lookup by
+    name. A second problem showed in the same probe: the trimmed host applied no key, because nothing kept the public properties of
+    `EditorResourceKeys`. `FindHolders` now carries a dependency for `EditorResourceKeys` and suppresses IL2035 with its reason, and the
+    two reflection calls suppress IL2075 and IL2057 with theirs. The probe publishes without a trim warning and applies one key, and
+    a probe that references the Markdown and the language features packages applies three keys. WPF has no trimming support, so only the Avalonia build was probed.
+  - **Flaky quick pick test.** The waits of `QuickPickPresenterTestHost` now fail with what they waited for and the state they found:
+    whether the session is open, how many queries the provider received, the last one, and the stack of the call that closed the
+    session last, which the host records from `Controller.Changed`. The performance test opens the session again when it finds it
+    closed, so a dismissal by the machine no longer decides it, and the timeout stays as it was. The next failure of a
+    quick pick wait names its cause.
+  - **Clipboard tests.** The retry around the clipboard that the TreeList tests already had cannot help when another test process holds
+    the system clipboard for as long as it retries. The WPF clipboard host takes a semaphore that every test process of the machine
+    shares for the length of a test, so two processes no longer contend for the clipboard.
+  - **Test count.** The full run of the solution reported 28,980 passed, 0 failed and 110 skipped tests in 102 test projects, and no
+    run was aborted. No project needed a rerun. The one change of the tree after that run is this record.
+  - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote the packages of `1.0.0-preview.69`.
