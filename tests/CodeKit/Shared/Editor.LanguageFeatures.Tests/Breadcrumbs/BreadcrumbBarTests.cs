@@ -163,6 +163,104 @@ public sealed class BreadcrumbBarTests
 		}
 	}
 
+	// The label, the separators and the segments of a bar that was built before it had a tree, a template or a key, which is how a host that
+	// keeps the bar collapsed until a document has symbols builds it.
+	private static (BreadcrumbBar Bar, Border Host, Brush Foreground) CreateBarThatWasBuiltBeforeItsKeyExisted()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		bar.FileName = "file.lua";
+
+		var host = new Border { Child = bar };
+		Brush foreground = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+
+		return (bar, host, foreground);
+	}
+
+	private static void AssertEveryTextTakesTheForeground(BreadcrumbBar bar, Brush foreground)
+	{
+		Color expected = ColorOf(foreground);
+
+		Assert.AreEqual(expected, ColorOf(bar.Foreground));
+
+		TextBlock[] texts = [.. bar.Segments.Children.OfType<TextBlock>()];
+		Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+
+		// The file name, and a separator before each of the two segments.
+		Assert.HasCount(3, texts);
+		Assert.HasCount(2, segments);
+
+		Assert.IsTrue(texts.All(text => ColorOf(text.Foreground) == expected), "The file name and the separators take the foreground of the bar.");
+		Assert.IsTrue(segments.All(segment => ColorOf(segment.Foreground) == expected), "The segments take the foreground of the bar.");
+	}
+
+	[TestMethod]
+	public void Show_KeyOfAnAncestorThatExistedBeforeTheFirstShow_ColorsTheTextBuiltBeforeTheBarHadATree()
+	{
+		(BreadcrumbBar bar, Border host, Brush foreground) = CreateBarThatWasBuiltBeforeItsKeyExisted();
+
+		host.Resources[LanguageFeaturesResourceKeys.BreadcrumbBarForeground] = foreground;
+
+		using (TestHost.ShowInHostWindow(host))
+			AssertEveryTextTakesTheForeground(bar, foreground);
+	}
+
+	[TestMethod]
+	public void Show_KeyOfAnAncestorWrittenAfterTheFirstShow_ColorsTheTextBuiltBeforeIt()
+	{
+		(BreadcrumbBar bar, Border host, Brush foreground) = CreateBarThatWasBuiltBeforeItsKeyExisted();
+
+		using HostWindow window = TestHost.ShowInHostWindow(host);
+
+		// The first paint has the values of the library, and a host writes its theme keys to the resources afterwards.
+		host.Resources[LanguageFeaturesResourceKeys.BreadcrumbBarForeground] = foreground;
+
+#if AVALONIA
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		AssertEveryTextTakesTheForeground(bar, foreground);
+	}
+
+	[TestMethod]
+	public void Show_BarCollapsedWhileItWasBuilt_ColorsTheTextOnceItIsVisible()
+	{
+		(BreadcrumbBar bar, Border host, Brush foreground) = CreateBarThatWasBuiltBeforeItsKeyExisted();
+
+		host.Resources[LanguageFeaturesResourceKeys.BreadcrumbBarForeground] = foreground;
+
+#if AVALONIA
+		bar.IsVisible = false;
+#else
+		bar.Visibility = Visibility.Collapsed;
+#endif
+
+		using HostWindow window = TestHost.ShowInHostWindow(host);
+
+		// The bar builds its segments again while it is collapsed, so no template was applied to show them.
+		DocumentSymbol symbol = new("g", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		bar.ShowPath([new DocumentSymbolPathSegment(symbol, [symbol])]);
+		Assert.AreEqual(0, bar.TemplateApplyCount);
+
+#if AVALONIA
+		bar.IsVisible = true;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		bar.Visibility = Visibility.Visible;
+		TestHost.PumpDispatcher(window.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		Assert.AreEqual(ColorOf(foreground), ColorOf(bar.Foreground));
+
+		Button segment = bar.Segments.Children.OfType<Button>().Single();
+
+		Assert.AreEqual(ColorOf(foreground), ColorOf(segment.Foreground));
+		Assert.AreEqual(ColorOf(foreground), ColorOf(bar.Segments.Children.OfType<TextBlock>().First().Foreground));
+	}
+
 	[TestMethod]
 	public void Show_ThenASwitchToDark_RecolorsTheBarAndItsSegmentsWithoutBuildingThemAgain()
 	{
