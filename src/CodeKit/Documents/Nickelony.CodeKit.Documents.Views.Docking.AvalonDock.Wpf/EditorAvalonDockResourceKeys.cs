@@ -80,6 +80,10 @@ public static class EditorAvalonDockResourceKeys
 	/// The brush of the accent stripe of the selected tab while its group does not hold the active document,
 	/// which a host dims to show where the focus is not.
 	/// </summary>
+	/// <remarks>
+	/// Only one document is active in a manager, so the selected tab of every other group and of every floating window
+	/// takes this brush, and so does every group while a tool window has the focus.
+	/// </remarks>
 	public static ResourceKey EditorAvalonDockPresenterTabAccentBrushInactive { get; } =
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabAccentBrushInactive));
 

@@ -1,11 +1,14 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using AvalonDock;
+using AvalonDock.Controls;
 using AvalonDock.Layout;
 using AvalonDock.Themes;
 using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Testing;
+using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
@@ -185,6 +188,87 @@ public sealed class AvalonDockThemeTests
 	}
 
 	[TestMethod]
+	public async Task TheSelectedTabs_OfTwoGroups_TakeTheActiveStripeInTheGroupOfTheActiveDocumentAndTheDimmedOneInTheOther()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+		AvalonDockTestHost.Settle();
+
+		var active = new SolidColorBrush(Color.FromRgb(0x00, 0x7F, 0xD4));
+		var dimmed = new SolidColorBrush(Color.FromRgb(0x5C, 0x5C, 0x5C));
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness] = 2.0;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush] = active;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive] = dimmed;
+
+		scene.DocumentOf("a").IsActive = true;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(active, AccentOf(TabOf(scene.Manager, "a")).Background, "The group of the active document shows the active stripe.");
+		Assert.AreSame(dimmed, AccentOf(TabOf(scene.Manager, "b")).Background, "The selected tab of the other group is dimmed.");
+
+		scene.DocumentOf("b").IsActive = true;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(dimmed, AccentOf(TabOf(scene.Manager, "a")).Background);
+		Assert.AreSame(active, AccentOf(TabOf(scene.Manager, "b")).Background);
+	}
+
+	[TestMethod]
+	public async Task TheSelectedTab_OfAFloatingWindow_TakesTheStripeByWhetherItsDocumentIsTheActiveOne()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		_ = scene.Open("a");
+
+		EditorTab b = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+
+		var active = new SolidColorBrush(Color.FromRgb(0x00, 0x7F, 0xD4));
+		var dimmed = new SolidColorBrush(Color.FromRgb(0x5C, 0x5C, 0x5C));
+
+		_ = scene.Layout.Float(b, new WindowBounds(X: 140, Y: 160, Width: 640, Height: 480));
+
+		AvalonDockTestHost.Settle();
+
+		LayoutFloatingWindowControl floating = Assert.ContainsSingle(scene.Manager.FloatingWindows);
+
+		// The content of a floating window hangs on a host of its own, with the resources of the window around it.
+		HwndHost contentHost = Find<HwndHost>(floating).Single();
+		var floatingRoot = (FrameworkElement)HwndSource.FromHwnd(contentHost.Handle).RootVisual;
+		DependencyObject floatingContent = floatingRoot;
+
+		// A floating window does not read the resources of the window that holds the manager.
+		foreach (ResourceDictionary resources in new[] { scene.Window.Resources, floating.Resources, floatingRoot.Resources })
+		{
+			resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness] = 2.0;
+			resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush] = active;
+			resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive] = dimmed;
+		}
+
+		scene.DocumentOf("b").IsActive = true;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(active, AccentOf(TabOf(floatingContent, "b")).Background, "The tab of the active document in the window shows the active stripe.");
+		Assert.AreSame(dimmed, AccentOf(TabOf(scene.Manager, "a")).Background, "The tab of the docked group is dimmed.");
+
+		scene.DocumentOf("a").IsActive = true;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(dimmed, AccentOf(TabOf(floatingContent, "b")).Background, "The tab in the window dims once another document is active.");
+		Assert.AreSame(active, AccentOf(TabOf(scene.Manager, "a")).Background);
+	}
+
+	[TestMethod]
 	public async Task TheStripPaddingKey_OfAHost_InsetsTheTabsFromTheLeftEdge()
 	{
 		await using AvalonDockTestHost scene = OpenTwoTabs();
@@ -247,6 +331,9 @@ public sealed class AvalonDockThemeTests
 	}
 
 	private static TextBlock TitleOf(TabItem tab) => Find<TextBlock>(tab).First(text => text.Text == ((LayoutDocument)tab.DataContext).Title);
+
+	private static TabItem TabOf(DependencyObject root, string title) =>
+		Find<TabItem>(root).First(tab => tab.DataContext is LayoutDocument document && document.Title == title);
 
 	private static TabItem SelectedTab(AvalonDockTestHost scene) => Find<TabItem>(scene.Manager).First(tab => tab.IsSelected);
 

@@ -158,7 +158,9 @@ them.
 
 A tab draws no accent stripe and no inset by default. A host opts in by setting the thickness of the stripe, for example
 to `2`, and the two brushes: the selected tab takes `EditorAvalonDockPresenterTabAccentBrush` while its group holds the
-active document and `EditorAvalonDockPresenterTabAccentBrushInactive` while the focus is elsewhere. To make the
+active document and `EditorAvalonDockPresenterTabAccentBrushInactive` while the focus is elsewhere. Only one document
+is active in a manager, so the selected tab of every other group and of every floating window takes the inactive brush,
+and so does every group while a tool window has the focus. To make the
 selected tab take the editor background, the host sets `EditorAvalonDockPresenterTabBackgroundSelected` to the brush
 of `EditorSurfaceBackground`.
 
