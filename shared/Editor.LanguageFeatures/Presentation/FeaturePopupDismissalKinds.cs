@@ -25,6 +25,6 @@ internal enum FeaturePopupDismissalKinds
 	/// <summary>A scroll of the text view that changed its offset, so the popup does not follow the text.</summary>
 	Scroll = 4,
 
-	/// <summary>A press of a pointer button in the text area, outside the popup.</summary>
+	/// <summary>A press of a pointer button in the text area; a press in the popup never reaches it.</summary>
 	PointerPress = 8,
 }

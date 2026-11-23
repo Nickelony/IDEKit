@@ -10,6 +10,9 @@ internal sealed partial class CompletionPopupSession
 	private Window? _owner;
 	private IDisposable? _pointerPress;
 
+	/// <summary>Whether the session holds a subscription to the presses of the text area, which a test reads after a close.</summary>
+	internal bool IsListeningToPresses => _pointerPress is not null;
+
 	private partial void SubscribeToEngine()
 	{
 		_owner = Window.GetWindow(_textArea);
@@ -19,8 +22,8 @@ internal sealed partial class CompletionPopupSession
 		_textArea.Unloaded += HandleUnloaded;
 		_textArea.TextView.ScrollOffsetChanged += HandleScrolled;
 
-		// A press elsewhere in the editor ends the completion, as a click that moves the caret does, and a press in the list does not.
-		_pointerPress = PopupSeam.SubscribePointerPress(_textArea, _popup.Frame, _popup.Close);
+		// A press in the editor ends the completion, as a click that moves the caret does; a press in the list never reaches the text area.
+		_pointerPress = PopupSeam.SubscribePointerPress(_textArea, _popup.Close);
 
 		if (_owner is not null)
 		{

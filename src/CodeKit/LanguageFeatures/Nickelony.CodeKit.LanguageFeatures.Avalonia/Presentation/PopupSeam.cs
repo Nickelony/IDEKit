@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
@@ -67,13 +66,9 @@ internal static class PopupSeam
 	/// The press is read in the tunnel stage, before the text area moves its caret, so a popup that closes on it never
 	/// sees the caret move that the press causes.
 	/// </remarks>
-	internal static IDisposable SubscribePointerPress(TextArea textArea, Visual popupContent, Action pressed)
+	internal static IDisposable SubscribePointerPress(TextArea textArea, Action pressed)
 	{
-		void PressHandler(object? sender, PointerPressedEventArgs e)
-		{
-			if (!IsInside(popupContent, e.Source))
-				pressed();
-		}
+		void PressHandler(object? sender, PointerPressedEventArgs e) => pressed();
 
 		textArea.AddHandler(InputElement.PointerPressedEvent, PressHandler, RoutingStrategies.Tunnel, handledEventsToo: true);
 
@@ -116,18 +111,6 @@ internal static class PopupSeam
 			if (window is not null)
 				window.Deactivated -= DeactivatedHandler;
 		});
-	}
-
-	// A press in a popup can route to the text area it belongs to, so the source is walked up to the content of the popup.
-	private static bool IsInside(Visual container, object? source)
-	{
-		for (var current = source as Visual; current is not null; current = current.GetVisualParent())
-		{
-			if (ReferenceEquals(current, container))
-				return true;
-		}
-
-		return false;
 	}
 
 	private static Rect KeepInside(Rect anchor, Size bounds)

@@ -58,12 +58,12 @@
 			  a child already handled.
 			</summary>
 			<param name="textArea">The text area whose presses are heard.</param>
-			<param name="popupContent">
-			  The content of a popup that belongs to the text area; a press that starts inside it is not reported, because
-			  it is a press in the popup and not elsewhere in the editor.
-			</param>
 			<param name="pressed">The handler that runs for each press.</param>
 			<returns>A subscription that removes the handler when it is disposed.</returns>
+			<remarks>
+			  A press in a popup of the text area never reaches it, because the popup is a window of its own that no tree
+			  joins to the text area, so every press that arrives is a press elsewhere in the editor.
+			</remarks>
 		</member>
 	</members>
 </doc>

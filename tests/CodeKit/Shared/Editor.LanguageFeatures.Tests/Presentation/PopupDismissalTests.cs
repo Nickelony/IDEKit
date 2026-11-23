@@ -1,8 +1,12 @@
+using System.Reflection;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -14,7 +18,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
@@ -52,6 +58,32 @@ public sealed class PopupDismissalTests
 #endif
 	}
 
+	// Raises a press on the content that a popup shows, where a real press lands, and reports how many presses reached the text area through the
+	// route of that event. A popup is a window of its own that no tree joins to its text area, so the answer is none, and a press in a popup is
+	// never a press elsewhere in the editor.
+	private static int PressesReachingTheTextAreaFromTheContentOf(PopupTestHost host, FeaturePopupPresenter popup)
+	{
+		int reached = 0;
+
+#if AVALONIA
+		host.Editor.TextArea.AddHandler(
+			InputElement.PointerPressedEvent,
+			(object? _, PointerPressedEventArgs _) => reached++,
+			RoutingStrategies.Tunnel | RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
+
+		TestPointerPressEvents.RaisePress((Interactive)popup.Chrome.Content!);
+#else
+		host.Editor.TextArea.AddHandler(UIElement.PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => reached++), handledEventsToo: true);
+		host.Editor.TextArea.AddHandler(UIElement.MouseDownEvent, new MouseButtonEventHandler((_, _) => reached++), handledEventsToo: true);
+
+		TestPointerPressEvents.RaisePress((UIElement)popup.Chrome.Content!);
+#endif
+
+		return reached;
+	}
+
 	private static HoverPresenter CreateHover(PopupTestHost host) =>
 		new(host.Editor.TextArea, static (_, _) => new TextBlock { Text = "content" });
 
@@ -79,8 +111,7 @@ public sealed class PopupDismissalTests
 
 		presenter.Show(new HoverInformation("hover"), null, 0);
 
-		TestPointerPressEvents.RaisePress(presenter.Popup.Chrome);
-
+		Assert.AreEqual(0, PressesReachingTheTextAreaFromTheContentOf(host, presenter.Popup));
 		Assert.IsTrue(presenter.IsOpen);
 	}
 
@@ -207,8 +238,7 @@ public sealed class PopupDismissalTests
 
 		presenter.Show(s_answer, 6);
 
-		TestPointerPressEvents.RaisePress(presenter.Popup.Chrome);
-
+		Assert.AreEqual(0, PressesReachingTheTextAreaFromTheContentOf(host, presenter.Popup));
 		Assert.IsTrue(presenter.IsOpen);
 	}
 
@@ -242,19 +272,73 @@ public sealed class PopupDismissalTests
 	}
 
 	[TestMethod]
-	public void SignatureHelp_PressSubscriptionOfAClosedPopup_IsRemoved()
+	public void SignatureHelp_PressSubscription_IsRemovedByEachCloseAndTakenAgainByEachShow()
 	{
 		using var host = new PopupTestHost("first(line)\nsecond(line)");
 		using SignatureHelpPresenter presenter = CreateSignature(host);
 
-		int dismissed = 0;
+		Assert.IsFalse(presenter.Popup.IsListeningToPresses);
 
-		presenter.Dismissed += (_, _) => dismissed++;
+		for (int show = 0; show < 3; show++)
+		{
+			presenter.Show(s_answer, 6);
+			Assert.IsTrue(presenter.Popup.IsListeningToPresses);
+
+			presenter.Hide();
+			Assert.IsFalse(presenter.Popup.IsListeningToPresses, "A close removes the handler, so the text area keeps none for a closed popup.");
+		}
+
+		// A close by an event of the editor removes it as well.
 		presenter.Show(s_answer, 6);
-		presenter.Hide();
-
 		TestPointerPressEvents.RaisePress(host.Editor.TextArea);
 
-		Assert.AreEqual(0, dismissed, "A hide of the host raises nothing, and a press after it closes nothing a second time.");
+		Assert.IsFalse(presenter.Popup.IsListeningToPresses);
+	}
+
+	[TestMethod]
+	public void Hover_PressSubscription_IsRemovedByEachCloseAndTakenAgainByEachShow()
+	{
+		using var host = new PopupTestHost("first line\nsecond line");
+		using HoverPresenter presenter = CreateHover(host);
+
+		for (int show = 0; show < 3; show++)
+		{
+			presenter.Show(new HoverInformation("hover"), null, 0);
+			Assert.IsTrue(presenter.Popup.IsListeningToPresses);
+
+			presenter.Hide();
+			Assert.IsFalse(presenter.Popup.IsListeningToPresses);
+		}
+	}
+
+	// The text view raises ScrollOffsetChanged for a layout that left its offset where it was, and the test raises the event itself, because the
+	// engine raises it on a measure only.
+	private static void RaiseScrollOffsetChanged(TextEditor editor)
+	{
+		var textView = editor.TextArea.TextView;
+
+		FieldInfo field = typeof(TextView).GetField(nameof(TextView.ScrollOffsetChanged), BindingFlags.Instance | BindingFlags.NonPublic)
+			?? throw new InvalidOperationException("The text view keeps its scroll event in no field.");
+
+		((EventHandler?)field.GetValue(textView))?.Invoke(textView, EventArgs.Empty);
+	}
+
+	[TestMethod]
+	public void Hover_ScrollEventThatLeavesTheOffsetWhereItWas_KeepsThePopupOpen()
+	{
+		using var host = new PopupTestHost(s_longText);
+		using HoverPresenter presenter = CreateHover(host);
+
+		host.Editor.TextArea.TextView.EnsureVisualLines();
+
+		presenter.Show(new HoverInformation("hover"), null, 0);
+
+		RaiseScrollOffsetChanged(host.Editor);
+
+		Assert.IsTrue(presenter.IsOpen, "A layout is no scroll.");
+
+		ScrollTextView(host.Editor, 40.0);
+
+		Assert.IsFalse(presenter.IsOpen);
 	}
 }

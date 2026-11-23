@@ -127,6 +127,9 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	/// <summary>Whether the popup is open, from the show that opened it until it closes.</summary>
 	internal bool IsOpen { get; private set; }
 
+	/// <summary>Whether the presenter holds a subscription to the presses of the text area, which a test reads after a close.</summary>
+	internal bool IsListeningToPresses => _pointerPress is not null;
+
 	/// <summary>Whether the pointer is over the frame of the popup.</summary>
 #if AVALONIA
 	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? Chrome.IsPointerOver;
@@ -229,7 +232,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 			_textArea.Caret.PositionChanged += HandleCaretMoved;
 
 		if (_dismissedBy.HasFlag(FeaturePopupDismissalKinds.PointerPress))
-			_pointerPress = PopupSeam.SubscribePointerPress(_textArea, Chrome, CloseOnItsOwn);
+			_pointerPress = PopupSeam.SubscribePointerPress(_textArea, CloseOnItsOwn);
 
 		return true;
 	}

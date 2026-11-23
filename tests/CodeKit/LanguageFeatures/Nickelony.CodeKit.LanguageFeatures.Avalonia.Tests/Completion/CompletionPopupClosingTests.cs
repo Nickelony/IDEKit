@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -143,12 +144,23 @@ public sealed class CompletionPopupClosingTests
 	}
 
 	[TestMethod]
-	public void PointerPressedInTheList_KeepsThePopupOpen()
+	public void PointerPressedInTheList_NeverReachesTheTextArea_SoThePopupStaysOpen()
 	{
 		using ShownPopup shown = Show(text: "sample", startOffset: 0, endOffset: 5);
 
-		TestPointerPressEvents.RaisePress(shown.Popup.CompletionList);
+		int reached = 0;
 
+		shown.Editor.TextArea.AddHandler(
+			InputElement.PointerPressedEvent,
+			(object? _, PointerPressedEventArgs _) => reached++,
+			RoutingStrategies.Tunnel | RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
+
+		TestPointerPressEvents.RaisePress(shown.Popup.CompletionList.ListBox);
+
+		// The popup is a window of its own that no tree joins to its text area, so a press in the list is not a press elsewhere in the editor.
+		Assert.AreEqual(0, reached);
 		Assert.IsTrue(shown.Popup.IsOpen);
 	}
 
@@ -163,8 +175,26 @@ public sealed class CompletionPopupClosingTests
 
 		TestPointerPressEvents.RaisePress(shown.Editor.TextArea);
 
-		Assert.AreEqual(1, closed, "The session that the close ended no longer listens to the presses of the text area.");
+		Assert.AreEqual(1, closed);
 	}
+
+	[TestMethod]
+	public void PointerPress_SubscriptionOfTheSession_LivesAsLongAsThePopup()
+	{
+		using ShownPopup shown = Show(text: "sample", startOffset: 0, endOffset: 5);
+
+		// The popup lets go of its session when it closes, so the test keeps the session to ask it afterwards.
+		CompletionPopupSession session = SessionOf(shown.Popup);
+
+		Assert.IsTrue(session.IsListeningToPresses);
+
+		shown.Popup.Close();
+
+		Assert.IsFalse(session.IsListeningToPresses);
+	}
+
+	private static CompletionPopupSession SessionOf(CompletionPopup popup) =>
+		(CompletionPopupSession)typeof(CompletionPopup).GetField("_session", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(popup)!;
 
 	[TestMethod]
 	public void FocusStaysInTheTextArea_KeepsThePopupOpen()
