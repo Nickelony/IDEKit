@@ -88,6 +88,9 @@
 							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelListBorderBrush}" />
 							<Setter Property="BorderThickness" Value="1" />
 						</Style>
+						<Style Selector="ListBox.documents ListBoxItem:selected">
+							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListRowForegroundSelected}" />
+						</Style>
 						<Style Selector="ListBox.documents ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
 							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListRowBackgroundSelected}" />
 							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListRowForegroundSelected}" />
@@ -123,7 +126,14 @@
 						<TextBlock VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding StatusText}" />
 					</StackPanel>
 
-					<ListBox Name="PART_DocumentList" Grid.Row="1" Grid.Column="0" Classes="documents" IsVisible="False" />
+					<ListBox Name="PART_DocumentList" Grid.Row="1" Grid.Column="0" Classes="documents" IsVisible="False">
+						<ListBox.ItemTemplate>
+							<!-- The text block binds the foreground of the row, because a TextBlock style of the host beats an inherited foreground. -->
+							<DataTemplate x:DataType="x:String">
+								<TextBlock Foreground="{Binding $parent[ListBoxItem].Foreground}" Text="{Binding}" />
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 
 					<ContentPresenter Name="PART_DiffHost" Grid.Row="1" Grid.Column="1" />
 				</Grid>

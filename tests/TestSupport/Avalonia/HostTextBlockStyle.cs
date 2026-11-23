@@ -32,7 +32,7 @@ internal static class HostTextBlockStyle
 	/// <param name="root">The control to search, which is laid out.</param>
 	/// <returns>The text blocks whose foreground is the host color, which a control that binds its own foreground has none of.</returns>
 	public static IReadOnlyList<TextBlock> Offenders(Control root) =>
-		[.. AvaloniaToolkitTestHost.FindVisualDescendants<TextBlock>(root).Where(static block => block.Foreground is ISolidColorBrush { Color: var color } && color == HostColor)];
+		[.. AvaloniaToolkitTestHost.FindVisualDescendants<TextBlock>(root).Where(static block => block.Foreground is ISolidColorBrush { Color: var color } && color == HostColor && !string.IsNullOrEmpty(block.Text))];
 
 	private sealed class Scope(Styles styles, Style style) : IDisposable
 	{

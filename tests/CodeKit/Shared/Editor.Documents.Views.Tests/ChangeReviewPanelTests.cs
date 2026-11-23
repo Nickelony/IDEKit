@@ -184,6 +184,20 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
+	public void TheText_OfThePanel_IgnoresAnImplicitTextBlockStyleOfTheHost()
+	{
+		using IDisposable hostStyle = HostTextBlockStyle.Install();
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		using HostWindow window = TestHost.ShowInHostWindow(panel);
+
+		Assert.IsTrue(TestHost.FindVisualDescendants<TextBlock>(panel).Any(), "The status line and the buttons draw text.");
+		Assert.IsEmpty(HostTextBlockStyle.Offenders(panel), "The text takes its foreground from the panel.");
+	}
+
+	[TestMethod]
 	public void ADecisionMadeThroughTheSession_UpdatesThePanelWithoutAnActionOfThePanel()
 	{
 		using var host = ReviewHost.Create(TestContext.CancellationToken);

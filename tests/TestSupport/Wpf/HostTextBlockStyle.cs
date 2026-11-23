@@ -16,7 +16,7 @@ namespace Nickelony.Testing;
 /// </para>
 /// <para>
 /// An implicit style applies to the exact type <see cref="TextBlock"/> only, so a text block of a subclass is not
-/// counted.
+/// counted, and a text block without text draws nothing.
 /// </para>
 /// </remarks>
 internal static class HostTextBlockStyle
@@ -32,7 +32,7 @@ internal static class HostTextBlockStyle
 		[
 			.. WpfToolkitTestHost
 				.FindVisualDescendants<TextBlock>(root)
-				.Where(static block => block.GetType() == typeof(TextBlock))
+				.Where(static block => block.GetType() == typeof(TextBlock) && !string.IsNullOrEmpty(block.Text))
 				.Where(static block => !IsSetByTheControl(block)),
 		];
 
