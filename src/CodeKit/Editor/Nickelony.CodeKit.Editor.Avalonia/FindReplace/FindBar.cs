@@ -120,6 +120,9 @@ public partial class FindBar : TemplatedControl
 		AutomationProperties.SetAccessibilityView(SummaryPart, string.IsNullOrEmpty(SummaryText) ? AccessibilityView.Raw : AccessibilityView.Content);
 	}
 
+	// Avalonia raises the live region event itself, from the change of the name of the peer.
+	private void RaiseSummaryChanged(bool announce) { }
+
 	private void SetSummaryToolTip(string? toolTip)
 	{
 		if (SummaryPart is not null)

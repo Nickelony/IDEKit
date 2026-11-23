@@ -356,11 +356,13 @@ public partial class FindBar
 			SelectionScopeOn = _selectionScopeOn;
 		});
 
+		// The live setting comes before the text, so the change of the text is announced by its own state.
+		PublishSummaryToAutomation(announce: false);
+
 		if (SummaryPart is not null)
 			SummaryPart.Text = SummaryText;
 
 		SetSummaryToolTip(_summaryToolTip);
-		PublishSummaryToAutomation(announce: false);
 		DescribeParts();
 
 		if (_replaceToggle is not null)
@@ -495,11 +497,13 @@ public partial class FindBar
 	}
 
 	// The counter is a live region, and it announces a result of the query only: an empty query at each open and the question mark of a search that
-	// runs say nothing a user needs.
+	// runs say nothing a user needs. Avalonia announces from the change of the text, so the live setting of the new state is set before the text.
 	private void ShowSummary(string text, bool isProblem, string? toolTip, bool announce)
 	{
 		SummaryText = text;
 		_summaryToolTip = toolTip;
+
+		PublishSummaryToAutomation(announce);
 
 		if (SummaryPart is not null)
 			SummaryPart.Text = text;
@@ -508,7 +512,7 @@ public partial class FindBar
 			SummaryAnnouncementCount++;
 
 		SetSummaryToolTip(toolTip);
-		PublishSummaryToAutomation(announce);
+		RaiseSummaryChanged(announce);
 		SetHasProblem(isProblem);
 		UpdateStates();
 	}

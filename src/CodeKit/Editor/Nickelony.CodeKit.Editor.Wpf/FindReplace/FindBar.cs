@@ -195,6 +195,13 @@ public partial class FindBar : Control
 			return;
 
 		AutomationProperties.SetLiveSetting(SummaryPart, announce ? AutomationLiveSetting.Polite : AutomationLiveSetting.Off);
+	}
+
+	// The event follows the text, because a client reads the new name once it gets the event.
+	private void RaiseSummaryChanged(bool announce)
+	{
+		if (SummaryPart is null)
+			return;
 
 		if (announce && !string.IsNullOrEmpty(SummaryText))
 			UIElementAutomationPeer.FromElement(SummaryPart)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
