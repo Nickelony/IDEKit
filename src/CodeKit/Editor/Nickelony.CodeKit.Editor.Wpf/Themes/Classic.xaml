@@ -56,12 +56,15 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrushFocused}" Color="{x:Static SystemColors.HotTrackColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonBackgroundHover}" Color="{x:Static SystemColors.HighlightColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonForegroundHover}" Color="{x:Static SystemColors.HighlightTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonBackgroundPressed}" Color="{x:Static SystemColors.HighlightColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonForegroundPressed}" Color="{x:Static SystemColors.HighlightTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarToggleBackgroundChecked}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarToggleBorderBrushChecked}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarToggleForegroundChecked}" Color="{x:Static SystemColors.HighlightTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonBorderBrushFocused}" Color="{x:Static SystemColors.HotTrackColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarSummaryForegroundProblem}" Color="{x:Static SystemColors.HotTrackColor}" />
 
 	<!-- FindMatchRenderer: the fills are translucent, so the text under them stays readable. -->

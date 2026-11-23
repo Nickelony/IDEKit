@@ -119,8 +119,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// The names, tooltips, counter texts and captions come from <see cref="Labels"/>, and a change of it applies
-/// while the bar is shown.
+/// The names, tooltips and counter texts come from <see cref="Labels"/>, and a change of it applies while the bar
+/// is shown.
 /// </description>
 /// </item>
 /// <item><description>The call members run on the thread that owns the editor.</description></item>

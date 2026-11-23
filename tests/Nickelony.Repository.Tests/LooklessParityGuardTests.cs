@@ -48,6 +48,26 @@ public sealed partial class LooklessParityGuardTests
 		"Icon",
 	];
 
+	// A part that the template of a framework control needs under the name of the framework, which the guard leaves to that control, keyed by the name.
+	private static readonly AllowList s_frameworkParts = new(
+		"framework parts",
+
+		(
+			"PART_ContentHost",
+			"The WPF text box finds its text under this name, and the flat box of the find bar replaces the template of the text box, so the name stays the framework's."
+		),
+
+		(
+			"PART_ScrollViewer",
+			"The Avalonia text box lays its text presenter out in a scroll viewer of this name, and the flat box of the find bar replaces the template of the text box."
+		),
+
+		(
+			"PART_TextPresenter",
+			"The Avalonia text box finds its text presenter under this name, and the flat box of the find bar replaces the template of the text box."
+		)
+	);
+
 	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}".
 	private static readonly AllowList s_undefinedKeys = new(
 		"undefined keys",
@@ -200,8 +220,11 @@ public sealed partial class LooklessParityGuardTests
 					}
 				}
 
-				HashSet<string> wpfNames = PartNames(Path.Combine(package.WpfThemes, type + ".xaml"), "Name");
-				HashSet<string> avaloniaNames = PartNames(Path.Combine(package.AvaloniaThemes, type + ".axaml"), "Name");
+				HashSet<string> wpfNames = [.. PartNames(Path.Combine(package.WpfThemes, type + ".xaml"), "Name").Where(name => !s_frameworkParts.Allows(name))];
+				HashSet<string> avaloniaNames =
+				[
+					.. PartNames(Path.Combine(package.AvaloniaThemes, type + ".axaml"), "Name").Where(name => !s_frameworkParts.Allows(name)),
+				];
 
 				if (constants.Count == 0 && wpfNames.Count == 0 && avaloniaNames.Count == 0)
 					continue;
@@ -223,6 +246,8 @@ public sealed partial class LooklessParityGuardTests
 					violations.Add($"{package.Name}: the Avalonia template of {type} names the part {extra} and no constant declares it.");
 			}
 		}
+
+		violations.AddRange(s_frameworkParts.UnmatchedMessages(Guard));
 
 		Assert.IsGreaterThan(0, controls, "No lookless control with a part was found, so the guard checks nothing.");
 		Assert.IsEmpty(violations, Report("Template parts", violations));

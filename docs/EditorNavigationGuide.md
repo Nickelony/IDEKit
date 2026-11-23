@@ -69,11 +69,10 @@ that routes strokes through a key binding service.
 The bar is a lookless control, and the renderer reads its fills through the text view. So the keys of
 `EditorResourceKeys` color both, and they follow a switch of the theme variant, as the [theming
 guide](ThemingGuide.md) says. The bar is a group named `Find and replace`. Each field and button has a name
-for what it does, such as `Find`, `Replace with` and `Match case`, because the control shows a glyph or a
-short word.
+for what it does, such as `Find`, `Replace with` and `Match case`, because the control shows an icon.
 
 A host that translates the bar assigns `FindBar.Labels`, a `FindBarLabels` record that holds those names, the
-tooltips, the counter texts, the captions of the default template and the two reasons that the `FindController`
+tooltips, the counter texts and the two reasons that the `FindController`
 reports. The bar adds the key of a control to its tooltip, as in `Match case (Alt+C)`, through
 `TooltipWithKeyFormat` and the `...KeyText` members, so a translation holds the words and the names of the keys. The
 counter shows `?` while no match is current and a `+` after a capped count, and `UnknownPosition` and

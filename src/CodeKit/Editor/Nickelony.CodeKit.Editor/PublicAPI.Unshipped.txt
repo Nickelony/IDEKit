@@ -1841,8 +1841,6 @@ Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousName.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousTooltip.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousTooltip.init -> void
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllCaption.get -> string!
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllCaption.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllName.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllTooltip.get -> string!
@@ -1851,8 +1849,6 @@ Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxName.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxTooltip.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceBoxTooltip.init -> void
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceCaption.get -> string!
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceCaption.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceName.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceToggleName.get -> string!
@@ -1867,8 +1863,6 @@ Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SearchTimedOut.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SearchTimedOut.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Searching.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Searching.init -> void
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeCaption.get -> string!
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeCaption.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeName.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.SelectionScopeTooltip.get -> string!

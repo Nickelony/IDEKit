@@ -63,11 +63,13 @@ public partial class FindBar : Control
 	}
 
 	/// <summary>
-	/// The names, tooltips, counter texts and captions of the bar, and the reasons of its controller; defaults to
-	/// <see cref="FindBarLabels.Default"/>.
+	/// The names, tooltips and counter texts of the bar, and the reasons of its controller;
+	/// defaults to <see cref="FindBarLabels.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
-	/// <remarks>A change applies to the bar at once, and the default template binds its captions to it.</remarks>
+	/// <remarks>
+	/// A change applies to the bar at once.
+	/// </remarks>
 	public FindBarLabels Labels
 	{
 		get => (FindBarLabels)GetValue(LabelsProperty);

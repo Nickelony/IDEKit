@@ -46,9 +46,6 @@ public sealed record FindBarLabels
 	private string _matchPositionFormat = "{0} of {1}";
 	private string _searchTimedOut = "The search took too long. Use a simpler pattern.";
 	private string _replaceTooLargeFormat = "Replace All would make the text longer than {0:N0} characters, so nothing was replaced.";
-	private string _replaceCaption = "Replace";
-	private string _replaceAllCaption = "All";
-	private string _selectionScopeCaption = "Sel";
 	private string _tooltipWithKeyFormat = "{0} ({1})";
 	private string _matchCaseKeyText = "Alt+C";
 	private string _matchWholeWordKeyText = "Alt+W";
@@ -414,30 +411,6 @@ public sealed record FindBarLabels
 	{
 		get => _replaceTooLargeFormat;
 		init => _replaceTooLargeFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ReplaceTooLargeFormat)), nameof(ReplaceTooLargeFormat), 1);
-	}
-
-	/// <summary>The caption of the replace button in the default template; defaults to <c>Replace</c>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string ReplaceCaption
-	{
-		get => _replaceCaption;
-		init => _replaceCaption = value ?? throw new ArgumentNullException(nameof(ReplaceCaption));
-	}
-
-	/// <summary>The caption of the replace all button in the default template; defaults to <c>All</c>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string ReplaceAllCaption
-	{
-		get => _replaceAllCaption;
-		init => _replaceAllCaption = value ?? throw new ArgumentNullException(nameof(ReplaceAllCaption));
-	}
-
-	/// <summary>The caption of the selection scope switch in the default template; defaults to <c>Sel</c>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string SelectionScopeCaption
-	{
-		get => _selectionScopeCaption;
-		init => _selectionScopeCaption = value ?? throw new ArgumentNullException(nameof(SelectionScopeCaption));
 	}
 
 	/// <summary>

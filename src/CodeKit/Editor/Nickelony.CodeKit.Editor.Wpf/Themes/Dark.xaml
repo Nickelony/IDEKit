@@ -27,13 +27,16 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarBorderBrush}" Color="#454545" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBackground}" Color="#3C3C3C" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputForeground}" Color="#D4D4D4" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrush}" Color="#00555555" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarInputBorderBrushFocused}" Color="#007FD4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonBackgroundHover}" Color="#3A3D41" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonForegroundHover}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonBackgroundPressed}" Color="#4A4D51" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonForegroundPressed}" Color="#FFFFFF" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarToggleBackgroundChecked}" Color="#094771" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarToggleBackgroundChecked}" Color="#40007FD4" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarToggleBorderBrushChecked}" Color="#007FD4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarToggleForegroundChecked}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarButtonBorderBrushFocused}" Color="#007FD4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindBarSummaryForegroundProblem}" Color="#F48771" />
 
 	<!-- FindMatchRenderer -->

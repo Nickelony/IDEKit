@@ -1,7 +1,9 @@
 <!--
 	The Light, Dark and HighContrast values of the keys of FindBar, the keys that are the same in every variant, and the control theme of the control:
-	a frame over a row with the query box, the switches, the counter and the step buttons, and a second row with the replace box. The flat look of
-	the buttons is a style of the template, which the parts select through the class "flat".
+	a frame in the layout of the Visual Studio Code find widget, with a chevron column that spans two rows, a row with the query box, the match counter and
+	the step buttons, and a row with the replace box. The match switches sit inside the query box and the preserve-case switch inside the replace box.
+	The icons are the geometry keys below, drawn as strokes in the foreground of their button. The flat look of the buttons is a style of the template,
+	which the parts select through the class "flat".
 -->
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
@@ -16,13 +18,16 @@
 			<SolidColorBrush x:Key="FindBarBorderBrush" Color="#C8C8C8" />
 			<SolidColorBrush x:Key="FindBarInputBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="FindBarInputForeground" Color="#1F1F1F" />
-			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#C8C8C8" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#00C8C8C8" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrushFocused" Color="#0090F1" />
 			<SolidColorBrush x:Key="FindBarButtonBackgroundHover" Color="#E0E0E0" />
 			<SolidColorBrush x:Key="FindBarButtonForegroundHover" Color="#1F1F1F" />
 			<SolidColorBrush x:Key="FindBarButtonBackgroundPressed" Color="#CFCFCF" />
 			<SolidColorBrush x:Key="FindBarButtonForegroundPressed" Color="#1F1F1F" />
-			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#BFDCF5" />
+			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#330090F1" />
+			<SolidColorBrush x:Key="FindBarToggleBorderBrushChecked" Color="#0090F1" />
 			<SolidColorBrush x:Key="FindBarToggleForegroundChecked" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="FindBarButtonBorderBrushFocused" Color="#0090F1" />
 			<SolidColorBrush x:Key="FindBarSummaryForegroundProblem" Color="#C42B1C" />
 		</ResourceDictionary>
 
@@ -32,13 +37,16 @@
 			<SolidColorBrush x:Key="FindBarBorderBrush" Color="#454545" />
 			<SolidColorBrush x:Key="FindBarInputBackground" Color="#3C3C3C" />
 			<SolidColorBrush x:Key="FindBarInputForeground" Color="#D4D4D4" />
-			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#00555555" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrushFocused" Color="#007FD4" />
 			<SolidColorBrush x:Key="FindBarButtonBackgroundHover" Color="#3A3D41" />
 			<SolidColorBrush x:Key="FindBarButtonForegroundHover" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="FindBarButtonBackgroundPressed" Color="#4A4D51" />
 			<SolidColorBrush x:Key="FindBarButtonForegroundPressed" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#094771" />
+			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#40007FD4" />
+			<SolidColorBrush x:Key="FindBarToggleBorderBrushChecked" Color="#007FD4" />
 			<SolidColorBrush x:Key="FindBarToggleForegroundChecked" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarButtonBorderBrushFocused" Color="#007FD4" />
 			<SolidColorBrush x:Key="FindBarSummaryForegroundProblem" Color="#F48771" />
 		</ResourceDictionary>
 
@@ -49,12 +57,15 @@
 			<SolidColorBrush x:Key="FindBarInputBackground" Color="#000000" />
 			<SolidColorBrush x:Key="FindBarInputForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="FindBarInputBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FindBarInputBorderBrushFocused" Color="#F38518" />
 			<SolidColorBrush x:Key="FindBarButtonBackgroundHover" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="FindBarButtonForegroundHover" Color="#000000" />
 			<SolidColorBrush x:Key="FindBarButtonBackgroundPressed" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="FindBarButtonForegroundPressed" Color="#000000" />
 			<SolidColorBrush x:Key="FindBarToggleBackgroundChecked" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="FindBarToggleBorderBrushChecked" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="FindBarToggleForegroundChecked" Color="#000000" />
+			<SolidColorBrush x:Key="FindBarButtonBorderBrushFocused" Color="#F38518" />
 			<SolidColorBrush x:Key="FindBarSummaryForegroundProblem" Color="#FFFF00" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
@@ -62,6 +73,44 @@
 	<Thickness x:Key="FindBarBorderThickness">1</Thickness>
 	<Thickness x:Key="FindBarPadding">4</Thickness>
 	<CornerRadius x:Key="FindBarCornerRadius">4</CornerRadius>
+
+	<!-- The icons are drawn in a 16 by 16 box. -->
+	<StreamGeometry x:Key="FindBarMatchCaseIconGeometry">
+		M1.5,12.5 L5,3.5 L8.5,12.5 M2.9,9.3 H7.1 M13.8,9.9 A2.2,2.2 0 1 0 9.4,9.9 A2.2,2.2 0 1 0 13.8,9.9 M13.8,7.7 V12.1
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarMatchWholeWordIconGeometry">
+		M6.4,6.8 A1.8,1.8 0 1 0 2.8,6.8 A1.8,1.8 0 1 0 6.4,6.8 M6.4,5 V8.6 M9.4,3 V8.6 M13,6.8 A1.8,1.8 0 1 0 9.4,6.8 A1.8,1.8 0 1 0 13,6.8 M1.5,11 V13.5 H14.5 V11
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarUseRegexIconGeometry">
+		M3,12 V12.4 M10,3.5 V10.5 M6.97,5.25 L13.03,8.75 M13.03,5.25 L6.97,8.75
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarPreserveCaseIconGeometry">
+		M1,12.5 L4,4 L7,12.5 M2,9.8 H6 M9.5,4 V12.5 M9.5,4 H11.7 A1.9,1.9 0 0 1 11.7,7.8 H9.5 M9.5,7.8 H12.2 A2.35,2.35 0 0 1 12.2,12.5 H9.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarPreviousIconGeometry">
+		M8,13 V3.5 M4,7.5 L8,3.5 L12,7.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarNextIconGeometry">
+		M8,3 V12.5 M4,8.5 L8,12.5 L12,8.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarSelectionScopeIconGeometry">
+		M2.5,3.5 H13.5 M2.5,12.5 H13.5 M4.5,6.5 H11.5 V9.5 H4.5 Z
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarCloseIconGeometry">
+		M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarReplaceIconGeometry">
+		M2.5,5 H12 M9.5,2.5 L12,5 L9.5,7.5 M13.5,11 H4 M6.5,8.5 L4,11 L6.5,13.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarReplaceAllIconGeometry">
+		M1.5,1.5 H14.5 V14.5 H1.5 Z M4.5,6 H10.5 M8.5,4 L10.5,6 L8.5,8 M11.5,10.5 H5.5 M7.5,8.5 L5.5,10.5 L7.5,12.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarReplaceCollapsedIconGeometry">
+		M6,3.5 L10.5,8 L6,12.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarReplaceExpandedIconGeometry">
+		M3.5,6 L8,10.5 L12.5,6
+	</StreamGeometry>
 
 	<ControlTheme x:Key="{x:Type local:FindBar}" TargetType="local:FindBar">
 		<Setter Property="HorizontalAlignment" Value="Right" />
@@ -83,33 +132,66 @@
 					CornerRadius="{TemplateBinding CornerRadius}"
 					Padding="{TemplateBinding Padding}"
 				>
-					<StackPanel>
-						<StackPanel Orientation="Horizontal">
-							<ToggleButton Name="PART_ReplaceToggle" Classes="flat" />
-							<TextBox Name="PART_FindInput" Classes="input" />
-							<ToggleButton Name="PART_MatchCase" Classes="flat" Content="Aa" />
-							<ToggleButton Name="PART_MatchWholeWord" Classes="flat" Content="W" />
-							<ToggleButton Name="PART_UseRegex" Classes="flat" Content=".*" />
+					<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto">
+						<ToggleButton Name="PART_ReplaceToggle" Grid.RowSpan="2" VerticalAlignment="Top" Classes="chevron">
+							<Path Name="ReplaceChevron" Classes="icon" Data="{DynamicResource FindBarReplaceCollapsedIconGeometry}" />
+						</ToggleButton>
+
+						<StackPanel Grid.Column="1" Orientation="Horizontal">
+							<Border Classes="input-frame">
+								<Grid>
+									<TextBox Name="PART_FindInput" Classes="input" Padding="4,0,66,0" />
+									<StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+										<ToggleButton Name="PART_MatchCase" Classes="flat input-toggle">
+											<Path Classes="icon" Data="{DynamicResource FindBarMatchCaseIconGeometry}" />
+										</ToggleButton>
+										<ToggleButton Name="PART_MatchWholeWord" Classes="flat input-toggle">
+											<Path Classes="icon" Data="{DynamicResource FindBarMatchWholeWordIconGeometry}" />
+										</ToggleButton>
+										<ToggleButton Name="PART_UseRegex" Classes="flat input-toggle">
+											<Path Classes="icon" Data="{DynamicResource FindBarUseRegexIconGeometry}" />
+										</ToggleButton>
+									</StackPanel>
+								</Grid>
+							</Border>
 							<TextBlock
 								Name="PART_Summary"
 								MinWidth="64"
-								Margin="6,0,6,0"
+								Margin="8,0,6,0"
 								VerticalAlignment="Center"
 								Foreground="{TemplateBinding Foreground}"
 							/>
-							<Button Name="PART_Previous" Classes="flat" Content="↑" />
-							<Button Name="PART_Next" Classes="flat" Content="↓" />
-							<ToggleButton Name="PART_SelectionScope" Classes="flat" Content="{ReflectionBinding Labels.SelectionScopeCaption, RelativeSource={RelativeSource TemplatedParent}}" />
-							<Button Name="PART_Close" Classes="flat" Content="✕" />
+							<Button Name="PART_Previous" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarPreviousIconGeometry}" />
+							</Button>
+							<Button Name="PART_Next" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarNextIconGeometry}" />
+							</Button>
+							<ToggleButton Name="PART_SelectionScope" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarSelectionScopeIconGeometry}" />
+							</ToggleButton>
+							<Button Name="PART_Close" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
+							</Button>
 						</StackPanel>
 
-						<StackPanel Name="ReplaceRow" Margin="26,3,0,0" Orientation="Horizontal">
-							<TextBox Name="PART_ReplaceInput" Classes="input" />
-							<ToggleButton Name="PART_PreserveCase" Classes="flat" Content="AB" />
-							<Button Name="PART_Replace" Classes="flat" Content="{ReflectionBinding Labels.ReplaceCaption, RelativeSource={RelativeSource TemplatedParent}}" />
-							<Button Name="PART_ReplaceAll" Classes="flat" Content="{ReflectionBinding Labels.ReplaceAllCaption, RelativeSource={RelativeSource TemplatedParent}}" />
+						<StackPanel Name="ReplaceRow" Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Orientation="Horizontal">
+							<Border Classes="input-frame">
+								<Grid>
+									<TextBox Name="PART_ReplaceInput" Classes="input" Padding="4,0,24,0" />
+									<ToggleButton Name="PART_PreserveCase" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="flat input-toggle">
+										<Path Classes="icon" Data="{DynamicResource FindBarPreserveCaseIconGeometry}" />
+									</ToggleButton>
+								</Grid>
+							</Border>
+							<Button Name="PART_Replace" Margin="8,1,1,1" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarReplaceIconGeometry}" />
+							</Button>
+							<Button Name="PART_ReplaceAll" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarReplaceAllIconGeometry}" />
+							</Button>
 						</StackPanel>
-					</StackPanel>
+					</Grid>
 				</Border>
 			</ControlTemplate>
 		</Setter>
@@ -122,37 +204,99 @@
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
 
-		<Style Selector="^ /template/ ToggleButton#PART_ReplaceToggle">
-			<Setter Property="Content" Value="▸" />
-		</Style>
-
-		<Style Selector="^:replace-visible /template/ ToggleButton#PART_ReplaceToggle">
-			<Setter Property="Content" Value="▾" />
+		<Style Selector="^:replace-visible /template/ Path#ReplaceChevron">
+			<Setter Property="Data" Value="{DynamicResource FindBarReplaceExpandedIconGeometry}" />
 		</Style>
 
 		<Style Selector="^:has-problem /template/ TextBlock#PART_Summary">
 			<Setter Property="Foreground" Value="{DynamicResource FindBarSummaryForegroundProblem}" />
 		</Style>
 
+		<!-- An icon is a stroke in the foreground of its button, so a hover, a press and a switch recolor it. -->
+		<Style Selector="^ /template/ Path.icon">
+			<Setter Property="Width" Value="16" />
+			<Setter Property="Height" Value="16" />
+			<Setter Property="Stretch" Value="None" />
+			<Setter Property="IsHitTestVisible" Value="False" />
+			<Setter Property="StrokeThickness" Value="1.2" />
+			<Setter Property="StrokeLineCap" Value="Round" />
+			<Setter Property="StrokeJoin" Value="Round" />
+			<Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+		</Style>
+
+		<!-- The frame of a box has the border of the box at rest and the focus border while the keyboard is in the box or on one of its switches. -->
+		<Style Selector="^ /template/ Border.input-frame">
+			<Setter Property="Height" Value="24" />
+			<Setter Property="CornerRadius" Value="3" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="Background" Value="{DynamicResource FindBarInputBackground}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrush}" />
+		</Style>
+
+		<Style Selector="^ /template/ Border.input-frame:focus-within">
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrushFocused}" />
+		</Style>
+
+		<!-- The box takes no chrome of the theme: the frame around it draws the border. -->
 		<Style Selector="^ /template/ TextBox.input">
-			<Setter Property="Width" Value="220" />
+			<Setter Property="Width" Value="250" />
 			<Setter Property="Background" Value="{DynamicResource FindBarInputBackground}" />
 			<Setter Property="Foreground" Value="{DynamicResource FindBarInputForeground}" />
-			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrush}" />
 			<Setter Property="CaretBrush" Value="{DynamicResource FindBarInputForeground}" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="4,0,4,0" />
+			<Setter Property="MinHeight" Value="0" />
 			<Setter Property="VerticalContentAlignment" Value="Center" />
-		</Style>
-
-		<Style Selector="^ /template/ Button.flat">
-			<Setter Property="Background" Value="Transparent" />
-			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
-			<Setter Property="MinWidth" Value="26" />
-			<Setter Property="Margin" Value="1" />
-			<Setter Property="Padding" Value="4,2,4,2" />
 
 			<Setter Property="Template">
 				<ControlTemplate>
-					<Border Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+					<Border Background="{TemplateBinding Background}" CornerRadius="2" Padding="{TemplateBinding Padding}">
+						<ScrollViewer
+							Name="PART_ScrollViewer"
+							HorizontalScrollBarVisibility="Hidden"
+							VerticalScrollBarVisibility="Hidden"
+							VerticalAlignment="Center"
+						>
+							<TextPresenter
+								Name="PART_TextPresenter"
+								Text="{TemplateBinding Text, Mode=TwoWay}"
+								CaretIndex="{TemplateBinding CaretIndex}"
+								SelectionStart="{TemplateBinding SelectionStart}"
+								SelectionEnd="{TemplateBinding SelectionEnd}"
+								CaretBrush="{TemplateBinding CaretBrush}"
+								SelectionBrush="{TemplateBinding SelectionBrush}"
+								SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+								VerticalAlignment="Center"
+							/>
+						</ScrollViewer>
+					</Border>
+				</ControlTemplate>
+			</Setter>
+		</Style>
+
+		<!-- A button draws a flat chrome that has no border until it is on or has the keyboard focus. -->
+		<Style Selector="^ /template/ :is(Button).flat">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
+			<Setter Property="Width" Value="22" />
+			<Setter Property="Height" Value="22" />
+			<Setter Property="Margin" Value="1" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="BorderBrush" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="3" />
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+
+			<Setter Property="Template">
+				<ControlTemplate>
+					<Border
+						Name="Chrome"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+					>
 						<ContentPresenter
 							Content="{TemplateBinding Content}"
 							Foreground="{TemplateBinding Foreground}"
@@ -164,50 +308,75 @@
 			</Setter>
 		</Style>
 
-		<Style Selector="^ /template/ Button.flat:pointerover">
+		<!-- A switch inside a box is a little smaller than a button beside it. -->
+		<Style Selector="^ /template/ ToggleButton.input-toggle">
+			<Setter Property="Width" Value="20" />
+			<Setter Property="Height" Value="20" />
+			<Setter Property="Margin" Value="0,0,2,0" />
+		</Style>
+
+		<Style Selector="^ /template/ :is(Button).flat:pointerover">
 			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundHover}" />
 			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundHover}" />
 		</Style>
 
-		<Style Selector="^ /template/ Button.flat:pressed">
-			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundPressed}" />
-			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundPressed}" />
-		</Style>
-
-		<Style Selector="^ /template/ ToggleButton.flat">
-			<Setter Property="Background" Value="Transparent" />
-			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
-			<Setter Property="MinWidth" Value="26" />
-			<Setter Property="Margin" Value="1" />
-			<Setter Property="Padding" Value="4,2,4,2" />
-
-			<Setter Property="Template">
-				<ControlTemplate>
-					<Border Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
-						<ContentPresenter
-							Content="{TemplateBinding Content}"
-							Foreground="{TemplateBinding Foreground}"
-							HorizontalAlignment="Center"
-							VerticalAlignment="Center"
-						/>
-					</Border>
-				</ControlTemplate>
-			</Setter>
-		</Style>
-
-		<Style Selector="^ /template/ ToggleButton.flat:pointerover">
-			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundHover}" />
-			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundHover}" />
-		</Style>
-
-		<Style Selector="^ /template/ ToggleButton.flat:pressed">
+		<Style Selector="^ /template/ :is(Button).flat:pressed">
 			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundPressed}" />
 			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundPressed}" />
 		</Style>
 
 		<Style Selector="^ /template/ ToggleButton.flat:checked">
 			<Setter Property="Background" Value="{DynamicResource FindBarToggleBackgroundChecked}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarToggleBorderBrushChecked}" />
 			<Setter Property="Foreground" Value="{DynamicResource FindBarToggleForegroundChecked}" />
+		</Style>
+
+		<Style Selector="^ /template/ :is(Button).flat:focus-visible">
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarButtonBorderBrushFocused}" />
+		</Style>
+
+		<Style Selector="^ /template/ :is(Button).flat:disabled">
+			<Setter Property="Opacity" Value="0.5" />
+		</Style>
+
+		<!-- The chevron of the replace row shows the state of the row by its shape, so it takes no checked look. -->
+		<Style Selector="^ /template/ ToggleButton.chevron">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
+			<Setter Property="Width" Value="20" />
+			<Setter Property="Height" Value="24" />
+			<Setter Property="Margin" Value="0,0,2,0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="BorderBrush" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="3" />
+			<Setter Property="Template">
+				<ControlTemplate>
+					<Border
+						Name="Chrome"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+					>
+						<ContentPresenter
+							Content="{TemplateBinding Content}"
+							Foreground="{TemplateBinding Foreground}"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+						/>
+					</Border>
+				</ControlTemplate>
+			</Setter>
+		</Style>
+
+		<Style Selector="^ /template/ ToggleButton.chevron:pointerover">
+			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundHover}" />
+			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundHover}" />
+		</Style>
+
+		<Style Selector="^ /template/ ToggleButton.chevron:focus-visible">
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarButtonBorderBrushFocused}" />
 		</Style>
 	</ControlTheme>
 </ResourceDictionary>

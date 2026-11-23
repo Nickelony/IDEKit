@@ -142,8 +142,13 @@ public static class EditorResourceKeys
 	/// <summary>The color of the text of the query box and the replace box.</summary>
 	public static ResourceKey FindBarInputForeground { get; } = Create(typeof(FindBar), nameof(FindBarInputForeground));
 
-	/// <summary>The border brush of the query box and the replace box.</summary>
+	/// <summary>The border brush of the query box and the replace box at rest.</summary>
 	public static ResourceKey FindBarInputBorderBrush { get; } = Create(typeof(FindBar), nameof(FindBarInputBorderBrush));
+
+	/// <summary>
+	/// The border brush of the query box and the replace box while the keyboard is in the box or on a switch inside it.
+	/// </summary>
+	public static ResourceKey FindBarInputBorderBrushFocused { get; } = Create(typeof(FindBar), nameof(FindBarInputBorderBrushFocused));
 
 	/// <summary>The background of a button or a switch of the find bar while the pointer is over it.</summary>
 	public static ResourceKey FindBarButtonBackgroundHover { get; } = Create(typeof(FindBar), nameof(FindBarButtonBackgroundHover));
@@ -160,8 +165,72 @@ public static class EditorResourceKeys
 	/// <summary>The background of a switch of the find bar while it is on.</summary>
 	public static ResourceKey FindBarToggleBackgroundChecked { get; } = Create(typeof(FindBar), nameof(FindBarToggleBackgroundChecked));
 
+	/// <summary>
+	/// The border brush of a switch of the find bar while it is on, which is transparent while it is off.
+	/// </summary>
+	public static ResourceKey FindBarToggleBorderBrushChecked { get; } = Create(typeof(FindBar), nameof(FindBarToggleBorderBrushChecked));
+
 	/// <summary>The color of the glyph of a switch of the find bar while it is on.</summary>
 	public static ResourceKey FindBarToggleForegroundChecked { get; } = Create(typeof(FindBar), nameof(FindBarToggleForegroundChecked));
+
+	/// <summary>The border brush of a button or a switch of the find bar while it has the keyboard focus.</summary>
+	public static ResourceKey FindBarButtonBorderBrushFocused { get; } = Create(typeof(FindBar), nameof(FindBarButtonBorderBrushFocused));
+
+	/// <summary>
+	/// The icon of the switch that matches case, as a <c>Geometry</c> in a box of 16 by 16 that the bar strokes.
+	/// </summary>
+	public static ResourceKey FindBarMatchCaseIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarMatchCaseIconGeometry));
+
+	/// <summary>The icon of the switch that matches whole words, as a <c>Geometry</c> in a box of 16 by 16.</summary>
+	public static ResourceKey FindBarMatchWholeWordIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarMatchWholeWordIconGeometry));
+
+	/// <summary>
+	/// The icon of the switch that reads the query as a regular expression, as a <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarUseRegexIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarUseRegexIconGeometry));
+
+	/// <summary>
+	/// The icon of the switch that keeps the case of a replaced match, as a <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarPreserveCaseIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarPreserveCaseIconGeometry));
+
+	/// <summary>
+	/// The icon of the button that steps to the previous match, as a <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarPreviousIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarPreviousIconGeometry));
+
+	/// <summary>
+	/// The icon of the button that steps to the next match, as a <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarNextIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarNextIconGeometry));
+
+	/// <summary>
+	/// The icon of the switch that limits the search to the selection, as a <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarSelectionScopeIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarSelectionScopeIconGeometry));
+
+	/// <summary>The icon of the button that closes the bar, as a <c>Geometry</c> in a box of 16 by 16.</summary>
+	public static ResourceKey FindBarCloseIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarCloseIconGeometry));
+
+	/// <summary>
+	/// The icon of the button that replaces the current match, as a <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarReplaceIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarReplaceIconGeometry));
+
+	/// <summary>The icon of the button that replaces every match, as a <c>Geometry</c> in a box of 16 by 16.</summary>
+	public static ResourceKey FindBarReplaceAllIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarReplaceAllIconGeometry));
+
+	/// <summary>
+	/// The icon of the chevron that shows the replace row while the row is hidden, as a <c>Geometry</c> in a box of 16
+	/// by 16.
+	/// </summary>
+	public static ResourceKey FindBarReplaceCollapsedIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarReplaceCollapsedIconGeometry));
+
+	/// <summary>
+	/// The icon of the chevron that hides the replace row while the row is shown, as a <c>Geometry</c> in a box of 16
+	/// by 16.
+	/// </summary>
+	public static ResourceKey FindBarReplaceExpandedIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarReplaceExpandedIconGeometry));
 
 	/// <summary>
 	/// The color of the match counter while it reports a problem, such as no results or an invalid pattern.

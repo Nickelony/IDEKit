@@ -40,9 +40,6 @@ public sealed class FindBarCustomLabelsTests
 		ReplaceAllTooltip = "Alle ersetzen",
 		NoResults = "Keine Treffer",
 		MatchPositionFormat = "{0} von {1}",
-		ReplaceCaption = "Ersetzen",
-		ReplaceAllCaption = "Alle",
-		SelectionScopeCaption = "Ausw.",
 	};
 
 	[TestMethod]
@@ -62,15 +59,11 @@ public sealed class FindBarCustomLabelsTests
 			Assert.AreEqual("Previous match (Shift+Enter)", TooltipOf(PartOf(bar, FindBar.PreviousPartName)));
 			Assert.AreEqual("Close (Esc)", TooltipOf(PartOf(bar, FindBar.ClosePartName)));
 			Assert.AreEqual("Replace all (Ctrl+Alt+Enter)", TooltipOf(PartOf(bar, FindBar.ReplaceAllPartName)));
-
-			Assert.AreEqual("Replace", ContentOf(PartOf(bar, FindBar.ReplacePartName)));
-			Assert.AreEqual("All", ContentOf(PartOf(bar, FindBar.ReplaceAllPartName)));
-			Assert.AreEqual("Sel", ContentOf(PartOf(bar, FindBar.SelectionScopePartName)));
 		}
 	}
 
 	[TestMethod]
-	public void Labels_AssignedBeforeTheBarIsShown_NameThePartsAndFillTheCaptionsOfTheTemplate()
+	public void Labels_AssignedBeforeTheBarIsShown_NameTheParts()
 	{
 		var bar = new FindBar(TestHost.CreateEditor("foo")) { Labels = s_german };
 
@@ -85,10 +78,6 @@ public sealed class FindBarCustomLabelsTests
 
 			// A text that the host left alone stays English.
 			Assert.AreEqual("Match whole word", NameOf(PartOf(bar, FindBar.MatchWholeWordPartName)));
-
-			Assert.AreEqual("Ersetzen", ContentOf(PartOf(bar, FindBar.ReplacePartName)));
-			Assert.AreEqual("Alle", ContentOf(PartOf(bar, FindBar.ReplaceAllPartName)));
-			Assert.AreEqual("Ausw.", ContentOf(PartOf(bar, FindBar.SelectionScopePartName)));
 		}
 	}
 
@@ -155,7 +144,6 @@ public sealed class FindBarCustomLabelsTests
 
 			Assert.AreEqual("No results", bar.SummaryText);
 			Assert.AreEqual("Find and replace", NameOf(bar));
-			Assert.AreEqual("Replace", ContentOf(PartOf(bar, FindBar.ReplacePartName)));
 
 			bar.Labels = s_german;
 
@@ -164,7 +152,6 @@ public sealed class FindBarCustomLabelsTests
 			Assert.AreEqual("Suchen und ersetzen", NameOf(bar));
 			Assert.AreEqual("Suchen", NameOf(PartOf(bar, FindBar.FindInputPartName)));
 			Assert.AreEqual("Gross-/Kleinschreibung beachten (Alt+C)", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
-			Assert.AreEqual("Ersetzen", ContentOf(PartOf(bar, FindBar.ReplacePartName)));
 			Assert.AreSame(s_german, bar.Controller.Labels);
 
 			bar.Labels = FindBarLabels.Default;
@@ -172,7 +159,6 @@ public sealed class FindBarCustomLabelsTests
 			Assert.AreEqual("No results", bar.SummaryText);
 			Assert.AreEqual("Find and replace", NameOf(bar));
 			Assert.AreEqual("Match case (Alt+C)", TooltipOf(PartOf(bar, FindBar.MatchCasePartName)));
-			Assert.AreEqual("Replace", ContentOf(PartOf(bar, FindBar.ReplacePartName)));
 		}
 	}
 
@@ -225,5 +211,4 @@ public sealed class FindBarCustomLabelsTests
 		part.ToolTip as string;
 #endif
 
-	private static string? ContentOf(Control part) => ((ContentControl)part).Content as string;
 }

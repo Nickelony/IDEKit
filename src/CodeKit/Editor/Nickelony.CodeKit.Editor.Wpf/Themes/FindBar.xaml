@@ -1,18 +1,57 @@
 <!--
-	The default style and template of FindBar: a frame over a row with the query box, the switches, the counter and the step buttons, and a second
-	row with the replace box. The metrics are the same in every variant and so live here and not in the variant files. The flat style of the buttons
-	and the style of the boxes read the colors of the bar by key.
+	The default style and template of FindBar, in the layout of the Visual Studio Code find widget: a chevron column that spans two rows, a row with
+	the query box, the match counter and the step buttons, and a row with the replace box. The match switches sit inside the query box and the
+	preserve-case switch inside the replace box. The icons are the geometry keys below, drawn as strokes in the foreground of their button.
+	The metrics are the same in every variant and so live here and not in the variant files. The flat style of the buttons and the style of
+	the boxes read the colors of the bar by key.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="clr-namespace:Nickelony.CodeKit.Editor.Wpf.FindReplace"
 	xmlns:keys="clr-namespace:Nickelony.CodeKit.Editor.Wpf"
-	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
 	<Thickness x:Key="{x:Static keys:EditorResourceKeys.FindBarBorderThickness}">1</Thickness>
 	<Thickness x:Key="{x:Static keys:EditorResourceKeys.FindBarPadding}">4</Thickness>
 	<CornerRadius x:Key="{x:Static keys:EditorResourceKeys.FindBarCornerRadius}">4</CornerRadius>
+
+	<!-- The icons are drawn in a 16 by 16 box. -->
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarMatchCaseIconGeometry}">
+		M1.5,12.5 L5,3.5 L8.5,12.5 M2.9,9.3 H7.1 M13.8,9.9 A2.2,2.2 0 1 0 9.4,9.9 A2.2,2.2 0 1 0 13.8,9.9 M13.8,7.7 V12.1
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarMatchWholeWordIconGeometry}">
+		M6.4,6.8 A1.8,1.8 0 1 0 2.8,6.8 A1.8,1.8 0 1 0 6.4,6.8 M6.4,5 V8.6 M9.4,3 V8.6 M13,6.8 A1.8,1.8 0 1 0 9.4,6.8 A1.8,1.8 0 1 0 13,6.8 M1.5,11 V13.5 H14.5 V11
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarUseRegexIconGeometry}">
+		M3,12 V12.4 M10,3.5 V10.5 M6.97,5.25 L13.03,8.75 M13.03,5.25 L6.97,8.75
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarPreserveCaseIconGeometry}">
+		M1,12.5 L4,4 L7,12.5 M2,9.8 H6 M9.5,4 V12.5 M9.5,4 H11.7 A1.9,1.9 0 0 1 11.7,7.8 H9.5 M9.5,7.8 H12.2 A2.35,2.35 0 0 1 12.2,12.5 H9.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarPreviousIconGeometry}">
+		M8,13 V3.5 M4,7.5 L8,3.5 L12,7.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}">
+		M8,3 V12.5 M4,8.5 L8,12.5 L12,8.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarSelectionScopeIconGeometry}">
+		M2.5,3.5 H13.5 M2.5,12.5 H13.5 M4.5,6.5 H11.5 V9.5 H4.5 Z
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}">
+		M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarReplaceIconGeometry}">
+		M2.5,5 H12 M9.5,2.5 L12,5 L9.5,7.5 M13.5,11 H4 M6.5,8.5 L4,11 L6.5,13.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarReplaceAllIconGeometry}">
+		M1.5,1.5 H14.5 V14.5 H1.5 Z M4.5,6 H10.5 M8.5,4 L10.5,6 L8.5,8 M11.5,10.5 H5.5 M7.5,8.5 L5.5,10.5 L7.5,12.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarReplaceCollapsedIconGeometry}">
+		M6,3.5 L10.5,8 L6,12.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarReplaceExpandedIconGeometry}">
+		M3.5,6 L8,10.5 L12.5,6
+	</StreamGeometry>
 
 	<Style TargetType="{x:Type local:FindBar}">
 		<Setter Property="HorizontalAlignment" Value="Right" />
@@ -36,115 +75,273 @@
 						Padding="{TemplateBinding Padding}"
 					>
 						<Border.Resources>
+							<!-- A button draws a flat chrome that has no border until it is on or has the keyboard focus. -->
+							<ControlTemplate x:Key="FlatButtonTemplate" TargetType="{x:Type ButtonBase}">
+								<Border
+									x:Name="Chrome"
+									Background="{TemplateBinding Background}"
+									BorderBrush="Transparent"
+									BorderThickness="1"
+									CornerRadius="3"
+									SnapsToDevicePixels="True"
+								>
+									<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+								</Border>
+								<ControlTemplate.Triggers>
+									<Trigger Property="IsMouseOver" Value="True">
+										<Setter
+											TargetName="Chrome"
+											Property="Background"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBackgroundHover}}"
+										/>
+										<Setter
+											Property="Foreground"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonForegroundHover}}"
+										/>
+									</Trigger>
+									<Trigger Property="IsPressed" Value="True">
+										<Setter
+											TargetName="Chrome"
+											Property="Background"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBackgroundPressed}}"
+										/>
+										<Setter
+											Property="Foreground"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonForegroundPressed}}"
+										/>
+									</Trigger>
+									<Trigger Property="ToggleButton.IsChecked" Value="True">
+										<Setter
+											TargetName="Chrome"
+											Property="Background"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleBackgroundChecked}}"
+										/>
+										<Setter
+											TargetName="Chrome"
+											Property="BorderBrush"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleBorderBrushChecked}}"
+										/>
+										<Setter
+											Property="Foreground"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleForegroundChecked}}"
+										/>
+									</Trigger>
+									<Trigger Property="IsKeyboardFocused" Value="True">
+										<Setter
+											TargetName="Chrome"
+											Property="BorderBrush"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBorderBrushFocused}}"
+										/>
+									</Trigger>
+									<Trigger Property="IsEnabled" Value="False">
+										<Setter Property="Opacity" Value="0.5" />
+									</Trigger>
+								</ControlTemplate.Triggers>
+							</ControlTemplate>
+
+							<!-- The chevron of the replace row shows the state of the row by its shape, so it takes no checked look. -->
+							<ControlTemplate x:Key="ChevronButtonTemplate" TargetType="{x:Type ButtonBase}">
+								<Border
+									x:Name="Chrome"
+									Background="{TemplateBinding Background}"
+									BorderBrush="Transparent"
+									BorderThickness="1"
+									CornerRadius="3"
+									SnapsToDevicePixels="True"
+								>
+									<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+								</Border>
+								<ControlTemplate.Triggers>
+									<Trigger Property="IsMouseOver" Value="True">
+										<Setter
+											TargetName="Chrome"
+											Property="Background"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBackgroundHover}}"
+										/>
+										<Setter
+											Property="Foreground"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonForegroundHover}}"
+										/>
+									</Trigger>
+									<Trigger Property="IsKeyboardFocused" Value="True">
+										<Setter
+											TargetName="Chrome"
+											Property="BorderBrush"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBorderBrushFocused}}"
+										/>
+									</Trigger>
+									<Trigger Property="IsEnabled" Value="False">
+										<Setter Property="Opacity" Value="0.5" />
+									</Trigger>
+								</ControlTemplate.Triggers>
+							</ControlTemplate>
+
 							<Style x:Key="FlatButton" TargetType="{x:Type ButtonBase}">
 								<Setter
 									Property="Foreground"
 									Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type local:FindBar}}}"
 								/>
 								<Setter Property="Background" Value="Transparent" />
-								<Setter Property="MinWidth" Value="26" />
+								<Setter Property="Width" Value="22" />
+								<Setter Property="Height" Value="22" />
 								<Setter Property="Margin" Value="1" />
-								<Setter Property="Padding" Value="4,2,4,2" />
+								<Setter Property="Padding" Value="0" />
+								<Setter Property="FocusVisualStyle" Value="{x:Null}" />
+								<Setter Property="Template" Value="{StaticResource FlatButtonTemplate}" />
+							</Style>
+
+							<!-- A switch inside a box is a little smaller than a button beside it. -->
+							<Style x:Key="InputToggle" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource FlatButton}">
+								<Setter Property="Width" Value="20" />
+								<Setter Property="Height" Value="20" />
+								<Setter Property="Margin" Value="0,0,2,0" />
+							</Style>
+
+							<Style x:Key="ChevronButton" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource FlatButton}">
+								<Setter Property="Width" Value="20" />
+								<Setter Property="Height" Value="24" />
+								<Setter Property="Margin" Value="0,0,2,0" />
+								<Setter Property="Template" Value="{StaticResource ChevronButtonTemplate}" />
+							</Style>
+
+							<!-- An icon is a stroke in the foreground of its button, so a hover, a press and a switch recolor it. -->
+							<Style x:Key="Icon" TargetType="{x:Type Path}">
+								<Setter Property="Width" Value="16" />
+								<Setter Property="Height" Value="16" />
+								<Setter Property="Stretch" Value="None" />
+								<Setter Property="IsHitTestVisible" Value="False" />
+								<Setter Property="StrokeThickness" Value="1.2" />
+								<Setter Property="StrokeStartLineCap" Value="Round" />
+								<Setter Property="StrokeEndLineCap" Value="Round" />
+								<Setter Property="StrokeLineJoin" Value="Round" />
+								<Setter
+									Property="Stroke"
+									Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ButtonBase}}}"
+								/>
+							</Style>
+
+							<!-- The box takes no chrome of the system: the frame around it draws the border. -->
+							<Style x:Key="InputBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+								<Setter Property="Width" Value="250" />
+								<Setter Property="Background" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputBackground}}" />
+								<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}" />
+								<Setter Property="CaretBrush" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}" />
+								<Setter Property="BorderThickness" Value="0" />
+								<Setter Property="Padding" Value="4,0,4,0" />
+								<Setter Property="VerticalContentAlignment" Value="Center" />
+								<Setter Property="FocusVisualStyle" Value="{x:Null}" />
 								<Setter Property="Template">
 									<Setter.Value>
-										<ControlTemplate TargetType="{x:Type ButtonBase}">
-											<ControlTemplate.Resources>
-												<!-- The text block that a string content gets binds its foreground, because an implicit TextBlock style of the host beats an inherited one. -->
-												<DataTemplate DataType="{x:Type sys:String}">
-													<TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ButtonBase}}}" Text="{Binding}" />
-												</DataTemplate>
-											</ControlTemplate.Resources>
+										<ControlTemplate TargetType="{x:Type TextBox}">
 											<Border
-												x:Name="Chrome"
 												Background="{TemplateBinding Background}"
-												CornerRadius="3"
+												CornerRadius="2"
 												Padding="{TemplateBinding Padding}"
 												SnapsToDevicePixels="True"
 											>
-												<ContentPresenter
-													HorizontalAlignment="Center"
+												<ScrollViewer
+													x:Name="PART_ContentHost"
+													Focusable="False"
+													HorizontalScrollBarVisibility="Hidden"
+													VerticalScrollBarVisibility="Hidden"
 													VerticalAlignment="Center"
-													TextElement.Foreground="{TemplateBinding Foreground}"
 												/>
 											</Border>
-											<ControlTemplate.Triggers>
-												<Trigger Property="IsMouseOver" Value="True">
-													<Setter
-														TargetName="Chrome"
-														Property="Background"
-														Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBackgroundHover}}"
-													/>
-													<Setter
-														Property="Foreground"
-														Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonForegroundHover}}"
-													/>
-												</Trigger>
-												<Trigger Property="IsPressed" Value="True">
-													<Setter
-														TargetName="Chrome"
-														Property="Background"
-														Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBackgroundPressed}}"
-													/>
-													<Setter
-														Property="Foreground"
-														Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonForegroundPressed}}"
-													/>
-												</Trigger>
-												<Trigger Property="ToggleButton.IsChecked" Value="True">
-													<Setter
-														TargetName="Chrome"
-														Property="Background"
-														Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleBackgroundChecked}}"
-													/>
-													<Setter
-														Property="Foreground"
-														Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleForegroundChecked}}"
-													/>
-												</Trigger>
-												<Trigger Property="IsEnabled" Value="False">
-													<Setter Property="Opacity" Value="0.5" />
-												</Trigger>
-											</ControlTemplate.Triggers>
 										</ControlTemplate>
 									</Setter.Value>
 								</Setter>
 							</Style>
 
-							<Style x:Key="InputBox" TargetType="{x:Type TextBox}">
-								<Setter Property="Width" Value="220" />
+							<!-- The frame of a box has the border of the box at rest and the focus border while the keyboard is in the box or on one of its switches. -->
+							<Style x:Key="InputFrame" TargetType="{x:Type Border}">
+								<Setter Property="Height" Value="24" />
+								<Setter Property="CornerRadius" Value="3" />
+								<Setter Property="BorderThickness" Value="1" />
 								<Setter Property="Background" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputBackground}}" />
-								<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}" />
 								<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputBorderBrush}}" />
-								<Setter Property="CaretBrush" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}" />
-								<Setter Property="VerticalContentAlignment" Value="Center" />
+								<Style.Triggers>
+									<Trigger Property="IsKeyboardFocusWithin" Value="True">
+										<Setter
+											Property="BorderBrush"
+											Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputBorderBrushFocused}}"
+										/>
+									</Trigger>
+								</Style.Triggers>
 							</Style>
 						</Border.Resources>
 
-						<StackPanel>
-							<StackPanel Orientation="Horizontal">
-								<ToggleButton x:Name="PART_ReplaceToggle" Style="{StaticResource FlatButton}" Content="▸" />
-								<TextBox x:Name="PART_FindInput" Style="{StaticResource InputBox}" />
-								<ToggleButton x:Name="PART_MatchCase" Style="{StaticResource FlatButton}" Content="Aa" />
-								<ToggleButton x:Name="PART_MatchWholeWord" Style="{StaticResource FlatButton}" Content="W" />
-								<ToggleButton x:Name="PART_UseRegex" Style="{StaticResource FlatButton}" Content=".*" />
-								<local:FindBarSummaryText x:Name="PART_Summary" MinWidth="64" Margin="6,0,6,0" VerticalAlignment="Center" />
-								<Button x:Name="PART_Previous" Style="{StaticResource FlatButton}" Content="↑" />
-								<Button x:Name="PART_Next" Style="{StaticResource FlatButton}" Content="↓" />
-								<ToggleButton x:Name="PART_SelectionScope" Style="{StaticResource FlatButton}" Content="{Binding Labels.SelectionScopeCaption, RelativeSource={RelativeSource TemplatedParent}}" />
-								<Button x:Name="PART_Close" Style="{StaticResource FlatButton}" Content="✕" />
+						<Grid>
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="Auto" />
+							</Grid.RowDefinitions>
+
+							<ToggleButton x:Name="PART_ReplaceToggle" Grid.RowSpan="2" VerticalAlignment="Top" Style="{StaticResource ChevronButton}">
+								<Path x:Name="ReplaceChevron" Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceCollapsedIconGeometry}}" />
+							</ToggleButton>
+
+							<StackPanel Grid.Column="1" Orientation="Horizontal">
+								<Border Style="{StaticResource InputFrame}">
+									<Grid>
+										<TextBox x:Name="PART_FindInput" Style="{StaticResource InputBox}" Padding="4,0,66,0" />
+										<StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+											<ToggleButton x:Name="PART_MatchCase" Style="{StaticResource InputToggle}">
+												<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarMatchCaseIconGeometry}}" />
+											</ToggleButton>
+											<ToggleButton x:Name="PART_MatchWholeWord" Style="{StaticResource InputToggle}">
+												<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarMatchWholeWordIconGeometry}}" />
+											</ToggleButton>
+											<ToggleButton x:Name="PART_UseRegex" Style="{StaticResource InputToggle}">
+												<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarUseRegexIconGeometry}}" />
+											</ToggleButton>
+										</StackPanel>
+									</Grid>
+								</Border>
+								<local:FindBarSummaryText x:Name="PART_Summary" MinWidth="64" Margin="8,0,6,0" VerticalAlignment="Center" />
+								<Button x:Name="PART_Previous" Style="{StaticResource FlatButton}">
+									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarPreviousIconGeometry}}" />
+								</Button>
+								<Button x:Name="PART_Next" Style="{StaticResource FlatButton}">
+									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}}" />
+								</Button>
+								<ToggleButton x:Name="PART_SelectionScope" Style="{StaticResource FlatButton}">
+									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarSelectionScopeIconGeometry}}" />
+								</ToggleButton>
+								<Button x:Name="PART_Close" Style="{StaticResource FlatButton}">
+									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}}" />
+								</Button>
 							</StackPanel>
-							<StackPanel x:Name="ReplaceRow" Margin="26,3,0,0" Orientation="Horizontal" Visibility="Collapsed">
-								<TextBox x:Name="PART_ReplaceInput" Style="{StaticResource InputBox}" />
-								<ToggleButton x:Name="PART_PreserveCase" Style="{StaticResource FlatButton}" Content="AB" />
-								<Button x:Name="PART_Replace" Style="{StaticResource FlatButton}" Content="{Binding Labels.ReplaceCaption, RelativeSource={RelativeSource TemplatedParent}}" />
-								<Button x:Name="PART_ReplaceAll" Style="{StaticResource FlatButton}" Content="{Binding Labels.ReplaceAllCaption, RelativeSource={RelativeSource TemplatedParent}}" />
+
+							<StackPanel x:Name="ReplaceRow" Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Orientation="Horizontal" Visibility="Collapsed">
+								<Border Style="{StaticResource InputFrame}">
+									<Grid>
+										<TextBox x:Name="PART_ReplaceInput" Style="{StaticResource InputBox}" Padding="4,0,24,0" />
+										<ToggleButton x:Name="PART_PreserveCase" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource InputToggle}">
+											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarPreserveCaseIconGeometry}}" />
+										</ToggleButton>
+									</Grid>
+								</Border>
+								<Button x:Name="PART_Replace" Margin="8,1,1,1" Style="{StaticResource FlatButton}">
+									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceIconGeometry}}" />
+								</Button>
+								<Button x:Name="PART_ReplaceAll" Style="{StaticResource FlatButton}">
+									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceAllIconGeometry}}" />
+								</Button>
 							</StackPanel>
-						</StackPanel>
+						</Grid>
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="IsReplaceVisible" Value="True">
 							<Setter TargetName="ReplaceRow" Property="Visibility" Value="Visible" />
-							<Setter TargetName="PART_ReplaceToggle" Property="Content" Value="▾" />
+							<Setter
+								TargetName="ReplaceChevron"
+								Property="Data"
+								Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceExpandedIconGeometry}}"
+							/>
 						</Trigger>
 						<Trigger Property="HasProblem" Value="True">
 							<Setter
