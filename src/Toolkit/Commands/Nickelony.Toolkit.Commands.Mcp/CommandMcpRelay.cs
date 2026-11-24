@@ -46,7 +46,7 @@ public static class CommandMcpRelay
 		return await RunAsync(name, input, output, error: Console.Error, connectTimeout: s_connectTimeout, cancellationToken).ConfigureAwait(false);
 	}
 
-	internal static async Task<int> RunAsync(
+	internal static Task<int> RunAsync(
 		string name,
 		Stream input,
 		Stream output,
@@ -54,15 +54,25 @@ public static class CommandMcpRelay
 		TimeSpan connectTimeout,
 		CancellationToken cancellationToken
 	)
+		=> RunAsync(name, input, output, error, connectTimeout, ConnectAndVerifyAsync, cancellationToken);
+
+	// The connect is a parameter so a test can end it at the points where a server that hangs up fails it, which the timing of a real server
+	// reaches only by chance.
+	internal static async Task<int> RunAsync(
+		string name,
+		Stream input,
+		Stream output,
+		TextWriter error,
+		TimeSpan connectTimeout,
+		Func<NamedPipeClientStream, TimeSpan, CancellationToken, Task> connectAsync,
+		CancellationToken cancellationToken
+	)
 	{
 		using NamedPipeClientStream pipe = UserPipe.CreateClient(CommandMcpPipe.PipeName(name));
 
 		try
 		{
-			await pipe.ConnectAsync((int)connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
-
-			// A process of low integrity can serve the name while the bridge is off, and its owner is the current user, so the label tells it apart.
-			UserPipe.VerifyServer(pipe);
+			await connectAsync(pipe, connectTimeout, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -78,7 +88,7 @@ public static class CommandMcpRelay
 
 			return 1;
 		}
-		catch (UnauthorizedAccessException)
+		catch (UnauthorizedAccessException exception) when (exception.InnerException is null)
 		{
 			await error
 				.WriteLineAsync($"Cannot connect to the agent bridge '{name}', because its pipe is not open to the current user or is served by a process of lower integrity.")
@@ -86,7 +96,7 @@ public static class CommandMcpRelay
 
 			return 1;
 		}
-		catch (InvalidOperationException)
+		catch (Exception exception) when (exception is UnauthorizedAccessException or InvalidOperationException)
 		{
 			// The server hung up the pipe while the connection was being checked.
 			await error.WriteLineAsync($"Cannot connect to the agent bridge '{name}', because it closed the connection at once.").ConfigureAwait(false);
@@ -110,6 +120,14 @@ public static class CommandMcpRelay
 		await error.WriteLineAsync($"The application closed the agent bridge '{name}'.").ConfigureAwait(false);
 
 		return 1;
+	}
+
+	private static async Task ConnectAndVerifyAsync(NamedPipeClientStream pipe, TimeSpan connectTimeout, CancellationToken cancellationToken)
+	{
+		await pipe.ConnectAsync((int)connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
+
+		// A process of low integrity can serve the name while the bridge is off, and its owner is the current user, so the label tells it apart.
+		UserPipe.VerifyServer(pipe);
 	}
 
 	private static async Task CopyAsync(Stream source, Stream destination, CancellationToken cancellationToken)

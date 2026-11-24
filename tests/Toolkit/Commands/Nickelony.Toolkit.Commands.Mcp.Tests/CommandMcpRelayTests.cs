@@ -217,10 +217,79 @@ public sealed class CommandMcpRelayTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[SupportedOSPlatform("windows")]
+	public async Task AServerThatHangsUpAfterTheConnect_EndsTheRelayWithOneAndTheHangUpSentence()
+	{
+		// The server hangs the pipe up after the client connected and before the label is read, so the read fails for certain.
+		string name = McpTestHost.UniqueName();
+
+		await using NamedPipeServerStream server = UserPipe.CreateServer(CommandMcpPipe.PipeName(name), isFirstInstance: true);
+
+		using var input = new AnonymousPipeServerStream(PipeDirection.In);
+		using var output = new MemoryStream();
+		using var error = new StringWriter();
+
+		int exitCode = await CommandMcpRelay
+			.RunAsync(
+				name,
+				input,
+				output,
+				error,
+				connectTimeout: TimeSpan.FromSeconds(5),
+				connectAsync: async (pipe, timeout, token) =>
+				{
+					Task accepted = server.WaitForConnectionAsync(token);
+
+					await pipe.ConnectAsync((int)timeout.TotalMilliseconds, token);
+					await accepted;
+
+					server.Disconnect();
+
+					UserPipe.VerifyServer(pipe);
+				},
+				CancellationToken.None
+			)
+			.WaitAsync(s_timeout);
+
+		Assert.AreEqual(1, exitCode);
+		Assert.Contains("closed the connection at once", error.ToString());
+		Assert.DoesNotContain("lower integrity", error.ToString());
+		Assert.AreEqual(0, output.Length);
+	}
+
+	[TestMethod]
+	public async Task AConnectThatTheRuntimeEndsAsDisconnected_EndsTheRelayWithOneAndTheHangUpSentence()
+	{
+		// The owner check of the runtime, inside the connect, ends this way when the server hung up first; which of the two ends a real server
+		// causes is a matter of timing, so this connect ends as the runtime does.
+		using var input = new AnonymousPipeServerStream(PipeDirection.In);
+		using var output = new MemoryStream();
+		using var error = new StringWriter();
+
+		int exitCode = await CommandMcpRelay
+			.RunAsync(
+				McpTestHost.UniqueName(),
+				input,
+				output,
+				error,
+				connectTimeout: TimeSpan.FromSeconds(5),
+				connectAsync: (_, _, _) => throw new InvalidOperationException("The pipe has been disconnected."),
+				CancellationToken.None
+			)
+			.WaitAsync(s_timeout);
+
+		Assert.AreEqual(1, exitCode);
+		Assert.Contains("closed the connection at once", error.ToString());
+		Assert.AreEqual(0, output.Length);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
 	public async Task AServerThatHangsUpAtOnce_EndsTheRelayWithOneAndASentence_EverySingleTime()
 	{
-		// A server of another program hangs the pipe up as soon as it accepts. The label of the pipe cannot be read then, or the pipe is gone
-		// while the relay still connects, and which of the two happens is a matter of timing, so the relay runs several times.
+		// A server of another program hangs the pipe up as soon as it accepts, and the relay of a real server ends at the owner check of the
+		// runtime, at the label, or after the connect, which is a matter of timing. The two tests above pin the first two ends; this one runs
+		// the real thing end to end.
 		for (int round = 0; round < 100; round++)
 		{
 			string name = McpTestHost.UniqueName();
