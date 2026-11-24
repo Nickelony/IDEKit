@@ -1248,8 +1248,9 @@ touches the file, and the full run was built with `--no-incremental`.
   class `MessageBoxContentInputStyleClass`. Both are in the box guide, with tests for a window and an overlay.
 - **D, pipe squatting, fixed in `f36c88b7f`.** `UserPipe.VerifyServer(client)` reads the mandatory label of the connected pipe with `GetSecurityInfo` and refuses a server below the medium level and below the client's own, with
   `UnauthorizedAccessException`; the agent bridge relay and the single instance closer call it after they connect. The tests label a pipe low after its creation, which a process may do for a level at or below its own, and show the relay
-  refusing it with exit code 1 before it writes anything. The server end needed no change: an object takes the label of its creator, or the medium level, with no write up, and an explicit label at creation needs the privilege of
-  the security audit (the creation failed with "A required privilege is not held"), so the server end keeps the default, which a test reads. The bridge guide says so.
+  refusing it with exit code 1 before it writes anything. The server end needed no change: an object takes the label of its creator, or the medium level, with no write up. An explicit label at creation needs no privilege (the
+  creation through the managed pipe security failed with "A required privilege is not held", which the verification of preview.72 traced to that path and not to the kernel), but it would add nothing for a creator
+  of medium integrity, so the server end keeps the default. The bridge guide says so.
 - **E, refusal hold, fixed in `d45324919`.** A tracker that every session of the server shares keeps the cooldown, keyed on the cleaned client name and the command, so an agent that reconnects, or a second session of it, is not asked again
   while the hold lasts; another client and another command are asked. The old test that expected a question in another session now expects it for another client. The helper types took the names that the vocabulary guard accepts (`PipeIntegrityReader`,
   `CommandMcpRefusalTracker`, `FakeLowIntegrityServer`).
@@ -1360,3 +1361,35 @@ token, and an Avalonia probe that logs the name changes of the counter's automat
   completion, diagnostics, breadcrumb and parity classes WPF 653 and Avalonia 638; MessageBox WPF 188 and Avalonia 183; all passed.
 - Not checked: a real low-integrity process (the probe impersonates a low token on a thread, which the kernel treats the same way for
   creation and access checks), a screen reader run, and the breadcrumb layout in a window.
+
+## 2026-11-24 (preview.73 batch): 3b6164e1d..HEAD
+
+The fixes of the Opus verification of preview.72. One commit for a finding or a small group, and the version `1.0.0-preview.73` follows them. A mutation of the source,
+reverted after the run, shows that each new test fails without its fix, and the mutated file is touched after the revert so that the next build does not keep the mutated binary.
+
+- **Finding 1, fixed in `e8cfb967a`.** `ShowSummary` sets the live setting before the text, so Avalonia, which raises the live region event from the change of the name of the peer, reads the setting
+  of the new state. In WPF the event stays after the text, in its own step, because a client reads the name once it gets the event. A test of the Avalonia project listens to the
+  `PropertyChanged` event of the peer of the counter and records the live setting at each name change: a count after a search is announced, and the question mark of a running search and the empty-query
+  `No results` are not. Moving the setting after the text fails it.
+- **Finding 2, fixed in `573a0e614`.** `SingleInstanceGate.SendAsync` calls `UserPipe.VerifyServer` after it connects, so a server of low integrity ends the hand-over as `HeldByAnotherOwner` and reads nothing
+  of the arguments. The squatter that the relay test used moved to the shared test support and is linked into the three test projects. Deleting the call fails the test.
+- **Findings 3, 4 and 11, fixed in `35260282c`.** A label that cannot be read, for example after the server called `DisconnectNamedPipe` (error 233), ends `VerifyServer` as `UnauthorizedAccessException`
+  with the failed read as its inner exception, and the callers keep their contracts: the relay ends with the exit code 1 and a sentence, the closer answers `Failed`, and the hand-over answers `Failed`.
+  The race of a server that hangs up at once ends inside the connect (`InvalidOperationException` of the owner check) or inside the check, so the three callers handle both, and their tests run the race
+  of 100 or more rounds, which fails without the handling of the callers; the deterministic test of the mapping is the one of `VerifyServer` after an explicit `Disconnect`. A closer test serves the close pipe
+  with the low label and expects `Failed` with the refusal and no byte of the request; deleting the `VerifyServer` call of the closer fails it. The check references the handle for as long as it reads the label,
+  and the level of the client is read from the token of the process, not from the one of the thread, which a test pins with a thread that impersonates a token of low integrity.
+- **Finding 5, fixed in `02c736b96`.** The WPF segment style has `Center` setters for both content alignments, which the platform button style had set and `OverridesDefaultStyle` dropped. A test
+  puts a segment without an icon beside one with a tall icon and measures the middle of the name against the middle of the segment. Removing the setter moves the name to the top.
+- **Findings 7 and 8, fixed in `7943e0875`.** The key of the refusal hold is the pair of the name and the command, with no separator that a name can hold. Recording a hold drops the ones that are over, so
+  the table is bounded by the cooldown.
+- **Finding 9, fixed in `351e533f8` and `35260282c`.** The test of the label of the server end reads the access check of the system: a thread that impersonates a token of low integrity can neither open the pipe to write nor add an
+  instance to it, and the process can connect. The relay test lost its debugging message and its unused task.
+- **Finding 10, fixed in `86c119641`.** The doubled blank line is gone.
+- **Finding 6 (the claim about the label).** A label that is set at creation needs no privilege, as the review showed with `CreateNamedPipe`; the failure of preview.72 came from the managed pipe security path. The
+  sentence in `UserPipe` and the record of preview.72 are corrected, and the default label stays: a creator of medium integrity or above gets none, which reads as medium, and a creator of low integrity gets the low one.
+- **A guard failure of the full run, fixed in `c11619a0e`.** The helper type of the tests that impersonates a token of low integrity sat outside a TestSupport folder under a name with no word of the test vocabulary, which two
+  guards of `Nickelony.Repository.Tests` reported. It moved to the `TestSupport` folder of the UserPipes tests as `LowIntegrityTestHelpers`.
+- **Test count.** The full run of the solution, built with `--no-incremental`, reported 29,169 passed, 110 skipped and 2 failed tests in 102 test projects, and no run was aborted. The two failures were the guards above; after the move
+  `Nickelony.Repository.Tests` passes with 293 tests, and the UserPipes (32), Commands.Mcp (294) and SingleInstance (62, 3 skipped) projects pass, so the tree has 29,171 passed and no failed test.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.73` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
