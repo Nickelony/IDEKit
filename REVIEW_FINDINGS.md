@@ -1934,3 +1934,40 @@ the projects run again clean). No code change is committed. Line numbers are tho
   248 (1 skipped). `Nickelony.Repository.Tests` passed after this record with 293 tests.
 - **Not checked:** a run on Linux or macOS (the dot-file count), a real share with case-sensitive folders, a screen reader against a live
   hold, and the full parallel run.
+
+## 2026-11-24 (preview.77 batch): 5c60ed2d3..HEAD
+
+The fixes of the Opus verification of preview.76, the wall-clock tests of the default run, and the three performance items of the TombIDE host. One commit for a finding or a small group, and the version
+`1.0.0-preview.77` is in the last commit before this record. A mutation of the source, reverted after the run, shows that each new test fails without its fix, and the mutated file is touched after the revert.
+
+- **New findings 1, 2, 3 (nit) and 7, fixed in `4d38ea70e`.** The view keeps the number of rows that its last draw asked for beside the rows it got, so a point in that window past the drawn rows is empty space (`-1`) and
+  only a point outside the viewport falls back to the live index. The row peers of WPF and Avalonia find the live index of their row by key (`FindRowIndex`) and do nothing when it is gone. A press on a loading, error or placeholder
+  row finds its parent by key and takes the next row when that has the same kind and key, and a row that cannot be found answers a distinct value that a press leaves alone, so it no longer clears the selection. `BeginPress` keeps the key
+  of a deferred press and `CompletePress` finds the row by it. Tests in both toolkits: a click below the drawn rows with a sixth live row, a press on the loading row of a folder that moved, a press on a loading row that left, the peer `Select`
+  inside the hold (WPF reads the peers without pumping the dispatcher, because a layout pass of the pump draws from the live rows), and the controller test of the deferred press with a row inserted above. Each fails by its mutation.
+- **New finding 4 and the nits 5 and 6, fixed in `82aef8f4e`.** `Collapse` uncounts the whole loaded subtree, so a hung load of a folder below a collapsed one holds nothing back; the guide says "or a folder above it". A filter load of a
+  collapsed folder that never answers, followed by an `Invalidated` of that folder, pins the uncount of `Forget` (removing it fails the test). A `\\.\` device path and an already prefixed path go to `CreateFileW` unchanged; the extended-path
+  test covers a drive path, a share, both prefixes and a device.
+- **Test stability, fixed in `95fd1e13f`.** `tests/Directory.Build.props` sets `VSTestTestCaseFilter` to `TestCategory!=Performance` for every test project, so the default run leaves the category out; a filter on the command line replaces it
+  (`dotnet test --filter TestCategory=Performance`, which I ran), and a runsettings filter would have been combined with it and could not bring the tests back, so the property is the mechanism. The two `LanguageFeatures` projects that set the
+  same property by hand lost it. `tests/TestSupport/README.md` says so. The wall-clock tests outside the category were `ConvertLineTerminators_OfThousandsOfLines` and `ConvertIndentationToTabs_OfThousandsOfLines` (scaling ratios) and
+  `AFilter_OverATenThousandRowTree_AnswersWithinAFrame` (16 ms), which now carry it; the other budget tests already did. The bounds of seconds that only guard a hang (the snippet scanner at 5 s, the bookmark tracker at 5 s, the line differ at 15 and 20 s,
+  the key binding codec at 5 s, the Lua and MCP limits and the subprocess drain graces) stay in the default run, because they fail on a hang and not on a slow machine.
+- **Item A, command surface, fixed in `43fbe7dad`.** `CommandRunner.PostToHandlerThread(Action)` queues a callback behind the turn that runs on the dispatcher thread, or runs it at once without a dispatcher. The surface queues its rebuild
+  once and the queued rebuild reads the catalog as it is by then, so 30 registrations of one turn are one rebuild (30 before). `CommandSurface.BeginUpdate()` returns a scope that holds the rebuilds back and rebuilds once when the outermost scope ends,
+  for a host with no dispatcher or one that registers across turns. Tests: a busy dispatcher thread with 30 registrations (1 rebuild and 30 menus), a scope with 10 registrations, nested scopes, an empty scope, and the two modes of
+  `PostToHandlerThread`; removing the queued flag fails the first, and ignoring the scope fails two.
+- **Item B, decoration publishes, fixed in `c5fdefdd2`.** A change of the decorations invalidates the propagated kinds at once, so a read sees it, and the publish is queued once for the changes of one turn. Another publish that comes first
+  tells the view and clears the pending one. A burst of 20 changes was 20 publishes (6 ms in the harness) and is 1; the test that asserted one publish at once now yields to the dispatcher first.
+- **Item C, the explorer filter, no library cause found.** `FileTreeFilterTypingTests` (WPF, `InteractiveWindow`) builds the setup of the host: a `FileTreeSource` over 5,000 files in 100 folders, all expanded (5,100 rows), badges on every fifth file of every seventh folder that propagate to
+  their folders, the `TreeListView` shown in a window, and a filter typed key by key. The call of `SetFilterText` measured 1 to 8 ms for each key after the first and 44 to 50 ms for the first (the first run of the code), in
+  substring and in fuzzy mode; the operations of the dispatcher in the 600 ms after each key were Render passes of 4 to 17 ms and nothing else above 4 ms, with 1 publish for each key. A tree with every folder collapsed, where the search loads
+  the folders above the matches, gave the same. With the key typed after a clear, the whole round (clear to 5,100 rows, key, layout) took best 17 to 47 ms in the Performance test, with a budget of 250 ms. The 662 to 774 ms of the host is therefore not in the
+  rebuild of the rows, the publish, the layout or the realization of the rows, the search of the source or the decoration tracker, at that size. What the harness does not have is the host's own `DescribeItem` and icon factory, which run for every
+  visible row on each publish and for every row on each rebuild, its decoration source (each `GetDecoration` of a visible row and, after a change, of every propagating key), its theme and its other handlers of `StateChanged`
+  or of the filter box. A host that measures with `Stopwatch` around those, or a `dotnet-trace` of its UI thread during the key, names the cost; the library tests above bound its share. The tests: the count of publishes for each key (default run) and the
+  budget for each key (Performance).
+- **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build --logger "trx;LogFilePrefix=p77"` reported 29,249 passed, 111 skipped and 0 failed tests in 102 test projects, with no run aborted
+  and no failed outcome in any TRX file. The default run leaves out the Performance tests now, and the ones that I ran apart with a filter of the category passed: the TreeList WPF view tests (6) and the explorer typing budgets.
+  `Nickelony.Repository.Tests` passes with 293 tests.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.77` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
