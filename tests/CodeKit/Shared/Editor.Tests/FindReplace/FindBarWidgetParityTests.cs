@@ -145,12 +145,22 @@ public sealed class FindBarWidgetParityTests
 			Settle(window);
 
 			Assert.IsTrue(IsPlaceholderShown(bar), "An empty query box shows its placeholder.");
+			Assert.AreEqual("Find", PlaceholderTextOf(bar), "The placeholder reads the label of the box.");
 
 			bar.Query = new FindQuery("foo");
 			Settle(window);
 
 			Assert.IsFalse(IsPlaceholderShown(bar), "A box with a query shows none.");
 		}
+	}
+
+	private static string? PlaceholderTextOf(FindBar bar)
+	{
+#if AVALONIA
+		return PartOf(bar, FindBar.FindInputPartName).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "Placeholder").Text;
+#else
+		return ((TextBlock)bar.Template.FindName("FindPlaceholder", bar)).Text;
+#endif
 	}
 
 	// The placeholder of the query box: a part of the template of the box on Avalonia, and a text over the box in the template of the bar on WPF.

@@ -348,7 +348,7 @@
 											x:Name="FindPlaceholder"
 											Grid.ColumnSpan="3"
 											Style="{StaticResource Placeholder}"
-											Text="{Binding (local:FindBar.Placeholder), ElementName=PART_FindInput}"
+											Text="{Binding Labels.FindBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
 										/>
 										<Button
 											x:Name="PART_ClearFind"
@@ -430,7 +430,7 @@
 											x:Name="ReplacePlaceholder"
 											Grid.ColumnSpan="2"
 											Style="{StaticResource Placeholder}"
-											Text="{Binding (local:FindBar.Placeholder), ElementName=PART_ReplaceInput}"
+											Text="{Binding Labels.ReplaceBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
 										/>
 										<Button
 											x:Name="PART_ReplaceHistory"
