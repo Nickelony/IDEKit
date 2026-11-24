@@ -293,7 +293,7 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
-	public void Read_AFileThatNamesOnlyKeysThatSeveralSurfacesShare_LeavesEverySurfaceBesideTheEditorOut()
+	public void Read_AFileThatNamesOnlyKeysThatSeveralSurfacesShare_LeavesEverySurfaceBesideTheEditorOutButTheBarsOnTheEditor()
 	{
 		ColorTheme theme = Read(
 			"""
@@ -312,8 +312,36 @@ public sealed class ColorThemeReaderTests
 			"""
 		);
 
-		Assert.IsEmpty([.. theme.Colors.Keys.Where(key => SurfaceKeys.Any(surface => surface.Value.Contains(key)))]);
+		// The breadcrumb bar and the sticky scroll strip sit on the editor surface, so the editor background of the file describes them.
+		Assert.IsEmpty([.. theme.Colors.Keys.Where(key => !SurfaceKeys[EditorBackground].Contains(key) && SurfaceKeys.Any(surface => surface.Value.Contains(key)))]);
 	}
+
+	[TestMethod]
+	public void Read_AnEditorBackgroundAndForeground_ColorTheBreadcrumbBarAndTheStickyScrollStripLikeTheEditor()
+	{
+		ColorTheme theme = Read(
+			"""{ "type": "dark", "colors": { "editor.background": "#202020", "editor.foreground": "#DCDCDC" } }"""
+		);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x20, 0x20), theme.Colors["BreadcrumbBarBackground"], "A bar of the editor surface has the background of the editor.");
+		Assert.AreEqual(ArgbColor.FromRgb(0xDC, 0xDC, 0xDC), theme.Colors["BreadcrumbBarForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x20, 0x20), theme.Colors["StickyScrollStripBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xDC, 0xDC, 0xDC), theme.Colors["StickyScrollStripForeground"]);
+		Assert.IsTrue(theme.Colors.ContainsKey("BreadcrumbBarSegmentBackgroundHover"), "A described surface writes every key of its group.");
+	}
+
+	[TestMethod]
+	public void Read_ABreadcrumbBarWithItsOwnColors_KeepsThemOverTheEditorColors()
+	{
+		ColorTheme theme = Read(
+			"""{ "type": "dark", "colors": { "editor.background": "#202020", "editor.foreground": "#DCDCDC", "breadcrumb.background": "#102030", "breadcrumb.foreground": "#A0B0C0" } }"""
+		);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x20, 0x30), theme.Colors["BreadcrumbBarBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.Colors["BreadcrumbBarForeground"]);
+	}
+
+	private const string EditorBackground = "editor.background";
 
 	// Each surface that draws its text over its own background, with a key of the file that describes that surface alone.
 	private static readonly Dictionary<string, string[]> SurfaceKeys = new()
@@ -322,6 +350,7 @@ public sealed class ColorThemeReaderTests
 		["breadcrumb.foreground"] = BreadcrumbKeys,
 		["breadcrumbPicker.background"] = ["BreadcrumbBarMenuBackground", "BreadcrumbBarMenuForeground", "BreadcrumbBarMenuBorderBrush"],
 		["editorStickyScroll.background"] = ["StickyScrollStripBackground", "StickyScrollStripForeground"],
+		[EditorBackground] = [.. BreadcrumbKeys, "StickyScrollStripBackground", "StickyScrollStripForeground"],
 		["editorHoverWidget.background"] = HoverKeys,
 		["editorHoverWidget.foreground"] = HoverKeys,
 		["editorHoverWidget.border"] = HoverKeys,

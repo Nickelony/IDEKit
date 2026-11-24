@@ -25,7 +25,9 @@ namespace Nickelony.CodeKit.Themes;
 /// a menu or a bar are drawn over each other, so they come from one theme or none. Such a surface is described
 /// when the file sets one of the keys that belong to that surface alone (the breadcrumb colors for the breadcrumb bar,
 /// the hover widget colors for the hover and the Markdown in it), and a key that several surfaces share,
-/// such as <c>editor.background</c> or <c>editorWidget.border</c>, does not describe any of them. A described surface
+/// such as <c>editorWidget.border</c>, does not describe any of them. The one exception is <c>editor.background</c>:
+/// the breadcrumb bar and the sticky scroll strip sit on the editor surface, and in the editors that read these files
+/// they take its background unless the file gives them one, so a file with an editor background describes both. A described surface
 /// writes every key of its group: the color of the file, or else the color that the Dark or the Light
 /// theme of the package holds for the kind of the theme. An undescribed surface writes none. A key that stands alone,
 /// such as an inlay hint foreground, is part of the result when the file sets one of its sources.
@@ -109,7 +111,7 @@ internal static class EditorColorMap
 	private static readonly ColorMapEntry[] s_entriesBesideTheEditor =
 	[
 		Composed(key: "BreadcrumbBarBackground", sources: "breadcrumb.background|editor.background", dark: "#1E1E1E", light: "#FFFFFF"),
-		Composed(key: "BreadcrumbBarForeground", sources: "breadcrumb.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "BreadcrumbBarForeground", sources: "breadcrumb.foreground|editor.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
 		Overlay(key: "BreadcrumbBarSegmentBackgroundHover", sources: "toolbar.hoverBackground", dark: "#28808080", light: "#28808080"),
 		Overlay(key: "BreadcrumbBarSegmentBackgroundPressed", sources: "toolbar.activeBackground", dark: "#40808080", light: "#40808080"),
 		Composed(key: "BreadcrumbBarMenuBackground", sources: "breadcrumbPicker.background|editorWidget.background", dark: "#252526", light: "#FFFFFF"),
@@ -174,7 +176,7 @@ internal static class EditorColorMap
 				"BreadcrumbBarSegmentBackgroundPressed",
 			],
 
-			DescribedBy: ["breadcrumb.background", "breadcrumb.foreground"]
+			DescribedBy: ["breadcrumb.background", "breadcrumb.foreground", "editor.background"]
 		),
 
 		new(
@@ -182,7 +184,7 @@ internal static class EditorColorMap
 			DescribedBy: ["breadcrumbPicker.background"]
 		),
 
-		new(Keys: ["StickyScrollStripBackground", "StickyScrollStripForeground"], DescribedBy: ["editorStickyScroll.background"]),
+		new(Keys: ["StickyScrollStripBackground", "StickyScrollStripForeground"], DescribedBy: ["editorStickyScroll.background", "editor.background"]),
 
 		new(
 			Keys:

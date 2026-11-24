@@ -165,16 +165,18 @@ guide describes.
   alone. A key that stands alone, such as `editorInlayHint.foreground`, is described by its own source.
 - **A bar, a menu or a popup is written whole or not at all.** Its text is drawn over its background, so the
   colors of one surface come from one theme. A surface is described by a key of the file that belongs to it alone,
-  and a key that several surfaces share (`editor.background`, `editor.foreground`, `editorWidget.background`,
-  `editorWidget.foreground`, `editorWidget.border`, `textLink.foreground`) describes none of them. A described surface
+  and a key that several surfaces share (`editor.foreground`, `editorWidget.background`,
+  `editorWidget.foreground`, `editorWidget.border`, `textLink.foreground`) describes none of them. The exception is
+  `editor.background`, which describes the breadcrumb bar and the sticky scroll strip: they sit on the editor surface and
+  take its colors, as they do in VS Code, unless the file gives them colors of their own. A described surface
   writes every one of its keys, from the file where it sets one and from the Dark or the Light colors of the
   package otherwise, so a Light theme on a Dark host never leaves light text over a dark popup or the reverse.
 
   | Surface | The file keys that describe it |
   | --- | --- |
-  | Breadcrumb bar | `breadcrumb.background`, `breadcrumb.foreground` |
+  | Breadcrumb bar | `breadcrumb.background`, `breadcrumb.foreground`, `editor.background` |
   | Breadcrumb menu | `breadcrumbPicker.background` |
-  | Sticky scroll strip | `editorStickyScroll.background` |
+  | Sticky scroll strip | `editorStickyScroll.background`, `editor.background` |
   | Hover and its Markdown | `editorHoverWidget.background`, `editorHoverWidget.foreground`, `editorHoverWidget.border`, `textBlockQuote.border`, `textCodeBlock.background` |
   | Completion popup, its tooltip and the Markdown in the tooltip | `editorSuggestWidget.background`, `editorSuggestWidget.foreground`, `editorSuggestWidget.border` |
   | Code action menu | `editorActionList.background`, `editorActionList.foreground` |
@@ -255,7 +257,7 @@ compares the Dark and Light colors of each key that the reader uses with the ent
 | `diffEditor.removedLineBackground` | `DiffPanelRemovedLineBrush` | Keeps the alpha |
 | `diffEditor.removedTextBackground` | `DiffPanelRemovedWordBrush` | Keeps the alpha |
 | `breadcrumb.background`, then `editor.background` | `BreadcrumbBarBackground` | Composes over the background |
-| `breadcrumb.foreground` | `BreadcrumbBarForeground` | Composes over the background |
+| `breadcrumb.foreground`, then `editor.foreground` | `BreadcrumbBarForeground` | Composes over the background |
 | `toolbar.hoverBackground` | `BreadcrumbBarSegmentBackgroundHover` | Keeps the alpha |
 | `toolbar.activeBackground` | `BreadcrumbBarSegmentBackgroundPressed` | Keeps the alpha |
 | `breadcrumbPicker.background`, then `editorWidget.background` | `BreadcrumbBarMenuBackground` | Composes over the background |
