@@ -517,6 +517,10 @@ public partial class FindBar
 		UpdateStates();
 	}
 
+	// Raises the live region event of the counter once its text is set. Avalonia has no implementation, because it raises the event itself, from
+	// the change of the name of the peer.
+	partial void RaiseSummaryChanged(bool announce);
+
 	// Disables a control that has nothing to act on, by the rules of the find widget of Visual Studio Code: the steps need a match, the replace
 	// buttons need a query, and the selection scope switch needs a selection to limit to or a scope to take off.
 	private void UpdateStates()
