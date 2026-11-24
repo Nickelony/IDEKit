@@ -125,7 +125,9 @@ thousand children costs one splice and no rebuild.
 - **A decoration marks a row without changing the item.** A `TreeListDecoration` gives a row a kind, such as
   `Dimmed`, a short badge and a tooltip, and says whether the folders above show its kind. The descriptor of an item
   can carry one, and an `ITreeListDecorationSource<TKey>` that the controller takes supplies one for a key, so a
-  package that knows only paths decorates a file tree.
+  package that knows only paths decorates a file tree. A burst of `DecorationsChanged`, such as one for each item
+  whose status changed, raises `StateChanged` once, after the turn that raised it, and a read of the rows sees the new
+  decorations at once.
 - **A decoration of the source replaces the one of the item.** A change of the source repaints the rows and reloads no
   folder. The [file tree filtering design](FileTreeFilteringDesign.md#4-the-row-decoration) says how a version control
   source plugs in.
