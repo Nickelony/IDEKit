@@ -104,4 +104,38 @@ public sealed class TreeListViewHeldRowsTests
 
 		Assert.AreSequenceEqual(["C"], [.. host.Controller.SelectedKeys]);
 	}
+
+	[TestMethod]
+	public void ADropHitOnALoadingRowThatMovedWithItsFolder_FollowsTheFolderToItsLiveIndex()
+	{
+		var source = new GatedViewSource();
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
+
+		// The view draws the loading row of B at its fourth row, and the live list holds it one row further down.
+		DropHit hit = host.View.HitAt(x: 100.0, y: ViewTestHost.RowY(3));
+
+		Assert.AreEqual(4, hit.ItemIndex);
+	}
+
+	[TestMethod]
+	public void ADropHitOnALoadingRowThatLeftTheList_IsNoRow()
+	{
+		var source = new GatedViewSource();
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
+
+		// The loading row of A is drawn at the second row, and A answered, so no loading row stands below it any more.
+		Assert.AreEqual(DropHit.None, host.View.HitAt(x: 100.0, y: ViewTestHost.RowY(1)));
+	}
+
+	[TestMethod]
+	public void ADropHitOnALoadingRowOutsideAHold_IsTheRowItself()
+	{
+		var source = new GatedViewSource();
+		using var host = new ViewTestHost(GatedViewSource.HeldRoots, height: 8 * ViewTestHost.RowHeight, gated: source);
+
+		_ = host.Controller.ExpandAsync("B");
+
+		// The rows are A, B, the loading row of B and C, and the view draws what the list holds.
+		Assert.AreEqual(2, host.View.HitAt(x: 100.0, y: ViewTestHost.RowY(2)).ItemIndex);
+	}
 }

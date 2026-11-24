@@ -979,7 +979,7 @@ public sealed partial class TreeListView : IDisposable
 		}
 	}
 
-	private DropHit HitAt(double x, double y)
+	internal DropHit HitAt(double x, double y)
 	{
 		int row = RowAt(y);
 
