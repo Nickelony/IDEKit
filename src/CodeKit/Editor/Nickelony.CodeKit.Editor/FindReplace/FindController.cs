@@ -287,6 +287,32 @@ public sealed class FindController
 		return Settle(index < 0 ? _matches.Count - 1 : index);
 	}
 
+	/// <summary>Tells whether <see cref="MoveToNext"/> would select a match after a selection without wrapping.</summary>
+	/// <param name="selection">The selection of the editor.</param>
+	/// <returns><see langword="false"/> when no match follows the selection, so the next step wraps or leaves the text.</returns>
+	public bool HasNext(TextRange selection)
+	{
+		int index = FirstIndexAtOrAfter(selection.EndOffset);
+
+		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
+			index++;
+
+		return index >= 0 && index < _matches.Count;
+	}
+
+	/// <summary>Tells whether <see cref="MoveToPrevious"/> would select a match before a selection without wrapping.</summary>
+	/// <param name="selection">The selection of the editor.</param>
+	/// <returns><see langword="false"/> when no match precedes the selection, so the next step wraps or leaves the text.</returns>
+	public bool HasPrevious(TextRange selection)
+	{
+		int index = LastIndexEndingAtOrBefore(selection.Offset);
+
+		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
+			index--;
+
+		return index >= 0;
+	}
+
 	/// <summary>
 	/// Makes the first match that starts at or after an offset current, wrapping to the first match of the text.
 	/// </summary>

@@ -32,14 +32,14 @@ public sealed class FindBarLabelsTests
 			("Find in Selection", labels.SelectionScopeTooltip),
 			("Toggle Replace", labels.ReplaceToggleName),
 			("Toggle Replace", labels.ReplaceToggleTooltip),
-			("Previous Match", labels.PreviousName),
-			("Previous Match", labels.PreviousTooltip),
-			("Next Match", labels.NextName),
-			("Next Match", labels.NextTooltip),
+			("Find Previous", labels.PreviousName),
+			("Find Previous", labels.PreviousTooltip),
+			("Find Next", labels.NextName),
+			("Find Next", labels.NextTooltip),
 			("Close", labels.CloseName),
 			("Close", labels.CloseTooltip),
-			("Replace", labels.ReplaceName),
-			("Replace", labels.ReplaceTooltip),
+			("Replace Next", labels.ReplaceName),
+			("Replace Next", labels.ReplaceTooltip),
 			("Replace All", labels.ReplaceAllName),
 			("Replace All", labels.ReplaceAllTooltip),
 			("Searching...", labels.Searching),
@@ -63,6 +63,25 @@ public sealed class FindBarLabelsTests
 			("Ctrl+Alt+Enter", labels.ReplaceAllKeyText),
 			("?", labels.UnknownPosition),
 			("+", labels.MoreMatchesSuffix),
+			("Find Next options", labels.FindNextMenuName),
+			("Find All", labels.FindAllName),
+			("Find All", labels.FindAllTooltip),
+			("", labels.FindAllKeyText),
+			("Clear", labels.ClearName),
+			("Clear", labels.ClearTooltip),
+			("Search history", labels.FindHistoryName),
+			("Recent searches", labels.FindHistoryTooltip),
+			("Replace history", labels.ReplaceHistoryName),
+			("Recent replacements", labels.ReplaceHistoryTooltip),
+			("Alt+Down", labels.HistoryKeyText),
+			("Search scope", labels.ScopeName),
+			("Search scope", labels.ScopeTooltip),
+			("Current block ({0})", labels.ScopeBlockFormat),
+			("Selection", labels.ScopeSelectionText),
+			("Current document", labels.ScopeDocumentText),
+			("All open documents", labels.ScopeOpenDocumentsText),
+			("Current project", labels.ScopeProjectText),
+			("Resize the find widget", labels.ResizeName),
 		];
 
 		foreach ((string expected, string actual) in texts)
@@ -100,6 +119,7 @@ public sealed class FindBarLabelsTests
 		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { ReplaceTooLargeFormat = "{x}" });
 		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { ReplaceTooLargeFormat = "Zu gross: {1}" });
 		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { TooltipWithKeyFormat = "{0} ({2})" });
+		Assert.ThrowsExactly<ArgumentException>(() => FindBarLabels.Default with { ScopeBlockFormat = "{0} {1}" });
 
 		FindBarLabels labels = FindBarLabels.Default with { MatchPositionFormat = "{1} / {0}" };
 

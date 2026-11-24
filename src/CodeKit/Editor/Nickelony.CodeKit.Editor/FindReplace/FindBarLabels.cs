@@ -30,14 +30,14 @@ public sealed record FindBarLabels
 	private string _selectionScopeTooltip = "Find in Selection";
 	private string _replaceToggleName = "Toggle Replace";
 	private string _replaceToggleTooltip = "Toggle Replace";
-	private string _previousName = "Previous Match";
-	private string _previousTooltip = "Previous Match";
-	private string _nextName = "Next Match";
-	private string _nextTooltip = "Next Match";
+	private string _previousName = "Find Previous";
+	private string _previousTooltip = "Find Previous";
+	private string _nextName = "Find Next";
+	private string _nextTooltip = "Find Next";
 	private string _closeName = "Close";
 	private string _closeTooltip = "Close";
-	private string _replaceName = "Replace";
-	private string _replaceTooltip = "Replace";
+	private string _replaceName = "Replace Next";
+	private string _replaceTooltip = "Replace Next";
 	private string _replaceAllName = "Replace All";
 	private string _replaceAllTooltip = "Replace All";
 	private string _searching = "Searching...";
@@ -61,6 +61,25 @@ public sealed record FindBarLabels
 	private string _replaceAllKeyText = "Ctrl+Alt+Enter";
 	private string _unknownPosition = "?";
 	private string _moreMatchesSuffix = "+";
+	private string _findNextMenuName = "Find Next options";
+	private string _findAllName = "Find All";
+	private string _findAllTooltip = "Find All";
+	private string _findAllKeyText = "";
+	private string _clearName = "Clear";
+	private string _clearTooltip = "Clear";
+	private string _findHistoryName = "Search history";
+	private string _findHistoryTooltip = "Recent searches";
+	private string _replaceHistoryName = "Replace history";
+	private string _replaceHistoryTooltip = "Recent replacements";
+	private string _historyKeyText = "Alt+Down";
+	private string _scopeName = "Search scope";
+	private string _scopeTooltip = "Search scope";
+	private string _scopeBlockFormat = "Current block ({0})";
+	private string _scopeSelectionText = "Selection";
+	private string _scopeDocumentText = "Current document";
+	private string _scopeOpenDocumentsText = "All open documents";
+	private string _scopeProjectText = "Current project";
+	private string _resizeName = "Resize the find widget";
 
 	/// <summary>The English texts.</summary>
 	public static FindBarLabels Default { get; } = new();
@@ -249,7 +268,7 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The name that assistive technology reads for the previous match button; defaults to <c>Previous Match</c>.
+	/// The name that assistive technology reads for the previous match button; defaults to <c>Find Previous</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousName
@@ -259,8 +278,8 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The tooltip of the previous match button, to which the bar appends its key, as in "Previous Match (Shift+F3)";
-	/// defaults to <c>Previous Match</c>.
+	/// The tooltip of the previous match button, to which the bar appends its key, as in "Find Previous (Shift+F3)";
+	/// defaults to <c>Find Previous</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousTooltip
@@ -270,7 +289,7 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The name that assistive technology reads for the next match button; defaults to <c>Next Match</c>.
+	/// The name that assistive technology reads for the next match button; defaults to <c>Find Next</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NextName
@@ -280,8 +299,8 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The tooltip of the next match button, to which the bar appends its key, as in "Next Match (F3)"; defaults to
-	/// <c>Next Match</c>.
+	/// The tooltip of the next match button, to which the bar appends its key, as in "Find Next (F3)"; defaults to
+	/// <c>Find Next</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NextTooltip
@@ -310,7 +329,7 @@ public sealed record FindBarLabels
 
 	/// <summary>
 	/// The name that assistive technology reads for the replace button, to which the bar appends <see cref="ReplaceKeyText"/>
-	/// through <see cref="TooltipWithKeyFormat"/>, so the button and the replace box hold two names; defaults to <c>Replace</c>.
+	/// through <see cref="TooltipWithKeyFormat"/>, so the button and the replace box hold two names; defaults to <c>Replace Next</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ReplaceName
@@ -320,8 +339,8 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The tooltip of the replace button, to which the bar appends its key, as in "Replace (Enter)"; defaults to
-	/// <c>Replace</c>.
+	/// The tooltip of the replace button, to which the bar appends its key, as in "Replace Next (Enter)"; defaults to
+	/// <c>Replace Next</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ReplaceTooltip
@@ -557,5 +576,159 @@ public sealed record FindBarLabels
 	{
 		get => _moreMatchesSuffix;
 		init => _moreMatchesSuffix = value ?? throw new ArgumentNullException(nameof(MoreMatchesSuffix));
+	}
+	/// <summary>The name that assistive technology reads for the arrow of the split button that holds the find next, find previous and find all commands; defaults to <c>Find Next options</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string FindNextMenuName
+	{
+		get => _findNextMenuName;
+		init => _findNextMenuName = value ?? throw new ArgumentNullException(nameof(FindNextMenuName));
+	}
+
+	/// <summary>The name that assistive technology reads for the find all command of the split button menu; defaults to <c>Find All</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string FindAllName
+	{
+		get => _findAllName;
+		init => _findAllName = value ?? throw new ArgumentNullException(nameof(FindAllName));
+	}
+
+	/// <summary>The tooltip of the find all command of the split button menu; defaults to <c>Find All</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string FindAllTooltip
+	{
+		get => _findAllTooltip;
+		init => _findAllTooltip = value ?? throw new ArgumentNullException(nameof(FindAllTooltip));
+	}
+
+	/// <summary>The key text that the tooltip of the find all command names; empty for a command that has no key; defaults to an empty text.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string FindAllKeyText
+	{
+		get => _findAllKeyText;
+		init => _findAllKeyText = value ?? throw new ArgumentNullException(nameof(FindAllKeyText));
+	}
+
+	/// <summary>The name that assistive technology reads for the button that clears the query; defaults to <c>Clear</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ClearName
+	{
+		get => _clearName;
+		init => _clearName = value ?? throw new ArgumentNullException(nameof(ClearName));
+	}
+
+	/// <summary>The tooltip of the button that clears the query; defaults to <c>Clear</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ClearTooltip
+	{
+		get => _clearTooltip;
+		init => _clearTooltip = value ?? throw new ArgumentNullException(nameof(ClearTooltip));
+	}
+
+	/// <summary>The name that assistive technology reads for the button that opens the recent queries; defaults to <c>Search history</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string FindHistoryName
+	{
+		get => _findHistoryName;
+		init => _findHistoryName = value ?? throw new ArgumentNullException(nameof(FindHistoryName));
+	}
+
+	/// <summary>The tooltip of the button that opens the recent queries; defaults to <c>Recent searches</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string FindHistoryTooltip
+	{
+		get => _findHistoryTooltip;
+		init => _findHistoryTooltip = value ?? throw new ArgumentNullException(nameof(FindHistoryTooltip));
+	}
+
+	/// <summary>The name that assistive technology reads for the button that opens the recent replacements; defaults to <c>Replace history</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ReplaceHistoryName
+	{
+		get => _replaceHistoryName;
+		init => _replaceHistoryName = value ?? throw new ArgumentNullException(nameof(ReplaceHistoryName));
+	}
+
+	/// <summary>The tooltip of the button that opens the recent replacements; defaults to <c>Recent replacements</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ReplaceHistoryTooltip
+	{
+		get => _replaceHistoryTooltip;
+		init => _replaceHistoryTooltip = value ?? throw new ArgumentNullException(nameof(ReplaceHistoryTooltip));
+	}
+
+	/// <summary>The key text that the tooltip of a history button names; defaults to <c>Alt+Down</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string HistoryKeyText
+	{
+		get => _historyKeyText;
+		init => _historyKeyText = value ?? throw new ArgumentNullException(nameof(HistoryKeyText));
+	}
+
+	/// <summary>The name that assistive technology reads for the list of scopes; defaults to <c>Search scope</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ScopeName
+	{
+		get => _scopeName;
+		init => _scopeName = value ?? throw new ArgumentNullException(nameof(ScopeName));
+	}
+
+	/// <summary>The tooltip of the list of scopes; defaults to <c>Search scope</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ScopeTooltip
+	{
+		get => _scopeTooltip;
+		init => _scopeTooltip = value ?? throw new ArgumentNullException(nameof(ScopeTooltip));
+	}
+
+	/// <summary>The composite format of the scope of the block around the caret, where <c>{0}</c> is the name of the block; defaults to <c>Current block ({0})</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
+	public string ScopeBlockFormat
+	{
+		get => _scopeBlockFormat;
+		init => _scopeBlockFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ScopeBlockFormat)), nameof(ScopeBlockFormat), 1);
+	}
+
+	/// <summary>The text of the scope of the selected lines; defaults to <c>Selection</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ScopeSelectionText
+	{
+		get => _scopeSelectionText;
+		init => _scopeSelectionText = value ?? throw new ArgumentNullException(nameof(ScopeSelectionText));
+	}
+
+	/// <summary>The text of the scope of the whole document; defaults to <c>Current document</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ScopeDocumentText
+	{
+		get => _scopeDocumentText;
+		init => _scopeDocumentText = value ?? throw new ArgumentNullException(nameof(ScopeDocumentText));
+	}
+
+	/// <summary>The text of the scope of every open document; defaults to <c>All open documents</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ScopeOpenDocumentsText
+	{
+		get => _scopeOpenDocumentsText;
+		init => _scopeOpenDocumentsText = value ?? throw new ArgumentNullException(nameof(ScopeOpenDocumentsText));
+	}
+
+	/// <summary>The text of the scope of the files of the project; defaults to <c>Current project</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ScopeProjectText
+	{
+		get => _scopeProjectText;
+		init => _scopeProjectText = value ?? throw new ArgumentNullException(nameof(ScopeProjectText));
+	}
+
+	/// <summary>The name that assistive technology reads for the grip that sets the width of the bar; defaults to <c>Resize the find widget</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string ResizeName
+	{
+		get => _resizeName;
+		init => _resizeName = value ?? throw new ArgumentNullException(nameof(ResizeName));
 	}
 }

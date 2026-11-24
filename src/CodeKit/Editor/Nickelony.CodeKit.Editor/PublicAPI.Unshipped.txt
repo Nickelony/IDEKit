@@ -1891,3 +1891,112 @@ override Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ToString() -> string
 static Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.Default.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
 static Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? left, Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? right) -> bool
 static Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.operator ==(Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? left, Nickelony.CodeKit.Editor.FindReplace.FindBarLabels? right) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ClearName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ClearName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ClearTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ClearTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllKeyText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllKeyText.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindHistoryName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindHistoryName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindHistoryTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindHistoryTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindNextMenuName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindNextMenuName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.HistoryKeyText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.HistoryKeyText.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceHistoryName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceHistoryName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceHistoryTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceHistoryTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ResizeName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ResizeName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeBlockFormat.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeBlockFormat.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeDocumentText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeDocumentText.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeName.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeName.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeOpenDocumentsText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeOpenDocumentsText.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeProjectText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeProjectText.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeSelectionText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeSelectionText.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeTooltip.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ScopeTooltip.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarState
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.<Clone>$() -> Nickelony.CodeKit.Editor.FindReplace.FindBarState!
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.Deconstruct(out Nickelony.CodeKit.Editor.FindReplace.FindQuery Query, out string! ReplaceText, out bool PreserveCase, out Nickelony.CodeKit.Editor.FindReplace.FindScopeKind Scope) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.Equals(Nickelony.CodeKit.Editor.FindReplace.FindBarState? other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.FindBarState(Nickelony.CodeKit.Editor.FindReplace.FindQuery Query, string! ReplaceText, bool PreserveCase, Nickelony.CodeKit.Editor.FindReplace.FindScopeKind Scope) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.PreserveCase.get -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.PreserveCase.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.Query.get -> Nickelony.CodeKit.Editor.FindReplace.FindQuery
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.Query.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.ReplaceText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.ReplaceText.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.Scope.get -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindBarState.Scope.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBlock
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.Deconstruct(out string! Name, out Nickelony.CodeKit.Text.TextRange Range) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.Equals(Nickelony.CodeKit.Editor.FindReplace.FindBlock other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.FindBlock() -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.FindBlock(string! Name, Nickelony.CodeKit.Text.TextRange Range) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.Name.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.Name.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.FindReplace.FindBlock.Range.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.HasNext(Nickelony.CodeKit.Text.TextRange selection) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindController.HasPrevious(Nickelony.CodeKit.Text.TextRange selection) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindHistory
+Nickelony.CodeKit.Editor.FindReplace.FindHistory.Add(string! text) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindHistory.Capacity.get -> int
+Nickelony.CodeKit.Editor.FindReplace.FindHistory.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.FindReplace.FindHistory.Clear() -> void
+Nickelony.CodeKit.Editor.FindReplace.FindHistory.FindHistory(int capacity = 20) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindHistory.Items.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Editor.FindReplace.FindHistory.Load(System.Collections.Generic.IEnumerable<string!>! items) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindScopeKind.CurrentBlock = 0 -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindScopeKind.CurrentDocument = 2 -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindScopeKind.OpenDocuments = 3 -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindScopeKind.Project = 4 -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindScopeKind.Selection = 1 -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindScopeKindExtensions
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.<Clone>$() -> Nickelony.CodeKit.Editor.FindReplace.FindScopeOption!
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.Deconstruct(out Nickelony.CodeKit.Editor.FindReplace.FindScopeKind Kind, out string! Label) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.Equals(Nickelony.CodeKit.Editor.FindReplace.FindScopeOption? other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.FindScopeOption(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind Kind, string! Label) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.Kind.get -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.Kind.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.Label.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.Label.init -> void
+Nickelony.CodeKit.Editor.FindReplace.IFindHost
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.FindAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, Nickelony.CodeKit.Text.TextRange? range) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.GetBlock(int offset) -> Nickelony.CodeKit.Editor.FindReplace.FindBlock?
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.ReplaceAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state) -> System.Threading.Tasks.Task<int>!
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.StepAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool forward) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.Supports(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind) -> bool
+const Nickelony.CodeKit.Editor.FindReplace.FindHistory.DefaultCapacity = 20 -> int
+override Nickelony.CodeKit.Editor.FindReplace.FindBarState.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.FindReplace.FindBarState.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.FindReplace.FindBarState.ToString() -> string!
+override Nickelony.CodeKit.Editor.FindReplace.FindBlock.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.ToString() -> string!
+static Nickelony.CodeKit.Editor.FindReplace.FindBarState.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindBarState? left, Nickelony.CodeKit.Editor.FindReplace.FindBarState? right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindBarState.operator ==(Nickelony.CodeKit.Editor.FindReplace.FindBarState? left, Nickelony.CodeKit.Editor.FindReplace.FindBarState? right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindBlock.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindBlock left, Nickelony.CodeKit.Editor.FindReplace.FindBlock right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindBlock.operator ==(Nickelony.CodeKit.Editor.FindReplace.FindBlock left, Nickelony.CodeKit.Editor.FindReplace.FindBlock right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindScopeKindExtensions.SpansDocuments(this Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindScopeOption? left, Nickelony.CodeKit.Editor.FindReplace.FindScopeOption? right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindScopeOption.operator ==(Nickelony.CodeKit.Editor.FindReplace.FindScopeOption? left, Nickelony.CodeKit.Editor.FindReplace.FindScopeOption? right) -> bool
+~override Nickelony.CodeKit.Editor.FindReplace.FindBlock.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.FindReplace.FindBlock.ToString() -> string
