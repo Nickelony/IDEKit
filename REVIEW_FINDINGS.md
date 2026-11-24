@@ -1393,3 +1393,90 @@ reverted after the run, shows that each new test fails without its fix, and the 
 - **Test count.** The full run of the solution, built with `--no-incremental`, reported 29,169 passed, 110 skipped and 2 failed tests in 102 test projects, and no run was aborted. The two failures were the guards above; after the move
   `Nickelony.Repository.Tests` passes with 293 tests, and the UserPipes (32), Commands.Mcp (294) and SingleInstance (62, 3 skipped) projects pass, so the tree has 29,171 passed and no failed test.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.73` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.73 (Opus)
+
+Independent review of `3b6164e1d..6639744c8` (9 code commits and the record). Read the full diff, ran the touched test projects, and ran
+throwaway mutations of the source and of one test (each reverted with `git checkout` or a copy, the file touched after the revert, and the
+projects run again clean). No code change is committed. Line numbers are those of `6639744c8`.
+
+### Verdicts on the findings of preview.72
+
+1. **Fixed.** `ShowSummary` publishes the live setting before the text (`FindBar.Common.cs:506`), the template path does the same
+   (`:360`), and WPF raises its event after the text in `RaiseSummaryChanged`. Moving the setting back after the text fails
+   `Counter_EachNameIsAnnouncedByItsOwnState_ResultsOfTheQueryOnly`; the WPF find bar classes pass either way, as they should.
+2. **Fixed.** `SendAsync` calls `VerifyServer` after the connect (`SingleInstanceGate.cs:260`). Deleting the call fails the squatter
+   test (by its 30 s timeout, since the squatter never acknowledges; see new finding 4).
+3. **Fixed for the relay and the closer; the hand-over keeps a gap (new finding 1).** `VerifyWindowsServer` maps a failed read to
+   `UnauthorizedAccessException` with the read as the inner exception (`UserPipe.cs:223`); a failed read of the client level maps there
+   too, which fails closed. Disabling the mapping fails `VerifyServer_ALabelThatCannotBeRead_IsRefusedAsUnverifiable` (error 233). The
+   relay and the closer keep their contracts (exit 1 with a sentence; `Failed`). The new `InvalidOperationException` catches are needed:
+   with them disabled, the runtime's owner check inside `ConnectAsync` (`NamedPipeClientStream.ValidateRemotePipeUser` through
+   `NativeObjectSecurity.CreateInternal`) escapes as "The pipe has been disconnected." when the server hangs up first. They swallow
+   nothing they should not: no codec of the single-instance library throws the type, the relay's catch covers only the connect and the
+   check, and the one subclass that could also land there, `ObjectDisposedException`, needs a dispose of the local client, which nothing
+   does.
+4. **Fixed.** Deleting `UserPipe.VerifyServer(client)` in the closer fails
+   `RequestAsync_WhenAProcessOfLowIntegrityServesTheClosePipe_FailsAndNeverWritesTheRequest`, at its 1 minute timeout rather than by an
+   assertion, because the squatter never answers (new finding 4).
+5. **Fixed.** Both content alignments are `Center` (`BreadcrumbBar.xaml:39-40`). Removing the vertical setter fails
+   `Segment_WithoutAnIconBesideOneWithATallIcon_KeepsItsNameInTheMiddle` in WPF; the shared test passes in Avalonia, whose segments keep the
+   alignment of the theme.
+6. **Fixed.** The remark of `UserPipe` now says what the kernel does; the remark of the fake squatter says why it labels after creation.
+7. **Fixed.** The key is a value tuple with ordinal string equality, so no separator exists to collide. By reading, the old joined key
+   would fail the first assertion of `RefusalHold_NeverMixesTheTwoNames_WhateverCharactersTheyHold` (both pairs join to `a\u0001b\u0001c`);
+   that mutation was not run.
+8. **Fixed.** `Record` removes the expired holds under the lock before it adds one, with the same `<= 0` test as `GetRemaining`; removing
+   the prune fails `RefusalHold_DropsTheHoldsThatAreOverWhenItRecordsAnother_ForTheLifeOfTheServer`. The lock covers `Record`,
+   `GetRemaining` and `Count`; the clock is the monotonic timestamp of the `TimeProvider`, and the tool set and its sessions share the one
+   tracker on `TimeProvider.System`, so no session mixes clocks.
+9. **Fixed.** The access-check test is a real check: the DACL of the server end grants the user `FullControl`, so the denial of both the
+   write open and the new instance on the low thread comes from the label, and the same client connects at the level of the process. The
+   relay test lost the debugging message and the unused task.
+10. **Fixed.** One blank line is left.
+11. **Fixed.** `DangerousAddRef` sits inside the `try` with `isReferenced` checked in the `finally` (`UserPipe.cs:167-179`), the canonical
+    pairing: a closed handle throws `ObjectDisposedException` (an `InvalidOperationException`, which every caller handles) with nothing to
+    release, and every later path (the read, the mapping, the refusal) releases once. `OfCurrentProcess` opens the process token with
+    `TOKEN_QUERY` and closes it in a `finally`. With the old `WindowsIdentity.GetCurrent()` restored,
+    `OfCurrentProcess_OnAThreadOfLowIntegrity_ReportsTheLevelOfTheProcess` fails, so the test pins the token of the process.
+
+### New findings
+
+1. **Low. A server of this user that disconnects at once ends the hand-over as `HeldByAnotherOwner`, not `Failed`.** The read that fails
+   after `DisconnectNamedPipe` becomes an `UnauthorizedAccessException`, which `SendAsync` maps to `HeldByAnotherOwner`
+   (`SingleInstanceGate.cs:280`), the outcome after which "the instance can start without the gate". Narrowing the assertion of
+   `AServerThatHangsUpAtOnce_EndsTheHandOverAsFailed_InsteadOfFaulting_EverySingleTime` (`SingleInstanceGateTests.cs:248`) to `Failed`
+   alone failed in round 0 with `HeldByAnotherOwner`. So the record ("the hand-over answers `Failed`") and the test name are wrong, and the
+   test accepts both outcomes, so it pins only that the hand-over does not fault. The owner of the library never disconnects: with `Dispose`
+   in place of `Disconnect`, all 400 rounds ended as `Failed`. The case therefore needs a foreign server of the same user at medium
+   integrity, which is trusted anyway, and its impact is a second window instead of a hand-over. Related doc gap: the doc of the outcome
+   (`SingleInstanceSendOutcome.cs:24`) and the table of `docs/SingleInstanceGuide.md` still say only "another user or an elevated process",
+   and neither names the low-integrity squatter that the remark of `SendAsync` now names. Fix: in `SendAsync`, map an
+   `UnauthorizedAccessException` whose inner exception is the failed read to `Failed` (or have `VerifyServer` throw a distinguishable
+   type for an unverifiable server), make the test expect `Failed` alone, and add the squatter to the enum doc and the guide table.
+2. **Low (tests). The relay race test does not pin its catch in a run of the whole project.** With the relay's `InvalidOperationException`
+   catch disabled (`CommandMcpRelay.cs:89`), `AServerThatHangsUpAtOnce_EndsTheRelayWithOneAndASentence_EverySingleTime`
+   (`CommandMcpRelayTests.cs:220`) failed in each of five filtered runs, but the whole project passed three times (294 passed): under the
+   load of the other tests every round of the relay loses the race on the label read and none on the owner check. The closer and gate race
+   tests did fail in a run of their whole project. Fix: run the relay race apart (`[DoNotParallelize]`) and with more rounds, or give it a
+   deterministic hook, and say in the record that it pins the catch only when it runs alone.
+3. **Nit. The relay names the wrong cause for a hang-up seen by the label check.** A server that hangs up after the owner check reaches the
+   `UnauthorizedAccessException` catch (`CommandMcpRelay.cs:81`), whose sentence says the pipe "is not open to the current user or is
+   served by a process of lower integrity"; only the earlier hang-up gets "closed the connection at once". The exit code is right. Fix:
+   use the hang-up sentence when `exception.InnerException is InvalidOperationException`.
+4. **Nit (tests). The squatter tests of the gate and the closer fail by timeout, not by assertion.** Without the check, the gate test waits
+   out its 30 s timeout and the closer test its 1 minute timeout. Fix: a short bounded read on the squatter, or a small answer timeout in
+   the closer test, so the failure says what the squatter received.
+5. **Nit.** The Avalonia `RaiseSummaryChanged(bool announce) { }` (`Avalonia/FindReplace/FindBar.cs:124`) keeps an unused parameter so the
+   shared call compiles; a `partial void` pair would state that intent.
+
+### Checked and sound
+
+- The level of the client comes from `OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY)`, which the low-integrity thread of the test may
+  open because the DACL of the token names the same user and a read passes the label. A thread that impersonated another user could be
+  denied, which then fails closed; no caller does that.
+- The closer keeps `TimeoutException` and cancellation ahead of the widened catch, so their outcomes are unchanged.
+- The live-region fix also sets the `AccessibilityView` before the name, so the Avalonia peer joins the content view before it announces.
+- **Test runs on this tree (all clean after the reverts):** UserPipes 32, Commands.Mcp 294, SingleInstance 62 (3 skipped); find bar classes
+  WPF 89 and Avalonia 89; breadcrumb classes WPF 34 and Avalonia 32; `Nickelony.Repository.Tests` after this record; all passed.
+- Not checked: a real low-integrity process, a screen reader run, and the breadcrumb in a window.
