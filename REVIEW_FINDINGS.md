@@ -2397,3 +2397,105 @@ code change is committed. Line numbers are those of `9c0c36276`.
 
 - The full solution run and the pack.
 - The race of the old TextMate test, which I explained from the code and did not reproduce.
+
+### Verification of the preview.79 test follow-up (Opus)
+
+Independent check of `695377b9a` (tests, a comment and the record; no version bump). Read the diff and the note it added, read
+the drain at `ProcessRunner.cs:131-149` and `:263-282`, the fake handle, and the range mapping at
+`TextMateHighlightingSession.cs:357-383`, and ran mutations of the source. Each mutation was reverted with `git checkout`, the file
+touched, the project rebuilt, and the suite run again clean. No code change is committed.
+
+**Verdict: the two test gaps are closed. Both new tests pin what they claim, and none of them flaked. Three nits remain, none
+blocking.**
+
+#### Verdicts
+
+1. **The untagged drain test: closes new finding 1 of the preview.79 verification.**
+   - **What it does.** `RunAsync_TokenCanceledDuringOutputDrain_KeepsTheOutputThatArrivesAfterTheCancellation`
+     (`ProcessRunnerTests.cs:706-731`) has no category. A registration on the caller's token releases the held standard output
+     100 ms after the cancellation through `FakeProcessHandle.ReleaseStandardOutput` (`FakeProcessHandle.cs:140`). The drain grace
+     period is 30 s, so the release comes well before the period ends. The test asserts `Exited`, `"late output"` and no tree kill.
+   - **Mutation: the drain honors the token.** I linked the caller's token into the standard-output read at `ProcessRunner.cs:135`,
+     which is the mutation of the preview.79 finding. The default run failed 1 of 279 tests, and the failure was this test, on
+     `Assert.AreEqual("late output", result.StandardOutput)`, in 109 ms. Under a name filter the tagged
+     `KeepsTheDrainGracePeriodOfItsOwn` failed too, and `OutcomeStaysExited` stayed green, as expected. Killed.
+   - **Bounds.** A drain that never ends is still bounded: the 30 s period returns null, and the test then fails on the output.
+2. **The TextMate tests: close new finding 2 of the preview.79 verification.**
+   - **Insert test.** `LinesChanged_AfterATokenizerPass_NamesTheLinesItReached` waits for the pass of `Start` before it subscribes,
+     waits under the 30 s guard for an event, waits for the pass again, and then asserts two things. One range must cover line 0,
+     and no range may end past `Document.LineCount`.
+   - **Fallback test.** `LinesChanged_ANotificationWithoutRangesOrWithAZeroBasedOne_CoversTheWholeDocument` drives the listener
+     directly with three notifications: no ranges, `Range(0, 1)` and `Range(2, 3)`. It asserts `0..int.MaxValue - 1` for the first
+     two and `1..2` for the third.
+   - **Mutations.** Each ran in WPF and in Avalonia, with the same result in both.
+
+     | Mutation of `TextMateHighlightingSession.cs` | Insert test | Fallback test | Rest of the 123 |
+     |---|---|---|---|
+     | Raise `(999, 999)` for every notification | failed | failed | green |
+     | Fallback end `lastLineIndex = 5` | passed | failed | green |
+     | No `- 1` on either bound (off by one) | failed | failed | green |
+     | No `- 1` on the first bound only (3 runs each) | failed every run | failed every run | green |
+     | Zero-based range check removed | passed | failed | green |
+
+   - **Stale events.** The first-bound mutation shows that a stale event of the initial pass does not meet the "covers line 0"
+     assertion, which was the concern of the preview.79 probe. The insert test failed in all six runs of that mutation.
+3. **The `BeginUpdate` rewrap: the text is unchanged.** With the comment markers and whitespace stripped, the old and the new
+   remarks have the same MD5 hash. See new finding 1 for the layout.
+4. **The record.** The counts in the note match my runs (Subprocess 266 passed and 13 skipped, TextMate 123 each), and so do the
+   mutation claims. See new finding 3.
+
+#### New findings
+
+1. **Nit (format). The rewrapped remarks of `BeginUpdate` still fail the repository's doc layout rule.**
+   - **Where.** `CommandSurface.cs:230-236`, reported at `:238`.
+   - **Scenario.** The build of `Nickelony.Toolkit.Commands.Surface` still reports `ZA0901` ("Lay out the documentation comment of
+     this member") for `BeginUpdate`, as it did before the rewrap. It is one of only two `ZA0901` warnings in the project; the
+     other is at `SurfaceCommand.cs:46`.
+     - Lines 230 and 232 are 121 characters with one tab, so they are 124 columns wide at `tab_width = 4`. That is over
+       `stanza_doc_max_line_length = 120`.
+     - Lines 230, 231 and 234 end on "so", "the" and "that", which are in `stanza_doc_weak_line_end_words`.
+   - **Fix.** Rewrap the paragraph to 120 columns with no line that ends on a weak word, or apply the `ZA0901` code fix.
+2. **Nit (format). The new using and one new assertion of `TextMateHighlightingSessionTests.cs` break the local rules.**
+   - **Where.** `TextMateHighlightingSessionTests.cs:1` and `:123`.
+   - **Scenario.**
+     - `using TextMateSharp.Model;` was added above the `Nickelony.*` usings, so the block is not sorted. `dotnet csharpier check`
+       reports the file as not formatted at line 1, and the product file `TextMateHighlightingSession.cs` lists `TextMateSharp.*`
+       after `Nickelony.*`.
+     - The build reports a new `ZA0001` ("Add a blank line before this multi-line construct") at `:123`. That line is the
+       multi-line `Assert.IsTrue` that follows the one-line assertion.
+     - The test spells `TextMateSharp.Model.Range` in full to avoid `System.Range`. The product uses the alias
+       `ModelRange = TextMateSharp.Model.Range`, which would read better here too.
+   - **Fix.** Move the using below `Nickelony.Toolkit.ColorSpaces`, add the blank line before `:123`, and consider the alias.
+3. **Nit (record). The follow-up note promises a Repository run "below" that the record did not have, and it sits above the
+   verification it answers.**
+   - **Where.** `REVIEW_FINDINGS.md`, the last bullet of the follow-up in the preview.79 batch section.
+   - **Scenario.** The note says that the Repository tests "are rerun below", but no later entry recorded that run before this one.
+     The note also sits inside the preview.79 batch section, above "## Verification of preview.79 (Opus)", although it answers
+     that verification.
+   - **Fix.** None needed beyond this entry, which records the run. Later follow-ups can go after the verification they answer.
+
+#### Flakiness
+
+- **Loop.** I ran each new test 5 times in a row: the Subprocess test by name, and `Name~LinesChanged_` in both TextMate projects.
+  All 15 runs passed. The Subprocess test took 218 to 241 ms per run.
+- **Parallel.** I ran the projects of the table below at the same time, with `--no-build` after a sequential build so that
+  builds could not race on shared outputs. Every project passed.
+- **Timing.** The drain test keeps the 100 ms cancellation after the exit wait of the existing `RunCanceledDuringTheDrainAsync`.
+  The release comes 100 ms after the cancellation, against a 30 s drain, so load would have to delay it by almost 30 s to turn
+  the test red.
+
+#### Test runs on this tree (all clean after the reverts)
+
+| Project | Passed | Skipped |
+|---|---|---|
+| Subprocess | 266 | 13 |
+| TextMate WPF | 123 | 0 |
+| TextMate Avalonia | 123 | 0 |
+| `Nickelony.Repository.Tests` (parallel run, before this entry) | 293 | 0 |
+
+- **`Nickelony.Repository.Tests` after this entry:** 293 passed.
+
+#### Not checked
+
+- The full solution run and the pack. The commit does not change the version.
+- `CA1822` on `RunCanceledDuringTheDrainAsync` (`ProcessRunnerTests.cs:744`) predates this commit; I only noted it.
