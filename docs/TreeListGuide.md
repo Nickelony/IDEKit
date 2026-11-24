@@ -60,8 +60,12 @@ the data and the controller never changes it.
   context of the creating thread, and throws an `InvalidOperationException` when that thread has none. A console application,
   for example, passes a `DedicatedThreadDispatcher`.
 - **A late answer is dropped.** A load that a newer reload superseded changes no row.
-- **A change of the source raises `StateChanged` once.** A `Reset` that reloads and expands hundreds of folders reports
-  one change of the rows after the last of them, and the rows that a handler reads then are the new ones.
+- **A change of the source raises `StateChanged` once.** A `Reset` that reloads and expands hundreds of folders whose
+  children the source holds in memory reports one change of the rows after the last of them.
+- **Folders that load on demand are published together.** The answer of a load that other loads still wait on is
+  published when the last of them answers, or after 50 milliseconds, whichever comes first, so a `Reset` of a
+  `FileTreeSource` that expands 500 folders raises `StateChanged` a few times and not 500. A lone load is published
+  as soon as it answers. A read of the rows between two publishes already sees every answer.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of
 its data through `RaiseItemsChanged`.

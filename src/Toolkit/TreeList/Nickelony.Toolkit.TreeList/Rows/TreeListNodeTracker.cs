@@ -15,6 +15,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	private readonly Action _changed;
 	private readonly Action<IReadOnlyList<TKey>> _removed;
 	private readonly Action<Exception> _reportFault;
+	private readonly Action _loadsSettled;
 	private readonly CancellationToken _cancellationToken;
 
 	internal TreeListNodeTracker(
@@ -23,6 +24,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		Action changed,
 		Action<IReadOnlyList<TKey>> removed,
 		Action<Exception> reportFault,
+		Action loadsSettled,
 		CancellationToken cancellationToken
 	)
 	{
@@ -33,10 +35,17 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		_changed = changed;
 		_removed = removed;
 		_reportFault = reportFault;
+		_loadsSettled = loadsSettled;
 		_cancellationToken = cancellationToken;
 	}
 
 	internal RowTree<TItem, TKey> Tree { get; } = new();
+
+	/// <summary>The number of asynchronous loads that have not answered yet, not counting the one that is being applied.</summary>
+	internal int PendingLoads { get; private set; }
+
+	/// <summary>Whether the tracker is applying the answer of an asynchronous load.</summary>
+	internal bool IsCompletingLoad { get; private set; }
 
 	internal RowNode<TItem, TKey>? FindNode(TKey key) => _nodes.GetValueOrDefault(key);
 
@@ -312,14 +321,22 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		node.LoadTask = LoadAsync(node, version);
 	}
 
+	// The loads that answer one after another are counted, so a controller can report the changes of the rows that they make together instead
+	// of one by one.
 	private async Task LoadAsync(RowNode<TItem, TKey> node, int version)
 	{
+		PendingLoads++;
+
+		bool isAnswered = false;
+
 		try
 		{
 			IReadOnlyList<TItem> items = await _source.GetChildrenAsync(node.Item, _cancellationToken).ConfigureAwait(true);
 
+			Answer();
+
 			if (node.LoadVersion == version)
-				ApplyChildren(node, items);
+				Apply(() => ApplyChildren(node, items));
 		}
 		catch (OperationCanceledException)
 		{
@@ -327,17 +344,51 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		}
 		catch (Exception exception)
 		{
+			Answer();
 			_reportFault(exception);
 
 			// A newer load owns the node, so the failure of an older one changes no row.
-			if (node.LoadVersion != version)
+			if (node.LoadVersion == version)
+			{
+				node.IsLoading = false;
+				node.ErrorText = exception.Message;
+
+				Apply(() =>
+				{
+					ReplaceWithSynthetic(node, TreeListRowKind.Error);
+					_changed();
+				});
+			}
+		}
+		finally
+		{
+			Answer();
+
+			if (PendingLoads == 0)
+				_loadsSettled();
+		}
+
+		void Answer()
+		{
+			if (isAnswered)
 				return;
 
-			node.IsLoading = false;
-			node.ErrorText = exception.Message;
+			isAnswered = true;
+			PendingLoads--;
+		}
+	}
 
-			ReplaceWithSynthetic(node, TreeListRowKind.Error);
-			_changed();
+	private void Apply(Action change)
+	{
+		IsCompletingLoad = true;
+
+		try
+		{
+			change();
+		}
+		finally
+		{
+			IsCompletingLoad = false;
 		}
 	}
 

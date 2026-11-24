@@ -37,6 +37,9 @@ namespace Nickelony.Toolkit.TreeList;
 public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisposable
 	where TKey : notnull
 {
+	// The longest that the rows of a load that answered wait for the loads that are still out, so a slow folder never holds back the rows of the others.
+	private static readonly TimeSpan s_loadPublishDelay = TimeSpan.FromMilliseconds(50.0);
+
 	private readonly ITreeListSource<TItem, TKey> _source;
 	private readonly TreeListControllerHooks<TItem> _hooks;
 	private readonly TreeListControllerOptions _options;
@@ -59,6 +62,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private bool _isDisposed;
 	private int _batchDepth;
 	private bool _isPublishPending;
+	private bool _isLoadPublishPending;
+	private IDisposable? _loadPublishTimer;
 
 	/// <summary>Creates a controller and reads the roots of the source.</summary>
 	/// <param name="source">The items to show.</param>
@@ -124,6 +129,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			changed: HandleStructureChanged,
 			removed: HandleNodesRemoved,
 			ReportFault,
+			loadsSettled: HandleLoadsSettled,
 			cancellationToken: _lifetime.Token
 		);
 
@@ -781,6 +787,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_edit?.Cancel();
 
 		_filter.CancelSearch();
+		_loadPublishTimer?.Dispose();
 		_lifetime.Cancel();
 
 		_lifetime.Dispose();
@@ -1286,7 +1293,31 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		// A batch publishes once at its end, and the filter is already stale, so a read in between sees the new rows.
 		if (_batchDepth > 0)
 			_isPublishPending = true;
+		else if (_nodes.IsCompletingLoad && _nodes.PendingLoads > 0)
+			DeferLoadPublish();
 		else
+			Publish();
+	}
+
+	// The folders that a reload expands answer one by one, each from its own read. The rows that an answer changes are published once the loads that
+	// are still out have answered, or after a short delay, and a read of the rows in between sees them already.
+	private void DeferLoadPublish()
+	{
+		_isLoadPublishPending = true;
+		_loadPublishTimer ??= _dispatcher.Schedule(s_loadPublishDelay, HandleLoadPublishDelay);
+	}
+
+	private void HandleLoadPublishDelay()
+	{
+		_loadPublishTimer = null;
+
+		if (_isLoadPublishPending)
+			Publish();
+	}
+
+	private void HandleLoadsSettled()
+	{
+		if (_isLoadPublishPending)
 			Publish();
 	}
 
@@ -1302,6 +1333,11 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		if (_isDisposed)
 			return;
+
+		_isLoadPublishPending = false;
+
+		_loadPublishTimer?.Dispose();
+		_loadPublishTimer = null;
 
 		_edit?.CancelIfRowGone();
 

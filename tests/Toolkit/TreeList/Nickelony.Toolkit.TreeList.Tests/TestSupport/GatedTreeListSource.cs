@@ -45,6 +45,9 @@ internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 	/// <summary>Answers the oldest outstanding load of an item with its current children.</summary>
 	public void Release(FakeNode item) => _pending[item.Name].Dequeue().SetResult(item.Children);
 
+	/// <summary>Answers the newest outstanding load of an item, which an older load that is still out then trails.</summary>
+	public void ReleaseNewest(FakeNode item) => _pending[item.Name].Last().SetResult(item.Children);
+
 	public void Fail(FakeNode item, Exception exception) => _pending[item.Name].Dequeue().SetException(exception);
 
 	public void RaiseChanged(ItemsChangedEventArgs<string> change) => ItemsChanged?.Invoke(this, change);
