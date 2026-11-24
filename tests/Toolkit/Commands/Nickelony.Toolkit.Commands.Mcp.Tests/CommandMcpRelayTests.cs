@@ -5,6 +5,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
+using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
@@ -198,18 +199,12 @@ public sealed class CommandMcpRelayTests
 		// The bridge is off, and a process of low integrity of the same user serves the name, so the owner check of the client passes.
 		await using NamedPipeServerStream squatter = FakeLowIntegrityServer.Serve(CommandMcpPipe.PipeName(name));
 
-		Task accepted = squatter.WaitForConnectionAsync();
-
 		using var input = new MemoryStream(Encoding.UTF8.GetBytes(InitializeRequest + Environment.NewLine));
 		using var output = new MemoryStream();
 		using var error = new StringWriter();
 
-		Task<int> run = CommandMcpRelay.RunAsync(name, input, output, error, connectTimeout: TimeSpan.FromSeconds(5), CancellationToken.None);
-
-		if (await Task.WhenAny(run, Task.Delay(8000)) != run)
-			Assert.Fail("hung; error=[" + error + "] squatterConnected=" + squatter.IsConnected + " outLen=" + output.Length + " inPos=" + input.Position);
-
-		int exitCode = await run;
+		int exitCode = await CommandMcpRelay.RunAsync(name, input, output, error, connectTimeout: TimeSpan.FromSeconds(5), CancellationToken.None)
+			.WaitAsync(s_timeout);
 
 		Assert.AreEqual(1, exitCode);
 		Assert.Contains("lower integrity", error.ToString());
@@ -217,6 +212,40 @@ public sealed class CommandMcpRelayTests
 
 		// The squatter read nothing from the agent: the relay hung up before it wrote.
 		Assert.IsFalse(squatter.IsConnected && squatter.CanRead && await ReadsAnything(squatter));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task AServerThatHangsUpAtOnce_EndsTheRelayWithOneAndASentence_EverySingleTime()
+	{
+		// A server of another program hangs the pipe up as soon as it accepts. The label of the pipe cannot be read then, or the pipe is gone
+		// while the relay still connects, and which of the two happens is a matter of timing, so the relay runs several times.
+		for (int round = 0; round < 100; round++)
+		{
+			string name = McpTestHost.UniqueName();
+
+			await using NamedPipeServerStream server = UserPipe.CreateServer(CommandMcpPipe.PipeName(name), isFirstInstance: true);
+
+			Task hangingUp = Task.Run(async () =>
+			{
+				await server.WaitForConnectionAsync();
+				server.Disconnect();
+			});
+
+			using var input = new AnonymousPipeServerStream(PipeDirection.In);
+			using var output = new MemoryStream();
+			using var error = new StringWriter();
+
+			int exitCode = await CommandMcpRelay.RunAsync(name, input, output, error, connectTimeout: TimeSpan.FromSeconds(5), CancellationToken.None)
+				.WaitAsync(s_timeout);
+
+			await hangingUp;
+
+			Assert.AreEqual(1, exitCode, $"Round {round}.");
+			Assert.AreNotEqual(string.Empty, error.ToString(), $"Round {round}.");
+			Assert.AreEqual(0, output.Length, $"Round {round}.");
+		}
 	}
 
 	private static async Task<bool> ReadsAnything(Stream stream)

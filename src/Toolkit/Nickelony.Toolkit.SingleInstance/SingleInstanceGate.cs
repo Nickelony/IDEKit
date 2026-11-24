@@ -285,7 +285,7 @@ public sealed class SingleInstanceGate : IDisposable
 		{
 			return SingleInstanceSendOutcome.Unavailable;
 		}
-		catch (Exception exception) when (exception is IOException or OperationCanceledException)
+		catch (Exception exception) when (exception is IOException or OperationCanceledException or InvalidOperationException)
 		{
 			return SingleInstanceSendOutcome.Failed;
 		}

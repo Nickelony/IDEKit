@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using System.Security.Principal;
 
 namespace Nickelony.Toolkit.UserPipes;
 
@@ -31,6 +30,7 @@ internal static class PipeIntegrityReader
 	private const uint LabelSecurityInformation = 0x10;
 	private const byte MandatoryLabelAceType = 0x11;
 	private const int TokenIntegrityLevel = 25;
+	private const uint TokenQuery = 0x8;
 
 	/// <summary>
 	/// Whether a client of an integrity level accepts a server of another: the server is at least of the medium level, or the client's own.
@@ -86,28 +86,38 @@ internal static class PipeIntegrityReader
 
 	/// <summary>Reads the integrity level of the token of the current process.</summary>
 	/// <returns>The relative identifier of the level.</returns>
+	/// <remarks>
+	/// The token is the one of the process and not the one of the thread, so a thread that impersonates a client still reports the level that
+	/// this process runs at.
+	/// </remarks>
 	/// <exception cref="InvalidOperationException">The token cannot be read.</exception>
 	[SupportedOSPlatform("windows")]
 	internal static int OfCurrentProcess()
 	{
-		using var identity = WindowsIdentity.GetCurrent();
-
-		IntPtr token = identity.AccessToken.DangerousGetHandle();
-
-		_ = GetTokenInformation(token, TokenIntegrityLevel, IntPtr.Zero, 0, out int length);
-
-		IntPtr buffer = Marshal.AllocHGlobal(length);
+		if (!OpenProcessToken(GetCurrentProcess(), TokenQuery, out IntPtr token))
+			throw new InvalidOperationException($"The token of the process cannot be opened (error {Marshal.GetLastWin32Error()}).");
 
 		try
 		{
-			if (!GetTokenInformation(token, TokenIntegrityLevel, buffer, length, out _))
-				throw new InvalidOperationException($"The integrity level of the process cannot be read (error {Marshal.GetLastWin32Error()}).");
+			_ = GetTokenInformation(token, TokenIntegrityLevel, IntPtr.Zero, 0, out int length);
 
-			return LastSubAuthority(Marshal.ReadIntPtr(buffer));
+			IntPtr buffer = Marshal.AllocHGlobal(length);
+
+			try
+			{
+				if (!GetTokenInformation(token, TokenIntegrityLevel, buffer, length, out _))
+					throw new InvalidOperationException($"The integrity level of the process cannot be read (error {Marshal.GetLastWin32Error()}).");
+
+				return LastSubAuthority(Marshal.ReadIntPtr(buffer));
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(buffer);
+			}
 		}
 		finally
 		{
-			Marshal.FreeHGlobal(buffer);
+			_ = CloseHandle(token);
 		}
 	}
 
@@ -134,6 +144,17 @@ internal static class PipeIntegrityReader
 	[DllImport("advapi32.dll", SetLastError = true)]
 	[return: MarshalAs(UnmanagedType.Bool)]
 	private static extern bool GetTokenInformation(IntPtr token, int informationClass, IntPtr information, int length, out int returnLength);
+
+	[DllImport("advapi32.dll", SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool OpenProcessToken(IntPtr process, uint desiredAccess, out IntPtr token);
+
+	[DllImport("kernel32.dll")]
+	private static extern IntPtr GetCurrentProcess();
+
+	[DllImport("kernel32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool CloseHandle(IntPtr handle);
 
 	[DllImport("kernel32.dll")]
 	private static extern IntPtr LocalFree(IntPtr memory);

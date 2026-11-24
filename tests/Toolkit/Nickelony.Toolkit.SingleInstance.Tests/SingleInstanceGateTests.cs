@@ -241,6 +241,41 @@ public sealed class SingleInstanceGateTests
 		Assert.AreEqual(0, await ReadOrZeroAsync(squatter));
 	}
 
+	[TestMethod]
+	[Timeout(120_000, CooperativeCancellation = true)]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task AServerThatHangsUpAtOnce_EndsTheHandOverAsFailed_InsteadOfFaulting_EverySingleTime()
+	{
+		// The label of the pipe cannot be read once the server hung up, or the pipe is gone while the hand-over still connects, and which of
+		// the two happens is a matter of timing, so the hand-over runs several times.
+		for (int round = 0; round < 400; round++)
+		{
+			string name = UniqueName();
+
+			await using NamedPipeServerStream server = UserPipe.CreateServer(SingleInstanceGate.PipeNameOf(name), isFirstInstance: true);
+
+			Task hangingUp = Task.Run(
+				async () =>
+				{
+					await server.WaitForConnectionAsync(Token);
+					server.Disconnect();
+				},
+
+				Token
+			);
+
+			SingleInstanceSendOutcome outcome = await SingleInstanceGate.SendAsync(name, ["x"], Token);
+
+			await hangingUp;
+
+			Assert.IsTrue(
+				outcome is SingleInstanceSendOutcome.Failed or SingleInstanceSendOutcome.HeldByAnotherOwner,
+				$"Round {round}: the hand-over to a server that hung up ended as {outcome}."
+			);
+		}
+	}
+
 	[SupportedOSPlatform("windows")]
 	private static NamedPipeServerStream CreatePipeClosedToTheCurrentUser(string pipeName)
 	{

@@ -1,3 +1,4 @@
+using Microsoft.Win32.SafeHandles;
 using System.IO.Pipes;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
@@ -19,12 +20,12 @@ namespace Nickelony.Toolkit.UserPipes;
 /// process of one user do not reach each other.
 /// </para>
 /// <para>
-/// On Windows an object that a process creates has the mandatory integrity label of that process, or the medium level where it
-/// has none, and the default label denies a process of a lower level the write access, so a process of low integrity cannot open the
-/// server end to write. The client end must still know whom it talks to: <see cref="VerifyServer"/> refuses a connected server whose
-/// label is below the medium level and below the client's own, because a process of low integrity can serve a pipe name that nobody
-/// serves, and its owner is the same user. Setting an explicit label at creation needs the privilege of the security audit, so the
-/// server end leaves the default.
+/// On Windows a pipe that a process of low integrity creates carries the low label, and a pipe that a process of medium integrity or above
+/// creates carries none, which reads as the medium level. The default access check denies a process of a lower level the write access
+/// to a pipe of the medium level, so a process of low integrity cannot open the server end to write. The client end must still know whom
+/// it talks to: <see cref="VerifyServer"/> refuses a connected server whose label is below the medium level and below the client's own,
+/// because a process of low integrity can serve a pipe name that nobody serves, and its owner is the same user. The server end leaves the
+/// default label, since a label that is set explicitly would add nothing for a creator of medium integrity.
 /// </para>
 /// </remarks>
 public static class UserPipe
@@ -144,11 +145,13 @@ public static class UserPipe
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException"><paramref name="client"/> is not connected.</exception>
 	/// <exception cref="UnauthorizedAccessException">
-	/// On Windows, the label of the pipe is below the medium integrity level and below the integrity level of the client's process.
+	/// On Windows, the label of the pipe is below the medium integrity level and below the integrity level of the client's process, or the
+	/// label cannot be read, for example because the server has already disconnected the pipe.
 	/// </exception>
 	/// <remarks>
-	/// A client calls it after every connect and talks to the server only when it returns. Elsewhere it does nothing, because the
-	/// runtime closes the connection to a peer of another user.
+	/// A client calls it after every connect and talks to the server only when it returns. A check that cannot tell whom the client talks
+	/// to refuses the server, so a caller handles the one exception for a refused and for an unverifiable server alike. Elsewhere it does
+	/// nothing, because the runtime closes the connection to a peer of another user.
 	/// </remarks>
 	public static void VerifyServer(NamedPipeClientStream client)
 	{
@@ -160,7 +163,20 @@ public static class UserPipe
 		if (!OperatingSystem.IsWindows())
 			return;
 
-		VerifyWindowsServer(client.SafePipeHandle.DangerousGetHandle());
+		// The handle stays valid for the whole check, even when another thread disposes the client meanwhile.
+		SafePipeHandle handle = client.SafePipeHandle;
+		bool isReferenced = false;
+
+		try
+		{
+			handle.DangerousAddRef(ref isReferenced);
+			VerifyWindowsServer(handle.DangerousGetHandle());
+		}
+		finally
+		{
+			if (isReferenced)
+				handle.DangerousRelease();
+		}
 	}
 
 	/// <summary>
@@ -196,8 +212,19 @@ public static class UserPipe
 	[SupportedOSPlatform("windows")]
 	private static void VerifyWindowsServer(IntPtr pipeHandle)
 	{
-		(int serverLevel, _) = PipeIntegrityReader.ReadLabel(pipeHandle);
-		int clientLevel = PipeIntegrityReader.OfCurrentProcess();
+		int serverLevel;
+		int clientLevel;
+
+		try
+		{
+			(serverLevel, _) = PipeIntegrityReader.ReadLabel(pipeHandle);
+			clientLevel = PipeIntegrityReader.OfCurrentProcess();
+		}
+		catch (InvalidOperationException exception)
+		{
+			// A server that cannot be told apart is not trusted, and the callers already handle a refused one.
+			throw new UnauthorizedAccessException("The integrity of the pipe server cannot be verified.", exception);
+		}
 
 		if (!PipeIntegrityReader.Accepts(serverLevel, clientLevel))
 			throw new UnauthorizedAccessException("The pipe is served by a process of lower integrity than this one trusts.");

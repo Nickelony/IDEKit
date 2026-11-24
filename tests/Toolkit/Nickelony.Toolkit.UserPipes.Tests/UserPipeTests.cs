@@ -196,6 +196,31 @@ public sealed class UserPipeTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task VerifyServer_ALabelThatCannotBeRead_IsRefusedAsUnverifiable()
+	{
+		string pipeName = UserPipe.PipeName("app", UniqueName());
+
+		await using NamedPipeServerStream server = UserPipe.CreateServer(pipeName, isFirstInstance: true);
+		await using NamedPipeClientStream client = UserPipe.CreateClient(pipeName);
+
+		Task accepted = server.WaitForConnectionAsync(TestContext.CancellationToken);
+
+		await client.ConnectAsync(5000, TestContext.CancellationToken);
+		await accepted;
+
+		// A server that disconnects the pipe leaves the client connected for its own bookkeeping, and the label of the pipe cannot be read.
+		server.Disconnect();
+
+		Assert.IsTrue(client.IsConnected);
+
+		var refusal = Assert.ThrowsExactly<UnauthorizedAccessException>(() => UserPipe.VerifyServer(client));
+
+		Assert.IsInstanceOfType<InvalidOperationException>(refusal.InnerException);
+	}
+
+	[TestMethod]
 	public void VerifyServer_AClientThatIsNotConnected_Throws()
 	{
 		using NamedPipeClientStream client = UserPipe.CreateClient(UserPipe.PipeName("app", UniqueName()));

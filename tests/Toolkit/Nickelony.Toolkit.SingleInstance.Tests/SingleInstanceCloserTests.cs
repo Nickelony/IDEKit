@@ -1,3 +1,7 @@
+using System.IO.Pipes;
+using System.Runtime.Versioning;
+using Nickelony.Toolkit.UserPipes;
+
 namespace Nickelony.Toolkit.SingleInstance.Tests;
 
 /// <summary>
@@ -103,6 +107,74 @@ public sealed class SingleInstanceCloserTests
 		Assert.IsFalse(result.CanProceed);
 		Assert.AreEqual(SingleInstanceCloseOutcome.Unreachable, result.Answers.Single().Outcome);
 		Assert.IsTrue(process.IsRunning);
+	}
+
+	[TestMethod]
+	[Timeout(60_000, CooperativeCancellation = true)]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task RequestAsync_WhenAProcessOfLowIntegrityServesTheClosePipe_FailsAndNeverWritesTheRequest()
+	{
+		string name = FakeApplicationProcess.NewAppName();
+
+		// The application runs, so its name is held, but a process of low integrity of the same user serves the pipe that takes the request.
+		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? gate));
+
+		using (gate)
+		{
+			await using NamedPipeServerStream squatter = FakeLowIntegrityServer.Serve(SingleInstanceGate.ClosePipeNameOf(name));
+
+			Task accepted = squatter.WaitForConnectionAsync(Token);
+
+			SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
+
+			await accepted;
+
+			SingleInstanceCloseAnswer answer = result.Answers.Single();
+
+			Assert.AreEqual(SingleInstanceCloseOutcome.Failed, answer.Outcome);
+			Assert.IsInstanceOfType<UnauthorizedAccessException>(answer.Exception);
+
+			// The closer hung up before it wrote the request, so the squatter reads the end of the stream.
+			Assert.AreEqual(0, await squatter.ReadAsync(new byte[1], Token));
+		}
+	}
+
+	[TestMethod]
+	[Timeout(120_000, CooperativeCancellation = true)]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task RequestAsync_WhenTheServerOfTheClosePipeHangsUpAtOnce_FailsInsteadOfFaulting_EverySingleTime()
+	{
+		// The label of the pipe cannot be read once the server hung up, or the pipe is gone while the closer still connects, and which of the
+		// two happens is a matter of timing, so the closer asks several times.
+		for (int round = 0; round < 100; round++)
+		{
+			string name = FakeApplicationProcess.NewAppName();
+
+			Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? gate));
+
+			using (gate)
+			{
+				await using NamedPipeServerStream server = UserPipe.CreateServer(SingleInstanceGate.ClosePipeNameOf(name), isFirstInstance: true);
+
+				Task hangingUp = Task.Run(
+					async () =>
+					{
+						await server.WaitForConnectionAsync(Token);
+						server.Disconnect();
+					},
+
+					Token
+				);
+
+				SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
+
+				await hangingUp;
+
+				Assert.AreEqual(SingleInstanceCloseOutcome.Failed, result.Answers.Single().Outcome, $"Round {round}.");
+			}
+		}
 	}
 
 	[TestMethod]

@@ -223,8 +223,10 @@ of the samples does, and take an optional version so an edit fails when the docu
   - The relay also checks the mandatory integrity label of the server it connected to, and refuses a server below the
     medium level and below its own. While the bridge is off, a process of low integrity of the same user can serve the pipe
     name, and the owner check passes for it because the user is the same, so the label tells the squatter apart before the
-    relay writes anything. The server end of the library carries the default label of its process, which denies a process of
-    a lower level the write access, so a squatter cannot serve its own pipe below a running bridge either.
+    relay writes anything. A label that cannot be read, because the server hung up the pipe, counts as a refusal too, and the
+    relay then ends with the exit code 1 and a sentence. The server end of the library carries the default label of its
+    process, which denies a process of a lower level the write access, so a squatter cannot serve its own pipe below a running
+    bridge either.
 - **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers
   accept, and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the
   host's to restrict, because the agent supplies the argument. The workspace folders of the editor commands compare

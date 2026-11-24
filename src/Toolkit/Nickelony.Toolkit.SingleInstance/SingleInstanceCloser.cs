@@ -112,7 +112,7 @@ public static class SingleInstanceCloser
 		{
 			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.Unanswered);
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or EndOfStreamException)
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or EndOfStreamException or InvalidOperationException)
 		{
 			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.Failed, Exception: exception);
 		}

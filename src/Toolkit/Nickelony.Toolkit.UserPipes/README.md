@@ -31,7 +31,7 @@ await client.ConnectAsync(5000, cancellationToken);
 ## Remarks
 
 - **The pipe admits the current user alone.** On Windows the server end allows the user of the process token and denies network logons, and elsewhere the pipe is a Unix socket that the runtime closes for another user.
-- **A client verifies its server.** `UserPipe.VerifyServer(client)` after `Connect` refuses, on Windows, a server whose mandatory integrity label is below the medium level and below the client's own, which is how a process of low integrity that serves an unserved name is told apart from the application.
+- **A client verifies its server.** `UserPipe.VerifyServer(client)` after `Connect` refuses, on Windows, a server whose mandatory integrity label is below the medium level and below the client's own, which is how a process of low integrity that serves an unserved name is told apart from the application. A label that cannot be read, because the server already hung up the pipe, counts as a refusal, so one `UnauthorizedAccessException` covers both. The single-instance hand-over, the closer and the agent bridge relay all call it after they connect.
 - **The name holds a tag of the user.** Users of one machine never share a pipe, and the prefix keeps two features of one application apart.
 - **A name is short.** `MaxNameLength` keeps the socket path under the limit of macOS.
 

@@ -86,6 +86,13 @@ public static class CommandMcpRelay
 
 			return 1;
 		}
+		catch (InvalidOperationException)
+		{
+			// The server hung up the pipe while the connection was being checked.
+			await error.WriteLineAsync($"Cannot connect to the agent bridge '{name}', because it closed the connection at once.").ConfigureAwait(false);
+
+			return 1;
+		}
 
 		using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
