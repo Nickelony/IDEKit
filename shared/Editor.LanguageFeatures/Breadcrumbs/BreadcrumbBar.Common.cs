@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Element = Avalonia.Controls.Control;
 using FontWeights = Avalonia.Media.FontWeight;
+using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 
@@ -22,6 +23,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using Element = System.Windows.UIElement;
 using FontWeights = System.Windows.FontWeights;
+using ShapePath = System.Windows.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
@@ -46,15 +48,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// </item>
 /// <item>
 /// <description>
-/// The bar keeps its height while its path is empty, so the text view under it does not move when the caret
-/// leaves a symbol. Only the host hides it.
+/// The bar has the height of the key <see cref="LanguageFeaturesResourceKeys.BreadcrumbBarHeight"/> whatever its font, its
+/// icons or its path are, and its empty path, so the text view under it does not move when the caret leaves a
+/// symbol or the glyphs of a font are taller. A segment is as high as the bar allows it, and its content is centered.
+/// Only the host hides the bar.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A separator is a chevron, a stroke of the geometry of the key
+/// <see cref="LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorGeometry"/> in the foreground of the bar, so it reads as an
+/// arrow at every size of the font.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
 /// The look is a key of <see cref="LanguageFeaturesResourceKeys"/>
-/// or a standard property of the control. The segments take its foreground, font and font size, and the bar builds
-/// them again when the <see cref="Separator"/> changes.
+/// or a standard property of the control. The segments take its foreground, font and font size.
 /// </description>
 /// </item>
 /// <item>
@@ -95,13 +105,17 @@ public sealed partial class BreadcrumbBar
 	// The width and the height of an image that the icon factory returns.
 	private const double IconSize = 16.0;
 
+	// The box of the chevron between two segments, which the geometry of its key is drawn in, and the width of its stroke.
+	private const double SeparatorWidth = 8.0;
+	private const double SeparatorHeight = 16.0;
+	private const double SeparatorStrokeThickness = 1.2;
+
 	private readonly StackPanel _segments = new() { Orientation = Orientation.Horizontal };
 
 	private ContentPresenter? _segmentsHost;
 
 	private Func<DocumentSymbol, object?>? _iconFactory;
 
-	private string _separator = "›";
 	private string _fileName = string.Empty;
 
 	/// <summary>Creates a bar that shows an empty row.</summary>
@@ -109,27 +123,6 @@ public sealed partial class BreadcrumbBar
 
 	/// <summary>Raised on the bar's thread after the user picked a symbol from the list of a segment.</summary>
 	public event EventHandler<SymbolPickedEventArgs>? SymbolPicked;
-
-	/// <summary>The text between two segments; defaults to a right-pointing angle quote.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// A change builds the segments on show again.
-	/// </remarks>
-	public string Separator
-	{
-		get => _separator;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-
-			if (string.Equals(_separator, value, StringComparison.Ordinal))
-				return;
-
-			_separator = value;
-
-			BuildSegments();
-		}
-	}
 
 	/// <summary>
 	/// The function that creates the icon of a symbol, which a segment and an entry of a list show before the name;
@@ -344,9 +337,16 @@ public sealed partial class BreadcrumbBar
 		return button;
 	}
 
-	private TextBlock CreateSeparator()
+	private ShapePath CreateSeparator()
 	{
-		var separator = new TextBlock { Text = _separator, VerticalAlignment = VerticalAlignment.Center };
+		var separator = new ShapePath
+		{
+			Width = SeparatorWidth,
+			Height = SeparatorHeight,
+			StrokeThickness = SeparatorStrokeThickness,
+			VerticalAlignment = VerticalAlignment.Center,
+			IsHitTestVisible = false,
+		};
 
 		ApplySeparatorLook(separator);
 

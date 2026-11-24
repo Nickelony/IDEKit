@@ -11,6 +11,7 @@ using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Brush = Avalonia.Media.IBrush;
+using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -20,6 +21,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
+using ShapePath = System.Windows.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -126,7 +128,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 	}
 
 	[TestMethod]
-	public void Bar_AChangeOfTheSeparator_BuildsTheSegmentsOnShowAgain()
+	public void Bar_TwoSegments_AreSeparatedByOneChevron()
 	{
 		DocumentSymbol inner = new("inner", DocumentSymbolKind.Function, TextRange.FromBounds(15, 22));
 		DocumentSymbol function = Function(inner);
@@ -135,16 +137,11 @@ public sealed class BreadcrumbsControllerFactoryTests
 
 		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
 
-		bar.Separator = "/";
-
-		Assert.AreEqual("/", SeparatorsOf(bar).Single().Text);
-		Assert.AreEqual(2, SegmentsOf(bar).Count);
+		Assert.HasCount(1, SeparatorsOf(bar));
+		Assert.HasCount(2, SegmentsOf(bar));
 	}
 
-	[TestMethod]
-	public void Bar_NullSeparator_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new BreadcrumbBar().Separator = null!);
-
-	private static IReadOnlyList<TextBlock> SeparatorsOf(BreadcrumbBar bar) => [.. bar.Segments.Children.OfType<TextBlock>()];
+	private static IReadOnlyList<ShapePath> SeparatorsOf(BreadcrumbBar bar) => [.. bar.Segments.Children.OfType<ShapePath>()];
 
 	private static IReadOnlyList<Button> SegmentsOf(BreadcrumbBar bar) => [.. bar.Segments.Children.OfType<Button>()];
 
@@ -168,7 +165,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 	[TestMethod]
 	public void Bar_ShowPath_BuildsOneSegmentPerSymbolAndASeparatorBetween()
 	{
-		var bar = new BreadcrumbBar { Separator = "/" };
+		var bar = new BreadcrumbBar();
 		DocumentSymbol function = Function();
 
 		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(function, [function])]);

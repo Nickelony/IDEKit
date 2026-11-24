@@ -41,18 +41,24 @@
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 
-	<Thickness x:Key="BreadcrumbBarPadding">8,2,8,2</Thickness>
-	<Thickness x:Key="BreadcrumbBarSegmentPadding">4,1,4,1</Thickness>
+	<!-- The height is fixed, so no font and no icon changes the layout under the bar. Its content is the height minus the padding, and a segment is as high as that. -->
+	<x:Double x:Key="BreadcrumbBarHeight">22</x:Double>
+	<Thickness x:Key="BreadcrumbBarPadding">4,2,4,2</Thickness>
+	<Thickness x:Key="BreadcrumbBarSegmentPadding">4,0,4,0</Thickness>
 	<x:Double x:Key="BreadcrumbBarSeparatorOpacity">0.6</x:Double>
+
+	<!-- The chevron between two segments is drawn in a box of 8 by 16, as the icons of the find bar are in one of 16 by 16, and stroked in the foreground of the bar. -->
+	<StreamGeometry x:Key="BreadcrumbBarSeparatorGeometry">M2.5,4 L6,8 L2.5,12</StreamGeometry>
 
 	<ControlTheme x:Key="{x:Type local:BreadcrumbBar}" TargetType="local:BreadcrumbBar">
 		<Setter Property="Background" Value="{DynamicResource BreadcrumbBarBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource BreadcrumbBarForeground}" />
 		<Setter Property="Padding" Value="{DynamicResource BreadcrumbBarPadding}" />
+		<Setter Property="Height" Value="{DynamicResource BreadcrumbBarHeight}" />
 
 		<Setter Property="Template">
 			<ControlTemplate>
-				<Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+				<Border Background="{TemplateBinding Background}" ClipToBounds="True" Padding="{TemplateBinding Padding}">
 					<ContentPresenter
 						Name="PART_SegmentsHost"
 						FontFamily="{TemplateBinding FontFamily}"

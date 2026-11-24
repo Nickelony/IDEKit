@@ -16,6 +16,7 @@ using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Brush = Avalonia.Media.IBrush;
+using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -28,6 +29,7 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
+using ShapePath = System.Windows.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -159,7 +161,7 @@ public sealed class BreadcrumbBarTests
 
 			Assert.HasCount(2, segments);
 			Assert.IsTrue(segments.All(segment => ReferenceEquals(foreground, segment.Foreground)));
-			Assert.AreSame(foreground, bar.Segments.Children.OfType<TextBlock>().Single().Foreground);
+			Assert.AreSame(foreground, bar.Segments.Children.OfType<ShapePath>().Single().Stroke);
 		}
 	}
 
@@ -184,13 +186,16 @@ public sealed class BreadcrumbBarTests
 		Assert.AreEqual(expected, ColorOf(bar.Foreground));
 
 		TextBlock[] texts = [.. bar.Segments.Children.OfType<TextBlock>()];
+		ShapePath[] separators = [.. bar.Segments.Children.OfType<ShapePath>()];
 		Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
 
 		// The file name, and a separator before each of the two segments.
-		Assert.HasCount(3, texts);
+		Assert.HasCount(1, texts);
+		Assert.HasCount(2, separators);
 		Assert.HasCount(2, segments);
 
-		Assert.IsTrue(texts.All(text => ColorOf(text.Foreground) == expected), "The file name and the separators take the foreground of the bar.");
+		Assert.IsTrue(texts.All(text => ColorOf(text.Foreground) == expected), "The file name takes the foreground of the bar.");
+		Assert.IsTrue(separators.All(separator => ColorOf(separator.Stroke) == expected), "The separators stroke the foreground of the bar.");
 		Assert.IsTrue(segments.All(segment => ColorOf(segment.Foreground) == expected), "The segments take the foreground of the bar.");
 	}
 
@@ -258,14 +263,14 @@ public sealed class BreadcrumbBarTests
 	}
 
 	[TestMethod]
-	public void Segment_WithoutAnIconBesideOneWithATallIcon_KeepsItsNameInTheMiddle()
+	public void Segment_WithoutAnIconBesideOneWithAnIcon_KeepsItsNameInTheMiddle()
 	{
-		DocumentSymbol tall = new("tall", DocumentSymbolKind.Function, TextRange.FromBounds(0, 20));
+		DocumentSymbol iconed = new("iconed", DocumentSymbolKind.Function, TextRange.FromBounds(0, 20));
 		DocumentSymbol plain = new("plain", DocumentSymbolKind.Function, TextRange.FromBounds(5, 15));
 
-		var bar = new BreadcrumbBar { IconFactory = symbol => symbol == tall ? new Border { Width = 16, Height = 48 } : null };
+		var bar = new BreadcrumbBar { IconFactory = symbol => symbol == iconed ? new Border { Width = 16, Height = 16 } : null };
 
-		bar.ShowPath([new DocumentSymbolPathSegment(tall, [tall]), new DocumentSymbolPathSegment(plain, [plain])]);
+		bar.ShowPath([new DocumentSymbolPathSegment(iconed, [iconed]), new DocumentSymbolPathSegment(plain, [plain])]);
 
 		using (TestHost.ShowInHostWindow(bar))
 		{
@@ -273,15 +278,98 @@ public sealed class BreadcrumbBarTests
 
 			Assert.AreEqual("plain", segment.Content);
 
-#if !AVALONIA
-			// A WPF panel stretches the segment to the height of the tallest one, which is what leaves room above the name.
-			Assert.IsGreaterThan(40.0, HeightOf(segment), "The segment stretches to the height of the tallest one.");
-#endif // AVALONIA
-
-			// The segment is taller than its name, which the segment centers.
+			// A segment is as high as the room that the bar gives it, whatever its content is, and it centers its name.
+			Assert.AreEqual(HeightOf(bar.Segments.Children.OfType<Button>().First()), HeightOf(segment), 0.01);
 			Assert.IsLessThan(1.0, Math.Abs(VerticalCenterOfTheName(segment) - (HeightOf(segment) / 2.0)));
 		}
 	}
+
+	[TestMethod]
+	public void Bar_HasTheFixedHeight_WhateverItsFontItsIconsAndItsPathAre()
+	{
+		DocumentSymbol tall = new("tall", DocumentSymbolKind.Function, TextRange.FromBounds(0, 20));
+		DocumentSymbol plain = new("plain", DocumentSymbolKind.Function, TextRange.FromBounds(5, 15));
+		DocumentSymbolPathSegment[] path = [new DocumentSymbolPathSegment(tall, [tall]), new DocumentSymbolPathSegment(plain, [plain])];
+
+		foreach (double fontSize in new[] { 8.0, 12.0, 20.0, 40.0 })
+		{
+			foreach (bool hasIcons in new[] { false, true })
+			{
+				foreach (bool hasName in new[] { false, true })
+				{
+					foreach (bool hasPath in new[] { false, true })
+					{
+						var bar = new BreadcrumbBar
+						{
+							FontSize = fontSize,
+							FileName = hasName ? "main.lua" : string.Empty,
+
+							// An icon that is taller than the bar is clipped, and does not stretch it.
+							IconFactory = hasIcons ? _ => new Border { Width = 16, Height = 48 } : null,
+						};
+
+						bar.ShowPath(hasPath ? path : []);
+
+						using (TestHost.ShowInHostWindow(bar))
+						{
+							Assert.AreEqual(
+								ExpectedHeight,
+								Height(bar),
+								0.01,
+								$"The height of the bar with font size {fontSize}, icons {hasIcons}, a name {hasName} and a path {hasPath}."
+							);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Separator_IsAChevronThatIsStrokedInTheForegroundOfTheBar()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+		Brush foreground = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+
+		bar.Foreground = foreground;
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			ShapePath separator = bar.Segments.Children.OfType<ShapePath>().Single();
+
+			Assert.IsNotNull(separator.Data, "The chevron is a geometry of the theme.");
+			Assert.AreSame(foreground, separator.Stroke);
+			Assert.IsGreaterThan(1.0, separator.StrokeThickness, "A stroke of a pixel or less is too faint to tell an arrow.");
+
+			// The chevron points right: it is taller than it is wide, and it sits in the middle of its box.
+			Rect bounds = separator.Data.Bounds;
+
+			Assert.IsGreaterThan(3.0, bounds.Width);
+			Assert.IsGreaterThan(bounds.Width, bounds.Height);
+			Assert.AreEqual(bounds.Left, separator.Width - bounds.Right, 0.5);
+			Assert.AreEqual(bounds.Top, separator.Height - bounds.Bottom, 0.5);
+		}
+	}
+
+	[TestMethod]
+	public void Spacing_OfTheBarAndOfItsSegments_IsTheSameOnBothSides()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			Assert.AreEqual(bar.Padding.Left, bar.Padding.Right);
+
+			foreach (Button segment in bar.Segments.Children.OfType<Button>())
+			{
+				Assert.AreEqual(segment.Padding.Left, segment.Padding.Right);
+				Assert.IsGreaterThanOrEqualTo(3.0, segment.Padding.Left, "A segment keeps its name off the edge of the highlight.");
+			}
+		}
+	}
+
+	// The key BreadcrumbBarHeight in the theme of the package: the height of every bar, which a test pins here so that a change of the number is a decision.
+	private const double ExpectedHeight = 22.0;
 
 	private static double HeightOf(Button segment) =>
 #if AVALONIA
@@ -470,7 +558,8 @@ public sealed class BreadcrumbBarTests
 
 		Assert.AreEqual("main.lua", ((TextBlock)bar.Segments.Children[0]).Text);
 		Assert.HasCount(2, bar.Segments.Children.OfType<Button>());
-		Assert.HasCount(3, bar.Segments.Children.OfType<TextBlock>(), "The label and the two separators.");
+		Assert.HasCount(1, bar.Segments.Children.OfType<TextBlock>(), "The label.");
+		Assert.HasCount(2, bar.Segments.Children.OfType<ShapePath>(), "The two separators.");
 
 		bar.ShowPath([]);
 

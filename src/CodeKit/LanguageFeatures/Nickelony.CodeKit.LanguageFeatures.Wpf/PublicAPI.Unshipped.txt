@@ -6,8 +6,6 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.FileName.set ->
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.IconFactory.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!, object?>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.IconFactory.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.Path.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.Separator.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.Separator.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.ShowPath(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>! path) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.SymbolPicked -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.SymbolPickedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbsControllerFactory
@@ -378,7 +376,9 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.Bread
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundPressed.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.BreadcrumbBarHeight.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.StickyScrollStripBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.StickyScrollStripForeground.get -> System.Windows.ComponentResourceKey!
 Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks.DocumentLinkColorizer.Style.get -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle?

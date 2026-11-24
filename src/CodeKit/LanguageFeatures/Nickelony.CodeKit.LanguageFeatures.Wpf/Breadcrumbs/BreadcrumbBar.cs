@@ -1,6 +1,10 @@
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using ShapePath = System.Windows.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
@@ -34,8 +38,19 @@ public sealed partial class BreadcrumbBar : Control
 	private static void ApplyMenuStyle(ContextMenu menu) =>
 		menu.SetResourceReference(StyleProperty, LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyle);
 
-	private static void ApplySeparatorLook(TextBlock separator) =>
+	// The chevron strokes the geometry of its key in the foreground of the bar, which a shape does not inherit, so it follows the bar by a binding.
+	private void ApplySeparatorLook(ShapePath separator)
+	{
+		separator.Stretch = Stretch.None;
+		separator.SnapsToDevicePixels = true;
+		separator.StrokeStartLineCap = PenLineCap.Round;
+		separator.StrokeEndLineCap = PenLineCap.Round;
+		separator.StrokeLineJoin = PenLineJoin.Round;
+
+		separator.SetResourceReference(ShapePath.DataProperty, LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorGeometry);
 		separator.SetResourceReference(OpacityProperty, LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity);
+		separator.SetBinding(Shape.StrokeProperty, new Binding(nameof(Foreground)) { Source = this });
+	}
 
 	/// <inheritdoc/>
 	protected override AutomationPeer OnCreateAutomationPeer() => new BreadcrumbBarAutomationPeer(this);

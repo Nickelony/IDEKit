@@ -4,7 +4,10 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
+using Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
+using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 
@@ -50,8 +53,17 @@ public sealed partial class BreadcrumbBar : TemplatedControl
 
 	private static void ApplyMenuStyle(ContextMenu menu) => menu.Classes.Add(LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyleClass);
 
-	private static void ApplySeparatorLook(TextBlock separator) =>
+	// The chevron strokes the geometry of its key in the foreground of the bar, which a shape does not inherit, so it follows the bar by a binding.
+	private void ApplySeparatorLook(ShapePath separator)
+	{
+		separator.Stretch = Stretch.None;
+		separator.StrokeLineCap = PenLineCap.Round;
+		separator.StrokeJoin = PenLineJoin.Round;
+
+		separator.Bind(ShapePath.DataProperty, separator.GetResourceObservable(LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorGeometry));
 		separator.Bind(Visual.OpacityProperty, separator.GetResourceObservable(LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity));
+		separator.Bind(Shape.StrokeProperty, this.GetObservable(ForegroundProperty));
+	}
 
 	/// <inheritdoc/>
 	protected override AutomationPeer OnCreateAutomationPeer() => new BreadcrumbBarAutomationPeer(this);

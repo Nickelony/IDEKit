@@ -6,8 +6,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.FileName.s
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.IconFactory.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!, object?>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.IconFactory.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Path.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Separator.get -> string!
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.Separator.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.ShowPath(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>! path) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbBar.SymbolPicked -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.SymbolPickedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs.BreadcrumbsControllerFactory
@@ -374,7 +372,9 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundPressed.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyleClass.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorGeometry.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarHeight.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.StickyScrollStripBackground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.StickyScrollStripForeground.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle?

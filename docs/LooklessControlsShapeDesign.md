@@ -133,7 +133,7 @@ separator:
   `ChatTranscriptViewUserMessageBackground`.
 - `{Property}` is the property the value sets, named as the engine names it, and one of `Background`,
   `Foreground`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`,
-  `Radius`, `Geometry`, `MaxWidth`, `Size` or `Style`.
+  `Radius`, `Geometry`, `MaxWidth`, `Height`, `Size` or `Style`.
 - `{State}` is an optional condition that a part is in at one time, and it is always the last word: `Hover`,
   `Pressed`, `Focused`, `Selected`, `Checked`, `Active`, `Inactive`, `Current`, `Disabled`, `Dimmed`, `Problem`,
   `Error` or `Warning`. A key may carry two, as `TreeListRowElementBackgroundSelectedInactive` does. `Error` and `Warning`

@@ -186,6 +186,17 @@ public static class LanguageFeaturesResourceKeys
 	public static ResourceKey BreadcrumbBarSeparatorOpacity { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSeparatorOpacity));
 
 	/// <summary>
+	/// The chevron between two segments of the breadcrumb bar, as a <c>Geometry</c> in a box of 8 by 16 that the bar strokes in its foreground.
+	/// </summary>
+	public static ResourceKey BreadcrumbBarSeparatorGeometry { get; } =
+		Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSeparatorGeometry));
+
+	/// <summary>
+	/// The height of the breadcrumb bar, as a <c>double</c>, which the bar keeps whatever its font, its icons and its path are.
+	/// </summary>
+	public static ResourceKey BreadcrumbBarHeight { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarHeight));
+
+	/// <summary>
 	/// The background behind the rows of the sticky-scroll strip, which is opaque so the text
 	/// under it does not show through.
 	/// </summary>
