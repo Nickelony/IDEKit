@@ -2152,3 +2152,129 @@ shows that each new test fails without its fix, and the mutated file is touched 
 - **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build --logger "trx;LogFilePrefix=p78"` reported 29,280 passed, 111 skipped and 0 failed tests in 102 test projects, with no run aborted and no failed
   outcome in a TRX file, which is 31 tests more than the run of preview.77 because the halves above run by default.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.78` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.78 (Opus)
+
+Independent review of `af3231b34..8f485a215` (3 code commits, the version and the record). Read the full diff and the code around it,
+compared each split test with its pre-split form (`git show af3231b34:<path>`), swept every test that still carries `Performance`, ran
+throwaway probe tests and mutations of the source (each reverted, the file touched after the revert, and the projects run again clean).
+No code change is committed. Line numbers are those of `8f485a215`.
+
+### Verdicts
+
+1. **The pending flag and the scope semantics of `CommandSurface`: fixed, no new bug.**
+   - **The fix.** The queued callback clears `_isRebuildQueued` and, at depth 0, `_isRebuildPending` under `_updateGate`, then rebuilds
+     (`CommandSurface.cs:285-304`). At a depth above 0 it marks the change pending and returns, so the end of the outermost scope rebuilds
+     once. `_isRebuildPending` is only set at a depth above 0, so a pending flag that the callback clears at depth 0 always belongs to a
+     scope that ended while the rebuild was queued, and the rebuild that runs reads the catalog after every such change. No change is lost.
+   - **Probes, each passed:**
+     - Nested scopes with a rebuild queued before them: 0 rebuilds inside, none after the inner end, 1 after the outer end with both
+       menus, and an empty scope afterwards adds none. Each scope disposed twice changed nothing (`Interlocked`).
+     - A scope opened on the test thread and disposed twice from a pool thread: 1 rebuild, on the dispatcher thread.
+     - The surface disposed while a scope is open and a rebuild is queued: the callback inside the scope defers, the end of the scope queues
+       one, and it does nothing because `_isDisposed` is set. 0 rebuilds.
+     - No dispatcher: a registration rebuilds at once, a scope rebuilds once at its end, and an empty scope rebuilds nothing.
+     - 200 parallel scopes, each with one registration: 200 menus after the dispatcher drained, and an empty scope afterwards rebuilt
+       nothing, so no pending flag was left behind.
+   - **Races.** A change that comes while the callback rebuilds outside the lock sees `_isRebuildQueued` already false, so it queues a new
+     rebuild. A scope ended on another thread while the callback runs either ends before the callback takes the lock (the callback rebuilds
+     for it) or after (its own end queues one). Both are covered.
+   - **Behavior change, documented.** A queued rebuild that reaches the dispatcher while any scope is open, including a scope of another
+     thread or one that is never disposed, now waits for that scope. The remarks and the guide say so.
+   - **Mutations, each killed:**
+     - Dropping the pending clear in the callback fails the "ends while a rebuild is queued" test.
+     - Dropping the depth deferral fails the "queued before the scope opened" test (and the nested probe).
+   - See new finding 2 for the wording of "a scope that sees no change".
+2. **The docs: fixed.**
+   - `docs/CommandsSurfacesGuide.md:199-207` says that a reader in the turn of a registration sees the old lists, that `Rebuild()` brings
+     the new ones at once, and that the surface contains a rebuild fault in both modes, which matches `RebuildContained`.
+   - The `PostToHandlerThread` remarks (`CommandRunner.cs:73-78`) and the threads section of `docs/CommandsGuide.md:465-468` match the code
+     (`dispatcher.Post` with a dispatcher, an inline call without one) and the `IUiDispatcher.Post` contract, whose exception goes to the
+     unhandled-exception path of the dispatcher.
+3. **Deterministic assertions out of `Performance`: fixed, with new finding 1.**
+   - **Each split pair against its pre-split test.** The untagged half keeps every non-time assertion of the original, with the same input:
+     - The 30,000 blank lines toggle, the long quote run (`IsNull`, same text), and the masked large document (length, line count, no comment).
+     - The semantic tokens allocation bounds (both budgets, `ApplyTokens` and `ClearTokens`).
+     - The transcript elements and templates.
+     - The line terminator and indentation counts.
+     - The hunk edits of both diff shapes (`ReproducesTheNewText`).
+     - The line metadata of the large snapshot.
+     - The tagged halves keep only the measurement. None was dropped or weakened. The one assertion that stayed on the tagged side is the
+       length of the larger masked text (`CommentOperationsInvariantTests.cs:133`), which was in a `Performance` test before too, so
+       nothing left the default run.
+   - **Untagged whole tests.** `Run_CaptureUnavailable_DoesNotReportTruncation`, `Typing_OverALongList_RealizesOnlyTheVisibleRows` and
+     `Apply_WithStructStyle_DoesNotAllocatePerCall` assert no time. The allocation probes read `GC.GetAllocatedBytesForCurrentThread`, so a
+     parallel run does not inflate them. The two override tests bound 50 ms against 10 s, which is a hang guard.
+   - **`TreeListViewPerformanceTests`.** The class lost the category, and the five timing methods carry it. The count test asserts only the
+     row count and the version.
+   - **They run by default.** The normal-verbosity logs of the default runs list each new untagged half as passed: the shared halves in the
+     WPF and the Avalonia projects, and the others once. The `Performance` filter of `CodeKit.Text.Tests`, `CodeKit.Editor.Tests` and
+     `Subprocess.Tests` runs 3 tests each, and all 3 passed in each.
+   - **The sweep.** All 25 `Performance` tags were checked one by one. Each tagged test asserts a time or a ratio. Some also assert a
+     precondition (`ApplyTokens` at `SemanticTokensColorizerTests.Smoke.cs:108`, the row count at `TreeListControllerFilterTests.cs:374`,
+     the first line at `IndentationGuideRendererTestsBase.cs:400`), which is acceptable. Three `ProcessRunnerTests` assert more than that,
+     see new finding 1.
+4. **The "follows the parent" test via an internal `HitAt`: fixed.**
+   - **Visibility.** `HitAt` went from private to internal (`TreeListView.Common.cs:982`). The WPF and Avalonia assemblies grant
+     `InternalsVisibleTo` only to `Nickelony.Toolkit.TreeList.Wpf.Tests` and `Nickelony.Toolkit.TreeList.Avalonia.Tests`
+     respectively, and no production code calls `HitAt` from outside the view.
+   - **Mutations, each killed in WPF and in Avalonia:**
+     - `FindSyntheticRow` always answering `MovedRow` fails "follows the folder to its live index" and "outside a hold is the row itself".
+     - `FindSyntheticRow` always answering the candidate fails "a loading row that left the list is no row" and the existing "press on a
+       loading row that left the list" test.
+
+### New findings
+
+1. **Low (test coverage, doc). Three tests in `Performance` still assert behavior that no default run checks.**
+   - **Where.** `ProcessRunnerTests.cs:390`, `:492` and `:677`, and `tests/TestSupport/README.md:29-32`, which says that a test with the
+     category "asserts nothing else".
+   - **Scenario.** These tests assert the outcome, the exit code, the null captures, the read calls, `KillEntireProcessTreeCalls == 0` and
+     `Disposed`, besides the elapsed time.
+     - `Run_OutputDrainStaysPending_` and `Run_BothStreamsHeld_` are mostly covered by the untagged drain override test (Exited, no output).
+     - `RunAsync_TokenCanceledDuringOutputDrain_OutcomeStaysExited` is the only test of a token canceled during the drain: the outcome
+       stays `Exited`, the tree is not killed, and the handle is disposed. Its only time assertion is a lower bound (at least 300 ms against
+       a 400 ms drain), which load cannot fail. So this behavior runs in no default run, local or CI, and the README sentence is false
+       for these three.
+   - **Fix.**
+     - Untag `RunAsync_TokenCanceledDuringOutputDrain_OutcomeStaysExited`, because a lower bound is no budget.
+     - Or split the outcome assertions of the three into untagged tests.
+     - Or soften the README to "asserts nothing that a default-run test does not also check".
+2. **Nit (doc). "A scope that sees no change rebuilds nothing" has an exception.**
+   - **Where.** `CommandSurface.cs:233` and `docs/CommandsSurfacesGuide.md:204-205`.
+   - **Scenario.** When a rebuild queued before the scope reaches the dispatcher while the scope is open, the scope rebuilds once at its
+     end even though no change was made inside it. The new test `BeginUpdate_ARebuildQueuedBeforeTheScopeOpened_RunsOnceAtTheEndOfTheScope`
+     pins exactly that, with an empty scope. The behavior is right, and only the sentence overstates it.
+   - **Fix.** "A scope that sees no change and holds back no queued rebuild rebuilds nothing."
+
+### Test runs on this tree (all clean after the reverts)
+
+| Project | Passed | Skipped |
+|---|---|---|
+| Commands | 458 | 0 |
+| Commands.Surface | 45 | 0 |
+| Commands.Surface WPF | 26 | 0 |
+| Commands.Surface Avalonia | 38 | 0 |
+| TreeList WPF | 148 | 0 |
+| TreeList Avalonia | 166 | 0 |
+| CodeKit.Editor | 1,829 | 0 |
+| CodeKit.Editor WPF | 1,377 | 0 |
+| CodeKit.Editor Avalonia | 1,366 | 0 |
+| LanguageFeatures WPF | 1,134 | 0 |
+| LanguageFeatures Avalonia | 1,123 | 0 |
+| Markdown WPF | 262 | 13 |
+| Markdown Avalonia | 255 | 0 |
+| CodeKit.Text | 560 | 0 |
+| QuickPick WPF | 83 | 0 |
+| QuickPick Avalonia | 93 | 0 |
+| Subprocess | 275 | 0 |
+
+- **The first LanguageFeatures WPF run aborted** after 576 tests, with the test host crashing on `UCEERR_RENDERTHREADFAILURE` in the WPF
+  render thread (`HwndTarget.UpdateWindowSettings`). That is a failure of the desktop's render thread and not of a test of this batch. The
+  rerun passed all 1,134 tests.
+- **`Nickelony.Repository.Tests`:** 293 passed after this record.
+
+### Not checked
+
+- The full solution run and the pack.
+- The host's own test suites against `preview.78`.
+- The `Performance` category of the WPF and Avalonia projects.
