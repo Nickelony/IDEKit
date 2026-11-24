@@ -351,6 +351,7 @@ public sealed class TreeListControllerFilterTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public void AFilter_OverATenThousandRowTree_AnswersWithinAFrame()
 	{
 		FakeNode[] folders =

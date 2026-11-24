@@ -570,6 +570,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public void ConvertIndentationToTabs_OfThousandsOfLines_RaisesOneChangeAndScalesWithTheLineCount()
 	{
 		const int lineCount = 8_000;

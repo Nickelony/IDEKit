@@ -325,6 +325,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public void ConvertLineTerminators_OfThousandsOfLines_RaisesOneChangeAndScalesWithTheLineCount()
 	{
 		const int lineCount = 32_000;

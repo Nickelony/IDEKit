@@ -5,5 +5,12 @@
 	<PropertyGroup>
 		<!-- Every test project runs under the session timeout of test.runsettings; a project that needs more sets VSTestCLIRunSettings. -->
 		<RunSettingsFilePath>$(MSBuildThisFileDirectory)test.runsettings</RunSettingsFilePath>
+
+		<!--
+			A Performance test asserts a wall-clock budget or a scaling ratio, which a run of many projects in parallel can break, so the default
+			run leaves the category out. A filter on the command line replaces this one: run the category with dotnet test and a filter of
+			TestCategory=Performance. A project that sets its own filter keeps it.
+		-->
+		<VSTestTestCaseFilter Condition="'$(VSTestTestCaseFilter)' == ''">TestCategory!=Performance</VSTestTestCaseFilter>
 	</PropertyGroup>
 </Project>

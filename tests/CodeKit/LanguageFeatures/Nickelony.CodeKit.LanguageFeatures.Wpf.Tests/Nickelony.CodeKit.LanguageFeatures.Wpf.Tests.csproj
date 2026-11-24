@@ -5,8 +5,6 @@
 		<EditorEngine>Wpf</EditorEngine>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
-		<!-- The Performance tier is deselected because its budgets vary with the machine and its load; see tests/TestSupport/README.md. -->
-		<VSTestTestCaseFilter>TestCategory!=Performance</VSTestTestCaseFilter>
 	</PropertyGroup>
 
 	<ItemGroup>
