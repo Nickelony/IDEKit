@@ -201,8 +201,8 @@ Console.WriteLine(item.IsChecked); // True
   reads `Menus` or `Toolbars` in the same turn as a registration reads the lists from before it, and calls `Rebuild()`
   when it needs the new ones at once. A host with no dispatcher, or one that registers across several turns, wraps the
   registrations in `using (surface.BeginUpdate())`. A scope holds back the changes made inside it, and a rebuild queued
-  before it opened waits too: one rebuild comes when the outermost scope ends, and a scope that saw no change
-  rebuilds nothing.
+  before it opened waits too: one rebuild comes when the outermost scope ends, and a scope that saw no change and
+  held back no queued rebuild rebuilds nothing.
 - **A rebuild never throws into the registration.** The surface contains the fault of a hook or of a `Rebuilt` subscriber
   and passes it to its `reportFault` callback, whether the rebuild runs at once or queued.
 

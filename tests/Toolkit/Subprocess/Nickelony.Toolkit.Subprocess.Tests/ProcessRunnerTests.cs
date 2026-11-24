@@ -387,8 +387,27 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
+	public void Run_OutputDrainStaysPending_ReportsOutputUnavailable()
+	{
+		(ProcessRunResult result, FakeProcessHandle handle, _) = RunWithADrainThatStaysPending();
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.AreEqual(0, result.ExitCode);
+		Assert.IsNull(result.StandardOutput);
+		Assert.AreEqual(1, handle.StandardOutputReadCalls);
+	}
+
+	[TestMethod]
 	[TestCategory(TestCategories.Performance)]
-	public void Run_OutputDrainStaysPending_ReportsOutputUnavailableWithinGrace()
+	public void Run_OutputDrainStaysPending_EndsWithinTheGracePeriod()
+	{
+		(_, _, TimeSpan elapsed) = RunWithADrainThatStaysPending();
+
+		Assert.IsGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(40), elapsed, $"The capture ended before the drain grace period: {elapsed}.");
+		Assert.IsLessThan(TimeSpan.FromSeconds(1), elapsed, $"The capture was not bounded by the drain grace period: {elapsed}.");
+	}
+
+	private (ProcessRunResult Result, FakeProcessHandle Handle, TimeSpan Elapsed) RunWithADrainThatStaysPending()
 	{
 		var handle = new FakeProcessHandle { HoldsCapturedOutput = true };
 
@@ -403,18 +422,7 @@ public sealed class ProcessRunnerTests
 
 		stopwatch.Stop();
 
-		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
-		Assert.AreEqual(0, result.ExitCode);
-		Assert.IsNull(result.StandardOutput);
-		Assert.AreEqual(1, handle.StandardOutputReadCalls);
-
-		Assert.IsGreaterThanOrEqualTo(
-			TimeSpan.FromMilliseconds(40),
-			stopwatch.Elapsed,
-			$"The capture ended before the drain grace period: {stopwatch.Elapsed}."
-		);
-
-		Assert.IsLessThan(TimeSpan.FromSeconds(1), stopwatch.Elapsed, $"The capture was not bounded by the drain grace period: {stopwatch.Elapsed}.");
+		return (result, handle, stopwatch.Elapsed);
 	}
 
 	[TestMethod]
@@ -489,12 +497,32 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
+	public void Run_BothStreamsHeld_ReportsBothCapturesUnavailable()
+	{
+		(ProcessRunResult result, _) = RunWithBothStreamsHeld();
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.IsNull(result.StandardOutput);
+		Assert.IsNull(result.StandardError);
+	}
+
+	[TestMethod]
 	[TestCategory(TestCategories.Performance)]
 	public void Run_BothStreamsHeld_BoundsTheCaptureByASingleDrainPeriod()
 	{
-		// The runner waits on the system clock, so a fake clock cannot drive the drain. One period against two sequential periods differ
-		// by a full period, and a period of a second puts the bound midway between them with a gap that load does not close.
-		var drainGracePeriod = TimeSpan.FromSeconds(1);
+		(_, TimeSpan elapsed) = RunWithBothStreamsHeld();
+
+		Assert.IsGreaterThanOrEqualTo(BothStreamsDrainGracePeriod * 0.8, elapsed, $"The capture ended before the drain grace period: {elapsed}.");
+		Assert.IsLessThan(BothStreamsDrainGracePeriod * 1.5, elapsed, $"The captures did not share one drain grace period: {elapsed}.");
+	}
+
+	// The runner waits on the system clock, so a fake clock cannot drive the drain. One period against two sequential periods differ
+	// by a full period, and a period of a second puts the bound midway between them with a gap that load does not close.
+	private static readonly TimeSpan BothStreamsDrainGracePeriod = TimeSpan.FromSeconds(1);
+
+	private (ProcessRunResult Result, TimeSpan Elapsed) RunWithBothStreamsHeld()
+	{
+		TimeSpan drainGracePeriod = BothStreamsDrainGracePeriod;
 		var handle = new FakeProcessHandle { HoldsCapturedOutput = true };
 
 		var runner = new ProcessRunner(
@@ -516,17 +544,7 @@ public sealed class ProcessRunnerTests
 
 		stopwatch.Stop();
 
-		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
-		Assert.IsNull(result.StandardOutput);
-		Assert.IsNull(result.StandardError);
-
-		Assert.IsGreaterThanOrEqualTo(
-			drainGracePeriod * 0.8,
-			stopwatch.Elapsed,
-			$"The capture ended before the drain grace period: {stopwatch.Elapsed}."
-		);
-
-		Assert.IsLessThan(drainGracePeriod * 1.5, stopwatch.Elapsed, $"The captures did not share one drain grace period: {stopwatch.Elapsed}.");
+		return (result, stopwatch.Elapsed);
 	}
 
 	[TestMethod]
@@ -674,8 +692,29 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
 	public async Task RunAsync_TokenCanceledDuringOutputDrain_OutcomeStaysExited()
+	{
+		(ProcessRunResult result, FakeProcessHandle handle, _) = await RunCanceledDuringTheDrainAsync();
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.AreEqual(0, result.ExitCode);
+		Assert.IsNull(result.StandardOutput);
+		Assert.AreEqual(0, handle.KillEntireProcessTreeCalls);
+		Assert.IsTrue(handle.Disposed);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
+	public async Task RunAsync_TokenCanceledDuringOutputDrain_KeepsTheDrainGracePeriodOfItsOwn()
+	{
+		(_, _, TimeSpan elapsed) = await RunCanceledDuringTheDrainAsync();
+
+		// The capture keeps its own drain grace period instead of the caller's token, so the run must outlive the
+		// cancellation before it reports the output as unavailable.
+		Assert.IsGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(300), elapsed, $"The capture ended before the drain grace period: {elapsed}.");
+	}
+
+	private async Task<(ProcessRunResult Result, FakeProcessHandle Handle, TimeSpan Elapsed)> RunCanceledDuringTheDrainAsync()
 	{
 		using var cancellation = new CancellationTokenSource();
 
@@ -696,19 +735,7 @@ public sealed class ProcessRunnerTests
 
 		stopwatch.Stop();
 
-		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
-		Assert.AreEqual(0, result.ExitCode);
-		Assert.IsNull(result.StandardOutput);
-		Assert.AreEqual(0, handle.KillEntireProcessTreeCalls);
-		Assert.IsTrue(handle.Disposed);
-
-		// The capture keeps its own drain grace period instead of the caller's token, so the run must outlive the
-		// cancellation before it reports the output as unavailable.
-		Assert.IsGreaterThanOrEqualTo(
-			TimeSpan.FromMilliseconds(300),
-			stopwatch.Elapsed,
-			$"The capture ended before the drain grace period: {stopwatch.Elapsed}."
-		);
+		return (result, handle, stopwatch.Elapsed);
 	}
 
 	[TestMethod]
