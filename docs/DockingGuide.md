@@ -179,6 +179,11 @@ window.Content = dock.Root;
   strip to the front. That fights the strip order of the layout and loops against the pin border. The
   presenter gives the pane a template with a strip that scrolls instead, and it keeps the theme's style for
   everything else.
+- **The time of a new tab grows with the open tabs, inside AvalonDock.** Opening a tab at thirty open tabs takes
+  about three times as long to lay out as at five. Replacing the tab template with a bare content presenter, the strip
+  with the panel of AvalonDock, or the header with the one of AvalonDock changes nothing measurable, so the adapter
+  keeps its templates small (a tab holds about twenty elements) and invalidates the measure of the two tabs a new tab
+  changes and no other.
 - **A tab header shows what the library lacks.** A pin in front of the title of a pinned tab, the title of a
   preview tab in italics, and a marker behind the title of a tab with unsaved text show state that AvalonDock
   does not hold. The layout supplies the pinned and preview state, and `IsModifiedOf` supplies the unsaved
