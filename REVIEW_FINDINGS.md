@@ -1669,3 +1669,110 @@ that each new test fails without its fix, and the mutated file is touched after 
 - **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build` reported 29,247 passed, 110 skipped and 2 failed tests in 102 test projects, with no run aborted. The two failures were
   the guards above. After the rename `Nickelony.Repository.Tests` passes with 293 tests and `Nickelony.Toolkit.TextFiles.Tests` with 246, so the tree has 29,249 passed and no failed test.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.75` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.75 (Opus)
+
+Independent review of `973205f7a..7ac4de8ae` (6 code commits and the record). Read the full diff and the code around it, ran the touched test
+projects, and ran throwaway mutations of the source and throwaway probe tests (each reverted, the file touched after the revert, and the
+projects run again clean). No code change is committed. Line numbers are those of `7ac4de8ae`.
+
+### Verdicts on the findings of preview.74
+
+1. **Fixed.** `IsExtensionNarrower` (`TreeListFilterMatcher.cs:56-65`) is sound for every way the fuzzy matcher reads a text. With no `"` in
+   the built text, no part of it is quoted, and the part that the new text may extend starts with a character of the built text, so it stays
+   unquoted. The split (`char.IsWhiteSpace`) and the dropped characters match `FuzzyMatcher.IsDropped`. The pieces before the last stay the
+   same, the last one only grows, and new pieces, quoted or not, only add constraints. A longer piece holds a shorter one as a subsequence,
+   and the cell cap (`MaxCellCount`) only rejects longer pieces. Case is folded one character at a time on both sides. Fifteen probe rows
+   were added to the equivalence test for a run and passed: a trailing `*` piece (`r1 *c3`), a quote typed after a piece, the ellipsis
+   before, after and inside a piece, a no-break space, upper case, a new quoted piece after a space, a quote that joins the last piece
+   (`r"1"`), a tab, `*r*1*2`, four pieces, `\t...*md`, and the same kinds in substring mode. Mutation: dropping the quote check fails the two
+   quote rows. The check is conservative: a quote anywhere stops narrowing, while only a quoted last part that the text extends needs it.
+2. **Fixed.** `Rebuild` clears `_builtText` before the walk (`TreeListFilterTracker.cs:164-166`). Removing that line fails the new throw
+   test in both modes by assertion. The claimed loop is real. With the clearing of the built text and the `Clear` of the catch in `Narrow`
+   both removed, the throw test hung (blame hang dump after 30 s). A half-built list has sizes of `0`, and `index += sizes[index]` never
+   moves. So preview.74 could hang the UI thread after a throwing `DescribeItem`, which is worse than finding 2 stated. A cleared list after
+   a throw is correct. It is a valid empty list, `_isStale` stays `true`, and the next read walks the tree.
+3. **Fixed.** The empty-text probe is a test. The label-read test now expects exactly the count of the earlier matches.
+4. **Fixed, with the new findings 1 to 3 below.**
+   - **Threading.** The timer is `IUiDispatcher.Schedule`. In `SynchronizationContextDispatcher` it fires on a pool thread and posts the
+     callback to the context, so `HandleLoadPublishDelay` runs on the UI thread. `PendingLoads` is raised in `LoadAsync` before its first
+     await, on the caller's thread, and is lowered after a `ConfigureAwait(true)` await. A disposed handle cancels the post even when the
+     timer already fired.
+   - **Unanswered and failed loads.** Every path of `LoadAsync` lowers the count exactly once through `isAnswered`. That covers an answer,
+     a fault, a synchronous throw of `GetChildrenAsync`, an `OperationCanceledException` and a superseded answer. When the count reaches
+     `0`, the `finally` flushes. A probe that fails the last load with `OperationCanceledException` publishes once. Mutation: removing the
+     `_loadsSettled` call fails it and the trailing test.
+   - **Dispose.** A probe disposed the controller with a held publish, then advanced the fake clock: nothing was published and nothing
+     threw.
+   - **A source change while answers are held.** The batch publishes at its end, and `Publish` disposes the timer. A probe with a held
+     answer, a `Reset` and later answers ends with the rows of a fresh tree. Stale answers are still dropped by `LoadVersion`.
+   - **Expand and collapse.** A collapse publishes at once and flushes the held answers (probe). A user expand publishes its loading row
+     at once.
+   - **Clock.** The fake clock is the existing public `TimeProvider` parameter of `SynchronizationContextDispatcher`, which defaults to
+     `TimeProvider.System`. The controller has no new seam.
+   - **Runs.** The 500-folder test passed five runs in a row, about 0.46 s each.
+5. **Partly fixed. See new finding 4.** On Windows the flag read is right. The tests pass, and a probe read `false` for `C:\` and for a path
+   with `..`.
+   - **P/Invoke.** `CreateFileW` matches the native signature. `FileShare` 7 and `FileMode.Open` 3 equal `FILE_SHARE_READ | WRITE | DELETE`
+     and `OPEN_EXISTING`. `0x80` is `FILE_READ_ATTRIBUTES`, the least access that the query needs, and `0x02000000` is
+     `FILE_FLAG_BACKUP_SEMANTICS`, which a directory needs.
+   - **The struct.** `FileCaseSensitiveInfo` is 23 in `FILE_INFO_BY_HANDLE_CLASS`. `FILE_CASE_SENSITIVE_INFO` is one `ULONG`, read as
+     `out uint` with a length of 4, and `FILE_CS_FLAG_CASE_SENSITIVE_DIR` is `0x1`.
+   - **The handle.** The `SafeFileHandle` is disposed by `using`, including when it is invalid.
+   - **Cost.** About 18 us for each folder that holds an `.editorconfig`, against 21 us for the old `File.Exists` (10,000 calls).
+   - **Fallback.** A system without the class (before Windows 10 1803), a FAT volume or a share fails the call, gets `null` and falls back.
+     The fallback enumerates the whole folder, because .NET matches the pattern in managed code: about 1 ms for 4,980 entries.
+   - **Not run.** A share and a `\\wsl$` path; WSL is not installed here.
+6. **Accepted, no change.**
+7. **Fixed.** The guide, the doc of `Failed` and the comment of the timing test now say what the code and the record do.
+
+### New findings
+
+1. **Low. A view shows stale rows for up to 50 ms while a click hits the live ones.** While a publish is held, `GetRows` and `RowCount`
+   already return the new rows. The view's hit test maps the pointer to a row index through the live `Controller.RowCount` and `GetRows`
+   (`shared/TreeList/TreeListView.Common.cs:677`, `:740`, `:774`, `:946`). It still draws the rows of the last `Refresh`. Scenario: answers
+   above the pointer insert rows during a reload, the user clicks or double-clicks inside the hold, and the action lands on a row they do
+   not see there. Before this batch the window was one render frame; now it is up to 50 ms plus a frame. Not run in a view. Fix if wanted:
+   have the view read through a row snapshot taken at `StateChanged`, or accept the risk and say so in the guide beside "A read of the rows
+   between two publishes already sees every answer".
+2. **Low. A load that never answers delays every later answer by 50 ms.** `PendingLoads` counts a load until its task ends. A collapse or a
+   reload (`LoadVersion++`) does not stop counting it. Only dispose cancels the token. With one hung `GetChildrenAsync`, a later reload or
+   first expand of any folder is held until the timer fires (probe: an `Invalidated` reload of another folder published 0 times until the
+   clock moved 50 ms, then once). Its loading row still shows at once. The guide's "A lone load is published as soon as it answers"
+   (`docs/TreeListGuide.md:67`) does not hold then. Fix: say "when no other load is out" in the guide, or stop counting a load whose node
+   moved on (`node.LoadVersion != version` at the time of a newer `StartLoad`).
+3. **Nit. `IsCompletingLoad` is a flag, not a depth.** `ApplyChildren` starts loads of the remembered expanded children
+   (`TreeListNodeTracker.cs:303`). A source whose `GetChildrenAsync` completes synchronously, such as from a cache, runs the inner
+   `LoadAsync` and its `Apply` inside the outer one. The inner `finally` resets the flag (`:391`), so the outer `_changed()` publishes at
+   once instead of being held. The rows are right and only the coalescing is lost. For the same reason the inner `finally` can call
+   `_loadsSettled` (`:368`) inside an `ApplySourceChange` batch. That publishes there only when a held publish is pending, which needs
+   another load that answers inline during the batch. Fix: count the depth, and skip the flush in `HandleLoadsSettled`
+   (`TreeListController.cs:1318`) while `_batchDepth > 0`. Also, the two early `Answer()` calls (`:336`, `:347`) are not load-bearing: with
+   both removed, all 357 tests passed, and the publish happens in the `finally` in the same turn.
+4. **Low. Off Windows the fallback count never sees `.editorconfig`.** `ProbeSpellings` uses `new EnumerationOptions { MatchCasing = ... }`
+   (`FolderCaseProbe.cs:41`). Its default `AttributesToSkip` is `Hidden | System`, and on Unix .NET reports every name that starts with `.`
+   as `Hidden`. So the enumeration returns nothing, `Skip(1).Any()` is always `false`, and the answer is the old upper-case lookup. A Linux
+   folder that holds `.editorconfig` and an unrelated `.EDITORCONFIG` still reads as case-insensitive, which is preview.74's finding 5. The
+   doc of the reader (`EditorConfigReader.cs:25`) and the record say that elsewhere the reader tells from the entries. On Windows the same
+   happens in the fallback for files with the `Hidden` attribute. A probe on a case-sensitive folder showed it: `ProbeSpellings` was
+   `false` for two visible spellings and `true` once both were hidden. No test runs the count off Windows. Fix: set `AttributesToSkip = 0`
+   (and keep `IgnoreInaccessible`), and add a hidden-files row to `TheNamesOfAFolder_TellASecondSpellingFromACaseInsensitiveFolder`.
+5. **Nit. A folder path of 260 characters or more skips the flag.** `CreateFileW` gets the plain path (`FolderCaseProbe.cs:54`). Without
+   `LongPathsEnabled`, that fails for a long path. A probe at 332 characters got `null` and fell back to the names. Fix: pass
+   `\\?\` plus the full path (`\\?\UNC\` for a share).
+6. **Nit (test).** The comment of `TheFlagOfTheFolder_DecidesBeforeTheNamesInIt` says "Two spellings of the name"
+   (`FolderCaseProbeTests.cs:96`), but the test writes one file. The 500-folder test's bound of 20 publishes (`MaximumPublishes`) allows
+   about a second of loading at 50 ms each. That is more than ten times the measured time, but it could still fail on a starved pool in a
+   full parallel run.
+
+### Checked and sound
+
+- **The rest of the throw safety.** `Build` and `Narrow` clear and rethrow, so the next read never sees a list with sizes of `0`. The
+  reader's `TryParse` catches the `IOException` and `UnauthorizedAccessException` that the new enumeration can throw. A file that the
+  enumeration cannot read now counts as absent, where `File.Exists` returned `false` before. That only happens in a race.
+- **Docs and comments.** The single-instance guide matches `PipeIntegrityReader.Accepts`. The doc of `Failed` names any unreadable label.
+  The tab timing comment quotes the record.
+- **Test runs on this tree (all clean after the reverts):** TreeList 337, TreeList WPF 140, Avalonia 161, TreeList.Files 166 and
+  TextFiles 246. `Nickelony.Repository.Tests` passed 293 after this record.
+- **Not checked:** the view-side click race in a running view, a UNC or `\\wsl$` path, and a run on Linux or macOS. The Unix claim of
+  finding 4 rests on the documented .NET defaults (`EnumerationOptions.AttributesToSkip`, and dot files reported as `Hidden`).
