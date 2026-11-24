@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.TreeList.Tests;
 /// <summary>
 /// A source whose children arrive when the test releases them, so a test controls the order of the answers.
 /// </summary>
-internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
+internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>, ITreeListFilterSource<string>
 {
 	private readonly Dictionary<string, Queue<TaskCompletionSource<IReadOnlyList<FakeNode>>>> _pending = new(StringComparer.Ordinal);
 
@@ -17,6 +17,9 @@ internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 	public event EventHandler<ItemsChangedEventArgs<string>>? ItemsChanged;
 
 	public int LoadCount { get; private set; }
+
+	/// <summary>The matches that a search of the index answers at once, which a test fills.</summary>
+	public List<TreeListFilterMatch<string>> FilterMatches { get; } = [];
 
 	/// <summary>The names of the items whose children answer at once, as a source with a cache answers.</summary>
 	public HashSet<string> Inline { get; } = new(StringComparer.Ordinal);
@@ -56,6 +59,9 @@ internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 	public void ReleaseNewest(FakeNode item) => _pending[item.Name].Last().SetResult(item.Children);
 
 	public void Fail(FakeNode item, Exception exception) => _pending[item.Name].Dequeue().SetException(exception);
+
+	public ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(TreeListFilterQuery query, CancellationToken cancellationToken) =>
+		new(FilterMatches);
 
 	public void RaiseChanged(ItemsChangedEventArgs<string> change) => ItemsChanged?.Invoke(this, change);
 }

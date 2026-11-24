@@ -73,12 +73,12 @@ internal static class FolderCaseProbe
 		}
 	}
 
-	// The prefix lets the call take a path of 260 characters or more, which a process without the long path setting is refused otherwise.
-	private static string ToExtendedPath(string directory)
+	// A path that names a device or has the prefix already is left as it is. The prefix lets the call take a path of 260 characters or more, which a process without the long path setting is refused otherwise.
+	internal static string ToExtendedPath(string directory)
 	{
 		string path = Path.GetFullPath(directory);
 
-		if (path.StartsWith(@"\\?\", StringComparison.Ordinal))
+		if (path.StartsWith(@"\\?\", StringComparison.Ordinal) || path.StartsWith(@"\\.\", StringComparison.Ordinal))
 			return path;
 
 		return path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + path[2..] : @"\\?\" + path;

@@ -162,6 +162,16 @@ public sealed class FolderCaseProbeTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"C:\folder\sub", @"\\?\C:\folder\sub")]
+	[DataRow(@"\\server\share\folder", @"\\?\UNC\server\share\folder")]
+	[DataRow(@"\\?\C:\folder", @"\\?\C:\folder")]
+	[DataRow(@"\\?\UNC\server\share", @"\\?\UNC\server\share")]
+	[DataRow(@"\\.\C:\folder", @"\\.\C:\folder")]
+	public void TheExtendedPathOfAFolder_IsPrefixedOnceAndNeverMangledForADevice(string path, string expected) =>
+		Assert.AreEqual(expected, FolderCaseProbe.ToExtendedPath(path));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	[SupportedOSPlatform("windows")]
 	public void TheFlagOfAFolderWithALongPath_IsReadAsForAnyOther()
 	{

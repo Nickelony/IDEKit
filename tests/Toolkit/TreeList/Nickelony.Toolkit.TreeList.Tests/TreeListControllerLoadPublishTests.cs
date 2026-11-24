@@ -304,4 +304,58 @@ public sealed class TreeListControllerLoadPublishTests
 
 		Assert.AreEqual(0, scene.Published - before, "The reload of the first folder is still out, and the answer of the load before it ends nothing.");
 	}
+
+	[TestMethod]
+	public async Task ALoadThatNeverAnswers_OfAFolderBelowACollapsedOne_HoldsBackNoOtherAnswer()
+	{
+		using var scene = new Scene(folderCount: 2);
+
+		FakeNode sub = TreeListTestHost.Folder("sub", TreeListTestHost.File("sub-a.cs"));
+
+		scene.Folders[0].Children.Insert(0, sub);
+
+		Task opening = scene.Controller.ExpandAsync("dir0");
+		scene.Source.Release(scene.Folders[0]);
+		await opening;
+
+		// The folder below never answers, and nobody can see it once the folder above is collapsed.
+		_ = scene.Controller.ExpandAsync("sub");
+		scene.Controller.Collapse("dir0");
+
+		Task expanding = scene.Controller.ExpandAsync("dir1");
+		int before = scene.Published;
+
+		scene.Source.Release(scene.Folders[1]);
+		await expanding;
+
+		Assert.AreEqual(1, scene.Published - before);
+	}
+
+	[TestMethod]
+	public async Task ALoadOfTheFilterOfACollapsedFolder_ThatNeverAnswers_HoldsBackNothingOnceTheFolderIsForgotten()
+	{
+		using var scene = new Scene(folderCount: 2);
+
+		scene.Source.FilterMatches.Add(new TreeListFilterMatch<string>("dir0-a.cs", ["dir0"]));
+
+		// The search loads the folder above the match without expanding it, and that load never answers.
+		scene.Controller.SetFilterText("a");
+		await Task.Yield();
+		await Task.Yield();
+
+		Assert.AreEqual(1, scene.Source.LoadCount, "The filter started the load of the collapsed folder.");
+
+		scene.Controller.ClearFilter();
+
+		// The folder reloads while it is collapsed, which forgets its children and the load that nobody waits for.
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>("dir0"));
+
+		Task expanding = scene.Controller.ExpandAsync("dir1");
+		int before = scene.Published;
+
+		scene.Source.Release(scene.Folders[1]);
+		await expanding;
+
+		Assert.AreEqual(1, scene.Published - before);
+	}
 }

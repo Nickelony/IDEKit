@@ -127,7 +127,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 
 		_ = _expanded.Remove(node.Key);
 
-		UncountLoad(node);
+		UncountLoads(node);
 		RowTree<TItem, TKey>.SetExpanded(node, false);
 		_changed();
 	}
@@ -380,6 +380,15 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 
 		node.IsLoadCounted = true;
 		PendingLoads++;
+	}
+
+	// A collapsed folder hides the loads below it as well, so none of them holds an answer back.
+	private void UncountLoads(RowNode<TItem, TKey> node)
+	{
+		UncountLoad(node);
+
+		foreach (RowNode<TItem, TKey> child in node.Children)
+			UncountLoads(child);
 	}
 
 	private void UncountLoad(RowNode<TItem, TKey> node)
