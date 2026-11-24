@@ -33,8 +33,11 @@
 	</Style>
 
 	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyle}" TargetType="{x:Type Button}">
-		<!-- The theme style of the platform button sets the foreground of its own, which would hide the one that the segment inherits from the bar. -->
+		<!-- The theme style of the platform button sets the foreground of its own, which would hide the one that the segment inherits from the bar.
+		     It centers the content too, and a segment that is taller than its content, as one without an icon beside one with an icon is, keeps it centered. -->
 		<Setter Property="OverridesDefaultStyle" Value="True" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
 		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="BorderThickness" Value="0" />
 		<Setter Property="Padding" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentPadding}}" />

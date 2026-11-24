@@ -258,6 +258,68 @@ public sealed class BreadcrumbBarTests
 	}
 
 	[TestMethod]
+	public void Segment_WithoutAnIconBesideOneWithATallIcon_KeepsItsNameInTheMiddle()
+	{
+		DocumentSymbol tall = new("tall", DocumentSymbolKind.Function, TextRange.FromBounds(0, 20));
+		DocumentSymbol plain = new("plain", DocumentSymbolKind.Function, TextRange.FromBounds(5, 15));
+
+		var bar = new BreadcrumbBar { IconFactory = symbol => symbol == tall ? new Border { Width = 16, Height = 48 } : null };
+
+		bar.ShowPath([new DocumentSymbolPathSegment(tall, [tall]), new DocumentSymbolPathSegment(plain, [plain])]);
+
+		using (TestHost.ShowInHostWindow(bar))
+		{
+			Button segment = bar.Segments.Children.OfType<Button>().Last();
+
+			Assert.AreEqual("plain", segment.Content);
+
+#if !AVALONIA
+			// A WPF panel stretches the segment to the height of the tallest one, which is what leaves room above the name.
+			Assert.IsGreaterThan(40.0, HeightOf(segment), "The segment stretches to the height of the tallest one.");
+#endif // AVALONIA
+
+			// The segment is taller than its name, which the segment centers.
+			Assert.IsLessThan(1.0, Math.Abs(VerticalCenterOfTheName(segment) - (HeightOf(segment) / 2.0)));
+		}
+	}
+
+	private static double HeightOf(Button segment) =>
+#if AVALONIA
+		segment.Bounds.Height;
+#else
+		segment.ActualHeight;
+#endif // AVALONIA
+
+	// The middle of the text of a segment that shows its plain name, measured from the top of the segment.
+	private static double VerticalCenterOfTheName(Button segment)
+	{
+#if AVALONIA
+		TextBlock name = segment.GetVisualDescendants().OfType<TextBlock>().First();
+
+		return name.TranslatePoint(new Point(0.0, name.Bounds.Height / 2.0), segment)!.Value.Y;
+#else
+		TextBlock name = DescendantsOf(segment).OfType<TextBlock>().First();
+
+		return name.TranslatePoint(new Point(0.0, name.ActualHeight / 2.0), segment).Y;
+#endif // AVALONIA
+	}
+
+#if !AVALONIA
+	private static IEnumerable<DependencyObject> DescendantsOf(DependencyObject root)
+	{
+		for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+		{
+			DependencyObject child = VisualTreeHelper.GetChild(root, index);
+
+			yield return child;
+
+			foreach (DependencyObject descendant in DescendantsOf(child))
+				yield return descendant;
+		}
+	}
+#endif
+
+	[TestMethod]
 	public void Show_BarCollapsedWhileItWasBuilt_ColorsTheTextOnceItIsVisible()
 	{
 		(BreadcrumbBar bar, Border host, Brush foreground) = CreateBarThatWasBuiltBeforeItsKeyExisted();
