@@ -1631,3 +1631,41 @@ and the project run again clean). No code change is committed. Line numbers are 
   WPF 1,378 and Avalonia 1,367, AvalonDock WPF 93; `Nickelony.Repository.Tests` after this record. All passed.
 - Not checked: the claim that the remaining growth of a new tab is inside AvalonDock (no profile was run), a UNC path, and a real
   process of low integrity.
+
+## 2026-11-24 (preview.75 batch): 973205f7a..HEAD
+
+The fixes of the Opus verification of preview.74. One commit for a finding or a small group, and the version `1.0.0-preview.75` follows them. A mutation of the source, reverted after the run, shows
+that each new test fails without its fix, and the mutated file is touched after the revert so that the next build does not keep the mutated binary.
+
+- **New finding 1, fixed in `45b610162`.** `TreeListFilterMatcher.IsExtensionNarrower` says whether a text that starts with a built text may narrow its list: always for a substring text, and for a fuzzy text only when it has a piece
+  (a character other than whitespace, `*` and the ellipsis) and holds no quote. The tracker asks it before it narrows. The probe rows of the review (`*` then `*r`, a space then ` r`, `"r1"` then `"r1"2`), a key-by-key `*.cs`, a
+  quote typed alone and the same texts in substring mode are rows of `TypingATextOneCharacterAtATime_ShowsWhatTheWholeTextShowsAtOnce`, for both modes. Removing the call fails 5 of the tests. The guide sentence says when a text narrows.
+- **New finding 2, fixed in `45b610162`.** `Rebuild` clears the built text before the walk and sets it after, so a walk that throws leaves nothing to narrow. Finding the failure also showed that a list left half built had sizes
+  of zero, which a narrow of it would have looped on, so `Build` and `Narrow` clear their list when the walk throws. `AWalkThatThrows_LeavesNothingToNarrow_SoTheNextReadWalksTheTreeAgain` throws from `DescribeItem` on a label that
+  the narrowing of the second text reads, and compares the rows with a fresh controller, in both modes. With the clearing of the built text removed it fails by assertion.
+- **New finding 3, fixed in `45b610162`.** `AnEmptyText_ForgetsTheTextBeforeIt_SoTheNextTextWalksTheTree` is the `r1`, empty, `r12` probe; removing `_builtText = null` for an empty text fails it in both modes. The test of the label reads now
+  counts the rows that matched (`MatchRanges`) and expects exactly that many reads for the next text, so removing `matched[index] &&` fails it, where the old bound by all kept rows passed.
+- **New finding 4, fixed in `95fb5944d`.** Folders that load through `GetChildrenAsync` publish together. The tracker counts the loads that are out (`PendingLoads`) and says when it applies an answer (`IsCompletingLoad`). The controller
+  holds the publish of an answer while other loads are out, and publishes when the last one answers, or when 50 milliseconds have passed since the first held answer, whichever comes first, and a lone load still publishes as it answers.
+  A read of the rows between two publishes sees every answer, because only the notification waits. The load that answers last without changing a row (a superseded one) flushes the held publish.
+
+  | `FileTreeSource`, 500 folders with 11 files each, every folder expanded, the workspace emptied and filled again, `Refresh` | Before | After |
+  | --- | --- | --- |
+  | `StateChanged` until 6,000 rows show (three rounds) | 501, 501 and 501 | 3, 2 and 3 |
+  | Time until 6,000 rows show, controller alone | 78, 46 and 55 ms | 83, 45 and 74 ms |
+
+  The time of the controller alone does not change, since the reads of the folders dominate it, and the saving is the 500 times that a view binds its rows, about 0.5 ms each in the WPF view of the earlier batch. The tests are five
+  controller tests over a gated source with a fake clock (together, lone, slow, trailing superseded, failed) and the 500-folder test over `FileTreeSource` with a bound of 20 publishes. Removing the deferral fails four of the five and the
+  500-folder test, removing the call of `_loadsSettled` fails the trailing test, and removing the publish of the delay fails the slow test.
+- **New finding 5, fixed in `ead717032`.** On Windows `FolderCaseProbe` reads the case-sensitivity flag of the folder (`GetFileInformationByHandleEx` with `FileCaseSensitiveInfo`), which no names in the folder can fool. Where the flag
+  cannot be read, and on other systems, the probe counts the entries named `.editorconfig` in any case (two mean a case-sensitive folder) and then looks for the file under its upper case spelling. The tests switch a temporary
+  folder to case-sensitive names with `fsutil file setCaseSensitiveInfo`, which this machine allowed without elevation (the tests report themselves inconclusive where it does not), and cover the precedence of the flag, the fall back and the read
+  of the flag through a seam. The review's second case, a case-sensitive subfolder inside a case-insensitive tree, still reads the folder of the file only.
+- **New finding 6, no change.** `CreateToolbar` keeps the signature with `createContent` added to it, since no preview of it has shipped.
+- **New finding 7, fixed in `7464dc55a`.** The guide says that a server at the level of the client's own process is accepted too, the doc of `Failed` and its row of the guide name any unreadable label, and the comment of the tab timing test
+  quotes the measured times.
+- **A guard failure of the full run, fixed in `863861283`.** Two guards of `Nickelony.Repository.Tests` reported the type `FolderCaseSensitivity` (its last word is no word of the vocabulary) and the member `TryReadFlag` (a Try member that returns
+  `bool?`). The type is `FolderCaseProbe` and the member is `ReadFlag`.
+- **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build` reported 29,247 passed, 110 skipped and 2 failed tests in 102 test projects, with no run aborted. The two failures were
+  the guards above. After the rename `Nickelony.Repository.Tests` passes with 293 tests and `Nickelony.Toolkit.TextFiles.Tests` with 246, so the tree has 29,249 passed and no failed test.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.75` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
