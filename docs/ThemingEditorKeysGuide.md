@@ -131,7 +131,7 @@ every color key below, so a host overrides one by name as [Change a few keys](Th
 | `DocumentHighlightRenderer` | `DocumentHighlightRendererTextBrush` | The fill of an occurrence of the symbol at the caret that is plain text, or whose use is not known |
 | `DocumentHighlightRenderer` | `DocumentHighlightRendererReadBrush` | The fill of an occurrence of the symbol at the caret that reads it |
 | `DocumentHighlightRenderer` | `DocumentHighlightRendererWriteBrush` | The fill of an occurrence of the symbol at the caret that writes it |
-| `CodeActionMargin` | `CodeActionMarginIconBrush` | The fill of the code-action light bulb in the gutter, amber in every variant and a deeper amber in Light |
+| `CodeActionMargin` | `CodeActionMarginIconBrush` | The fill of the code-action light bulb in the gutter, amber in the Dark variant, a deeper amber in the Light one and the gray of the system in Classic |
 | `InlayHintGenerator` | `InlayHintGeneratorForeground` | The color of the text of an inlay hint |
 | `InlineValueGenerator` | `InlineValueGeneratorForeground` | The color of the text of an inline value |
 | `InlineCompletionGenerator` | `InlineCompletionGeneratorForeground` | The color of the faded text of an inline completion |

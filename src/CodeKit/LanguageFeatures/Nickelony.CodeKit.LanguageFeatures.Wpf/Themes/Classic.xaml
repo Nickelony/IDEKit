@@ -124,7 +124,7 @@
 	/>
 
 	<!-- CodeActionMargin -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionMarginIconBrush}" Color="#D49A00" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionMarginIconBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
 
 	<!-- InlayHintGenerator -->
 	<SolidColorBrush
