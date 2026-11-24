@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.TextFiles.Tests;
 /// case-sensitive names, which a file system probe cannot tell from the names alone.
 /// </summary>
 [TestClass]
-public sealed class FolderCaseSensitivityTests
+public sealed class FolderCaseProbeTests
 {
 	// Enables the case-sensitive names of an empty folder, or reports that this machine does not let the test do it.
 	[SupportedOSPlatform("windows")]
@@ -55,7 +55,7 @@ public sealed class FolderCaseSensitivityTests
 		_ = Write(directory.Path, ".editorconfig", "root = true\n[*.CS]\nindent_style = tab\n");
 		_ = Write(directory.Path, ".EDITORCONFIG", "unrelated = true\n");
 
-		Assert.IsFalse(FolderCaseSensitivity.IgnoresCase(directory.Path, EditorConfigReader.FileName));
+		Assert.IsFalse(FolderCaseProbe.IgnoresCase(directory.Path, EditorConfigReader.FileName));
 		Assert.IsNull(EditorConfigReader.Read(Write(directory.Path, "src/a.cs", "x")).IndentStyle);
 	}
 
@@ -70,7 +70,7 @@ public sealed class FolderCaseSensitivityTests
 
 		_ = Write(directory.Path, ".editorconfig", "root = true\n[*.CS]\nindent_style = tab\n");
 
-		Assert.IsFalse(FolderCaseSensitivity.IgnoresCase(directory.Path, EditorConfigReader.FileName));
+		Assert.IsFalse(FolderCaseProbe.IgnoresCase(directory.Path, EditorConfigReader.FileName));
 		Assert.IsNull(EditorConfigReader.Read(Write(directory.Path, "src/a.cs", "x")).IndentStyle);
 	}
 
@@ -83,7 +83,7 @@ public sealed class FolderCaseSensitivityTests
 
 		_ = Write(directory.Path, ".editorconfig", "root = true\n");
 
-		Assert.IsTrue(FolderCaseSensitivity.IgnoresCase(directory.Path, EditorConfigReader.FileName));
+		Assert.IsTrue(FolderCaseProbe.IgnoresCase(directory.Path, EditorConfigReader.FileName));
 	}
 
 	[TestMethod]
@@ -96,7 +96,7 @@ public sealed class FolderCaseSensitivityTests
 		// Two spellings of the name, which the names alone read as case-sensitive on any system that can hold both, and one on Windows.
 		_ = Write(directory.Path, ".editorconfig", "root = true\n");
 
-		Assert.AreEqual(expected, FolderCaseSensitivity.IgnoresCase(directory.Path, EditorConfigReader.FileName, _ => isCaseSensitive));
+		Assert.AreEqual(expected, FolderCaseProbe.IgnoresCase(directory.Path, EditorConfigReader.FileName, _ => isCaseSensitive));
 	}
 
 	[TestMethod]
@@ -108,7 +108,7 @@ public sealed class FolderCaseSensitivityTests
 
 		bool foundUnderUpperCase = File.Exists(Path.Combine(directory.Path, ".EDITORCONFIG"));
 
-		Assert.AreEqual(foundUnderUpperCase, FolderCaseSensitivity.IgnoresCase(directory.Path, EditorConfigReader.FileName, _ => null));
+		Assert.AreEqual(foundUnderUpperCase, FolderCaseProbe.IgnoresCase(directory.Path, EditorConfigReader.FileName, _ => null));
 	}
 
 	[TestMethod]
@@ -121,9 +121,9 @@ public sealed class FolderCaseSensitivityTests
 
 		MakeCaseSensitive(sensitive.Path);
 
-		Assert.AreEqual(false, FolderCaseSensitivity.TryReadFlag(ordinary.Path));
-		Assert.AreEqual(true, FolderCaseSensitivity.TryReadFlag(sensitive.Path));
-		Assert.IsNull(FolderCaseSensitivity.TryReadFlag(Path.Combine(ordinary.Path, "missing")));
+		Assert.AreEqual(false, FolderCaseProbe.ReadFlag(ordinary.Path));
+		Assert.AreEqual(true, FolderCaseProbe.ReadFlag(sensitive.Path));
+		Assert.IsNull(FolderCaseProbe.ReadFlag(Path.Combine(ordinary.Path, "missing")));
 	}
 
 	[TestMethod]
@@ -138,6 +138,6 @@ public sealed class FolderCaseSensitivityTests
 		_ = Write(directory.Path, ".editorconfig", "root = true\n");
 		_ = Write(directory.Path, ".EDITORCONFIG", "unrelated = true\n");
 
-		Assert.IsFalse(FolderCaseSensitivity.ProbeSpellings(directory.Path, EditorConfigReader.FileName), "Two spellings are two entries.");
+		Assert.IsFalse(FolderCaseProbe.ProbeSpellings(directory.Path, EditorConfigReader.FileName), "Two spellings are two entries.");
 	}
 }

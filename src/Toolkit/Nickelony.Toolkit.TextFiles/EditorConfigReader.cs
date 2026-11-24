@@ -115,7 +115,7 @@ public static class EditorConfigReader
 			if (!File.Exists(path))
 				return false;
 
-			bool ignoreCase = FolderCaseSensitivity.IgnoresCase(directory, FileName);
+			bool ignoreCase = FolderCaseProbe.IgnoresCase(directory, FileName);
 
 			file = EditorConfigFile.Parse(File.ReadLines(path), ignoreCase);
 			return true;

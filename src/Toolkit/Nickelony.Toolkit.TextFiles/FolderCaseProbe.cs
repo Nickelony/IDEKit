@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.TextFiles;
 /// keeps the spellings apart, and a file that is found under the upper case spelling of its name means that it does not.
 /// </para>
 /// </remarks>
-internal static class FolderCaseSensitivity
+internal static class FolderCaseProbe
 {
 	private const uint ReadAttributes = 0x80;
 	private const uint BackupSemantics = 0x02000000;
@@ -24,7 +24,7 @@ internal static class FolderCaseSensitivity
 	/// <param name="directory">The folder, which holds the file.</param>
 	/// <param name="fileName">The name of the file, with its own case.</param>
 	internal static bool IgnoresCase(string directory, string fileName) =>
-		IgnoresCase(directory, fileName, static folder => OperatingSystem.IsWindows() ? TryReadFlag(folder) : null);
+		IgnoresCase(directory, fileName, static folder => OperatingSystem.IsWindows() ? ReadFlag(folder) : null);
 
 	// The flag is a parameter so a test can answer it where the system would not, and see that it decides before the names of the folder do.
 	internal static bool IgnoresCase(string directory, string fileName, Func<string, bool?> readFlag)
@@ -47,7 +47,7 @@ internal static class FolderCaseSensitivity
 	}
 
 	[SupportedOSPlatform("windows")]
-	internal static bool? TryReadFlag(string directory)
+	internal static bool? ReadFlag(string directory)
 	{
 		try
 		{
