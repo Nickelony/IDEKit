@@ -15,7 +15,8 @@ public enum SingleInstanceSendOutcome
 	Unavailable = 2,
 
 	/// <summary>
-	/// The connection broke, the owner refused the message, or the server hung up before its integrity could be read.
+	/// The connection broke, the owner refused the message, or the integrity of the server could not be read, for example because
+	/// it hung up at once.
 	/// </summary>
 	Failed = 3,
 

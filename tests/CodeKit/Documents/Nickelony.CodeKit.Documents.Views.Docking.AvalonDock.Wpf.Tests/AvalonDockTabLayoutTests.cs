@@ -111,8 +111,9 @@ public sealed class AvalonDockTabLayoutTests
 
 		scene.Window.UpdateLayout();
 
-		// A tab takes about forty milliseconds to show at thirty open tabs, nearly all of it inside AvalonDock, so the budget is for a runaway
-		// cost of the templates, which a tenth of it would not tell from noise.
+		// A tab takes about 5 to 8 milliseconds to reconcile and 13 to 20 to lay out at thirty open tabs, nearly all of it inside AvalonDock, and the
+		// thirty together about a second with the settles, so the budget is for a runaway cost of the templates, which a tenth of it would not tell
+		// from noise.
 		Assert.IsLessThan(TimeSpan.FromSeconds(8.0), stopwatch.Elapsed);
 	}
 }
