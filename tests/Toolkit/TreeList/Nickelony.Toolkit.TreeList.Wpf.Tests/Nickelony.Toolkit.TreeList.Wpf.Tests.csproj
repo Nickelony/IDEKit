@@ -16,6 +16,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Wpf\Nickelony.Toolkit.TreeList.Wpf.csproj" />
+		<ProjectReference Include="..\..\..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Files\Nickelony.Toolkit.TreeList.Files.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -28,6 +29,8 @@
 		<Compile Include="..\..\..\TestSupport\Wpf\TestWindowActivation.cs" Link="TestSupport\TestWindowActivation.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\DispatcherTestHelpers.cs" Link="TestSupport\DispatcherTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
+		<Compile Include="..\..\TestSupport\FakeWritableFileTree.cs" Link="TestSupport\FakeWritableFileTree.cs" />
+		<Compile Include="..\..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\..\..\TestSupport\TestMeasurements.cs" Link="TestSupport\TestMeasurements.cs" />
@@ -43,6 +46,10 @@
 		<Using Include="Nickelony.Toolkit.DragAndDrop" />
 		<Using Include="Nickelony.Toolkit.DragAndDrop.Adapters" />
 		<Using Include="Nickelony.Toolkit.DragAndDrop.Wpf" />
+		<Using Include="System.IO" />
+		<Using Include="Nickelony.Toolkit.FileEnumeration" />
+		<Using Include="Nickelony.Toolkit.FileOperations" />
+		<Using Include="Nickelony.Toolkit.LocalPaths" />
 		<Using Include="Nickelony.Toolkit.TreeList" />
 	</ItemGroup>
 </Project>

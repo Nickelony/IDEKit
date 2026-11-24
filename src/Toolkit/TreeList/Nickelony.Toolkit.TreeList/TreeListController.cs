@@ -64,6 +64,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private int _batchDepth;
 	private bool _isPublishPending;
 	private bool _isLoadPublishPending;
+	private bool _isDecorationPublishPending;
+	private bool _isDecorationPublishQueued;
 	private IDisposable? _loadPublishTimer;
 
 	/// <summary>Creates a controller and reads the roots of the source.</summary>
@@ -1197,8 +1199,25 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (_isDisposed)
 			return;
 
+		// The decorations read afresh at once, and the view is told once for the changes that come together, such as the badges of a status that
+		// changed for many items, each of which the source reports.
 		_decorations?.Invalidate();
-		Publish();
+		_isDecorationPublishPending = true;
+
+		if (_isDecorationPublishQueued)
+			return;
+
+		_isDecorationPublishQueued = true;
+
+		_dispatcher.Post(
+			() =>
+			{
+				_isDecorationPublishQueued = false;
+
+				if (_isDecorationPublishPending)
+					Publish();
+			}
+		);
 	}
 
 	// A change of the source reloads and expands many nodes, and each of them reports a change of the rows, so the view reads the rows once, after the last.
@@ -1347,6 +1366,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			return;
 
 		_isLoadPublishPending = false;
+		_isDecorationPublishPending = false;
 
 		_loadPublishTimer?.Dispose();
 		_loadPublishTimer = null;

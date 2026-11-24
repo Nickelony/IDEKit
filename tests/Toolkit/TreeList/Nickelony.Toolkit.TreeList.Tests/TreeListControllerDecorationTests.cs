@@ -87,7 +87,7 @@ public sealed class TreeListControllerDecorationTests
 	}
 
 	[TestMethod]
-	public void AChangeOfTheSource_RepaintsTheRowsAndReloadsNoFolder()
+	public async Task AChangeOfTheSource_RepaintsTheRowsAndReloadsNoFolder()
 	{
 		using TreeListController<FakeNode, string> controller = Create(Tree());
 
@@ -103,6 +103,10 @@ public sealed class TreeListControllerDecorationTests
 
 		_source.Set("a", TreeListDecoration.Dimmed);
 
+		Assert.AreEqual(TreeListDecoration.Dimmed, RowOf(controller, "a").Decoration, "A read sees the change before the view is told.");
+
+		await Task.Yield();
+
 		Assert.AreEqual(1, raised);
 		Assert.IsGreaterThan(version, controller.Version);
 		Assert.AreEqual(reads, _childReads);
@@ -112,6 +116,51 @@ public sealed class TreeListControllerDecorationTests
 
 		Assert.IsNull(RowOf(controller, "a").Decoration);
 		Assert.IsEmpty(_faults);
+	}
+
+	[TestMethod]
+	public async Task ABurstOfChangesOfTheSource_TellsTheViewOnce_AndTheNextBurstOnceMore()
+	{
+		using TreeListController<FakeNode, string> controller = Create(Tree());
+
+		int raised = 0;
+
+		controller.StateChanged += (_, _) => raised++;
+
+		for (int index = 0; index < 20; index++)
+			_source.Set("a", index % 2 == 0 ? TreeListDecoration.Dimmed : s_modified);
+
+		Assert.AreEqual(0, raised, "The view is told after the turn that raised the changes.");
+
+		await Task.Yield();
+
+		Assert.AreEqual(1, raised);
+
+		_source.Set("a", null);
+		_source.Set("b", s_modified);
+
+		await Task.Yield();
+
+		Assert.AreEqual(2, raised);
+	}
+
+	[TestMethod]
+	public async Task ADecorationChange_ThatAnotherPublishAlreadyTold_IsNotToldAgain()
+	{
+		using TreeListController<FakeNode, string> controller = Create(Tree());
+
+		int raised = 0;
+
+		controller.StateChanged += (_, _) => raised++;
+
+		_source.Set("a", TreeListDecoration.Dimmed);
+		controller.SelectRow(0, InputModifiers.None);
+
+		Assert.AreEqual(1, raised, "The selection told the view, with the new decoration in the rows it reads.");
+
+		await Task.Yield();
+
+		Assert.AreEqual(1, raised);
 	}
 
 	[TestMethod]
