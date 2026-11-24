@@ -260,6 +260,32 @@ public static class FileSearchOperations
 		);
 	}
 
+	/// <summary>Finds the matches of the query in one text, with the same positions and previews that a search of the files lists.</summary>
+	/// <param name="text">The text to search, which a host holds in memory: an open document, or the text of a file that it read.</param>
+	/// <param name="query">What to look for; its globs do not apply, and <see cref="FileSearchQuery.MaxMatches"/> bounds the result.</param>
+	/// <returns>The matches in text order; empty when nothing matches.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="query"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="query"/> has an empty text or a regular expression that does not parse.
+	/// </exception>
+	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeded the time limit of the pattern.</exception>
+	/// <remarks>
+	/// A host that lists the results of a scope that is not a folder, such as the open documents or the selection of one,
+	/// builds a <see cref="FileSearchFileResult"/> for each text from this and shows it as it shows a search.
+	/// </remarks>
+	public static IReadOnlyList<FileSearchMatch> FindMatches(string text, FileSearchQuery query)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+		ArgumentNullException.ThrowIfNull(query);
+
+		if (query.Validate() is { } reason)
+			throw new ArgumentException(reason, nameof(query));
+
+		return TryFindMatches(text, FileSearchMatcher.CreateRegex(query), limit: query.MaxMatches, out List<FileSearchMatch> matches, out _)
+			? matches
+			: throw new RegexMatchTimeoutException(string.Empty, query.Text, TimeSpan.Zero);
+	}
+
 	/// <summary>Finds every match of the query in a text and pairs it with its replacement.</summary>
 	/// <param name="text">The text to replace in, which is the text the host will edit.</param>
 	/// <param name="query">What to replace; its globs and limits do not apply.</param>

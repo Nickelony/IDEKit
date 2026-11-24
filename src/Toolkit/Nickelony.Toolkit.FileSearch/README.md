@@ -40,6 +40,12 @@ foreach (FileSearchEdit edit in FileSearchOperations.PlanReplacement(text, query
     Console.WriteLine($"{edit.Line}:{edit.Character} to {edit.EndLine}:{edit.EndCharacter} becomes '{edit.NewText}'");
 ```
 
+A host that searches text it already holds, such as the open documents or the selection of one, lists the matches of one text with the positions and previews of a search:
+
+```csharp
+IReadOnlyList<FileSearchMatch> matches = FileSearchOperations.FindMatches(text, query);
+```
+
 ## Remarks
 
 - **Open documents.** `FileSearchOptions.UnsavedText` answers with the text of an open document, so the search reads what the user sees and not the file.

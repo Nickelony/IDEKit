@@ -134,6 +134,7 @@ static Nickelony.Toolkit.FileSearch.FileSearchFileResult.operator !=(Nickelony.T
 static Nickelony.Toolkit.FileSearch.FileSearchFileResult.operator ==(Nickelony.Toolkit.FileSearch.FileSearchFileResult? left, Nickelony.Toolkit.FileSearch.FileSearchFileResult? right) -> bool
 static Nickelony.Toolkit.FileSearch.FileSearchMatch.operator !=(Nickelony.Toolkit.FileSearch.FileSearchMatch left, Nickelony.Toolkit.FileSearch.FileSearchMatch right) -> bool
 static Nickelony.Toolkit.FileSearch.FileSearchMatch.operator ==(Nickelony.Toolkit.FileSearch.FileSearchMatch left, Nickelony.Toolkit.FileSearch.FileSearchMatch right) -> bool
+static Nickelony.Toolkit.FileSearch.FileSearchOperations.FindMatches(string! text, Nickelony.Toolkit.FileSearch.FileSearchQuery! query) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>!
 static Nickelony.Toolkit.FileSearch.FileSearchOperations.PlanReplacement(string! text, Nickelony.Toolkit.FileSearch.FileSearchQuery! query, string! replacement) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchEdit>!
 static Nickelony.Toolkit.FileSearch.FileSearchOperations.StartSearch(string! root, Nickelony.Toolkit.FileSearch.FileSearchQuery! query, Nickelony.Toolkit.FileSearch.FileSearchOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.FileSearch.FileSearchHandle!
 static Nickelony.Toolkit.FileSearch.FileSearchOptions.Default.get -> Nickelony.Toolkit.FileSearch.FileSearchOptions!
