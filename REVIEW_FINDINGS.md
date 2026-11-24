@@ -1776,3 +1776,32 @@ projects run again clean). No code change is committed. Line numbers are those o
   TextFiles 246. `Nickelony.Repository.Tests` passed 293 after this record.
 - **Not checked:** the view-side click race in a running view, a UNC or `\\wsl$` path, and a run on Linux or macOS. The Unix claim of
   finding 4 rests on the documented .NET defaults (`EnumerationOptions.AttributesToSkip`, and dot files reported as `Hidden`).
+
+## 2026-11-24 (preview.76 batch): 847d26dc7..HEAD
+
+The fixes of the Opus verification of preview.75. One commit for a finding or a small group, and the version `1.0.0-preview.76` follows them. A mutation of the source, reverted after the run, shows that
+each new test fails without its fix, and the mutated file is touched after the revert so that the next build does not keep the mutated binary.
+
+- **New finding 1, fixed in `566c01a74`.** The view keeps the rows it drew and finds the row under a point there, then asks the controller for the live index of its key (`ITreeListController.FindRowIndex(object)`, a new member of
+  the interface; the generic controller implements it explicitly over `FindRowIndex(TKey)`). A drawn row that is no item, which carries the key of its parent, counts only where the live row at that index is the same. The press and the press
+  for a context menu also find the row before the list takes the focus, because in Avalonia the focus redraws the list from the live rows, and the first version of the test failed there for that reason. `TreeListViewHeldRowsTests`
+  hold a publish with a gated source (A answers while B is out) and click the drawn row of B, the drawn row of C, and the drawn row after the publish landed, in WPF and Avalonia. Reading the live row count in `RowAt` fails the first two in both.
+  The keyboard needs no change, because a key moves the focus by the key of its row and not by an index the view drew.
+- **New finding 2, fixed in `2361bc55a`.** A node counts as one load that others wait for from its `StartLoad` until its answer, its collapse, its drop or its forget (`RowNode.IsLoadCounted`), and an older load that a newer one superseded
+  leaves the count to the newer. A load that never answers therefore holds nothing back once its folder is collapsed, dropped by a source change or reloaded, and a lone answer is published as it answers (`PendingLoads > 1` is the
+  test for a held answer, which also spares the timer for the lone load). The guide says so. Tests: a hung load of a collapsed folder, of a dropped folder, a load that is still out (which still holds for the delay), and a superseded answer that must not
+  end the count of the newer load. Removing the uncount in `Collapse` or in `Drop`, or its check of the version, fails one test each.
+- **New finding 3, fixed in `2361bc55a`.** `IsCompletingLoad` is a depth, so an answer that starts an inline load of its own stays held when the inner one ends; the test expands a folder inside the answer that a cache answers at once, with a third
+  load out, and fails when the depth is reset to zero. `HandleLoadsSettled` publishes nothing inside a source change and leaves it to the publish at the end of the change; the test settles the last load inside a `Reset` and expects one publish, and
+  fails without the check. The two early `Answer()` calls are gone, because the count now falls in the `finally` and nothing needed them.
+- **New finding 4, fixed in `feb6d6f05`.** The enumeration of the case probe sets `AttributesToSkip = 0`, so a name that starts with a dot on Unix and a file with the Hidden attribute on Windows are counted. Two tests: two hidden spellings in a folder of
+  case-sensitive names on Windows, and two spellings on any file system that keeps them apart (inconclusive where it does not). Removing the setting fails the first. The earlier record said that the count covered Unix; it does now.
+- **New finding 5, fixed in `feb6d6f05`.** `ReadFlag` opens the folder by its extended path (`\\?\`, and `\\?\UNC\` for a share), so a path of 260 characters or more gets the flag. The test reads a folder at 300 characters and fails without the prefix.
+- **New finding 6, fixed in `2361bc55a` and `0940e329f`.** The comment of the flag test says that it writes one file. The 500-folder test bounds the reads of the rows by three plus one for each 50 milliseconds that the reload took, so a starved pool lengthens
+  the bound with the run, and a read for each of the 500 folders would need a 25 second reload to pass; without the deferral it fails.
+- **A guard failure of the full run, fixed in `0940e329f`.** `MemberModifierGuardTests` reported the null guard of the explicit `FindRowIndex`; an object that is not of the key type, which includes `null`, answers `-1`, so the member needs no guard.
+- **A failure of the full run that did not reproduce.** `Nickelony.Toolkit.TreeList.Avalonia.Tests` reported one failed test in the full parallel run (7 seconds against 4) and passed in 11 runs alone, with and without other projects running beside it. The log of a quiet run names no test.
+  The one test of that project that the load could change is the click while a publish is held, whose 50 millisecond timer ran on the system clock; the view tests now hold the publish on a fake clock that never advances, so no timer decides the moment of a click.
+- **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build` reported 29,261 passed, 111 skipped and 2 failed tests in 102 test projects, with no run aborted: the guard and the Avalonia test above.
+  After the fixes `Nickelony.Repository.Tests` passes with 293 tests, the tree list projects with 343 (controller), 166 (files), 143 (WPF) and 164 (Avalonia), and the text files project with 248 (1 skipped).
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.76` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
