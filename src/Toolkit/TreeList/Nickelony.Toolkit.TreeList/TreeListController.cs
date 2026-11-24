@@ -59,6 +59,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private bool _hasDeferredPress;
 	private InputModifiers _deferredPressModifiers;
+	private TKey? _deferredPressKey;
 	private bool _isDisposed;
 	private int _batchDepth;
 	private bool _isPublishPending;
@@ -498,6 +499,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			_selection.SetFocus(node.Key);
 
 			_hasDeferredPress = true;
+			_deferredPressKey = node.Key;
 			_deferredPressModifiers = modifiers & InputModifiers.Control;
 
 			Publish();
@@ -519,9 +521,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		_hasDeferredPress = false;
 
-		if (ItemNodeAt(rowIndex) is { } node)
+		// The row is found again by the key of the press, because answers that arrived since can have moved it from the index the view pressed.
+		if (_deferredPressKey is { } key && _nodes.FindNode(key) is { } node && IndexOf(node) is >= 0 and var index)
 		{
-			ApplySelection(index: rowIndex, node, modifiers: _deferredPressModifiers, keyboard: false);
+			ApplySelection(index, node, modifiers: _deferredPressModifiers, keyboard: false);
 			Publish();
 		}
 	}

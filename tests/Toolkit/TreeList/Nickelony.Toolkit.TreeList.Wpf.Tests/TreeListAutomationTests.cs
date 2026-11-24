@@ -327,4 +327,21 @@ public sealed class TreeListAutomationTests
 		Assert.IsFalse(docs.HasKeyboardFocus(), "The list has no keyboard focus in a window that nobody activated.");
 		Assert.IsTrue(docs.IsKeyboardFocusable());
 	}
+
+	[TestMethod]
+	public void TheActionsOfARowPeer_InsideAHold_ActOnTheItemOfTheRow_NotOnTheLiveRowAtItsIndex()
+	{
+		var source = new GatedViewSource();
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
+
+		// The peer of the drawn C has the drawn index 4, where the live list holds the loading row of B.
+		// The peers are read without pumping the dispatcher, because a layout pass of the pump draws the list again from the live rows.
+		TreeListRowAutomationPeer peer = (UIElementAutomationPeer.CreatePeerForElement(host.View).GetChildren() ?? [])
+			.OfType<TreeListRowAutomationPeer>()
+			.Single(row => row.GetName() == "C");
+
+		((ISelectionItemProvider)peer.GetPattern(PatternInterface.SelectionItem)!).Select();
+
+		Assert.AreSequenceEqual(["C"], [.. host.Controller.SelectedKeys]);
+	}
 }

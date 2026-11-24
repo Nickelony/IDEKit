@@ -83,6 +83,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </remarks>
 public sealed partial class TreeListView : IDisposable
 {
+	// What a point answers when it is on a row that the user saw and that left the list, which is no empty space.
+	private const int MovedRow = -2;
+
 	internal const string CanvasPartName = "PART_Canvas";
 	internal const string VerticalScrollPartName = "PART_VerticalScroll";
 	internal const string RenameInputPartName = "PART_RenameInput";
@@ -128,6 +131,7 @@ public sealed partial class TreeListView : IDisposable
 	private int _pressedRow = -1;
 	private IReadOnlyList<TreeListRow> _drawnRows = [];
 	private int _drawnFirstRow;
+	private int _drawnWindow;
 
 	private double _pressX;
 	private double _pressY;
@@ -464,6 +468,7 @@ public sealed partial class TreeListView : IDisposable
 
 		_drawnRows = rows;
 		_drawnFirstRow = FirstVisibleRow;
+		_drawnWindow = (int)Math.Ceiling(height / rowHeight) + 1;
 
 		object[] icons = GetIcons(rows, canvas);
 
@@ -682,6 +687,10 @@ public sealed partial class TreeListView : IDisposable
 
 		int row = (int)(position / RowHeight);
 
+		// A point in the window that the last draw asked for, but past the rows it got, is empty space, whatever the live list holds there now.
+		if (row >= _drawnFirstRow + _drawnRows.Count && row < _drawnFirstRow + _drawnWindow)
+			return -1;
+
 		if (row < _drawnFirstRow || row >= _drawnFirstRow + _drawnRows.Count)
 			return row < Controller.RowCount ? row : -1;
 
@@ -690,10 +699,23 @@ public sealed partial class TreeListView : IDisposable
 		if (drawn.Kind == TreeListRowKind.Item && drawn.Key is { } key)
 			return Controller.FindRowIndex(key);
 
-		// A row that is no item has the key of its parent, so it is the same row only where it still stands.
-		bool isSame = row < Controller.RowCount && Controller.GetRows(row, 1) is [{ } live] && live.Kind == drawn.Kind && Equals(live.Key, drawn.Key);
+		return FindSyntheticRow(drawn);
+	}
 
-		return isSame ? row : -1;
+	// A loading, error or placeholder row has the key of its parent and is the first row below it, so it is found by the parent. A row that
+	// cannot be found moved away with its parent, which a press leaves alone, because it is no row that the user can act on.
+	private int FindSyntheticRow(TreeListRow drawn)
+	{
+		int parent = drawn.Key is { } parentKey ? Controller.FindRowIndex(parentKey) : -1;
+
+		if (drawn.Key is not null && parent < 0)
+			return MovedRow;
+
+		int candidate = parent + 1;
+
+		bool isSame = candidate < Controller.RowCount && Controller.GetRows(candidate, 1) is [{ } live] && live.Kind == drawn.Kind && Equals(live.Key, drawn.Key);
+
+		return isSame ? candidate : MovedRow;
 	}
 
 	private TreeListViewLayout CurrentLayout() =>
@@ -751,6 +773,9 @@ public sealed partial class TreeListView : IDisposable
 		int row = RowAt(input.Y);
 
 		FocusList();
+
+		if (row == MovedRow)
+			return;
 
 		if (row < 0)
 		{

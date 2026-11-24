@@ -17,32 +17,11 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif
 public sealed class TreeListViewHeldRowsTests
 {
-	private static readonly FakeViewNode[] s_roots =
-	[
-		new("A", new FakeViewNode("a1"), new FakeViewNode("a2")),
-		new("B", new FakeViewNode("b1")),
-		new("C"),
-	];
-
-	// Both folders start loading, so the view draws A, a loading row, B, a loading row and C. Then A answers while B is still out, which the
-	// controller holds back: the live list is A, a1, a2, B, a loading row and C, and the view still draws the list from before.
-	private static ViewTestHost CreateHeldHost(GatedViewSource source)
-	{
-		var host = new ViewTestHost(s_roots, height: 8 * ViewTestHost.RowHeight, gated: source);
-
-		_ = host.Controller.ExpandAsync("A");
-		_ = host.Controller.ExpandAsync("B");
-
-		source.Release(s_roots[0]);
-
-		return host;
-	}
-
 	[TestMethod]
 	public void AClickInsideTheHold_SelectsTheRowThatIsDrawnThere_NotTheRowOfTheLiveList()
 	{
 		var source = new GatedViewSource();
-		using ViewTestHost host = CreateHeldHost(source);
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
 
 		Assert.AreEqual(6, host.Controller.RowCount, "The answer of the first folder changed the live rows.");
 		Assert.AreEqual("B", host.Controller.GetRows(3, 1)[0].Key);
@@ -58,7 +37,7 @@ public sealed class TreeListViewHeldRowsTests
 	public void AClickInsideTheHold_OnARowThatTheLiveListLostFromThatPlace_StillFindsTheRowByItsKey()
 	{
 		var source = new GatedViewSource();
-		using ViewTestHost host = CreateHeldHost(source);
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
 
 		// The third folder shows at the fifth drawn row and at the sixth live row.
 		host.Press(4);
@@ -71,9 +50,9 @@ public sealed class TreeListViewHeldRowsTests
 	public void AfterThePublishLands_AClickActsOnTheRowsOfTheNewList()
 	{
 		var source = new GatedViewSource();
-		using ViewTestHost host = CreateHeldHost(source);
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
 
-		source.Release(s_roots[1]);
+		source.Release(GatedViewSource.HeldRoots[1]);
 
 		Assert.AreEqual(6, host.Controller.RowCount);
 
@@ -83,5 +62,46 @@ public sealed class TreeListViewHeldRowsTests
 		host.Release(2);
 
 		Assert.AreSequenceEqual(["a2"], [.. host.Controller.SelectedKeys]);
+	}
+
+	[TestMethod]
+	public void AClickOnTheEmptySpaceBelowTheDrawnRows_SelectsNothing_WhateverTheLiveListHoldsThere()
+	{
+		var source = new GatedViewSource();
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
+
+		// The view drew five rows, so its sixth is empty, and the live list has a sixth row.
+		Assert.AreEqual("C", host.Controller.GetRows(5, 1)[0].Key);
+
+		host.Press(5);
+		host.Release(5);
+
+		Assert.IsEmpty(host.Controller.SelectedKeys);
+	}
+
+	[TestMethod]
+	public void APressOnALoadingRowThatMovedWithItsFolder_LeavesTheSelectionAlone()
+	{
+		var source = new GatedViewSource();
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source, selected: "C");
+
+		// The drawn loading row of B is the first row below B, which the live list has one row further down.
+		host.Press(3);
+		host.Release(3);
+
+		Assert.AreSequenceEqual(["C"], [.. host.Controller.SelectedKeys]);
+	}
+
+	[TestMethod]
+	public void APressOnALoadingRowThatLeftTheList_LeavesTheSelectionAlone()
+	{
+		var source = new GatedViewSource();
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source, selected: "C");
+
+		// The drawn loading row of A answered, so no loading row stands below A any more.
+		host.Press(1);
+		host.Release(1);
+
+		Assert.AreSequenceEqual(["C"], [.. host.Controller.SelectedKeys]);
 	}
 }

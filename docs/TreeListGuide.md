@@ -66,7 +66,10 @@ the data and the controller never changes it.
   published when the last of them answers, or after 50 milliseconds, whichever comes first, so a `Reset` of a
   `FileTreeSource` that expands 500 folders raises `StateChanged` a few times and not 500. A lone load is published
   as soon as it answers, and a load whose folder was collapsed, reloaded or dropped no longer holds the others back. A read of the rows between two publishes already sees every answer, so a view acts on the row it drew
-  under a pointer, which it finds again through `ITreeListController.FindRowIndex`, and not on the row of the live list at that index.
+  under a pointer, which it finds again through `ITreeListController.FindRowIndex`, and not on the row of the live list at that index. A point
+  in the window past the drawn rows is empty space, the actions of a row peer find their row by key, and a press on a
+  loading row that moved with its folder follows the folder, and one that left does nothing. A press that waits for its
+  release completes on the item it began on.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of
 its data through `RaiseItemsChanged`.

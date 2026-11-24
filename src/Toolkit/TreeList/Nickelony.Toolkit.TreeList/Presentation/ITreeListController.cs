@@ -79,7 +79,7 @@ public interface ITreeListController
 	bool BeginPress(int rowIndex, InputModifiers modifiers);
 
 	/// <summary>Handles the release of a pointer button that started no drag.</summary>
-	/// <param name="rowIndex">The index of the row.</param>
+	/// <param name="rowIndex">The index of the row of the press, which the controller reads no more: the press completes on its row by key.</param>
 	/// <param name="modifiers">The modifier keys held down.</param>
 	void CompletePress(int rowIndex, InputModifiers modifiers);
 

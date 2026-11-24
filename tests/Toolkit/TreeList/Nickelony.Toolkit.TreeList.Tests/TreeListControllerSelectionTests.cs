@@ -331,4 +331,24 @@ public sealed class TreeListControllerSelectionTests
 
 		Assert.IsTrue(host.Controller.GetRows(4, 1)[0].IsSelected);
 	}
+
+	[TestMethod]
+	public void ADeferredPress_CompletesOnTheItemItBeganOn_WhenRowsCameInAboveItMeanwhile()
+	{
+		using TreeListTestHost host = CreateHost();
+
+		host.Controller.SelectRow(1, InputModifiers.None);
+		host.Controller.SelectRow(3, InputModifiers.Shift);
+
+		// The press is on a selected row of several, so it waits for the release.
+		Assert.IsTrue(host.Controller.BeginPress(2, InputModifiers.None));
+
+		// A row comes in above, so the pressed item has another index when the release arrives.
+		host.Roots.Insert(0, TreeListTestHost.File("aa"));
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
+
+		host.Controller.CompletePress(2, InputModifiers.None);
+
+		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
+	}
 }

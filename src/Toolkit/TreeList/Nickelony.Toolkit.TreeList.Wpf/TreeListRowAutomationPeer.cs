@@ -46,37 +46,40 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
 	/// <inheritdoc/>
 	void ISelectionItemProvider.Select()
 	{
-		if (Item is { } row)
-			Element.View.Controller.SelectRow(row.Index, InputModifiers.None);
+		if (Item is { } row && LiveIndex(row) is >= 0 and var index)
+			Element.View.Controller.SelectRow(index, InputModifiers.None);
 	}
 
 	/// <inheritdoc/>
 	void ISelectionItemProvider.AddToSelection()
 	{
-		if (Item is { IsSelected: false } row)
-			Element.View.Controller.SelectRow(row.Index, InputModifiers.Control);
+		if (Item is { IsSelected: false } row && LiveIndex(row) is >= 0 and var index)
+			Element.View.Controller.SelectRow(index, InputModifiers.Control);
 	}
 
 	/// <inheritdoc/>
 	void ISelectionItemProvider.RemoveFromSelection()
 	{
-		if (Item is { IsSelected: true } row)
-			Element.View.Controller.SelectRow(row.Index, InputModifiers.Control);
+		if (Item is { IsSelected: true } row && LiveIndex(row) is >= 0 and var index)
+			Element.View.Controller.SelectRow(index, InputModifiers.Control);
 	}
 
 	/// <inheritdoc/>
 	void IExpandCollapseProvider.Expand()
 	{
-		if (Item is { IsExpandable: true, IsExpanded: false } row)
-			Element.View.Controller.ToggleRow(row.Index);
+		if (Item is { IsExpandable: true, IsExpanded: false } row && LiveIndex(row) is >= 0 and var index)
+			Element.View.Controller.ToggleRow(index);
 	}
 
 	/// <inheritdoc/>
 	void IExpandCollapseProvider.Collapse()
 	{
-		if (Item is { IsExpandable: true, IsExpanded: true } row)
-			Element.View.Controller.ToggleRow(row.Index);
+		if (Item is { IsExpandable: true, IsExpanded: true } row && LiveIndex(row) is >= 0 and var index)
+			Element.View.Controller.ToggleRow(index);
 	}
+
+	// The index of the row in the list now, which differs from the index it was drawn at while the controller holds back a publish.
+	private int LiveIndex(TreeListRow row) => row.Key is { } key ? Element.View.Controller.FindRowIndex(key) : -1;
 
 	/// <summary>Raises the property changes that a new row brings.</summary>
 	/// <param name="previous">The row the element showed before.</param>

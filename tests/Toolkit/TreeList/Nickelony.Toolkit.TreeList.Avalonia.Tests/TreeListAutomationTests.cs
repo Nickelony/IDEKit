@@ -380,4 +380,18 @@ public sealed class TreeListAutomationTests
 			"The open rename box is no part of the list."
 		);
 	}
+
+	[TestMethod]
+	public void TheActionsOfARowPeer_InsideAHold_ActOnTheItemOfTheRow_NotOnTheLiveRowAtItsIndex()
+	{
+		var source = new GatedViewSource();
+		using ViewTestHost host = GatedViewSource.CreateHeldHost(source);
+
+		// The peer of the drawn C has the drawn index 4, where the live list holds the loading row of B.
+		ISelectionItemProvider peer = RowPeers(host).Single(row => row.GetName() == "C");
+
+		peer.Select();
+
+		Assert.AreSequenceEqual(["C"], [.. host.Controller.SelectedKeys]);
+	}
 }
