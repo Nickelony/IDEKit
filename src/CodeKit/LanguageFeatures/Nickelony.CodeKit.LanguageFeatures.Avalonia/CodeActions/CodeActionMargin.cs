@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 public sealed class CodeActionMargin : LineStatusIconMarginBase
 {
 	private static readonly Geometry s_defaultIconGeometry = CreateIconGeometry();
-	private static readonly ImmutableSolidColorBrush s_fallbackIconBrush = ArgbColor.FromRgb(0x77, 0x77, 0x77).ToBrush();
+	private static readonly ImmutableSolidColorBrush s_fallbackIconBrush = ArgbColor.FromRgb(0xD4, 0x9A, 0x00).ToBrush();
 
 	static CodeActionMargin() => IconGeometryProperty.OverrideDefaultValue<CodeActionMargin>(s_defaultIconGeometry);
 
@@ -74,63 +74,6 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 		return _presenter.TryOpenMenu(lineNumber, anchor);
 	}
 
-	private static StreamGeometry CreateIconGeometry()
-	{
-		var geometry = new StreamGeometry();
-
-		using (StreamGeometryContext context = geometry.Open())
-		{
-			// The glass is a circle; the stem is a tapering trapezoid that overlaps the glass, so the
-			// circle and stem read as one bulb silhouette.
-			context.BeginFigure(new Point(5.5, 0.8), true);
-
-			context.ArcTo(
-				point: new Point(9.9, 5.2),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true
-			);
-
-			context.ArcTo(
-				point: new Point(5.5, 9.6),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true
-			);
-
-			context.ArcTo(
-				point: new Point(1.1, 5.2),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true
-			);
-
-			context.ArcTo(
-				point: new Point(5.5, 0.8),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true
-			);
-
-			context.EndFigure(true);
-
-			context.BeginFigure(new Point(4.4, 8.6), true);
-
-			context.LineTo(new Point(6.6, 8.6), true);
-			context.LineTo(new Point(6.0, 11.6), true);
-			context.LineTo(new Point(5.0, 11.6), true);
-
-			context.EndFigure(true);
-		}
-
-		return geometry;
-	}
+	// A bulb with a screw base, filled in one brush (see CodeActionMarginIcon).
+	private static StreamGeometry CreateIconGeometry() => StreamGeometry.Parse(CodeActionMarginIcon.PathData);
 }

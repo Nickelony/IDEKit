@@ -224,6 +224,25 @@ public sealed class DrawnSurfaceKeyTests
 	}
 
 	[TestMethod]
+	public void CodeActionMargin_ColorsTheBulbAmber_InTheLightVariantAndTheDarkVariant()
+	{
+		using var host = new CodeActionPresenterTestHost();
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionMargin margin = presenter.Margin;
+
+		host.Editor.TextArea.LeftMargins.Add(margin);
+
+		// A deeper amber on the light surface, where the yellow of the dark variant would fade into the background.
+		Assert.AreEqual(Color.FromRgb(0xD4, 0x9A, 0x00), ColorOf(margin.IconBrush));
+
+		SwitchToDark(host.HostWindow);
+
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xCC, 0x00), ColorOf(margin.IconBrush));
+	}
+	[TestMethod]
 	public void CodeActionMargin_TakesTheKeyOfItsOwn_AndAnAssignedBrushOutranksIt()
 	{
 		using var host = new CodeActionPresenterTestHost();

@@ -67,6 +67,31 @@ public sealed class CodeActionMarginTests
 	}
 
 	[TestMethod]
+	public void TheDefaultIcon_IsABulbOnAScrewBase_OfTheSizeOfTheEarlierIcon()
+	{
+		using var host = new CodeActionPresenterTestHost();
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Geometry icon = presenter.Margin.IconGeometry;
+
+		// The icon keeps the box of the circle and stem that it replaced, so the margin lays it out as before.
+		Assert.AreEqual(1.1, icon.Bounds.Left, 0.01);
+		Assert.AreEqual(0.8, icon.Bounds.Top, 0.01);
+		Assert.AreEqual(8.8, icon.Bounds.Width, 0.01);
+		Assert.AreEqual(10.8, icon.Bounds.Height, 0.01);
+
+		// The glass, the neck, the two bars of the screw base and the gaps between them: without the gaps the base would be a stem.
+		Assert.IsTrue(icon.FillContains(new Point(5.5, 3.0)), "The glass is filled.");
+		Assert.IsTrue(icon.FillContains(new Point(5.5, 8.0)), "The neck is filled.");
+		Assert.IsFalse(icon.FillContains(new Point(5.5, 8.7)), "A gap separates the glass from the first thread.");
+		Assert.IsTrue(icon.FillContains(new Point(5.5, 9.45)), "The first thread is filled.");
+		Assert.IsFalse(icon.FillContains(new Point(5.5, 10.2)), "A gap separates the two threads.");
+		Assert.IsTrue(icon.FillContains(new Point(5.5, 11.0)), "The second thread is filled.");
+		Assert.IsFalse(icon.FillContains(new Point(1.6, 10.5)), "The base is narrower than the glass.");
+	}
+	[TestMethod]
 	public void IconGeometry_NullAssignment_Throws()
 	{
 		using var host = new CodeActionPresenterTestHost();

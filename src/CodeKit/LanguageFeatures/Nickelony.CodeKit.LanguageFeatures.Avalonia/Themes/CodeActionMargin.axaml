@@ -6,11 +6,11 @@
 >
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
-			<SolidColorBrush x:Key="CodeActionMarginIconBrush" Color="#777777" />
+			<SolidColorBrush x:Key="CodeActionMarginIconBrush" Color="#D49A00" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
-			<SolidColorBrush x:Key="CodeActionMarginIconBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="CodeActionMarginIconBrush" Color="#FFCC00" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">

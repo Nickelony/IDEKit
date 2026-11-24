@@ -71,8 +71,8 @@ internal static class CodeActionTestHelpers
 		var brushMetadata = (FrameworkPropertyMetadata)CodeActionMargin.IconBrushProperty.GetMetadata(typeof(CodeActionMargin));
 		var geometryMetadata = (FrameworkPropertyMetadata)CodeActionMargin.IconGeometryProperty.GetMetadata(typeof(CodeActionMargin));
 
-		// The indicator color is the neutral gray of the key, which the Light theme and the fallback of the margin both give.
-		Assert.AreEqual(Color.FromRgb(0x77, 0x77, 0x77), ((SolidColorBrush)margin.IconBrush).Color);
+		// The indicator color is the amber of the key, which the Light theme and the fallback of the margin both give.
+		Assert.AreEqual(Color.FromRgb(0xD4, 0x9A, 0x00), ((SolidColorBrush)margin.IconBrush).Color);
 
 		var geometry = (Geometry)geometryMetadata.DefaultValue;
 

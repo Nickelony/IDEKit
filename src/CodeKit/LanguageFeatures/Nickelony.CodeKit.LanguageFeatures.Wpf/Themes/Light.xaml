@@ -46,7 +46,7 @@
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush}" Color="#58E2A52C" />
 
 	<!-- CodeActionMargin -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionMarginIconBrush}" Color="#777777" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionMarginIconBrush}" Color="#D49A00" />
 
 	<!-- InlayHintGenerator -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlayHintGeneratorForeground}" Color="#808080" />

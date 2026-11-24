@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 public sealed class CodeActionMargin : LineStatusIconMarginBase
 {
 	private static readonly Geometry s_defaultIconGeometry = CreateIconGeometry();
-	private static readonly SolidColorBrush s_fallbackIconBrush = ArgbColor.FromRgb(0x77, 0x77, 0x77).ToBrush();
+	private static readonly SolidColorBrush s_fallbackIconBrush = ArgbColor.FromRgb(0xD4, 0x9A, 0x00).ToBrush();
 
 	static CodeActionMargin()
 	{
@@ -81,62 +81,10 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 		return _presenter.TryOpenMenu(lineNumber, anchor);
 	}
 
-	private static StreamGeometry CreateIconGeometry()
+	// A bulb with a screw base, filled in one brush (see CodeActionMarginIcon).
+	private static Geometry CreateIconGeometry()
 	{
-		var geometry = new StreamGeometry();
-
-		using (StreamGeometryContext context = geometry.Open())
-		{
-			// The glass is a circle; the stem is a tapering trapezoid that overlaps the glass, so the
-			// circle and stem read as one bulb silhouette.
-			context.BeginFigure(new Point(5.5, 0.8), true, true);
-
-			context.ArcTo(
-				point: new Point(9.9, 5.2),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true,
-				isSmoothJoin: false
-			);
-
-			context.ArcTo(
-				point: new Point(5.5, 9.6),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true,
-				isSmoothJoin: false
-			);
-
-			context.ArcTo(
-				point: new Point(1.1, 5.2),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true,
-				isSmoothJoin: false
-			);
-
-			context.ArcTo(
-				point: new Point(5.5, 0.8),
-				size: new Size(4.4, 4.4),
-				rotationAngle: 0.0,
-				isLargeArc: false,
-				sweepDirection: SweepDirection.Clockwise,
-				isStroked: true,
-				isSmoothJoin: false
-			);
-
-			context.BeginFigure(new Point(4.4, 8.6), true, true);
-
-			context.LineTo(new Point(6.6, 8.6), true, false);
-			context.LineTo(new Point(6.0, 11.6), true, false);
-			context.LineTo(new Point(5.0, 11.6), true, false);
-		}
+		Geometry geometry = Geometry.Parse(CodeActionMarginIcon.PathData);
 
 		geometry.Freeze();
 		return geometry;

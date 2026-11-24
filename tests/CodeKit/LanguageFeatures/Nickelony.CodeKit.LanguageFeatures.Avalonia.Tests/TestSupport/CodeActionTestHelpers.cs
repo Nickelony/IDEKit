@@ -93,8 +93,8 @@ internal static class CodeActionTestHelpers
 	{
 		var defaultGeometry = (Geometry)CodeActionMargin.IconGeometryProperty.GetDefaultValue(typeof(CodeActionMargin))!;
 
-		// The indicator color is the neutral gray of the key, which the Light theme and the fallback of the margin both give.
-		Assert.AreEqual(Color.FromRgb(0x77, 0x77, 0x77), ((ISolidColorBrush)margin.IconBrush).Color);
+		// The indicator color is the amber of the key, which the Light theme and the fallback of the margin both give.
+		Assert.AreEqual(Color.FromRgb(0xD4, 0x9A, 0x00), ((ISolidColorBrush)margin.IconBrush).Color);
 
 		Assert.IsGreaterThan(0.0, defaultGeometry.Bounds.Width);
 		Assert.IsGreaterThan(0.0, defaultGeometry.Bounds.Height);
