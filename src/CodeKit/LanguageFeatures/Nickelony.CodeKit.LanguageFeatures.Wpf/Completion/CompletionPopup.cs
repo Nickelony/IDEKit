@@ -58,6 +58,7 @@ public sealed partial class CompletionPopup
 
 		Tooltip = new ToolTip { PlacementTarget = Frame, Placement = PlacementMode.Right };
 		Tooltip.SetResourceReference(FrameworkElement.StyleProperty, LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle);
+		Tooltip.Opened += HandleTooltipOpened;
 		Tooltip.Closed += HandleTooltipClosed;
 
 		Popup = new Popup
@@ -209,6 +210,10 @@ public sealed partial class CompletionPopup
 		object IValueConverter.ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
 			throw new NotSupportedException();
 	}
+
+	// The platform makes the window of a tooltip transparent to the pointer, so the wheel went through it and a long documentation could not be
+	// scrolled. Each open makes a window, so each open lets the pointer reach it.
+	private void HandleTooltipOpened(object sender, RoutedEventArgs e) => PopupWindowInterop.MakeHitTestable(Tooltip);
 
 	// The tooltip animates when it closes, so its content is cleared once it has closed instead of with the close.
 	private void HandleTooltipClosed(object sender, RoutedEventArgs e) => Tooltip.Content = null;

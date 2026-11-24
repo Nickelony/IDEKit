@@ -22,6 +22,8 @@ internal static class PopupWindowInterop
 	private const uint WinEventOutOfContext = 0x0000;
 	private const uint GetAncestorRoot = 2;
 	private const uint GetWindowOwner = 4;
+	private const int ExtendedStyleIndex = -20;
+	private const int TransparentStyle = 0x20;
 
 	/// <summary>
 	/// Returns the top-level window that hosts the element, or <see cref="IntPtr.Zero"/> when the element is not shown
@@ -32,6 +34,22 @@ internal static class PopupWindowInterop
 		return PresentationSource.FromVisual(element) is HwndSource { Handle: var handle } && handle != IntPtr.Zero
 			? GetAncestor(handle, GetAncestorRoot)
 			: IntPtr.Zero;
+	}
+
+	/// <summary>
+	/// Lets the pointer reach the window that shows the element, which a tooltip window does not: the platform creates it transparent to the pointer
+	/// (<c>WS_EX_TRANSPARENT</c>), so a click or a wheel turn goes through it to the window below.
+	/// </summary>
+	/// <param name="element">An element that is shown in the popup window; nothing happens for an element that is not shown in a handle.</param>
+	internal static void MakeHitTestable(Visual element)
+	{
+		if (PresentationSource.FromVisual(element) is not HwndSource { Handle: var handle } || handle == IntPtr.Zero)
+			return;
+
+		int style = GetWindowLong(handle, ExtendedStyleIndex);
+
+		if ((style & TransparentStyle) != 0)
+			_ = SetWindowLong(handle, ExtendedStyleIndex, style & ~TransparentStyle);
 	}
 
 	/// <summary>Reports whether the top-level window, or a window that owns it, is the foreground window.</summary>
@@ -94,6 +112,12 @@ internal static class PopupWindowInterop
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr GetForegroundWindow();
+
+	[DllImport("user32.dll")]
+	private static extern int GetWindowLong(IntPtr window, int index);
+
+	[DllImport("user32.dll")]
+	private static extern int SetWindowLong(IntPtr window, int index, int value);
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr GetAncestor(IntPtr window, uint flags);
