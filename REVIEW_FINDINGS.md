@@ -1971,3 +1971,158 @@ The fixes of the Opus verification of preview.76, the wall-clock tests of the de
   and no failed outcome in any TRX file. The default run leaves out the Performance tests now, and the ones that I ran apart with a filter of the category passed: the TreeList WPF view tests (6) and the explorer typing budgets.
   `Nickelony.Repository.Tests` passes with 293 tests.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.77` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.77 (Opus)
+
+Independent review of `5c60ed2d3..0d1f3e2ed` (5 code commits, the version and the record). Read the full diff and the code around it, checked
+the consumers in this repository and in the TombIDE host (`tomb-gate4`, already on `1.0.0-preview.77`), ran the touched test projects, ran
+throwaway mutations of the source and throwaway probe tests (each reverted, the file touched after the revert, and the projects run again
+clean). No code change is committed. Line numbers are those of `0d1f3e2ed`.
+
+### Verdicts
+
+1. **The findings of the preview.76 verification: fixed, with new finding 4 (a test gap).**
+   - **Empty space.** `RowAt` answers `-1` for a row inside the window that `Refresh` asked for but past the rows it got
+     (`TreeListView.Common.cs:690-692`), and keeps the live fallback only outside that window. Outside a hold the drawn rows are the live
+     rows, so the check changes nothing there. `HitAt` maps `-1` and `MovedRow` to `DropHit.None`, so a drag over that space targets nothing.
+   - **Row peers.** WPF and Avalonia map the five actions through `FindRowIndex(row.Key)` and do nothing on `-1`. `Item` is only a row of kind
+     `Item`, so a loading or error row exposes no pattern and can never map to its parent's key.
+   - **Synthetic rows.** `FindSyntheticRow` looks for the first row below the parent. That is where the tracker puts a loading, error or
+     placeholder row (`InsertPlaceholder` inserts at child 0). A root-level row with a `null` key looks at row 0. `MovedRow` (`-2`) returns
+     before `ClearSelection`. `SelectForContextMenu` and `HitAt` test `>= 0`, so both ignore it.
+   - **Deferred press.** `CompletePress` finds the node by `_deferredPressKey` and its live index. The parameter doc says so.
+   - **Collapse and Forget.** `UncountLoads` walks the loaded subtree. The Forget test pins the uncount.
+   - **Device paths.** `\\.\` and `\\?\` paths are returned unchanged.
+   - **Keyboard selection** moves over the live rows from the focus key and publishes, so it never acts on a drawn index.
+   - **Mutations, each killed:**
+     - Making `CompletePress` use `rowIndex` again fails the deferred-press test.
+     - Using `UncountLoad` in `Collapse` fails the subtree test.
+     - Dropping the uncount of `Forget` fails the filter-load test.
+     - Dropping the `\\.\` check fails the device row of the extended-path test.
+     - Dropping the empty-window check fails the empty-space test in WPF and in Avalonia.
+     - Dropping the `MovedRow` early return fails the "left the list" test in both toolkits.
+     - Making the peer `Select` use `row.Index` fails the peer test in both toolkits.
+   - **Survived:** making `FindSyntheticRow` always answer `MovedRow`, see new finding 4.
+2. **Test stability: sound as a mechanism, with new finding 3.**
+   - **The property.** `dotnet msbuild -getProperty:VSTestTestCaseFilter` gives `TestCategory!=Performance` for both `LanguageFeatures`
+     projects and for `Commands.Tests`, and a `-p:` override replaces it.
+   - **The command line replaces it, it does not combine.** Probe on TreeList WPF:
+     - The default run gives 144 tests.
+     - `--filter TestCategory=Performance` gives 8.
+     - `--filter FullyQualifiedName~Performance` gives the 6 tests of `TreeListViewPerformanceTests`, so a user filter on anything else
+       brings the category back.
+     - The README says "replaces", which is correct.
+   - **CI.** `.github/workflows/build.yml` already passes `TestCategory!=Performance` in every filter. No workflow, script or doc in the
+     repository runs the category by default or relies on it running, so CI coverage does not change.
+   - **The two `LanguageFeatures` projects** inherit the same value, so they are filtered exactly as before.
+   - **Test Explorer.** Visual Studio does not read this MSBuild property (expected, not checked here), so Performance tests still run
+     from there.
+3. **Decoration coalescing: sound.**
+   - **The read.** `Invalidate()` runs at once, so a read in the same turn sees the change (pinned by the updated test).
+   - **One publish per turn.** `_isDecorationPublishQueued` posts one callback per turn, and `_isDecorationPublishPending` is cleared by
+     any `Publish`.
+   - **A load publish in the same turn**, a batch end, a selection or the 50 ms load timer, tells the view with the new decorations already
+     in the rows, and the queued callback then does nothing. A decoration change after that publish but in the same turn sets pending again,
+     and the already queued callback publishes it. No path clears pending without a publish, so no change is dropped.
+   - **A held load answer.** When a load answer is held (`PendingLoads > 1`), the decoration publish releases it early. That matches
+     preview.76, where the decoration publish was immediate.
+   - **Batches.** The posted callback cannot run inside a batch, because the batch is synchronous on the same thread.
+   - **Dispose while queued.** `Publish` returns on `_isDisposed`.
+   - **No dispatcher.** The controller requires a single-threaded context (`CreateDispatcher`), so there is no inline path.
+   - **Mutations, each killed:**
+     - An immediate `Publish` fails the burst test in TreeList and the WPF badge-burst harness test.
+     - Dropping the pending reset in `Publish` fails "already told".
+   - **The host.** `ExplorerProblemBadges` in the host reads the source in its tests, not the controller, so nothing there assumed a
+     synchronous publish.
+4. **Command surface: sound for the emitters, with new findings 1 and 2.**
+   - **The behavior change is real.** Probe: a registration made on the dispatcher thread, followed by `surface.Menus.Count` in the same
+     callback, read 0, and 1 after the turn. Before, `InvokeOnHandlerThreadAsync` ran the rebuild inline on that thread.
+   - **Who reads the surface right after a registration:**
+     - The WPF and Avalonia emitters follow `Rebuilt` through `SurfaceSubscription`, so emitted menus and toolbars catch up one turn later.
+       That includes a toolbar created for a name that does not exist yet, which starts empty and fills on `Rebuilt`.
+     - `CreateContextMenu` reads the catalog, not `Menus`.
+     - In the host, no production code reads `Surface.Menus` or `Toolbars`. Its emitter wraps `CommandSurfaceEmitter`. Its surface tests run
+       with no runner dispatcher or with `InlineUiDispatcher`, so they still see the rebuild at once.
+     - The guide says the rebuild "waits for the turn that is running" but does not say that a reader in that turn sees the old lists, see
+       new finding 2.
+   - **No dispatcher.** `PostToHandlerThread` runs the callback inline, so each change rebuilds at once, as before, and `BeginUpdate` is
+     the way to coalesce.
+   - **Dispose.** A rebuild queued before `Dispose` checks `_isDisposed` and does nothing (existing test). So does a scope that ends after
+     the surface was disposed (probe: 0 extra rebuilds).
+   - **Exceptions.** A `using` scope whose body throws still ends the hold and rebuilds once (probe). A scope that is never disposed holds
+     the rebuilds forever, which follows from the contract.
+   - **Nesting.** Nested scopes rebuild once when the outermost ends. A second `Dispose` of a scope is a no-op (`Interlocked`).
+   - **Thread affinity.** `PostToHandlerThread` posts to the dispatcher thread even from that thread, and runs inline on the caller
+     without a dispatcher, as documented. A scope ended off the UI thread with a dispatcher still rebuilds on the UI thread.
+   - **Mutation, killed:** dropping the queued-flag check fails the one-turn test.
+5. **The filter-typing harness: sound.** With the 300 ms pump cut to zero, the count test still sees one publish per key, so its count does
+   not depend on that wall-clock window. The budget test carries `Performance`.
+
+### New findings
+
+1. **Low. A rebuild still pending after a scope is not cleared, so a later empty scope rebuilds again.**
+   - **Where.** `CommandSurface.cs:268`.
+   - **Scenario.** With a dispatcher, a registration outside a scope queues a rebuild. A scope opens, a registration inside it sets
+     `_isRebuildPending`, and the scope ends while the rebuild is still queued. `EndUpdate` returns on `_isRebuildQueued` and leaves
+     `_isRebuildPending` set. The queued rebuild then runs and sees both registrations. A later `BeginUpdate().Dispose()` with no change
+     rebuilds once more. Probe: 1 rebuild, then 2 after the empty scope. No change is lost, only a rebuild is wasted.
+   - **Related.** A rebuild queued before a scope opened also runs inside the scope (probe), which the summary "holds back the rebuilds"
+     does not cover.
+   - **Fix.** Clear `_isRebuildPending` in the queued callback, or in `EndUpdate` when a rebuild is already queued. Say in the remarks that
+     a scope holds back the changes made inside it.
+2. **Nit (doc). The guide does not say that a reader in the same turn sees the old menus.**
+   - **Where.** `docs/CommandsSurfacesGuide.md:199-202` and the `BeginUpdate` remarks.
+   - **Scenario.** A host with a dispatcher that registers a command and then reads `Menus` or `Toolbars` in the same handler, for example
+     to show or count them, reads the lists from before the registration. Before this batch it read the new ones. No consumer here or in the
+     host does this today.
+   - **Fix.** One sentence: the lists change after the turn, and a host that must read them at once calls `Rebuild()`. The callback
+     exceptions also differ between the two modes of `PostToHandlerThread`: they reach the dispatcher's unhandled path with a dispatcher,
+     and the caller without one. The docs could say so, and the threads section of `CommandsGuide.md` could list `PostToHandlerThread`.
+3. **Low (test coverage). The default exclusion also drops tests that assert no budget.**
+   - **Where.** `tests/Directory.Build.props:14`, and `tests/TestSupport/README.md:27`, which claims that "the deterministic functional
+     coverage ... stays selected".
+   - **Scenario.** Before this batch only the `LanguageFeatures` projects left `Performance` out of a local default run. CI left it out
+     everywhere already. Now no default run, local or CI, runs these tests, which assert behavior and not a budget:
+     - `Run_CaptureUnavailable_DoesNotReportTruncation` (`ProcessRunnerTests.cs:810`) asserts no time at all.
+     - `Typing_OverALongList_RealizesOnlyTheVisibleRows` (`QuickPickPresenterPerformanceTests.cs:28`) asserts a count of realized rows.
+     - `AReloadOfAnExpandedWorkspace_RefreshesTheViewOnce` (`TreeListViewPerformanceTests.cs:77`) is a count test that inherits the
+       category from the class (`:22`). The controller has a default-run equivalent in `TreeListControllerBatchingTests`.
+     - The new count halves of `ConvertLineTerminators_` and `ConvertIndentationToTabs_OfThousandsOfLines` ("RaisesOneChange") went out
+       together with their scaling ratios.
+   - **Fix.**
+     - Move the class-level category of `TreeListViewPerformanceTests` onto the budget methods.
+     - Split the count or behavior assertions of the others into untagged tests.
+     - Or soften the README sentence.
+4. **Nit (test). "Follows the parent" for a synthetic row is not pinned.**
+   - **Where.** `TreeListView.Common.cs:718` and `TreeListViewHeldRowsTests.cs:83`.
+   - **Scenario.** Making `FindSyntheticRow` always answer `MovedRow` passes all 162 Avalonia and 144 WPF tests. The "moved with its folder"
+     test asserts that the selection is left alone, which `MovedRow` also gives. The controller ignores a press on a synthetic row either
+     way. The path is still observable in two places, which nothing checks:
+     - `HitAt` gives the loading row as a drop target, where `MovedRow` gives `DropHit.None`. Outside a hold this is every loading row.
+     - The view captures the pointer and calls `HandlePress`.
+   - **Fix.** Assert the `DropHit` (or `FindSyntheticRow` through `RowAt`) for a loading row that moved inside a hold and for one outside a
+     hold.
+
+### Test runs on this tree (all clean after the reverts)
+
+| Project | Passed | Skipped |
+|---|---|---|
+| TreeList | 347 | 0 |
+| TreeList.Files | 166 | 0 |
+| TreeList WPF | 144 | 0 |
+| TreeList Avalonia | 162 | 0 |
+| Commands | 458 | 0 |
+| Commands.Surface | 43 | 0 |
+| Commands.Surface WPF | 26 | 0 |
+| Commands.Surface Avalonia | 38 | 0 |
+| TextFiles | 253 | 1 |
+
+- **The Performance category of TreeList WPF:** 8 passed with the filter.
+- **`Nickelony.Repository.Tests`:** 293 passed after this record.
+
+### Not checked
+
+- The full parallel run.
+- The host's own test suites against `preview.77`.
+- A screen reader against a live hold.
+- Visual Studio Test Explorer's handling of the property.
