@@ -227,12 +227,13 @@ public sealed class CommandSurface : IDisposable
 	/// </summary>
 	/// <returns>The scope. Disposing it ends the hold, and disposing it again does nothing.</returns>
 	/// <remarks>
-	/// A host that registers many commands in a row, such as the commands of a project that opens, wraps them in a scope so the
-	/// menus and toolbars are built once and not for each registration. Scopes nest, and the rebuild comes when the outermost one
-	/// ends. A rebuild that was queued before the scope opened waits for that end too, and one rebuild covers it and the changes made
-	/// inside, so a scope that sees no change and holds back no queued rebuild rebuilds nothing. A runner with a dispatcher already joins the changes that come in
-	/// one turn into one rebuild, which means that <see cref="Menus"/> and <see cref="Toolbars"/> still list the commands from
-	/// before until that turn ended; <see cref="Rebuild"/> brings them up to date at once, on the thread that calls it.
+	/// A host that registers many commands in a row, such as the commands of a project that opens, wraps them in a scope so
+	/// the menus and toolbars are built once and not for each registration. Scopes nest, and the rebuild comes when the
+	/// outermost one ends. A rebuild that was queued before the scope opened waits for that end too, and one rebuild covers
+	/// it and the changes made inside, so a scope that sees no change and holds back no queued rebuild rebuilds nothing.
+	/// A runner with a dispatcher already joins the changes that come in one turn into one rebuild, which means that
+	/// <see cref="Menus"/> and <see cref="Toolbars"/> still list the commands from before until that turn ended;
+	/// <see cref="Rebuild"/> brings them up to date at once, on the thread that calls it.
 	/// </remarks>
 	public IDisposable BeginUpdate()
 	{

@@ -704,6 +704,33 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RunAsync_TokenCanceledDuringOutputDrain_KeepsTheOutputThatArrivesAfterTheCancellation()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		var handle = new FakeProcessHandle
+		{
+			HoldsCapturedOutput = true,
+			OnWaitForExitAsync = () => cancellation.CancelAfter(TimeSpan.FromMilliseconds(100)),
+		};
+
+		// The output arrives a moment after the cancellation, while the drain grace period of the runner is far from over, so the capture
+		// that honors the grace period of its own reads it and the capture that honors the token of the caller does not.
+		_ = cancellation.Token.Register(() => _ = Task.Delay(100).ContinueWith(_ => handle.ReleaseStandardOutput("late output"), TaskScheduler.Default));
+
+		var runner = new ProcessRunner(
+			new FakeProcessHandleFactory(_ => handle),
+			new ProcessRunnerOptions { TerminationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromSeconds(30) }
+		);
+
+		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { RedirectStandardOutput = true }, cancellation.Token);
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.AreEqual("late output", result.StandardOutput);
+		Assert.AreEqual(0, handle.KillEntireProcessTreeCalls);
+	}
+
+	[TestMethod]
 	[TestCategory(TestCategories.Performance)]
 	public async Task RunAsync_TokenCanceledDuringOutputDrain_KeepsTheDrainGracePeriodOfItsOwn()
 	{

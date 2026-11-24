@@ -2295,6 +2295,12 @@ The two items of the Opus verification of preview.78, and a test that failed in 
   failed outcome in a TRX file; the first run of the batch had that one failure above.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.79` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
 
+- **Follow-up of the Opus verification of preview.79 (tests and a comment only, no version bump, no pack; `preview.79` stays the packed version).**
+  - `RunAsync_TokenCanceledDuringOutputDrain_KeepsTheOutputThatArrivesAfterTheCancellation` runs by default: the fake releases the held standard output 100 ms after the cancellation (new `FakeProcessHandle.ReleaseStandardOutput`), the drain grace period is 30 s, and the result must be `Exited` with the output `late output`. Making the standard-output drain at `ProcessRunner.cs:135` honor the token of the caller as well fails it; the timing half keeps the category.
+  - `LinesChanged_AfterATokenizerPass_NamesTheLinesItReached` now waits for the pass that `Start` begins before it subscribes, waits for an event of the insert, and asserts that one range covers the inserted line and that no range reaches past the last line. A new test, `LinesChanged_ANotificationWithoutRangesOrWithAZeroBasedOne_CoversTheWholeDocument`, pins the whole-document fallback and the one-based range. In WPF and Avalonia the wrong-lines mutation `(999, 999)` fails both tests, and a wrong fallback end (`lastLineIndex = 5`) fails the fallback test.
+  - The remarks of `CommandSurface.BeginUpdate` are rewrapped to the width of the other doc comments.
+  - Test runs after the change: Subprocess 266 passed and 13 skipped, TextMate WPF and Avalonia 123 passed each, and the Repository tests are rerun below.
+
 ## Verification of preview.79 (Opus)
 
 Independent review of `5215a2f9f..9c0c36276` (2 code commits, the version and the record). Read the full diff, compared each split

@@ -136,6 +136,9 @@ internal sealed class FakeProcessHandle : IProcessHandle
 		CompleteExitOnKill();
 	}
 
+	/// <summary>Completes the held standard-output capture with text, as a descendant that closes its pipe does.</summary>
+	public void ReleaseStandardOutput(string text) => StandardOutputSource.TrySetResult(text);
+
 	public void Dispose() => Disposed = true;
 
 	private static string Captured(TaskCompletionSource<string> source, string stream)

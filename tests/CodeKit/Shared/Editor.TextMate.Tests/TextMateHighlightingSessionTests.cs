@@ -1,3 +1,4 @@
+using TextMateSharp.Model;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
@@ -86,6 +87,9 @@ public sealed class TextMateHighlightingSessionTests
 
 		try
 		{
+			// The pass that Start begins ends before the test listens, so every event that arrives belongs to the insert.
+			WaitForTokenization(session.Model, session.LineList);
+
 			session.LineColorsChanged += (_, e) =>
 			{
 				lock (changed)
@@ -93,9 +97,8 @@ public sealed class TextMateHighlightingSessionTests
 			};
 
 			editor.Document.Insert(0, "-- note\n");
-			WaitForTokenization(session.Model, lineIndex: 2);
 
-			// The model has tokens for the line before the session raises its event for them, so the test waits for the event.
+			// The model has tokens for a line before the session raises its event for them, so the test waits for the event.
 			bool raised = SpinWait.SpinUntil(
 				() =>
 				{
@@ -107,6 +110,56 @@ public sealed class TextMateHighlightingSessionTests
 			);
 
 			Assert.IsTrue(raised, "The session raised no change of line colors after the tokenizer pass.");
+
+			WaitForTokenization(session.Model, session.LineList);
+
+			LineColorsChangedEventArgs[] events;
+
+			lock (changed)
+				events = [.. changed];
+
+			// The inserted line is the first one, and no range reaches past the last line of the document.
+			Assert.IsTrue(events.Any(e => e.FirstLineIndex <= 0 && e.LastLineIndex >= 0), "No event covers the inserted line.");
+			Assert.IsTrue(
+				events.All(e => e.LastLineIndex < editor.Document.LineCount),
+				"An event names a line past the end: " + string.Join(", ", events.Select(e => $"{e.FirstLineIndex}-{e.LastLineIndex}"))
+			);
+		}
+		finally
+		{
+			session.Dispose();
+		}
+	}
+
+	[TestMethod]
+	public void LinesChanged_ANotificationWithoutRangesOrWithAZeroBasedOne_CoversTheWholeDocument()
+	{
+		var editor = new TextEditor { Document = new TextDocument("local a = 1\nlocal b = 2\n") };
+		var changed = new List<LineColorsChangedEventArgs>();
+		var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, CreateGrammar("lua"), new TextMateTokenTheme());
+
+		try
+		{
+			WaitForTokenization(session.Model, session.LineList);
+
+			session.LineColorsChanged += (_, e) => changed.Add(e);
+
+			var listener = (IModelTokensChangedListener)session;
+
+			listener.ModelTokensChanged(new ModelTokensChangedEvent([], session.Model));
+			listener.ModelTokensChanged(new ModelTokensChangedEvent([new TextMateSharp.Model.Range(0, 1)], session.Model));
+			listener.ModelTokensChanged(new ModelTokensChangedEvent([new TextMateSharp.Model.Range(2, 3)], session.Model));
+
+			Assert.HasCount(3, changed);
+
+			foreach (LineColorsChangedEventArgs whole in changed.Take(2))
+			{
+				Assert.AreEqual(0, whole.FirstLineIndex);
+				Assert.AreEqual(int.MaxValue - 1, whole.LastLineIndex);
+			}
+
+			Assert.AreEqual(1, changed[2].FirstLineIndex, "A range that is one-based names its own lines.");
+			Assert.AreEqual(2, changed[2].LastLineIndex);
 		}
 		finally
 		{
