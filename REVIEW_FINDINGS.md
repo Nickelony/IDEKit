@@ -2126,3 +2126,29 @@ clean). No code change is committed. Line numbers are those of `0d1f3e2ed`.
 - The host's own test suites against `preview.77`.
 - A screen reader against a live hold.
 - Visual Studio Test Explorer's handling of the property.
+
+## 2026-11-24 (preview.78 batch): af3231b34..HEAD
+
+The fixes of the Opus verification of preview.77. One commit for a finding or a small group, and the version `1.0.0-preview.78` is in the last commit before this record. A mutation of the source, reverted after the run,
+shows that each new test fails without its fix, and the mutated file is touched after the revert.
+
+- **New finding 1, fixed in `82750f7fd`.** The queued rebuild of the command surface clears the pending flag, because the rebuild it runs covers every change so far, so a scope that ends while a rebuild is queued leaves nothing
+  for a later empty scope. A rebuild queued before a scope opened does not run inside the scope: it records the change as pending and returns, and the end of the scope rebuilds once for it and for the changes made inside.
+  The remarks of `BeginUpdate` say what a scope holds back. Two tests: the scope that ends while a rebuild is queued (1 rebuild, and an empty scope afterwards adds none; removing the clearing fails it) and the rebuild queued before
+  the scope (0 inside, 1 at its end; removing the deferral fails it).
+- **New finding 2, fixed in `82750f7fd`.** `docs/CommandsSurfacesGuide.md` says that a host that reads `Menus` or `Toolbars` in the turn of a registration reads the lists from before it, that `Rebuild()` brings the new ones at once, and what a
+  scope does, and that the surface contains the fault of a rebuild whether it runs at once or queued. The doc of `PostToHandlerThread` and the threads section of `docs/CommandsGuide.md` say where an exception of the callback goes: to
+  the unhandled-exception path of the dispatcher with one, and to the caller without one.
+- **New finding 3, fixed in `c502f4480`.** The deterministic assertions left the `Performance` category and run by default again.
+  - `Run_CaptureUnavailable_DoesNotReportTruncation`, `Typing_OverALongList_RealizesOnlyTheVisibleRows` and `Apply_WithStructStyle_DoesNotAllocatePerCall` asserted no time, so they lost the tag.
+  - The two override tests of `ProcessRunnerTests` (a bound of 10 s against a period of 30 s) guard a ceiling and lost it too, while the three drain and cancel tests that compare the elapsed time with a grace period keep it.
+  - `AReloadOfAnExpandedWorkspace_RefreshesTheViewOnce` is the one test of `TreeListViewPerformanceTests` that the default run keeps, because the category moved from the class to its five timing methods.
+  - Each of these now has an untagged half and a tagged half: the line terminator and indentation conversions ("RaisesOneChange" and "ScalesWithTheLineCount"), the 30,000 blank lines toggle, the long quote run and the masked large document of the comment
+    operations, the hunk edits of the two diff shapes ("ReproducesTheNewText"), the line metadata of a large snapshot, the allocation bounds of the semantic tokens, and the elements and templates of the transcript stream.
+  - `tests/TestSupport/README.md` says that only a wall-clock budget or a scaling ratio carries the category and nothing else, so its sentence about the deterministic coverage is true. Every test that still carries it asserts a time or a ratio, which
+    I checked one by one; the ones that run apart passed with a filter of the category.
+- **New finding 4, fixed in `dccd5a251`.** `HitAt` is internal, and three tests read it: a drop on the loading row of a folder that moved inside a hold answers the live index (4), a drop on a loading row that left answers `DropHit.None`, and a drop on a loading row
+  outside a hold is the row itself. Making `FindSyntheticRow` always answer "moved" fails the first and the third in WPF and in Avalonia.
+- **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build --logger "trx;LogFilePrefix=p78"` reported 29,280 passed, 111 skipped and 0 failed tests in 102 test projects, with no run aborted and no failed
+  outcome in a TRX file, which is 31 tests more than the run of preview.77 because the halves above run by default.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.78` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
