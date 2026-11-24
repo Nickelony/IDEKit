@@ -366,6 +366,49 @@ public sealed class CommandSurfaceEmitterTests
 	}
 
 	[TestMethod]
+	public void CreateToolbar_HandsTheFactoryOfTheContentTheCommandAndItsPlacement_ToKeyALabelByTheCommand()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("file.save", "Save").WithToolbarPlacement("Main").WithIcon("disk"),
+			TestSurfaceCatalogs.Action("edit.undo", "Undo").WithToolbarPlacement("Main", order: 2).WithIcon("disk"),
+			TestSurfaceCatalogs.Action("edit.redo", "Redo").WithToolbarPlacement("Other"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		List<string> seen = [];
+
+		Toolbar toolbar = CommandSurfaceEmitter.CreateToolbar(
+			surface,
+			"Main",
+			createIcon: key => $"icon:{key}",
+			createContent: command =>
+			{
+				seen.Add($"{command.CommandId}@{command.Placement?.Container}#{command.Placement?.Order}");
+
+				return command.CommandId == "edit.undo" ? "Undo label" : null;
+			}
+		);
+
+		IReadOnlyList<object> controls = ControlsOf(toolbar);
+
+		// Two commands share the icon key, so the icon alone cannot tell their labels apart, and the command can.
+		Assert.AreSequenceEqual(["file.save@Main#0", "edit.undo@Main#2"], seen);
+		Assert.AreEqual("icon:disk", ((Button)controls[0]).Content, "A command the factory leaves alone keeps its icon.");
+		Assert.AreEqual("Undo label", ((Button)controls[1]).Content);
+	}
+
+	[TestMethod]
+	public void CreateToolbar_ACommandWithNeitherContentNorIcon_ShowsItsTitle_AlsoWhenTheFactoryReturnsNull()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+
+		IReadOnlyList<object> controls = ControlsOf(CommandSurfaceEmitter.CreateToolbar(surface, "Main", createContent: _ => null));
+
+		Assert.AreEqual("New", ((Button)controls[0]).Content);
+		Assert.AreEqual("Save", ((Button)controls[1]).Content);
+	}
+
+	[TestMethod]
 	public void CreateToolbar_PutsTheButtonsInThePlacementOrder_WhileTheMenuKeepsTheCatalogOrder()
 	{
 		CommandCatalog catalog = new([

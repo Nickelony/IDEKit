@@ -30,6 +30,7 @@ Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IconId.get -> string?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsCheckable.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsChecked.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsEnabled.get -> bool
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Placement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.ShortcutText.get -> string!
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Title.get -> string!
 Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu

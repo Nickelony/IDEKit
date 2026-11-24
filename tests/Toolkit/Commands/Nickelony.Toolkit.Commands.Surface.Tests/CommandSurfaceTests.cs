@@ -81,6 +81,27 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void Placement_IsThePlacementThatPutTheItemOnItsMenuOrToolbar_AndNullInAContextMenu()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("file.save", "Save").WithMenuPlacement("File/Recent").WithToolbarPlacement("Main", order: 3),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		var onMenu = (SurfaceCommand)((SurfaceMenu)surface.Menus.Single().Entries.Single()).Entries.Single();
+		var onToolbar = (SurfaceCommand)surface.Toolbars.Single().Entries.Single();
+
+		Assert.AreEqual("File/Recent", onMenu.Placement?.Container);
+		Assert.AreEqual("Main", onToolbar.Placement?.Container);
+		Assert.AreEqual(3, onToolbar.Placement?.Order);
+
+		using SurfaceContextMenu menu = surface.CreateContextMenu(["file.save"]);
+
+		Assert.IsNull(((SurfaceCommand)menu.Entries.Single()).Placement);
+	}
+
+	[TestMethod]
 	public void Toolbars_ASeparatorStaysBeforeItsCommandWhereverTheCommandLands()
 	{
 		CommandCatalog catalog = new([

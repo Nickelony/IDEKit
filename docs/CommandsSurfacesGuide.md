@@ -207,6 +207,11 @@ command on the runner and follows its availability. A checked item shows the sta
 automation as its toggle state, in WPF and Avalonia. The control toggles itself on a click, and the surface writes the state
 of the command back, so the check mark follows the host.
 
+A toolbar button shows the title unless the host supplies content. `createIcon` maps an icon key to an icon, and
+`createContent` maps the `SurfaceCommand` itself to the content, so a host can key a label by `CommandId` and by
+`Placement.Container`, which an icon key alone cannot tell apart. A `null` result from `createContent` falls back to
+`createIcon`, then to the title.
+
 ### Context menus
 
 A context menu lists the commands a host names for the moment it opens, so it is built from ids and not from placements.

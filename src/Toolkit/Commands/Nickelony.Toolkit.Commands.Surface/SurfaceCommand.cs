@@ -16,13 +16,14 @@ public sealed class SurfaceCommand : SurfaceEntry
 	private readonly CommandDescriptor _descriptor;
 	private readonly RunCommand _command;
 
-	internal SurfaceCommand(CommandRunner runner, CommandDescriptor descriptor)
+	internal SurfaceCommand(CommandRunner runner, CommandDescriptor descriptor, CommandPlacement? placement = null)
 	{
 		_runner = runner;
 		_descriptor = descriptor;
 		_command = new RunCommand(this);
 
 		CommandId = descriptor.Id;
+		Placement = placement;
 		AccessKey = descriptor.AccessKey;
 		IconId = descriptor.IconId;
 		IsCheckable = descriptor.IsCheckable;
@@ -37,6 +38,12 @@ public sealed class SurfaceCommand : SurfaceEntry
 
 	/// <summary>The id of the command that the item runs.</summary>
 	public string CommandId { get; }
+
+	/// <summary>
+	/// The placement that put this item on its menu or toolbar, which names the container and the order, or <see langword="null"/> for
+	/// an item of a context menu.
+	/// </summary>
+	public CommandPlacement? Placement { get; }
 
 	/// <summary>
 	/// The plain text of the item: the title of the hook, else the context title of the descriptor, else its title,

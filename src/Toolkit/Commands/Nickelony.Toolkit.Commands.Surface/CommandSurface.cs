@@ -283,7 +283,7 @@ public sealed class CommandSurface : IDisposable
 					node = node.GetOrAddSubmenu(path, name);
 				}
 
-				node.Add(menuPlacement.BeginsGroup, Create(descriptor));
+				node.Add(menuPlacement.BeginsGroup, Create(descriptor, menuPlacement));
 			}
 
 			CommandPlacement? toolbarPlacement = descriptor.ToolbarPlacement;
@@ -298,7 +298,7 @@ public sealed class CommandSurface : IDisposable
 					toolbarCommands[toolbarPlacement.Container] = [];
 				}
 
-				toolbarCommands[toolbarPlacement.Container].Add((toolbarPlacement.Order, toolbarPlacement.BeginsGroup, Create(descriptor)));
+				toolbarCommands[toolbarPlacement.Container].Add((toolbarPlacement.Order, toolbarPlacement.BeginsGroup, Create(descriptor, toolbarPlacement)));
 			}
 		}
 
@@ -313,9 +313,9 @@ public sealed class CommandSurface : IDisposable
 		Toolbars = [.. toolbarOrder.Select(toolbar => new SurfaceToolbar(toolbar.Name, toolbar.ToEntries(_hooks)))];
 	}
 
-	private SurfaceCommand Create(CommandDescriptor descriptor)
+	private SurfaceCommand Create(CommandDescriptor descriptor, CommandPlacement placement)
 	{
-		var command = new SurfaceCommand(_runner, descriptor);
+		var command = new SurfaceCommand(_runner, descriptor, placement);
 
 		if (!_commandsById.TryGetValue(descriptor.Id, out List<SurfaceCommand>? commands))
 		{

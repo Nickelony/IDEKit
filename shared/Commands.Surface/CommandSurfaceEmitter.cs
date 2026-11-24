@@ -90,6 +90,11 @@ public static class CommandSurfaceEmitter
 	/// <param name="createIcon">
 	/// Creates the icon for a command from its icon key, or <see langword="null"/> to show the title.
 	/// </param>
+	/// <param name="createContent">
+	/// Creates the content of the button of a command from the command, whose <see cref="SurfaceCommand.CommandId"/>,
+	/// <see cref="SurfaceCommand.IconId"/> and <see cref="SurfaceCommand.Placement"/> tell it apart, or <see langword="null"/> to
+	/// leave every button to <paramref name="createIcon"/>.
+	/// </param>
 	/// <returns>
 	/// The toolbar, which is empty when the surface has none of that name and fills itself again when the surface
 	/// is rebuilt.
@@ -97,7 +102,16 @@ public static class CommandSurfaceEmitter
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="surface"/> or <paramref name="name"/> is <see langword="null"/>.
 	/// </exception>
-	public static Toolbar CreateToolbar(CommandSurface surface, string name, Func<string, object?>? createIcon = null)
+	/// <remarks>
+	/// A button takes the first content that exists: what <paramref name="createContent"/> returns for its command, the icon that
+	/// <paramref name="createIcon"/> makes for its icon key, then its title. Each function runs again when the surface is rebuilt.
+	/// </remarks>
+	public static Toolbar CreateToolbar(
+		CommandSurface surface,
+		string name,
+		Func<string, object?>? createIcon = null,
+		Func<SurfaceCommand, object?>? createContent = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(surface);
 		ArgumentNullException.ThrowIfNull(name);
@@ -108,7 +122,7 @@ public static class CommandSurfaceEmitter
 		var toolbar = new Toolbar();
 #endif
 
-		var subscription = new SurfaceSubscription(surface, current => FillToolbar(toolbar, surface, name, subscription: current, createIcon));
+		var subscription = new SurfaceSubscription(surface, current => FillToolbar(toolbar, surface, name, subscription: current, createIcon, createContent));
 
 #if AVALONIA
 		toolbar.AttachedToVisualTree += (_, _) => subscription.Attach();
@@ -181,7 +195,8 @@ public static class CommandSurfaceEmitter
 		CommandSurface surface,
 		string name,
 		SurfaceSubscription subscription,
-		Func<string, object?>? createIcon
+		Func<string, object?>? createIcon,
+		Func<SurfaceCommand, object?>? createContent
 	)
 	{
 #if AVALONIA
@@ -198,9 +213,9 @@ public static class CommandSurfaceEmitter
 		foreach (SurfaceEntry entry in surfaceToolbar.Entries)
 		{
 #if AVALONIA
-			toolbar.Children.Add(CreateToolbarControl(entry, subscription, createIcon));
+			toolbar.Children.Add(CreateToolbarControl(entry, subscription, createIcon, createContent));
 #else
-			toolbar.Items.Add(CreateToolbarControl(entry, subscription, createIcon));
+			toolbar.Items.Add(CreateToolbarControl(entry, subscription, createIcon, createContent));
 #endif
 		}
 	}
@@ -297,7 +312,12 @@ public static class CommandSurfaceEmitter
 		return item;
 	}
 
-	private static Control CreateToolbarControl(SurfaceEntry entry, SurfaceSubscription subscription, Func<string, object?>? createIcon)
+	private static Control CreateToolbarControl(
+		SurfaceEntry entry,
+		SurfaceSubscription subscription,
+		Func<string, object?>? createIcon,
+		Func<SurfaceCommand, object?>? createContent
+	)
 	{
 		if (entry is not SurfaceCommand command)
 		{
@@ -314,7 +334,7 @@ public static class CommandSurfaceEmitter
 #endif
 		}
 
-		object content = command.IconId is { } iconId && createIcon?.Invoke(iconId) is { } icon ? icon : command.Title;
+		object content = createContent?.Invoke(command) ?? (command.IconId is { } iconId ? createIcon?.Invoke(iconId) : null) ?? command.Title;
 
 		if (command.IsCheckable)
 		{
