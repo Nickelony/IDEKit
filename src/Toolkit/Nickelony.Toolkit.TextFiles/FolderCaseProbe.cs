@@ -38,7 +38,8 @@ internal static class FolderCaseProbe
 	// A system that cannot be asked, such as one before the flag existed, leaves the answer to the names in the folder.
 	internal static bool ProbeSpellings(string directory, string fileName)
 	{
-		var options = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive };
+		// A name that starts with a dot is hidden on Unix, and a file can be hidden on Windows, and the entries are counted whatever their attributes.
+		var options = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = 0 };
 
 		if (Directory.EnumerateFileSystemEntries(directory, fileName, options).Skip(1).Any())
 			return false;
@@ -52,7 +53,7 @@ internal static class FolderCaseProbe
 		try
 		{
 			using SafeFileHandle handle = CreateFileW(
-				name: directory,
+				name: ToExtendedPath(directory),
 				access: ReadAttributes,
 				share: FileShare.ReadWrite | FileShare.Delete,
 				security: 0,
@@ -70,6 +71,17 @@ internal static class FolderCaseProbe
 		{
 			return null;
 		}
+	}
+
+	// The prefix lets the call take a path of 260 characters or more, which a process without the long path setting is refused otherwise.
+	private static string ToExtendedPath(string directory)
+	{
+		string path = Path.GetFullPath(directory);
+
+		if (path.StartsWith(@"\\?\", StringComparison.Ordinal))
+			return path;
+
+		return path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + path[2..] : @"\\?\" + path;
 	}
 
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

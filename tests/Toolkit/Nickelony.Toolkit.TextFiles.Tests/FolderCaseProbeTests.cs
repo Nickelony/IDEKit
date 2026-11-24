@@ -129,6 +129,57 @@ public sealed class FolderCaseProbeTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[SupportedOSPlatform("windows")]
+	public void TwoHiddenSpellingsInAFolderOfCaseSensitiveNames_AreCountedAsTwoEntries()
+	{
+		using var directory = new TemporaryFolder("casing-");
+
+		MakeCaseSensitive(directory.Path);
+
+		string lower = Write(directory.Path, ".editorconfig", "root = true\n");
+		string upper = Write(directory.Path, ".EDITORCONFIG", "unrelated = true\n");
+
+		// Windows hides a file by an attribute, which the enumeration skips unless it is told to count them.
+		File.SetAttributes(lower, FileAttributes.Hidden);
+		File.SetAttributes(upper, FileAttributes.Hidden);
+
+		Assert.IsFalse(FolderCaseProbe.ProbeSpellings(directory.Path, EditorConfigReader.FileName));
+	}
+
+	[TestMethod]
+	public void TwoSpellingsInAFileSystemOfCaseSensitiveNames_AreCountedAsTwoEntries_AlsoWhereADotHidesAFile()
+	{
+		using var directory = new TemporaryFolder("casing-");
+
+		_ = Write(directory.Path, ".editorconfig", "root = true\n");
+		_ = Write(directory.Path, ".EDITORCONFIG", "unrelated = true\n");
+
+		// A file system that ignores case holds one file under both spellings, and there is nothing to count.
+		if (Directory.GetFiles(directory.Path).Length < 2)
+			Assert.Inconclusive("The file system ignores the case of names.");
+
+		Assert.IsFalse(FolderCaseProbe.ProbeSpellings(directory.Path, EditorConfigReader.FileName));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public void TheFlagOfAFolderWithALongPath_IsReadAsForAnyOther()
+	{
+		using var root = new TemporaryFolder("casing-");
+
+		string deep = root.Path;
+
+		while (deep.Length < 300)
+			deep = Path.Combine(deep, new string('d', 50));
+
+		Directory.CreateDirectory(deep);
+
+		Assert.AreEqual(false, FolderCaseProbe.ReadFlag(deep));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
 	public void TheNamesOfAFolder_TellASecondSpellingFromACaseInsensitiveFolder()
 	{
 		using var directory = new TemporaryFolder("casing-");
