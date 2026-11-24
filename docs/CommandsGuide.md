@@ -462,6 +462,10 @@ generator is not in that runtime, and no other package takes that dependency.
   by the time it returns. From another thread it returns once the work is queued, so code that needs the
   effect awaits `RunAsync`.
 - A dispatcher that refuses the work, as one does while it shuts down, ends the run as `Unavailable` and starts no handler.
+- `InvokeOnHandlerThreadAsync` runs a callback on the handler thread and reports its exception through the returned task.
+  `PostToHandlerThread` queues one behind the turn that is running and returns at once, so it reports nothing: an
+  exception of the callback reaches the unhandled-exception path of the dispatcher, and on a runner without a dispatcher
+  the callback runs at once and its exception reaches the caller. A callback that must not throw contains its own faults.
 
 Cancellation belongs to the caller. A token canceled before the call gives `Canceled` even for an unknown id, and one
 canceled while the handler runs gives `Canceled` when the handler observes it. A handler that throws

@@ -469,6 +469,75 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void BeginUpdate_AScopeThatEndsWhileARebuildIsQueued_LeavesNothingPendingForTheNextScope()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		var catalog = new MutableCommandCatalog();
+		var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+
+		using var surface = new CommandSurface(runner);
+		using var held = new ManualResetEventSlim();
+
+		_ = dispatcher.InvokeAsync(() => held.Wait(TimeSpan.FromSeconds(10)));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		// The first registration queues a rebuild, and the second is made inside a scope that ends before the queue ran.
+		_ = catalog.Register([TestSurfaceCatalogs.Action("acme.one", "One").WithMenuPlacement("One")]);
+
+		using (surface.BeginUpdate())
+			_ = catalog.Register([TestSurfaceCatalogs.Action("acme.two", "Two").WithMenuPlacement("Two")]);
+
+		held.Set();
+		dispatcher.InvokeAsync(() => { }).GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, rebuilt);
+		Assert.HasCount(2, surface.Menus);
+
+		surface.BeginUpdate().Dispose();
+		dispatcher.InvokeAsync(() => { }).GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, rebuilt, "A scope that saw no change rebuilds nothing.");
+	}
+
+	[TestMethod]
+	public void BeginUpdate_ARebuildQueuedBeforeTheScopeOpened_RunsOnceAtTheEndOfTheScope()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		var catalog = new MutableCommandCatalog();
+		var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+
+		using var surface = new CommandSurface(runner);
+		using var held = new ManualResetEventSlim();
+
+		_ = dispatcher.InvokeAsync(() => held.Wait(TimeSpan.FromSeconds(10)));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		_ = catalog.Register([TestSurfaceCatalogs.Action("acme.one", "One").WithMenuPlacement("One")]);
+
+		IDisposable scope = surface.BeginUpdate();
+
+		held.Set();
+		dispatcher.InvokeAsync(() => { }).GetAwaiter().GetResult();
+
+		Assert.AreEqual(0, rebuilt, "The queued rebuild waits inside the scope.");
+		Assert.IsEmpty(surface.Menus);
+
+		scope.Dispose();
+		dispatcher.InvokeAsync(() => { }).GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, rebuilt);
+		Assert.HasCount(1, surface.Menus);
+	}
+
+	[TestMethod]
 	public void BeginUpdate_AScopeWithNoChange_RebuildsNothing()
 	{
 		var catalog = new MutableCommandCatalog();

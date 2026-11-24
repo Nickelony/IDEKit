@@ -72,7 +72,10 @@ public sealed class CommandRunner
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A component that does work for each of many changes that come in one turn queues it here once instead, so the work
-	/// runs once after the turn. A dispatcher that has shut down never runs the callback.
+	/// runs once after the turn. A dispatcher that has shut down never runs the callback. The call reports nothing of the
+	/// callback: with a dispatcher, an exception of it reaches the unhandled-exception path of the dispatcher, and without
+	/// one, the callback runs at once and its exception reaches the caller, so a callback that must not throw contains its
+	/// own faults.
 	/// </remarks>
 	public void PostToHandlerThread(Action callback)
 	{

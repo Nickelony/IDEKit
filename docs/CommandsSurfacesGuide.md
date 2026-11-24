@@ -197,9 +197,14 @@ Console.WriteLine(item.IsChecked); // True
 - **The rebuild runs on the dispatcher thread.** It runs there when the runner has one, whichever thread
   changed the catalog, and a fault of it goes to the `reportFault` callback of the surface.
 - **The changes of one turn are one rebuild.** With a dispatcher the rebuild waits for the turn that is running, so any
-  number of registrations in it build the menus and the toolbars once, from the catalog as it is by then. A host with no
-  dispatcher, or one that registers across several turns, wraps the registrations in `using (surface.BeginUpdate())`,
-  and the rebuild comes once when the outermost scope ends.
+  number of registrations in it build the menus and the toolbars once, from the catalog as it is by then. A host that
+  reads `Menus` or `Toolbars` in the same turn as a registration reads the lists from before it, and calls `Rebuild()`
+  when it needs the new ones at once. A host with no dispatcher, or one that registers across several turns, wraps the
+  registrations in `using (surface.BeginUpdate())`. A scope holds back the changes made inside it, and a rebuild queued
+  before it opened waits too: one rebuild comes when the outermost scope ends, and a scope that saw no change
+  rebuilds nothing.
+- **A rebuild never throws into the registration.** The surface contains the fault of a hook or of a `Rebuilt` subscriber
+  and passes it to its `reportFault` callback, whether the rebuild runs at once or queued.
 
 [`MutableCommandCatalog`](#commands-that-come-and-go) is the implementation for a host that registers commands
 at run time.
