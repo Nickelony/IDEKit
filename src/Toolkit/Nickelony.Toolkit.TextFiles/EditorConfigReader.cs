@@ -22,6 +22,8 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <description>
 /// A key and a value are case-insensitive. The glob of a section is case-sensitive, except in a folder whose file system
 /// ignores case, as on Windows, where it ignores case too, because a path there names the same file in any spelling.
+/// On Windows the folder reports whether its names are case-sensitive; elsewhere the reader tells from the entries named
+/// <c>.editorconfig</c> in any case.
 /// </description>
 /// </item>
 /// <item>
@@ -113,8 +115,7 @@ public static class EditorConfigReader
 			if (!File.Exists(path))
 				return false;
 
-			// The folder ignores case when the file it holds is found under another spelling of its name.
-			bool ignoreCase = File.Exists(Path.Combine(directory, FileName.ToUpperInvariant()));
+			bool ignoreCase = FolderCaseSensitivity.IgnoresCase(directory, FileName);
 
 			file = EditorConfigFile.Parse(File.ReadLines(path), ignoreCase);
 			return true;
