@@ -22,6 +22,26 @@ public sealed class CompletionTooltipWheelTests
 
 	[DllImport("user32.dll")]
 	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool GetCursorPos(out Point32 point);
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct Point32
+	{
+		public int X;
+		public int Y;
+	}
+
+	private Point32 _pointerBefore;
+
+	// The tests place the real pointer over the tooltip, so the pointer goes back where it was: a menu that a later test opens would otherwise be under it.
+	[TestInitialize]
+	public void RememberThePointer() => _ = GetCursorPos(out _pointerBefore);
+
+	[TestCleanup]
+	public void RestoreThePointer() => _ = SetCursorPos(_pointerBefore.X, _pointerBefore.Y);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
 	private static extern bool GetWindowRect(IntPtr window, out Rect32 rect);
 
 	[StructLayout(LayoutKind.Sequential)]

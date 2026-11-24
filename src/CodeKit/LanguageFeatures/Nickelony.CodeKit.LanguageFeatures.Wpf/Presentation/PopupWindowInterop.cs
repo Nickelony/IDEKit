@@ -48,7 +48,7 @@ internal static class PopupWindowInterop
 		if (PresentationSource.FromVisual(element) is not HwndSource { Handle: var handle } || handle == IntPtr.Zero)
 			return false;
 
-		if (!GetWindowRect(handle, out WindowRect bounds) || !GetCursorPos(out CursorPoint pointer))
+		if (!GetWindowRect(handle, out WindowBounds bounds) || !GetCursorPos(out CursorPoint pointer))
 			return false;
 
 		return pointer.X >= bounds.Left && pointer.X < bounds.Right && pointer.Y >= bounds.Top && pointer.Y < bounds.Bottom;
@@ -117,7 +117,7 @@ internal static class PopupWindowInterop
 
 	[DllImport("user32.dll")]
 	[return: MarshalAs(UnmanagedType.Bool)]
-	private static extern bool GetWindowRect(IntPtr window, out WindowRect rect);
+	private static extern bool GetWindowRect(IntPtr window, out WindowBounds rect);
 
 	[DllImport("user32.dll")]
 	[return: MarshalAs(UnmanagedType.Bool)]
@@ -126,17 +126,17 @@ internal static class PopupWindowInterop
 	[StructLayout(LayoutKind.Sequential)]
 	private struct CursorPoint
 	{
-		public int X;
-		public int Y;
+		internal int X;
+		internal int Y;
 	}
 
 	[StructLayout(LayoutKind.Sequential)]
-	private struct WindowRect
+	private struct WindowBounds
 	{
-		public int Left;
-		public int Top;
-		public int Right;
-		public int Bottom;
+		internal int Left;
+		internal int Top;
+		internal int Right;
+		internal int Bottom;
 	}
 
 	[DllImport("user32.dll")]
