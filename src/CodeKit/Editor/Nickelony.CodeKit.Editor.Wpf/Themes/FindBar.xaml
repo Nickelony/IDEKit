@@ -196,7 +196,14 @@
 							Content="{TemplateBinding SelectionBoxItem}"
 							ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
 							ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
-						/>
+						>
+							<!-- The text of the selected entry takes the foreground of the list, whatever style of text a host gives every text block. -->
+							<ContentPresenter.Resources>
+								<Style TargetType="{x:Type TextBlock}">
+									<Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" />
+								</Style>
+							</ContentPresenter.Resources>
+						</ContentPresenter>
 						<Popup
 							x:Name="PART_Popup"
 							Placement="Bottom"
@@ -279,9 +286,8 @@
 								</Style.Triggers>
 							</Style>
 
-							<!-- The placeholder is the foreground of the box at a lower opacity, so it follows the theme without a key of its own. -->
+							<!-- The placeholder is the foreground of the box at a lower opacity, so it follows the theme without a key of its own; its text block sets the foreground itself, so a style of text of a host never reaches it. -->
 							<Style x:Key="Placeholder" TargetType="{x:Type TextBlock}">
-								<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}" />
 								<Setter Property="Opacity" Value="0.55" />
 								<Setter Property="IsHitTestVisible" Value="False" />
 								<Setter Property="VerticalAlignment" Value="Center" />
@@ -347,6 +353,7 @@
 										<TextBlock
 											x:Name="FindPlaceholder"
 											Grid.ColumnSpan="3"
+											Foreground="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}"
 											Style="{StaticResource Placeholder}"
 											Text="{Binding Labels.FindBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
 										/>
@@ -429,6 +436,7 @@
 										<TextBlock
 											x:Name="ReplacePlaceholder"
 											Grid.ColumnSpan="2"
+											Foreground="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}"
 											Style="{StaticResource Placeholder}"
 											Text="{Binding Labels.ReplaceBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
 										/>
