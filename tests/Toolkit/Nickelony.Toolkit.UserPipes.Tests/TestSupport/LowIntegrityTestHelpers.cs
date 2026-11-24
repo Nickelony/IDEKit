@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.UserPipes.Tests;
 /// whose integrity level is lowered, which a process may do for a level at or below its own.
 /// </summary>
 [SupportedOSPlatform("windows")]
-internal static class LowIntegrityThread
+internal static class LowIntegrityTestHelpers
 {
 	private const uint TokenAssignPrimary = 0x1;
 	private const uint TokenDuplicate = 0x2;

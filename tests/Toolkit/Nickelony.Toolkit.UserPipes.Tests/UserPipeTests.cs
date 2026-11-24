@@ -132,7 +132,7 @@ public sealed class UserPipeTests
 		await using NamedPipeServerStream server = UserPipe.CreateServer(pipeName, isFirstInstance: true);
 
 		// The check is the access check of the system, which a thread of low integrity meets as a process of low integrity does.
-		LowIntegrityThread.Run(() =>
+		LowIntegrityTestHelpers.Run(() =>
 		{
 			using var intruder = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.None);
 
@@ -163,7 +163,7 @@ public sealed class UserPipeTests
 		int ofProcess = PipeIntegrityReader.OfCurrentProcess();
 
 		Assert.IsGreaterThanOrEqualTo(PipeIntegrityReader.Medium, ofProcess);
-		Assert.AreEqual(ofProcess, LowIntegrityThread.Run(PipeIntegrityReader.OfCurrentProcess), "The token of the thread is not the one that counts.");
+		Assert.AreEqual(ofProcess, LowIntegrityTestHelpers.Run(PipeIntegrityReader.OfCurrentProcess), "The token of the thread is not the one that counts.");
 	}
 
 	[TestMethod]
