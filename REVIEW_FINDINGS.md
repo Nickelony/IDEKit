@@ -1805,3 +1805,132 @@ each new test fails without its fix, and the mutated file is touched after the r
 - **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build` reported 29,261 passed, 111 skipped and 2 failed tests in 102 test projects, with no run aborted: the guard and the Avalonia test above.
   After the fixes `Nickelony.Repository.Tests` passes with 293 tests, the tree list projects with 343 (controller), 166 (files), 143 (WPF) and 164 (Avalonia), and the text files project with 248 (1 skipped).
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.76` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.76 (Opus)
+
+Independent review of `847d26dc7..d0bf1c845` (4 code commits, the version and the record). Read the full diff and the code around it, ran the
+touched test projects, ran throwaway mutations of the source and throwaway probe tests (each reverted, the file touched after the revert, and
+the projects run again clean). No code change is committed. Line numbers are those of `d0bf1c845`.
+
+### Verdicts on the findings of preview.75
+
+1. **Fixed for a click on a drawn row, with the new findings 1 to 3 below.**
+   - **The drawn rows.** `Refresh` keeps the rows it read and their first index (`TreeListView.Common.cs:465-466`). Every redraw updates
+     the pair: a publish, a scroll, the wheel, the auto-scroll tick, a focus change and the end of a drag all go through `Refresh`. A scroll
+     while a publish is held redraws from the live rows. The pointer then maps onto what is drawn again, so a scroll offset that moves
+     during a hold is sound (probe: a wheel step inside the hold, then a click on the third row, selected `a2`, the row drawn there).
+   - **The hit test.** `RowAt` maps a drawn item to its live index by key through the new `ITreeListController.FindRowIndex(object)`.
+     The explicit implementation answers `-1` for a key of another type or `null`, and the view never passes `null`. `TreeListController`
+     is the only implementer in the repository.
+   - **Probes in WPF and Avalonia, with the same results.** Press on a drawn row selects that item. A context-menu press selects it (`B`). A
+     double-click activates the drawn item (`C`), and a drag starts from the selection that the press made by key. `HitAt` finds the
+     element of the row by key, so the segment of a drop is that of the row drawn.
+   - **Shift+click.** The anchor is a key and the target is the live index of the drawn item, so the range runs over the live rows. A probe
+     (click `A`, hold, Shift+click the drawn `C`) selected `A, a1, a2, B, C`, including `a1` and `a2`, which were not drawn yet. That is
+     consistent, because the live tree is what the selection keeps, and the publish shows them selected.
+   - **A key that left the live rows.** `FindRowIndex` answers `-1` and the press clears the selection, as a press on empty space does.
+   - **The focus order.** Moving `FocusList` back before `RowAt` fails the first two held tests in Avalonia only, as the record says. WPF
+     passes, because its focus does not redraw the list.
+   - **Mutation.** Making `RowAt` always use the live index fails the first two held tests in WPF and in Avalonia.
+2. **Fixed for the folder itself, with the new finding 4 below.**
+   - **The flag.** `PendingLoads` equals the number of nodes with `IsLoadCounted`. `CountLoad` and `UncountLoad` move the count only when
+     the flag flips, so it cannot go negative.
+   - **Leaks.** A count ends in the `finally` of the load that owns the version, or in `Collapse`, `Forget` or `Drop`. Every other change of
+     `LoadVersion` is a new `StartLoad`, which keeps the count for the newer load.
+   - **Fuzz.** A probe ran 300 seeded runs of 60 random steps on a three-level tree: expand, collapse, `Invalidated`, a root removed and put
+     back, and answers released, canceled or failed in random order. After each step the count was `>= 0` and never above the loads
+     really out, and it ended at `0` once all were released.
+   - **Mutations.** Dropping the version check of the `finally` fails the superseded test. Dropping the uncount of `Forget` fails no test,
+     see new finding 5.
+   - **The test for a held answer.** Changing `PendingLoads > 1` back to `> 0` fails nothing, because the `finally` then settles in the
+     same turn. The change only spares the timer, as the record says.
+3. **Fixed.** `IsCompletingLoad` is a depth. Resetting it to `1` on each entry fails the nested-answer test. `HandleLoadsSettled` leaves the
+   publish to the batch while `_batchDepth > 0`, and removing that check fails the source-change test. The timer cannot fire inside a batch,
+   because it posts to the UI thread that runs the batch. No publish happens inside a source change.
+4. **Fixed on Windows.** `AttributesToSkip = 0` keeps `IgnoreInaccessible` (the default of `EnumerationOptions`). Removing the setting fails
+   the hidden-files test. The any-system test is inconclusive on NTFS, so the Unix dot-file case is still not run here.
+5. **Fixed.** Removing the prefix fails the 300-character test, so this machine has no long path setting. Probes of `ToExtendedPath` and
+   of `CreateFileW` on the result:
+   - A relative path resolves against the current folder. Forward slashes, `..` and an already prefixed `\\?\` path all open the folder
+     and read `false`.
+   - `\\localhost\C$\...`, `//localhost/C$/...` and an already prefixed `\\?\UNC\...` path all become `\\?\UNC\localhost\C$\...` and
+     open. The flag query then fails on SMB and falls back to the names, as before.
+   - A `\\.\` device path is mangled, see new finding 6.
+6. **Fixed.** The comment matches the test. The bound `3 + elapsed / 50 ms` is sound:
+   - One publish ends the batch of the `Refresh` and one comes with the last answer.
+   - Each timer publish needs 50 ms after the publish before it, so at most `elapsed / 50` of them fit into the run. The margin is one
+     publish.
+   - A regression to a publish per folder needs a reload of 25 s, which `TestPolling.DefaultTimeout` (15 s) would fail first.
+   - Mutation: replacing `DeferLoadPublish()` with `Publish()` fails it (501 publishes against a bound of 4.8 in 91 ms).
+   - Three runs in a row passed, about 0.5 s each.
+- **The guard fix.** The explicit `FindRowIndex` has no guard and answers `-1` for `null`.
+- **The unreproduced Avalonia failure.** The hypothesis is unlikely.
+  - **Why the held test could not race.** It is synchronous and runs as one job of the headless session. The timer of
+    `SynchronizationContextDispatcher` posts its callback to the Avalonia context of that thread and never runs it inline, and nothing in
+    the test pumps the dispatcher after the hold starts. `ShowInHostWindow` pumps it in the constructor, before the hold. So a real 50 ms
+    timer could not fire between `Release` and `Press`. The fake clock is still a good change.
+  - **What still depends on time.** `TreeListViewPerformanceTests` (category `Performance`, which no default run filter excludes), with a
+    wall-clock budget of 120 ms best of 5 for a reload and for the filter typing, and a frame-scaling ratio. A run of 102 projects in
+    parallel that took 7 s against 4 s fits those better. `TreeListRowElementTests` (`:256`, `:281`) depend on the GC and not on time. No
+    other test of that project or of the shared view tests sleeps, polls, waits for a timer or pumps the dispatcher. The drag tick is a
+    real 50 ms timer, but the drop-overlay tests never pump. Not proven, because the failing test was not named.
+
+### New findings
+
+1. **Low. A click on the empty space below a short drawn list hits a live row.**
+   - **Where.** `TreeListView.Common.cs:685-686`.
+   - **Scenario.** `RowAt` falls back to the live index for any row outside the drawn rows. That includes the rows of the viewport below
+     the last drawn row when the list was shorter than the viewport. Probe in WPF and Avalonia: five rows drawn, A answered and held, the
+     live list six rows long. A press on the sixth row, which is empty on screen, selected `C` where a press on empty space clears the
+     selection. The same holds for `HitAt` during a drag.
+   - **Fix.** Keep the number of rows that `Refresh` asked for, and answer `-1` for a row inside that window but past the drawn ones. Keep
+     the live fallback only for a point outside the viewport.
+2. **Low. The automation peers of the rows act on the drawn index.**
+   - **Where.** WPF `TreeListRowAutomationPeer.cs:50, 57, 64, 71, 78` and Avalonia `:42, 49, 56, 63, 70`.
+   - **Scenario.** `Select`, `AddToSelection`, `RemoveFromSelection`, `Expand` and `Collapse` pass `row.Index` of the bound row, which is
+     the index that `Refresh` drew. Inside a hold, a probe in WPF and in Avalonia called `Select` on the peer of the drawn `C` (drawn index 4).
+     Live index 4 is the loading row of `B`, so nothing was selected. Above a held insert, the action lands on another item.
+   - **Fix.** Use `Element.View.Controller.FindRowIndex(row.Key)` and skip the action when it answers `-1`, as `RowAt` does.
+3. **Nit. A press on a drawn row that is no item clears the selection when the row moved.**
+   - **Where.** `TreeListView.Common.cs:693-696`.
+   - **Scenario.** A loading, error or placeholder row matches only at its drawn index, so inside a hold it answers `-1` and the press
+     clears the selection. Before this batch a press on a loading row left the selection alone, because `BeginPress` finds no item there.
+   - **Fix.** Find the parent by key, and take the next row when it has the same kind and key, because the synthetic row is the first
+     child. Or accept the risk and say so.
+4. **Low. A load of a folder below a collapsed one still holds every answer.**
+   - **Where.** `TreeListNodeTracker.cs:123-133`.
+   - **Scenario.** `Collapse` uncounts only the node that it collapses. Probe: expand `dir0`, expand `dir0/sub` and leave its load out,
+     collapse `dir0`, expand `dir1` and answer it. The answer of `dir1` was held (0 publishes) with `PendingLoads` at 1, until the timer.
+     Nobody can see the hung load. This is the case of preview.75's finding 2 one level down, and the new sentence of the guide ("a load
+     whose folder was collapsed ... no longer holds the others back") reads as if it covered it.
+   - **Fix.** Uncount the loading descendants in `Collapse` (walk the loaded subtree, which is small), or say "whose own folder" in the
+     guide.
+5. **Nit (test). The uncount in `Forget` is not pinned.**
+   - **Where.** `TreeListNodeTracker.cs:433`.
+   - **Scenario.** Removing it passes all 343 controller tests and the fuzz. Only a counted load of a collapsed folder reaches it: a load
+     that the filter started through `LoadChildrenAsync`, followed by an `Invalidated` of that folder.
+   - **Fix.** Add a test with a filter load of a collapsed folder that never answers, an `Invalidated` of it, and an answer of another
+     folder that must publish at once.
+6. **Nit. A `\\.\` device path gets the UNC prefix.**
+   - **Where.** `FolderCaseProbe.cs:84`.
+   - **Scenario.** `\\.\C:\x` becomes `\\?\UNC\.\C:\x`, which fails (error 53), so the flag falls back to the names where the plain path
+     would open. The reader passes full paths of files, so this only matters for a caller that gives such a path.
+   - **Fix.** Return a path that starts with `\\.\` unchanged too.
+7. **Nit, older than this batch. A deferred press completes on the index of the press.**
+   - **Where.** `CompletePress` (`TreeListController.cs:515-527`).
+   - **Scenario.** It reapplies the selection to `ItemNodeAt(rowIndex)`, the index that the view took at the press. When an answer inserts
+     rows above between press and release, the release of a press on one of several selected rows selects another item. The hold does
+     not change this.
+   - **Fix.** Keep the key in `BeginPress` and find it again in `CompletePress`.
+
+### Checked and sound
+
+- `FindRowIndex(object)` is in `PublicAPI.Unshipped.txt`.
+- The guide's new sentences match the code, except for the reach of finding 4.
+- `HitAt` now finds the element by kind and key, so the segment hit uses the drawn element.
+- The view tests hold the publish on a `FakeTimeProvider` that never advances.
+- The `> 1` test keeps a lone answer at one publish, and a collapsed-then-reexpanded folder only loses coalescing.
+- **Test runs on this tree (all clean after the reverts):** TreeList 343, TreeList.Files 166, TreeList WPF 143, Avalonia 164 and TextFiles
+  248 (1 skipped). `Nickelony.Repository.Tests` passed after this record with 293 tests.
+- **Not checked:** a run on Linux or macOS (the dot-file count), a real share with case-sensitive folders, a screen reader against a live
+  hold, and the full parallel run.
