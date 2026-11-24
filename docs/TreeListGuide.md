@@ -102,8 +102,11 @@ thousand children costs one splice and no rebuild.
   the rest: the controller asks it for the matches each time the text or the mode changes and loads the folders above each
   one without expanding them, so the rows appear as the loads finish.
 - **A longer text reads fewer labels.** A text that extends the one before it in the same mode matches a subset of its rows,
-  so the controller reads the labels of those rows only. Shortening the text, changing the mode or changing the tree
-  walks the tree again.
+  so the controller reads the labels of those rows only. A fuzzy text narrows only from an earlier text that has a
+  piece, meaning a character other than whitespace, `*` and the ellipsis, and holds no quote, because the matcher
+  drops those characters and loosens a quoted run when the text continues. Shortening the text, changing the mode,
+  closing the filter, changing the tree or a walk that threw walks the tree again. A label that changes without a
+  change that the source reports is read again only for the rows that matched.
 - **The mode says how a label matches.** `SetFilterMode` takes `TreeListFilterMode.Substring`, the default, which keeps a label
   that holds the text ignoring case, or `Fuzzy`, which keeps a label that holds the characters of the text in order, as the
   quick open of an editor matches a name.

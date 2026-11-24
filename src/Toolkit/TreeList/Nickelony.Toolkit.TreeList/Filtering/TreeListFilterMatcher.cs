@@ -43,6 +43,27 @@ public sealed class TreeListFilterMatcher
 		_fuzzy = query.Mode == TreeListFilterMode.Fuzzy ? new FuzzyMatcher(_text) : null;
 	}
 
+	/// <summary>
+	/// Tells whether a text that starts with the text of a query matches only labels that the query matches, so a list built for the
+	/// query holds every row that the longer text can keep.
+	/// </summary>
+	/// <param name="query">The text that was matched and its mode.</param>
+	/// <remarks>
+	/// A substring that extends another one lies inside the same labels. A fuzzy text has pieces split at whitespace, and the matcher drops
+	/// <c>*</c>, the ellipsis and the whitespace, so a text of those has no piece and matches no label at all, and a text that holds a quote
+	/// asks for a run that an unquoted continuation loosens.
+	/// </remarks>
+	internal static bool IsExtensionNarrower(TreeListFilterQuery query)
+	{
+		if (query.Text.Length == 0)
+			return false;
+
+		if (query.Mode != TreeListFilterMode.Fuzzy)
+			return true;
+
+		return !query.Text.Contains('"') && query.Text.Any(static character => character is not ('*' or '\u2026') && !char.IsWhiteSpace(character));
+	}
+
 	/// <summary>Scores a label.</summary>
 	/// <param name="label">The label of a row or the name of an entry.</param>
 	/// <returns>

@@ -63,8 +63,17 @@ internal sealed class FilteredRowList<TItem, TKey>
 	{
 		Clear();
 
-		foreach (RowNode<TItem, TKey> root in nodes.Tree.Root.Children)
-			_ = Visit(node: root, nodes, describe, matcher);
+		try
+		{
+			foreach (RowNode<TItem, TKey> root in nodes.Tree.Root.Children)
+				_ = Visit(node: root, nodes, describe, matcher);
+		}
+		catch
+		{
+			// A walk that stopped half way left rows whose sizes are not counted yet, which no read may see.
+			Clear();
+			throw;
+		}
 
 		Finish();
 	}
@@ -86,8 +95,16 @@ internal sealed class FilteredRowList<TItem, TKey>
 
 		Clear();
 
-		for (int index = 0; index < rows.Length; index += sizes[index])
-			_ = Narrow(index, rows, sizes, matched, describe, matcher);
+		try
+		{
+			for (int index = 0; index < rows.Length; index += sizes[index])
+				_ = Narrow(index, rows, sizes, matched, describe, matcher);
+		}
+		catch
+		{
+			Clear();
+			throw;
+		}
 
 		Finish();
 	}

@@ -44,6 +44,10 @@ public sealed class TreeListControllerFilterNarrowingTests
 					DescribeItem = node =>
 					{
 						LabelReads++;
+
+						if (node.Name == ThrowOn)
+							throw new InvalidOperationException("The label of " + node.Name + " cannot be read.");
+
 						return new TreeListItemDescriptor(node.Name) { IsContainer = node.IsFolder };
 					},
 				},
@@ -59,6 +63,8 @@ public sealed class TreeListControllerFilterNarrowingTests
 		public TreeListController<FakeNode, string> Controller { get; }
 
 		public int LabelReads { get; private set; }
+
+		public string? ThrowOn { get; set; }
 
 		public string[] Rows() =>
 			[
@@ -78,14 +84,17 @@ public sealed class TreeListControllerFilterNarrowingTests
 		host.Controller.SetFilterText("r1");
 
 		int kept = host.Controller.RowCount;
+
+		// The rows that the text matched, and not the folders that are kept above them.
+		int matched = host.Controller.GetRows(0, kept).Count(static row => row.MatchRanges.Count > 0);
 		int readBefore = host.LabelReads;
 
+		Assert.IsGreaterThan(matched, kept, "The folders above the matches are kept too.");
 		Assert.IsGreaterThan(300, readBefore, "The first text reads the label of every node of the tree.");
 
 		host.Controller.SetFilterText("r12");
 
-		Assert.IsLessThanOrEqualTo(kept, host.LabelReads - readBefore);
-		Assert.IsLessThan(readBefore / 2, host.LabelReads - readBefore);
+		Assert.AreEqual(matched, host.LabelReads - readBefore);
 	}
 
 	[TestMethod]
@@ -95,6 +104,13 @@ public sealed class TreeListControllerFilterNarrowingTests
 	[DataRow(TreeListFilterMode.Fuzzy, new[] { "r", "r1", "r12", "r12c", "r12c3" })]
 	[DataRow(TreeListFilterMode.Fuzzy, new[] { "c", "c3", "c3 r", "c3 r5", "c3 r5 cs" })]
 	[DataRow(TreeListFilterMode.Fuzzy, new[] { "sr", "src", "src1", "src1*", "src1 c" })]
+	[DataRow(TreeListFilterMode.Fuzzy, new[] { "*", "*r" })]
+	[DataRow(TreeListFilterMode.Fuzzy, new[] { " ", " r" })]
+	[DataRow(TreeListFilterMode.Fuzzy, new[] { "\"r1\"", "\"r1\"2" })]
+	[DataRow(TreeListFilterMode.Fuzzy, new[] { "*", "*.", "*.c", "*.cs" })]
+	[DataRow(TreeListFilterMode.Fuzzy, new[] { "\"", "\"r", "\"r1", "\"r1\"", "\"r1\" c" })]
+	[DataRow(TreeListFilterMode.Substring, new[] { "*", "*r", "*.cs" })]
+	[DataRow(TreeListFilterMode.Substring, new[] { " ", " r", "\"r1\"", "\"r1\"2" })]
 	public void TypingATextOneCharacterAtATime_ShowsWhatTheWholeTextShowsAtOnce(TreeListFilterMode mode, string[] steps)
 	{
 		using var typed = new CountingHost(BuildRoots());
@@ -159,6 +175,54 @@ public sealed class TreeListControllerFilterNarrowingTests
 
 		Assert.IsGreaterThan(0, fuzzy.Controller.RowCount);
 		Assert.AreSequenceEqual(fuzzy.Rows(), host.Rows());
+	}
+
+	[TestMethod]
+	[DataRow(TreeListFilterMode.Substring)]
+	[DataRow(TreeListFilterMode.Fuzzy)]
+	public void AnEmptyText_ForgetsTheTextBeforeIt_SoTheNextTextWalksTheTree(TreeListFilterMode mode)
+	{
+		using var host = new CountingHost(BuildRoots());
+		using var fresh = new CountingHost(BuildRoots());
+
+		host.Controller.SetFilterMode(mode);
+		fresh.Controller.SetFilterMode(mode);
+
+		host.Controller.SetFilterText("r1");
+		host.Controller.SetFilterText(string.Empty);
+		host.Controller.SetFilterText("r12");
+
+		fresh.Controller.SetFilterText("r12");
+
+		Assert.IsGreaterThan(0, fresh.Controller.RowCount);
+		Assert.AreSequenceEqual(fresh.Rows(), host.Rows());
+	}
+
+	[TestMethod]
+	[DataRow(TreeListFilterMode.Substring)]
+	[DataRow(TreeListFilterMode.Fuzzy)]
+	public void AWalkThatThrows_LeavesNothingToNarrow_SoTheNextReadWalksTheTreeAgain(TreeListFilterMode mode)
+	{
+		using var host = new CountingHost(BuildRoots());
+		using var fresh = new CountingHost(BuildRoots());
+
+		host.Controller.SetFilterMode(mode);
+		fresh.Controller.SetFilterMode(mode);
+
+		host.Controller.SetFilterText("r1");
+
+		// The label that the narrowing of the next text reads from the middle of the list cannot be read once.
+		host.ThrowOn = "r12-c3.cs";
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => host.Controller.SetFilterText("r12"));
+
+		host.ThrowOn = null;
+
+		fresh.Controller.SetFilterText("r12");
+
+		Assert.IsGreaterThan(0, fresh.Controller.RowCount);
+		Assert.AreEqual(fresh.Controller.RowCount, host.Controller.RowCount);
+		Assert.AreSequenceEqual(fresh.Rows(), host.Rows());
 	}
 
 	[TestMethod]

@@ -159,9 +159,19 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 	{
 		_isBuilding = true;
 
-		// A text that extends the last one matches a subset of its labels, and a tree that is unchanged still holds the rows of that match.
+		// A text that extends the last one matches a subset of its labels, and a tree that is unchanged still holds the rows of that match. The built text
+		// is forgotten until the walk returns, so a walk that throws leaves a partial list that nothing narrows.
+		string? built = _builtText;
+
+		_builtText = null;
+
 		bool narrows =
-			!_hasTreeChanged && _builtText is { } built && _builtMode == Mode && Text is { } text && text.StartsWith(built, StringComparison.Ordinal);
+			!_hasTreeChanged
+			&& built is not null
+			&& _builtMode == Mode
+			&& Text is { } text
+			&& text.StartsWith(built, StringComparison.Ordinal)
+			&& TreeListFilterMatcher.IsExtensionNarrower(new TreeListFilterQuery(built, Mode));
 
 		try
 		{
