@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
@@ -86,14 +87,20 @@ public partial class FindBar : TemplatedControl
 				MatchWholeWord = e.NameScope.Find<ToggleButton>(MatchWholeWordPartName),
 				UseRegex = e.NameScope.Find<ToggleButton>(UseRegexPartName),
 				PreserveCase = e.NameScope.Find<ToggleButton>(PreserveCasePartName),
-				SelectionScope = e.NameScope.Find<ToggleButton>(SelectionScopePartName),
+
 				ReplaceToggle = e.NameScope.Find<ToggleButton>(ReplaceTogglePartName),
 				Summary = e.NameScope.Find<TextBlock>(SummaryPartName),
-				Previous = e.NameScope.Find<Control>(PreviousPartName),
+
 				Next = e.NameScope.Find<Control>(NextPartName),
+				NextMenu = e.NameScope.Find<Control>(NextMenuPartName),
 				Close = e.NameScope.Find<Control>(ClosePartName),
+				ClearFind = e.NameScope.Find<Control>(ClearFindPartName),
+				FindHistoryButton = e.NameScope.Find<Control>(FindHistoryPartName),
+				ReplaceHistoryButton = e.NameScope.Find<Control>(ReplaceHistoryPartName),
 				Replace = e.NameScope.Find<Control>(ReplacePartName),
 				ReplaceAll = e.NameScope.Find<Control>(ReplaceAllPartName),
+				Scope = e.NameScope.Find<ComboBox>(ScopePartName),
+				ResizeGrip = e.NameScope.Find<Control>(ResizeGripPartName),
 			}
 		);
 	}
@@ -102,6 +109,10 @@ public partial class FindBar : TemplatedControl
 	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnAttachedToVisualTree(e);
+
+		// The theme of the tree is known now, so the minimum width is the one that the theme sets.
+		ApplyWidth();
+
 		MissingTemplateReporter.ReportIfMissing(this, EditorResourceKeys.ThemeUri);
 	}
 
@@ -183,6 +194,142 @@ public partial class FindBar : TemplatedControl
 
 		toggle.IsCheckedChanged += Handler;
 		_partSubscriptions.Add(new ActionSubscription(() => toggle.IsCheckedChanged -= Handler));
+	}
+
+	partial void AttachEngine()
+	{
+		_editor.SizeChanged += (_, _) => ApplyWidth();
+
+		ApplyWidth();
+	}
+
+	private partial double ReadEditorWidth() => _editor.Bounds.Width;
+
+	private partial double ReadHorizontalMargin() => Margin.Left + Margin.Right;
+
+	// A drag of the grip reports its distance from the grip as it stands now, so the width of the last layout is what the distance applies to.
+	private partial double ReadBarWidth() => Bounds.Width;
+
+	private partial double ReadMinBarWidth()
+		=> this.TryFindResource(EditorResourceKeys.FindBarMinWidth, ActualThemeVariant, out object? found) && found is double width ? width : DefaultMinBarWidth;
+
+	private partial void ApplyBarWidth(double min, double max, double width)
+	{
+		MinWidth = min;
+		MaxWidth = max;
+		Width = width;
+	}
+
+	// The grip sits at the bottom left corner of a bar that hugs the right edge of the editor, so a drag to the left makes the bar wider.
+	private partial void AttachGrip(Control? grip)
+	{
+		if (grip is not Thumb thumb)
+			return;
+
+		void Dragged(object? sender, VectorEventArgs e) => DragWidth(e.Vector.X);
+
+		void Completed(object? sender, VectorEventArgs e) => RaiseResizeCompleted();
+
+		thumb.DragDelta += Dragged;
+		thumb.DragCompleted += Completed;
+
+		_partSubscriptions.Add(
+			new ActionSubscription(() =>
+			{
+				thumb.DragDelta -= Dragged;
+				thumb.DragCompleted -= Completed;
+			})
+		);
+	}
+
+	// The recent texts of a box open under it as a menu, and a choice goes into the box as the user's own edit.
+	partial void ShowHistory(bool replace)
+	{
+		FindHistory history = replace ? ReplaceHistory : SearchHistory;
+		TextBox? box = replace ? ReplaceBoxPart : FindBoxPart;
+
+		if (box is null || history.Items.Count == 0 || !box.IsEffectivelyVisible)
+			return;
+
+		var menu = new ContextMenu { MinWidth = box.Bounds.Width };
+
+		foreach (string text in history.Items)
+		{
+			var item = new MenuItem
+			{
+				Header = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = Math.Max(box.Bounds.Width, 120.0) },
+			};
+
+			ToolTip.SetTip(item, text);
+
+			item.Click += (_, _) => TakeHistoryText(replace, text);
+			menu.Items.Add(item);
+		}
+
+		OpenMenu(menu, box);
+	}
+
+	// The menu of the split button: find next, find previous and find all, each with its key.
+	partial void ShowNextMenu()
+	{
+		if (_parts?.Next is not { } anchor)
+			return;
+
+		FindBarLabels labels = Labels;
+		var menu = new ContextMenu();
+
+		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, CanStep, () => _ = FindNextAsync()));
+		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, CanStep, () => _ = FindPreviousAsync()));
+		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, CanFindAll, () => _ = FindAllAsync()));
+
+		OpenMenu(menu, anchor);
+	}
+
+	private static MenuItem CreateMenuItem(string name, string key, bool isEnabled, Action invoke)
+	{
+		// The key is a text of the host's labels and need not read as a key gesture, so the item shows it as text beside the name, where WPF shows its gesture text.
+		var header = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)] };
+		var keyText = new TextBlock { Text = key, Margin = new Thickness(24.0, 0.0, 0.0, 0.0), Opacity = 0.7 };
+
+		Grid.SetColumn(keyText, 1);
+
+		header.Children.Add(new TextBlock { Text = name });
+		header.Children.Add(keyText);
+
+		var item = new MenuItem { Header = header, IsEnabled = isEnabled };
+
+		AutomationProperties.SetName(item, name);
+
+		item.Click += (_, _) => invoke();
+
+		return item;
+	}
+
+	// The menu that the bar opened last, which a test reads.
+	internal ContextMenu? ActiveMenu { get; private set; }
+
+	// The keyboard enters the menu on its first item, and closing it returns the focus to where it was.
+	private void OpenMenu(ContextMenu menu, Control anchor)
+	{
+		ActiveMenu = menu;
+
+		menu.Opened += (_, _) => Dispatcher.UIThread.Post(
+			() => menu.Items.OfType<MenuItem>().FirstOrDefault(static item => item.IsEnabled)?.Focus(),
+			DispatcherPriority.Input
+		);
+
+		menu.Open(anchor);
+	}
+
+	private void SubscribeSelection(ComboBox? box, Action chosen)
+	{
+		if (box is null)
+			return;
+
+		void Handler(object? sender, SelectionChangedEventArgs e) => chosen();
+
+		box.SelectionChanged += Handler;
+		_partSubscriptions.Add(new ActionSubscription(() => box.SelectionChanged -= Handler));
 	}
 
 	private void ShowBar(bool isShown)

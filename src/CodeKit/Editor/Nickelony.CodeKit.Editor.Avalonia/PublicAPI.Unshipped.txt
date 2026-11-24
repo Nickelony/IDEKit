@@ -462,9 +462,7 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarMatchCaseIcon
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarMatchWholeWordIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarUseRegexIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarPreserveCaseIconGeometry.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarPreviousIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarNextIconGeometry.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarSelectionScopeIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarCloseIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarReplaceIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarReplaceAllIconGeometry.get -> string!
@@ -575,3 +573,30 @@ override Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor.ToString(
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.set -> void
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Adopt(Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool fromEnd, bool focusQueryBox) -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindAllAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNextAsync() -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPreviousAsync() -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Host.get -> Nickelony.CodeKit.Editor.FindReplace.IFindHost?
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Host.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.MaxBarWidth.get -> double
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.MinBarWidth.get -> double
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceAllAsync() -> System.Threading.Tasks.Task<int>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceCurrentAsync() -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceHistory.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.RequestedWidth.get -> double
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.RequestedWidth.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ResizeCompleted -> System.EventHandler?
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Scope.get -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Scope.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ScopeItems.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.FindReplace.FindScopeItem!>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ScopeItemsChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SearchHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SearchHistory.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SeedsFromWordAtCaret.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SeedsFromWordAtCaret.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.State.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarState!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarDropDownIconGeometry.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarMinWidth.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarResizeGripIconGeometry.get -> string!

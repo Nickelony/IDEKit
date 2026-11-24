@@ -70,29 +70,80 @@ The bar is a lookless control, and the renderer reads its fills through the text
 `EditorResourceKeys` color both, and they follow a switch of the theme variant, as the [theming
 guide](ThemingGuide.md) says. The bar is a group named `Find and replace`. Each field and button has a name
 for what it does, such as `Find`, `Replace` and `Match Case`, because the control shows an icon. The bar shows the
-find widget of Visual Studio Code:
+find widget of Visual Studio, in three rows:
+
+- **The first row** holds the chevron that shows the replace row, the query box with a clear button and the recent
+  queries, the split button, and the close button. The main part of the split button finds the next match, and its
+  arrow opens a menu of Find Next, Find Previous and Find All.
+- **The second row** shows with the replace row. It holds the replace box with the recent replacements, Replace and
+  Replace All.
+- **The third row** holds the switches for match case, whole word, regular expression and, while the replace row
+  shows, preserve case, then the list of scopes and the counter. The grip at the bottom left corner sets the width.
+
+The facts that the layout does not show:
 
 - **The boxes show a placeholder** while they are empty, `Find` and `Replace`.
 - **The counter reads `No results`, `3 of 12` or `?`.** `No results` shows for an empty query too, and it takes the
   problem color only for a query that found nothing. `?` stands for a position that is unknown while a search runs
   or no match is current.
-- **A control with nothing to act on is disabled.** The previous and next buttons need a match, and keep the state of
-  the last count while a search runs in the background, so a button that holds the focus does not lose it to a keystroke.
-  The replace buttons need a query, and the selection scope switch needs a selection or a scope that is on.
+- **A control with nothing to act on is disabled.** The find next button needs a match, or a scope that spans
+  documents, and keeps the state of the last count while a search runs in the background, so a button that holds the
+  focus does not lose it to a keystroke. The replace buttons need a query and the replace row. The clear button needs
+  text in the query box, and the Find All item of the menu needs a query and a host.
 - **The two replace controls have two names.** The box is `Replace`, and the buttons are `Replace (Enter)` and
   `Replace All (Ctrl+Alt+Enter)`. The counter is a live region that announces the results of the query, and not an empty
   query or the `?` of a running search.
 - **Enter acts by the control that holds the focus.** In the query box it steps, in the replace box it replaces, and on
   a button it presses the button.
+- **Alt+Down and F4 open the list of the control that has the focus.** A box opens its recent texts, the find next
+  button opens the menu of the split button, and the list of scopes opens as a combo box does. A choice from the recent
+  texts goes into the box as the user's own edit.
 - **A WPF template binds the placeholder of a box** through the attached property `FindBar.Placeholder`, which is also
   the help text of the box for assistive technology; an Avalonia template binds `Watermark`.
-- **Tab walks the controls in the order of the widget:** the chevron, the query box, the replace box, the three match
-  switches, the preserve-case switch, the previous and next buttons, the selection scope switch, the close button, and the
-  replace buttons. A step past either end returns the focus to the editor.
+- **Tab walks the controls in the order of the widget:** the query box, the find next button, the close button, the
+  replace box, Replace, Replace All, the four switches, the list of scopes, and the chevron. The clear button, the
+  recent-text buttons and the arrow of the split button are no stops, because the keys above reach them. A disabled or
+  hidden control is skipped, and a step past either end returns the focus to the editor.
 
-A host that translates the bar assigns `FindBar.Labels`, a `FindBarLabels` record that holds those names, the
-tooltips, the counter texts and the two reasons that the `FindController`
-reports. The bar adds the key of a control to its tooltip, as in `Previous Match (Shift+F3)`, through
+### Scopes and the host
+
+The list of scopes offers the block around the caret, the selected lines, the document, the open documents and the
+project, in the order of `FindScopeKind`. The selection shows while several lines are selected, and the chosen scope
+stays in the list as it was chosen. A bar opens on the document, or on the selection when several lines are selected.
+The selection and the block follow edits of the document.
+
+The bar knows only its own document, so the rest comes from `FindBar.Host`, an `IFindHost` that the application
+implements:
+
+- **`GetBlock` names the block of the language** that holds an offset, such as a section of a script, and `Supports`
+  says whether the application offers the scopes that span documents. Without a host the list holds the selection and
+  the document.
+- **`StepAsync` moves a search past the last match of the document** to the next document that has one. The host opens
+  that document and calls `FindBar.Adopt` on its bar with the `FindBarState` that it was given, so the query, the
+  replacement and the scope carry over.
+- **`FindAllAsync` and `ReplaceAllAsync` are the host's work** for a scope that spans documents: the host lists the
+  matches where it lists results, and asks the user first.
+
+`FindNextAsync`, `FindPreviousAsync`, `FindAllAsync`, `ReplaceCurrentAsync` and `ReplaceAllAsync` are the members that
+reach the host. `FindNext` and `ReplaceAll` stay inside the document.
+
+### History and width
+
+`SearchHistory` and `ReplaceHistory` are `FindHistory` objects, newest first and bounded to a count. A host that keeps
+the recent texts between sessions fills one with `Load`, saves `Items` when `Changed` is raised, and assigns the same
+history to every bar, so the bars of all documents share it. A text enters the history when a search or a
+replacement uses it.
+
+The bar is `MinBarWidth` wide until the user drags the grip, which sets `RequestedWidth` between `MinBarWidth` and
+`MaxBarWidth`. The minimum is the key `FindBarMinWidth`, and the maximum is the width of the editor less the margins of
+the bar and a gap. A host that remembers the width reads `RequestedWidth` when `ResizeCompleted` is raised and assigns
+it to the next bar. An editor that shrinks takes the bar along and gives it back the chosen width when it grows again.
+
+### Labels
+
+A host that translates the bar assigns `FindBar.Labels`, a `FindBarLabels` record that holds the names of the controls, the
+tooltips, the counter texts, the texts of the scopes and the two reasons that the `FindController`
+reports. The bar adds the key of a control to its tooltip, as in `Match Case (Alt+C)`, through
 `TooltipWithKeyFormat` and the `...KeyText` members, so a translation holds the words and the names of the keys. The
 counter shows `?` while no match is current and a `+` after a capped count, and `UnknownPosition` and
 `MoreMatchesSuffix` word them. The reason of an invalid regular expression is the message of the framework and stays

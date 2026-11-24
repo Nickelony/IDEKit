@@ -89,7 +89,7 @@ A part is named `PART_` followed by its role in Pascal case, with the same name 
 part, and a host's template may use any type that derives from it, so a host can swap a `TextBox` for its own.
 
 The role never ends in a type word such as `Button` or `Box`, because that word names the default type and not
-the role. The previous-match button of the find bar is `PART_Previous`, and `LooklessParityGuardTests` rejects
+the role. The find-next button of the find bar is `PART_Next`, and `LooklessParityGuardTests` rejects
 a role with a type suffix.
 
 ### 5.2 States
@@ -133,7 +133,7 @@ separator:
   `ChatTranscriptViewUserMessageBackground`.
 - `{Property}` is the property the value sets, named as the engine names it, and one of `Background`,
   `Foreground`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`,
-  `Radius`, `Geometry`, `MaxWidth`, `Height`, `Size` or `Style`.
+  `Radius`, `Geometry`, `MinWidth`, `MaxWidth`, `Height`, `Size` or `Style`.
 - `{State}` is an optional condition that a part is in at one time, and it is always the last word: `Hover`,
   `Pressed`, `Focused`, `Selected`, `Checked`, `Active`, `Inactive`, `Current`, `Disabled`, `Dimmed`, `Problem`,
   `Error` or `Warning`. A key may carry two, as `TreeListRowElementBackgroundSelectedInactive` does. `Error` and `Warning`

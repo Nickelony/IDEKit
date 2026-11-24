@@ -1,9 +1,11 @@
 <!--
-	The Light, Dark and HighContrast values of the keys of FindBar, the keys that are the same in every variant, and the control theme of the control:
-	a frame in the layout of the Visual Studio Code find widget, with a chevron column that spans two rows, a row with the query box, the match counter and
-	the step buttons, and a row with the replace box. The match switches sit inside the query box and the preserve-case switch inside the replace box.
-	The icons are the geometry keys below, drawn as strokes in the foreground of their button. The flat look of the buttons is a style of the template,
-	which the parts select through the class "flat".
+	The Light, Dark and HighContrast values of the keys of FindBar, the keys that are the same in every variant, and the control theme of the control,
+	in the layout of the find widget of Visual Studio: a chevron column that spans the first two rows, a row with the query box and the split button of
+	find next, a row with the replace box, and a row with the switches, the list of scopes and the match counter. The grip that sets the width sits
+	under the chevron, at the bottom left corner.
+	The metrics are the same in every variant and so live here and not in the variant files. The icons are the geometry keys below, drawn as strokes in
+	the foreground of their button. The flat, square look of the buttons is a style of the template, which the parts select through the class "flat".
+	Only the frame of the whole bar has a corner radius, which a key sets.
 -->
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
@@ -73,6 +75,7 @@
 	<Thickness x:Key="FindBarBorderThickness">1</Thickness>
 	<Thickness x:Key="FindBarPadding">4</Thickness>
 	<CornerRadius x:Key="FindBarCornerRadius">4</CornerRadius>
+	<x:Double x:Key="FindBarMinWidth">460</x:Double>
 
 	<!-- The icons are drawn in a 16 by 16 box. -->
 	<StreamGeometry x:Key="FindBarMatchCaseIconGeometry">
@@ -87,14 +90,8 @@
 	<StreamGeometry x:Key="FindBarPreserveCaseIconGeometry">
 		M1,12.5 L4,4 L7,12.5 M2,9.8 H6 M9.5,4 V12.5 M9.5,4 H11.7 A1.9,1.9 0 0 1 11.7,7.8 H9.5 M9.5,7.8 H12.2 A2.35,2.35 0 0 1 12.2,12.5 H9.5
 	</StreamGeometry>
-	<StreamGeometry x:Key="FindBarPreviousIconGeometry">
-		M8,13 V3.5 M4,7.5 L8,3.5 L12,7.5
-	</StreamGeometry>
 	<StreamGeometry x:Key="FindBarNextIconGeometry">
-		M8,3 V12.5 M4,8.5 L8,12.5 L12,8.5
-	</StreamGeometry>
-	<StreamGeometry x:Key="FindBarSelectionScopeIconGeometry">
-		M2.5,3.5 H13.5 M2.5,12.5 H13.5 M4.5,6.5 H11.5 V9.5 H4.5 Z
+		M3,8 H12.5 M8.5,4 L12.5,8 L8.5,12
 	</StreamGeometry>
 	<StreamGeometry x:Key="FindBarCloseIconGeometry">
 		M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5
@@ -110,6 +107,12 @@
 	</StreamGeometry>
 	<StreamGeometry x:Key="FindBarReplaceExpandedIconGeometry">
 		M3.5,6 L8,10.5 L12.5,6
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarDropDownIconGeometry">
+		M4,6.5 L8,10.5 L12,6.5
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarResizeGripIconGeometry">
+		M3,13 H3.1 M3,9 H3.1 M7,13 H7.1
 	</StreamGeometry>
 
 	<ControlTheme x:Key="{x:Type local:FindBar}" TargetType="local:FindBar">
@@ -132,75 +135,125 @@
 					CornerRadius="{TemplateBinding CornerRadius}"
 					Padding="{TemplateBinding Padding}"
 				>
-					<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto">
-						<ToggleButton Name="PART_ReplaceToggle" Grid.RowSpan="2" VerticalAlignment="Top" Classes="chevron">
+					<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+						<!-- The chevron shows the state of the replace row by its shape and its checked look, and spans the rows of the query and of the replacement. -->
+						<ToggleButton Name="PART_ReplaceToggle" Grid.RowSpan="2" VerticalAlignment="Stretch" Classes="flat chevron">
 							<Path Name="ReplaceChevron" Classes="icon" Data="{DynamicResource FindBarReplaceCollapsedIconGeometry}" />
 						</ToggleButton>
 
-						<StackPanel Grid.Column="1" Orientation="Horizontal">
+						<!-- The row of the query. -->
+						<Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
 							<Border Classes="input-frame">
-								<Grid>
-									<TextBox Name="PART_FindInput" Classes="input" Padding="4,0,66,0" />
-									<StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
-										<ToggleButton Name="PART_MatchCase" Classes="flat input-toggle">
-											<Path Classes="icon" Data="{DynamicResource FindBarMatchCaseIconGeometry}" />
-										</ToggleButton>
-										<ToggleButton Name="PART_MatchWholeWord" Classes="flat input-toggle">
-											<Path Classes="icon" Data="{DynamicResource FindBarMatchWholeWordIconGeometry}" />
-										</ToggleButton>
-										<ToggleButton Name="PART_UseRegex" Classes="flat input-toggle">
-											<Path Classes="icon" Data="{DynamicResource FindBarUseRegexIconGeometry}" />
-										</ToggleButton>
-									</StackPanel>
+								<Grid ColumnDefinitions="*,Auto,Auto">
+									<TextBox Name="PART_FindInput" Grid.ColumnSpan="3" Classes="input" Padding="4,0,44,0" />
+									<Button Name="PART_ClearFind" Grid.Column="1" Classes="flat inner" Focusable="False">
+										<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
+									</Button>
+									<Button Name="PART_FindHistory" Grid.Column="2" Classes="flat inner" Focusable="False">
+										<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+									</Button>
 								</Grid>
 							</Border>
+
+							<!-- The split button: the main part finds the next match and the arrow opens the menu of the other finds. -->
+							<StackPanel Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
+								<Button Name="PART_Next" Margin="1,1,0,1" Classes="flat">
+									<Path Classes="icon" Data="{DynamicResource FindBarNextIconGeometry}" />
+								</Button>
+								<Button Name="PART_NextMenu" Classes="flat split" Focusable="False">
+									<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+								</Button>
+							</StackPanel>
+
+							<Button Name="PART_Close" Grid.Column="2" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
+							</Button>
+						</Grid>
+
+						<!-- The row of the replacement. -->
+						<Grid Name="ReplaceRow" Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" ColumnDefinitions="*,Auto,Auto">
+							<Border Classes="input-frame">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBox Name="PART_ReplaceInput" Grid.ColumnSpan="2" Classes="input" Padding="4,0,22,0" />
+									<Button Name="PART_ReplaceHistory" Grid.Column="1" Classes="flat inner" Focusable="False">
+										<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+									</Button>
+								</Grid>
+							</Border>
+							<Button Name="PART_Replace" Grid.Column="1" Margin="4,1,1,1" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarReplaceIconGeometry}" />
+							</Button>
+							<Button Name="PART_ReplaceAll" Grid.Column="2" Classes="flat">
+								<Path Classes="icon" Data="{DynamicResource FindBarReplaceAllIconGeometry}" />
+							</Button>
+						</Grid>
+
+						<!-- The row of the switches, the scopes and the counter. -->
+						<Grid Grid.Row="2" Grid.Column="1" Margin="0,4,0,0" ColumnDefinitions="Auto,*,Auto">
+							<StackPanel Orientation="Horizontal">
+								<ToggleButton Name="PART_MatchCase" Classes="flat">
+									<Path Classes="icon" Data="{DynamicResource FindBarMatchCaseIconGeometry}" />
+								</ToggleButton>
+								<ToggleButton Name="PART_MatchWholeWord" Classes="flat">
+									<Path Classes="icon" Data="{DynamicResource FindBarMatchWholeWordIconGeometry}" />
+								</ToggleButton>
+								<ToggleButton Name="PART_UseRegex" Classes="flat">
+									<Path Classes="icon" Data="{DynamicResource FindBarUseRegexIconGeometry}" />
+								</ToggleButton>
+								<ToggleButton Name="PART_PreserveCase" Classes="flat">
+									<Path Classes="icon" Data="{DynamicResource FindBarPreserveCaseIconGeometry}" />
+								</ToggleButton>
+							</StackPanel>
+
+							<ComboBox Name="PART_Scope" Grid.Column="1" MinWidth="140" Margin="8,0,8,0" HorizontalAlignment="Stretch" Classes="scope" />
+
 							<TextBlock
 								Name="PART_Summary"
+								Grid.Column="2"
 								MinWidth="69"
-								Margin="8,0,6,0"
+								HorizontalAlignment="Right"
 								VerticalAlignment="Center"
 								Foreground="{TemplateBinding Foreground}"
 							/>
-							<Button Name="PART_Previous" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarPreviousIconGeometry}" />
-							</Button>
-							<Button Name="PART_Next" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarNextIconGeometry}" />
-							</Button>
-							<ToggleButton Name="PART_SelectionScope" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarSelectionScopeIconGeometry}" />
-							</ToggleButton>
-							<Button Name="PART_Close" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
-							</Button>
-						</StackPanel>
+						</Grid>
 
-						<StackPanel Name="ReplaceRow" Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Orientation="Horizontal">
-							<Border Classes="input-frame">
-								<Grid>
-									<TextBox Name="PART_ReplaceInput" Classes="input" Padding="4,0,24,0" />
-									<ToggleButton Name="PART_PreserveCase" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="flat input-toggle">
-										<Path Classes="icon" Data="{DynamicResource FindBarPreserveCaseIconGeometry}" />
-									</ToggleButton>
-								</Grid>
-							</Border>
-							<Button Name="PART_Replace" Margin="8,1,1,1" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarReplaceIconGeometry}" />
-							</Button>
-							<Button Name="PART_ReplaceAll" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarReplaceAllIconGeometry}" />
-							</Button>
-						</StackPanel>
+						<!-- The grip sets the width of the bar, as the grip of the find widget of Visual Studio does. -->
+						<Thumb Name="PART_ResizeGrip" Grid.Row="2" Width="20" Height="24" Margin="0,4,4,0" Focusable="False" Cursor="SizeWestEast">
+							<Thumb.Template>
+								<ControlTemplate>
+									<Border Background="Transparent">
+										<Path
+											Opacity="0.55"
+											HorizontalAlignment="Center"
+											VerticalAlignment="Center"
+											Stretch="None"
+											StrokeThickness="2"
+											StrokeLineCap="Round"
+											Stroke="{DynamicResource FindBarForeground}"
+											Data="{DynamicResource FindBarResizeGripIconGeometry}"
+										/>
+									</Border>
+								</ControlTemplate>
+							</Thumb.Template>
+						</Thumb>
 					</Grid>
 				</Border>
 			</ControlTemplate>
 		</Setter>
 
-		<Style Selector="^ /template/ StackPanel#ReplaceRow">
+		<Style Selector="^ /template/ Grid#ReplaceRow">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
 
-		<Style Selector="^:replace-visible /template/ StackPanel#ReplaceRow">
+		<Style Selector="^ /template/ ToggleButton#PART_PreserveCase">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:replace-visible /template/ Grid#ReplaceRow">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+
+		<Style Selector="^:replace-visible /template/ ToggleButton#PART_PreserveCase">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
 
@@ -224,10 +277,9 @@
 			<Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
 		</Style>
 
-		<!-- The frame of a box has the border of the box at rest and the focus border while the keyboard is in the box or on one of its switches. -->
+		<!-- The frame of a box has the border of the box at rest and the focus border while the keyboard is in the box or on one of its buttons. -->
 		<Style Selector="^ /template/ Border.input-frame">
 			<Setter Property="Height" Value="24" />
-			<Setter Property="CornerRadius" Value="3" />
 			<Setter Property="BorderThickness" Value="1" />
 			<Setter Property="Background" Value="{DynamicResource FindBarInputBackground}" />
 			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrush}" />
@@ -237,20 +289,20 @@
 			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrushFocused}" />
 		</Style>
 
-		<!-- The box takes no chrome of the theme: the frame around it draws the border. -->
+		<!-- The box takes no chrome of the theme: the frame around it draws the border, and the box draws its placeholder from its watermark. -->
 		<Style Selector="^ /template/ TextBox.input">
-			<Setter Property="Width" Value="250" />
 			<Setter Property="Background" Value="{DynamicResource FindBarInputBackground}" />
 			<Setter Property="Foreground" Value="{DynamicResource FindBarInputForeground}" />
 			<Setter Property="CaretBrush" Value="{DynamicResource FindBarInputForeground}" />
 			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="CornerRadius" Value="0" />
 			<Setter Property="Padding" Value="4,0,4,0" />
 			<Setter Property="MinHeight" Value="0" />
 			<Setter Property="VerticalContentAlignment" Value="Center" />
 
 			<Setter Property="Template">
 				<ControlTemplate>
-					<Border Background="{TemplateBinding Background}" CornerRadius="2" Padding="{TemplateBinding Padding}">
+					<Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
 						<Grid>
 							<ScrollViewer
 								Name="PART_ScrollViewer"
@@ -286,7 +338,7 @@
 			</Setter>
 		</Style>
 
-		<!-- A button draws a flat chrome that has no border until it is on or has the keyboard focus. -->
+		<!-- A button draws a flat, square chrome that has no border until it is on or has the keyboard focus. -->
 		<Style Selector="^ /template/ :is(Button).flat">
 			<Setter Property="Background" Value="Transparent" />
 			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
@@ -296,7 +348,7 @@
 			<Setter Property="Padding" Value="0" />
 			<Setter Property="BorderBrush" Value="Transparent" />
 			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="3" />
+			<Setter Property="CornerRadius" Value="0" />
 			<Setter Property="HorizontalContentAlignment" Value="Center" />
 			<Setter Property="VerticalContentAlignment" Value="Center" />
 
@@ -307,7 +359,6 @@
 						Background="{TemplateBinding Background}"
 						BorderBrush="{TemplateBinding BorderBrush}"
 						BorderThickness="{TemplateBinding BorderThickness}"
-						CornerRadius="{TemplateBinding CornerRadius}"
 					>
 						<ContentPresenter
 							Content="{TemplateBinding Content}"
@@ -320,11 +371,18 @@
 			</Setter>
 		</Style>
 
-		<!-- A switch inside a box is a little smaller than a button beside it. -->
-		<Style Selector="^ /template/ ToggleButton.input-toggle">
+		<!-- A button inside a box fills the height of the box and has no margin. -->
+		<Style Selector="^ /template/ :is(Button).flat.inner">
 			<Setter Property="Width" Value="20" />
-			<Setter Property="Height" Value="20" />
-			<Setter Property="Margin" Value="0,0,2,0" />
+			<Setter Property="Height" Value="NaN" />
+			<Setter Property="Margin" Value="0" />
+			<Setter Property="VerticalAlignment" Value="Stretch" />
+		</Style>
+
+		<!-- The arrow of the split button is as narrow as the arrow. -->
+		<Style Selector="^ /template/ :is(Button).flat.split">
+			<Setter Property="Width" Value="16" />
+			<Setter Property="Margin" Value="0,1,1,1" />
 		</Style>
 
 		<Style Selector="^ /template/ :is(Button).flat:pointerover">
@@ -351,44 +409,90 @@
 			<Setter Property="Opacity" Value="0.5" />
 		</Style>
 
-		<!-- The chevron of the replace row shows the state of the row by its shape, so it takes no checked look. -->
-		<Style Selector="^ /template/ ToggleButton.chevron">
-			<Setter Property="Background" Value="Transparent" />
-			<Setter Property="Foreground" Value="{DynamicResource FindBarForeground}" />
+		<!-- The clear button has nothing to clear while the query box is empty, so it is not drawn then, and its place stays. -->
+		<Style Selector="^ /template/ Button#PART_ClearFind:disabled">
+			<Setter Property="Opacity" Value="0" />
+		</Style>
+
+		<!-- The chevron spans two rows, so it is as high as they are and has room beside it for the boxes. -->
+		<Style Selector="^ /template/ ToggleButton.flat.chevron">
 			<Setter Property="Width" Value="20" />
-			<Setter Property="Height" Value="24" />
-			<Setter Property="Margin" Value="0,0,2,0" />
-			<Setter Property="Padding" Value="0" />
-			<Setter Property="BorderBrush" Value="Transparent" />
+			<Setter Property="Height" Value="NaN" />
+			<Setter Property="Margin" Value="0,0,4,0" />
+		</Style>
+
+		<!-- The list of scopes is a flat, square box with an arrow, and the list below it. -->
+		<Style Selector="^ /template/ ComboBox.scope">
+			<Setter Property="Foreground" Value="{DynamicResource FindBarInputForeground}" />
+			<Setter Property="Background" Value="{DynamicResource FindBarInputBackground}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrush}" />
 			<Setter Property="BorderThickness" Value="1" />
-			<Setter Property="CornerRadius" Value="3" />
+			<Setter Property="CornerRadius" Value="0" />
+			<Setter Property="Height" Value="24" />
+			<Setter Property="MinHeight" Value="0" />
+			<Setter Property="Padding" Value="4,0,0,0" />
+
 			<Setter Property="Template">
 				<ControlTemplate>
-					<Border
-						Name="Chrome"
-						Background="{TemplateBinding Background}"
-						BorderBrush="{TemplateBinding BorderBrush}"
-						BorderThickness="{TemplateBinding BorderThickness}"
-						CornerRadius="{TemplateBinding CornerRadius}"
-					>
-						<ContentPresenter
-							Content="{TemplateBinding Content}"
-							Foreground="{TemplateBinding Foreground}"
-							HorizontalAlignment="Center"
-							VerticalAlignment="Center"
+					<Grid>
+						<Border
+							Name="Frame"
+							Background="{TemplateBinding Background}"
+							BorderBrush="{TemplateBinding BorderBrush}"
+							BorderThickness="{TemplateBinding BorderThickness}"
 						/>
-					</Border>
+						<ContentControl
+							Margin="{TemplateBinding Padding}"
+							HorizontalAlignment="Left"
+							VerticalAlignment="Center"
+							IsHitTestVisible="False"
+							Content="{TemplateBinding SelectionBoxItem}"
+							ContentTemplate="{TemplateBinding ItemTemplate}"
+						/>
+						<Path
+							Width="16"
+							Height="16"
+							Margin="0,0,2,0"
+							HorizontalAlignment="Right"
+							VerticalAlignment="Center"
+							Stretch="None"
+							IsHitTestVisible="False"
+							StrokeThickness="1.2"
+							StrokeLineCap="Round"
+							StrokeJoin="Round"
+							Stroke="{TemplateBinding Foreground}"
+							Data="{DynamicResource FindBarDropDownIconGeometry}"
+						/>
+						<Popup
+							Name="PART_Popup"
+							IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+							MaxHeight="{TemplateBinding MaxDropDownHeight}"
+							MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+							PlacementTarget="Frame"
+							IsLightDismissEnabled="True"
+							InheritsTransform="True"
+						>
+							<Border
+								Background="{DynamicResource FindBarBackground}"
+								BorderBrush="{DynamicResource FindBarBorderBrush}"
+								BorderThickness="1"
+							>
+								<ScrollViewer>
+									<ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+								</ScrollViewer>
+							</Border>
+						</Popup>
+					</Grid>
 				</ControlTemplate>
 			</Setter>
 		</Style>
 
-		<Style Selector="^ /template/ ToggleButton.chevron:pointerover">
-			<Setter Property="Background" Value="{DynamicResource FindBarButtonBackgroundHover}" />
-			<Setter Property="Foreground" Value="{DynamicResource FindBarButtonForegroundHover}" />
+		<Style Selector="^ /template/ ComboBox.scope:focus-within">
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarInputBorderBrushFocused}" />
 		</Style>
 
-		<Style Selector="^ /template/ ToggleButton.chevron:focus-visible">
-			<Setter Property="BorderBrush" Value="{DynamicResource FindBarButtonBorderBrushFocused}" />
+		<Style Selector="^ /template/ ComboBox.scope:disabled">
+			<Setter Property="Opacity" Value="0.5" />
 		</Style>
 	</ControlTheme>
 </ResourceDictionary>

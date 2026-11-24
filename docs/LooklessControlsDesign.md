@@ -134,10 +134,10 @@ The table lists the controls and what makes each look. Each new control name is 
 | Completion list, insight window, overload viewer | Controls of AvalonEdit and AvaloniaEdit. | Hosted engine control |
 | Completion list and tooltip, code-action menu, breadcrumb sibling list | A platform `ToolTip` and `ContextMenu` that presenters configure. | Hosted engine control |
 | Menus and toolbars of a command catalog | The `Menu` and `ToolBar` controls that `CommandSurfaceEmitter` builds. | Hosted engine control: a host's styles reach them, and the emitter assigns no look |
-| `FindBar` | A `Border` with boxes and toggles. | Composite |
+| `FindBar` | A `Border` with boxes, switches, a split button and a list of scopes. | Composite |
 | `BreadcrumbBar` | A stack of segments and separators. | Composite |
 | `StickyScrollStrip` | A strip of rows inserted as a text-view layer. | Composite: its rows are plain elements |
-| Buttons of `FindBar` (WPF) | Toggle and command buttons with a flat look. | A style key of the find bar, `FlatButton`, with no control of its own |
+| Primitives of `FindBar` (WPF) | The buttons, the switches, the boxes and the list of scopes, flat and square. | Style keys of the find bar (`FindBarButtonStyle`, `FindBarToggleButtonStyle`, `FindBarInputStyle`, `FindBarComboBoxStyle` and `FindBarSplitButtonStyle`), with no control of their own |
 | `DiffPanel`, `MergePanel` | A `Grid` that holds editors and a splitter. | Composite |
 | `ChangeReviewPanel` | A diff panel, a list, a status text and a button. | Composite |
 | `ChatTranscriptView`, `ChatMessageElement` | An items control, and a `Border` for each message. | Composite |
