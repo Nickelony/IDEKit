@@ -18,6 +18,9 @@ internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 
 	public int LoadCount { get; private set; }
 
+	/// <summary>The names of the items whose children answer at once, as a source with a cache answers.</summary>
+	public HashSet<string> Inline { get; } = new(StringComparer.Ordinal);
+
 	public string GetKey(FakeNode item) => item.Name;
 
 	public IReadOnlyList<FakeNode> GetRoots() => Roots;
@@ -33,6 +36,10 @@ internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 	public ValueTask<IReadOnlyList<FakeNode>> GetChildrenAsync(FakeNode item, CancellationToken cancellationToken)
 	{
 		LoadCount++;
+
+		if (Inline.Contains(item.Name))
+			return new ValueTask<IReadOnlyList<FakeNode>>(item.Children);
+
 		TaskCompletionSource<IReadOnlyList<FakeNode>> source = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		if (!_pending.TryGetValue(item.Name, out Queue<TaskCompletionSource<IReadOnlyList<FakeNode>>>? queue))

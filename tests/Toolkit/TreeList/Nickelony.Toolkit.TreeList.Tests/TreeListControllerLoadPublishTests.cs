@@ -111,28 +111,24 @@ public sealed class TreeListControllerLoadPublishTests
 	}
 
 	[TestMethod]
-	public async Task AnAnswerThatChangesNoRow_AfterAnswersThatDid_PublishesThem()
+	public async Task ALoadThatEndsWithoutAnAnswer_AfterAnswersThatChangedRows_PublishesThem()
 	{
 		using var scene = new Scene(folderCount: 2);
 
 		Task[] expanding = scene.ExpandAll();
-
-		// The first folder loads again, so its first load is superseded and answers last.
-		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>("dir0"));
-
 		int before = scene.Published;
-
-		scene.Source.ReleaseNewest(scene.Folders[0]);
-		scene.Source.Release(scene.Folders[1]);
-		await expanding[1];
-
-		Assert.AreEqual(0, scene.Published - before, "The superseded load of the first folder is still out.");
 
 		scene.Source.Release(scene.Folders[0]);
 		await expanding[0];
 
+		Assert.AreEqual(0, scene.Published - before, "The second folder is still out.");
+
+		// The last load ends canceled, which changes no row, and the answers that waited for it are published then.
+		scene.Source.Fail(scene.Folders[1], new OperationCanceledException());
+		await expanding[1];
+
 		Assert.AreEqual(1, scene.Published - before);
-		Assert.AreEqual(2 + 4, scene.Controller.RowCount);
+		Assert.AreEqual(2 + 2 + 1, scene.Controller.RowCount);
 	}
 
 	[TestMethod]
@@ -151,5 +147,161 @@ public sealed class TreeListControllerLoadPublishTests
 
 		Assert.AreEqual(1, scene.Published - before);
 		Assert.AreEqual(TreeListRowKind.Error, scene.Controller.GetRows(4, 1)[0].Kind);
+	}
+
+	[TestMethod]
+	public async Task ALoadThatNeverAnswers_OfACollapsedFolder_HoldsBackNoOtherAnswer()
+	{
+		using var scene = new Scene(folderCount: 3);
+
+		_ = scene.Controller.ExpandAsync("dir0");
+		scene.Controller.Collapse("dir0");
+
+		Task expanding = scene.Controller.ExpandAsync("dir1");
+		int before = scene.Published;
+
+		scene.Source.Release(scene.Folders[1]);
+		await expanding;
+
+		Assert.AreEqual(1, scene.Published - before, "A lone load that answers is published at once.");
+	}
+
+	[TestMethod]
+	public async Task ALoadThatNeverAnswers_OfAFolderThatTheSourceDropped_HoldsBackNoOtherAnswer()
+	{
+		using var scene = new Scene(folderCount: 3);
+
+		_ = scene.Controller.ExpandAsync("dir0");
+
+		scene.Source.Roots.Remove(scene.Folders[0]);
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+
+		Task expanding = scene.Controller.ExpandAsync("dir1");
+		int before = scene.Published;
+
+		scene.Source.Release(scene.Folders[1]);
+		await expanding;
+
+		Assert.AreEqual(1, scene.Published - before);
+	}
+
+	[TestMethod]
+	public async Task ALoadThatNeverAnswers_OfAFolderThatIsStillThere_StillHoldsBackTheOthersForTheDelay()
+	{
+		using var scene = new Scene(folderCount: 3);
+
+		_ = scene.Controller.ExpandAsync("dir0");
+
+		Task expanding = scene.Controller.ExpandAsync("dir1");
+		int before = scene.Published;
+
+		scene.Source.Release(scene.Folders[1]);
+		await expanding;
+
+		Assert.AreEqual(0, scene.Published - before);
+
+		scene.Advance(s_delay);
+		await Task.Yield();
+
+		Assert.AreEqual(1, scene.Published - before, "The delay bounds the wait for a load that never answers.");
+	}
+
+	[TestMethod]
+	public async Task AnAnswerThatStartsAnotherLoadThatAnswersAtOnce_IsStillHeldWhileAThirdLoadIsOut()
+	{
+		using var scene = new Scene(folderCount: 3);
+
+		// The first folder holds a folder whose children a cache answers at once.
+		FakeNode inner = TreeListTestHost.Folder("inner", TreeListTestHost.File("inner-a.cs"));
+
+		scene.Folders[0].Children.Insert(0, inner);
+		scene.Source.Inline.Add("inner");
+
+		Task opening = scene.Controller.ExpandAsync("dir0");
+		scene.Source.Release(scene.Folders[0]);
+		await opening;
+		await scene.Controller.ExpandAsync("inner");
+
+		// The folder reloads without the inner one, which leaves its expand state behind, and then with it, which expands it again inside the answer.
+		scene.Folders[0].Children.Remove(inner);
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>("dir0"));
+		scene.Source.ReleaseNewest(scene.Folders[0]);
+		await Task.Yield();
+
+		Assert.AreEqual(-1, scene.Controller.FindRowIndex("inner-a.cs"), "The reload without the inner folder dropped its rows.");
+
+		scene.Folders[0].Children.Insert(0, inner);
+
+		_ = scene.Controller.ExpandAsync("dir2");
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>("dir0"));
+
+		int before = scene.Published;
+
+		scene.Source.ReleaseNewest(scene.Folders[0]);
+		await Task.Yield();
+
+		Assert.AreEqual(0, scene.Published - before, "The third folder is still out.");
+		Assert.IsTrue(scene.Controller.FindRowIndex("inner-a.cs") >= 0, "The inner folder expanded inside the answer.");
+
+		scene.Source.Release(scene.Folders[2]);
+		await Task.Yield();
+
+		Assert.AreEqual(1, scene.Published - before);
+	}
+
+	[TestMethod]
+	public async Task AnswersHeldBeforeASourceChange_ArePublishedOnceByTheChange_WhenItSettlesTheLastLoad()
+	{
+		using var scene = new Scene(folderCount: 3);
+
+		FakeNode fresh = TreeListTestHost.Folder("fresh", TreeListTestHost.File("fresh-a.cs"));
+
+		scene.Source.Inline.Add("fresh");
+
+		// The folder that is still out goes with the change, and a folder whose expand state the controller kept comes back and loads at once.
+		Task opening = scene.Controller.ExpandAsync("dir0");
+		_ = scene.Controller.ExpandAsync("dir1");
+
+		scene.Source.Roots.Add(fresh);
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		await scene.Controller.ExpandAsync("fresh");
+
+		scene.Source.Roots.Remove(fresh);
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+
+		scene.Source.Release(scene.Folders[0]);
+		await opening;
+
+		scene.Source.Roots.Remove(scene.Folders[1]);
+		scene.Source.Roots.Add(fresh);
+
+		int before = scene.Published;
+
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+
+		Assert.AreEqual(1, scene.Published - before, "The change publishes once, and the settled load does not publish inside it.");
+		Assert.IsTrue(scene.Controller.FindRowIndex("fresh-a.cs") >= 0);
+	}
+
+	[TestMethod]
+	public async Task ASupersededLoadThatAnswers_LeavesTheNewerLoadOfTheSameFolderCounting()
+	{
+		using var scene = new Scene(folderCount: 2);
+
+		_ = scene.Controller.ExpandAsync("dir0");
+
+		// The first folder loads again, so its first load is superseded and the second one is out.
+		scene.Source.RaiseChanged(new ItemsChangedEventArgs<string>("dir0"));
+
+		Task expanding = scene.Controller.ExpandAsync("dir1");
+		int before = scene.Published;
+
+		scene.Source.Release(scene.Folders[1]);
+		await expanding;
+
+		scene.Source.Release(scene.Folders[0]);
+		await Task.Yield();
+
+		Assert.AreEqual(0, scene.Published - before, "The reload of the first folder is still out, and the answer of the load before it ends nothing.");
 	}
 }

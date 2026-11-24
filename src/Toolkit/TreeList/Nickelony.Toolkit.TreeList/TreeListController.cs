@@ -1300,7 +1300,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		// A batch publishes once at its end, and the filter is already stale, so a read in between sees the new rows.
 		if (_batchDepth > 0)
 			_isPublishPending = true;
-		else if (_nodes.IsCompletingLoad && _nodes.PendingLoads > 0)
+		else if (_nodes.IsCompletingLoad && _nodes.PendingLoads > 1)
 			DeferLoadPublish();
 		else
 			Publish();
@@ -1324,7 +1324,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private void HandleLoadsSettled()
 	{
-		if (_isLoadPublishPending)
+		if (!_isLoadPublishPending)
+			return;
+
+		// A source change in progress publishes once at its end, which is the publish that the held answers wait for.
+		if (_batchDepth > 0)
+			_isPublishPending = true;
+		else
 			Publish();
 	}
 

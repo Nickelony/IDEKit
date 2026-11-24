@@ -18,6 +18,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	private readonly Action _loadsSettled;
 	private readonly CancellationToken _cancellationToken;
 
+	private int _completingDepth;
+
 	internal TreeListNodeTracker(
 		ITreeListSource<TItem, TKey> source,
 		Comparison<TItem>? sort,
@@ -41,11 +43,14 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 
 	internal RowTree<TItem, TKey> Tree { get; } = new();
 
-	/// <summary>The number of asynchronous loads that have not answered yet, not counting the one that is being applied.</summary>
+	/// <summary>
+	/// The number of nodes whose load has not answered and still matters: a node that was collapsed, dropped or forgotten no longer counts, so a
+	/// load that never answers holds back nothing once nobody waits for it. The load that is being applied counts until it ends.
+	/// </summary>
 	internal int PendingLoads { get; private set; }
 
-	/// <summary>Whether the tracker is applying the answer of an asynchronous load.</summary>
-	internal bool IsCompletingLoad { get; private set; }
+	/// <summary>Whether the tracker is applying the answer of an asynchronous load, which another answer may nest in.</summary>
+	internal bool IsCompletingLoad => _completingDepth > 0;
 
 	internal RowNode<TItem, TKey>? FindNode(TKey key) => _nodes.GetValueOrDefault(key);
 
@@ -121,6 +126,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			return;
 
 		_ = _expanded.Remove(node.Key);
+
+		UncountLoad(node);
 		RowTree<TItem, TKey>.SetExpanded(node, false);
 		_changed();
 	}
@@ -312,6 +319,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	{
 		int version = ++node.LoadVersion;
 
+		CountLoad(node);
+
 		node.IsLoading = true;
 		node.ErrorText = null;
 
@@ -325,15 +334,9 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	// of one by one.
 	private async Task LoadAsync(RowNode<TItem, TKey> node, int version)
 	{
-		PendingLoads++;
-
-		bool isAnswered = false;
-
 		try
 		{
 			IReadOnlyList<TItem> items = await _source.GetChildrenAsync(node.Item, _cancellationToken).ConfigureAwait(true);
-
-			Answer();
 
 			if (node.LoadVersion == version)
 				Apply(() => ApplyChildren(node, items));
@@ -344,7 +347,6 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		}
 		catch (Exception exception)
 		{
-			Answer();
 			_reportFault(exception);
 
 			// A newer load owns the node, so the failure of an older one changes no row.
@@ -362,25 +364,36 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		}
 		finally
 		{
-			Answer();
+			// An older load that a newer one superseded leaves the count to the newer one.
+			if (node.LoadVersion == version)
+				UncountLoad(node);
 
 			if (PendingLoads == 0)
 				_loadsSettled();
 		}
+	}
 
-		void Answer()
-		{
-			if (isAnswered)
-				return;
+	private void CountLoad(RowNode<TItem, TKey> node)
+	{
+		if (node.IsLoadCounted)
+			return;
 
-			isAnswered = true;
-			PendingLoads--;
-		}
+		node.IsLoadCounted = true;
+		PendingLoads++;
+	}
+
+	private void UncountLoad(RowNode<TItem, TKey> node)
+	{
+		if (!node.IsLoadCounted)
+			return;
+
+		node.IsLoadCounted = false;
+		PendingLoads--;
 	}
 
 	private void Apply(Action change)
 	{
-		IsCompletingLoad = true;
+		_completingDepth++;
 
 		try
 		{
@@ -388,7 +401,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		}
 		finally
 		{
-			IsCompletingLoad = false;
+			_completingDepth--;
 		}
 	}
 
@@ -417,6 +430,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		node.LoadVersion++;
 		node.IsLoading = false;
 
+		UncountLoad(node);
 		RowTree<TItem, TKey>.ClearChildren(node);
 	}
 
@@ -426,6 +440,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	{
 		node.IsDetached = true;
 		node.LoadVersion++;
+
+		UncountLoad(node);
 
 		foreach (RowNode<TItem, TKey> child in node.Children)
 			Drop(child, removedKeys);

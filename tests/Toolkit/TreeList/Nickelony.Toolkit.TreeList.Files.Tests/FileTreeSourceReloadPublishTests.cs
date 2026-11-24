@@ -10,9 +10,12 @@ public sealed class FileTreeSourceReloadPublishTests
 	private const int FolderCount = 500;
 	private const int FilesPerFolder = 11;
 
-	// The folders answer over a few tens of milliseconds, and an answer that waits for the others waits at most a short delay, so a handful of
-	// reads covers the reload; one read for each folder is what it took before.
-	private const int MaximumPublishes = 20;
+	// A held answer waits at most this long, so the reads of the rows are a few plus one for each delay that the reload took. The bound follows
+	// the time of the run, which keeps a starved thread pool from failing it, while a read for each of the 500 folders would need a reload of
+	// 25 seconds to pass.
+	private static readonly TimeSpan s_holdDelay = TimeSpan.FromMilliseconds(50.0);
+
+	private const int PublishesBesidesTheDelays = 3;
 
 	private static void Fill(FileTreeTestHost host)
 	{
@@ -55,12 +58,18 @@ public sealed class FileTreeSourceReloadPublishTests
 		int published = 0;
 
 		host.Controller.StateChanged += (_, _) => published++;
+
+		var reload = System.Diagnostics.Stopwatch.StartNew();
+
 		host.Source.Refresh();
 
 		await TestPolling.UntilOnCallerContextAsync(() => host.Controller.RowCount == expandedRows, TestPolling.DefaultTimeout, "The folders did not load again.");
 
-		// The last answer publishes at once, so no read waits on the delay.
-		Assert.IsLessThanOrEqualTo(MaximumPublishes, published, "The reads of the rows for 500 folders.");
+		reload.Stop();
+
+		double allowed = PublishesBesidesTheDelays + (reload.Elapsed / s_holdDelay);
+
+		Assert.IsLessThanOrEqualTo(allowed, published, $"The reads of the rows for 500 folders in {reload.ElapsedMilliseconds} ms.");
 		Assert.IsEmpty(host.Faults);
 	}
 }

@@ -93,7 +93,7 @@ public sealed class FolderCaseProbeTests
 	{
 		using var directory = new TemporaryFolder("casing-");
 
-		// Two spellings of the name, which the names alone read as case-sensitive on any system that can hold both, and one on Windows.
+		// One file, which the names alone read as case-insensitive where an upper case spelling of it exists, so only the flag can say otherwise.
 		_ = Write(directory.Path, ".editorconfig", "root = true\n");
 
 		Assert.AreEqual(expected, FolderCaseProbe.IgnoresCase(directory.Path, EditorConfigReader.FileName, _ => isCaseSensitive));

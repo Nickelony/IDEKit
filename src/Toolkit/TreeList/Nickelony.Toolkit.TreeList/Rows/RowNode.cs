@@ -61,6 +61,9 @@ internal sealed class RowNode<TItem, TKey>
 	/// </summary>
 	internal int LoadVersion { get; set; }
 
+	/// <summary>Whether the load of the node counts as one that other answers wait for.</summary>
+	internal bool IsLoadCounted { get; set; }
+
 	internal Task LoadTask { get; set; } = Task.CompletedTask;
 
 	internal string? ErrorText { get; set; }
