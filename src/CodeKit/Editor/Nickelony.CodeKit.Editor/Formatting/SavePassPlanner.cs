@@ -16,7 +16,8 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 /// is one planned edit.
 /// </para>
 /// <para>
-/// Only spaces and tabs count as trailing whitespace, as for <see cref="TrimTrailingWhitespaceFormatter"/>.
+/// Only spaces and tabs count as trailing whitespace, as for <see cref="TrimTrailingWhitespaceFormatter"/>. The trim spares the lines of
+/// the carets, of <see cref="SavePassOptions.ExtraCaretLines"/> and of <see cref="SavePassOptions.LiteralLines"/>.
 /// A text that is empty stays empty, and a text whose last line is blank ends with the terminator before it.
 /// </para>
 /// </remarks>
@@ -52,7 +53,14 @@ public static class SavePassPlanner
 		if (!options.InsertFinalNewline && !options.TrimTrailingWhitespace && target is null)
 			return [];
 
-		HashSet<int> caretLines = FindCaretLines(snapshot, request.CaretOffsets);
+		HashSet<int> sparedLines = FindCaretLines(snapshot, request.CaretOffsets);
+
+		if (options.ExtraCaretLines is { } extraCaretLines)
+			sparedLines.UnionWith(extraCaretLines);
+
+		if (options.LiteralLines is { } literalLines)
+			sparedLines.UnionWith(literalLines);
+
 		string? finalTerminator = null;
 
 		List<TextIncrementalEdit> edits = [];
@@ -63,7 +71,7 @@ public static class SavePassPlanner
 			int terminatorLength = LineTerminatorProbe.GetTerminatorLength(snapshot, contentEnd);
 			int keptEnd = contentEnd;
 
-			if (options.TrimTrailingWhitespace && !caretLines.Contains(line.LineNumber))
+			if (options.TrimTrailingWhitespace && !sparedLines.Contains(line.LineNumber))
 			{
 				while (keptEnd > line.Offset && WhitespaceScan.IsSpaceOrTab(snapshot.GetCharAt(keptEnd - 1)))
 					keptEnd--;

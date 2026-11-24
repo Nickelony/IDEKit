@@ -1652,10 +1652,14 @@ Nickelony.CodeKit.Editor.Formatting.CodeEditorSavePassExtensions
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Formatting.SavePassOptions!
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.Equals(Nickelony.CodeKit.Editor.Formatting.SavePassOptions? other) -> bool
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretLines.get -> System.Collections.Generic.IReadOnlySet<int>?
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretLines.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.get -> bool
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLines.get -> System.Collections.Generic.IReadOnlySet<int>?
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLines.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.SavePassOptions() -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.TrimTrailingWhitespace.get -> bool
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.TrimTrailingWhitespace.init -> void

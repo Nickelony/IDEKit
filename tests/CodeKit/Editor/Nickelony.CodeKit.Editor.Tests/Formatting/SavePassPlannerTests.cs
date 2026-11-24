@@ -32,6 +32,36 @@ public sealed class SavePassPlannerTests
 		Assert.AreEqual("a\r\nb  \r\nc\r\n", Run("a  \nb  \nc  ", s_everything, carets: [5]));
 
 	[TestMethod]
+	public void Plan_ALiteralLine_KeepsItsTrailingWhitespaceAndTheOthersAreTrimmed() =>
+		Assert.AreEqual("a\nb  \nc\n", Run("a  \nb  \nc  ", s_everything with { LineTerminator = null, LiteralLines = new HashSet<int> { 2 } }));
+
+	[TestMethod]
+	public void Plan_ALiteralLine_StillTakesTheTerminatorOfTheOptionsAndTheFinalNewline() =>
+		Assert.AreEqual("a\r\nb  \r\nc  \r\n", Run("a  \nb  \nc  ", s_everything with { LiteralLines = new HashSet<int> { 2, 3 } }));
+
+	[TestMethod]
+	public void Plan_ExtraCaretLines_KeepTheirWhitespaceBesideTheCaretsOfTheRequest()
+	{
+		SavePassOptions options = s_everything with { LineTerminator = null, ExtraCaretLines = new HashSet<int> { 2 } };
+
+		// The caret of the request sits at the end of line 3, and another view has its caret on line 2.
+		Assert.AreEqual("a\nb  \nc  \nd\n", Run("a  \nb  \nc  \nd  ", options, carets: [9]));
+	}
+
+	[TestMethod]
+	public void Plan_LinesOutsideTheText_MatchNothing()
+	{
+		SavePassOptions options = s_everything with
+		{
+			LineTerminator = null,
+			LiteralLines = new HashSet<int> { 0, -1, 99 },
+			ExtraCaretLines = new HashSet<int> { 100 },
+		};
+
+		Assert.AreEqual("a\nb\n", Run("a  \nb  ", options));
+	}
+
+	[TestMethod]
 	public void Plan_ACaretAtTheEndOfALine_KeepsThatLine() =>
 		Assert.AreEqual("a\nb \n", Run("a \nb ", s_everything with { LineTerminator = null }, carets: [5]));
 

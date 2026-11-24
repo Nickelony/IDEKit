@@ -228,4 +228,6 @@ codeEditor.ApplySavePass(
 - The call returns `false`, with the document and the undo stack untouched, when the text already has the form.
 - The caret and the selection stay on their text, also when the final newline lands behind the caret, and a line
   that holds the caret or an end of the selection keeps its trailing whitespace.
+- `LiteralLines` and `ExtraCaretLines` are sets of 1-based line numbers whose trailing whitespace the trim keeps: the
+  lines inside a multi-line string, and the lines that other views of the same document hold their carets on.
 - The [editor guide](EditorGuide.md#save-pass) states the rules of the three changes.

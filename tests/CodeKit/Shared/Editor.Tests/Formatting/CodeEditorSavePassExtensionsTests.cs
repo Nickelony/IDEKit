@@ -46,6 +46,19 @@ public sealed class CodeEditorSavePassExtensionsTests
 	}
 
 	[TestMethod]
+	public void ApplySavePass_ALiteralLineAndTheCaretLineOfAnotherView_KeepTheirTrailingWhitespace()
+	{
+		TextEditor editor = CreateEditor("a  \nb  \nc  \nd  ", caret: 0);
+
+		SavePassOptions options = s_everything with { LiteralLines = new HashSet<int> { 2 }, ExtraCaretLines = new HashSet<int> { 3 } };
+
+		bool changed = editor.GetCodeEditor().ApplySavePass(options);
+
+		Assert.IsTrue(changed);
+		Assert.AreEqual("a  \nb  \nc  \nd\n", editor.Text);
+	}
+
+	[TestMethod]
 	public void ApplySavePass_IsOneUndoStep()
 	{
 		TextEditor editor = CreateEditor("a  \r\nb  \nc", caret: 0);

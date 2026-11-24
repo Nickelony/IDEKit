@@ -282,7 +282,10 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
   before it already ends the text.
 - **The trim removes spaces and tabs only**, as the [editor conventions](#editor-conventions) say. It spares
   every line that holds a caret of `SavePassRequest.CaretOffsets`, because a user who stopped there is still
-  typing, and a trim would remove the whitespace under the caret.
+  typing, and a trim would remove the whitespace under the caret. It also spares the lines of
+  `SavePassOptions.ExtraCaretLines`, for a document that other views hold carets in, and the lines of
+  `SavePassOptions.LiteralLines`, whose trailing whitespace is part of a literal such as a multi-line string. Both
+  are 1-based line numbers of the text before the pass.
 - **The line terminators convert as `LineTerminatorPlanner` converts them**, with one edit per terminator of
   another style. The planner rejects `Mixed` and `None` of `LineTerminatorStyle`, because they name no single
   terminator.
