@@ -108,7 +108,6 @@ public static class DiagnosticsControllerFactory
 		// The layer above the selection that the factory attached, which the detach removes; a layer that the host attached stays the host's.
 		IDisposable? overlay = null;
 
-
 		var tagColorizer = new DiagnosticTagColorizer(textArea.TextView);
 
 		DiagnosticsController? controller = null;
