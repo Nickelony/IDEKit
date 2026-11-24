@@ -185,6 +185,37 @@ public sealed class CommandMcpServerRefusalCooldownTests
 	}
 
 	[TestMethod]
+	public void RefusalHold_NeverMixesTheTwoNames_WhateverCharactersTheyHold()
+	{
+		var hold = new CommandMcpRefusalTracker(TimeSpan.FromSeconds(30), new FakeTimeProvider());
+
+		hold.Record("a\u0001b", "c");
+
+		Assert.AreEqual(TimeSpan.Zero, hold.GetRemaining("a", "b\u0001c"));
+		Assert.AreEqual(TimeSpan.FromSeconds(30), hold.GetRemaining("a\u0001b", "c"));
+	}
+
+	[TestMethod]
+	public void RefusalHold_DropsTheHoldsThatAreOverWhenItRecordsAnother_ForTheLifeOfTheServer()
+	{
+		var time = new FakeTimeProvider();
+		var hold = new CommandMcpRefusalTracker(TimeSpan.FromSeconds(30), time);
+
+		hold.Record("coder", "rooms.list");
+		hold.Record("reviewer", "rooms.list");
+		time.Advance(TimeSpan.FromSeconds(20));
+		hold.Record("coder", "rooms.rotate");
+
+		Assert.AreEqual(3, hold.Count, "No hold is over yet.");
+
+		time.Advance(TimeSpan.FromSeconds(15));
+		hold.Record("tester", "rooms.list");
+
+		Assert.AreEqual(2, hold.Count, "The two holds that ended leave, and the one of the other command and the new one stay.");
+		Assert.AreEqual(TimeSpan.FromSeconds(15), hold.GetRemaining("coder", "rooms.rotate"));
+	}
+
+	[TestMethod]
 	public async Task ServerInstructions_NameTheCooldownWhenThereIsOne_AndTheOldAdviceWhenThereIsNone()
 	{
 		var probe = new RecordingApprovalCallback();

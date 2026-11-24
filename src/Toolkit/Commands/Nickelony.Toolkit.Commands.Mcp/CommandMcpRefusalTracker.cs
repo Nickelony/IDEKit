@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// Remembers which client was refused which command, for the refusal cooldown, across the sessions of one server.
 /// </summary>
 /// <remarks>
-/// The key is the cleaned name that the client gave itself together with the command, so an agent that reconnects, or a second
+/// The key is the pair of the cleaned name that the client gave itself and the command, so an agent that reconnects, or a second
 /// session of the same agent, finds the hold that its earlier session started and is not asked again at once. Another client, or the
 /// same client for another command, is asked.
 /// </remarks>
@@ -12,11 +12,21 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// <param name="time">The clock of the hold.</param>
 internal sealed class CommandMcpRefusalTracker(TimeSpan duration, TimeProvider time)
 {
-	private readonly Dictionary<string, long> _refusedAt = new(StringComparer.Ordinal);
+	private readonly Dictionary<(string ClientName, string CommandId), long> _refusedAt = new();
 	private readonly object _sync = new();
 
 	/// <summary>How long a refusal holds the question back.</summary>
 	internal TimeSpan Duration { get; } = duration;
+
+	/// <summary>How many holds the tracker keeps, the ones that are over and were not asked for yet included.</summary>
+	internal int Count
+	{
+		get
+		{
+			lock (_sync)
+				return _refusedAt.Count;
+		}
+	}
 
 	/// <summary>Starts the hold of a command for a client, which replaces an earlier one.</summary>
 	/// <param name="clientName">The cleaned name that the client gave itself, or an empty string.</param>
@@ -27,7 +37,13 @@ internal sealed class CommandMcpRefusalTracker(TimeSpan duration, TimeProvider t
 			return;
 
 		lock (_sync)
-			_refusedAt[KeyOf(clientName, commandId)] = time.GetTimestamp();
+		{
+			// The table lives as long as the server, so the holds that are over leave it here and not only when the same client asks again.
+			foreach ((string ClientName, string CommandId) expired in _refusedAt.Where(entry => IsOver(entry.Value)).Select(entry => entry.Key).ToList())
+				_refusedAt.Remove(expired);
+
+			_refusedAt[(clientName, commandId)] = time.GetTimestamp();
+		}
 	}
 
 	/// <summary>How much of the hold of a command for a client is left.</summary>
@@ -38,7 +54,7 @@ internal sealed class CommandMcpRefusalTracker(TimeSpan duration, TimeProvider t
 	{
 		lock (_sync)
 		{
-			string key = KeyOf(clientName, commandId);
+			(string, string) key = (clientName, commandId);
 
 			if (!_refusedAt.TryGetValue(key, out long refusedAt))
 				return TimeSpan.Zero;
@@ -54,6 +70,5 @@ internal sealed class CommandMcpRefusalTracker(TimeSpan duration, TimeProvider t
 		}
 	}
 
-	// A control character separates the two names, which the cleaned client name never holds.
-	private static string KeyOf(string clientName, string commandId) => $"{clientName}\u0001{commandId}";
+	private bool IsOver(long refusedAt) => Duration - time.GetElapsedTime(refusedAt) <= TimeSpan.Zero;
 }
