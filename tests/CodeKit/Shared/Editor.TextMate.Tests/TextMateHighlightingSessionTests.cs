@@ -95,8 +95,18 @@ public sealed class TextMateHighlightingSessionTests
 			editor.Document.Insert(0, "-- note\n");
 			WaitForTokenization(session.Model, lineIndex: 2);
 
-			lock (changed)
-				Assert.IsNotEmpty(changed);
+			// The model has tokens for the line before the session raises its event for them, so the test waits for the event.
+			bool raised = SpinWait.SpinUntil(
+				() =>
+				{
+					lock (changed)
+						return changed.Count > 0;
+				},
+
+				TimeSpan.FromSeconds(30.0)
+			);
+
+			Assert.IsTrue(raised, "The session raised no change of line colors after the tokenizer pass.");
 		}
 		finally
 		{
