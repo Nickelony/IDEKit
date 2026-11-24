@@ -1531,3 +1531,103 @@ run, shows that each new test fails without its fix, and the mutated file is tou
 - **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build` reported 29,224 passed, 110 skipped and 0 failed tests in 102 test projects, with no run aborted; the
   `Nickelony.Repository.Tests` guards passed in it and run again after this record. `dotnet test` takes no `--no-incremental`, so the full rebuild is the build step before it.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.74` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.74 (Opus)
+
+Independent review of `953844ac1..deb0ffef0` (9 code commits and the record). Read the full diff and the code around it, ran the touched test
+projects, and ran throwaway mutations of the source and throwaway probe tests (each reverted from a copy, the file touched after the revert,
+and the project run again clean). No code change is committed. Line numbers are those of `deb0ffef0`.
+
+### Verdicts on the findings of preview.73
+
+1. **Fixed.** `SendAsync` returns `Failed` for an `UnauthorizedAccessException` that carries an inner exception
+   (`SingleInstanceGate.cs:267`). Only `VerifyWindowsServer` builds one (`UserPipe.cs:227`). The denials that mean another owner carry none
+   and still end as `HeldByAnotherOwner`: the refusal of the label (`:231`), the owner check of the runtime inside `ConnectAsync`, and an
+   access-denied open. The hang-up test expects `Failed` alone in 400 rounds and passed.
+2. **Fixed.** The connect is a parameter of an internal overload (`CommandMcpRelay.cs:49-58`). The public `RunAsync` is unchanged and
+   `ConnectAndVerifyAsync` is private, so the hook is test-only. The second test throws the type of the runtime by hand, so it pins the
+   catch and not the runtime. The squatter test still pins that the production connect calls `VerifyServer`.
+3. **Fixed.** The refusal sentence takes only an exception without an inner one (`CommandMcpRelay.cs:91`). The label path of a hang-up gets
+   the hang-up sentence (`:99`).
+4. **Fixed.** `CountWhatTheClientWritesAsync` reads for at most a second and hangs up, so a missing check ends by the assertion.
+5. **Fixed.** `partial void RaiseSummaryChanged` (`FindBar.Common.cs:522`). The argument of the call has no side effect, so dropping the call
+   in Avalonia changes nothing.
+
+### New findings
+
+1. **Medium. Narrowing is wrong in `Fuzzy` mode when the earlier text has no piece or ends in a quoted piece.** `Rebuild` narrows whenever
+   the new text starts with the built text in the same mode (`TreeListFilterTracker.cs:163-164`). `FuzzyMatcher` drops `*`, the ellipsis,
+   `"` and whitespace (`FuzzyMatcher.cs:278`). A text made only of those has no piece and matches no label, so the list built for it is
+   empty and every longer text narrows that empty list. A part in quotes needs a contiguous run (`:239`), and an unquoted continuation
+   loosens it to a subsequence. Three probe rows added to `TypingATextOneCharacterAtATime_ShowsWhatTheWholeTextShowsAtOnce` failed:
+   `*` then `*r`, a space then ` r` (typed shows no row, pasted shows the matches), and `"r1"` then `"r1"2` (typed misses `root12`,
+   `src12` and others). Scenario: a user types `*.cs`, or a leading space, into a fuzzy filter and sees an empty list until the text is
+   deleted back to the start. The guide sentence "matches a subset of its rows" (`docs/TreeListGuide.md:104`) is false for these texts.
+   `Substring` mode is sound, because an ordinal ignore-case `IndexOf` of a longer text implies the one of its prefix. Fix: in `Fuzzy` mode
+   narrow only when the built text has at least one piece and holds no `"`. Under those two conditions each earlier piece stays, its last
+   one only grows, and new pieces only add constraints. Add the three rows to the equivalence test.
+2. **Low. A walk that throws leaves a partial list that the next keystroke narrows.** `Build` and `Narrow` clear the list first, and
+   `Rebuild` records `_builtText` only after a walk that returns (`TreeListFilterTracker.cs:158-181`). When `DescribeItem` throws mid-walk,
+   the list holds part of the rows, `_isStale` stays `true`, and `_builtText` still names the last good text with no tree change. The next
+   read then narrows the partial list, so the rows the walk did not reach stay hidden until the text is shortened or the tree changes.
+   Before this batch the next read walked the tree again. Not run. Fix: clear `_builtText` before the walk and set it after it returns.
+3. **Low (tests). Two load-bearing parts of the narrowing are not pinned.** (a) Removing `_builtText = null` for an empty text
+   (`TreeListFilterTracker.cs:79-80`) passed all 321 tests of `Nickelony.Toolkit.TreeList.Tests`. A probe failed under that mutation and
+   passed without it: `SetFilterText("r1")`, `SetFilterText("")`, `SetFilterText("r12")` against a fresh controller, where the new empty
+   list is narrowed to nothing. (b) Removing `matched[index] &&` (`FilteredRowList.cs:171`) also passed all tests; it makes a narrow read
+   the labels of the kept ancestors too. `AnExtendedText_ReadsOnlyTheLabelsOfTheRowsThatMatchedBefore` bounds the reads by `kept`, the
+   count of all kept rows with the ancestors (`TreeListControllerFilterNarrowingTests.cs:87`). So it does not pin "the rows that matched
+   before and no others" that its name and the record state. Fix: add the empty-text probe, and bound the reads by the matches of the
+   earlier text. The mode check and the tree-changed check are pinned: removing them failed 2 and 8 tests.
+4. **Low (doc). "Once" holds for a source whose children are in memory.** `ApplySourceChange` (`TreeListController.cs:1192`) batches what
+   happens synchronously inside the change. A folder that the change expands through `GetChildrenAsync` loads later, outside the batch,
+   and publishes on its own as before. That includes every folder of `FileTreeSource`, whose `TryGetChildren` is `false` for a directory.
+   A `Reset` of a `FileTreeSource` keeps the nodes of the surviving folders without a reload, so the common case does not regress. A host
+   whose slow reload comes from asynchronous folder loads gains nothing, though, and the guide (`docs/TreeListGuide.md:63-64`) promises one
+   change for a `Reset` that reloads and expands hundreds of folders. Fix: say "of a source that holds the children in memory", or
+   coalesce the publishes of load completions per dispatcher turn.
+5. **Nit. The case probe of `.editorconfig` misreads a case-sensitive folder that holds both spellings.** Ran against a folder with
+   `fsutil file setCaseSensitiveInfo ... enable`: `[*.CS]` does not apply to `a.cs` there, which is right. Add an unrelated
+   `.EDITORCONFIG` beside the file and the section applies (`EditorConfigReader.cs:117`). The probe also judges only the folder of the
+   file, while a glob can match below it in a subfolder of other case sensitivity, such as a WSL folder inside a Windows tree. Both cases
+   are rare. Fix if wanted: count the entries named `.editorconfig` in any case (`MatchCasing.CaseInsensitive`). Two entries mean a
+   case-sensitive folder.
+6. **Nit (compatibility). `CreateToolbar` changed its signature instead of gaining an overload** (`CommandSurfaceEmitter.cs:109`). Calls
+   still compile. An assembly built against preview.73 that calls the three-parameter method gets `MissingMethodException` against
+   preview.74, though, and a method-group conversion to the old delegate shape no longer compiles. That is acceptable for an unshipped
+   preview API, and the record says only "compiling". Keep a forwarding three-parameter overload if prebuilt host plugins must load across
+   previews.
+7. **Nit (doc).** (a) The new guide paragraph says that `SendAsync` "writes only to a server at medium integrity or above"
+   (`docs/SingleInstanceGuide.md:78`). `Accepts` also takes a server at the level of the client (`PipeIntegrityReader.cs:41`), so an
+   instance of low integrity hands over to an owner of low integrity. (b) The doc of `Failed` (`SingleInstanceSendOutcome.cs:18`, guide
+   `:72`) names a hang-up only. Any failed read maps there, including a failed read of the client's own token. (c) The comment of the timing
+   test says that a tab takes "about forty milliseconds" at thirty tabs (`AvalonDockTabLayoutTests.cs:114`). The record measures 5 to 7 ms
+   to reconcile and 13 to 20 ms to lay out.
+
+### Checked and sound
+
+- **Publish once.** `Publish` cancels an edit whose row is gone, bumps `Version`, records `_lastFocusIndex` and raises `StateChanged`.
+  Selection, expand state and keys live in the trackers, not in handlers, and a view reads the rows once at the end. `HandleNodesRemoved`
+  inside a batch picks the next focus from the index before the change, not from an intermediate one, which is the row the user saw.
+  Nested changes keep a depth, and a change that throws still publishes in the `finally`.
+- **Narrowing against the tree.** The kept list does not depend on the expand state. Expand and collapse call `_changed`, which forces a
+  full walk. An item that changes in place reaches `_changed` through `ApplyChildren` (which sets `existing.Item`), `Replaced` and
+  `Invalidated`, so a change that the source reports walks again. A label that changes with host state that no source change reports is
+  now read again only for the rows that matched. That is outside the contract (the host reports each change through
+  `RaiseItemsChanged`), but the guide could say so beside the narrowing rule.
+- **Save pass.** Both sets are 1-based numbers of the snapshot that the planner walks once, so "before the pass" is what the code uses. An
+  overlap with a caret line, a zero or a number past the end is harmless. A literal line still converts its terminator, as documented.
+  `SavePassOptions` now compares the two sets by reference in its record equality, and nothing compares options.
+- **`.editorconfig` probe cost.** It adds one `File.Exists` for each folder that holds an `.editorconfig`, and none for the others. It
+  runs once per `Read`, because the reader caches nothing (documented). A folder that does not exist fails the first `File.Exists`, so it
+  is not probed. A case-sensitive NTFS folder matches case-sensitively (run). A UNC path was not run, because the admin share was not open
+  to this session.
+- **Toolbar content.** The precedence matches the guide: content, then the icon, then the title. `Placement` is `null` for a context menu
+  (the context path constructs without it, `CommandSurface.cs:212`), and a checkable button uses the same content.
+- **Tab layout test.** `Invoke` at `Normal` drains the reconcile and leaves the layout pass of `Render` priority queued, so the count of
+  invalid measures is taken between the two.
+- **Test runs on this tree (all clean after the reverts):** TreeList 321, TreeList WPF 140 and Avalonia 161, TextFiles 238, SingleInstance
+  62 (3 skipped), UserPipes 32, Commands.Mcp 296, Commands.Surface 39, its WPF 26 and Avalonia 38 emitters, CodeKit.Editor 1,829, Editor
+  WPF 1,378 and Avalonia 1,367, AvalonDock WPF 93; `Nickelony.Repository.Tests` after this record. All passed.
+- Not checked: the claim that the remaining growth of a new tab is inside AvalonDock (no profile was run), a UNC path, and a real
+  process of low integrity.
