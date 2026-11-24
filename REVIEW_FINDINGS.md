@@ -2278,3 +2278,19 @@ No code change is committed. Line numbers are those of `8f485a215`.
 - The full solution run and the pack.
 - The host's own test suites against `preview.78`.
 - The `Performance` category of the WPF and Avalonia projects.
+
+## 2026-11-24 (preview.79 batch): 5215a2f9f..HEAD
+
+The two items of the Opus verification of preview.78, and a test that failed in the full run. The version `1.0.0-preview.79` is in the commit before the last test fix, and no source of a package changed after it.
+
+- **New finding 1, fixed in the first commit.** The three `ProcessRunnerTests` drain tests that carried `Performance` while they also asserted behavior are split. `Run_OutputDrainStaysPending_ReportsOutputUnavailable`,
+  `Run_BothStreamsHeld_ReportsBothCapturesUnavailable` and `RunAsync_TokenCanceledDuringOutputDrain_OutcomeStaysExited` assert the outcome, the exit code, the null captures, the read count, the kill calls and the disposal, and run by default; the
+  timing halves (`...EndsWithinTheGracePeriod`, `...BoundsTheCaptureByASingleDrainPeriod`, `...KeepsTheDrainGracePeriodOfItsOwn`) keep the category and assert only elapsed time, and they pass with a filter of the category. The default run holds three
+  tests more in that project (265 passed, 13 skipped). Making the runner report no exit code fails 28 tests of the project, among them the behavior halves, so they guard the behavior without the clock. The rule of `tests/TestSupport/README.md` holds.
+- **New finding 2, fixed in the same commit.** The remarks of `BeginUpdate` and the guide say that a scope that sees no change and holds back no queued rebuild rebuilds nothing.
+- **A failure of the full run, fixed in the last commit.** `LinesChanged_AfterATokenizerPass_NamesTheLinesItReached` of the TextMate suite (Avalonia, shared with WPF) failed once in the first full run and passed in three runs alone and in the second full run.
+  It read the list of events as soon as the model had tokens for the line, and the session raises its event a moment after the model has them, so it now waits for the event (up to 30 seconds) and says so when none comes. The test is not part of this
+  batch otherwise, and I did not prove the race by a mutation; the cause is the order of the two steps in the test.
+- **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build --logger "trx;LogFilePrefix=p79b"` reported 29,283 passed, 111 skipped and 0 failed tests in 102 test projects, with no run aborted and no
+  failed outcome in a TRX file; the first run of the batch had that one failure above.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.79` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
