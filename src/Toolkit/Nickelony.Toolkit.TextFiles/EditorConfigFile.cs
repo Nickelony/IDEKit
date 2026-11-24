@@ -20,9 +20,10 @@ internal sealed class EditorConfigFile
 	/// <remarks>
 	/// A line that starts with <c>#</c> or <c>;</c> is a comment, a line in brackets opens a section,
 	/// and any other line with an <c>=</c> or a <c>:</c> is a property whose key and value are trimmed.
-	/// A key is case-insensitive, so it is lower-cased. A line that is none of these is ignored.
+	/// A key is case-insensitive, so it is lower-cased. A line that is none of these is ignored. The globs ignore the case of
+	/// letters when <paramref name="ignoreCase"/> is <see langword="true"/>.
 	/// </remarks>
-	internal static EditorConfigFile Parse(IEnumerable<string> lines)
+	internal static EditorConfigFile Parse(IEnumerable<string> lines, bool ignoreCase = false)
 	{
 		bool isRoot = false;
 		List<EditorConfigSection> sections = [];
@@ -37,7 +38,7 @@ internal sealed class EditorConfigFile
 
 			if (line[0] == '[' && line.EndsWith(']'))
 			{
-				current = new EditorConfigSection(EditorConfigGlob.Parse(line[1..^1]));
+				current = new EditorConfigSection(EditorConfigGlob.Parse(line[1..^1], ignoreCase));
 				sections.Add(current);
 
 				continue;

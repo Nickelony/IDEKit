@@ -223,6 +223,51 @@ public sealed class EditorConfigReaderTests
 		Assert.AreEqual(expected, EditorConfigGlob.Parse(glob).IsMatch(relativePath));
 
 	[TestMethod]
+	[DataRow("*.CS", "src/a.cs", true)]
+	[DataRow("*.cs", "src/A.CS", true)]
+	[DataRow("SRC/*.cs", "src/a.cs", true)]
+	[DataRow("{LIB,Src}/*.cs", "lib/a.cs", true)]
+	[DataRow("file[A-C].txt", "fileb.txt", true)]
+	[DataRow("file[!a-c].txt", "fileB.txt", false)]
+	[DataRow("PART{1..3}.txt", "part2.txt", true)]
+	[DataRow("MAKEFILE", "sub/makefile", true)]
+	[DataRow("*.CS", "src/a.vb", false)]
+	[DataRow("src/*.cs", "SRC/deep/a.cs", false)]
+	public void Glob_OnACaseInsensitiveFileSystem_IgnoresTheCaseOfLetters(string glob, string relativePath, bool expected) =>
+		Assert.AreEqual(expected, EditorConfigGlob.Parse(glob, ignoreCase: true).IsMatch(relativePath));
+
+	[TestMethod]
+	[DataRow("*.CS", "src/a.cs")]
+	[DataRow("{LIB,Src}/*.cs", "lib/a.cs")]
+	[DataRow("file[A-C].txt", "fileb.txt")]
+	public void Glob_OnACaseSensitiveFileSystem_StillSeparatesTheCaseOfLetters(string glob, string relativePath) =>
+		Assert.IsFalse(EditorConfigGlob.Parse(glob).IsMatch(relativePath));
+
+	[TestMethod]
+	public void Read_AGlobThatDiffersInCase_AppliesExactlyWhenTheFolderIgnoresCase()
+	{
+		using var directory = new TemporaryFolder("editorconfig-");
+
+		Write(directory, ".editorconfig", "root = true\n[*.CS]\nindent_style = tab\n");
+
+		string file = Write(directory, "src/a.cs", "x");
+		bool folderIgnoresCase = File.Exists(Path.Combine(directory.Path, ".EDITORCONFIG"));
+
+		Assert.AreEqual(folderIgnoresCase ? IndentStyle.Tabs : null, EditorConfigReader.Read(file).IndentStyle);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void Read_OnWindows_AGlobThatDiffersInCase_Applies()
+	{
+		using var directory = new TemporaryFolder("editorconfig-");
+
+		Write(directory, ".editorconfig", "root = true\n[SRC/*.CS]\nindent_style = tab\n");
+
+		Assert.AreEqual(IndentStyle.Tabs, EditorConfigReader.Read(Write(directory, "src/a.cs", "x")).IndentStyle);
+	}
+
+	[TestMethod]
 	[DataRow("[z-a].cs")]
 	[DataRow("[!].cs")]
 	[DataRow(@"[\p].cs")]

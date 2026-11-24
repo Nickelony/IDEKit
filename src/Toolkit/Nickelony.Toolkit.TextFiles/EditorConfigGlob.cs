@@ -14,8 +14,9 @@ namespace Nickelony.Toolkit.TextFiles;
 /// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that folder.
 /// </para>
 /// <para>
-/// The match is case-sensitive, because the specification does not define a case-insensitive one. A glob with a set
-/// the specification leaves undefined, such as <c>[z-a]</c> or <c>[!]</c>, matches no path.
+/// The match is case-sensitive unless the caller asks for a case-insensitive one, which a file system that ignores case
+/// needs, because a file there is the same file under any spelling. A glob with a set the specification leaves
+/// undefined, such as <c>[z-a]</c> or <c>[!]</c>, matches no path.
 /// </para>
 /// </remarks>
 internal sealed partial class EditorConfigGlob
@@ -37,11 +38,12 @@ internal sealed partial class EditorConfigGlob
 
 	/// <summary>Translates a glob into a matcher.</summary>
 	/// <param name="glob">The text between the brackets of a section header.</param>
+	/// <param name="ignoreCase">Whether the matcher ignores the case of letters, as on a file system that ignores it.</param>
 	/// <returns>
 	/// The matcher, which matches no path when the glob is malformed, such as <c>[z-a]</c> with its reversed range
 	/// or <c>[!]</c> with its empty set.
 	/// </returns>
-	internal static EditorConfigGlob Parse(string glob)
+	internal static EditorConfigGlob Parse(string glob, bool ignoreCase = false)
 	{
 		var ranges = new List<(long Min, long Max)>();
 		var body = new StringBuilder();
@@ -54,7 +56,12 @@ internal sealed partial class EditorConfigGlob
 
 		try
 		{
-			var regex = new Regex(pattern, RegexOptions.CultureInvariant | RegexOptions.Singleline, s_matchTimeout);
+			RegexOptions options = RegexOptions.CultureInvariant | RegexOptions.Singleline;
+
+			if (ignoreCase)
+				options |= RegexOptions.IgnoreCase;
+
+			var regex = new Regex(pattern, options, s_matchTimeout);
 			return new EditorConfigGlob(regex, [.. ranges]);
 		}
 		catch (ArgumentException)

@@ -19,7 +19,10 @@ namespace Nickelony.Toolkit.TextFiles;
 /// </description>
 /// </item>
 /// <item>
-/// <description>A key and a value are case-insensitive, and the glob of a section is case-sensitive.</description>
+/// <description>
+/// A key and a value are case-insensitive. The glob of a section is case-sensitive, except in a folder whose file system
+/// ignores case, as on Windows, where it ignores case too, because a path there names the same file in any spelling.
+/// </description>
 /// </item>
 /// <item>
 /// <description>
@@ -87,7 +90,7 @@ public static class EditorConfigReader
 
 		for (string? directory = Path.GetDirectoryName(fullPath); directory is not null; directory = Path.GetDirectoryName(directory))
 		{
-			if (!TryParse(Path.Combine(directory, FileName), out EditorConfigFile? file))
+			if (!TryParse(directory, out EditorConfigFile? file))
 				continue;
 
 			files.Add((directory, file));
@@ -99,16 +102,21 @@ public static class EditorConfigReader
 		return files;
 	}
 
-	private static bool TryParse(string path, [NotNullWhen(true)] out EditorConfigFile? file)
+	private static bool TryParse(string directory, [NotNullWhen(true)] out EditorConfigFile? file)
 	{
 		file = null;
 
 		try
 		{
+			string path = Path.Combine(directory, FileName);
+
 			if (!File.Exists(path))
 				return false;
 
-			file = EditorConfigFile.Parse(File.ReadLines(path));
+			// The folder ignores case when the file it holds is found under another spelling of its name.
+			bool ignoreCase = File.Exists(Path.Combine(directory, FileName.ToUpperInvariant()));
+
+			file = EditorConfigFile.Parse(File.ReadLines(path), ignoreCase);
 			return true;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
