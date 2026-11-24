@@ -29,7 +29,8 @@ internal sealed class ViewTestHost : IDisposable
 		double height = 110.0,
 		Func<SystemDragRequest, Task<TransferEffects>>? startDrag = null,
 		DropZonePolicy zonePolicy = DropZonePolicy.Sorted,
-		TreeListControllerOptions? options = null
+		TreeListControllerOptions? options = null,
+		GatedViewSource? gated = null
 	)
 	{
 #if !AVALONIA
@@ -49,8 +50,11 @@ internal sealed class ViewTestHost : IDisposable
 			keyComparer: StringComparer.Ordinal
 		);
 
+		if (gated is not null)
+			gated.Roots = Roots;
+
 		Controller = new TreeListController<FakeViewNode, string>(
-			source: Source,
+			source: gated is null ? Source : (ITreeListSource<FakeViewNode, string>)gated,
 
 			hooks: new TreeListControllerHooks<FakeViewNode>
 			{

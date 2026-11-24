@@ -56,6 +56,13 @@ public interface ITreeListController
 	/// <param name="count">The number of rows; fewer are returned at the end of the list.</param>
 	IReadOnlyList<TreeListRow> GetRows(int start, int count);
 
+	/// <summary>Returns the row index of an item by its key, which an adapter reads from a row it drew earlier.</summary>
+	/// <param name="key">The key of the item, as <see cref="TreeListRow.Key"/> carries it.</param>
+	/// <returns>
+	/// The index now, or -1 when the key is not of an item of this list, or the item is hidden below a collapsed node or by the filter.
+	/// </returns>
+	int FindRowIndex(object key);
+
 	/// <summary>Selects the row that a click or a tap landed on, as the modifier keys say.</summary>
 	/// <param name="rowIndex">The index of the row.</param>
 	/// <param name="modifiers">The modifier keys held down.</param>

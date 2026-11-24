@@ -65,7 +65,8 @@ the data and the controller never changes it.
 - **Folders that load on demand are published together.** The answer of a load that other loads still wait on is
   published when the last of them answers, or after 50 milliseconds, whichever comes first, so a `Reset` of a
   `FileTreeSource` that expands 500 folders raises `StateChanged` a few times and not 500. A lone load is published
-  as soon as it answers. A read of the rows between two publishes already sees every answer.
+  as soon as it answers. A read of the rows between two publishes already sees every answer, so a view acts on the row it drew
+  under a pointer, which it finds again through `ITreeListController.FindRowIndex`, and not on the row of the live list at that index.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of
 its data through `RaiseItemsChanged`.

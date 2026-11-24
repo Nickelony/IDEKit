@@ -126,6 +126,8 @@ public sealed partial class TreeListView : IDisposable
 	private List<TreeListRowElement> _topLevelRows = [];
 
 	private int _pressedRow = -1;
+	private IReadOnlyList<TreeListRow> _drawnRows = [];
+	private int _drawnFirstRow;
 
 	private double _pressX;
 	private double _pressY;
@@ -460,6 +462,9 @@ public sealed partial class TreeListView : IDisposable
 		);
 		IReadOnlyList<TreeListRow> rows = Controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / rowHeight) + 1);
 
+		_drawnRows = rows;
+		_drawnFirstRow = FirstVisibleRow;
+
 		object[] icons = GetIcons(rows, canvas);
 
 		// An element that a host caches has one parent, so the places that stop showing it let go of it before the place that shows it next
@@ -666,6 +671,8 @@ public sealed partial class TreeListView : IDisposable
 		Refresh();
 	}
 
+	// The row under a point is the row that the view drew there, found again by its key, because the controller can hold back the publish of rows that
+	// loads changed above it and the click must act on the row the user saw.
 	private int RowAt(double y)
 	{
 		double position = y + ScrollOffset;
@@ -674,7 +681,19 @@ public sealed partial class TreeListView : IDisposable
 			return -1;
 
 		int row = (int)(position / RowHeight);
-		return row < Controller.RowCount ? row : -1;
+
+		if (row < _drawnFirstRow || row >= _drawnFirstRow + _drawnRows.Count)
+			return row < Controller.RowCount ? row : -1;
+
+		TreeListRow drawn = _drawnRows[row - _drawnFirstRow];
+
+		if (drawn.Kind == TreeListRowKind.Item && drawn.Key is { } key)
+			return Controller.FindRowIndex(key);
+
+		// A row that is no item has the key of its parent, so it is the same row only where it still stands.
+		bool isSame = row < Controller.RowCount && Controller.GetRows(row, 1) is [{ } live] && live.Kind == drawn.Kind && Equals(live.Key, drawn.Key);
+
+		return isSame ? row : -1;
 	}
 
 	private TreeListViewLayout CurrentLayout() =>
@@ -728,8 +747,10 @@ public sealed partial class TreeListView : IDisposable
 			return;
 		}
 
-		FocusList();
+		// The row is found before the list takes the focus, because the focus redraws the list from the live rows.
 		int row = RowAt(input.Y);
+
+		FocusList();
 
 		if (row < 0)
 		{
@@ -768,8 +789,9 @@ public sealed partial class TreeListView : IDisposable
 	// A press of another button selects the row under it unless the row is selected already, so a context menu acts on the row it opened over.
 	private void SelectForContextMenu(double y)
 	{
-		FocusList();
 		int row = RowAt(y);
+
+		FocusList();
 
 		if (row >= 0 && !Controller.GetRows(row, 1)[0].IsSelected)
 			Controller.SelectRow(row, InputModifiers.None);
@@ -944,7 +966,7 @@ public sealed partial class TreeListView : IDisposable
 
 		double fraction = (y + ScrollOffset) % rowHeight / rowHeight;
 		TreeListRow info = Controller.GetRows(row, 1)[0];
-		TreeListRowElement? visual = _visuals.Find(candidate => candidate.RowIndex == row);
+		TreeListRowElement? visual = _visuals.Find(candidate => candidate.Row is { } shown && shown.Kind == info.Kind && Equals(shown.Key, info.Key));
 
 		// The level is the indent column the pointer is in, so a pointer left of the row's own label asks for a shallower drop.
 		int level = indentWidth > 0.0 ? Math.Max(0, (int)(x / indentWidth)) : -1;

@@ -47,6 +47,7 @@ Nickelony.Toolkit.TreeList.ITreeListController.Edit.get -> Nickelony.Toolkit.Tre
 Nickelony.Toolkit.TreeList.ITreeListController.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.ITreeListController.AccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.ITreeListController.FilterAccessibleName.get -> string!
+Nickelony.Toolkit.TreeList.ITreeListController.FindRowIndex(object! key) -> int
 Nickelony.Toolkit.TreeList.ITreeListController.FocusIndex.get -> int
 Nickelony.Toolkit.TreeList.ITreeListController.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
 Nickelony.Toolkit.TreeList.ITreeListController.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, int pageSize) -> bool
