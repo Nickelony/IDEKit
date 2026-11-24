@@ -401,6 +401,31 @@ public sealed class FindBarWidgetLayoutTests
 	}
 
 	[TestMethod]
+	public void Escape_WhileTheListOfScopesIsOpen_LeavesTheBarOpen_AndTheNextEscapeClosesIt()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			var scope = (ComboBox)PartOf(bar, FindBar.ScopePartName);
+
+			scope.Focus();
+			scope.IsDropDownOpen = true;
+			Settle();
+
+			_ = TestKeyEvents.RaiseKeyDown(scope, Key.Escape);
+
+			Assert.IsTrue(bar.IsOpen, "The bar stays open under an open list.");
+
+			scope.IsDropDownOpen = false;
+			Settle();
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(scope, Key.Escape));
+			Assert.IsFalse(bar.IsOpen);
+		}
+	}
+
+	[TestMethod]
 	public void F4_InTheFindBox_OpensTheRecentQueries_AndAChoiceGoesIntoTheBox()
 	{
 		(FindBar bar, _, _, HostWindow window) = Show();

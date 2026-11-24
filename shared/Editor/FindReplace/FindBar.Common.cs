@@ -1629,6 +1629,10 @@ public partial class FindBar
 	{
 		if (key == Key.Escape)
 		{
+			// An open list of scopes closes first, as every list does; the next Escape closes the bar.
+			if (_scopeBox?.IsDropDownOpen == true)
+				return false;
+
 			Close();
 			return true;
 		}
