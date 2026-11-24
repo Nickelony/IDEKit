@@ -196,6 +196,10 @@ Console.WriteLine(item.IsChecked); // True
   after the catalog raises `CommandsChanged`, and an emitter writes its controls again.
 - **The rebuild runs on the dispatcher thread.** It runs there when the runner has one, whichever thread
   changed the catalog, and a fault of it goes to the `reportFault` callback of the surface.
+- **The changes of one turn are one rebuild.** With a dispatcher the rebuild waits for the turn that is running, so any
+  number of registrations in it build the menus and the toolbars once, from the catalog as it is by then. A host with no
+  dispatcher, or one that registers across several turns, wraps the registrations in `using (surface.BeginUpdate())`,
+  and the rebuild comes once when the outermost scope ends.
 
 [`MutableCommandCatalog`](#commands-that-come-and-go) is the implementation for a host that registers commands
 at run time.

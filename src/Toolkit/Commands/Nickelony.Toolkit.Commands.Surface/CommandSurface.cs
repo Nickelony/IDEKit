@@ -28,6 +28,11 @@ public sealed class CommandSurface : IDisposable
 
 	private readonly Action<Exception>? _reportFault;
 
+	private readonly object _updateGate = new();
+	private int _updateDepth;
+	private bool _isRebuildPending;
+	private bool _isRebuildQueued;
+
 	private bool _isDisposed;
 
 	/// <param name="runner">The runner whose catalog the surface lists and whose state notices it follows.</param>
@@ -217,23 +222,87 @@ public sealed class CommandSurface : IDisposable
 		return command;
 	}
 
+	/// <summary>
+	/// Holds back the rebuilds that changes of the catalog ask for until the scope is disposed, which then rebuilds once.
+	/// </summary>
+	/// <returns>The scope. Disposing it ends the hold, and disposing it again does nothing.</returns>
+	/// <remarks>
+	/// A host that registers many commands in a row, such as the commands of a project that opens, wraps them in a scope so the
+	/// menus and toolbars are built once and not for each registration. Scopes nest, and the rebuild comes when the outermost one
+	/// ends. A runner with a dispatcher already joins the changes that come in one turn into one rebuild.
+	/// </remarks>
+	public IDisposable BeginUpdate()
+	{
+		lock (_updateGate)
+			_updateDepth++;
+
+		return new UpdateScope(this);
+	}
+
 	// The catalog raises the event on whatever thread changed it, and the rebuild writes the lists that the emitters and the state notices read, so it
-	// runs where those run: on the thread of the runner's dispatcher, or on the changing thread when the runner has none.
+	// runs where those run: on the thread of the runner's dispatcher, or on the changing thread when the runner has none. The changes of one turn of that
+	// thread are one rebuild, which reads the catalog as it is by then.
 	private void HandleCommandsChanged(object? sender, CommandsChangedEventArgs e)
 	{
-		Task rebuild = _runner.InvokeOnHandlerThreadAsync(() =>
+		lock (_updateGate)
 		{
-			if (!_isDisposed)
-				RebuildContained();
-		});
+			if (_updateDepth > 0)
+			{
+				_isRebuildPending = true;
+				return;
+			}
 
-		// The task faults only when a dispatcher that has shut down refuses the call, and then no surface is left to tell.
-		_ = rebuild.ContinueWith(
-			continuationAction: static task => _ = task.Exception,
-			cancellationToken: CancellationToken.None,
-			continuationOptions: TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
-			scheduler: TaskScheduler.Default
-		);
+			if (_isRebuildQueued)
+				return;
+
+			_isRebuildQueued = true;
+		}
+
+		QueueRebuild();
+	}
+
+	private void EndUpdate()
+	{
+		lock (_updateGate)
+		{
+			if (--_updateDepth > 0 || !_isRebuildPending || _isRebuildQueued)
+				return;
+
+			_isRebuildPending = false;
+			_isRebuildQueued = true;
+		}
+
+		QueueRebuild();
+	}
+
+	private void QueueRebuild()
+	{
+		try
+		{
+			_runner.PostToHandlerThread(() =>
+			{
+				lock (_updateGate)
+					_isRebuildQueued = false;
+
+				if (!_isDisposed)
+					RebuildContained();
+			});
+		}
+		catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
+		{
+			// A dispatcher that has shut down refuses the call, and then no surface is left to tell.
+		}
+	}
+
+	private sealed class UpdateScope(CommandSurface surface) : IDisposable
+	{
+		private int _isDisposed;
+
+		public void Dispose()
+		{
+			if (Interlocked.Exchange(ref _isDisposed, 1) == 0)
+				surface.EndUpdate();
+		}
 	}
 
 	// A hook or a subscriber of Rebuilt that throws must not reach the thread that changed the catalog, so the fault goes to the host's report.

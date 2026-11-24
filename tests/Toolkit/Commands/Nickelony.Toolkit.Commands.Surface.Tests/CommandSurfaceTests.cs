@@ -390,6 +390,101 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void Rebuilt_RegistrationsOfOneTurnOfTheDispatcher_AreOneRebuildThatSeesAllOfThem()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		var catalog = new MutableCommandCatalog();
+		var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+
+		using var surface = new CommandSurface(runner);
+		using var held = new ManualResetEventSlim();
+
+		// The dispatcher thread is busy, so the registrations all come in before it can rebuild.
+		_ = dispatcher.InvokeAsync(() => held.Wait(TimeSpan.FromSeconds(10)));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		for (int index = 0; index < 30; index++)
+			_ = catalog.Register([TestSurfaceCatalogs.Action($"acme.go{index}", "Go").WithMenuPlacement($"Menu{index}")]);
+
+		held.Set();
+		dispatcher.InvokeAsync(() => { }).GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, rebuilt);
+		Assert.HasCount(30, surface.Menus);
+	}
+
+	[TestMethod]
+	public void BeginUpdate_HoldsTheRebuildsBackUntilTheScopeEnds_AndRebuildsOnce()
+	{
+		var catalog = new MutableCommandCatalog();
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		IDisposable scope = surface.BeginUpdate();
+
+		for (int index = 0; index < 10; index++)
+			_ = catalog.Register([TestSurfaceCatalogs.Action($"acme.go{index}", "Go").WithMenuPlacement($"Menu{index}")]);
+
+		Assert.AreEqual(0, rebuilt);
+		Assert.IsEmpty(surface.Menus);
+
+		scope.Dispose();
+		scope.Dispose();
+
+		Assert.AreEqual(1, rebuilt);
+		Assert.HasCount(10, surface.Menus);
+	}
+
+	[TestMethod]
+	public void BeginUpdate_NestedScopes_RebuildWhenTheOutermostEnds()
+	{
+		var catalog = new MutableCommandCatalog();
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		IDisposable outer = surface.BeginUpdate();
+		IDisposable inner = surface.BeginUpdate();
+
+		_ = catalog.Register([TestSurfaceCatalogs.Action("acme.go", "Go").WithMenuPlacement("Acme")]);
+
+		inner.Dispose();
+
+		Assert.AreEqual(0, rebuilt);
+
+		outer.Dispose();
+
+		Assert.AreEqual(1, rebuilt);
+	}
+
+	[TestMethod]
+	public void BeginUpdate_AScopeWithNoChange_RebuildsNothing()
+	{
+		var catalog = new MutableCommandCatalog();
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		surface.BeginUpdate().Dispose();
+
+		Assert.AreEqual(0, rebuilt);
+	}
+
+	[TestMethod]
 	public void Rebuilt_ASubscriberThatThrows_ReportsTheFaultAndLetsTheRegistrationReturnItsHandle()
 	{
 		var catalog = new MutableCommandCatalog();

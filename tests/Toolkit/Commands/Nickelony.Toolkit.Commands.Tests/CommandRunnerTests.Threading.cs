@@ -27,6 +27,40 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	public void PostToHandlerThread_WithADispatcher_QueuesTheCallbackBehindTheTurnThatIsRunning()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
+		using var held = new ManualResetEventSlim();
+
+		_ = dispatcher.InvokeAsync(() => held.Wait(TimeSpan.FromSeconds(10)));
+
+		int callbackThread = 0;
+
+		runner.PostToHandlerThread(() => callbackThread = Environment.CurrentManagedThreadId);
+
+		Assert.AreEqual(0, callbackThread, "The callback waits for the turn that runs.");
+
+		held.Set();
+		dispatcher.InvokeAsync(() => { }).GetAwaiter().GetResult();
+
+		Assert.AreEqual(dispatcher.ThreadId, callbackThread);
+	}
+
+	[TestMethod]
+	public void PostToHandlerThread_WithoutADispatcher_RunsTheCallbackAtOnceOnTheCallingThread()
+	{
+		CommandRunner runner = CreateRunner(CommandRunnerOptions.Default);
+		int callbackThread = 0;
+
+		runner.PostToHandlerThread(() => callbackThread = Environment.CurrentManagedThreadId);
+
+		Assert.AreEqual(Environment.CurrentManagedThreadId, callbackThread);
+		Assert.ThrowsExactly<ArgumentNullException>(() => runner.PostToHandlerThread(null!));
+	}
+
+	[TestMethod]
 	public async Task InvokeOnHandlerThreadAsync_ACallbackThatThrows_FaultsTheTaskOnEitherPath()
 	{
 		using var dispatcher = new FakeThreadDispatcher();

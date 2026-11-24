@@ -65,6 +65,26 @@ public sealed class CommandRunner
 	}
 
 	/// <summary>
+	/// Queues a callback to run on the thread that runs handlers once the current turn of that thread ended, or runs it at once on
+	/// the calling thread when the runner has no dispatcher.
+	/// </summary>
+	/// <param name="callback">The callback to run.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A component that does work for each of many changes that come in one turn queues it here once instead, so the work
+	/// runs once after the turn. A dispatcher that has shut down never runs the callback.
+	/// </remarks>
+	public void PostToHandlerThread(Action callback)
+	{
+		ArgumentNullException.ThrowIfNull(callback);
+
+		if (_options.Dispatcher is { } dispatcher)
+			dispatcher.Post(callback);
+		else
+			callback();
+	}
+
+	/// <summary>
 	/// Raised once for every run whose command was found and whose arguments bound, before the availability check,
 	/// the undo step and the handler.
 	/// </summary>
