@@ -51,6 +51,31 @@ public sealed class BindingParityGuardTests
 		"parity differences",
 
 		(
+			"Editor: Wpf only: EditorResourceKeys.FindBarButtonStyle.get",
+			"A WPF host maps the style of a primitive of the find bar to the style of its own through this key; an Avalonia theme styles the parts through the style classes of its theme file."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.FindBarToggleButtonStyle.get",
+			"A WPF host maps the style of a primitive of the find bar to the style of its own through this key; an Avalonia theme styles the parts through the style classes of its theme file."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.FindBarInputStyle.get",
+			"A WPF host maps the style of a primitive of the find bar to the style of its own through this key; an Avalonia theme styles the parts through the style classes of its theme file."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.FindBarComboBoxStyle.get",
+			"A WPF host maps the style of a primitive of the find bar to the style of its own through this key; an Avalonia theme styles the parts through the style classes of its theme file."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.FindBarSplitButtonStyle.get",
+			"A WPF host maps the style of a primitive of the find bar to the style of its own through this key; an Avalonia theme styles the parts through the style classes of its theme file."
+		),
+
+		(
 			"Editor: Wpf only: FindReplace.FindBar.GetPlaceholder",
 			"A WPF template binds the placeholder of a box through this attached property, and an Avalonia template binds the Watermark property of the box."
 		),

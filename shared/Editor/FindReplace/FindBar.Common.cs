@@ -25,8 +25,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 #endif // AVALONIA
 
 /// <summary>
-/// A find and replace bar for one editor: a query box, a replace box, match toggles, a match counter
-/// and the match highlights.
+/// A find and replace bar for one editor, in the layout of the find widget of Visual Studio: a query box with a clear button
+/// and the recent queries, a split button whose main part finds the next match and whose menu finds the previous match and every match,
+/// a replace row, the match switches, a list of scopes and a match counter, and the match highlights.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -57,7 +58,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// <item>
 /// <description>
 /// While the bar is open, Ctrl+Alt+Enter replaces every match, and Alt+C, Alt+W, Alt+R, Alt+P and Alt+L
-/// toggle match case, whole word, regular expression, preserve case and the selection scope.
+/// toggle match case, whole word, regular expression, preserve case and the selection scope. Alt+Down and F4 open the recent
+/// queries from a box and the menu of the split button from the find next button; a list of scopes opens with them as any list does.
 /// </description>
 /// </item>
 /// <item>
@@ -93,10 +95,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// <item>
 /// <description>
 /// Its default template names the text boxes <c>PART_FindInput</c> and <c>PART_ReplaceInput</c>,
-/// the toggle buttons <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>, <c>PART_PreserveCase</c>,
-/// <c>PART_SelectionScope</c> and <c>PART_ReplaceToggle</c>,
-/// and the buttons <c>PART_Previous</c>, <c>PART_Next</c>, <c>PART_Close</c>,
-/// <c>PART_Replace</c> and <c>PART_ReplaceAll</c>.
+/// the toggle buttons <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>, <c>PART_PreserveCase</c>
+/// and <c>PART_ReplaceToggle</c>,
+/// the buttons <c>PART_Next</c>, <c>PART_NextMenu</c>, <c>PART_Close</c>, <c>PART_ClearFind</c>,
+/// <c>PART_FindHistory</c>, <c>PART_ReplaceHistory</c>, <c>PART_Replace</c> and <c>PART_ReplaceAll</c>,
+/// the list <c>PART_Scope</c>, and the grip <c>PART_ResizeGrip</c>.
 /// </description>
 /// </item>
 /// <item>
@@ -119,6 +122,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
+/// The scope is one of <see cref="ScopeItems"/>: the block around the caret and the scopes that span documents come from the
+/// <see cref="Host"/> of the bar, the selection exists while lines are selected, and the document is always there. A scope that
+/// spans documents makes a step past the last match of the document ask the host for the next document with a match
+/// (<see cref="FindNextAsync"/>), and makes <see cref="FindAllAsync"/> and <see cref="ReplaceAllAsync"/> the host's work.
+/// A bar opens on the document, or on the selection when several lines are selected.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The names, tooltips, placeholders and counter texts come from <see cref="Labels"/>, and a change of it applies
 /// while the bar is shown.
 /// </description>
@@ -135,10 +147,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// Tab moves the focus in the order of that find widget: the chevron, the query box, the replace box, the three match
-/// switches, the preserve-case switch, the previous and next buttons, the selection scope switch, the close
-/// button, and the replace buttons. A disabled or hidden control is skipped, and a Tab past either end returns the focus
-/// to the editor.
+/// Tab moves the focus in the order of the find widget of Visual Studio: the query box, the find next button, the close
+/// button, the replace box, the replace buttons, the match switches, the list of scopes, and the chevron. A disabled or hidden
+/// control is skipped, and a Tab past either end returns the focus to the editor.
 /// </description>
 /// </item>
 /// <item><description>The call members run on the thread that owns the editor.</description></item>
@@ -152,14 +163,25 @@ public partial class FindBar
 	internal const string MatchWholeWordPartName = "PART_MatchWholeWord";
 	internal const string UseRegexPartName = "PART_UseRegex";
 	internal const string PreserveCasePartName = "PART_PreserveCase";
-	internal const string SelectionScopePartName = "PART_SelectionScope";
+	internal const string ResizeGripPartName = "PART_ResizeGrip";
+
+	// The width that the bar has when no theme sets the key; it is the width of the bar of the layout before the replace row, the scopes and the grip.
+	private const double DefaultMinBarWidth = 460.0;
+
+	// The gap between the right edge of the bar and the left edge of the area that it may cover, beside the margins of the bar.
+	private const double EdgeGap = 16.0;
 	internal const string ReplaceTogglePartName = "PART_ReplaceToggle";
 	internal const string SummaryPartName = "PART_Summary";
-	internal const string PreviousPartName = "PART_Previous";
+
 	internal const string NextPartName = "PART_Next";
 	internal const string ClosePartName = "PART_Close";
 	internal const string ReplacePartName = "PART_Replace";
 	internal const string ReplaceAllPartName = "PART_ReplaceAll";
+	internal const string NextMenuPartName = "PART_NextMenu";
+	internal const string ClearFindPartName = "PART_ClearFind";
+	internal const string FindHistoryPartName = "PART_FindHistory";
+	internal const string ReplaceHistoryPartName = "PART_ReplaceHistory";
+	internal const string ScopePartName = "PART_Scope";
 
 	private readonly TextEditor _editor;
 	private readonly List<IDisposable> _partSubscriptions = [];
@@ -167,10 +189,22 @@ public partial class FindBar
 	private ToggleButton? _matchWholeWord;
 	private ToggleButton? _useRegex;
 	private ToggleButton? _preserveCase;
-	private ToggleButton? _selectionScope;
+
 	private ToggleButton? _replaceToggle;
+	private ComboBox? _scopeBox;
 
 	private PartSet? _parts;
+
+	private FindHistory _searchHistory = new();
+	private FindHistory _replaceHistory = new();
+	private IFindHost? _host;
+	private List<FindScopeItem> _scopeItems = [];
+
+	// The scope other than the selection, which a switch holds: a block or a scope past the document, or the document.
+	private double _requestedWidth = double.NaN;
+	private FindScopeKind _scopeKind = FindScopeKind.CurrentDocument;
+	private string _blockName = string.Empty;
+	private bool _isSyncingScope;
 
 	// The state of the boxes and the switches while the template lacks their parts; the parts take it over when the template is applied.
 	private string _findText = string.Empty;
@@ -180,7 +214,6 @@ public partial class FindBar
 	private bool _matchWholeWordOn;
 	private bool _useRegexOn;
 	private bool _preserveCaseOn;
-	private bool _selectionScopeOn;
 
 	private string? _summaryToolTip;
 
@@ -193,6 +226,7 @@ public partial class FindBar
 	private bool _isAssigning;
 	private bool _isRefreshPending;
 	private bool _isSelectNearestPending;
+	private bool? _edgePending;
 
 	/// <param name="editor">The editor whose text the bar searches.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
@@ -210,13 +244,18 @@ public partial class FindBar
 
 		ShowBar(false);
 
+		_searchHistory.Changed += HandleHistoryChanged;
+		_replaceHistory.Changed += HandleHistoryChanged;
+
 		Controller.Changed += (_, _) => HandleControllerChanged();
 
 		editor.TextChanged += (_, _) => HandleTextChanged();
 		editor.DocumentChanged += (_, _) => HandleDocumentChanged();
 		editor.TextArea.SelectionChanged += (_, _) => HandleSelectionChanged();
+		editor.TextArea.Caret.PositionChanged += (_, _) => RefreshScopeItems();
 
 		AttachKeyHandlers();
+		AttachEngine();
 	}
 
 	/// <summary>
@@ -229,6 +268,12 @@ public partial class FindBar
 	/// <see cref="FindNext"/> and <see cref="FindPrevious"/>. Esc still closes the open bar.
 	/// </remarks>
 	public bool HandlesEditorKeys { get; set; } = true;
+
+	/// <summary>
+	/// Whether opening the bar with nothing selected puts the word at the caret into the query box, as the find widget of Visual Studio does;
+	/// the default is <see langword="false"/>, and a selection of one line seeds the query either way.
+	/// </summary>
+	public bool SeedsFromWordAtCaret { get; set; }
 
 	/// <summary>The controller that holds the matches the bar shows.</summary>
 	public FindController Controller { get; }
@@ -244,6 +289,53 @@ public partial class FindBar
 
 	/// <summary>The number of times the counter asked assistive technology to announce its text.</summary>
 	internal int SummaryAnnouncementCount { get; private set; }
+
+	/// <summary>The recent queries, newest first; a host shares one history among its bars and keeps it.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public FindHistory SearchHistory
+	{
+		get => _searchHistory;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			ChangeHistory(ref _searchHistory, value);
+		}
+	}
+
+	/// <summary>The recent replacements, newest first; a host shares one history among its bars and keeps it.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public FindHistory ReplaceHistory
+	{
+		get => _replaceHistory;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			ChangeHistory(ref _replaceHistory, value);
+		}
+	}
+
+	/// <summary>The application around the bar, which answers for the blocks of the language and the scopes that span documents.</summary>
+	/// <remarks>Without a host the bar lists the selection and the document as scopes, and has nothing to find all in.</remarks>
+	public IFindHost? Host
+	{
+		get => _host;
+		set
+		{
+			_host = value;
+
+			if (Scope.SpansDocuments() && value?.Supports(Scope) != true)
+				ChooseScope(FindScopeKind.CurrentDocument);
+
+			RefreshScopeItems();
+			UpdateStates();
+		}
+	}
+
+	/// <summary>The scopes that the list of the bar offers now, in the order of <see cref="FindScopeKind"/>.</summary>
+	public IReadOnlyList<FindScopeItem> ScopeItems => _scopeItems;
+
+	/// <summary>Raised after <see cref="ScopeItems"/> changed: the caret entered another block, or lines were selected or deselected.</summary>
+	public event EventHandler? ScopeItemsChanged;
 
 	/// <summary>The query box, or <see langword="null"/> while the template lacks it.</summary>
 	internal TextBox? FindBoxPart { get; private set; }
@@ -310,11 +402,8 @@ public partial class FindBar
 		set => SetSwitch(_preserveCase, ref _preserveCaseOn, value);
 	}
 
-	private bool SelectionScopeOn
-	{
-		get => _selectionScope is null ? _selectionScopeOn : _selectionScope.IsChecked == true;
-		set => SetSwitch(_selectionScope, ref _selectionScopeOn, value);
-	}
+	// The lines that the selection scope holds are the scope while it is on.
+	private bool SelectionScopeOn { get; set; }
 
 	private static void SetSwitch(ToggleButton? part, ref bool state, bool value)
 	{
@@ -338,8 +427,9 @@ public partial class FindBar
 		_matchWholeWord = parts.MatchWholeWord;
 		_useRegex = parts.UseRegex;
 		_preserveCase = parts.PreserveCase;
-		_selectionScope = parts.SelectionScope;
+
 		_replaceToggle = parts.ReplaceToggle;
+		_scopeBox = parts.Scope;
 
 		SummaryPart = parts.Summary;
 
@@ -353,7 +443,6 @@ public partial class FindBar
 			MatchWholeWordOn = _matchWholeWordOn;
 			UseRegexOn = _useRegexOn;
 			PreserveCaseOn = _preserveCaseOn;
-			SelectionScopeOn = _selectionScopeOn;
 		});
 
 		// The live setting comes before the text, so the change of the text is announced by its own state.
@@ -368,6 +457,7 @@ public partial class FindBar
 		if (_replaceToggle is not null)
 			_replaceToggle.IsChecked = IsReplaceVisible;
 
+		ShowScopeItems();
 		UpdateStates();
 
 		SubscribeText(FindBoxPart, HandleQueryEdited);
@@ -381,15 +471,19 @@ public partial class FindBar
 			SubscribeClick(toggle, () => FocusQueryBox(selectAll: false));
 		}
 
-		SubscribeToggle(_selectionScope, HandleScopeToggled);
 		SubscribeToggle(_replaceToggle, () => ShowReplaceRow(_replaceToggle?.IsChecked == true));
 
-		SubscribeClick(_selectionScope, () => FocusQueryBox(selectAll: false));
-		SubscribeClick(parts.Previous, () => HandleStepClicked(forward: false));
 		SubscribeClick(parts.Next, () => HandleStepClicked(forward: true));
+		SubscribeClick(parts.NextMenu, () => ShowNextMenu());
 		SubscribeClick(parts.Close, Close);
+		SubscribeClick(parts.ClearFind, HandleClearClicked);
+		SubscribeClick(parts.FindHistoryButton, () => ShowHistory(replace: false));
+		SubscribeClick(parts.ReplaceHistoryButton, () => ShowHistory(replace: true));
 		SubscribeClick(parts.Replace, () => HandleReplaceClicked(all: false));
 		SubscribeClick(parts.ReplaceAll, () => HandleReplaceClicked(all: true));
+
+		SubscribeSelection(_scopeBox, HandleScopeChosen);
+		AttachGrip(parts.ResizeGrip);
 	}
 
 	// Gives the state of the parts back to the bar before a new template replaces them.
@@ -406,7 +500,6 @@ public partial class FindBar
 		_matchWholeWordOn = MatchWholeWordOn;
 		_useRegexOn = UseRegexOn;
 		_preserveCaseOn = PreserveCaseOn;
-		_selectionScopeOn = SelectionScopeOn;
 
 		FindBoxPart = null;
 		ReplaceBoxPart = null;
@@ -415,8 +508,9 @@ public partial class FindBar
 		_matchWholeWord = null;
 		_useRegex = null;
 		_preserveCase = null;
-		_selectionScope = null;
+
 		_replaceToggle = null;
+		_scopeBox = null;
 
 		SummaryPart = null;
 
@@ -439,11 +533,15 @@ public partial class FindBar
 			(_matchWholeWord, labels.MatchWholeWordName, WithKey(labels, labels.MatchWholeWordTooltip, labels.MatchWholeWordKeyText)),
 			(_useRegex, labels.UseRegexName, WithKey(labels, labels.UseRegexTooltip, labels.UseRegexKeyText)),
 			(_preserveCase, labels.PreserveCaseName, WithKey(labels, labels.PreserveCaseTooltip, labels.PreserveCaseKeyText)),
-			(_selectionScope, labels.SelectionScopeName, WithKey(labels, labels.SelectionScopeTooltip, labels.SelectionScopeKeyText)),
 			(_replaceToggle, labels.ReplaceToggleName, labels.ReplaceToggleTooltip),
-			(parts.Previous, labels.PreviousName, WithKey(labels, labels.PreviousTooltip, labels.PreviousKeyText)),
 			(parts.Next, labels.NextName, WithKey(labels, labels.NextTooltip, labels.NextKeyText)),
+			(parts.NextMenu, labels.FindNextMenuName, WithKey(labels, labels.FindNextMenuName, labels.HistoryKeyText)),
 			(parts.Close, labels.CloseName, WithKey(labels, labels.CloseTooltip, labels.CloseKeyText)),
+			(parts.ClearFind, labels.ClearName, labels.ClearTooltip),
+			(parts.FindHistoryButton, labels.FindHistoryName, WithKey(labels, labels.FindHistoryTooltip, labels.HistoryKeyText)),
+			(parts.ReplaceHistoryButton, labels.ReplaceHistoryName, WithKey(labels, labels.ReplaceHistoryTooltip, labels.HistoryKeyText)),
+			(_scopeBox, labels.ScopeName, labels.ScopeTooltip),
+			(parts.ResizeGrip, labels.ResizeName, labels.ResizeName),
 
 			// The buttons are named with their keys, as the find widget names them, so the replace box and the Replace button hold two names.
 			(parts.Replace, WithKey(labels, labels.ReplaceName, labels.ReplaceKeyText), WithKey(labels, labels.ReplaceTooltip, labels.ReplaceKeyText)),
@@ -462,7 +560,73 @@ public partial class FindBar
 
 		if (ReplaceBoxPart is not null)
 			ApplyPlaceholder(ReplaceBoxPart, labels.ReplaceBoxPlaceholder);
+
 	}
+
+	// What an engine does for itself: it sizes the bar to its editor, reads the width of the editor and the bar and the narrowest width that the theme asks for,
+	// sets the width, and drags the grip.
+	partial void AttachEngine();
+
+	private partial double ReadEditorWidth();
+
+	private partial double ReadHorizontalMargin();
+
+	private partial double ReadBarWidth();
+
+	private partial double ReadMinBarWidth();
+
+	private partial void ApplyBarWidth(double min, double max, double width);
+
+	private partial void AttachGrip(Control? grip);
+
+	/// <summary>
+	/// The width that the user chose by dragging the grip at the bottom left corner, or the host restored; <see cref="double.NaN"/> while none was chosen,
+	/// and then the bar is <see cref="MinBarWidth"/> wide.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <remarks>
+	/// The bar is as wide as this value between <see cref="MinBarWidth"/> and <see cref="MaxBarWidth"/>, and the value itself is kept as it is, so a
+	/// window that grows again gives the bar the width that the user chose.
+	/// </remarks>
+	public double RequestedWidth
+	{
+		get => _requestedWidth;
+		set
+		{
+			if (!double.IsNaN(value))
+				ArgumentOutOfRangeException.ThrowIfNegative(value);
+
+			_requestedWidth = value;
+
+			ApplyWidth();
+		}
+	}
+
+	/// <summary>
+	/// The narrowest width of the bar: the key <see cref="EditorResourceKeys.FindBarMinWidth"/>, which defaults to the width that the bar had before it grew a grip.
+	/// </summary>
+	public double MinBarWidth => ReadMinBarWidth();
+
+	/// <summary>
+	/// The widest width of the bar: the width of the editor less the margins of the bar and a gap, and never less than <see cref="MinBarWidth"/>.
+	/// </summary>
+	public double MaxBarWidth => Math.Max(MinBarWidth, ReadEditorWidth() - ReadHorizontalMargin() - EdgeGap);
+
+	/// <summary>Raised after the user let go of the grip, so a host can keep <see cref="RequestedWidth"/>.</summary>
+	public event EventHandler? ResizeCompleted;
+
+	private void ApplyWidth()
+	{
+		double min = MinBarWidth;
+		double max = MaxBarWidth;
+
+		ApplyBarWidth(min, max, double.IsNaN(_requestedWidth) ? min : Math.Clamp(_requestedWidth, min, max));
+	}
+
+	// The grip sits at the bottom left corner of a bar that hugs the right edge of the editor, so a drag to the left makes the bar wider.
+	private void DragWidth(double horizontalChange) => RequestedWidth = ReadBarWidth() - horizontalChange;
+
+	private void RaiseResizeCompleted() => ResizeCompleted?.Invoke(this, EventArgs.Empty);
 
 	private static string WithKey(FindBarLabels labels, string tooltip, string key) =>
 		key.Length == 0 ? tooltip : string.Format(CultureInfo.CurrentCulture, labels.TooltipWithKeyFormat, tooltip, key);
@@ -474,6 +638,7 @@ public partial class FindBar
 
 		DescribeParts();
 		UpdateSummary();
+		RefreshScopeItems(force: true);
 	}
 
 	private void ShowReplaceRow(bool isShown)
@@ -531,16 +696,38 @@ public partial class FindBar
 		// state of the last count meanwhile. A step that a keystroke disabled while it held the focus would move the focus out of the bar.
 		if (!IsOpen || !Controller.IsSearching)
 		{
-			bool hasMatch = IsOpen && hasQuery && Controller.FailureKind == FindFailureKind.None && Controller.Matches.Count > 0;
+			bool hasMatch = IsOpen && hasQuery && Controller.FailureKind == FindFailureKind.None && (Controller.Matches.Count > 0 || ScopeSpansDocuments);
 
-			SetEnabled(_parts?.Previous, hasMatch);
 			SetEnabled(_parts?.Next, hasMatch);
 		}
 
+		SetEnabled(_parts?.NextMenu, IsOpen);
+		SetEnabled(_parts?.ClearFind, IsOpen && FindText.Length > 0);
+		SetEnabled(_parts?.FindHistoryButton, IsOpen && SearchHistory.Items.Count > 0);
+		SetEnabled(_parts?.ReplaceHistoryButton, IsOpen && ReplaceHistory.Items.Count > 0);
+		SetEnabled(_scopeBox, IsOpen);
 		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery);
 		SetEnabled(_parts?.ReplaceAll, IsOpen && IsReplaceVisible && hasQuery);
-		SetEnabled(_selectionScope, IsOpen && (SelectionScopeOn || _editor.SelectionLength > 0));
+
 	}
+
+	private bool ScopeSpansDocuments => Scope.SpansDocuments() && Host is not null;
+
+	// The commands that the menu of the split button offers, which the template of the engine shows.
+	private bool CanStep => IsOpen && Controller.Query.Text.Length > 0 && Controller.FailureKind == FindFailureKind.None && (Controller.Matches.Count > 0 || ScopeSpansDocuments);
+
+	private bool CanFindAll => IsOpen && Host is not null && Controller.Query.Text.Length > 0 && Controller.FailureKind == FindFailureKind.None;
+
+	private void ChangeHistory(ref FindHistory field, FindHistory value)
+	{
+		field.Changed -= HandleHistoryChanged;
+		field = value;
+		field.Changed += HandleHistoryChanged;
+
+		UpdateStates();
+	}
+
+	private void HandleHistoryChanged(object? sender, EventArgs e) => UpdateStates();
 
 	private static void SetEnabled(Control? part, bool isEnabled)
 	{
@@ -610,6 +797,7 @@ public partial class FindBar
 		{
 			Assign(() => SelectionScopeOn = value);
 			UpdateScope();
+			RefreshScopeItems();
 
 			if (IsOpen)
 			{
@@ -644,6 +832,8 @@ public partial class FindBar
 			LimitsToSelection = true;
 		else if (selected.Length > 0)
 			Assign(() => FindText = selected);
+		else if (!IsOpen && SeedsFromWordAtCaret && WordAtCaret() is { Length: > 0 } word)
+			Assign(() => FindText = word);
 
 		_searchOrigin = _editor.SelectionStart;
 
@@ -657,8 +847,32 @@ public partial class FindBar
 		}
 
 		ApplyQuery();
+		RefreshScopeItems(force: true);
 		UpdateStates();
 	}
+
+	// The word that the caret touches, or an empty text: what a find seeds the query box with when nothing is selected.
+	private string WordAtCaret()
+	{
+		if (_editor.Document is not { } document)
+			return string.Empty;
+
+		DocumentLine line = document.GetLineByOffset(_editor.CaretOffset);
+		string text = document.GetText(line.Offset, line.Length);
+		int caret = _editor.CaretOffset - line.Offset;
+		int start = caret;
+		int end = caret;
+
+		while (start > 0 && IsWordCharacter(text[start - 1]))
+			start--;
+
+		while (end < text.Length && IsWordCharacter(text[end]))
+			end++;
+
+		return text[start..end];
+	}
+
+	private static bool IsWordCharacter(char character) => char.IsLetterOrDigit(character) || character == '_';
 
 	/// <summary>Hides the bar, clears the highlights, and returns the focus to the editor.</summary>
 	public void Close()
@@ -692,21 +906,164 @@ public partial class FindBar
 	public bool FindPrevious() => Step(forward: false);
 
 	/// <summary>
+	/// Selects the next match after the selection; when the scope spans documents and no match follows in this document,
+	/// the host opens the next document that has one, and when no other document has one the search wraps in this document.
+	/// </summary>
+	/// <returns><see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>.</returns>
+	public Task<bool> FindNextAsync() => StepAsync(forward: true);
+
+	/// <summary>
+	/// Selects the previous match before the selection, and moves to the previous document that has one as
+	/// <see cref="FindNextAsync"/> moves to the next.
+	/// </summary>
+	/// <returns><see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>.</returns>
+	public Task<bool> FindPreviousAsync() => StepAsync(forward: false);
+
+	/// <summary>Lists every match of the scope where the <see cref="Host"/> lists results.</summary>
+	/// <returns>A task that completes when the host listed them; it completes at once while the bar has no host or no query.</returns>
+	public async Task FindAllAsync()
+	{
+		if (Host is not { } host)
+			return;
+
+		if (!IsOpen)
+			ShowAndSeed(showReplace: false);
+
+		if (FindText.Length == 0)
+			return;
+
+		RecordSearch();
+		SyncText();
+
+		TextRange? range = Scope is FindScopeKind.CurrentBlock or FindScopeKind.Selection ? ReadScope() : null;
+
+		await host.FindAllAsync(Scope, State, range).ConfigureAwait(true);
+	}
+
+	/// <summary>The query, the replacement, the preserve-case switch and the scope, which a host hands to the bar of another document.</summary>
+	public FindBarState State => new(ReadQuery(), ReplaceInput, PreserveCaseOn, Scope, IsReplaceVisible);
+
+	/// <summary>Shows the bar with the state of the bar of another document and selects the first match, or the last one.</summary>
+	/// <param name="state">The state to take over.</param>
+	/// <param name="fromEnd">Whether to select the last match instead of the first, as a search that goes backwards does.</param>
+	/// <param name="focusQueryBox">Whether the focus goes to the query box; otherwise, it goes to the editor.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
+	public void Adopt(FindBarState state, bool fromEnd, bool focusQueryBox)
+	{
+		ArgumentNullException.ThrowIfNull(state);
+
+		Assign(() =>
+		{
+			FindText = state.Query.Text;
+			MatchCaseOn = state.Query.MatchCase;
+			MatchWholeWordOn = state.Query.MatchWholeWord;
+			UseRegexOn = state.Query.UseRegex;
+			ReplaceInput = state.ReplaceText;
+			PreserveCaseOn = state.PreserveCase;
+		});
+
+		ReleaseScope();
+
+		if (state.Scope.SpansDocuments() && Host?.Supports(state.Scope) == true)
+			_scopeKind = state.Scope;
+
+		if (state.ShowReplace)
+			ShowReplaceRow(true);
+
+		if (!IsOpen)
+		{
+			IsOpen = true;
+			ShowBar(true);
+		}
+
+		ApplyQuery();
+		RefreshScopeItems(force: true);
+		UpdateStates();
+		SelectEdge(fromEnd);
+
+		if (focusQueryBox)
+			FocusQueryBox(selectAll: false);
+		else
+			_editor.TextArea.Focus();
+	}
+
+	private void SelectEdge(bool fromEnd)
+	{
+		// A search that continues in the background has no matches yet, so the edge is selected when it ends.
+		if (Controller.IsSearching)
+		{
+			_isSelectNearestPending = true;
+			_edgePending = fromEnd;
+
+			return;
+		}
+
+		Reveal(fromEnd ? Controller.MoveToPrevious(new TextRange(_editor.Document?.TextLength ?? 0, 0)) : Controller.MoveToNearest(0));
+	}
+
+	private async Task<bool> StepAsync(bool forward)
+	{
+		if (!IsOpen)
+			ShowAndSeed(showReplace: false);
+
+		SyncText();
+		RecordSearch();
+
+		// Past the last match of the document, a scope that spans documents goes on in the next one that has a match.
+		if (ScopeSpansDocuments && !Controller.IsSearching && Controller.Query.Text.Length > 0 && Host is { } host)
+		{
+			TextRange selection = ReadSelection();
+
+			if (!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection)) && await host.StepAsync(Scope, State, forward).ConfigureAwait(true))
+				return true;
+		}
+
+		return Step(forward);
+	}
+
+	private void RecordSearch() => _ = _searchHistory.Add(FindText);
+
+	private void RecordReplace() => _ = _replaceHistory.Add(ReplaceInput);
+
+	/// <summary>
 	/// Replaces the current match, then selects the next one; with no current match, it selects the next match.
 	/// </summary>
 	/// <returns><see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>.</returns>
-	public bool ReplaceCurrent()
+	public bool ReplaceCurrent() => ReplaceCurrentCore(advance: true);
+
+	/// <summary>
+	/// Replaces the current match as <see cref="ReplaceCurrent"/> does, and then goes on to the next match as
+	/// <see cref="FindNextAsync"/> does, so a scope that spans documents moves on to the next document.
+	/// </summary>
+	/// <returns><see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>.</returns>
+	public async Task<bool> ReplaceCurrentAsync()
+	{
+		if (!ScopeSpansDocuments)
+			return ReplaceCurrent();
+
+		bool replaced = ReplaceCurrentCore(advance: false);
+
+		_ = await StepAsync(forward: true).ConfigureAwait(true);
+
+		return replaced;
+	}
+
+	private bool ReplaceCurrentCore(bool advance)
 	{
 		if (!IsOpen)
 			return false;
 
 		SyncText();
+		RecordSearch();
+		RecordReplace();
 
 		Controller.UpdateSelection(ReadSelection());
 
 		if (Controller.GetReplaceCurrentEdit(ReplaceInput, PreserveCaseOn) is not { } edit)
 		{
-			FindNext();
+			if (advance)
+				FindNext();
+
 			return false;
 		}
 
@@ -719,7 +1076,9 @@ public partial class FindBar
 		_isSelecting = false;
 
 		SyncText();
-		Reveal(Controller.MoveToNext(new TextRange(caretOffset, 0)));
+
+		if (advance)
+			Reveal(Controller.MoveToNext(new TextRange(caretOffset, 0)));
 
 		return true;
 	}
@@ -732,6 +1091,8 @@ public partial class FindBar
 			return 0;
 
 		SyncText();
+		RecordSearch();
+		RecordReplace();
 
 		IReadOnlyList<TextIncrementalEdit> edits = Controller.GetReplaceAllEdits(ReplaceInput, PreserveCaseOn);
 
@@ -744,12 +1105,32 @@ public partial class FindBar
 		return edits.Count;
 	}
 
+	/// <summary>
+	/// Replaces every match of the scope: as <see cref="ReplaceAll"/> does inside one document, and through the <see cref="Host"/> when the scope
+	/// spans documents, which asks the user first.
+	/// </summary>
+	/// <returns>The number of matches that were replaced.</returns>
+	public async Task<int> ReplaceAllAsync()
+	{
+		if (!IsOpen)
+			return 0;
+
+		if (!ScopeSpansDocuments || Host is not { } host)
+			return ReplaceAll();
+
+		RecordSearch();
+		RecordReplace();
+
+		return await host.ReplaceAllAsync(Scope, State).ConfigureAwait(true);
+	}
+
 	private bool Step(bool forward)
 	{
 		if (!IsOpen)
 			ShowAndSeed(showReplace: false);
 
 		SyncText();
+		RecordSearch();
 
 		TextRange selection = ReadSelection();
 		TextRange? match = forward ? Controller.MoveToNext(selection) : Controller.MoveToPrevious(selection);
@@ -765,6 +1146,14 @@ public partial class FindBar
 		if (Controller.IsSearching)
 		{
 			_isSelectNearestPending = true;
+			return;
+		}
+
+		if (_edgePending is { } fromEnd)
+		{
+			_edgePending = null;
+			SelectEdge(fromEnd);
+
 			return;
 		}
 
@@ -829,8 +1218,177 @@ public partial class FindBar
 	{
 		_scopeStart = null;
 		_scopeEnd = null;
+		_scopeKind = FindScopeKind.CurrentDocument;
+		_blockName = string.Empty;
 
 		Assign(() => SelectionScopeOn = false);
+	}
+
+	/// <summary>The scope that matches are limited to; a scope that the bar does not offer chooses the document.</summary>
+	/// <remarks>
+	/// The block and the selection are captured when they are chosen and follow edits of the document;
+	/// the scopes that span documents belong to the <see cref="Host"/>.
+	/// </remarks>
+	public FindScopeKind Scope
+	{
+		get => SelectionScopeOn ? FindScopeKind.Selection : _scopeKind;
+		set => ChooseScope(value);
+	}
+
+	private void ChooseScope(FindScopeKind kind)
+	{
+		FindBlock? block = null;
+
+		if (kind == FindScopeKind.CurrentBlock)
+			block = Host?.GetBlock(_editor.CaretOffset);
+
+		bool isOffered = kind switch
+		{
+			FindScopeKind.CurrentBlock => block is not null,
+			FindScopeKind.Selection => _editor.SelectionLength > 0,
+			FindScopeKind.CurrentDocument => true,
+			_ => Host?.Supports(kind) == true,
+		};
+
+		if (!isOffered)
+			kind = FindScopeKind.CurrentDocument;
+
+		TextRange selection = ReadSelection();
+
+		ReleaseScope();
+
+		switch (kind)
+		{
+			case FindScopeKind.Selection:
+				Assign(() => SelectionScopeOn = true);
+				CaptureScope(selection);
+
+				break;
+
+			case FindScopeKind.CurrentBlock when block is { } found:
+				_scopeKind = kind;
+				_blockName = found.Name;
+
+				CaptureScope(found.Range);
+
+				break;
+
+			default:
+				_scopeKind = kind;
+
+				break;
+		}
+
+		RefreshScopeItems(force: true);
+		UpdateStates();
+
+		if (IsOpen)
+		{
+			ApplyQuery();
+			SelectNearest();
+		}
+	}
+
+	private void CaptureScope(TextRange range)
+	{
+		if (_editor.Document is not { } document)
+			return;
+
+		_scopeStart = document.CreateAnchor(range.Offset);
+		_scopeStart.MovementType = AnchorMovementType.AfterInsertion;
+
+		_scopeEnd = document.CreateAnchor(range.EndOffset);
+		_scopeEnd.MovementType = AnchorMovementType.BeforeInsertion;
+	}
+
+	private bool HasMultiLineSelection()
+	{
+		if (_editor.SelectionLength == 0 || _editor.Document is not { } document)
+			return false;
+
+		return document.GetLineByOffset(_editor.SelectionStart).LineNumber != document.GetLineByOffset(_editor.SelectionStart + _editor.SelectionLength).LineNumber;
+	}
+
+	// The list of scopes follows the caret and the selection while the bar is open: the block around the caret names itself, and the selection is offered
+	// while lines are selected. The chosen scope stays in the list as it was chosen.
+	private void RefreshScopeItems(bool force = false)
+	{
+		if (!IsOpen && !force)
+			return;
+
+		FindBarLabels labels = Labels;
+		FindScopeKind current = Scope;
+		string? blockName = current == FindScopeKind.CurrentBlock ? _blockName : Host?.GetBlock(_editor.CaretOffset)?.Name;
+		List<FindScopeItem> options = [];
+
+		if (blockName is not null)
+			options.Add(new FindScopeItem(FindScopeKind.CurrentBlock, string.Format(CultureInfo.CurrentCulture, labels.ScopeBlockFormat, blockName)));
+
+		if (current == FindScopeKind.Selection || HasMultiLineSelection())
+			options.Add(new FindScopeItem(FindScopeKind.Selection, labels.ScopeSelectionText));
+
+		options.Add(new FindScopeItem(FindScopeKind.CurrentDocument, labels.ScopeDocumentText));
+
+		if (Host?.Supports(FindScopeKind.OpenDocuments) == true)
+			options.Add(new FindScopeItem(FindScopeKind.OpenDocuments, labels.ScopeOpenDocumentsText));
+
+		if (Host?.Supports(FindScopeKind.Project) == true)
+			options.Add(new FindScopeItem(FindScopeKind.Project, labels.ScopeProjectText));
+
+		if (!force && options.SequenceEqual(_scopeItems))
+		{
+			ShowScopeItems(resetItems: false);
+
+			return;
+		}
+
+		_scopeItems = options;
+
+		ShowScopeItems(resetItems: true);
+
+		ScopeItemsChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	private void ShowScopeItems(bool resetItems = true)
+	{
+		if (_scopeBox is null)
+			return;
+
+		bool wasSyncing = _isSyncingScope;
+
+		_isSyncingScope = true;
+
+		try
+		{
+			FindScopeKind current = Scope;
+
+			if (resetItems)
+				_scopeBox.ItemsSource = _scopeItems;
+
+			FindScopeItem? selected = _scopeItems.FirstOrDefault(option => option.Kind == current);
+
+			if (!Equals(_scopeBox.SelectedItem, selected))
+				_scopeBox.SelectedItem = selected;
+		}
+		finally
+		{
+			_isSyncingScope = wasSyncing;
+		}
+	}
+
+	private void HandleScopeChosen()
+	{
+		if (_isAssigning || _isSyncingScope || _scopeBox?.SelectedItem is not FindScopeItem option || option.Kind == Scope)
+			return;
+
+		ChooseScopeByUser(option.Kind);
+	}
+
+	private void ChooseScopeByUser(FindScopeKind kind)
+	{
+		ChooseScope(kind);
+
+		InputChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	// Runs a change of the controls that must not count as an edit of the user.
@@ -852,19 +1410,47 @@ public partial class FindBar
 
 	private void HandleStepClicked(bool forward)
 	{
-		_ = Step(forward);
+		_ = StepAsync(forward);
 		FocusQueryBox(selectAll: false);
 	}
 
 	private void HandleReplaceClicked(bool all)
 	{
 		if (all)
-			_ = ReplaceAll();
+			_ = ReplaceAllAsync();
 		else
-			_ = ReplaceCurrent();
+			_ = ReplaceCurrentAsync();
 
 		FocusQueryBox(selectAll: false);
 	}
+
+	private void HandleClearClicked()
+	{
+		if (FindBoxPart is null)
+			return;
+
+		FindBoxPart.Text = string.Empty;
+
+		FocusQueryBox(selectAll: false);
+	}
+
+	// A text of the recent queries or replacements goes into its box as the user's own edit would.
+	private void TakeHistoryText(bool replace, string text)
+	{
+		TextBox? box = replace ? ReplaceBoxPart : FindBoxPart;
+
+		if (box is null)
+			return;
+
+		box.Text = text;
+
+		_ = box.Focus();
+	}
+
+	// The engine shows the recent texts of a box and the menu of the split button, and hands the choice back through the members above.
+	partial void ShowHistory(bool replace);
+
+	partial void ShowNextMenu();
 
 	private void HandleReplaceEdited()
 	{
@@ -883,26 +1469,17 @@ public partial class FindBar
 		InputChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	private void HandleScopeToggled()
-	{
-		if (_isAssigning)
-			return;
-
-		UpdateScope();
-		HandleQueryEdited();
-	}
-
+	// The scope of the selected lines holds the lines that were selected; with it off and no other scope chosen, the document is the scope.
 	private void UpdateScope()
 	{
-		if (SelectionScopeOn && _editor.SelectionLength > 0 && _editor.Document is { } document)
+		if (SelectionScopeOn && _editor.SelectionLength > 0)
 		{
-			_scopeStart = document.CreateAnchor(_editor.SelectionStart);
-			_scopeStart.MovementType = AnchorMovementType.AfterInsertion;
+			_scopeKind = FindScopeKind.CurrentDocument;
+			_blockName = string.Empty;
 
-			_scopeEnd = document.CreateAnchor(_editor.SelectionStart + _editor.SelectionLength);
-			_scopeEnd.MovementType = AnchorMovementType.BeforeInsertion;
+			CaptureScope(ReadSelection());
 		}
-		else
+		else if (SelectionScopeOn || _scopeKind == FindScopeKind.CurrentDocument)
 		{
 			ReleaseScope();
 		}
@@ -934,17 +1511,21 @@ public partial class FindBar
 	{
 		_scopeStart = null;
 		_scopeEnd = null;
+		_scopeKind = FindScopeKind.CurrentDocument;
+		_blockName = string.Empty;
 
 		if (IsOpen)
 		{
 			Assign(() => SelectionScopeOn = false);
 			ApplyQuery();
+			RefreshScopeItems();
 		}
 	}
 
 	private void HandleSelectionChanged()
 	{
 		UpdateStates();
+		RefreshScopeItems();
 
 		if (!IsOpen || _isSelecting)
 			return;
@@ -1025,7 +1606,7 @@ public partial class FindBar
 
 		if (key == Key.F3 && !control && !alt)
 		{
-			_ = Step(forward: !shift);
+			_ = StepAsync(forward: !shift);
 			return true;
 		}
 
@@ -1052,12 +1633,15 @@ public partial class FindBar
 			return true;
 		}
 
+		if (IsDropDownKey(key, control, shift, alt) && OpenDropDownOf(source))
+			return true;
+
 		if (key == Key.Tab && !control && !alt)
 			return MoveFocus(backwards: shift);
 
 		if (key == Key.Enter && control && alt)
 		{
-			_ = ReplaceAll();
+			_ = ReplaceAllAsync();
 			return true;
 		}
 
@@ -1068,9 +1652,9 @@ public partial class FindBar
 				return false;
 
 			if (source == KeySourceKind.ReplaceBox)
-				_ = ReplaceCurrent();
+				_ = ReplaceCurrentAsync();
 			else
-				_ = Step(forward: !shift);
+				_ = StepAsync(forward: !shift);
 
 			return true;
 		}
@@ -1097,8 +1681,7 @@ public partial class FindBar
 				break;
 
 			case Key.L:
-				Assign(() => SelectionScopeOn = !SelectionScopeOn);
-				HandleScopeToggled();
+				ChooseScopeByUser(Scope == FindScopeKind.Selection ? FindScopeKind.CurrentDocument : FindScopeKind.Selection);
 
 				return true;
 
@@ -1111,8 +1694,38 @@ public partial class FindBar
 		return true;
 	}
 
-	// The order of the find widget of Visual Studio Code, which neither engine's own tab order produces from the nested panels of the template.
-	// A control that is hidden or disabled is skipped, so the replace controls drop out while the replace row is hidden.
+	// Alt+Down and F4 open the list of the control that has the focus, as they do in a combo box.
+	internal static bool IsDropDownKey(Key key, bool control, bool shift, bool alt) => !control && !shift && ((alt && key == Key.Down) || (!alt && key == Key.F4));
+
+	// The recent texts of a box, or the menu of the find next button. The list of scopes is a combo box, which opens itself.
+	private bool OpenDropDownOf(KeySourceKind source)
+	{
+		switch (source)
+		{
+			case KeySourceKind.FindBox:
+				ShowHistory(replace: false);
+
+				return true;
+
+			case KeySourceKind.ReplaceBox:
+				ShowHistory(replace: true);
+
+				return true;
+
+			default:
+				if (_parts?.Next is not { } next || !HasFocusWithin(next))
+					return false;
+
+				ShowNextMenu();
+
+				return true;
+		}
+	}
+
+	// The order of the find widget of Visual Studio, which neither engine's own tab order produces from the nested panels of the template: the query box and
+	// the find next button, the close button, the replace box and its buttons, the switches, the list of scopes, and last the chevron. The clear button, the
+	// history buttons and the arrow of the split button take the mouse and the keys above, so they are no stops. A control that is hidden or disabled is
+	// skipped, so the replace controls drop out while the replace row is hidden.
 	internal bool MoveFocus(bool backwards)
 	{
 		if (_parts is not { } parts)
@@ -1120,19 +1733,18 @@ public partial class FindBar
 
 		Control?[] order =
 		[
-			_replaceToggle,
 			FindBoxPart,
+			parts.Next,
+			parts.Close,
 			ReplaceBoxPart,
+			parts.Replace,
+			parts.ReplaceAll,
 			MatchCasePart,
 			_matchWholeWord,
 			_useRegex,
 			_preserveCase,
-			parts.Previous,
-			parts.Next,
-			_selectionScope,
-			parts.Close,
-			parts.Replace,
-			parts.ReplaceAll,
+			_scopeBox,
+			_replaceToggle,
 		];
 
 		List<Control> reachable = [.. order.OfType<Control>().Where(CanTakeFocus)];
@@ -1163,21 +1775,29 @@ public partial class FindBar
 
 		internal ToggleButton? PreserveCase { get; init; }
 
-		internal ToggleButton? SelectionScope { get; init; }
-
 		internal ToggleButton? ReplaceToggle { get; init; }
 
 		internal TextBlock? Summary { get; init; }
 
-		internal Control? Previous { get; init; }
-
 		internal Control? Next { get; init; }
 
+		internal Control? NextMenu { get; init; }
+
 		internal Control? Close { get; init; }
+
+		internal Control? ClearFind { get; init; }
+
+		internal Control? FindHistoryButton { get; init; }
+
+		internal Control? ReplaceHistoryButton { get; init; }
 
 		internal Control? Replace { get; init; }
 
 		internal Control? ReplaceAll { get; init; }
+
+		internal ComboBox? Scope { get; init; }
+
+		internal Control? ResizeGrip { get; init; }
 	}
 
 	/// <summary>The control a key stroke reached, which decides what Enter does.</summary>

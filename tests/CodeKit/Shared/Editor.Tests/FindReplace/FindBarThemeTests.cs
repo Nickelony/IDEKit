@@ -9,6 +9,7 @@ using Brush = Avalonia.Media.IBrush;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
@@ -33,6 +34,21 @@ public sealed class FindBarThemeTests
 #endif
 
 	private static Brush CreateBrush(Color color) => new SolidColorBrush(color);
+
+	// The background that a box shows: its own on Avalonia, and the frame around it on WPF, where the box itself is transparent.
+	private static Brush? SurfaceOf(TextBox box)
+	{
+#if AVALONIA
+		return box.Background;
+#else
+		DependencyObject? parent = VisualTreeHelper.GetParent(box);
+
+		while (parent is not null and not Border)
+			parent = VisualTreeHelper.GetParent(parent);
+
+		return (parent as Border)?.Background;
+#endif
+	}
 
 	private static Color ResourceColorOf(FindBar bar, object key)
 	{
@@ -106,7 +122,7 @@ public sealed class FindBarThemeTests
 			Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(bar.Background));
 			Assert.AreEqual(Color.FromRgb(0x1F, 0x1F, 0x1F), ColorOf(bar.Foreground));
 			Assert.AreEqual(Color.FromRgb(0xC8, 0xC8, 0xC8), ColorOf(bar.BorderBrush));
-			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(bar.FindBoxPart!.Background));
+			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(SurfaceOf(bar.FindBoxPart!)));
 		}
 	}
 
@@ -123,7 +139,7 @@ public sealed class FindBarThemeTests
 
 			// Non-text contrast of a boundary, which the box needs against the bar around it and against its own background.
 			Assert.IsGreaterThanOrEqualTo(3.0, ContrastRatio(edge, ColorOf(bar.Background)));
-			Assert.IsGreaterThanOrEqualTo(3.0, ContrastRatio(edge, ColorOf(bar.FindBoxPart!.Background)));
+			Assert.IsGreaterThanOrEqualTo(3.0, ContrastRatio(edge, ColorOf(SurfaceOf(bar.FindBoxPart!))));
 		}
 	}
 
@@ -140,8 +156,8 @@ public sealed class FindBarThemeTests
 
 		using (TestHost.Realize(bar))
 		{
-			Assert.AreSame(input, bar.FindBoxPart!.Background);
-			Assert.AreSame(input, bar.ReplaceBoxPart!.Background);
+			Assert.AreSame(input, SurfaceOf(bar.FindBoxPart!));
+			Assert.AreSame(input, SurfaceOf(bar.ReplaceBoxPart!));
 			Assert.AreSame(background, bar.Background);
 		}
 	}

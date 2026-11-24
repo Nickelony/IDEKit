@@ -283,7 +283,7 @@ public static class FileSearchOperations
 
 		return TryFindMatches(text, FileSearchMatcher.CreateRegex(query), limit: query.MaxMatches, out List<FileSearchMatch> matches, out _)
 			? matches
-			: throw new RegexMatchTimeoutException(string.Empty, query.Text, TimeSpan.Zero);
+			: throw new RegexMatchTimeoutException(string.Empty, string.Empty, TimeSpan.Zero);
 	}
 
 	/// <summary>Finds every match of the query in a text and pairs it with its replacement.</summary>

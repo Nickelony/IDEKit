@@ -195,19 +195,9 @@ public static class EditorResourceKeys
 	public static ResourceKey FindBarPreserveCaseIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarPreserveCaseIconGeometry));
 
 	/// <summary>
-	/// The icon of the button that steps to the previous match, as a <c>Geometry</c> in a box of 16 by 16.
-	/// </summary>
-	public static ResourceKey FindBarPreviousIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarPreviousIconGeometry));
-
-	/// <summary>
 	/// The icon of the button that steps to the next match, as a <c>Geometry</c> in a box of 16 by 16.
 	/// </summary>
 	public static ResourceKey FindBarNextIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarNextIconGeometry));
-
-	/// <summary>
-	/// The icon of the switch that limits the search to the selection, as a <c>Geometry</c> in a box of 16 by 16.
-	/// </summary>
-	public static ResourceKey FindBarSelectionScopeIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarSelectionScopeIconGeometry));
 
 	/// <summary>The icon of the button that closes the bar, as a <c>Geometry</c> in a box of 16 by 16.</summary>
 	public static ResourceKey FindBarCloseIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarCloseIconGeometry));
@@ -231,6 +221,19 @@ public static class EditorResourceKeys
 	/// by 16.
 	/// </summary>
 	public static ResourceKey FindBarReplaceExpandedIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarReplaceExpandedIconGeometry));
+
+	/// <summary>
+	/// The narrowest width of the find bar, as a <c>double</c> in device-independent pixels; the bar is this wide until the user drags the resize grip.
+	/// </summary>
+	public static ResourceKey FindBarMinWidth { get; } = Create(typeof(FindBar), nameof(FindBarMinWidth));
+
+	/// <summary>
+	/// The icon of a button that opens a list below it (the recent texts of a box, and the menu of the split button), as a <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarDropDownIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarDropDownIconGeometry));
+
+	/// <summary>The icon of the grip at the bottom left corner that sets the width of the bar, as a <c>Geometry</c> in a box of 16 by 16.</summary>
+	public static ResourceKey FindBarResizeGripIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarResizeGripIconGeometry));
 
 	/// <summary>
 	/// The color of the match counter while it reports a problem, such as no results or an invalid pattern.
@@ -461,6 +464,40 @@ public static class EditorResourceKeys
 	/// for a dark look.
 	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/Dark.xaml");
+
+	/// <summary>
+	/// The style of a push button of the find bar (find next, close, replace, replace all, and the buttons inside the boxes), a <c>Style</c> whose target type is
+	/// <c>Button</c>.
+	/// </summary>
+	/// <remarks>
+	/// The default style is flat and square, 22 pixels high. A host that has a button style of its own for the toolbars of its application maps this key to it, so the
+	/// bar looks like the rest of the application and never draws a rounded corner of its own.
+	/// </remarks>
+	public static ResourceKey FindBarButtonStyle { get; } = Create(typeof(FindBar), nameof(FindBarButtonStyle));
+
+	/// <summary>
+	/// The style of a switch of the find bar (match case, whole word, regular expression, preserve case, and the chevron of the replace row), a <c>Style</c>
+	/// whose target type is <c>ToggleButton</c>.
+	/// </summary>
+	/// <remarks>The default style is flat and square; a checked switch takes the colors of <see cref="FindBarToggleBackgroundChecked"/>.</remarks>
+	public static ResourceKey FindBarToggleButtonStyle { get; } = Create(typeof(FindBar), nameof(FindBarToggleButtonStyle));
+
+	/// <summary>The style of the boxes of the find bar, a <c>Style</c> whose target type is <c>TextBox</c>.</summary>
+	/// <remarks>
+	/// The frame around a box draws its border and its focus, so the style of the box itself has none. The default style is square and transparent over the frame.
+	/// </remarks>
+	public static ResourceKey FindBarInputStyle { get; } = Create(typeof(FindBar), nameof(FindBarInputStyle));
+
+	/// <summary>The style of the list of scopes of the find bar, a <c>Style</c> whose target type is <c>ComboBox</c>.</summary>
+	public static ResourceKey FindBarComboBoxStyle { get; } = Create(typeof(FindBar), nameof(FindBarComboBoxStyle));
+
+	/// <summary>
+	/// The style of the arrow of the split button of the find bar, which opens the menu of find next, find previous and find all, a <c>Style</c> whose target type
+	/// is <c>Button</c>.
+	/// </summary>
+	/// <remarks>The main part of the split button takes <see cref="FindBarButtonStyle"/>.</remarks>
+	public static ResourceKey FindBarSplitButtonStyle { get; } = Create(typeof(FindBar), nameof(FindBarSplitButtonStyle));
+
 #endif // AVALONIA
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself. A base type lends the key its name without

@@ -74,24 +74,29 @@ public sealed class FindBarToggleTests
 	}
 
 	[TestMethod]
-	public void Toggle_OnTheFindInSelectionSwitch_LimitsTheSearchToTheSelection()
+	public void Choose_TheSelectionEntryOfTheScopeList_LimitsTheSearchToTheSelectionAndRaisesInputChangedOnce()
 	{
-		var editor = TestHost.CreateEditor("a a a a");
+		var editor = TestHost.CreateEditor("a a\na a");
 		var bar = new FindBar(editor);
 
 		using (TestHost.Realize(bar))
 		{
 			bar.Open(showReplace: false);
 			bar.Query = new FindQuery("a");
-			editor.Select(0, 3);
 
-			ToggleButton toggle = PartOf(bar, FindBar.SelectionScopePartName);
+			// The selection spans two lines, which is what offers the scope.
+			editor.Select(0, 5);
 
-			ToggleOf(toggle).Toggle();
+			ComboBox combo = ScopeOf(bar);
+			var selection = (FindScopeItem)combo.Items.Cast<object>().Single(item => ((FindScopeItem)item).Kind == FindScopeKind.Selection);
+			int raised = 0;
 
-			Assert.IsTrue(toggle.IsChecked == true, "The switch is on.");
+			bar.InputChanged += (_, _) => raised++;
+			combo.SelectedItem = selection;
+
+			Assert.AreEqual(1, raised, "One choice raises one event.");
 			Assert.IsTrue(bar.LimitsToSelection);
-			Assert.HasCount(2, bar.Controller.Matches, "The scope follows the switch.");
+			Assert.HasCount(3, bar.Controller.Matches, "The scope follows the choice.");
 		}
 	}
 
@@ -171,7 +176,9 @@ public sealed class FindBarToggleTests
 
 			Assert.AreEqual(0, raised, "An assigned scope raises no event.");
 			Assert.HasCount(2, bar.Controller.Matches);
-			Assert.IsTrue(PartOf(bar, FindBar.SelectionScopePartName).IsChecked == true, "The switch follows the scope.");
+			ComboBox combo = ScopeOf(bar);
+
+			Assert.AreEqual(FindScopeKind.Selection, ((FindScopeItem)combo.SelectedItem!).Kind, "The scope list follows the scope.");
 		}
 	}
 
@@ -225,6 +232,13 @@ public sealed class FindBarToggleTests
 		bar.GetVisualDescendants().OfType<ToggleButton>().Single(element => element.Name == name);
 #else
 		(ToggleButton)bar.Template.FindName(name, bar);
+#endif
+
+	private static ComboBox ScopeOf(FindBar bar) =>
+#if AVALONIA
+		bar.GetVisualDescendants().OfType<ComboBox>().Single(element => element.Name == FindBar.ScopePartName);
+#else
+		(ComboBox)bar.Template.FindName(FindBar.ScopePartName, bar);
 #endif
 
 	private static IToggleProvider ToggleOf(Control element) =>

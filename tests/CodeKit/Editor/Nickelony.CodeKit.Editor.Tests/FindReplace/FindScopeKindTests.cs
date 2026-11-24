@@ -23,5 +23,5 @@ public sealed class FindScopeKindTests
 	}
 
 	[TestMethod]
-	public void FindScopeOption_ShowsItsLabel() => Assert.AreEqual("Current block (Level)", new FindScopeOption(FindScopeKind.CurrentBlock, "Current block (Level)").ToString());
+	public void FindScopeItem_ShowsItsLabel() => Assert.AreEqual("Current block (Level)", new FindScopeItem(FindScopeKind.CurrentBlock, "Current block (Level)").ToString());
 }

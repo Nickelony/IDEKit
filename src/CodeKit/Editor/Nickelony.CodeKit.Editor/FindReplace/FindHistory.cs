@@ -16,20 +16,24 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </remarks>
 public sealed class FindHistory
 {
-	/// <summary>The number of texts that a history holds unless its creator chose another count.</summary>
-	public const int DefaultCapacity = 20;
-
 	private readonly List<string> _items = [];
+
+	/// <summary>Creates an empty history that holds <see cref="DefaultCapacity"/> texts.</summary>
+	public FindHistory()
+		: this(DefaultCapacity) { }
 
 	/// <summary>Creates an empty history.</summary>
 	/// <param name="capacity">The most texts that the history holds.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="capacity"/> is less than one.</exception>
-	public FindHistory(int capacity = DefaultCapacity)
+	public FindHistory(int capacity)
 	{
 		ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
 
 		Capacity = capacity;
 	}
+
+	/// <summary>The number of texts that a history holds unless its creator chose another count.</summary>
+	public static int DefaultCapacity { get; } = 20;
 
 	/// <summary>Raised after the held texts changed.</summary>
 	public event EventHandler? Changed;

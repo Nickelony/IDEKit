@@ -1,0 +1,684 @@
+using Nickelony.CodeKit.Editor.FindReplace;
+using Nickelony.CodeKit.Text;
+#if AVALONIA
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.FindReplace;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Covers what the find bar does with the application around it: the scopes it lists (the block around the caret, the selection, the document,
+/// the open documents and the project), the steps that leave a document, the lists of results, the replacement past one document, the history of
+/// the boxes, and the state that one bar hands to the next.
+/// </summary>
+[STATestClass]
+public sealed class FindBarHostTests
+{
+	private const string Sections = "[Level]\nfoo one\nfoo two\n[Options]\nfoo three\nbar\n";
+
+	private sealed class FakeHost(params FindScopeKind[] supported) : IFindHost
+	{
+		public FindBlock? Block { get; set; }
+
+		public bool StepResult { get; set; }
+
+		public int ReplaceResult { get; set; } = 7;
+
+		public List<(FindScopeKind Kind, FindBarState State, bool Forward)> Steps { get; } = [];
+
+		public List<(FindScopeKind Kind, FindBarState State, TextRange? Range)> FindAlls { get; } = [];
+
+		public List<(FindScopeKind Kind, FindBarState State)> ReplaceAlls { get; } = [];
+
+		public bool Supports(FindScopeKind kind) => supported.Contains(kind);
+
+		public FindBlock? GetBlock(int offset) => Block is { } block && offset >= block.Range.Offset && offset <= block.Range.EndOffset ? block : null;
+
+		public Task<bool> StepAsync(FindScopeKind kind, FindBarState state, bool forward)
+		{
+			Steps.Add((kind, state, forward));
+
+			return Task.FromResult(StepResult);
+		}
+
+		public Task FindAllAsync(FindScopeKind kind, FindBarState state, TextRange? range)
+		{
+			FindAlls.Add((kind, state, range));
+
+			return Task.CompletedTask;
+		}
+
+		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state)
+		{
+			ReplaceAlls.Add((kind, state));
+
+			return Task.FromResult(ReplaceResult);
+		}
+	}
+
+	private static FindBlock Options(string text) => new("Options", new TextRange(text.IndexOf("[Options]", StringComparison.Ordinal), text.Length - text.IndexOf("[Options]", StringComparison.Ordinal)));
+
+	private static FindBlock Level(string text) => new("Level", new TextRange(0, text.IndexOf("[Options]", StringComparison.Ordinal)));
+
+	[TestMethod]
+	public void ScopeItems_WithoutAHost_ListTheDocumentAndTheSelectionOfSeveralLines()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+
+			Assert.AreSequenceEqual(["Current document"], bar.ScopeItems.Select(static option => option.Label));
+
+			editor.Select(0, 12);
+
+			Assert.AreSequenceEqual(
+				[FindScopeKind.Selection, FindScopeKind.CurrentDocument],
+				bar.ScopeItems.Select(static option => option.Kind)
+			);
+
+			editor.Select(1, 3);
+
+			Assert.AreSequenceEqual([FindScopeKind.CurrentDocument], bar.ScopeItems.Select(static option => option.Kind), "One line is no selection scope.");
+		}
+	}
+
+	[TestMethod]
+	public void ScopeItems_WithAHost_ListTheBlockByNameAndTheScopesPastTheDocument()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments, FindScopeKind.Project) { Block = Level(Sections) };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			editor.CaretOffset = 3;
+
+			bar.Open(showReplace: false);
+
+			Assert.AreSequenceEqual(
+				["Current block (Level)", "Current document", "All open documents", "Current project"],
+				bar.ScopeItems.Select(static option => option.Label)
+			);
+
+			Assert.AreSequenceEqual(
+				[FindScopeKind.CurrentBlock, FindScopeKind.CurrentDocument, FindScopeKind.OpenDocuments, FindScopeKind.Project],
+				bar.ScopeItems.Select(static option => option.Kind)
+			);
+		}
+	}
+
+	[TestMethod]
+	public void ScopeItems_TheBlockEntryIsHiddenWhereNoBlockSurroundsTheCaret_AndFollowsTheCaretBetweenBlocks()
+	{
+		TextEditor editor = TestHost.CreateEditor("before\n" + Sections);
+		var host = new FakeHost { Block = Options("before\n" + Sections) };
+		var bar = new FindBar(editor) { Host = host };
+		int raised = 0;
+
+		bar.ScopeItemsChanged += (_, _) => raised++;
+
+		using (TestHost.Realize(bar))
+		{
+			editor.CaretOffset = 1;
+
+			bar.Open(showReplace: false);
+
+			Assert.DoesNotContain(FindScopeKind.CurrentBlock, bar.ScopeItems.Select(static option => option.Kind));
+
+			raised = 0;
+			editor.CaretOffset = editor.Document.Text.IndexOf("foo three", StringComparison.Ordinal);
+
+			Assert.AreEqual("Current block (Options)", bar.ScopeItems[0].Label);
+			Assert.IsGreaterThan(0, raised, "A change of the entries is reported.");
+		}
+	}
+
+	[TestMethod]
+	public void ScopeItems_WithAHostThatOffersNeitherScope_LeaveThemOut()
+	{
+		var bar = new FindBar(TestHost.CreateEditor(Sections)) { Host = new FakeHost(FindScopeKind.OpenDocuments) };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+
+			Assert.AreSequenceEqual(
+				[FindScopeKind.CurrentDocument, FindScopeKind.OpenDocuments],
+				bar.ScopeItems.Select(static option => option.Kind)
+			);
+		}
+	}
+
+	[TestMethod]
+	public void Scope_TheBlock_LimitsTheMatchesToItAndFollowsEditsInFrontOfIt()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor) { Host = new FakeHost { Block = Options(Sections) } };
+
+		using (TestHost.Realize(bar))
+		{
+			editor.CaretOffset = Sections.IndexOf("foo three", StringComparison.Ordinal);
+
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+
+			Assert.HasCount(3, bar.Controller.Matches);
+
+			bar.Scope = FindScopeKind.CurrentBlock;
+
+			Assert.AreEqual(FindScopeKind.CurrentBlock, bar.Scope);
+			Assert.HasCount(1, bar.Controller.Matches);
+
+			editor.Document.Insert(0, "foo foo\n");
+			bar.ReplaceText = "X";
+
+			Assert.AreEqual(1, bar.ReplaceAll(), "Only the block is replaced.");
+			Assert.AreEqual("foo foo\n[Level]\nfoo one\nfoo two\n[Options]\nX three\nbar\n", editor.Document.Text);
+		}
+	}
+
+	[TestMethod]
+	public void Scope_ABlockThatTheHostDoesNotKnow_ChoosesTheDocument()
+	{
+		var bar = new FindBar(TestHost.CreateEditor(Sections)) { Host = new FakeHost() };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+
+			bar.Scope = FindScopeKind.CurrentBlock;
+			Assert.AreEqual(FindScopeKind.CurrentDocument, bar.Scope);
+
+			bar.Scope = FindScopeKind.Project;
+			Assert.AreEqual(FindScopeKind.CurrentDocument, bar.Scope, "A scope the host does not offer is not chosen.");
+		}
+	}
+
+	[TestMethod]
+	public void Scope_TheSelection_LimitsTheMatchesToTheSelectedLines()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+
+			editor.Select(Sections.IndexOf("foo one", StringComparison.Ordinal), "foo one\nfoo two".Length);
+
+			bar.Scope = FindScopeKind.Selection;
+
+			Assert.AreEqual(FindScopeKind.Selection, bar.Scope);
+			Assert.IsTrue(bar.LimitsToSelection);
+			Assert.HasCount(2, bar.Controller.Matches);
+
+			bar.Scope = FindScopeKind.CurrentDocument;
+
+			Assert.IsFalse(bar.LimitsToSelection);
+			Assert.HasCount(3, bar.Controller.Matches);
+		}
+	}
+
+	[TestMethod]
+	public void Open_AfterClose_StartsOnTheDocumentAndNotOnTheScopeOfTheLastSearch()
+	{
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { Block = Level(Sections) };
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+
+			bar.Scope = FindScopeKind.OpenDocuments;
+			Assert.AreEqual(FindScopeKind.OpenDocuments, bar.Scope);
+
+			bar.Close();
+			bar.Open(showReplace: false);
+
+			Assert.AreEqual(FindScopeKind.CurrentDocument, bar.Scope);
+		}
+	}
+
+	[TestMethod]
+	public void Open_WithSeveralLinesSelected_StartsOnTheSelection()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			editor.Select(0, 16);
+
+			bar.Open(showReplace: false);
+
+			Assert.AreEqual(FindScopeKind.Selection, bar.Scope);
+		}
+	}
+
+	[TestMethod]
+	public void Open_WhereWordSeedingIsOn_TakesTheWordAtTheCaret_AndOtherwiseLeavesTheQuery()
+	{
+		TextEditor editor = TestHost.CreateEditor("alpha beta_2 gamma");
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			editor.CaretOffset = 9;
+
+			bar.Open(showReplace: false);
+
+			Assert.AreEqual(string.Empty, bar.Query.Text, "The seeding is off by default.");
+
+			bar.Close();
+
+			bar.SeedsFromWordAtCaret = true;
+			bar.Open(showReplace: false);
+
+			Assert.AreEqual("beta_2", bar.Query.Text);
+		}
+	}
+
+	[TestMethod]
+	public async Task FindNextAsync_WhereAMatchFollowsInTheDocument_NeverAsksTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments);
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.CaretOffset = 0;
+
+			Assert.IsTrue(await bar.FindNextAsync());
+			Assert.IsEmpty(host.Steps);
+			Assert.AreEqual(Sections.IndexOf("foo two", StringComparison.Ordinal), editor.SelectionStart, "The first match was selected by the query, and the step moves on.");
+		}
+	}
+
+	[TestMethod]
+	public async Task FindNextAsync_PastTheLastMatchOfTheDocument_LeavesForTheNextDocumentOfTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { StepResult = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			int last = Sections.LastIndexOf("foo", StringComparison.Ordinal);
+
+			editor.Select(last, 3);
+
+			Assert.IsTrue(await bar.FindNextAsync());
+
+			(FindScopeKind kind, FindBarState state, bool forward) = host.Steps.Single();
+
+			Assert.AreEqual(FindScopeKind.OpenDocuments, kind);
+			Assert.IsTrue(forward);
+			Assert.AreEqual(new FindQuery("foo"), state.Query);
+			Assert.AreEqual(last, editor.SelectionStart, "The selection stays where the host takes over.");
+		}
+	}
+
+	[TestMethod]
+	public async Task FindPreviousAsync_BeforeTheFirstMatchOfTheDocument_LeavesForThePreviousDocumentOfTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.Project) { StepResult = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.Project;
+
+			editor.Select(Sections.IndexOf("foo", StringComparison.Ordinal), 3);
+
+			Assert.IsTrue(await bar.FindPreviousAsync());
+
+			(FindScopeKind kind, _, bool forward) = host.Steps.Single();
+
+			Assert.AreEqual(FindScopeKind.Project, kind);
+			Assert.IsFalse(forward);
+		}
+	}
+
+	[TestMethod]
+	public async Task FindNextAsync_WhenNoOtherDocumentHasAMatch_WrapsInTheDocument()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { StepResult = false };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.Select(Sections.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			Assert.IsTrue(await bar.FindNextAsync());
+			Assert.HasCount(1, host.Steps);
+			Assert.AreEqual(Sections.IndexOf("foo", StringComparison.Ordinal), editor.SelectionStart);
+		}
+	}
+
+	[TestMethod]
+	public async Task FindNextAsync_InADocument_WithoutAMatch_AsksTheHostForTheNextDocument()
+	{
+		TextEditor editor = TestHost.CreateEditor("nothing here");
+		var host = new FakeHost(FindScopeKind.Project) { StepResult = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.Project;
+
+			Assert.IsTrue(await bar.FindNextAsync());
+			Assert.HasCount(1, host.Steps);
+		}
+	}
+
+	[TestMethod]
+	public async Task FindNextAsync_InAScopeInsideTheDocument_NeverAsksTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments);
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+
+			editor.Select(Sections.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			Assert.IsTrue(await bar.FindNextAsync());
+			Assert.IsEmpty(host.Steps);
+		}
+	}
+
+	[TestMethod]
+	public async Task FindAllAsync_SendsTheScopeAndTheStateToTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.Project) { Block = Level(Sections) };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			editor.CaretOffset = 3;
+
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo", MatchCase: true);
+			bar.ReplaceText = "baz";
+
+			await bar.FindAllAsync();
+
+			(FindScopeKind kind, FindBarState state, TextRange? range) = host.FindAlls.Last();
+
+			Assert.AreEqual(FindScopeKind.CurrentDocument, kind);
+			Assert.IsNull(range);
+			Assert.AreEqual(new FindQuery("foo", MatchCase: true), state.Query);
+			Assert.AreEqual("baz", state.ReplaceText);
+			Assert.IsTrue(state.ShowReplace);
+
+			bar.Scope = FindScopeKind.CurrentBlock;
+
+			await bar.FindAllAsync();
+
+			(kind, _, range) = host.FindAlls.Last();
+
+			Assert.AreEqual(FindScopeKind.CurrentBlock, kind);
+			Assert.AreEqual(Level(Sections).Range, range);
+
+			bar.Scope = FindScopeKind.Project;
+
+			await bar.FindAllAsync();
+
+			Assert.AreEqual(FindScopeKind.Project, host.FindAlls.Last().Kind);
+			Assert.IsNull(host.FindAlls.Last().Range);
+			Assert.HasCount(3, host.FindAlls);
+		}
+	}
+
+	[TestMethod]
+	public async Task FindAllAsync_WithoutAHostOrAQuery_ListsNothing()
+	{
+		var host = new FakeHost();
+		var withHost = new FindBar(TestHost.CreateEditor(Sections)) { Host = host };
+		var withoutHost = new FindBar(TestHost.CreateEditor(Sections));
+
+		using (TestHost.Realize(withHost))
+		using (TestHost.Realize(withoutHost))
+		{
+			withHost.Open(showReplace: false);
+			withoutHost.Open(showReplace: false);
+			withoutHost.Query = new FindQuery("foo");
+
+			await withHost.FindAllAsync();
+			await withoutHost.FindAllAsync();
+
+			Assert.IsEmpty(host.FindAlls, "An empty query lists nothing.");
+		}
+	}
+
+	[TestMethod]
+	public async Task ReplaceAllAsync_InAScopePastTheDocument_IsTheWorkOfTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { ReplaceResult = 12 };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "baz";
+			bar.PreserveCase = true;
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			Assert.AreEqual(12, await bar.ReplaceAllAsync());
+
+			(FindScopeKind kind, FindBarState state) = host.ReplaceAlls.Single();
+
+			Assert.AreEqual(FindScopeKind.OpenDocuments, kind);
+			Assert.AreEqual("baz", state.ReplaceText);
+			Assert.IsTrue(state.PreserveCase);
+			Assert.AreEqual(Sections, editor.Document.Text, "The host decides what changes, and asks first.");
+		}
+	}
+
+	[TestMethod]
+	public async Task ReplaceAllAsync_InTheDocument_ReplacesThereAsOneUndoStepAndLeavesTheHostOut()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments);
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "baz";
+
+			Assert.AreEqual(3, await bar.ReplaceAllAsync());
+			Assert.IsEmpty(host.ReplaceAlls);
+			Assert.AreEqual(Sections.Replace("foo", "baz", StringComparison.Ordinal), editor.Document.Text);
+
+			editor.Undo();
+
+			Assert.AreEqual(Sections, editor.Document.Text, "Replace All is one step of the undo stack.");
+		}
+	}
+
+	[TestMethod]
+	public async Task ReplaceCurrentAsync_InAScopePastTheDocument_ReplacesAndThenLeavesTheDocumentWhenNoMatchFollows()
+	{
+		const string text = "foo bar";
+
+		TextEditor editor = TestHost.CreateEditor(text);
+		var host = new FakeHost(FindScopeKind.Project) { StepResult = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "baz";
+			bar.Scope = FindScopeKind.Project;
+
+			editor.Select(0, 3);
+
+			Assert.IsTrue(await bar.ReplaceCurrentAsync());
+			Assert.AreEqual("baz bar", editor.Document.Text);
+			Assert.HasCount(1, host.Steps);
+			Assert.IsTrue(host.Steps[0].Forward);
+		}
+	}
+
+	[TestMethod]
+	public void History_RecordsTheQueryOfAStepAndTheTextOfAReplacementNewestFirst()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: true);
+
+			bar.Query = new FindQuery("foo");
+			bar.FindNext();
+
+			bar.Query = new FindQuery("bar");
+			bar.FindNext();
+
+			bar.ReplaceText = "x";
+			bar.ReplaceCurrent();
+
+			bar.ReplaceText = "y";
+			bar.ReplaceAll();
+
+			Assert.AreSequenceEqual(["bar", "foo"], bar.SearchHistory.Items);
+			Assert.AreSequenceEqual(["y", "x"], bar.ReplaceHistory.Items);
+		}
+	}
+
+	[TestMethod]
+	public void History_IsSharedByBarsThatShareIt_AndHoldsTwentyTexts()
+	{
+		var search = new FindHistory();
+		var replace = new FindHistory();
+		var first = new FindBar(TestHost.CreateEditor(Sections)) { SearchHistory = search, ReplaceHistory = replace };
+		var second = new FindBar(TestHost.CreateEditor(Sections)) { SearchHistory = search, ReplaceHistory = replace };
+
+		using (TestHost.Realize(first))
+		using (TestHost.Realize(second))
+		{
+			first.Open(showReplace: false);
+			second.Open(showReplace: false);
+
+			for (int i = 0; i < 25; i++)
+			{
+				(i % 2 == 0 ? first : second).Query = new FindQuery("foo" + i);
+				(i % 2 == 0 ? first : second).FindNext();
+			}
+
+			Assert.HasCount(20, search.Items);
+			Assert.AreEqual("foo24", search.Items[0]);
+			Assert.AreSequenceEqual(search.Items, first.SearchHistory.Items);
+			Assert.IsEmpty(replace.Items);
+		}
+	}
+
+	[TestMethod]
+	public void History_AssignedNull_IsRejected()
+	{
+		var bar = new FindBar(TestHost.CreateEditor(Sections));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => bar.SearchHistory = null!);
+		Assert.ThrowsExactly<ArgumentNullException>(() => bar.ReplaceHistory = null!);
+	}
+
+	[TestMethod]
+	public void Adopt_TakesTheStateOfAnotherBar_AndSelectsTheFirstMatchOrTheLastOne()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments);
+		var bar = new FindBar(editor) { Host = host };
+		var state = new FindBarState(new FindQuery("FOO", MatchCase: false), "baz", PreserveCase: true, FindScopeKind.OpenDocuments, ShowReplace: true);
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Adopt(state, fromEnd: false, focusQueryBox: false);
+
+			Assert.IsTrue(bar.IsOpen);
+			Assert.AreEqual(state, bar.State);
+			Assert.IsTrue(bar.IsReplaceVisible);
+			Assert.AreEqual(Sections.IndexOf("foo", StringComparison.Ordinal), editor.SelectionStart);
+
+			bar.Adopt(state, fromEnd: true, focusQueryBox: false);
+
+			Assert.AreEqual(Sections.LastIndexOf("foo", StringComparison.Ordinal), editor.SelectionStart);
+			Assert.AreEqual(3, editor.SelectionLength);
+		}
+	}
+
+	[TestMethod]
+	public void Adopt_AScopePastTheDocumentThatTheHostDoesNotOffer_StartsOnTheDocument()
+	{
+		var bar = new FindBar(TestHost.CreateEditor(Sections));
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Adopt(new FindBarState(new FindQuery("foo"), string.Empty, PreserveCase: false, FindScopeKind.Project), fromEnd: false, focusQueryBox: false);
+
+			Assert.AreEqual(FindScopeKind.CurrentDocument, bar.Scope);
+		}
+	}
+
+	[TestMethod]
+	public void Host_WithdrawnWhileItsScopeIsChosen_FallsBackToTheDocument()
+	{
+		var bar = new FindBar(TestHost.CreateEditor(Sections)) { Host = new FakeHost(FindScopeKind.Project) };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+
+			bar.Scope = FindScopeKind.Project;
+			Assert.AreEqual(FindScopeKind.Project, bar.Scope);
+
+			bar.Host = null;
+
+			Assert.AreEqual(FindScopeKind.CurrentDocument, bar.Scope);
+			Assert.AreSequenceEqual([FindScopeKind.CurrentDocument], bar.ScopeItems.Select(static option => option.Kind));
+		}
+	}
+}

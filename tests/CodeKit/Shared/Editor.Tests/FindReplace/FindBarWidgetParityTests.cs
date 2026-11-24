@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers what the find bar shows like the find widget of Visual Studio Code: the placeholders of its boxes, the counter and its colors,
+/// Covers what the find bar shows like the find widget of Visual Studio: the placeholders of its boxes, the counter and its colors,
 /// the controls that are disabled while they have nothing to act on, the tooltips with their keys, the chevron and the order of the focus.
 /// </summary>
 [STATestClass]
@@ -35,19 +35,18 @@ public sealed class FindBarWidgetParityTests
 	// The order of the focus in the find widget when the replace row is shown, by the name of the part.
 	private static readonly string[] s_focusOrder =
 	[
-		FindBar.ReplaceTogglePartName,
 		FindBar.FindInputPartName,
+		FindBar.NextPartName,
+		FindBar.ClosePartName,
 		FindBar.ReplaceInputPartName,
+		FindBar.ReplacePartName,
+		FindBar.ReplaceAllPartName,
 		FindBar.MatchCasePartName,
 		FindBar.MatchWholeWordPartName,
 		FindBar.UseRegexPartName,
 		FindBar.PreserveCasePartName,
-		FindBar.PreviousPartName,
-		FindBar.NextPartName,
-		FindBar.SelectionScopePartName,
-		FindBar.ClosePartName,
-		FindBar.ReplacePartName,
-		FindBar.ReplaceAllPartName,
+		FindBar.ScopePartName,
+		FindBar.ReplaceTogglePartName,
 	];
 
 	private static Control PartOf(FindBar bar, string name) =>
@@ -145,21 +144,22 @@ public sealed class FindBarWidgetParityTests
 			bar.Query = new FindQuery(string.Empty);
 			Settle(window);
 
-			Assert.IsTrue(IsPlaceholderShown(PartOf(bar, FindBar.FindInputPartName)), "An empty query box shows its placeholder.");
+			Assert.IsTrue(IsPlaceholderShown(bar), "An empty query box shows its placeholder.");
 
 			bar.Query = new FindQuery("foo");
 			Settle(window);
 
-			Assert.IsFalse(IsPlaceholderShown(PartOf(bar, FindBar.FindInputPartName)), "A box with a query shows none.");
+			Assert.IsFalse(IsPlaceholderShown(bar), "A box with a query shows none.");
 		}
 	}
 
-	private static bool IsPlaceholderShown(Control box)
+	// The placeholder of the query box: a part of the template of the box on Avalonia, and a text over the box in the template of the bar on WPF.
+	private static bool IsPlaceholderShown(FindBar bar)
 	{
 #if AVALONIA
-		return box.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "Placeholder").IsVisible;
+		return PartOf(bar, FindBar.FindInputPartName).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "Placeholder").IsVisible;
 #else
-		return ((FrameworkElement)box.Template.FindName("Placeholder", box)).Visibility == Visibility.Visible;
+		return ((FrameworkElement)bar.Template.FindName("FindPlaceholder", bar)).Visibility == Visibility.Visible;
 #endif
 	}
 
@@ -237,18 +237,22 @@ public sealed class FindBarWidgetParityTests
 
 		using (window)
 		{
-			Assert.IsFalse(PartOf(bar, FindBar.PreviousPartName).IsEnabled, "An empty query has no match.");
-			Assert.IsFalse(PartOf(bar, FindBar.NextPartName).IsEnabled);
+			Assert.IsFalse(PartOf(bar, FindBar.NextPartName).IsEnabled, "An empty query has no match.");
 
 			bar.Query = new FindQuery("zzz");
 
-			Assert.IsFalse(PartOf(bar, FindBar.PreviousPartName).IsEnabled, "A query that finds nothing has no match.");
-			Assert.IsFalse(PartOf(bar, FindBar.NextPartName).IsEnabled);
+			Assert.IsFalse(PartOf(bar, FindBar.NextPartName).IsEnabled, "A query that finds nothing has no match.");
 
 			bar.Query = new FindQuery("foo");
 
-			Assert.IsTrue(PartOf(bar, FindBar.PreviousPartName).IsEnabled);
 			Assert.IsTrue(PartOf(bar, FindBar.NextPartName).IsEnabled);
+
+			// The arrow of the split button opens the menu of the finds, so it is there with or without a match while the bar is open.
+			Assert.IsTrue(PartOf(bar, FindBar.NextMenuPartName).IsEnabled);
+
+			bar.Query = new FindQuery("zzz");
+
+			Assert.IsTrue(PartOf(bar, FindBar.NextMenuPartName).IsEnabled);
 		}
 	}
 
@@ -275,28 +279,56 @@ public sealed class FindBarWidgetParityTests
 	}
 
 	[TestMethod]
-	public void SelectionScopeSwitch_IsDisabledWithoutASelection_AndEnabledForOneOrWhileOn()
+	public void SelectionScope_IsOfferedWithLinesSelectedOrWhileChosen()
 	{
 		(FindBar bar, TextEditor editor, HostWindow window) = Show(showReplace: false);
 
 		using (window)
 		{
+			static bool OffersSelection(FindBar bar) => bar.ScopeItems.Any(option => option.Kind == FindScopeKind.Selection);
+
 			editor.Select(0, 0);
 
-			Assert.IsFalse(PartOf(bar, FindBar.SelectionScopePartName).IsEnabled, "Nothing is selected to limit the search to.");
+			Assert.IsFalse(OffersSelection(bar), "Nothing is selected to limit the search to.");
 
-			editor.Select(0, 3);
+			// The text has two lines, and the selection spans both.
+			editor.Select(0, 14);
 
-			Assert.IsTrue(PartOf(bar, FindBar.SelectionScopePartName).IsEnabled);
+			Assert.IsTrue(OffersSelection(bar));
 
 			bar.LimitsToSelection = true;
 			editor.Select(0, 0);
 
-			Assert.IsTrue(PartOf(bar, FindBar.SelectionScopePartName).IsEnabled, "A switch that is on stays available, because it takes the scope off.");
+			Assert.IsTrue(OffersSelection(bar), "The chosen scope stays in the list as it was chosen.");
 
-			bar.LimitsToSelection = false;
+			bar.Scope = FindScopeKind.CurrentDocument;
 
-			Assert.IsFalse(PartOf(bar, FindBar.SelectionScopePartName).IsEnabled);
+			Assert.IsFalse(OffersSelection(bar), "A scope that was taken off leaves the list, as no lines are selected.");
+		}
+	}
+
+	[TestMethod]
+	public void ScopeList_FollowsTheScopesThatApply_AndSelectsTheChosenOne()
+	{
+		(FindBar bar, TextEditor editor, HostWindow window) = Show(showReplace: false);
+
+		using (window)
+		{
+			var combo = (ComboBox)PartOf(bar, FindBar.ScopePartName);
+
+			Assert.IsTrue(combo.IsEnabled);
+			Assert.AreEqual("Current document", ((FindScopeItem)combo.SelectedItem!).Label);
+			Assert.HasCount(1, combo.Items);
+
+			editor.Select(0, 14);
+
+			Assert.HasCount(2, combo.Items);
+			Assert.AreEqual("Selection", ((FindScopeItem)combo.Items[0]!).Label);
+
+			combo.SelectedIndex = 0;
+
+			Assert.AreEqual(FindScopeKind.Selection, bar.Scope);
+			Assert.IsTrue(bar.LimitsToSelection);
 		}
 	}
 
@@ -310,7 +342,17 @@ public sealed class FindBarWidgetParityTests
 			bar.Query = new FindQuery("foo");
 			bar.Close();
 
-			foreach (string name in new[] { FindBar.PreviousPartName, FindBar.NextPartName, FindBar.ReplacePartName, FindBar.ReplaceAllPartName })
+			string[] names =
+			[
+				FindBar.NextPartName,
+				FindBar.ReplacePartName,
+				FindBar.ReplaceAllPartName,
+				FindBar.NextMenuPartName,
+				FindBar.ClearFindPartName,
+				FindBar.ScopePartName,
+			];
+
+			foreach (string name in names)
 				Assert.IsFalse(PartOf(bar, name).IsEnabled, name);
 		}
 	}
@@ -324,17 +366,20 @@ public sealed class FindBarWidgetParityTests
 		{
 			(string Part, string Tooltip)[] expected =
 			[
-				(FindBar.PreviousPartName, "Previous Match (Shift+F3)"),
-				(FindBar.NextPartName, "Next Match (F3)"),
-				(FindBar.SelectionScopePartName, "Find in Selection (Alt+L)"),
+				(FindBar.NextPartName, "Find Next (F3)"),
 				(FindBar.MatchCasePartName, "Match Case (Alt+C)"),
 				(FindBar.MatchWholeWordPartName, "Match Whole Word (Alt+W)"),
 				(FindBar.UseRegexPartName, "Use Regular Expression (Alt+R)"),
 				(FindBar.PreserveCasePartName, "Preserve Case (Alt+P)"),
 				(FindBar.ClosePartName, "Close (Escape)"),
-				(FindBar.ReplacePartName, "Replace (Enter)"),
+				(FindBar.ReplacePartName, "Replace Next (Enter)"),
 				(FindBar.ReplaceAllPartName, "Replace All (Ctrl+Alt+Enter)"),
 				(FindBar.ReplaceTogglePartName, "Toggle Replace"),
+				(FindBar.NextMenuPartName, "Find Next options (Alt+Down)"),
+				(FindBar.ClearFindPartName, "Clear"),
+				(FindBar.FindHistoryPartName, "Recent searches (Alt+Down)"),
+				(FindBar.ReplaceHistoryPartName, "Recent replacements (Alt+Down)"),
+				(FindBar.ScopePartName, "Search scope"),
 			];
 
 			foreach ((string part, string tooltip) in expected)
@@ -366,13 +411,16 @@ public sealed class FindBarWidgetParityTests
 
 			string[] expected =
 			[
+				FindBar.ClosePartName,
 				FindBar.MatchCasePartName,
 				FindBar.MatchWholeWordPartName,
 				FindBar.UseRegexPartName,
-				FindBar.ClosePartName,
+				FindBar.ScopePartName,
+				FindBar.ReplaceTogglePartName,
 			];
 
-			// The replace row is hidden, the steps have no match to go to, and the selection scope has no selection to take.
+			// The focus starts in the query box. The replace row is hidden and the steps have no match to go to, so the order goes from the close button
+			// over the switches and the list of scopes to the chevron.
 			List<string?> visited = TabThrough(bar, backwards: false, steps: expected.Length);
 
 			CollectionAssert.AreEqual(expected, visited);

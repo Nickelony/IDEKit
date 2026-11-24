@@ -40,21 +40,22 @@ public sealed class FindBarKeyboardTests
 
 	private static readonly string s_slowText = new string('a', 22) + "b d";
 
+	// The order of the focus in the find widget when the replace row is shown: the query box and the steps, the close button, the replace box and
+	// its buttons, the match switches, the list of scopes, and last the chevron.
 	private static readonly string[] s_focusOrder =
 	[
-		FindBar.ReplaceTogglePartName,
 		FindBar.FindInputPartName,
+		FindBar.NextPartName,
+		FindBar.ClosePartName,
 		FindBar.ReplaceInputPartName,
+		FindBar.ReplacePartName,
+		FindBar.ReplaceAllPartName,
 		FindBar.MatchCasePartName,
 		FindBar.MatchWholeWordPartName,
 		FindBar.UseRegexPartName,
 		FindBar.PreserveCasePartName,
-		FindBar.PreviousPartName,
-		FindBar.NextPartName,
-		FindBar.SelectionScopePartName,
-		FindBar.ClosePartName,
-		FindBar.ReplacePartName,
-		FindBar.ReplaceAllPartName,
+		FindBar.ScopePartName,
+		FindBar.ReplaceTogglePartName,
 	];
 
 	private static Control PartOf(FindBar bar, string name) =>
@@ -122,14 +123,14 @@ public sealed class FindBarKeyboardTests
 
 			List<string?> visited = [];
 
-			for (int step = 0; step < s_focusOrder.Length - 2; step++)
+			for (int step = 0; step < s_focusOrder.Length - 1; step++)
 			{
 				Assert.IsTrue(PressTab(FocusedPart(bar)!), "A Tab inside the bar is handled by the bar.");
 				visited.Add(FocusedPartName(bar));
 			}
 
-			// The replace box, the switches, the steps, the scope, the close button and the replace buttons, in that order.
-			CollectionAssert.AreEqual(s_focusOrder.Skip(2).ToList(), visited);
+			// The steps, the close button, the replace box and its buttons, the switches, the scope and the chevron, in that order.
+			CollectionAssert.AreEqual(s_focusOrder.Skip(1).ToList(), visited);
 
 			Assert.IsTrue(PressTab(FocusedPart(bar)!), "A Tab past the last control is handled too.");
 			Assert.IsTrue(editor.TextArea.IsKeyboardFocusWithin, "The focus left the bar for the editor.");
@@ -138,17 +139,22 @@ public sealed class FindBarKeyboardTests
 	}
 
 	[TestMethod]
-	public void MoveFocus_BackwardsPastTheChevron_GivesTheEditorTheFocus()
+	public void MoveFocus_PastEitherEndOfTheOrder_GivesTheEditorTheFocus()
 	{
 		(FindBar bar, TextEditor editor, HostWindow window) = Show(showReplace: true);
 
 		using (window)
 		{
-			Assert.IsTrue(bar.MoveFocus(backwards: true));
-			Assert.AreEqual(FindBar.ReplaceTogglePartName, FocusedPartName(bar));
-
+			// The query box is the first stop, and the chevron is the last.
+			Assert.AreEqual(FindBar.FindInputPartName, FocusedPartName(bar));
 			Assert.IsTrue(bar.MoveFocus(backwards: true));
 			Assert.IsTrue(editor.TextArea.IsKeyboardFocusWithin);
+			Assert.IsNull(FocusedPart(bar));
+
+			Assert.IsTrue(PartOf(bar, FindBar.ReplaceTogglePartName).Focus());
+			Assert.IsTrue(bar.MoveFocus(backwards: false));
+			Assert.IsTrue(editor.TextArea.IsKeyboardFocusWithin);
+			Assert.IsNull(FocusedPart(bar));
 		}
 	}
 
@@ -162,7 +168,7 @@ public sealed class FindBarKeyboardTests
 			bar.Query = new FindQuery("foo");
 			Settle();
 
-			Control last = PartOf(bar, FindBar.ReplaceAllPartName);
+			Control last = PartOf(bar, FindBar.ReplaceTogglePartName);
 
 			Assert.IsTrue(last.Focus());
 
@@ -184,7 +190,8 @@ public sealed class FindBarKeyboardTests
 
 		using (window)
 		{
-			// The find box, the replace box and then the first switch.
+			// The close button, the replace box and then the first switch: the steps and the replace buttons have no query to act on.
+			Assert.IsTrue(bar.MoveFocus(backwards: false));
 			Assert.IsTrue(bar.MoveFocus(backwards: false));
 			Assert.IsTrue(bar.MoveFocus(backwards: false));
 
@@ -207,7 +214,9 @@ public sealed class FindBarKeyboardTests
 			Settle();
 
 			// The switches stand for the buttons: pressing one changes nothing that the assertions read.
-			foreach (string name in new[] { FindBar.SelectionScopePartName, FindBar.ReplaceTogglePartName })
+			string[] names = [FindBar.MatchCasePartName, FindBar.ReplaceTogglePartName];
+
+			foreach (string name in names)
 			{
 				Control button = PartOf(bar, name);
 				int selection = editor.SelectionStart;
@@ -281,8 +290,8 @@ public sealed class FindBarKeyboardTests
 			bar.Query = new FindQuery(SlowPattern, UseRegex: true);
 
 			Assert.IsTrue(bar.Controller.IsSearching, "Premise: the slow expression runs past the budget.");
-			Assert.IsTrue(PartOf(bar, FindBar.PreviousPartName).IsEnabled, "A button that holds the focus must not lose it to a keystroke.");
-			Assert.IsTrue(PartOf(bar, FindBar.NextPartName).IsEnabled);
+			Assert.IsTrue(PartOf(bar, FindBar.NextPartName).IsEnabled, "A button that holds the focus must not lose it to a keystroke.");
+			Assert.IsTrue(PartOf(bar, FindBar.NextMenuPartName).IsEnabled);
 
 			// The counter has no count yet, and it says nothing a user needs to hear.
 			Assert.AreEqual("?", bar.SummaryText);
@@ -337,7 +346,7 @@ public sealed class FindBarKeyboardTests
 			string Name(string part) => AutomationProperties.GetName(PartOf(bar, part));
 
 			Assert.AreEqual("Replace", Name(FindBar.ReplaceInputPartName));
-			Assert.AreEqual("Replace (Enter)", Name(FindBar.ReplacePartName));
+			Assert.AreEqual("Replace Next (Enter)", Name(FindBar.ReplacePartName));
 			Assert.AreEqual("Replace All (Ctrl+Alt+Enter)", Name(FindBar.ReplaceAllPartName));
 			Assert.AreNotEqual(Name(FindBar.ReplaceInputPartName), Name(FindBar.ReplacePartName));
 		}

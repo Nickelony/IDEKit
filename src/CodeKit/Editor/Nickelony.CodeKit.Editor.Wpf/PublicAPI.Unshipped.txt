@@ -466,9 +466,7 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarMatchCaseIconGeome
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarMatchWholeWordIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarUseRegexIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarPreserveCaseIconGeometry.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarPreviousIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarNextIconGeometry.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarSelectionScopeIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarCloseIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarReplaceIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarReplaceAllIconGeometry.get -> System.Windows.ComponentResourceKey!
@@ -587,3 +585,35 @@ static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.LabelsProperty 
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.PlaceholderProperty -> System.Windows.DependencyProperty!
 static Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.GetPlaceholder(System.Windows.DependencyObject! element) -> string!
 static Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.SetPlaceholder(System.Windows.DependencyObject! element, string! value) -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Adopt(Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool fromEnd, bool focusQueryBox) -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.FindAllAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.FindNextAsync() -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.FindPreviousAsync() -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Host.get -> Nickelony.CodeKit.Editor.FindReplace.IFindHost?
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Host.set -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.MaxBarWidth.get -> double
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.MinBarWidth.get -> double
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceAllAsync() -> System.Threading.Tasks.Task<int>!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceCurrentAsync() -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceHistory.set -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.RequestedWidth.get -> double
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.RequestedWidth.set -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ResizeCompleted -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Scope.get -> Nickelony.CodeKit.Editor.FindReplace.FindScopeKind
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Scope.set -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ScopeItems.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.FindReplace.FindScopeItem!>!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ScopeItemsChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.SearchHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.SearchHistory.set -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.SeedsFromWordAtCaret.get -> bool
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.SeedsFromWordAtCaret.set -> void
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.State.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarState!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarButtonStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarComboBoxStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarDropDownIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarInputStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarMinWidth.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarResizeGripIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarSplitButtonStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarToggleButtonStyle.get -> System.Windows.ComponentResourceKey!

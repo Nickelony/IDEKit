@@ -26,8 +26,6 @@ public sealed record FindBarLabels
 	private string _useRegexTooltip = "Use Regular Expression";
 	private string _preserveCaseName = "Preserve Case";
 	private string _preserveCaseTooltip = "Preserve Case";
-	private string _selectionScopeName = "Find in Selection";
-	private string _selectionScopeTooltip = "Find in Selection";
 	private string _replaceToggleName = "Toggle Replace";
 	private string _replaceToggleTooltip = "Toggle Replace";
 	private string _previousName = "Find Previous";
@@ -53,7 +51,6 @@ public sealed record FindBarLabels
 	private string _matchWholeWordKeyText = "Alt+W";
 	private string _useRegexKeyText = "Alt+R";
 	private string _preserveCaseKeyText = "Alt+P";
-	private string _selectionScopeKeyText = "Alt+L";
 	private string _previousKeyText = "Shift+F3";
 	private string _nextKeyText = "F3";
 	private string _closeKeyText = "Escape";
@@ -225,27 +222,6 @@ public sealed record FindBarLabels
 	{
 		get => _preserveCaseTooltip;
 		init => _preserveCaseTooltip = value ?? throw new ArgumentNullException(nameof(PreserveCaseTooltip));
-	}
-
-	/// <summary>
-	/// The name that assistive technology reads for the selection scope switch; defaults to <c>Find in Selection</c>.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string SelectionScopeName
-	{
-		get => _selectionScopeName;
-		init => _selectionScopeName = value ?? throw new ArgumentNullException(nameof(SelectionScopeName));
-	}
-
-	/// <summary>
-	/// The tooltip of the selection scope switch, to which the bar appends its key, as in "Find in Selection (Alt+L)";
-	/// defaults to <c>Find in Selection</c>.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string SelectionScopeTooltip
-	{
-		get => _selectionScopeTooltip;
-		init => _selectionScopeTooltip = value ?? throw new ArgumentNullException(nameof(SelectionScopeTooltip));
 	}
 
 	/// <summary>
@@ -502,14 +478,6 @@ public sealed record FindBarLabels
 	{
 		get => _preserveCaseKeyText;
 		init => _preserveCaseKeyText = value ?? throw new ArgumentNullException(nameof(PreserveCaseKeyText));
-	}
-
-	/// <summary>The key text that the tooltip of the selection scope switch names; defaults to <c>Alt+L</c>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string SelectionScopeKeyText
-	{
-		get => _selectionScopeKeyText;
-		init => _selectionScopeKeyText = value ?? throw new ArgumentNullException(nameof(SelectionScopeKeyText));
 	}
 
 	/// <summary>

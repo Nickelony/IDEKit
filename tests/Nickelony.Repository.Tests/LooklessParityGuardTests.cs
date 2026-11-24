@@ -53,6 +53,16 @@ public sealed partial class LooklessParityGuardTests
 		"framework parts",
 
 		(
+			"PART_Popup",
+			"The combo box of each engine finds its drop-down under this name, and the flat list of scopes of the find bar replaces the template of the combo box."
+		),
+
+		(
+			"PART_ItemsPresenter",
+			"The Avalonia combo box finds its items presenter under this name, and the flat list of scopes of the find bar replaces the template of the combo box."
+		),
+
+		(
 			"PART_ContentHost",
 			"The WPF text box finds its text under this name, and the flat box of the find bar replaces the template of the text box, so the name stays the framework's."
 		),

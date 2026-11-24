@@ -47,9 +47,11 @@ public sealed class FindBarIconTests
 	[DataRow(FindBar.MatchWholeWordPartName, nameof(EditorResourceKeys.FindBarMatchWholeWordIconGeometry))]
 	[DataRow(FindBar.UseRegexPartName, nameof(EditorResourceKeys.FindBarUseRegexIconGeometry))]
 	[DataRow(FindBar.PreserveCasePartName, nameof(EditorResourceKeys.FindBarPreserveCaseIconGeometry))]
-	[DataRow(FindBar.PreviousPartName, nameof(EditorResourceKeys.FindBarPreviousIconGeometry))]
 	[DataRow(FindBar.NextPartName, nameof(EditorResourceKeys.FindBarNextIconGeometry))]
-	[DataRow(FindBar.SelectionScopePartName, nameof(EditorResourceKeys.FindBarSelectionScopeIconGeometry))]
+	[DataRow(FindBar.NextMenuPartName, nameof(EditorResourceKeys.FindBarDropDownIconGeometry))]
+	[DataRow(FindBar.ClearFindPartName, nameof(EditorResourceKeys.FindBarCloseIconGeometry))]
+	[DataRow(FindBar.FindHistoryPartName, nameof(EditorResourceKeys.FindBarDropDownIconGeometry))]
+	[DataRow(FindBar.ReplaceHistoryPartName, nameof(EditorResourceKeys.FindBarDropDownIconGeometry))]
 	[DataRow(FindBar.ClosePartName, nameof(EditorResourceKeys.FindBarCloseIconGeometry))]
 	[DataRow(FindBar.ReplacePartName, nameof(EditorResourceKeys.FindBarReplaceIconGeometry))]
 	[DataRow(FindBar.ReplaceAllPartName, nameof(EditorResourceKeys.FindBarReplaceAllIconGeometry))]
@@ -108,18 +110,20 @@ public sealed class FindBarIconTests
 	}
 
 	[TestMethod]
-	public void ReplaceToggle_WhileOn_TakesNoCheckedLook()
+	public void ReplaceToggle_WhileOn_TakesTheCheckedLookOfASwitch()
 	{
 		var bar = new FindBar(TestHost.CreateEditor("foo"));
 
 		using (HostWindow window = Show(bar))
 		{
+			Border chrome = ChromeOf((ToggleButton)PartOf(bar, FindBar.ReplaceTogglePartName));
+
+			Assert.AreEqual(0, ColorOf(chrome.BorderBrush).A, "The chevron of a hidden replace row has no border.");
+
 			bar.Open(showReplace: true);
 			Settle(window);
 
-			Border chrome = ChromeOf((ToggleButton)PartOf(bar, FindBar.ReplaceTogglePartName));
-
-			Assert.AreEqual(0, ColorOf(chrome.BorderBrush).A, "The chevron shows the state of the row by its shape.");
+			Assert.AreEqual(ColorOf(BrushOf(bar, nameof(EditorResourceKeys.FindBarToggleBorderBrushChecked))), ColorOf(chrome.BorderBrush));
 		}
 	}
 
@@ -133,7 +137,18 @@ public sealed class FindBarIconTests
 			bar.Open(showReplace: true);
 			Settle(window);
 
-			foreach (string name in new[] { FindBar.PreviousPartName, FindBar.NextPartName, FindBar.ClosePartName, FindBar.ReplacePartName })
+			string[] names =
+			[
+				FindBar.NextPartName,
+				FindBar.ClosePartName,
+				FindBar.ReplacePartName,
+				FindBar.NextMenuPartName,
+				FindBar.ClearFindPartName,
+				FindBar.FindHistoryPartName,
+				FindBar.ReplaceHistoryPartName,
+			];
+
+			foreach (string name in names)
 				Assert.AreEqual(0, ColorOf(ChromeOf((Button)PartOf(bar, name)).BorderBrush).A, name);
 		}
 	}

@@ -1,0 +1,572 @@
+using Nickelony.CodeKit.Editor.FindReplace;
+#if AVALONIA
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
+using ButtonBase = Avalonia.Controls.Button;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.FindReplace;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Covers the layout of the find bar in each engine: the width that the grip sets and its bounds, the square primitives, and the lists that open from
+/// the keyboard (the recent texts of a box, and the menu of the split button).
+/// </summary>
+[STATestClass]
+#if !AVALONIA
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class FindBarWidgetLayoutTests
+{
+	private static Control PartOf(FindBar bar, string name) =>
+#if AVALONIA
+		bar.GetVisualDescendants().OfType<Control>().Single(element => element.Name == name);
+#else
+		(Control)bar.Template.FindName(name, bar);
+#endif
+
+	private static void Settle()
+	{
+		for (int round = 0; round < 6; round++)
+		{
+#if AVALONIA
+			TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+			TestHost.PumpDispatcher(Dispatcher.CurrentDispatcher, DispatcherPriority.Background);
+#endif
+		}
+	}
+
+	private static double WidthOf(Control element) =>
+#if AVALONIA
+		element.Bounds.Width;
+#else
+		element.ActualWidth;
+#endif
+
+	private static double HeightOf(Control element) =>
+#if AVALONIA
+		element.Bounds.Height;
+#else
+		element.ActualHeight;
+#endif
+
+	private static Point PositionIn(Control element, Control ancestor) =>
+#if AVALONIA
+		element.TranslatePoint(new Point(0.0, 0.0), ancestor)!.Value;
+#else
+		element.TranslatePoint(new Point(0.0, 0.0), ancestor);
+#endif
+
+	private static void SetEditorWidth(Grid layout, double width) => layout.Width = width;
+
+	// A bar over an editor of a fixed width, in a window.
+	private static (FindBar Bar, TextEditor Editor, Grid Layout, HostWindow Window) Show(double editorWidth = 800.0, string text = "foo foo foo\nbar")
+	{
+		var editor = new TextEditor { Document = new TextDocument(text), FontSize = 12.0 };
+		var bar = new FindBar(editor);
+		var layout = new Grid { Width = editorWidth, Height = 300.0 };
+
+		layout.Children.Add(editor);
+		layout.Children.Add(bar);
+
+		HostWindow window = TestHost.ShowInHostWindow(layout);
+
+		TestWindowActivation.Activate(window);
+
+		bar.Open(showReplace: false);
+		Settle();
+
+		return (bar, editor, layout, window);
+	}
+
+	private static IEnumerable<Border> BordersOf(FindBar bar) =>
+#if AVALONIA
+		bar.GetVisualDescendants().OfType<Border>();
+#else
+		TestHost.FindVisualDescendants<Border>(bar);
+#endif
+
+	private static Border FrameOf(FindBar bar) =>
+#if AVALONIA
+		bar.GetVisualChildren().OfType<Border>().First();
+#else
+		(Border)VisualTreeHelper.GetChild(bar, 0);
+#endif
+
+	// The distance of a drag, as the thumb reports it: a drag to the left is negative.
+	private static void Drag(Control grip, double horizontalChange) =>
+#if AVALONIA
+		grip.RaiseEvent(new VectorEventArgs { RoutedEvent = Thumb.DragDeltaEvent, Vector = new Vector(horizontalChange, 0.0) });
+#else
+		grip.RaiseEvent(new DragDeltaEventArgs(horizontalChange, verticalChange: 0.0) { RoutedEvent = Thumb.DragDeltaEvent });
+#endif
+
+	private static void LetGo(Control grip) =>
+#if AVALONIA
+		grip.RaiseEvent(new VectorEventArgs { RoutedEvent = Thumb.DragCompletedEvent, Vector = default });
+#else
+		grip.RaiseEvent(new DragCompletedEventArgs(horizontalChange: 0.0, verticalChange: 0.0, canceled: false) { RoutedEvent = Thumb.DragCompletedEvent });
+#endif
+
+	private static string? NameOfPart(Control part) => AutomationProperties.GetName(part);
+
+	private static ContextMenu OpenMenuOf(FindBar bar) => bar.ActiveMenu!;
+
+	private static void CloseMenu(ContextMenu menu) =>
+#if AVALONIA
+		menu.Close();
+#else
+		menu.IsOpen = false;
+#endif
+
+	private static void Click(Control element) => element.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+	private static string HistoryTextOf(MenuItem item) => ((TextBlock)item.Header!).Text!;
+
+	// The name and the key of an item of the menu of the split button: a header and a gesture text on WPF, and a header of two texts on Avalonia.
+	private static string LabelOf(MenuItem item) =>
+#if AVALONIA
+		((TextBlock)((Grid)item.Header!).Children[0]).Text!;
+#else
+		(string)item.Header!;
+#endif
+
+	private static string KeyOf(MenuItem item) =>
+#if AVALONIA
+		((TextBlock)((Grid)item.Header!).Children[1]).Text!;
+#else
+		item.InputGestureText;
+#endif
+
+	[TestMethod]
+	public void Width_WithNoChoice_IsTheMinimumOfTheKey()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Assert.IsTrue(double.IsNaN(bar.RequestedWidth));
+			Assert.AreEqual(460.0, bar.MinBarWidth, "The key defaults to the width of the bar before it had a grip.");
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar));
+		}
+	}
+
+	[TestMethod]
+	public void Width_ARequestBetweenTheBounds_IsTheWidthOfTheBar()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.RequestedWidth = 600.0;
+			Settle();
+
+			Assert.AreEqual(600.0, WidthOf(bar));
+		}
+	}
+
+	[TestMethod]
+	public void Width_TheMaximumIsTheWidthOfTheEditorLessTheMarginsAndAGap_AndTheMinimumIsTheLeast()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show(editorWidth: 800.0);
+
+		using (window)
+		{
+			Assert.AreEqual(800.0 - bar.Margin.Left - bar.Margin.Right - 16.0, bar.MaxBarWidth);
+
+			bar.RequestedWidth = 5000.0;
+			Settle();
+
+			Assert.AreEqual(bar.MaxBarWidth, WidthOf(bar), "A request past the editor is held at the maximum.");
+
+			bar.RequestedWidth = 40.0;
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar), "A request under the minimum is held at the minimum.");
+		}
+	}
+
+	[TestMethod]
+	public void Width_AnEditorThatShrinksAndGrowsAgain_TakesTheBarAlongAndGivesBackTheChosenWidth()
+	{
+		(FindBar bar, _, Grid layout, HostWindow window) = Show(editorWidth: 800.0);
+
+		using (window)
+		{
+			bar.RequestedWidth = 700.0;
+			Settle();
+
+			SetEditorWidth(layout, 520.0);
+			Settle();
+
+			Assert.AreEqual(bar.MaxBarWidth, WidthOf(bar));
+			Assert.AreEqual(700.0, bar.RequestedWidth, "The width that the user chose is kept.");
+
+			SetEditorWidth(layout, 800.0);
+			Settle();
+
+			Assert.AreEqual(700.0, WidthOf(bar));
+		}
+	}
+
+	[TestMethod]
+	public void Width_AnEditorNarrowerThanTheMinimum_NeverMakesTheBarNarrowerThanIt()
+	{
+		(FindBar bar, _, Grid layout, HostWindow window) = Show(editorWidth: 800.0);
+
+		using (window)
+		{
+			SetEditorWidth(layout, 300.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, bar.MaxBarWidth);
+		}
+	}
+
+	[TestMethod]
+	public void Width_ANegativeRequest_IsRejected()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => bar.RequestedWidth = -1.0);
+	}
+
+	[TestMethod]
+	public void Grip_ADragToTheLeft_WidensTheBar_AndLettingGoRaisesResizeCompleted()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Control grip = PartOf(bar, FindBar.ResizeGripPartName);
+			int completed = 0;
+
+			bar.ResizeCompleted += (_, _) => completed++;
+
+			Drag(grip, -80.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth + 80.0, WidthOf(bar));
+			Assert.AreEqual(bar.MinBarWidth + 80.0, bar.RequestedWidth);
+
+			Drag(grip, 30.0);
+			LetGo(grip);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth + 50.0, WidthOf(bar), "A drag to the right narrows the bar.");
+			Assert.AreEqual(1, completed);
+		}
+	}
+
+	[TestMethod]
+	public void Grip_SitsAtTheBottomLeftOfTheBar_AndHasAName()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Control grip = PartOf(bar, FindBar.ResizeGripPartName);
+			Control chevron = PartOf(bar, FindBar.ReplaceTogglePartName);
+			Control scope = PartOf(bar, FindBar.ScopePartName);
+
+			Point gripAt = PositionIn(grip, bar);
+			Point scopeAt = PositionIn(scope, bar);
+
+			Assert.IsLessThan(scopeAt.X, gripAt.X, "The grip is left of the list of scopes.");
+			Assert.IsGreaterThanOrEqualTo(scopeAt.Y - 8.0, gripAt.Y, "The grip is in the last row.");
+			Assert.IsNotNull(grip.Cursor);
+			Assert.AreEqual("Resize the find widget", NameOfPart(grip));
+			Assert.IsLessThan(gripAt.X + 1.0, PositionIn(chevron, bar).X, "The grip sits under the chevron.");
+		}
+	}
+
+	[TestMethod]
+	public void Primitives_HaveNoCornerRadius_AndOnlyTheFrameOfTheBarHasOne()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			var rounded = BordersOf(bar).Where(static border => border.CornerRadius != default).ToList();
+
+			Assert.HasCount(1, rounded, "Only the frame of the bar is rounded.");
+			Assert.AreEqual(bar.CornerRadius, rounded[0].CornerRadius);
+			Assert.IsTrue(ReferenceEquals(FrameOf(bar), rounded[0]), "The frame is the root of the template.");
+		}
+	}
+
+#if !AVALONIA
+	[TestMethod]
+	public void StyleKeys_AHostThatMapsThem_StylesTheButtonsTheSwitchesTheBoxesAndTheList()
+	{
+		var editor = new TextEditor { Document = new TextDocument("foo") };
+		var bar = new FindBar(editor);
+
+		Style Mapped(Type target) => new(target) { Setters = { new Setter(FrameworkElement.TagProperty, "mapped") } };
+
+		bar.Resources[EditorResourceKeys.FindBarButtonStyle] = Mapped(typeof(Button));
+		bar.Resources[EditorResourceKeys.FindBarToggleButtonStyle] = Mapped(typeof(ToggleButton));
+		bar.Resources[EditorResourceKeys.FindBarInputStyle] = Mapped(typeof(TextBox));
+		bar.Resources[EditorResourceKeys.FindBarComboBoxStyle] = Mapped(typeof(ComboBox));
+		bar.Resources[EditorResourceKeys.FindBarSplitButtonStyle] = Mapped(typeof(Button));
+
+		var layout = new Grid();
+
+		layout.Children.Add(editor);
+		layout.Children.Add(bar);
+
+		using HostWindow window = TestHost.ShowInHostWindow(layout);
+
+		bar.Open(showReplace: true);
+		Settle();
+
+		string[] parts =
+		[
+			FindBar.NextPartName,
+			FindBar.NextMenuPartName,
+			FindBar.ClosePartName,
+			FindBar.ReplacePartName,
+			FindBar.ReplaceAllPartName,
+			FindBar.ClearFindPartName,
+			FindBar.FindHistoryPartName,
+			FindBar.ReplaceHistoryPartName,
+			FindBar.MatchCasePartName,
+			FindBar.MatchWholeWordPartName,
+			FindBar.UseRegexPartName,
+			FindBar.PreserveCasePartName,
+			FindBar.ReplaceTogglePartName,
+			FindBar.FindInputPartName,
+			FindBar.ReplaceInputPartName,
+			FindBar.ScopePartName,
+		];
+
+		foreach (string part in parts)
+			Assert.AreEqual("mapped", PartOf(bar, part).Tag, part);
+	}
+#endif
+
+	[TestMethod]
+	public void Primitives_WithoutAHost_HaveTheDefaultSizesOfTheTheme()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			foreach (string part in new[] { FindBar.NextPartName, FindBar.ClosePartName, FindBar.MatchCasePartName })
+				Assert.AreEqual(22.0, HeightOf(PartOf(bar, part)), part);
+
+			Assert.AreEqual(24.0, HeightOf(PartOf(bar, FindBar.ScopePartName)));
+		}
+	}
+
+	[TestMethod]
+	public void DropDownKeys_AreAltDownAndF4_AndNothingWithAnotherModifier()
+	{
+		Assert.IsTrue(FindBar.IsDropDownKey(Key.Down, control: false, shift: false, alt: true));
+		Assert.IsTrue(FindBar.IsDropDownKey(Key.F4, control: false, shift: false, alt: false));
+
+		Assert.IsFalse(FindBar.IsDropDownKey(Key.Down, control: false, shift: false, alt: false));
+		Assert.IsFalse(FindBar.IsDropDownKey(Key.F4, control: false, shift: false, alt: true));
+		Assert.IsFalse(FindBar.IsDropDownKey(Key.Down, control: true, shift: false, alt: true));
+		Assert.IsFalse(FindBar.IsDropDownKey(Key.F4, control: false, shift: true, alt: false));
+	}
+
+	[TestMethod]
+	public void F4_InTheFindBox_OpensTheRecentQueries_AndAChoiceGoesIntoTheBox()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.SearchHistory.Add("older");
+			bar.SearchHistory.Add("newer");
+			Settle();
+
+			var box = (TextBox)PartOf(bar, FindBar.FindInputPartName);
+
+			box.Focus();
+			Settle();
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.F4));
+
+			ContextMenu menu = OpenMenuOf(bar);
+
+			Assert.IsTrue(menu.IsOpen);
+			Assert.AreSequenceEqual(["newer", "older"], menu.Items.OfType<MenuItem>().Select(HistoryTextOf));
+
+			menu.Items.OfType<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+			CloseMenu(menu);
+
+			Assert.AreEqual("older", box.Text);
+		}
+	}
+
+	[TestMethod]
+	public void F4_InTheReplaceBoxWithNoHistory_OpensNothing()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			Settle();
+
+			var box = (TextBox)PartOf(bar, FindBar.ReplaceInputPartName);
+
+			box.Focus();
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.F4), "The key is the bar's even when the list is empty.");
+			Assert.IsNull(bar.ActiveMenu);
+		}
+	}
+
+	[TestMethod]
+	public void HistoryButton_OpensTheRecentReplacements()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.ReplaceHistory.Add("first");
+			Settle();
+
+			Click(PartOf(bar, FindBar.ReplaceHistoryPartName));
+
+			ContextMenu menu = OpenMenuOf(bar);
+
+			Assert.IsTrue(menu.IsOpen);
+			Assert.AreSequenceEqual(["first"], menu.Items.OfType<MenuItem>().Select(HistoryTextOf));
+
+			CloseMenu(menu);
+		}
+	}
+
+	[TestMethod]
+	public void F4_OnTheFindNextButton_OpensTheMenuOfTheSplitButtonWithTheKeys()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			var next = (ButtonBase)PartOf(bar, FindBar.NextPartName);
+
+			next.Focus();
+			Settle();
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(next, Key.F4));
+
+			ContextMenu menu = OpenMenuOf(bar);
+			MenuItem[] items = [.. menu.Items.OfType<MenuItem>()];
+
+			Assert.AreSequenceEqual(["Find Next", "Find Previous", "Find All"], items.Select(LabelOf));
+			Assert.AreSequenceEqual(["F3", "Shift+F3", string.Empty], items.Select(KeyOf));
+			Assert.IsTrue(items[0].IsEnabled);
+			Assert.IsTrue(items[1].IsEnabled);
+			Assert.IsFalse(items[2].IsEnabled, "Without a host there is nowhere to list the matches.");
+
+			CloseMenu(menu);
+		}
+	}
+
+	[TestMethod]
+	public void SplitButtonMenu_WithNoQuery_OffersNoStep()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Click(PartOf(bar, FindBar.NextMenuPartName));
+
+			ContextMenu menu = OpenMenuOf(bar);
+			MenuItem[] items = [.. menu.Items.OfType<MenuItem>()];
+
+			Assert.IsFalse(items[0].IsEnabled);
+			Assert.IsFalse(items[1].IsEnabled);
+			Assert.IsFalse(items[2].IsEnabled);
+
+			CloseMenu(menu);
+		}
+	}
+
+	[TestMethod]
+	public void SplitButtonMenu_FindAllIsEnabledWithAHostAndAQuery_AndItsItemsAct()
+	{
+		(FindBar bar, TextEditor editor, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			var listed = new List<FindScopeKind>();
+
+			bar.Host = new ListingHost(listed);
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			Click(PartOf(bar, FindBar.NextMenuPartName));
+
+			MenuItem[] items = [.. OpenMenuOf(bar).Items.OfType<MenuItem>()];
+
+			Assert.IsTrue(items[2].IsEnabled);
+
+			items[2].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+			Assert.AreSequenceEqual([FindScopeKind.CurrentDocument], listed);
+
+			items[0].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+			Assert.AreEqual(4, editor.SelectionStart, "Find Next moved on from the first match.");
+
+			CloseMenu(OpenMenuOf(bar));
+		}
+	}
+
+	private sealed class ListingHost(List<FindScopeKind> listed) : IFindHost
+	{
+		public bool Supports(FindScopeKind kind) => false;
+
+		public FindBlock? GetBlock(int offset) => null;
+
+		public Task<bool> StepAsync(FindScopeKind kind, FindBarState state, bool forward) => Task.FromResult(false);
+
+		public Task FindAllAsync(FindScopeKind kind, FindBarState state, Nickelony.CodeKit.Text.TextRange? range)
+		{
+			listed.Add(kind);
+
+			return Task.CompletedTask;
+		}
+
+		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state) => Task.FromResult(0);
+	}
+}

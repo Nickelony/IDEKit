@@ -43,13 +43,16 @@ public sealed class FindBarAutomationTests
 				(FindBar.MatchWholeWordPartName, "Match Whole Word", "Button"),
 				(FindBar.UseRegexPartName, "Use Regular Expression", "Button"),
 				(FindBar.PreserveCasePartName, "Preserve Case", "Button"),
-				(FindBar.SelectionScopePartName, "Find in Selection", "Button"),
 				(FindBar.ReplaceTogglePartName, "Toggle Replace", "Button"),
-				(FindBar.PreviousPartName, "Previous Match", "Button"),
-				(FindBar.NextPartName, "Next Match", "Button"),
+				(FindBar.NextPartName, "Find Next", "Button"),
 				(FindBar.ClosePartName, "Close", "Button"),
-				(FindBar.ReplacePartName, "Replace (Enter)", "Button"),
+				(FindBar.ReplacePartName, "Replace Next (Enter)", "Button"),
 				(FindBar.ReplaceAllPartName, "Replace All (Ctrl+Alt+Enter)", "Button"),
+				(FindBar.NextMenuPartName, "Find Next options", "Button"),
+				(FindBar.ClearFindPartName, "Clear", "Button"),
+				(FindBar.FindHistoryPartName, "Search history", "Button"),
+				(FindBar.ReplaceHistoryPartName, "Replace history", "Button"),
+				(FindBar.ScopePartName, "Search scope", "ComboBox"),
 			];
 
 			foreach ((string part, string name, string role) in expected)

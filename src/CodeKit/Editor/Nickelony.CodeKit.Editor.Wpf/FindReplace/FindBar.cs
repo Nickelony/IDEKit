@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -103,6 +104,7 @@ public partial class FindBar : Control
 
 	internal static void SetShowsFocusBorder(DependencyObject element, bool value) => element.SetValue(ShowsFocusBorderProperty, value);
 
+
 	/// <summary>
 	/// The corner radius of the bar, which the default theme reads
 	/// from <see cref="EditorResourceKeys.FindBarCornerRadius"/>.
@@ -169,16 +171,136 @@ public partial class FindBar : Control
 				MatchWholeWord = GetTemplateChild(MatchWholeWordPartName) as ToggleButton,
 				UseRegex = GetTemplateChild(UseRegexPartName) as ToggleButton,
 				PreserveCase = GetTemplateChild(PreserveCasePartName) as ToggleButton,
-				SelectionScope = GetTemplateChild(SelectionScopePartName) as ToggleButton,
 				ReplaceToggle = GetTemplateChild(ReplaceTogglePartName) as ToggleButton,
 				Summary = GetTemplateChild(SummaryPartName) as TextBlock,
-				Previous = GetTemplateChild(PreviousPartName) as Control,
 				Next = GetTemplateChild(NextPartName) as Control,
+				NextMenu = GetTemplateChild(NextMenuPartName) as Control,
 				Close = GetTemplateChild(ClosePartName) as Control,
+				ClearFind = GetTemplateChild(ClearFindPartName) as Control,
+				FindHistoryButton = GetTemplateChild(FindHistoryPartName) as Control,
+				ReplaceHistoryButton = GetTemplateChild(ReplaceHistoryPartName) as Control,
 				Replace = GetTemplateChild(ReplacePartName) as Control,
 				ReplaceAll = GetTemplateChild(ReplaceAllPartName) as Control,
+				Scope = GetTemplateChild(ScopePartName) as ComboBox,
+				ResizeGrip = GetTemplateChild(ResizeGripPartName) as Control,
 			}
 		);
+	}
+
+	partial void AttachEngine()
+	{
+		_editor.SizeChanged += (_, _) => ApplyWidth();
+
+		ApplyWidth();
+	}
+
+	private partial double ReadEditorWidth() => _editor.ActualWidth;
+
+	private partial double ReadHorizontalMargin() => Margin.Left + Margin.Right;
+
+	private partial double ReadBarWidth() => Width;
+
+	private partial double ReadMinBarWidth() => TryFindResource(EditorResourceKeys.FindBarMinWidth) is double width ? width : DefaultMinBarWidth;
+
+	private partial void ApplyBarWidth(double min, double max, double width)
+	{
+		MinWidth = min;
+		MaxWidth = max;
+		Width = width;
+	}
+
+	private partial void AttachGrip(Control? grip)
+	{
+		if (grip is not Thumb thumb)
+			return;
+
+		DragDeltaEventHandler dragged = (_, e) => DragWidth(e.HorizontalChange);
+		DragCompletedEventHandler completed = (_, _) => RaiseResizeCompleted();
+
+		thumb.DragDelta += dragged;
+		thumb.DragCompleted += completed;
+
+		_partSubscriptions.Add(
+			new ActionSubscription(() =>
+			{
+				thumb.DragDelta -= dragged;
+				thumb.DragCompleted -= completed;
+			})
+		);
+	}
+
+	private void SubscribeSelection(ComboBox? box, Action chosen)
+	{
+		if (box is null)
+			return;
+
+		SelectionChangedEventHandler handler = (_, _) => chosen();
+
+		box.SelectionChanged += handler;
+		_partSubscriptions.Add(new ActionSubscription(() => box.SelectionChanged -= handler));
+	}
+
+	// The recent texts of a box open under it as a menu, and a choice goes into the box as the user's own edit.
+	partial void ShowHistory(bool replace)
+	{
+		FindHistory history = replace ? ReplaceHistory : SearchHistory;
+		TextBox? box = replace ? ReplaceBoxPart : FindBoxPart;
+
+		if (box is null || history.Items.Count == 0 || !box.IsVisible)
+			return;
+
+		var menu = new ContextMenu { PlacementTarget = box, Placement = PlacementMode.Bottom, MinWidth = box.ActualWidth };
+
+		foreach (string text in history.Items)
+		{
+			var item = new MenuItem
+			{
+				Header = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = Math.Max(box.ActualWidth, 120.0) },
+				ToolTip = text,
+			};
+
+			item.Click += (_, _) => TakeHistoryText(replace, text);
+			menu.Items.Add(item);
+		}
+
+		OpenMenu(menu);
+	}
+
+	// The menu of the split button: find next, find previous and find all, each with its key.
+	partial void ShowNextMenu()
+	{
+		if (_parts?.Next is not { } anchor)
+			return;
+
+		FindBarLabels labels = Labels;
+		var menu = new ContextMenu { PlacementTarget = anchor, Placement = PlacementMode.Bottom };
+
+		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, CanStep, () => _ = FindNextAsync()));
+		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, CanStep, () => _ = FindPreviousAsync()));
+		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, CanFindAll, () => _ = FindAllAsync()));
+
+		OpenMenu(menu);
+	}
+
+	private static MenuItem CreateMenuItem(string name, string key, bool isEnabled, Action invoke)
+	{
+		// A header that holds an underscore would make an access key of it.
+		var item = new MenuItem { Header = name.Replace("_", "__", StringComparison.Ordinal), InputGestureText = key, IsEnabled = isEnabled };
+
+		item.Click += (_, _) => invoke();
+
+		return item;
+	}
+
+	// The menu that the bar opened last, which a test reads.
+	internal ContextMenu? ActiveMenu { get; private set; }
+
+	// The keyboard enters the menu on its first item, and closing it returns the focus to where it was.
+	private void OpenMenu(ContextMenu menu)
+	{
+		ActiveMenu = menu;
+		menu.Opened += (_, _) => menu.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => (menu.Items.OfType<MenuItem>().FirstOrDefault(static item => item.IsEnabled))?.Focus());
+		menu.IsOpen = true;
 	}
 
 	private void SetReplaceVisible(bool isVisible) => SetValue(s_isReplaceVisiblePropertyKey, isVisible);
