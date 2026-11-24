@@ -62,7 +62,10 @@ internal sealed class ViewTestHost : IDisposable
 			},
 
 			EditPolicy,
-			options: options
+			options: options,
+
+			// A held publish waits on a clock that the test never advances, so no timer decides the moment of a click.
+			dispatcher: gated is null ? null : new Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher(new Nickelony.Testing.FakeTimeProvider())
 		);
 
 		Hub = hub ?? new DragHub();

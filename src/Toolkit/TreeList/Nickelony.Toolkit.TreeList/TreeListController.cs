@@ -266,11 +266,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	}
 
 	/// <inheritdoc/>
-	int ITreeListController.FindRowIndex(object key)
-	{
-		ArgumentNullException.ThrowIfNull(key);
-		return key is TKey typed ? FindRowIndex(typed) : -1;
-	}
+	int ITreeListController.FindRowIndex(object key) => key is TKey typed ? FindRowIndex(typed) : -1;
 
 	/// <summary>Returns the number of rows of an item and the rows below it.</summary>
 	/// <param name="index">The index of the row.</param>
