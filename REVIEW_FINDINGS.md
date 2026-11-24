@@ -2294,3 +2294,100 @@ The two items of the Opus verification of preview.78, and a test that failed in 
 - **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build --logger "trx;LogFilePrefix=p79b"` reported 29,283 passed, 111 skipped and 0 failed tests in 102 test projects, with no run aborted and no
   failed outcome in a TRX file; the first run of the batch had that one failure above.
 - **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.79` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
+
+## Verification of preview.79 (Opus)
+
+Independent review of `5215a2f9f..9c0c36276` (2 code commits, the version and the record). Read the full diff, compared each split
+test with its pre-split form (`git show 5215a2f9f:<path>`), read the session and colorizer code behind the TextMate fix, and ran
+mutations of the source (each reverted with `git checkout`, the file touched after the revert, and the projects run again clean). No
+code change is committed. Line numbers are those of `9c0c36276`.
+
+### Verdicts
+
+1. **The three `ProcessRunnerTests` splits: done right, with new finding 1.**
+   - **Inputs.** Each pair shares one private helper whose body is the pre-split arrange and act, unchanged: the 50 ms drain
+     (`RunWithADrainThatStaysPending`), the 1 s drain of both streams (`RunWithBothStreamsHeld`, the period now a static field at
+     `ProcessRunnerTests.cs:521` with the same value), and the 400 ms drain with the token canceled 100 ms after the exit wait
+     (`RunCanceledDuringTheDrainAsync`).
+   - **Untagged halves keep every non-time assertion.**
+     - `:390` keeps `Exited`, exit code 0, null output and one read call.
+     - `:500` keeps `Exited` and both null captures.
+     - `:695` keeps `Exited`, exit code 0, null output, no kill call and `Disposed`.
+   - **Tagged halves assert only time** (`:402`, `:511`, `:708`), with the same bounds as before.
+   - **They run by default.** The normal-verbosity log of the default run lists the three untagged halves as passed and none of the
+     tagged ones: 278 tests, 265 passed, 13 skipped. The 13 skips are platform tests (Unix shells, the POSIX watchdog). The filter
+     `TestCategory=Performance` runs exactly the three tagged halves, and all passed.
+2. **The `CommandSurface` sentence: matches the code.**
+   - A change inside a scope sets `_isRebuildPending` (`CommandSurface.cs:252-256`). A queued callback that runs at a depth above 0 sets
+     it too (`:293-297`). `EndUpdate` queues a rebuild only when the flag is set and none is queued (`:271`). So an outermost scope
+     rebuilds at its end exactly when it saw a change or held back a queued rebuild. When the scope ends before the queued callback
+     runs, the callback rebuilds by itself at depth 0, which the sentence does not claim for the scope. Both the remarks (`:233`) and
+     the guide (`docs/CommandsSurfacesGuide.md:204-205`) say that. See new finding 3 for the line width.
+3. **The TextMate test fix `c0d50ddd0`: no product ordering bug hidden, and it still fails when no event comes, but see new finding 2.**
+   - **The order in the product.** The session raises `LineColorsChanged` synchronously inside its `ModelTokensChanged` listener, on
+     the tokenizer thread, after `LineList.RevalidateAcrossChanges` (`TextMateHighlightingSession.cs:357-383`). Nothing is queued or
+     posted. TextMateSharp stores the tokens of a batch before it notifies its listeners, and the colorizer listener, registered
+     first, only widens a pending range and posts a redraw. So a subscriber always gets the event after the colors are readable,
+     which is the order a caller can rely on. No contract promises the reverse (event before the tokens are visible), and the test
+     relied on that reverse order. The 30 s bound is a hang guard. A probe that printed each raise saw all three events on the
+     tokenizer thread within the same millisecond, and the test passed in 6 ms by default.
+   - **Mutation: no event.** Replacing the raise with `_ = handler;` fails the test in WPF and Avalonia after 30 s with "The session
+     raised no change of line colors after the tokenizer pass." Killed.
+   - **Mutation: wrong lines.** Raising `(999, 999)` for every tokenizer pass leaves all 122 tests of each project green. Survived.
+   - **Mutation: event delayed 300 ms.** The old and the new test both pass. A sleep on the tokenizer thread also stalls the next
+     batch, so it cannot open the race. The race needs the line 2 batch to be the first one that reaches the subscriber, and I did not
+     reproduce it. The explanation in the record fits the code.
+
+### New findings
+
+1. **Low (test coverage). The behavior "the drain keeps its own grace period" runs in no default run.**
+   - **Where.** `ProcessRunnerTests.cs:695` and `:708`, and the drain at `ProcessRunner.cs:135` and `:263`.
+   - **Scenario.** The point of `RunAsync_TokenCanceledDuringOutputDrain_*` is that a token canceled during the drain does not cut the
+     drain short. The untagged half cannot see that: a drain that also honors the caller's token still ends with `Exited`, exit code
+     0, a null output (the read is canceled, which reports unavailable output), no kill and a disposed handle.
+     - Mutation: `ReadCapturedOutputAsync(ct => process.ReadStandardOutputAsync(CancellationTokenSource.CreateLinkedTokenSource(ct,
+       cancellationToken).Token), drainGracePeriod)`.
+     - The default run stayed green (265 passed). Only the tagged `KeepsTheDrainGracePeriodOfItsOwn` failed, in 112 ms.
+     - Its only assertion is a lower bound of 300 ms, which load cannot break. So the category guards nothing machine-dependent here.
+       It only takes the one assertion that pins the behavior out of the default run. That is the case the preview.78 finding named
+       ("a lower bound is no budget").
+   - **Fix.** Any one of:
+     - Untag `RunAsync_TokenCanceledDuringOutputDrain_KeepsTheDrainGracePeriodOfItsOwn`. The README rule allows it, since a lower
+       bound is no budget.
+     - Or make the behavior visible without the clock. Let the fake complete the held output some time after the cancellation, with
+       a drain much longer than that, and assert in the untagged half that `StandardOutput` is the text and not null.
+2. **Low (test coverage). `LinesChanged_AfterATokenizerPass_NamesTheLinesItReached` names no lines.**
+   - **Where.** `TextMateHighlightingSessionTests.cs:81-114`, and the range mapping at `TextMateHighlightingSession.cs:364-382`.
+   - **Scenario.**
+     - The test asserts only that some event came, as it did before this batch. The mapping from one-based `ModelRange` numbers to
+       zero-based indexes and the whole-document fallback for an empty or zero-based range are pinned by no test of the TextMate
+       suites. The mutation to `(999, 999)` survived in WPF and in Avalonia.
+     - The probe also showed that the events of the initial pass of `Start` can still arrive after the test subscribes (`0..0` and
+       `0..3` before `1..2`). So the event the test sees need not come from the insert at all.
+   - **Fix.**
+     - Wait for the initial pass before subscribing.
+     - Then wait, under the same 30 s guard, for an event whose range covers line 0 (the inserted comment) or line 2, and assert that
+       every collected range lies within the document's line count.
+     - Or rename the test to what it checks.
+3. **Nit (format). The new remarks line of `BeginUpdate` is 160 characters wide.**
+   - **Where.** `CommandSurface.cs:233`.
+   - **Scenario.** The sentence grew in place without a rewrap. The neighboring lines of the block are 117 to 131 characters, and the
+     repository sets `stanza_max_line_length = 150` and `stanza_doc_max_line_length = 120`.
+   - **Fix.** Rewrap the paragraph.
+
+### Test runs on this tree (all clean after the reverts)
+
+| Project | Passed | Skipped |
+|---|---|---|
+| Subprocess | 265 | 13 |
+| Subprocess, `TestCategory=Performance` | 3 | 0 |
+| Commands.Surface | 45 | 0 |
+| TextMate WPF | 122 | 0 |
+| TextMate Avalonia | 122 | 0 |
+
+- **`Nickelony.Repository.Tests`:** 293 passed after this record.
+
+### Not checked
+
+- The full solution run and the pack.
+- The race of the old TextMate test, which I explained from the code and did not reproduce.
