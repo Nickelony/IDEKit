@@ -57,6 +57,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private bool _hasDeferredPress;
 	private InputModifiers _deferredPressModifiers;
 	private bool _isDisposed;
+	private int _batchDepth;
+	private bool _isPublishPending;
 
 	/// <summary>Creates a controller and reads the roots of the source.</summary>
 	/// <param name="source">The items to show.</param>
@@ -1186,11 +1188,30 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		Publish();
 	}
 
+	// A change of the source reloads and expands many nodes, and each of them reports a change of the rows, so the view reads the rows once, after the last.
 	private void ApplySourceChange(ItemsChangedEventArgs<TKey> change)
 	{
 		if (_isDisposed)
 			return;
 
+		_batchDepth++;
+
+		try
+		{
+			ApplyChange(change);
+		}
+		finally
+		{
+			if (--_batchDepth == 0 && _isPublishPending)
+			{
+				_isPublishPending = false;
+				Publish();
+			}
+		}
+	}
+
+	private void ApplyChange(ItemsChangedEventArgs<TKey> change)
+	{
 		switch (change.Kind)
 		{
 			case TreeListChangeKind.Reset:
@@ -1259,7 +1280,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	// own result already reflects them.
 	private void HandleStructureChanged()
 	{
-		if (_filter.MarkStale())
+		if (!_filter.MarkStale())
+			return;
+
+		// A batch publishes once at its end, and the filter is already stale, so a read in between sees the new rows.
+		if (_batchDepth > 0)
+			_isPublishPending = true;
+		else
 			Publish();
 	}
 

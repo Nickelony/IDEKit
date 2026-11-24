@@ -14,7 +14,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 /// <remarks>
 /// A frame sets the properties of each realized row and lays the changed rows out, which costs the same for a tree
 /// of any length because the view realizes only the rows in its viewport. Each test compares the frames of a long tree
-/// with the frames of a short one in the same run, so the load of the machine scales both.
+/// with the frames of a short one in the same run, so the load of the machine scales both. The reload of a large expanded
+/// workspace and the typing of a filter over it are bounded by a budget, and the reload also by the number of times the
+/// view reads the rows.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Performance)]
@@ -31,6 +33,94 @@ public sealed class TreeListViewPerformanceTests
 	private const int ShortTreeRows = 100;
 	private const int LongTreeRows = 100_000;
 	private const int MaximumLongToShortRatio = 4;
+
+	// The size of a workspace tree that a host reloads: five hundred folders with eleven files each, all of them expanded.
+	private const int WorkspaceRoots = 500;
+	private const int WorkspaceChildrenPerRoot = 11;
+	private const int ReloadRows = WorkspaceRoots * (WorkspaceChildrenPerRoot + 1);
+
+	// The budget is a tenth of the time that a reload took when the view read the rows once for each folder, and several times what it takes now.
+	private static readonly TimeSpan s_reloadBudget = TimeSpan.FromMilliseconds(120.0);
+
+	private static FakeViewNode[] Workspace() =>
+		[
+			.. Enumerable
+				.Range(0, WorkspaceRoots)
+				.Select(root =>
+					new FakeViewNode(
+						$"root{root}",
+						[.. Enumerable.Range(0, WorkspaceChildrenPerRoot).Select(child => new FakeViewNode($"r{root}-c{child}.cs"))]
+					)
+				),
+		];
+
+	private static async Task<ViewTestHost> CreateExpandedWorkspaceAsync()
+	{
+		var host = new ViewTestHost(Workspace(), height: ViewportRows * ViewTestHost.RowHeight);
+
+		foreach (FakeViewNode root in host.Roots.ToList())
+			await host.Controller.ExpandAsync(root.Name);
+
+		return host;
+	}
+
+	private static void ReloadRoots(ViewTestHost host)
+	{
+		host.Roots.Clear();
+		host.Roots.AddRange(Workspace());
+
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
+		host.UpdateLayout();
+	}
+
+	[TestMethod]
+	public async Task AReloadOfAnExpandedWorkspace_RefreshesTheViewOnce()
+	{
+		using ViewTestHost host = await CreateExpandedWorkspaceAsync();
+
+		int version = host.Controller.Version;
+
+		ReloadRoots(host);
+
+		Assert.AreEqual(ReloadRows, host.Controller.RowCount);
+		Assert.AreEqual(version + 1, host.Controller.Version, "The controller tells the view to read the rows once for the whole reload.");
+	}
+
+	[TestMethod]
+	public async Task AReloadOfAnExpandedWorkspace_FitsTheBudgetOfAFrameOrTwo()
+	{
+		using ViewTestHost host = await CreateExpandedWorkspaceAsync();
+
+		TimeSpan best = TestMeasurements.BestOf(() => ReloadRoots(host), sampleCount: 5);
+
+		Assert.IsLessThan(s_reloadBudget, best, $"A reload of {ReloadRows} rows took {best.TotalMilliseconds:F0} ms at best.");
+	}
+
+	[TestMethod]
+	public async Task ATextTypedIntoTheFilter_OverAWorkspace_FitsTheBudgetOfAFrameOrTwo()
+	{
+		using ViewTestHost host = await CreateExpandedWorkspaceAsync();
+
+		string[] steps = ["r", "r1", "r12", "r123", "r123-", "r123-c", "r123-c1"];
+
+		TimeSpan best = TestMeasurements.BestOf(
+			() =>
+			{
+				foreach (string step in steps)
+				{
+					host.Controller.SetFilterText(step);
+					host.UpdateLayout();
+				}
+
+				host.Controller.ClearFilter();
+				host.UpdateLayout();
+			},
+
+			sampleCount: 5
+		);
+
+		Assert.IsLessThan(s_reloadBudget, best, $"Typing {steps.Length} characters over {ReloadRows} rows took {best.TotalMilliseconds:F0} ms at best.");
+	}
 
 	private static FakeViewNode[] Flat(int count) => [.. Enumerable.Range(0, count).Select(index => new FakeViewNode($"item{index}"))];
 

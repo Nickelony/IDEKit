@@ -60,6 +60,8 @@ the data and the controller never changes it.
   context of the creating thread, and throws an `InvalidOperationException` when that thread has none. A console application,
   for example, passes a `DedicatedThreadDispatcher`.
 - **A late answer is dropped.** A load that a newer reload superseded changes no row.
+- **A change of the source raises `StateChanged` once.** A `Reset` that reloads and expands hundreds of folders reports
+  one change of the rows after the last of them, and the rows that a handler reads then are the new ones.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of
 its data through `RaiseItemsChanged`.
@@ -99,6 +101,9 @@ thousand children costs one splice and no rebuild.
   memory and the folders that were opened. A source that lists on demand and implements `ITreeListFilterSource` reaches
   the rest: the controller asks it for the matches each time the text or the mode changes and loads the folders above each
   one without expanding them, so the rows appear as the loads finish.
+- **A longer text reads fewer labels.** A text that extends the one before it in the same mode matches a subset of its rows,
+  so the controller reads the labels of those rows only. Shortening the text, changing the mode or changing the tree
+  walks the tree again.
 - **The mode says how a label matches.** `SetFilterMode` takes `TreeListFilterMode.Substring`, the default, which keeps a label
   that holds the text ignoring case, or `Fuzzy`, which keeps a label that holds the characters of the text in order, as the
   quick open of an editor matches a name.

@@ -30,6 +30,11 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 	private bool _isStale;
 	private bool _isBuilding;
 
+	// The text and the mode of the last build, and whether the tree changed since, so a longer text can narrow the rows instead of walking the tree.
+	private string? _builtText;
+	private TreeListFilterMode _builtMode;
+	private bool _hasTreeChanged;
+
 	/// <summary>
 	/// The text of the filter box, or <see langword="null"/> while the box is closed; an empty text keeps every row.
 	/// </summary>
@@ -71,6 +76,9 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 
 		Text = text;
 
+		if (text.Length == 0)
+			_builtText = null;
+
 		_kept = text.Length == 0 ? null : _kept ?? new FilteredRowList<TItem, TKey>();
 		_matcher = text.Length == 0 ? null : new TreeListFilterMatcher(new TreeListFilterQuery(text, Mode));
 		_isStale = true;
@@ -99,6 +107,7 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 
 		_kept = null;
 		_matcher = null;
+		_builtText = null;
 		_isStale = false;
 
 		CancelSearch();
@@ -116,6 +125,8 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 			return false;
 
 		_isStale = true;
+		_hasTreeChanged = true;
+
 		return true;
 	}
 
@@ -148,15 +159,25 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 	{
 		_isBuilding = true;
 
+		// A text that extends the last one matches a subset of its labels, and a tree that is unchanged still holds the rows of that match.
+		bool narrows =
+			!_hasTreeChanged && _builtText is { } built && _builtMode == Mode && Text is { } text && text.StartsWith(built, StringComparison.Ordinal);
+
 		try
 		{
-			kept.Build(nodes, describe, matcher);
+			if (narrows)
+				kept.Narrow(describe, matcher);
+			else
+				kept.Build(nodes, describe, matcher);
 		}
 		finally
 		{
 			_isBuilding = false;
 		}
 
+		_builtText = Text;
+		_builtMode = Mode;
+		_hasTreeChanged = false;
 		_isStale = false;
 	}
 

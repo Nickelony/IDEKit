@@ -42,13 +42,15 @@ internal sealed class ViewTestHost : IDisposable
 		Roots = [.. roots];
 		EditPolicy = new ScriptedEditPolicy();
 
+		Source = new DelegateTreeListSource<FakeViewNode, string>(
+			getKey: node => node.Name,
+			getRoots: () => Roots,
+			getChildren: node => node.Children,
+			keyComparer: StringComparer.Ordinal
+		);
+
 		Controller = new TreeListController<FakeViewNode, string>(
-			source: new DelegateTreeListSource<FakeViewNode, string>(
-				getKey: node => node.Name,
-				getRoots: () => Roots,
-				getChildren: node => node.Children,
-				keyComparer: StringComparer.Ordinal
-			),
+			source: Source,
 
 			hooks: new TreeListControllerHooks<FakeViewNode>
 			{
@@ -105,6 +107,8 @@ internal sealed class ViewTestHost : IDisposable
 	public ScriptedEditPolicy EditPolicy { get; }
 
 	public List<Exception> Faults { get; } = [];
+
+	public DelegateTreeListSource<FakeViewNode, string> Source { get; }
 
 	public TreeListController<FakeViewNode, string> Controller { get; }
 
