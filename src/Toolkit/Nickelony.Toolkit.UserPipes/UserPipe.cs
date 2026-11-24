@@ -150,8 +150,9 @@ public static class UserPipe
 	/// </exception>
 	/// <remarks>
 	/// A client calls it after every connect and talks to the server only when it returns. A check that cannot tell whom the client talks
-	/// to refuses the server, so a caller handles the one exception for a refused and for an unverifiable server alike. Elsewhere it does
-	/// nothing, because the runtime closes the connection to a peer of another user.
+	/// to refuses the server, so a caller handles the one exception for a refused and for an unverifiable server alike. The exception of an
+	/// unverifiable server carries the failed read as its <see cref="Exception.InnerException"/>, and the one of a refused server carries
+	/// none. Elsewhere it does nothing, because the runtime closes the connection to a peer of another user.
 	/// </remarks>
 	public static void VerifyServer(NamedPipeClientStream client)
 	{

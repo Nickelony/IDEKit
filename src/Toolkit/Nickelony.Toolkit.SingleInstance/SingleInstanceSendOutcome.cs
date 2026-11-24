@@ -14,15 +14,17 @@ public enum SingleInstanceSendOutcome
 	/// </summary>
 	Unavailable = 2,
 
-	/// <summary>The connection broke or the owner refused the message.</summary>
+	/// <summary>
+	/// The connection broke, the owner refused the message, or the server hung up before its integrity could be read.
+	/// </summary>
 	Failed = 3,
 
 	/// <summary>The token canceled the hand-over.</summary>
 	Canceled = 4,
 
 	/// <summary>
-	/// A pipe of the name belongs to another user or to an elevated process of this user, so no owner this instance
-	/// may reach runs.
+	/// A pipe of the name belongs to another user, to an elevated process of this user, or to a process of this user
+	/// with a lower integrity level than this one trusts, so no owner this instance may reach runs.
 	/// </summary>
 	/// <remarks>
 	/// No owner that this instance may reach causes this outcome, so the instance can start without the gate.

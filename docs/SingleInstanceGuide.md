@@ -69,10 +69,14 @@ and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that
 | --- | --- |
 | `Delivered` | The owner received the arguments, queued its handler, and acknowledged them. |
 | `Unavailable` | No owner answered within a few seconds. The later instance can call `TryAcquire` again. |
-| `Failed` | The connection broke or the owner refused the message. |
+| `Failed` | The connection broke, the owner refused the message, or the server hung up before its integrity could be read. |
 | `Canceled` | The token canceled the hand-over. |
-| `HeldByAnotherOwner` | A pipe of the name belongs to another user or to an elevated process, so no owner this instance may reach runs. The instance can start without the gate. |
+| `HeldByAnotherOwner` | A pipe of the name belongs to another user, to an elevated process, or to a process of this user with a lower integrity level than this one trusts, so no owner this instance may reach runs. The instance can start without the gate. |
 
+- **A server of low integrity reads nothing.** A process of low integrity of the same user can serve the name while
+  no instance runs, and the arguments can name files. `SendAsync` reads the integrity label of the pipe after it
+  connects and writes only to a server at medium integrity or above, so it answers `HeldByAnotherOwner` for such a
+  squatter. A server whose label cannot be read, for example because it hung up at once, ends as `Failed`.
 - **A message is bounded.** It holds at most `SingleInstanceGate.MaxArgumentCount` arguments of
   `SingleInstanceGate.MaxArgumentBytes` bytes each. `SendAsync` rejects a larger one, and the owner refuses it before
   it allocates.

@@ -124,19 +124,17 @@ public sealed class SingleInstanceCloserTests
 		{
 			await using NamedPipeServerStream squatter = FakeLowIntegrityServer.Serve(SingleInstanceGate.ClosePipeNameOf(name));
 
-			Task accepted = squatter.WaitForConnectionAsync(Token);
+			Task<int> written = FakeLowIntegrityServer.CountWhatTheClientWritesAsync(squatter, Token);
 
 			SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
 
-			await accepted;
+			// The closer hung up before it wrote the request, so the squatter reads the end of the stream.
+			Assert.AreEqual(0, await written, "The squatter read bytes of the request.");
 
 			SingleInstanceCloseAnswer answer = result.Answers.Single();
 
 			Assert.AreEqual(SingleInstanceCloseOutcome.Failed, answer.Outcome);
 			Assert.IsInstanceOfType<UnauthorizedAccessException>(answer.Exception);
-
-			// The closer hung up before it wrote the request, so the squatter reads the end of the stream.
-			Assert.AreEqual(0, await squatter.ReadAsync(new byte[1], Token));
 		}
 	}
 

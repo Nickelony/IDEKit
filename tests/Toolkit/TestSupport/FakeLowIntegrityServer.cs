@@ -51,6 +51,42 @@ internal static class FakeLowIntegrityServer
 		return server;
 	}
 
+	/// <summary>
+	/// Accepts the one connection of a client, reads what the client writes for a short while, and hangs up, so the client under test ends
+	/// at once and a test fails by its assertion instead of by its timeout.
+	/// </summary>
+	/// <param name="server">The server end of <see cref="Serve"/>.</param>
+	/// <param name="cancellationToken">A token that can cancel the wait for the connection.</param>
+	/// <returns>The number of bytes the client wrote, which is zero when it hung up first or wrote nothing within a second.</returns>
+	public static async Task<int> CountWhatTheClientWritesAsync(NamedPipeServerStream server, CancellationToken cancellationToken)
+	{
+		await server.WaitForConnectionAsync(cancellationToken);
+
+		using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+		bound.CancelAfter(TimeSpan.FromSeconds(1));
+
+		int count = 0;
+
+		try
+		{
+			count = await server.ReadAsync(new byte[256], bound.Token);
+		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+		{
+			// The client wrote nothing within the bound.
+		}
+		catch (IOException)
+		{
+			// The client hung up while it was read.
+		}
+
+		if (server.IsConnected)
+			server.Disconnect();
+
+		return count;
+	}
+
 	private static void SetLabel(IntPtr handle, string levelAlias)
 	{
 		if (!ConvertStringSecurityDescriptorToSecurityDescriptor($"S:(ML;;NW;;;{levelAlias})", 1, out IntPtr descriptor, out _))

@@ -231,14 +231,13 @@ public sealed class SingleInstanceGateTests
 		// No instance runs, and a process of low integrity of the same user serves the name, so the owner check of the client passes.
 		await using NamedPipeServerStream squatter = FakeLowIntegrityServer.Serve(SingleInstanceGate.PipeNameOf(name));
 
-		Task accepted = squatter.WaitForConnectionAsync(Token);
+		Task<int> written = FakeLowIntegrityServer.CountWhatTheClientWritesAsync(squatter, Token);
 
-		Assert.AreEqual(SingleInstanceSendOutcome.HeldByAnotherOwner, await SingleInstanceGate.SendAsync(name, ["a-level-of-the-user.prj2"], Token));
-
-		await accepted;
+		SingleInstanceSendOutcome outcome = await SingleInstanceGate.SendAsync(name, ["a-level-of-the-user.prj2"], Token);
 
 		// The hand-over hung up before it wrote the arguments, so the squatter reads the end of the stream.
-		Assert.AreEqual(0, await ReadOrZeroAsync(squatter));
+		Assert.AreEqual(0, await written, "The squatter read bytes of the arguments.");
+		Assert.AreEqual(SingleInstanceSendOutcome.HeldByAnotherOwner, outcome);
 	}
 
 	[TestMethod]
@@ -248,7 +247,8 @@ public sealed class SingleInstanceGateTests
 	public async Task AServerThatHangsUpAtOnce_EndsTheHandOverAsFailed_InsteadOfFaulting_EverySingleTime()
 	{
 		// The label of the pipe cannot be read once the server hung up, or the pipe is gone while the hand-over still connects, and which of
-		// the two happens is a matter of timing, so the hand-over runs several times.
+		// the two happens is a matter of timing, so the hand-over runs several times. Both end as a failure: the server of this user is no
+		// pipe of another owner.
 		for (int round = 0; round < 400; round++)
 		{
 			string name = UniqueName();
@@ -269,10 +269,7 @@ public sealed class SingleInstanceGateTests
 
 			await hangingUp;
 
-			Assert.IsTrue(
-				outcome is SingleInstanceSendOutcome.Failed or SingleInstanceSendOutcome.HeldByAnotherOwner,
-				$"Round {round}: the hand-over to a server that hung up ended as {outcome}."
-			);
+			Assert.AreEqual(SingleInstanceSendOutcome.Failed, outcome, $"Round {round}.");
 		}
 	}
 

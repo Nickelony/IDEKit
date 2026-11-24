@@ -231,12 +231,14 @@ public sealed class SingleInstanceGate : IDisposable
 	/// more than <see cref="MaxArgumentBytes"/> bytes.
 	/// </exception>
 	/// <remarks>
-	/// A hand-over that finds no owner, or gets no acknowledgment, within five seconds
-	/// ends as <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance may then call
-	/// <see cref="TryAcquire"/> again to become the owner. A pipe of the name that belongs to another user
-	/// or to an elevated process, or a pipe that a process of lower integrity serves, ends as
-	/// <see cref="SingleInstanceSendOutcome.HeldByAnotherOwner"/>, which no owner of this user causes, so the instance can start
-	/// without the gate. The hand-over writes nothing to such a pipe.
+	/// A hand-over that finds no owner, or gets no acknowledgment, within five seconds ends as
+	/// <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance may then call
+	/// <see cref="TryAcquire"/> again to become the owner. A pipe of the name that belongs to another user or to an
+	/// elevated process, or a pipe that a process of lower integrity serves, ends as
+	/// <see cref="SingleInstanceSendOutcome.HeldByAnotherOwner"/>, which no owner of this user causes, so the instance
+	/// can start without the gate. A server whose integrity cannot be read, because it hung up as the hand-over
+	/// connected, ends as <see cref="SingleInstanceSendOutcome.Failed"/>. The hand-over writes nothing to either
+	/// pipe.
 	/// </remarks>
 	public static async Task<SingleInstanceSendOutcome> SendAsync(
 		string appName,
@@ -256,8 +258,16 @@ public sealed class SingleInstanceGate : IDisposable
 			await client.ConnectAsync((int)s_connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
 
 			// The arguments can name files, and a process of low integrity can serve the name while no instance runs, so the label of the server
-			// is checked before anything is written.
-			UserPipe.VerifyServer(client);
+			// is checked before anything is written. A server whose label cannot be read, such as one that hung up, is no owner to hand over
+			// to, but it is not a pipe of another owner either, so it ends the hand-over as a failure.
+			try
+			{
+				UserPipe.VerifyServer(client);
+			}
+			catch (UnauthorizedAccessException exception) when (exception.InnerException is not null)
+			{
+				return SingleInstanceSendOutcome.Failed;
+			}
 
 			await SingleInstanceMessageCodec.WriteAsync(client, arguments, cancellationToken).ConfigureAwait(false);
 
