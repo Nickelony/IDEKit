@@ -32,8 +32,24 @@ public sealed class ChatTranscriptViewPerformanceTests
 	public TestContext TestContext { get; set; } = null!;
 
 	[TestMethod]
+	public void Streaming_AnAnswerOverALongTranscript_AppliesTheTemplateOncePerElementInView()
+	{
+		(_, int elements, int templates) = Stream();
+
+		Assert.IsLessThan(HistoryMessageCount, elements, "The list realizes the messages in view and not the whole transcript.");
+		Assert.AreEqual(elements, templates, "Each element in view applied its template once, whatever the number of chunks.");
+	}
+
+	[TestMethod]
 	[TestCategory(TestCategories.Performance)]
-	public void Streaming_AnAnswerOverALongTranscript_AppliesTheTemplateOncePerElementInViewAndStaysWithinTheBudget()
+	public void Streaming_AnAnswerOverALongTranscript_StaysWithinTheBudget()
+	{
+		(TimeSpan elapsed, _, _) = Stream();
+
+		Assert.IsLessThan(s_streamBudget, elapsed, "A chunk updates the message and applies no template.");
+	}
+
+	private (TimeSpan Elapsed, int Elements, int Templates) Stream()
 	{
 		var transcript = new ChatTranscript();
 
@@ -79,9 +95,7 @@ public sealed class ChatTranscriptViewPerformanceTests
 			$"{ChunkCount} chunks over {HistoryMessageCount} messages: {elapsed.TotalMilliseconds:F0} ms, {elements} elements in view, {templates} templates applied."
 		);
 
-		Assert.IsLessThan(HistoryMessageCount, elements, "The list realizes the messages in view and not the whole transcript.");
-		Assert.AreEqual(elements, templates, "Each element in view applied its template once, whatever the number of chunks.");
-		Assert.IsLessThan(s_streamBudget, elapsed, "A chunk updates the message and applies no template.");
+		return (elapsed, elements, templates);
 	}
 
 	private static void Settle(HostWindow window)

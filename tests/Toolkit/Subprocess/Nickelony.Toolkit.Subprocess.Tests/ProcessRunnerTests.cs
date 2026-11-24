@@ -418,7 +418,6 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
 	public void Run_OutputDrainOverrideOfTheRequest_ReplacesTheDrainPeriodOfTheRunner()
 	{
 		var handle = new FakeProcessHandle { HoldsCapturedOutput = true };
@@ -448,7 +447,6 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
 	public void Run_TerminationOverrideOfTheRequest_ReplacesTheTerminationPeriodOfTheRunner()
 	{
 		var handle = new FakeProcessHandle { ExitsImmediately = false, CompletesExitOnKill = false };
@@ -806,7 +804,6 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
 	public void Run_CaptureUnavailable_DoesNotReportTruncation()
 	{
 		// A capture that did not finish within its grace period reports no output, so it has nothing to

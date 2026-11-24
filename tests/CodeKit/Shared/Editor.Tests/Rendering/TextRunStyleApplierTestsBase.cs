@@ -82,7 +82,6 @@ public abstract class TextRunStyleApplierTestsBase
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
 	public void Apply_WithStructStyle_DoesNotAllocatePerCall()
 	{
 		TextEditor editor = TestHost.CreateEditor("value = 1");

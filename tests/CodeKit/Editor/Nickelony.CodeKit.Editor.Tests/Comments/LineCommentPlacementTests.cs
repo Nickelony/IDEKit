@@ -67,16 +67,23 @@ public sealed class LineCommentPlacementTests
 	}
 
 	[TestMethod]
+	public void AtMinimumIndentation_ASelectionOfThirtyThousandBlankLines_CommentsEachOfThem()
+	{
+		string text = new('\n', 30_000);
+
+		Assert.AreEqual(string.Concat(Enumerable.Repeat("// \n", 30_000)), Toggle(text, LineCommentPlacementMode.AtMinimumIndentation));
+	}
+
+	[TestMethod]
 	[TestCategory("Performance")]
 	public void AtMinimumIndentation_ASelectionOfThirtyThousandBlankLines_StaysLinear()
 	{
 		string text = new('\n', 30_000);
 
 		var watch = System.Diagnostics.Stopwatch.StartNew();
-		string commented = Toggle(text, LineCommentPlacementMode.AtMinimumIndentation);
+		_ = Toggle(text, LineCommentPlacementMode.AtMinimumIndentation);
 		watch.Stop();
 
-		Assert.AreEqual(string.Concat(Enumerable.Repeat("// \n", 30_000)), commented);
 		Assert.IsLessThan(1_000L, watch.ElapsedMilliseconds, "The toggle took " + watch.ElapsedMilliseconds + " ms.");
 	}
 

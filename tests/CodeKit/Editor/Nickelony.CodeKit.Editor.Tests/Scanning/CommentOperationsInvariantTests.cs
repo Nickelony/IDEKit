@@ -20,6 +20,14 @@ public sealed class CommentOperationsInvariantTests
 	}
 
 	[TestMethod]
+	public void FindComment_LongQuoteRunInsideARawString_FindsNoComment()
+	{
+		const int quoteCount = 200_000;
+
+		Assert.IsNull(CommentOperations.FindComment(new string('"', quoteCount) + "x; // not a comment", s_cStyle));
+	}
+
+	[TestMethod]
 	[TestCategory("Performance")]
 	public void FindComment_LongQuoteRunInsideARawString_ScansWithoutQuadraticRescan()
 	{
@@ -34,8 +42,6 @@ public sealed class CommentOperationsInvariantTests
 		// Warm both shapes once so JIT and first-use allocations stay out of the sampled runs.
 		_ = CommentOperations.FindComment(text, s_cStyle);
 		_ = CommentOperations.FindComment(largerText, s_cStyle);
-
-		Assert.IsNull(CommentOperations.FindComment(text, s_cStyle));
 
 		// The guard is a scaling probe, not a wall-clock budget: a quadratic rescan (about sixteen times
 		// the per-quote cost) fails the bound while a linear scan stays near four times. The shared
@@ -99,8 +105,21 @@ public sealed class CommentOperationsInvariantTests
 	}
 
 	[TestMethod]
-	[TestCategory("Performance")]
 	public void MaskComments_LargeDocument_PreservesLengthAndLineStructure()
+	{
+		const int lineCount = 20_000;
+
+		string text = string.Concat(Enumerable.Repeat("local value = 1 // note\n", lineCount));
+		string masked = CommentOperations.MaskComments(text, s_cStyle);
+
+		Assert.AreEqual(text.Length, masked.Length);
+		Assert.AreEqual(lineCount, masked.Count(character => character == '\n'));
+		Assert.IsNull(CommentOperations.FindComment(masked, s_cStyle));
+	}
+
+	[TestMethod]
+	[TestCategory("Performance")]
+	public void MaskComments_LargeDocument_ScalesLinearlyWithTheLineCount()
 	{
 		const int lineCount = 20_000;
 
@@ -111,15 +130,7 @@ public sealed class CommentOperationsInvariantTests
 		_ = CommentOperations.MaskComments(text, s_cStyle);
 		_ = CommentOperations.MaskComments(largerText, s_cStyle);
 
-		string masked = CommentOperations.MaskComments(text, s_cStyle);
-
-		Assert.AreEqual(text.Length, masked.Length);
-		Assert.AreEqual(lineCount, masked.Count(character => character == '\n'));
-		Assert.IsNull(CommentOperations.FindComment(masked, s_cStyle));
-
-		string largerMasked = CommentOperations.MaskComments(largerText, s_cStyle);
-
-		Assert.AreEqual(largerText.Length, largerMasked.Length);
+		Assert.AreEqual(largerText.Length, CommentOperations.MaskComments(largerText, s_cStyle).Length);
 
 		// Scaling probe on the same contract as the scanner probe: quadrupling the line count must
 		// stay near the linear factor; a quadratic pipeline fails the bound.

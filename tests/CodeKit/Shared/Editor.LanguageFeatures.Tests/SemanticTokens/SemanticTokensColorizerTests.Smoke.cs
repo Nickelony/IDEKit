@@ -50,8 +50,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
-	public void LargeSemanticTokenSet_AppliesWithinAllocationAndTimeBounds()
+	public void LargeSemanticTokenSet_AppliesWithinTheAllocationBounds()
 	{
 		const int lineCount = 400;
 		const int tokensPerLine = 10;
@@ -82,16 +81,41 @@ public sealed partial class SemanticTokensColorizerTests
 			void PushAlternating() => colorizer.ApplyTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
 
 			long allocated = MeasureAllocations(PushAlternating, iterations);
-			double elapsed = MeasureElapsed(PushAlternating, iterations);
 
 			Assert.IsLessThan(256L * 1024L * 1024L, allocated, $"Applying {tokens.Length} semantic tokens allocated {allocated} B.");
+
+			Assert.IsTrue(colorizer.ClearTokens());
+		}
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
+	public void LargeSemanticTokenSet_AppliesWithinTheTimeBound()
+	{
+		const int lineCount = 400;
+		const int tokensPerLine = 10;
+		const int iterations = 20;
+
+		string text = CreateDocument(lineCount);
+		var resolver = new StubSemanticTokenStyleResolver();
+		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer(text, resolver);
+
+		using (window)
+		{
+			SemanticToken[] tokens = CreateTokens(editor, lineCount, tokensPerLine);
+			SemanticToken[] alternateTokens = CreateTokens(editor, lineCount, tokensPerLine, tokenType: SemanticTokenTypes.Parameter);
+
+			Assert.IsTrue(colorizer.ApplyTokens(tokens));
+
+			int pushIndex = 0;
+			void PushAlternating() => colorizer.ApplyTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
+
+			double elapsed = MeasureElapsed(PushAlternating, iterations);
 
 			// The time bound is a generous smoke bound instead of a performance budget: it only has to catch a
 			// pathologically slow path on a loaded agent, while the allocation budgets carry the real cost
 			// assertion.
 			Assert.IsLessThan(30_000.0, elapsed, $"Applying {tokens.Length} semantic tokens took {elapsed:F1} ms.");
-
-			Assert.IsTrue(colorizer.ClearTokens());
 		}
 	}
 

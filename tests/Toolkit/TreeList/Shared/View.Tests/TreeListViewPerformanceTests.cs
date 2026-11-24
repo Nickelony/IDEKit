@@ -16,10 +16,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 /// of any length because the view realizes only the rows in its viewport. Each test compares the frames of a long tree
 /// with the frames of a short one in the same run, so the load of the machine scales both. The reload of a large expanded
 /// workspace and the typing of a filter over it are bounded by a budget, and the reload also by the number of times the
-/// view reads the rows.
+/// view reads the rows, which is the one test of the class that the default run keeps.
 /// </remarks>
 [STATestClass]
-[TestCategory(TestCategories.Performance)]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
@@ -87,6 +86,7 @@ public sealed class TreeListViewPerformanceTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public async Task AReloadOfAnExpandedWorkspace_FitsTheBudgetOfAFrameOrTwo()
 	{
 		using ViewTestHost host = await CreateExpandedWorkspaceAsync();
@@ -97,6 +97,7 @@ public sealed class TreeListViewPerformanceTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public async Task ATextTypedIntoTheFilter_OverAWorkspace_FitsTheBudgetOfAFrameOrTwo()
 	{
 		using ViewTestHost host = await CreateExpandedWorkspaceAsync();
@@ -125,6 +126,7 @@ public sealed class TreeListViewPerformanceTests
 	private static FakeViewNode[] Flat(int count) => [.. Enumerable.Range(0, count).Select(index => new FakeViewNode($"item{index}"))];
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public void AScrollFrame_OfAViewportOfRows_CostsTheSameOverALongTree()
 	{
 		AssertFramesDoNotFollowTheRowCount(
@@ -141,6 +143,7 @@ public sealed class TreeListViewPerformanceTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public void AFrameThatMovesTheSelection_OfAViewportOfRows_CostsTheSameOverALongTree()
 	{
 		AssertFramesDoNotFollowTheRowCount(
@@ -167,6 +170,7 @@ public sealed class TreeListViewPerformanceTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public void AFrameThatMovesTheDropIndicator_OfAViewportOfRows_CostsTheSameOverALongTree()
 	{
 		AssertFramesDoNotFollowTheRowCount(

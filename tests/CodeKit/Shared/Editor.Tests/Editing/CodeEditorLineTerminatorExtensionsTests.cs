@@ -325,15 +325,19 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
-	public void ConvertLineTerminators_OfThousandsOfLines_RaisesOneChangeAndScalesWithTheLineCount()
+	public void ConvertLineTerminators_OfThousandsOfLines_RaisesOneChange()
 	{
-		const int lineCount = 32_000;
-
-		(int changeCount, IReadOnlyList<int> marked) = ConvertAndTrack(lineCount);
+		(int changeCount, IReadOnlyList<int> marked) = ConvertAndTrack(32_000);
 
 		Assert.AreEqual(1, changeCount);
 		Assert.IsEmpty(marked, "The line terminators are normalized before the change markers compare the lines.");
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
+	public void ConvertLineTerminators_OfThousandsOfLines_ScalesWithTheLineCount()
+	{
+		const int lineCount = 32_000;
 
 		// Eight times the lines cost about eight times the time; a conversion or a tracker that grows with the square of the lines
 		// costs sixty-four times.

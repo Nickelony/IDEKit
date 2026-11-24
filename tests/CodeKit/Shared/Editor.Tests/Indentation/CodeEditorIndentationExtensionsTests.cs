@@ -570,8 +570,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
-	public void ConvertIndentationToTabs_OfThousandsOfLines_RaisesOneChangeAndScalesWithTheLineCount()
+	public void ConvertIndentationToTabs_OfThousandsOfLines_RaisesOneChange()
 	{
 		const int lineCount = 8_000;
 
@@ -579,6 +578,13 @@ public sealed class CodeEditorIndentationExtensionsTests
 
 		Assert.AreEqual(1, changeCount);
 		Assert.HasCount(lineCount, marked);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
+	public void ConvertIndentationToTabs_OfThousandsOfLines_ScalesWithTheLineCount()
+	{
+		const int lineCount = 8_000;
 
 		// Four times the lines cost about fourteen times the time, because the change markers of every changed line add to the cost,
 		// so the bound allows the square of the lines (sixteen times) and catches a conversion or a tracker that grows faster.

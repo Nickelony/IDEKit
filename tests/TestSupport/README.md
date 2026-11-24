@@ -14,7 +14,7 @@ A suite that links the file uses its constants; a suite that does not writes the
 
 | Category | What it needs | In the default run |
 |---|---|---|
-| `Performance` | Nothing extra. The test asserts an allocation or wall-clock budget, so it is an informative smoke check rather than a deterministic assertion. | deselected by `tests/Directory.Build.props`; run it with a filter of `TestCategory=Performance` |
+| `Performance` | Nothing extra. The test asserts a wall-clock budget or a scaling ratio, so it is an informative smoke check rather than a deterministic assertion. | deselected by `tests/Directory.Build.props`; run it with a filter of `TestCategory=Performance` |
 | `Integration` | A real external dependency (a child process, a file watcher, or a developer-supplied language server). | selected; a fast profile deselects it |
 | `InteractiveWindow` | An interactive window station (a desktop session) to show real WPF content in a window. | selected; a headless run deselects it explicitly |
 | `SyncedFolder` | A folder that a cloud-sync provider keeps on demand, which `NICKELONY_SYNCED_FOLDER` names, on Windows. The tests switch their process to the expose mode of the placeholder compatibility setting. | selected, and inconclusive without the folder; the build workflow deselects it |
@@ -26,8 +26,10 @@ its load, and a run of many projects in parallel can break them. `tests/Director
 `VSTestTestCaseFilter` to `TestCategory!=Performance`, a project that sets its own filter keeps it, and a filter on the
 command line replaces it. The deterministic functional coverage of the same scenarios stays selected, such as the count of
 notifications or of operations, and the budgets are checked on demand on a quiet machine with
-`dotnet test --filter TestCategory=Performance`. A test that asserts a wall-clock budget of its own carries the category,
-and a bound of several seconds that only guards against a hang does not need it.
+`dotnet test --filter TestCategory=Performance`. Only a test that asserts a wall-clock budget or a scaling ratio carries the
+category, and it asserts nothing else: the count, the allocation and the behavior that a measured scenario also checks are a
+test of their own that the default run keeps. A bound of several seconds that only guards against a hang is no budget and
+does not carry it.
 
 Every other category stays selected, so the release baseline stays honest. A fast or hermetic run can deselect a
 category with `--filter TestCategory!=<name>`.

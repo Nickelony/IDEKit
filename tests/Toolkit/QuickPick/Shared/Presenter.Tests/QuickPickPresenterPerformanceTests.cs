@@ -24,7 +24,6 @@ public sealed class QuickPickPresenterPerformanceTests
 	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
-	[TestCategory(TestCategories.Performance)]
 	public void Typing_OverALongList_RealizesOnlyTheVisibleRows()
 	{
 		var provider = new ScriptedQuickPickProvider();

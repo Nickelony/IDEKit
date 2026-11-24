@@ -156,15 +156,17 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 	}
 
 	[TestMethod]
-	[TestCategory("Performance")]
-	public void ComputeHunkEdits_AConversionOfEveryLine_GrowsLinearlyWithTheLineCount()
+	public void ComputeHunkEdits_AConversionOfEveryLine_ReproducesTheNewText()
 	{
 		(string oldText, string newText) = ConversionOfEveryLine(lineCount: 50_000);
 
-		IReadOnlyList<TextIncrementalEdit> edits = TextIncrementalEditCalculator.ComputeHunkEdits(oldText, newText);
+		Assert.AreEqual(newText, Apply(oldText, TextIncrementalEditCalculator.ComputeHunkEdits(oldText, newText)));
+	}
 
-		Assert.AreEqual(newText, Apply(oldText, edits));
-
+	[TestMethod]
+	[TestCategory("Performance")]
+	public void ComputeHunkEdits_AConversionOfEveryLine_GrowsLinearlyWithTheLineCount()
+	{
 		// Ten times the lines cost about ten times the time; a diff that grows with the square of the lines costs a hundred times.
 		// The smaller diff takes about 1.4 ms, so a floor of 3 ms keeps one load spike on the larger run from failing a linear diff,
 		// while a quadratic one, about a hundred times the smaller diff, still breaks the bound of 90 ms.
@@ -178,15 +180,17 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 	}
 
 	[TestMethod]
-	[TestCategory("Performance")]
-	public void ComputeHunkEdits_AChangeThatAlsoAddsALine_GrowsNoFasterThanTheLineDiff()
+	public void ComputeHunkEdits_AChangeThatAlsoAddsALine_ReproducesTheNewText()
 	{
 		(string oldText, string newText) = ChangeOfEveryLineWithAnAddedLine(lineCount: 10_000);
 
-		IReadOnlyList<TextIncrementalEdit> edits = TextIncrementalEditCalculator.ComputeHunkEdits(oldText, newText);
+		Assert.AreEqual(newText, Apply(oldText, TextIncrementalEditCalculator.ComputeHunkEdits(oldText, newText)));
+	}
 
-		Assert.AreEqual(newText, Apply(oldText, edits));
-
+	[TestMethod]
+	[TestCategory("Performance")]
+	public void ComputeHunkEdits_AChangeThatAlsoAddsALine_GrowsNoFasterThanTheLineDiff()
+	{
 		// The line diff of a text whose every line changed grows with the square of the lines, so ten times the lines cost about a
 		// hundred times the time; the bound catches a search that grows with the cube.
 		AssertGrowsNoFasterThan(

@@ -168,8 +168,27 @@ public sealed class StringTextSnapshotCharacterizationTests
 	}
 
 	[TestMethod]
-	[TestCategory("Performance")]
 	public void LargeDocument_ExposesCompleteLineMetadata()
+	{
+		const int lineCount = 40_000;
+
+		string text = string.Concat(Enumerable.Repeat("local value = 1\n", lineCount));
+		var snapshot = new StringTextSnapshot(text);
+
+		ITextLine firstLine = snapshot.GetLineByNumber(1);
+		ITextLine lastLine = snapshot.GetLineByNumber(snapshot.LineCount);
+
+		Assert.AreEqual(text.Length, snapshot.TextLength);
+		Assert.AreEqual(lineCount + 1, snapshot.LineCount);
+		Assert.AreEqual(0, firstLine.Offset);
+		Assert.AreEqual("local value = 1", snapshot.GetText(firstLine.Offset, firstLine.Length));
+		Assert.AreEqual(text.Length, lastLine.Offset);
+		Assert.AreEqual(lastLine.LineNumber, snapshot.GetLineByOffset(text.Length).LineNumber);
+	}
+
+	[TestMethod]
+	[TestCategory("Performance")]
+	public void LargeDocument_BuildsItsLineTableInLinearTime()
 	{
 		const int lineCount = 40_000;
 
@@ -199,18 +218,6 @@ public sealed class StringTextSnapshotCharacterizationTests
 
 			"Building four times the line count took {0} versus {1}; the build is quadratic."
 		);
-
-		var snapshot = new StringTextSnapshot(text);
-
-		ITextLine firstLine = snapshot.GetLineByNumber(1);
-		ITextLine lastLine = snapshot.GetLineByNumber(snapshot.LineCount);
-
-		Assert.AreEqual(text.Length, snapshot.TextLength);
-		Assert.AreEqual(lineCount + 1, snapshot.LineCount);
-		Assert.AreEqual(0, firstLine.Offset);
-		Assert.AreEqual("local value = 1", snapshot.GetText(firstLine.Offset, firstLine.Length));
-		Assert.AreEqual(text.Length, lastLine.Offset);
-		Assert.AreEqual(lastLine.LineNumber, snapshot.GetLineByOffset(text.Length).LineNumber);
 	}
 
 	private static void AssertLine(ITextLine line, int lineNumber, int offset, int length)
