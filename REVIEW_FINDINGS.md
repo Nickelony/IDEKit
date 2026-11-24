@@ -1480,3 +1480,54 @@ projects run again clean). No code change is committed. Line numbers are those o
 - **Test runs on this tree (all clean after the reverts):** UserPipes 32, Commands.Mcp 294, SingleInstance 62 (3 skipped); find bar classes
   WPF 89 and Avalonia 89; breadcrumb classes WPF 34 and Avalonia 32; `Nickelony.Repository.Tests` after this record; all passed.
 - Not checked: a real low-integrity process, a screen reader run, and the breadcrumb in a window.
+
+## 2026-11-24 (preview.74 batch): 953844ac1..HEAD
+
+The leftovers of the Opus verification of preview.73 (its new findings 1 to 5) and five items of the hosts: the content factory of a toolbar, the literal lines of the save pass, the case of the
+`.editorconfig` globs, the cost of the tree list and the cost of the tabs. One commit for an item or a small group, and the version `1.0.0-preview.74` follows them. A mutation of the source, reverted after the
+run, shows that each new test fails without its fix, and the mutated file is touched after the revert so that the next build does not keep the mutated binary.
+
+- **New finding 1, fixed in `f5c8922ef`.** `SendAsync` ends a hand-over to a server whose label cannot be read as `Failed`: an `UnauthorizedAccessException` that carries the failed read as its inner exception is the
+  mark of an unverifiable server, and the one of a refused server has none. The outcome doc, the remark of `SendAsync`, the remark of `VerifyServer` and the table of `docs/SingleInstanceGuide.md` say so, and name the
+  squatter of low integrity as the case of `HeldByAnotherOwner`. The hang-up test expects `Failed` alone in every one of its 400 rounds; with the catch of the inner exception removed, a round ends as `HeldByAnotherOwner`.
+- **New finding 4, fixed in `f5c8922ef`.** The squatter tests of the gate and the closer start `FakeLowIntegrityServer.CountWhatTheClientWritesAsync`, which accepts, reads for at most a second and hangs up, so
+  a missing `VerifyServer` call ends the test at once with "The squatter read bytes of the arguments" (33 to 40 ms) and not at a timeout of 30 or 60 seconds.
+- **New finding 5, fixed in `e81e8febf`.** `RaiseSummaryChanged` is a `partial void` of the shared find bar, declared in the shared file and implemented in WPF only, so Avalonia has no stub and no unused parameter.
+- **New findings 2 and 3, fixed in `57593ab26`.** The relay has an internal overload with the connect as a parameter. Two tests end that connect where a server that hangs up fails it: after the connect, at the
+  read of the label of a server that disconnected (a deterministic `UnauthorizedAccessException` with the failed read as its inner exception), and with the `InvalidOperationException` of the owner check of the
+  runtime. Both pin the sentence "closed the connection at once", which the label path now gets too, and not the sentence about the lower integrity. Removing the `InvalidOperationException` catch fails the second test
+  in any run, alone or in the whole project, so the real race of 100 rounds is only the end-to-end run of the same code.
+- **Item 2, fixed in `0f3013049`.** `CommandSurfaceEmitter.CreateToolbar` takes `createContent`, a `Func<SurfaceCommand, object?>` after `createIcon`, which keeps every existing call compiling. A
+  `SurfaceCommand` has a `Placement`, the `CommandPlacement` that put it on its menu or toolbar (`null` in a context menu), so a host keys a label by `CommandId` and `Placement.Container` and not by the icon key.
+  A button takes what `createContent` returns, else the icon of `createIcon`, else the title.
+- **Item 3, fixed in `4ead06330`.** `SavePassOptions.LiteralLines` (lines whose trailing whitespace is part of a literal, such as a multi-line string) and `SavePassOptions.ExtraCaretLines` (the carets of the other views of
+  the document) are sets of 1-based line numbers of the text before the pass. The planner spares them beside the lines of the carets, and `ApplySavePass` passes them through its options. Removing either union fails a
+  planner or an editor test in WPF and in Avalonia.
+- **Item 4, fixed in `a1a4e858d`.** The reader finds out per folder whether the file system ignores case, by looking for the `.editorconfig` file under the upper case spelling of its name, and parses the globs of that
+  file with `RegexOptions.IgnoreCase`; elsewhere the match stays case-sensitive. On Windows a `[SRC/*.CS]` section applies to `src/a.cs`. Tests cover the matcher with and without the option on any platform, the
+  reader on Windows, and the reader on any platform against what its folder reports.
+- **Item 5, fixed in `253417a9c`.** The profile showed that the cost was not in the rows but in how often the view read them. A `Reset` that reloads and expands 500 folders reported a change of the rows 501 times, and
+  the view bound its rows 501 times; the controller now publishes once at the end of a change of the source, with the filter marked stale at once so that a read in between sees the new tree. A filter text that extends the
+  one before it in the same mode over an unchanged tree reads the labels of the rows that matched before and no others (`FilteredRowList.Narrow`); a shorter text, another mode, a change of the tree or a closed filter walks the
+  tree again. The equivalence of the two paths is tested for both modes over typed and pasted texts.
+
+  | Workload (500 roots with 11 files each, expanded, 6,000 rows) | Before | After |
+  | --- | --- | --- |
+  | `Reset` of the source, WPF `TreeListView` | 280, 350 and 445 ms, 501 publishes | 18, 5 and 5 ms, 1 publish |
+  | The same `Reset`, controller alone | 0 to 10 ms, 501 publishes | 0 to 8 ms, 1 publish |
+  | `DescribeItem` reads for the texts `r`, `r1`, `r12`, `r123`, `r123-`, `r123-c1` | 6,000 for each | 6,000, 6,000, 1,221, 121, 11, 11 |
+  | `SetFilterText` of five texts, WPF view with a cheap `DescribeItem` | 21, 10, 6, 2 and 18 ms | 24, 7, 4, 1 and 16 ms |
+
+  The filter of 0.4 to 0.5 s over 5,053 rows did not reproduce with a descriptor that costs nothing: the library part of a text, one walk and one publish, is a few milliseconds, so the cost the host saw is most likely the
+  cost of its own `DescribeItem` for every node, once per keystroke. Narrowing cuts those calls to the rows that matched, and the first text of a filter still reads each label once. The tests count the notifications and the label
+  reads, and two `Performance` tests bound the reload and the typing of seven characters over 6,000 rows at 120 ms (a reload took 280 ms or more before the fix, and takes a few milliseconds after it). With the batching removed,
+  the count test fails in WPF and in Avalonia and the budget test of the reload fails in WPF.
+- **Item 6, no change to the templates; test added in `b1d1dc25d`.** Opening a tab at thirty open tabs takes about 5 to 7 ms to reconcile and 13 to 20 ms to lay out (median 17 ms), against about 5 ms to lay out at three
+  to seven tabs, so the cost of a new tab grows with the tabs that are open. Four experiments on the adapter left that time where it was, each over four runs of the tabs 21 to 30: a tab template with only a content
+  presenter (15 to 19 ms), the tab template without its accent border and its triggers (14 to 21 ms), the stock `DocumentPaneTabPanel` in place of the strip of the adapter (13 to 18 ms) and the stock header template
+  in place of the one of the adapter (16 to 23 ms). Before a layout pass only the new tab and the tab that was selected before it have an invalid measure, and a tab holds 20 elements. The remaining growth is inside AvalonDock
+  (Dirkster), so nothing was changed there or in the adapter, and `docs/DockingGuide.md` records the finding. `AvalonDockTabLayoutTests` pin the elements of a tab at 30 or fewer, the tabs that a new tab invalidates at two
+  or fewer (a title that changes on every reconcile fails it) and the time of opening thirty tabs at 8 seconds (about 1.1 s with the settles).
+- **Test count.** `dotnet build Nickelony.slnx --no-incremental` ended with 0 errors, and `dotnet test Nickelony.slnx --no-build` reported 29,224 passed, 110 skipped and 0 failed tests in 102 test projects, with no run aborted; the
+  `Nickelony.Repository.Tests` guards passed in it and run again after this record. `dotnet test` takes no `--no-incremental`, so the full rebuild is the build step before it.
+- **Pack.** `dotnet pack Nickelony.slnx -c Release` into the feed of the sibling checkout wrote 98 packages of `1.0.0-preview.74` (98 `.nupkg` and 98 `.snupkg`), and the pack log has no error.
