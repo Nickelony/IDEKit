@@ -41,7 +41,7 @@ public static partial class MessageBoxWindow
 	/// <summary>Shows a message box with a text field below its message and blocks until the user closes it.</summary>
 	/// <inheritdoc cref="PromptAsync(Window?, object, string?, MessageBoxIcon, MessageBoxPromptOptions?, MessageBoxWindowOptions?)" path="/param|/returns|/exception|/remarks"/>
 	/// <exception cref="InvalidOperationException">
-	/// The options select the overlay presentation, which only <c>PromptAsync</c> supports.
+	/// The options select the overlay presentation or a window that is not modal, which only <c>PromptAsync</c> supports.
 	/// </exception>
 	public static MessageBoxPromptResult Prompt(
 		Window? owner,

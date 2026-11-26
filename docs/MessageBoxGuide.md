@@ -54,8 +54,8 @@ MessageBoxOutcome answer = MessageBoxWindow.Show(
   when the dialog returns, so the owner rule, the options, the roles and the argument checks cannot differ between the two.
 - **`Show` shows a window only.** A window can run a modal loop on the thread of its caller and an overlay cannot, so
   `Show` throws `InvalidOperationException` for options whose `Modal` selects `ModalPresentationMode.Overlay`.
-- **Avalonia has `ShowAsync` only.** An Avalonia dialog cannot block its thread, because the loop that shows it runs on
-  that thread, so a caller awaits the task.
+- **Avalonia has `ShowAsync` only.** An Avalonia dialog runs no loop of its own on the thread of its caller, so a call
+  that blocked on its task would wait forever, and a caller awaits the task.
 - **A window that is not modal cannot be waited for.** `Show` also throws `InvalidOperationException` for options whose
   `Modal` clears `IsModal`, because such a window returns before the user answers. `ShowAsync` shows it.
 - **The owner is a WPF `Window`, or a native window handle.** A host whose owner is not a WPF window, such as a WinForms

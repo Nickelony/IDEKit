@@ -55,7 +55,8 @@ public sealed record ModalOptions
 	/// </summary>
 	/// <remarks>
 	/// A modal window disables its owner. A window that is not modal leaves the owner usable and is shown without
-	/// waiting for it to close.
+	/// waiting for it to close. An Avalonia window needs an owner window to be a dialog, and one without an owner opens beside
+	/// the other windows.
 	/// </remarks>
 	public bool IsModal { get; init; } = true;
 

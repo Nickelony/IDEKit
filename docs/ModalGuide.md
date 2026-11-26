@@ -94,6 +94,8 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
   completes when the session ends. A WPF window opens as a modal dialog from the dispatcher after the call returns, so the
   caller continues first. An Avalonia dialog opens in the call, because Avalonia runs no loop of its own for it.
 - **`IsModal` set to `false` shows a window beside its owner.** The owner stays usable, and the window is not a dialog.
+- **An Avalonia dialog needs an owner window.** `IsModal` opens a dialog over the owner, and a window with no owner,
+  because the application has no window that could own it, opens beside the others and blocks nothing.
 - **WPF can block on purpose.** `ModalPresenter.Show` opens the modal dialog and returns the answer when the window
   closes, for code that is not asynchronous. It refuses the overlay and a window that is not modal, because neither could
   make the caller wait.
@@ -115,8 +117,8 @@ The overlay is a lookless layer over the owner, and it does four things to keep 
 - **It disables what is behind it.** An automation client then cannot invoke a command behind the modal. A content that
   the host had disabled stays disabled afterwards. Overlays of one owner stack: only the top overlay takes input, the one
   below it is disabled, and the content comes back only when the last overlay closes.
-- **It keeps the focus inside.** Tab and the arrows cycle within the content, and a key that no element used never reaches
-  the owner except the keys that type text and move the focus.
+- **It keeps the focus inside.** Tab cycles within the content, and the arrow keys and Control+Tab cycle there too in WPF.
+  A key that no element used never reaches the owner, except the keys that type text and move the focus.
 - **It gives the focus back.** When an overlay closes, the focus returns to the element of the owner that had it when the
   overlay opened, or to the overlay that is on top again. The overlays may close in any order, and the focus still ends on
   the element that had it before the first one. An element that left the owner or is no longer shown gets no focus, and
@@ -149,7 +151,9 @@ in Light, Dark and high contrast. The [theming guide](ThemingGuide.md) owns how 
 
 A window sizes itself to its content when it first shows. The host then fits it to the screens that exist with
 `Nickelony.Toolkit.Windowing`: a window that grew past an edge, or opened on a screen that is gone, comes back onto
-one. A WPF window under `WindowStartupLocation.CenterOwner` is centered over its owner again once its size is known.
+one. A WPF window under `WindowStartupLocation.CenterOwner` is centered over its owner again once its size is known. A WPF
+window that is bigger than the screens is resized to fit them, whereas an Avalonia window only moves back onto a screen and
+keeps its size, so a content that is larger than the screen has to size itself.
 
 ## Resize and close
 
