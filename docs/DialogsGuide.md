@@ -206,6 +206,10 @@ settings that belong to the application, such as the startup location, are the `
   completes with `DismissedResult` once it closes.
 - **One dialog for each view model.** A second call for a view model that is shown throws `InvalidOperationException`, so a
   view model never shows two windows for one state.
+- **`CloseAll` ends the dialogs of a session.** `CloseAll(owner)` ends every dialog that the view model `owner` opened, a dialog
+  that one of those dialogs opened, and a tool window of the owner, each with its `DismissedResult`, and returns how many it
+  ended. It asks no `CanClose()`, so a dialog that refuses the user still ends when the session goes away, and the base class
+  cancels the busy work of each. A dialog that was shown with no owner is no one's, and the dialogs of other owners stay open.
 - **`Activate` and `Close` know only what the service shows.** Both return `false` for a view model whose window the host
   opened itself, because the service keeps no entry for it. A host that still owns such windows closes them itself.
 - **`OnOpened()` and `OnClosed()` bracket the dialog.** The first runs once it is on screen, and the second runs after it

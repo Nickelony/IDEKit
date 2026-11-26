@@ -78,6 +78,25 @@ public interface IDialogService
 	/// <remarks>The call does not ask <see cref="IDialogViewModel.CanClose"/>, because the caller decided to close the dialog.</remarks>
 	bool Close(INotifyPropertyChanged viewModel);
 
+	/// <summary>
+	/// Ends every dialog that a view model opened, with the <see cref="IDialogViewModel{TResult}.DismissedResult"/> of each,
+	/// which is how a session closes the dialogs it still shows when it ends.
+	/// </summary>
+	/// <param name="owner">The view model that opened the dialogs, such as the one of a project session that ends.</param>
+	/// <returns>The number of dialogs that the call ended.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// The call ends a dialog that another dialog of <paramref name="owner"/> opened as well, and a tool window of it, and it
+	/// leaves the dialogs of other owners alone. A dialog that the service shows with no owner is no one's.
+	/// </para>
+	/// <para>
+	/// The call asks no <see cref="IDialogViewModel.CanClose"/>, because the session is going away, and a view model that
+	/// derives from <see cref="DialogViewModelBase{TResult}"/> cancels its busy work when the service reports the close.
+	/// </para>
+	/// </remarks>
+	int CloseAll(INotifyPropertyChanged owner);
+
 	/// <summary>Shows the picker of the system that opens files.</summary>
 	/// <param name="owner">The view model that opens the picker, or <see langword="null"/> for the active window.</param>
 	/// <param name="options">What the picker starts with, or <see langword="null"/> for <see cref="OpenFilePickerOptions.Default"/>.</param>

@@ -36,7 +36,7 @@ public sealed partial class DialogService
 	{
 		ArgumentNullException.ThrowIfNull(dialog);
 
-		ShowContext<TResult> prepared = Prepare(dialog, options, isModal: true);
+		ShowContext<TResult> prepared = Prepare(owner, dialog, options, isModal: true);
 		TResult result;
 
 		try

@@ -57,6 +57,17 @@ public sealed class DialogServiceContractTests
 	}
 
 	[TestMethod]
+	public void AViewModel_EndsItsSession_ByClosingTheDialogsItOpened()
+	{
+		var dialogs = new FakeDialogService();
+		var shell = new ShellViewModel(dialogs);
+
+		shell.End();
+
+		Assert.AreSame(shell, Assert.ContainsSingle(dialogs.ClosedOwners));
+	}
+
+	[TestMethod]
 	public void AnOwnerResolver_MapsAViewModelToTheWindowThatShowsIt()
 	{
 		var window = new object();
@@ -86,6 +97,8 @@ public sealed class DialogServiceContractTests
 			if (name is not null)
 				Name = name;
 		}
+
+		public void End() => dialogs.CloseAll(owner: this);
 
 		public async Task ImportAsync()
 		{
@@ -133,6 +146,15 @@ public sealed class DialogServiceContractTests
 		public bool Activate(INotifyPropertyChanged viewModel) => false;
 
 		public bool Close(INotifyPropertyChanged viewModel) => false;
+
+		public int CloseAll(INotifyPropertyChanged owner)
+		{
+			ClosedOwners.Add(owner);
+
+			return 0;
+		}
+
+		public List<INotifyPropertyChanged> ClosedOwners { get; } = [];
 
 		public Task<PickerResult> PickOpenFilesAsync(INotifyPropertyChanged? owner, OpenFilePickerOptions? options = null)
 		{

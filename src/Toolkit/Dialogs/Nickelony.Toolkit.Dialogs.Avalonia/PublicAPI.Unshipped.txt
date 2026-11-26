@@ -21,6 +21,7 @@ Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver.Find(System.ComponentMode
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.CloseAll(System.ComponentModel.INotifyPropertyChanged! owner) -> int
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.DialogService(Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator! locator, Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<Avalonia.Controls.TopLevel!>? ownerResolver = null, Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? options = null) -> void
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.PickFolderAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.FolderPickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.PickOpenFilesAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!

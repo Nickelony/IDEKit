@@ -763,6 +763,73 @@ public sealed class DialogServiceTests
 	}
 
 	[TestMethod]
+	public void CloseAll_EndsTheDialogsOfAnOwnerAndOfItsDialogs_WithNoVeto_CancelsTheirWork_AndLeavesOtherOwnersAlone()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => new TestDialogView());
+			DialogService service = DialogTestHelpers.CreateService(locator, owner);
+			var session = new TestDialogViewModel();
+			var otherSession = new TestDialogViewModel();
+			var first = new TestDialogViewModel { AllowsClose = false };
+			var nested = new TestDialogViewModel { AllowsClose = false };
+			var tool = new TestDialogViewModel();
+			var ofOther = new TestDialogViewModel();
+
+			Task<string> firstResult = service.ShowDialogAsync(session, first, s_overlay);
+			Task<string> nestedResult = service.ShowDialogAsync(first, nested, s_overlay);
+			Task<string> toolResult = service.ShowAsync(session, tool);
+			Task<string> otherResult = service.ShowDialogAsync(otherSession, ofOther, s_overlay);
+
+			using IDisposable busy = first.Work();
+
+			CancellationToken token = first.CurrentToken;
+
+			Assert.AreEqual(3, service.CloseAll(session));
+
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(firstResult));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(nestedResult));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(toolResult));
+
+			Assert.IsTrue(token.IsCancellationRequested, "The busy work of a dialog that the session ends stops.");
+			Assert.AreEqual(0, first.CanCloseCalls + nested.CanCloseCalls + tool.CanCloseCalls, "The end of a session asks no veto.");
+			Assert.AreEqual(1, first.ClosedCalls);
+			Assert.AreEqual(1, nested.ClosedCalls);
+			Assert.AreEqual(1, tool.ClosedCalls);
+
+			Assert.IsFalse(otherResult.IsCompleted, "A dialog of another owner stays open.");
+			Assert.AreEqual(0, service.CloseAll(session), "Nothing is left to end.");
+
+			Assert.AreEqual(1, service.CloseAll(otherSession));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(otherResult));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void CloseAll_RefusesANullOwner_AndEndsNothingForAnOwnerThatOpenedNoDialog()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+
+			Assert.ThrowsExactly<ArgumentNullException>(() => service.CloseAll(null!));
+			Assert.AreEqual(0, service.CloseAll(new TestDialogViewModel()));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void TheDefaultOptionsOfTheService_RefuseNull()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => DialogServiceOptions.Default with { Dialog = null! });

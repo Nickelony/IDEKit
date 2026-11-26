@@ -23,6 +23,7 @@ Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver.Find(System.ComponentModel.INo
 Nickelony.Toolkit.Dialogs.Wpf.DialogService
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.CloseAll(System.ComponentModel.INotifyPropertyChanged! owner) -> int
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.DialogService(Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator! locator, Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<System.Windows.Window!>? ownerResolver = null, Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions? options = null) -> void
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickFolderAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.FolderPickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickOpenFilesAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!

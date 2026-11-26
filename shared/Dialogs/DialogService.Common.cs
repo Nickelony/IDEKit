@@ -39,8 +39,8 @@ namespace Nickelony.Toolkit.Dialogs.Wpf;
 /// <item>
 /// <description>
 /// A view model shows one dialog at a time, and a second call for it fails with <see cref="InvalidOperationException"/>.
-/// The service keeps a shown view model until its dialog ends, so <see cref="IDialogService.Activate"/> and
-/// <see cref="IDialogService.Close"/> find it.
+/// The service keeps a shown view model, and the view model that opened it, until its dialog ends, so
+/// <see cref="IDialogService.Activate"/>, <see cref="IDialogService.Close"/> and <see cref="IDialogService.CloseAll"/> find it.
 /// </description>
 /// </item>
 /// <item>
@@ -125,6 +125,41 @@ public sealed partial class DialogService : IDialogService
 		return true;
 	}
 
+	/// <inheritdoc/>
+	/// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
+	public int CloseAll(INotifyPropertyChanged owner)
+	{
+		ArgumentNullException.ThrowIfNull(owner);
+
+		HashSet<INotifyPropertyChanged> owners = new(ReferenceEqualityComparer.Instance) { owner };
+		List<ShownEntry> closing = [];
+		bool grew;
+
+		// A dialog that a closing dialog opened belongs to the owner too, so the search runs until no dialog joins it.
+		do
+		{
+			grew = false;
+
+			foreach ((INotifyPropertyChanged dialog, ShownEntry entry) in _shown)
+			{
+				if (entry.Owner is { } entryOwner && owners.Contains(entryOwner) && !closing.Contains(entry))
+				{
+					closing.Add(entry);
+					owners.Add(dialog);
+
+					grew = true;
+				}
+			}
+		}
+		while (grew);
+
+		// The dialogs end after the search, because an end that completes at once removes its entry from the shown ones.
+		foreach (ShownEntry entry in closing)
+			entry.Dismiss();
+
+		return closing.Count;
+	}
+
 	private static async Task<TResult> CompleteAsync<TResult>(Task<TResult> shown, DialogRelease release)
 	{
 		bool ended = false;
@@ -154,7 +189,7 @@ public sealed partial class DialogService : IDialogService
 		bool isModal
 	)
 	{
-		ShowContext<TResult> prepared = Prepare(dialog, options, isModal);
+		ShowContext<TResult> prepared = Prepare(owner, dialog, options, isModal);
 		Task<TResult> task;
 
 		try
@@ -171,7 +206,12 @@ public sealed partial class DialogService : IDialogService
 	}
 
 	// Locates and frames the view, registers the dialog as shown, and gathers what the modal needs to show it.
-	private ShowContext<TResult> Prepare<TResult>(IDialogViewModel<TResult> dialog, DialogOptions? options, bool isModal)
+	private ShowContext<TResult> Prepare<TResult>(
+		INotifyPropertyChanged? owner,
+		IDialogViewModel<TResult> dialog,
+		DialogOptions? options,
+		bool isModal
+	)
 	{
 		if (_shown.ContainsKey(dialog))
 			throw new InvalidOperationException("The view model has a dialog open already.");
@@ -201,7 +241,7 @@ public sealed partial class DialogService : IDialogService
 
 		dialog.CloseRequested += requested;
 
-		_shown[dialog] = new ShownEntry(Dismiss: () => session.TryDismiss(), Root: content);
+		_shown[dialog] = new ShownEntry(Dismiss: () => session.TryDismiss(), Root: content, Owner: owner);
 
 		void Release(bool notify)
 		{
@@ -236,5 +276,5 @@ public sealed partial class DialogService : IDialogService
 
 	private sealed record ShowContext<TResult>(object Content, ModalSession<TResult> Session, ModalOptions Modal, DialogRelease Release);
 
-	private sealed record ShownEntry(Action Dismiss, object Root);
+	private sealed record ShownEntry(Action Dismiss, object Root, INotifyPropertyChanged? Owner);
 }
