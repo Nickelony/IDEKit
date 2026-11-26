@@ -100,6 +100,10 @@
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface/Nickelony.Toolkit.Commands.Surface.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/Dialogs/">
+		<Project Path="src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs/Nickelony.Toolkit.Dialogs.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/DragAndDrop/">
 		<Project Path="src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Avalonia/Nickelony.Toolkit.DragAndDrop.Avalonia.csproj" />
 		<Project Path="src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Wpf/Nickelony.Toolkit.DragAndDrop.Wpf.csproj" />
@@ -286,6 +290,10 @@
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Tests/Nickelony.Toolkit.Commands.Surface.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Wpf.Tests/Nickelony.Toolkit.Commands.Surface.Wpf.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests/Nickelony.Toolkit.Commands.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Dialogs/">
+		<Project Path="tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Tests/Nickelony.Toolkit.Dialogs.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/DragAndDrop/">

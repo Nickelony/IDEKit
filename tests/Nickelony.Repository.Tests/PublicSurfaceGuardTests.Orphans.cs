@@ -430,6 +430,66 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Dialogs: CloseRequestedEventArgs",
+			"scenario: A view model that implements the dialog contract itself raises the request to close with a result (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: DialogLabels",
+			"scenario: A host translates the texts of the accept and cancel buttons of the dialog frame (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: DialogOptions",
+			"scenario: A view model chooses a window or an overlay for one dialog, and its smallest size (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: DialogViewModelBase",
+			"scenario: A host derives the view model of a dialog from the base, which supplies accept, cancel, validation and a busy state (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: FilePickerFilter",
+			"scenario: A view model gives a picker the file types to choose from, or reads the filter string of the Windows file dialog (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: FolderPickerOptions",
+			"scenario: A view model asks the user to select a folder, and names its title and starting folder (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: IDialogOwnerResolver",
+			"scenario: A host whose views live in a place the standard resolver does not search tells the service which window shows a view model (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: IDialogService",
+			"scenario: A view model takes the service as a constructor parameter, shows the dialog of another view model and awaits its result, and a test replaces it (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: IDialogViewModel",
+			"scenario: A view model that cannot derive from the base implements the contract of a dialog with the members it needs (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: OpenFilePickerOptions",
+			"scenario: A view model asks the user to open one or several files, and names the title, the starting folder and the file types (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: PickerResult",
+			"scenario: A view model reads the local paths that a picker returned, or that the user canceled (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs: SaveFilePickerOptions",
+			"scenario: A view model asks the user to name a file to write, and names the title, the suggested name and the default extension (DialogsGuide)."
+		),
+
+		(
 			"Toolkit.Modal: ModalOutcome",
 			"scenario: A view model reads whether a modal ended with an answer of its content or with a close before it (ModalGuide)."
 		),

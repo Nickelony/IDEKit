@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral contract of dialogs shown from view models: the service that shows a view model and returns its typed result, the view-model base with accept, cancel, validation and a busy state, and the options of the open, save and folder pickers.</Description>
+		<PackageTags>dialog;mvvm;viewmodel;picker;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
+	</ItemGroup>
+</Project>

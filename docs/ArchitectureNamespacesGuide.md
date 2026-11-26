@@ -202,7 +202,7 @@ nothing:
   `Nickelony.Toolkit.Commands.Mcp` and the [single-instance gate](SingleInstanceGuide.md) of
   `Nickelony.Toolkit.SingleInstance` build their pipes with it, so the rule that admits one user exists once.
 
-### Modals, message boxes and quick picks
+### Modals, dialogs, message boxes and quick picks
 
 - The keys a button answers, where a modal shows, the session that carries its answer and how it ended are in
   `Nickelony.Toolkit.Modal`, which references no UI framework and no other package. The message box and any other
@@ -213,6 +213,10 @@ nothing:
   and the shared halves of `ModalOverlay` are one source that both compile, because their sizes, brushes and keys are
   toolkit types, and the theme files stay per engine. They reference `Nickelony.Toolkit.Windowing` for the fit of a
   window and know nothing about message boxes or view models.
+- The service that shows the dialog of a view model, the view-model base with accept, cancel, validation and a busy state,
+  and the options and results of the file and folder pickers are in `Nickelony.Toolkit.Dialogs`, which references no UI
+  framework and takes the presentation mode of `Nickelony.Toolkit.Modal` alone. A view model names these types with no
+  engine reference.
 - The outcomes and button sets of a message box are in `Nickelony.Toolkit.MessageBox`, which references
   no UI framework.
 - The `MessageBoxWindowOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of

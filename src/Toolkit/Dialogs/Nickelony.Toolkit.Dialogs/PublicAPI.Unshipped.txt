@@ -1,0 +1,179 @@
+#nullable enable
+Nickelony.Toolkit.Dialogs.CloseRequestedEventArgs<TResult>
+Nickelony.Toolkit.Dialogs.CloseRequestedEventArgs<TResult>.CloseRequestedEventArgs(TResult result) -> void
+Nickelony.Toolkit.Dialogs.CloseRequestedEventArgs<TResult>.Result.get -> TResult
+Nickelony.Toolkit.Dialogs.DialogLabels
+Nickelony.Toolkit.Dialogs.DialogLabels.<Clone>$() -> Nickelony.Toolkit.Dialogs.DialogLabels!
+Nickelony.Toolkit.Dialogs.DialogLabels.Accept.get -> string!
+Nickelony.Toolkit.Dialogs.DialogLabels.Accept.init -> void
+Nickelony.Toolkit.Dialogs.DialogLabels.Cancel.get -> string!
+Nickelony.Toolkit.Dialogs.DialogLabels.Cancel.init -> void
+Nickelony.Toolkit.Dialogs.DialogLabels.DialogLabels() -> void
+Nickelony.Toolkit.Dialogs.DialogLabels.Equals(Nickelony.Toolkit.Dialogs.DialogLabels? other) -> bool
+Nickelony.Toolkit.Dialogs.DialogOptions
+Nickelony.Toolkit.Dialogs.DialogOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.DialogOptions!
+Nickelony.Toolkit.Dialogs.DialogOptions.CanResize.get -> bool
+Nickelony.Toolkit.Dialogs.DialogOptions.CanResize.init -> void
+Nickelony.Toolkit.Dialogs.DialogOptions.DialogOptions() -> void
+Nickelony.Toolkit.Dialogs.DialogOptions.Equals(Nickelony.Toolkit.Dialogs.DialogOptions? other) -> bool
+Nickelony.Toolkit.Dialogs.DialogOptions.MinHeight.get -> double
+Nickelony.Toolkit.Dialogs.DialogOptions.MinHeight.init -> void
+Nickelony.Toolkit.Dialogs.DialogOptions.MinWidth.get -> double
+Nickelony.Toolkit.Dialogs.DialogOptions.MinWidth.init -> void
+Nickelony.Toolkit.Dialogs.DialogOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
+Nickelony.Toolkit.Dialogs.DialogOptions.Presentation.init -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.Accept() -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.AcceptCommand.get -> System.Windows.Input.ICommand!
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.AcceptText.get -> string?
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.AcceptText.set -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.BeginBusy() -> System.IDisposable!
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.BusyCancellationToken.get -> System.Threading.CancellationToken
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CanAccept.get -> bool
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.Cancel() -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CancelCommand.get -> System.Windows.Input.ICommand!
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CancelText.get -> string?
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CancelText.set -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.ClearErrors() -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CloseRequested -> System.EventHandler<Nickelony.Toolkit.Dialogs.CloseRequestedEventArgs<TResult>!>?
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.DialogViewModelBase(TResult dismissedResult) -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.DismissedResult.get -> TResult
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.GetErrors(string? propertyName) -> System.Collections.IEnumerable!
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.HasErrors.get -> bool
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.IsBusy.get -> bool
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.RaiseCanAcceptChanged() -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.RaisePropertyChanged(string? propertyName = null) -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.RequestClose(TResult result) -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.SetErrors(string! propertyName, System.Collections.Generic.IEnumerable<string!>? errors) -> void
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.SetProperty<T>(ref T field, T value, string? propertyName = null) -> bool
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.Title.get -> string?
+Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.Title.set -> void
+Nickelony.Toolkit.Dialogs.FilePickerFilter
+Nickelony.Toolkit.Dialogs.FilePickerFilter.<Clone>$() -> Nickelony.Toolkit.Dialogs.FilePickerFilter!
+Nickelony.Toolkit.Dialogs.FilePickerFilter.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<string!>! Patterns) -> void
+Nickelony.Toolkit.Dialogs.FilePickerFilter.Equals(Nickelony.Toolkit.Dialogs.FilePickerFilter? other) -> bool
+Nickelony.Toolkit.Dialogs.FilePickerFilter.FilePickerFilter(string! Name, System.Collections.Generic.IReadOnlyList<string!>! Patterns) -> void
+Nickelony.Toolkit.Dialogs.FilePickerFilter.Name.get -> string!
+Nickelony.Toolkit.Dialogs.FilePickerFilter.Name.init -> void
+Nickelony.Toolkit.Dialogs.FilePickerFilter.Patterns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Dialogs.FilePickerFilter.Patterns.init -> void
+Nickelony.Toolkit.Dialogs.FilePickerFilter.ToNativeFilter() -> string!
+Nickelony.Toolkit.Dialogs.FolderPickerOptions
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.FolderPickerOptions!
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.AllowMultiple.get -> bool
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.AllowMultiple.init -> void
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.Equals(Nickelony.Toolkit.Dialogs.FolderPickerOptions? other) -> bool
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.FolderPickerOptions() -> void
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.InitialFolderPath.get -> string?
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.InitialFolderPath.init -> void
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.Title.get -> string?
+Nickelony.Toolkit.Dialogs.FolderPickerOptions.Title.init -> void
+Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<TOwner>
+Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<TOwner>.Find(System.ComponentModel.INotifyPropertyChanged! viewModel) -> TOwner?
+Nickelony.Toolkit.Dialogs.IDialogService
+Nickelony.Toolkit.Dialogs.IDialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.IDialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.IDialogService.PickFolderAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.FolderPickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.IDialogService.PickOpenFilesAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.IDialogService.PickSaveFileAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.IDialogService.ShowAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Dialogs.IDialogService.ShowDialogAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Dialogs.IDialogViewModel
+Nickelony.Toolkit.Dialogs.IDialogViewModel.AcceptCommand.get -> System.Windows.Input.ICommand?
+Nickelony.Toolkit.Dialogs.IDialogViewModel.AcceptText.get -> string?
+Nickelony.Toolkit.Dialogs.IDialogViewModel.CanClose() -> bool
+Nickelony.Toolkit.Dialogs.IDialogViewModel.CancelCommand.get -> System.Windows.Input.ICommand?
+Nickelony.Toolkit.Dialogs.IDialogViewModel.CancelText.get -> string?
+Nickelony.Toolkit.Dialogs.IDialogViewModel.IsBusy.get -> bool
+Nickelony.Toolkit.Dialogs.IDialogViewModel.OnClosed() -> void
+Nickelony.Toolkit.Dialogs.IDialogViewModel.OnOpened() -> void
+Nickelony.Toolkit.Dialogs.IDialogViewModel.Title.get -> string?
+Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>
+Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>.CloseRequested -> System.EventHandler<Nickelony.Toolkit.Dialogs.CloseRequestedEventArgs<TResult>!>?
+Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>.DismissedResult.get -> TResult
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.OpenFilePickerOptions!
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.AllowMultiple.get -> bool
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.AllowMultiple.init -> void
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.CheckFileExists.get -> bool
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.CheckFileExists.init -> void
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.Equals(Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? other) -> bool
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.Filters.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Dialogs.FilePickerFilter!>!
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.Filters.init -> void
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.InitialFileName.get -> string?
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.InitialFileName.init -> void
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.InitialFolderPath.get -> string?
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.InitialFolderPath.init -> void
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.OpenFilePickerOptions() -> void
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.Title.get -> string?
+Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.Title.init -> void
+Nickelony.Toolkit.Dialogs.PickerResult
+Nickelony.Toolkit.Dialogs.PickerResult.<Clone>$() -> Nickelony.Toolkit.Dialogs.PickerResult!
+Nickelony.Toolkit.Dialogs.PickerResult.Equals(Nickelony.Toolkit.Dialogs.PickerResult? other) -> bool
+Nickelony.Toolkit.Dialogs.PickerResult.FirstPath.get -> string?
+Nickelony.Toolkit.Dialogs.PickerResult.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Dialogs.PickerResult.PickerResult(System.Collections.Generic.IReadOnlyList<string!>! paths) -> void
+Nickelony.Toolkit.Dialogs.PickerResult.WasAccepted.get -> bool
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.SaveFilePickerOptions!
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.DefaultExtension.get -> string?
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.DefaultExtension.init -> void
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.Equals(Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? other) -> bool
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.Filters.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Dialogs.FilePickerFilter!>!
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.Filters.init -> void
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.InitialFileName.get -> string?
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.InitialFileName.init -> void
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.InitialFolderPath.get -> string?
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.InitialFolderPath.init -> void
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.OverwritePrompt.get -> bool
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.OverwritePrompt.init -> void
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.SaveFilePickerOptions() -> void
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.Title.get -> string?
+Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.Title.init -> void
+abstract Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.GetAcceptedResult() -> TResult
+override Nickelony.Toolkit.Dialogs.DialogLabels.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.DialogLabels.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.DialogLabels.ToString() -> string!
+override Nickelony.Toolkit.Dialogs.DialogOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.DialogOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.DialogOptions.ToString() -> string!
+override Nickelony.Toolkit.Dialogs.FilePickerFilter.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.FilePickerFilter.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.FilePickerFilter.ToString() -> string!
+override Nickelony.Toolkit.Dialogs.FolderPickerOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.FolderPickerOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.FolderPickerOptions.ToString() -> string!
+override Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.ToString() -> string!
+override Nickelony.Toolkit.Dialogs.PickerResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.PickerResult.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.PickerResult.ToString() -> string!
+override Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.ToString() -> string!
+static Nickelony.Toolkit.Dialogs.DialogLabels.Default.get -> Nickelony.Toolkit.Dialogs.DialogLabels!
+static Nickelony.Toolkit.Dialogs.DialogLabels.operator !=(Nickelony.Toolkit.Dialogs.DialogLabels? left, Nickelony.Toolkit.Dialogs.DialogLabels? right) -> bool
+static Nickelony.Toolkit.Dialogs.DialogLabels.operator ==(Nickelony.Toolkit.Dialogs.DialogLabels? left, Nickelony.Toolkit.Dialogs.DialogLabels? right) -> bool
+static Nickelony.Toolkit.Dialogs.DialogOptions.Default.get -> Nickelony.Toolkit.Dialogs.DialogOptions!
+static Nickelony.Toolkit.Dialogs.DialogOptions.operator !=(Nickelony.Toolkit.Dialogs.DialogOptions? left, Nickelony.Toolkit.Dialogs.DialogOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.DialogOptions.operator ==(Nickelony.Toolkit.Dialogs.DialogOptions? left, Nickelony.Toolkit.Dialogs.DialogOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.FilePickerFilter.Parse(string? nativeFilter) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Dialogs.FilePickerFilter!>!
+static Nickelony.Toolkit.Dialogs.FilePickerFilter.operator !=(Nickelony.Toolkit.Dialogs.FilePickerFilter? left, Nickelony.Toolkit.Dialogs.FilePickerFilter? right) -> bool
+static Nickelony.Toolkit.Dialogs.FilePickerFilter.operator ==(Nickelony.Toolkit.Dialogs.FilePickerFilter? left, Nickelony.Toolkit.Dialogs.FilePickerFilter? right) -> bool
+static Nickelony.Toolkit.Dialogs.FolderPickerOptions.Default.get -> Nickelony.Toolkit.Dialogs.FolderPickerOptions!
+static Nickelony.Toolkit.Dialogs.FolderPickerOptions.operator !=(Nickelony.Toolkit.Dialogs.FolderPickerOptions? left, Nickelony.Toolkit.Dialogs.FolderPickerOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.FolderPickerOptions.operator ==(Nickelony.Toolkit.Dialogs.FolderPickerOptions? left, Nickelony.Toolkit.Dialogs.FolderPickerOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.Default.get -> Nickelony.Toolkit.Dialogs.OpenFilePickerOptions!
+static Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.operator !=(Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? left, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.OpenFilePickerOptions.operator ==(Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? left, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.PickerResult.Canceled.get -> Nickelony.Toolkit.Dialogs.PickerResult!
+static Nickelony.Toolkit.Dialogs.PickerResult.operator !=(Nickelony.Toolkit.Dialogs.PickerResult? left, Nickelony.Toolkit.Dialogs.PickerResult? right) -> bool
+static Nickelony.Toolkit.Dialogs.PickerResult.operator ==(Nickelony.Toolkit.Dialogs.PickerResult? left, Nickelony.Toolkit.Dialogs.PickerResult? right) -> bool
+static Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.Default.get -> Nickelony.Toolkit.Dialogs.SaveFilePickerOptions!
+static Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.operator !=(Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? left, Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.operator ==(Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? left, Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? right) -> bool
+virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CanAcceptCore() -> bool
+virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CanClose() -> bool
+virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.OnClosed() -> void
+virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.OnOpened() -> void

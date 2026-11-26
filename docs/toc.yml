@@ -93,6 +93,8 @@
       href: ModalGuide.md
     - name: Message box
       href: MessageBoxGuide.md
+    - name: Dialogs
+      href: DialogsGuide.md
     - name: Color picker
       href: ColorPickerGuide.md
     - name: Theming

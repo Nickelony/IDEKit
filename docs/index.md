@@ -54,6 +54,8 @@ command and a runnable example.
   answer in WPF and Avalonia, read the [modal guide](ModalGuide.md).
 - To ask one question with a message box in WPF or Avalonia, with the same answers in both, read the
   [message box guide](MessageBoxGuide.md).
+- To open the dialog of a view model from another view model, with a typed result, validation and the pickers of the system,
+  in WPF or Avalonia, read the [dialogs guide](DialogsGuide.md).
 - To let the user choose a color from a square, sliders, fields and swatches, in a popup or inline, with a live change and a
   committed one, read the [color picker guide](ColorPickerGuide.md).
 - To include the theme of a lookless control, select Light, Dark or high contrast, and override a few keys, read the

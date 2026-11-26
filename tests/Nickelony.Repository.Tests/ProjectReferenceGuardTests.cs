@@ -247,6 +247,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.ColorPicker.{Engine}", ["Toolkit.ColorPicker", "Toolkit.ColorSpaces", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.Modal", []),
 		("Toolkit.Modal.{Engine}", ["Toolkit.Modal", "Toolkit.Windowing", "Toolkit.Windowing.{Engine}", "Toolkit.Theming.{Engine}"]),
+		("Toolkit.Dialogs", ["Toolkit.Modal"]),
 		("Toolkit.MessageBox", ["Toolkit.Modal"]),
 
 		(

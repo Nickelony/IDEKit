@@ -129,6 +129,7 @@ public sealed class TypeNameGuardTests
 		("SingleInstanceGate", "Admits the first instance of an application as the owner of its name and turns every later instance away."),
 		("FileAssociationService", "The host-facing facade of the file associations of the current user, over the platform the host runs on."),
 		("FileIconService", "The host-facing facade of the lookup of file icons, over the platform the host runs on."),
+		("DialogService", "The host-facing facade of the dialogs of a host: it shows the dialog of a view model and the pickers of the system, over the UI framework the host runs on."),
 
 		(
 			"DeleteLeaseCoordinator",

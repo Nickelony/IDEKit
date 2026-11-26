@@ -100,6 +100,16 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
+			"src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs/CloseRequestedEventArgs.cs: CloseRequestedEventArgs..ctor(result)",
+			"The arguments carry the result back as given, so a null is the result of a dialog whose result type has no value for a close."
+		),
+
+		(
+			"src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs/DialogViewModelBase.cs: DialogViewModelBase..ctor(dismissedResult)",
+			"The view model hands the dismissed result back as given, so a null is the result of a dialog whose result type has no value for a close."
+		),
+
+		(
 			"src/Toolkit/Modal/Nickelony.Toolkit.Modal/ModalSession.cs: ModalSession..ctor(dismissedResult)",
 			"The session hands the dismissed result back as given, so a null is the answer of a modal whose result type has no value for a close."
 		),
