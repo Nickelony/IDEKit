@@ -13,6 +13,9 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="QuickPickBoxInputBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxInputForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="QuickPickBoxInputBorderBrush" Color="#A0A0A0" />
 			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#0078D4" />
 			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#0078D4" />
@@ -22,6 +25,9 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#252526" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="QuickPickBoxInputBackground" Color="#252526" />
+			<SolidColorBrush x:Key="QuickPickBoxInputForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="QuickPickBoxInputBorderBrush" Color="#555555" />
 			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#094F8B" />
 			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#007FD4" />
@@ -31,6 +37,9 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#000000" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxInputBackground" Color="#000000" />
+			<SolidColorBrush x:Key="QuickPickBoxInputForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="QuickPickBoxInputBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#000000" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#1AEBFF" />
@@ -111,8 +120,10 @@
 		<Setter Property="Foreground" Value="{DynamicResource QuickPickBoxForeground}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource QuickPickBoxBorderBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="CornerRadius" Value="6" />
 		<Setter Property="Padding" Value="6" />
+		<Setter Property="InputBackground" Value="{DynamicResource QuickPickBoxInputBackground}" />
+		<Setter Property="InputBorderBrush" Value="{DynamicResource QuickPickBoxInputBorderBrush}" />
+		<Setter Property="InputForeground" Value="{DynamicResource QuickPickBoxInputForeground}" />
 		<Setter Property="Width" Value="600" />
 		<Setter Property="Focusable" Value="False" />
 		<Setter Property="IsTabStop" Value="False" />
@@ -139,18 +150,18 @@
 							<!-- The foreground is a binding and not a template binding, because the focused state of the text box sets it at a higher priority than a template binding has. -->
 							<TextBox
 								Name="PART_Input"
-								Padding="6,4,6,4"
+								Padding="{TemplateBinding InputPadding}"
 								AutomationProperties.Name="{TemplateBinding Placeholder}"
-								Background="{TemplateBinding Background}"
-								BorderBrush="{TemplateBinding BorderBrush}"
-								CaretBrush="{TemplateBinding Foreground}"
-								Foreground="{ReflectionBinding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+								Background="{TemplateBinding InputBackground}"
+								BorderBrush="{TemplateBinding InputBorderBrush}"
+								CaretBrush="{TemplateBinding InputForeground}"
+								Foreground="{ReflectionBinding InputForeground, RelativeSource={RelativeSource TemplatedParent}}"
 							/>
 							<TextBlock
 								Name="PART_Placeholder"
-								Margin="9,0,0,0"
+								Margin="{TemplateBinding PlaceholderMargin}"
 								VerticalAlignment="Center"
-								Foreground="{TemplateBinding Foreground}"
+								Foreground="{TemplateBinding InputForeground}"
 								IsHitTestVisible="False"
 								Opacity="{DynamicResource QuickPickBoxPlaceholderOpacity}"
 								Text="{TemplateBinding Placeholder}"

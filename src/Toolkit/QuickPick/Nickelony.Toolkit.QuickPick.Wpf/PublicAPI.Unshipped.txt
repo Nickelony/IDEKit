@@ -4,6 +4,14 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.CornerRadius.get -> System.Windows.
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.CornerRadius.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasRows.get -> bool
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasText.get -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputBackground.get -> System.Windows.Media.Brush?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputBackground.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputBorderBrush.get -> System.Windows.Media.Brush?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputBorderBrush.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputForeground.get -> System.Windows.Media.Brush?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputForeground.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputPadding.get -> System.Windows.Thickness
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputPadding.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.IsBusy.get -> bool
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.IsBusy.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.ItemTemplate.get -> System.Windows.DataTemplate?
@@ -12,6 +20,8 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MaxVisibleRows.get -> int
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MaxVisibleRows.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Placeholder.get -> string!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Placeholder.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderMargin.get -> System.Windows.Thickness
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderMargin.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.QuickPickBox() -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeight.get -> double
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeight.set -> void
@@ -54,6 +64,9 @@ static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBackgro
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBusyBarForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxInputBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxInputBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxInputForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowForegroundSelected.get -> System.Windows.ComponentResourceKey!
@@ -63,9 +76,14 @@ static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.CornerRadiusPropert
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasRowsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HasTextProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.HighlightRunsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputBackgroundProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputBorderBrushProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputForegroundProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.InputPaddingProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.IsBusyProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.ItemTemplateProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MaxVisibleRowsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderMarginProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeightProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowsProperty -> System.Windows.DependencyProperty!

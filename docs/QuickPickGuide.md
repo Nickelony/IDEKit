@@ -325,8 +325,14 @@ overrides a key. The box adds these facts:
 | A color | A key of `QuickPickResourceKeys`, such as `QuickPickBoxRowBackgroundSelected`, in the resources of the application or of an ancestor of the host |
 | An opacity of the dimmed text, of a disabled row or of the placeholder | `QuickPickBoxRowOpacityDimmed`, `QuickPickBoxRowOpacityDisabled` and `QuickPickBoxPlaceholderOpacity`, which are `double` resources |
 | The number of rows, the height of a row, the distance from the top of the host, the width | `MaxVisibleRows`, `RowHeight` and `TopOffset` of `Presenter.Box`, and its standard `Width` |
-| The frame | The standard `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius` and `Padding` of `Presenter.Box` |
+| The frame | The standard `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius` and `Padding` of `Presenter.Box`; the radius defaults to `0` |
+| The input | The keys `QuickPickBoxInputBackground`, `QuickPickBoxInputBorderBrush` and `QuickPickBoxInputForeground`, or the properties `InputBackground`, `InputBorderBrush` and `InputForeground` that the theme sets from them; `InputPadding` for the space around the text, and `PlaceholderMargin` for the placeholder |
+| The shadow | In WPF, the `Effect` that the default style sets on the box, which a local value or a style of the host replaces or clears. The Avalonia box has none |
 | The structure | A `Template` in WPF or a `Theme` in Avalonia that names the parts `PART_Input`, `PART_Placeholder`, `PART_BusyBar` and `PART_List` |
+
+The input takes its colors from its own keys and not from the colors of the box, so a host that sets the `Background` of the
+box colors the frame alone. A host that wants a rounded frame with a shadow sets `CornerRadius` to `6` and, in WPF, `Effect` to a
+`DropShadowEffect`.
 
 A template without a part leaves the behavior of that part off. The box shows the busy bar while the controller waits for a
 provider (the state `IsBusy`), the list while there are rows (`HasRows`), and the placeholder while the input is empty

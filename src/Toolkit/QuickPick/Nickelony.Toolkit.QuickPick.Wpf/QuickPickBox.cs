@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
@@ -74,6 +75,46 @@ public sealed partial class QuickPickBox : Control
 	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
 	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(QuickPickBox));
+
+	/// <summary>Identifies the <see cref="InputBackground"/> dependency property.</summary>
+	public static readonly DependencyProperty InputBackgroundProperty = DependencyProperty.Register(
+		name: nameof(InputBackground),
+		propertyType: typeof(Brush),
+		ownerType: typeof(QuickPickBox),
+		typeMetadata: new FrameworkPropertyMetadata(null)
+	);
+
+	/// <summary>Identifies the <see cref="InputBorderBrush"/> dependency property.</summary>
+	public static readonly DependencyProperty InputBorderBrushProperty = DependencyProperty.Register(
+		name: nameof(InputBorderBrush),
+		propertyType: typeof(Brush),
+		ownerType: typeof(QuickPickBox),
+		typeMetadata: new FrameworkPropertyMetadata(null)
+	);
+
+	/// <summary>Identifies the <see cref="InputForeground"/> dependency property.</summary>
+	public static readonly DependencyProperty InputForegroundProperty = DependencyProperty.Register(
+		name: nameof(InputForeground),
+		propertyType: typeof(Brush),
+		ownerType: typeof(QuickPickBox),
+		typeMetadata: new FrameworkPropertyMetadata(null)
+	);
+
+	/// <summary>Identifies the <see cref="InputPadding"/> dependency property.</summary>
+	public static readonly DependencyProperty InputPaddingProperty = DependencyProperty.Register(
+		name: nameof(InputPadding),
+		propertyType: typeof(Thickness),
+		ownerType: typeof(QuickPickBox),
+		typeMetadata: new FrameworkPropertyMetadata(new Thickness(6.0, 4.0, 6.0, 4.0))
+	);
+
+	/// <summary>Identifies the <see cref="PlaceholderMargin"/> dependency property.</summary>
+	public static readonly DependencyProperty PlaceholderMarginProperty = DependencyProperty.Register(
+		name: nameof(PlaceholderMargin),
+		propertyType: typeof(Thickness),
+		ownerType: typeof(QuickPickBox),
+		typeMetadata: new FrameworkPropertyMetadata(new Thickness(9.0, 0.0, 0.0, 0.0))
+	);
 
 	/// <summary>Identifies the <see cref="IsBusy"/> dependency property.</summary>
 	public static readonly DependencyProperty IsBusyProperty = DependencyProperty.Register(
@@ -172,7 +213,49 @@ public sealed partial class QuickPickBox : Control
 		set => SetValue(TopOffsetProperty, value);
 	}
 
-	/// <summary>The radius of the corners of the frame, which the default template gives its border.</summary>
+	/// <summary>
+	/// The background of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBackground"/>.
+	/// </summary>
+	public Brush? InputBackground
+	{
+		get => (Brush?)GetValue(InputBackgroundProperty);
+		set => SetValue(InputBackgroundProperty, value);
+	}
+
+	/// <summary>
+	/// The border brush of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBorderBrush"/>.
+	/// </summary>
+	public Brush? InputBorderBrush
+	{
+		get => (Brush?)GetValue(InputBorderBrushProperty);
+		set => SetValue(InputBorderBrushProperty, value);
+	}
+
+	/// <summary>
+	/// The text color of the input, of its caret and of the placeholder; the default theme sets it from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputForeground"/>.
+	/// </summary>
+	public Brush? InputForeground
+	{
+		get => (Brush?)GetValue(InputForegroundProperty);
+		set => SetValue(InputForegroundProperty, value);
+	}
+
+	/// <summary>The space between the border of the input and its text; defaults to <c>6,4,6,4</c>.</summary>
+	public Thickness InputPadding
+	{
+		get => (Thickness)GetValue(InputPaddingProperty);
+		set => SetValue(InputPaddingProperty, value);
+	}
+
+	/// <summary>The margin of the placeholder over the input, which lines it up with the text; defaults to <c>9,0,0,0</c>.</summary>
+	public Thickness PlaceholderMargin
+	{
+		get => (Thickness)GetValue(PlaceholderMarginProperty);
+		set => SetValue(PlaceholderMarginProperty, value);
+	}
+
+	/// <summary>The radius of the corners of the frame, which the default template gives its border; defaults to <c>0</c>.</summary>
 	public CornerRadius CornerRadius
 	{
 		get => (CornerRadius)GetValue(CornerRadiusProperty);

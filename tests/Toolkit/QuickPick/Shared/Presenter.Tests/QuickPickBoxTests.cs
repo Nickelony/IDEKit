@@ -15,6 +15,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using Brush = System.Windows.Media.Brush;
 using Element = System.Windows.FrameworkElement;
 
@@ -98,7 +99,90 @@ public sealed class QuickPickBoxTests
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxForeground, Color.FromRgb(0xD4, 0xD4, 0xD4));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxBorderBrush, Color.FromRgb(0x55, 0x55, 0x55));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected, Color.FromRgb(0x09, 0x4F, 0x8B));
+		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxInputBackground, Color.FromRgb(0x25, 0x25, 0x26));
+		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxInputForeground, Color.FromRgb(0xD4, 0xD4, 0xD4));
+		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxInputBorderBrush, Color.FromRgb(0x55, 0x55, 0x55));
 	}
+
+	[TestMethod]
+	public void TheInput_StartsWithTheColorsOfTheBox_InTheLightTheme()
+	{
+		var box = new QuickPickBox();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.AreEqual(ColorOf(box.Background), ColorOf(box.Input!.Background));
+		Assert.AreEqual(ColorOf(box.BorderBrush), ColorOf(box.Input.BorderBrush));
+		Assert.AreEqual(ColorOf(box.Foreground), ColorOf(box.Input.Foreground));
+		Assert.AreEqual(ColorOf(box.Foreground), ColorOf(box.PlaceholderPart!.Foreground));
+	}
+
+	[TestMethod]
+	public void TheInput_TakesItsColorsFromItsOwnKeys_SoAHostColorsItApartFromTheBox()
+	{
+		var box = new QuickPickBox();
+
+		box.Resources[QuickPickResourceKeys.QuickPickBoxInputBackground] = new SolidColorBrush(Colors.Magenta);
+		box.Resources[QuickPickResourceKeys.QuickPickBoxInputBorderBrush] = new SolidColorBrush(Colors.Green);
+		box.Resources[QuickPickResourceKeys.QuickPickBoxInputForeground] = new SolidColorBrush(Colors.Orange);
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.AreEqual(Colors.Magenta, ColorOf(box.Input!.Background));
+		Assert.AreEqual(Colors.Green, ColorOf(box.Input.BorderBrush));
+		Assert.AreEqual(Colors.Orange, ColorOf(box.Input.Foreground));
+		Assert.AreEqual(Colors.Orange, ColorOf(box.PlaceholderPart!.Foreground));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(box.Background), "The box keeps its own background.");
+	}
+
+	[TestMethod]
+	public void TheInputPaddingAndThePlaceholderMargin_StartAtTheDefaultLayout_AndFollowTheProperties()
+	{
+		var box = new QuickPickBox();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.AreEqual(new Thickness(6.0, 4.0, 6.0, 4.0), box.InputPadding);
+		Assert.AreEqual(new Thickness(9.0, 0.0, 0.0, 0.0), box.PlaceholderMargin);
+		Assert.AreEqual(box.InputPadding, box.Input!.Padding);
+		Assert.AreEqual(box.PlaceholderMargin, box.PlaceholderPart!.Margin);
+
+		box.InputPadding = new Thickness(10.0, 2.0, 10.0, 2.0);
+		box.PlaceholderMargin = new Thickness(13.0, 0.0, 0.0, 0.0);
+
+		Assert.AreEqual(new Thickness(10.0, 2.0, 10.0, 2.0), box.Input.Padding);
+		Assert.AreEqual(new Thickness(13.0, 0.0, 0.0, 0.0), box.PlaceholderPart.Margin);
+	}
+
+	[TestMethod]
+	public void TheFrame_HasNoCornerRadiusByDefault_AndAHostRestoresTheRoundedLookWithTheProperty()
+	{
+		var box = new QuickPickBox();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.AreEqual(new CornerRadius(0.0), box.CornerRadius);
+
+		box.CornerRadius = new CornerRadius(6.0);
+
+		Assert.AreEqual(new CornerRadius(6.0), box.CornerRadius);
+	}
+
+#if !AVALONIA
+	[TestMethod]
+	public void TheShadow_IsASetterOfTheStyle_SoALocalValueClearsIt()
+	{
+		var box = new QuickPickBox();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.IsInstanceOfType<DropShadowEffect>(box.Effect);
+
+		box.Effect = null;
+
+		Assert.IsNull(box.Effect);
+	}
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void TheHighContrastTheme_FollowsTheSystemColorsInWpfAndHasAFixedPaletteInAvalonia()

@@ -117,8 +117,10 @@
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxForeground}}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxBorderBrush}}" />
 		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="CornerRadius" Value="6" />
 		<Setter Property="Padding" Value="6" />
+		<Setter Property="InputBackground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxInputBackground}}" />
+		<Setter Property="InputBorderBrush" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxInputBorderBrush}}" />
+		<Setter Property="InputForeground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxInputForeground}}" />
 		<Setter Property="Width" Value="600" />
 		<Setter Property="Margin" Value="8" />
 		<Setter Property="Focusable" Value="False" />
@@ -144,18 +146,18 @@
 							<Grid>
 								<TextBox
 									x:Name="PART_Input"
-									Padding="6,4,6,4"
+									Padding="{TemplateBinding InputPadding}"
 									AutomationProperties.Name="{TemplateBinding Placeholder}"
-									Background="{TemplateBinding Background}"
-									BorderBrush="{TemplateBinding BorderBrush}"
-									CaretBrush="{TemplateBinding Foreground}"
-									Foreground="{TemplateBinding Foreground}"
+									Background="{TemplateBinding InputBackground}"
+									BorderBrush="{TemplateBinding InputBorderBrush}"
+									CaretBrush="{TemplateBinding InputForeground}"
+									Foreground="{TemplateBinding InputForeground}"
 								/>
 								<TextBlock
 									x:Name="PART_Placeholder"
-									Margin="9,0,0,0"
+									Margin="{TemplateBinding PlaceholderMargin}"
 									VerticalAlignment="Center"
-									Foreground="{TemplateBinding Foreground}"
+									Foreground="{TemplateBinding InputForeground}"
 									IsHitTestVisible="False"
 									Opacity="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity}}"
 									Text="{TemplateBinding Placeholder}"

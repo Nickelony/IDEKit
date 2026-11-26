@@ -15,7 +15,8 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// <remarks>
 /// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named
 /// exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
-/// one without spelling it. The three opacities are <see cref="double"/> resources, and the other keys are brushes.
+/// one without spelling it. The three opacities are <see cref="double"/> resources, and the other keys are brushes. The input
+/// takes its colors from its own keys, so a host colors it apart from the box.
 /// </remarks>
 public static class QuickPickResourceKeys
 {
@@ -27,6 +28,17 @@ public static class QuickPickResourceKeys
 
 	/// <summary>The border brush of the box and of its input.</summary>
 	public static ResourceKey QuickPickBoxBorderBrush { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxBorderBrush));
+
+	/// <summary>The background of the input, which is the one of the box in the themes of the package.</summary>
+	public static ResourceKey QuickPickBoxInputBackground { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxInputBackground));
+
+	/// <summary>The border brush of the input, which is the one of the box in the themes of the package.</summary>
+	public static ResourceKey QuickPickBoxInputBorderBrush { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxInputBorderBrush));
+
+	/// <summary>
+	/// The text color of the input, of its caret and of the placeholder, which is the one of the box in the themes of the package.
+	/// </summary>
+	public static ResourceKey QuickPickBoxInputForeground { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxInputForeground));
 
 	/// <summary>The background of the selected row, which is the row the controller calls active.</summary>
 	public static ResourceKey QuickPickBoxRowBackgroundSelected { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowBackgroundSelected));

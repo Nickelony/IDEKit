@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
@@ -46,6 +47,33 @@ public sealed partial class QuickPickBox : TemplatedControl
 		nameof(TopOffset),
 		12.0,
 		validate: IsFiniteNonNegative
+	);
+
+	/// <summary>Identifies the <see cref="InputBackground"/> styled property.</summary>
+	public static readonly StyledProperty<IBrush?> InputBackgroundProperty = AvaloniaProperty.Register<QuickPickBox, IBrush?>(
+		nameof(InputBackground)
+	);
+
+	/// <summary>Identifies the <see cref="InputBorderBrush"/> styled property.</summary>
+	public static readonly StyledProperty<IBrush?> InputBorderBrushProperty = AvaloniaProperty.Register<QuickPickBox, IBrush?>(
+		nameof(InputBorderBrush)
+	);
+
+	/// <summary>Identifies the <see cref="InputForeground"/> styled property.</summary>
+	public static readonly StyledProperty<IBrush?> InputForegroundProperty = AvaloniaProperty.Register<QuickPickBox, IBrush?>(
+		nameof(InputForeground)
+	);
+
+	/// <summary>Identifies the <see cref="InputPadding"/> styled property.</summary>
+	public static readonly StyledProperty<Thickness> InputPaddingProperty = AvaloniaProperty.Register<QuickPickBox, Thickness>(
+		nameof(InputPadding),
+		new Thickness(6.0, 4.0, 6.0, 4.0)
+	);
+
+	/// <summary>Identifies the <see cref="PlaceholderMargin"/> styled property.</summary>
+	public static readonly StyledProperty<Thickness> PlaceholderMarginProperty = AvaloniaProperty.Register<QuickPickBox, Thickness>(
+		nameof(PlaceholderMargin),
+		new Thickness(9.0, 0.0, 0.0, 0.0)
 	);
 
 	/// <summary>Identifies the <see cref="IsBusy"/> styled property.</summary>
@@ -142,6 +170,48 @@ public sealed partial class QuickPickBox : TemplatedControl
 	{
 		get => GetValue(TopOffsetProperty);
 		set => SetValue(TopOffsetProperty, value);
+	}
+
+	/// <summary>
+	/// The background of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBackground"/>.
+	/// </summary>
+	public IBrush? InputBackground
+	{
+		get => GetValue(InputBackgroundProperty);
+		set => SetValue(InputBackgroundProperty, value);
+	}
+
+	/// <summary>
+	/// The border brush of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBorderBrush"/>.
+	/// </summary>
+	public IBrush? InputBorderBrush
+	{
+		get => GetValue(InputBorderBrushProperty);
+		set => SetValue(InputBorderBrushProperty, value);
+	}
+
+	/// <summary>
+	/// The text color of the input, of its caret and of the placeholder; the default theme sets it from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputForeground"/>.
+	/// </summary>
+	public IBrush? InputForeground
+	{
+		get => GetValue(InputForegroundProperty);
+		set => SetValue(InputForegroundProperty, value);
+	}
+
+	/// <summary>The space between the border of the input and its text; defaults to <c>6,4,6,4</c>.</summary>
+	public Thickness InputPadding
+	{
+		get => GetValue(InputPaddingProperty);
+		set => SetValue(InputPaddingProperty, value);
+	}
+
+	/// <summary>The margin of the placeholder over the input, which lines it up with the text; defaults to <c>9,0,0,0</c>.</summary>
+	public Thickness PlaceholderMargin
+	{
+		get => GetValue(PlaceholderMarginProperty);
+		set => SetValue(PlaceholderMarginProperty, value);
 	}
 
 	/// <summary>
