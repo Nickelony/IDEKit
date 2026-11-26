@@ -2,23 +2,43 @@
 
 `Nickelony.Toolkit.Modal` is the contract of a modal surface: the keys a button answers, where a modal shows, the
 session that carries its answer, and how the modal ended. It has no UI dependency, so a view model or a service
-names these types with no engine reference, and the [message box](MessageBoxGuide.md) takes its keys from it.
+names these types with no engine reference. `Nickelony.Toolkit.Modal.Wpf` and `Nickelony.Toolkit.Modal.Avalonia` show
+any content as a modal from one shared source, so both answer the same way, and the [message box](MessageBoxGuide.md)
+is one content that they show.
+
+A modal asks the user to answer before anything else in the window continues. The host that shows it, `ModalPresenter`,
+knows nothing about message boxes or view models: the content is any object, and the content decides what the answer is.
 
 ## Example
 
 ```csharp
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 
-// The content completes the session with an answer. A host that closes the surface by itself dismisses it.
+// The content answers through the session, and its buttons carry the keys they answer.
 var session = new ModalSession<bool>(dismissedResult: false);
 
-session.Ended += (_, _) => Console.WriteLine($"The modal ended: {session.Outcome}.");
+var accept = new Button { Content = "Delete" };
+var cancel = new Button { Content = "Cancel" };
 
-session.TryComplete(true);      // The modal ended: Completed.
-session.TryDismiss();           // false: the session had ended already.
+ModalButtonBehavior.SetRoles(accept, ModalButtonRoles.Default);
+ModalButtonBehavior.SetRoles(cancel, ModalButtonRoles.Cancel);
 
-bool confirmed = await session.Result;
+accept.Click += (_, _) => session.TryComplete(true);
+cancel.Click += (_, _) => session.TryComplete(false);
+
+bool confirmed = await ModalPresenter.ShowAsync(
+    owner: this,
+    content: new StackPanel { Children = { new TextBlock { Text = "Delete the file?" }, accept, cancel } },
+    session,
+    caption: "Delete");
 ```
+
+The Avalonia call is the same with `using Nickelony.Toolkit.Modal.Avalonia;`, and an Avalonia host adds the theme of the
+package to its styles once, as the [theming guide](ThemingGuide.md) shows. The owner is the window the modal belongs to;
+`null` means the active window of the application, then its main window, and a modal with neither centers on the screen.
+An Avalonia owner may be any `TopLevel`: a `Window` owns a dialog, and a top level that is no window, such as the view of a
+single-view application, shows the modal as an overlay in its overlay layer.
 
 ## One session, one answer
 
@@ -29,15 +49,16 @@ raises `Ended` and wins over every later call.
   the content, and returns `false` when the session had ended already.
 - **The host dismisses the session.** `TryDismiss` ends it with the `dismissedResult` that the session was created
   with, which is the answer of a window closed by its close button before the content answered.
-- **`Ended` closes the surface.** The host that shows the modal closes its window or removes its layer when the
-  event is raised, so a button that completes the session needs no reference to the surface.
+- **`Ended` closes the surface.** `ModalPresenter` closes the window or removes the layer when the event is raised, so
+  a button that completes the session needs no reference to the surface.
 - **`Outcome` tells an answer from a close.** `ModalOutcome.Completed` means the content answered, and
   `ModalOutcome.Dismissed` means the surface closed first. The value is `ModalOutcome.Unknown` while the session is open.
+- **A session that has ended shows nothing.** `ShowAsync` returns the result of such a session without opening a surface.
 
 ## Roles
 
 `ModalButtonRoles` names the keys that a button answers, and a modal answers by those roles whether it shows in a
-window or as a layer.
+window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a button of the content.
 
 | Role | The button answers |
 | --- | --- |
@@ -46,12 +67,83 @@ window or as a layer.
 | `Default` and `Cancel` | Both, as the only button of a notice does. |
 | `None` | No key; the button answers a click only. |
 
+- **A window answers through its buttons.** The roles set `IsDefault` and `IsCancel` of a button, so the window answers
+  Enter and Escape as any window with a default and a cancel button does.
+- **An overlay answers for the window it has none of.** Enter clicks the focused button, or the first enabled button with
+  the default role, and Escape clicks the first enabled button with the cancel role. A button that is disabled or hidden
+  answers no key, and a text box that accepts Return keeps its Enter.
+- **A modal with no cancel button stays open on Escape.** The overlay still keeps the key, so it never reaches the owner.
+- **The close button of a window dismisses the session.** The window has no role to click, so the session gives the
+  `dismissedResult` it was created with.
+
 ## Presentation
 
-`ModalPresentationMode` selects where the modal shows.
+`ModalOptions.Presentation` selects where the modal shows.
 
-| Mode | The modal shows |
-| --- | --- |
-| `Automatic` | In a window where the application has windows, and as a layer where it has none. |
-| `Window` | In a window of the operating system. |
-| `Overlay` | In the layer of the owner window that sits above its content, which dims the owner behind it. |
+| Mode | The modal shows | Notes |
+| --- | --- | --- |
+| `Automatic` | In a window where the application has windows, and as an overlay where it has none. | The default. WPF always has windows. An Avalonia desktop lifetime has them, and a single-view lifetime, as on mobile or in a browser, has none. |
+| `Window` | In a window of the operating system. | Where no window can open, the modal shows as an overlay instead, so a modal can always ask its question. |
+| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. |
+
+- **A WPF window blocks the caller.** It opens as a modal dialog, so the task of `ShowAsync` is complete when the call
+  returns. `ModalOptions.IsModal` set to `false` shows the window without blocking and without disabling the owner.
+- **An Avalonia window never blocks.** `ShowAsync` returns at once with the task of the session, because the loop that
+  shows the dialog runs on the thread of the caller.
+- **An overlay returns at once.** The task completes when the session ends.
+- **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
+  `Topmost`, `ShowTitleBarIcon`, `IsModal`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its
+  owner.
+- **`Opened` runs once the modal is on screen.** A window runs it when it first becomes visible and an overlay right
+  after it is laid out, so a host plays a sound or announces the modal there.
+
+## The overlay
+
+The overlay is a lookless layer over the owner, and it does four things to keep the modal modal:
+
+- **It dims the owner and swallows the pointer.** The key `ModalOverlayBackground` paints the dimming layer, which is
+  translucent so the owner stays readable.
+- **It disables the content behind it.** An automation client then cannot invoke a command behind the modal. A content that
+  the host had disabled stays disabled afterwards, and two overlays of one owner give the content back only when the last
+  one closes.
+- **It keeps the focus inside.** Tab and the arrows cycle within the content, a key that no element used never reaches the
+  owner except the keys that type text and move the focus, and when the overlay closes, the focus returns to the element that
+  had it.
+- **It reports a dialog to automation.** Its name is the caption.
+
+The focus starts in the content. A content that implements `IModalContent` starts it where it asks, such as the first field
+of a form, and one that does not gets the focus on its default button, or on its first control that takes it. `OnAccepting`
+tells the content that Enter is about to click the default button, so it brings the enabled state of that button up to date.
+
+## Change the look
+
+The look is a theme. `ModalOverlay` holds the caption and the frame around the content, and its theme gives the colors,
+in Light, Dark and high contrast. The [theming guide](ThemingGuide.md) owns how a key reaches the controls.
+
+- **A key.** `ModalResourceKeys` declares the keys of the theme: `ModalOverlayBackground` for the dimming layer, and
+  `ModalOverlayFrameBackground`, `ModalOverlayFrameBorderBrush` and `ModalOverlayCaptionForeground` for the frame and the
+  caption. A host sets a key in the resources of the application, the window or a dictionary of its own.
+- **The corner radius and the shadow.** The frame has no corner radius and no shadow by default. A theme sets `CornerRadius`
+  of the overlay for the radius, and retemplates the overlay for a shadow, because a shadow is the look of one theme and
+  not a setting of the host.
+- **A style of the window.** The theme leaves `ModalResourceKeys.ModalWindowStyle` undefined. A WPF host defines a `Style`
+  for `Window` under it, and an Avalonia host styles the class `ModalWindowStyleClass`. `WindowStyleOverrideKey` names a
+  style of the host in its place, because an implicit style for `Window` never reaches a derived type in WPF.
+- **Another structure.** WPF sets `Template` of the overlay, and Avalonia sets `Theme` to a `ControlTheme` that declares its
+  own template.
+
+## The window and the screens
+
+A window sizes itself to its content when it first shows. The host then fits it to the screens that exist with
+`Nickelony.Toolkit.Windowing`: a window that grew past an edge, or opened on a screen that is gone, comes back onto
+one. A WPF window under `WindowStartupLocation.CenterOwner` is centered over its owner again once its size is known.
+
+## A native window as the owner
+
+A WPF modal inside a host built on WinForms or Win32 names its owner by handle with `ModalOptions.OwnerHandle`, and
+passes `null` as the owner.
+
+- **The window owns the modal.** The modal stays above it, and the startup location `CenterOwner` centers the modal on it.
+- **A WPF owner wins.** A call with an `owner` window ignores the handle.
+- **A handle that is no window is ignored.** The modal opens unowned and centers on the screen.
+- **A native owner has no overlay.** The overlay lives in a WPF window, so a modal with a handle shows in a window.

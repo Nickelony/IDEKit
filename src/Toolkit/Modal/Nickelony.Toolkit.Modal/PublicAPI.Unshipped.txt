@@ -1,4 +1,7 @@
 #nullable enable
+Nickelony.Toolkit.Modal.IModalContent
+Nickelony.Toolkit.Modal.IModalContent.OnAccepting() -> void
+Nickelony.Toolkit.Modal.IModalContent.TryFocusInitial() -> bool
 Nickelony.Toolkit.Modal.ModalButtonRoles
 Nickelony.Toolkit.Modal.ModalButtonRoles.Cancel = 2 -> Nickelony.Toolkit.Modal.ModalButtonRoles
 Nickelony.Toolkit.Modal.ModalButtonRoles.Default = 1 -> Nickelony.Toolkit.Modal.ModalButtonRoles

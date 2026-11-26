@@ -1,0 +1,26 @@
+namespace Nickelony.Toolkit.Modal;
+
+/// <summary>
+/// What the content of a modal tells the host that shows it: where the keyboard focus starts, and when to refresh before
+/// Enter answers.
+/// </summary>
+/// <remarks>
+/// A content that implements no member of this contract still works. The host then focuses the button with the default
+/// role, or the first control that takes the focus, and Enter clicks that button as it is.
+/// </remarks>
+public interface IModalContent
+{
+	/// <summary>
+	/// Moves the keyboard focus to the control of the content that should take it first, such as the first field of a form.
+	/// </summary>
+	/// <returns>
+	/// <see langword="false"/> when the content has no such control, so the host focuses its default button instead.
+	/// </returns>
+	bool TryFocusInitial();
+
+	/// <summary>
+	/// Invoked before Enter clicks the button with the default role, so the content brings the enabled state of that
+	/// button up to date with the state of its fields.
+	/// </summary>
+	void OnAccepting();
+}

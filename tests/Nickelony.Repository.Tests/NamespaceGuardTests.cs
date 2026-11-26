@@ -67,6 +67,7 @@ public sealed class NamespaceGuardTests
 				"tests/Toolkit/Localization/Shared",
 				"tests/Toolkit/Commands/Shared",
 				"tests/Toolkit/MessageBox/Shared",
+				"tests/Toolkit/Modal/Shared",
 				"tests/Toolkit/ColorPicker/Shared",
 				"tests/Toolkit/TreeList/Shared",
 				"tests/Toolkit/DragAndDrop/Shared",

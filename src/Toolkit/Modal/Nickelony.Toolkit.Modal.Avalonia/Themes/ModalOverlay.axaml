@@ -1,0 +1,77 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ModalOverlay, and the control theme of the control: the dimming layer, and a framed
+	box with a caption on top. The frame has no corner radius and no shadow, which a theme sets on the control or retemplates.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.Toolkit.Modal.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ModalOverlayBackground" Color="#59000000" />
+			<SolidColorBrush x:Key="ModalOverlayFrameBackground" Color="#F0F0F0" />
+			<SolidColorBrush x:Key="ModalOverlayFrameBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ModalOverlayCaptionForeground" Color="#1E1E1E" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ModalOverlayBackground" Color="#99000000" />
+			<SolidColorBrush x:Key="ModalOverlayFrameBackground" Color="#333337" />
+			<SolidColorBrush x:Key="ModalOverlayFrameBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ModalOverlayCaptionForeground" Color="#D4D4D4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ModalOverlayBackground" Color="#CC000000" />
+			<SolidColorBrush x:Key="ModalOverlayFrameBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ModalOverlayFrameBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ModalOverlayCaptionForeground" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:ModalOverlay}" TargetType="local:ModalOverlay">
+		<Setter Property="Background" Value="{DynamicResource ModalOverlayBackground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ModalOverlayFrameBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Panel Background="{TemplateBinding Background}">
+					<Border
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						Background="{DynamicResource ModalOverlayFrameBackground}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+					>
+						<DockPanel>
+							<TextBlock
+								Name="CaptionText"
+								Padding="12,8"
+								DockPanel.Dock="Top"
+								FontWeight="SemiBold"
+								Foreground="{DynamicResource ModalOverlayCaptionForeground}"
+								Text="{TemplateBinding Caption}"
+								TextTrimming="CharacterEllipsis"
+							/>
+							<ContentPresenter Content="{TemplateBinding Content}" />
+						</DockPanel>
+					</Border>
+				</Panel>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^ /template/ TextBlock#CaptionText">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:has-caption /template/ TextBlock#CaptionText">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,56 @@
+#nullable enable
+Nickelony.Toolkit.Modal.Wpf.ModalButtonBehavior
+Nickelony.Toolkit.Modal.Wpf.ModalOptions
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.<Clone>$() -> Nickelony.Toolkit.Modal.Wpf.ModalOptions!
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.Equals(Nickelony.Toolkit.Modal.Wpf.ModalOptions? other) -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.IsModal.get -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.IsModal.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.ModalOptions() -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.get -> System.Action?
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.OwnerHandle.get -> nint
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.OwnerHandle.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.Presentation.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowInTaskbar.get -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowInTaskbar.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowTitleBarIcon.get -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowTitleBarIcon.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.Topmost.get -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.Topmost.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStartupLocation.get -> System.Windows.WindowStartupLocation
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStartupLocation.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStyleOverrideKey.get -> string?
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStyleOverrideKey.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.Caption.get -> string?
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.Caption.set -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.Content.get -> object?
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.Content.set -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.CornerRadius.set -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.HasCaption.get -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOverlay.ModalOverlay() -> void
+Nickelony.Toolkit.Modal.Wpf.ModalPresenter
+Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys
+override Nickelony.Toolkit.Modal.Wpf.ModalOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Modal.Wpf.ModalOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Modal.Wpf.ModalOptions.ToString() -> string!
+static Nickelony.Toolkit.Modal.Wpf.ModalButtonBehavior.GetRoles(System.Windows.DependencyObject! element) -> Nickelony.Toolkit.Modal.ModalButtonRoles
+static Nickelony.Toolkit.Modal.Wpf.ModalButtonBehavior.SetRoles(System.Windows.DependencyObject! element, Nickelony.Toolkit.Modal.ModalButtonRoles value) -> void
+static Nickelony.Toolkit.Modal.Wpf.ModalOptions.Default.get -> Nickelony.Toolkit.Modal.Wpf.ModalOptions!
+static Nickelony.Toolkit.Modal.Wpf.ModalOptions.operator !=(Nickelony.Toolkit.Modal.Wpf.ModalOptions? left, Nickelony.Toolkit.Modal.Wpf.ModalOptions? right) -> bool
+static Nickelony.Toolkit.Modal.Wpf.ModalOptions.operator ==(Nickelony.Toolkit.Modal.Wpf.ModalOptions? left, Nickelony.Toolkit.Modal.Wpf.ModalOptions? right) -> bool
+static Nickelony.Toolkit.Modal.Wpf.ModalPresenter.ShowAsync<TResult>(System.Windows.Window? owner, object! content, Nickelony.Toolkit.Modal.ModalSession<TResult>! session, string? caption = null, Nickelony.Toolkit.Modal.Wpf.ModalOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.ModalOverlayBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.ModalOverlayCaptionForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.ModalOverlayFrameBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.ModalOverlayFrameBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.ModalWindowStyle.get -> System.Windows.ComponentResourceKey!
+static readonly Nickelony.Toolkit.Modal.Wpf.ModalButtonBehavior.RolesProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Modal.Wpf.ModalOverlay.CaptionProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Modal.Wpf.ModalOverlay.ContentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Modal.Wpf.ModalOverlay.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Modal.Wpf.ModalOverlay.HasCaptionProperty -> System.Windows.DependencyProperty!

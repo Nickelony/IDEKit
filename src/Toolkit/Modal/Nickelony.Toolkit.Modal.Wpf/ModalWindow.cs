@@ -1,0 +1,90 @@
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using Nickelony.Toolkit.Windowing;
+using Nickelony.Toolkit.Windowing.Wpf;
+
+namespace Nickelony.Toolkit.Modal.Wpf;
+
+/// <summary>The window that shows a modal when the presentation is a window.</summary>
+/// <remarks>
+/// The window is internal because a host reaches it through <see cref="ModalPresenter"/> and styles it through
+/// <see cref="ModalResourceKeys.ModalWindowStyle"/>.
+/// </remarks>
+internal sealed class ModalWindow : Window
+{
+	private readonly ModalOptions _options;
+
+	internal ModalWindow(object content, string? caption, ModalOptions options)
+	{
+		_options = options;
+
+		Title = caption ?? string.Empty;
+		ResizeMode = ResizeMode.NoResize;
+		WindowStartupLocation = options.WindowStartupLocation;
+		ShowInTaskbar = options.ShowInTaskbar;
+		Topmost = options.Topmost;
+
+		SetResourceReference(StyleProperty, options.WindowStyleOverrideKey ?? (object)ModalResourceKeys.ModalWindowStyle);
+
+		RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
+
+		Content = content;
+
+		Loaded += (_, _) => ModalPresenter.FocusInitial(root: this, content);
+		SourceInitialized += HandleSourceInitialized;
+		IsVisibleChanged += HandleFirstVisible;
+	}
+
+	/// <summary>Shows the window with its owner, as a modal dialog or beside the other windows.</summary>
+	/// <param name="owner">
+	/// The WPF window that owns this one, or <see langword="null"/> to take the native owner of the options, if any.
+	/// </param>
+	internal void ShowWindow(Window? owner)
+	{
+		Icon = owner?.Icon;
+
+		if (owner is not null)
+			Owner = owner;
+		else if (_options.OwnerHandle != 0 && ModalInterop.IsWindow(_options.OwnerHandle))
+			new WindowInteropHelper(this).Owner = _options.OwnerHandle;
+		else if (WindowStartupLocation == WindowStartupLocation.CenterOwner)
+			WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+		if (_options.IsModal)
+			_ = ShowDialog();
+		else
+			Show();
+	}
+
+	private void HandleSourceInitialized(object? sender, EventArgs e)
+	{
+		SourceInitialized -= HandleSourceInitialized;
+
+		if (!_options.ShowTitleBarIcon)
+			ModalInterop.HideTitleBarIcon(this);
+	}
+
+	// The size follows the content only once the window is shown, because a custom window style would otherwise be measured too early.
+	private void HandleFirstVisible(object sender, DependencyPropertyChangedEventArgs e)
+	{
+		IsVisibleChanged -= HandleFirstVisible;
+
+		SizeToContent = SizeToContent.WidthAndHeight;
+
+		FitToScreen();
+
+		_options.Opened?.Invoke();
+	}
+
+	// The window has its final size once the content is measured, so a window that grew past the screen or off its edge comes back onto the
+	// monitor, and a window centered on its owner is centered again over the size it has now.
+	private void FitToScreen()
+	{
+		UpdateLayout();
+
+		WindowBounds? centerOver = Owner is not null && WindowStartupLocation == WindowStartupLocation.CenterOwner ? Owner.GetBounds() : null;
+
+		_ = this.FitToScreens(this.GetBounds(), centerOver);
+	}
+}

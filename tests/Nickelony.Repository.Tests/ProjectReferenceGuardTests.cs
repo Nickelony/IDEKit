@@ -246,6 +246,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.ColorPicker", ["Toolkit.ColorSpaces"]),
 		("Toolkit.ColorPicker.{Engine}", ["Toolkit.ColorPicker", "Toolkit.ColorSpaces", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.Modal", []),
+		("Toolkit.Modal.{Engine}", ["Toolkit.Modal", "Toolkit.Windowing", "Toolkit.Windowing.{Engine}", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.MessageBox", ["Toolkit.Modal"]),
 		("Toolkit.MessageBox.{Engine}", ["Toolkit.MessageBox", "Toolkit.Modal", "Toolkit.SpacedPanels.Wpf", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.SpacedPanels.Wpf", []),

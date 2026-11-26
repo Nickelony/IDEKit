@@ -23,6 +23,9 @@ internal enum SharedHomeKind
 	/// <summary>A command-surface adapter namespace, chosen by the AVALONIA symbol.</summary>
 	Commands,
 
+	/// <summary>A modal host adapter namespace, chosen by the AVALONIA symbol.</summary>
+	Modal,
+
 	/// <summary>A message box adapter namespace, chosen by the AVALONIA symbol.</summary>
 	MessageBox,
 

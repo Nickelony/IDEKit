@@ -313,6 +313,12 @@ public sealed class TestLayoutGuardTests
 			return projectNames.Length > 0;
 		}
 
+		if (root == RepositoryModel.ModalSharedTreesFolder)
+		{
+			projectNames = tree == "Host.Tests" ? ["Nickelony.Toolkit.Modal.Wpf.Tests", "Nickelony.Toolkit.Modal.Avalonia.Tests"] : [];
+			return projectNames.Length > 0;
+		}
+
 		if (root == RepositoryModel.CommandsSharedTreesFolder)
 		{
 			projectNames =

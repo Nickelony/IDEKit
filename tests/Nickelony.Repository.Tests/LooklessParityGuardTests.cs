@@ -83,6 +83,11 @@ public sealed partial class LooklessParityGuardTests
 		"undefined keys",
 
 		(
+			"Nickelony.Toolkit.Modal: ModalWindowStyle",
+			"The WPF style of the modal window, which a host defines to restyle the window because an implicit style for Window never reaches a derived type; the theme defines none. Avalonia styles the class that the window carries."
+		),
+
+		(
 			"Nickelony.Toolkit.MessageBox: MessageBoxContentInputStyle",
 			"The WPF style of the text field of a prompt, which a host defines to restyle the field without walking the visual tree; the theme leaves the field to the style of the text box type. Avalonia styles the class that the box adds to the field."
 		),

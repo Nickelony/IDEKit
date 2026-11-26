@@ -125,6 +125,8 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/Modal/">
+		<Project Path="src/Toolkit/Modal/Nickelony.Toolkit.Modal.Avalonia/Nickelony.Toolkit.Modal.Avalonia.csproj" />
+		<Project Path="src/Toolkit/Modal/Nickelony.Toolkit.Modal.Wpf/Nickelony.Toolkit.Modal.Wpf.csproj" />
 		<Project Path="src/Toolkit/Modal/Nickelony.Toolkit.Modal/Nickelony.Toolkit.Modal.csproj" />
 	</Folder>
 
@@ -311,7 +313,9 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Modal/">
+		<Project Path="tests/Toolkit/Modal/Nickelony.Toolkit.Modal.Avalonia.Tests/Nickelony.Toolkit.Modal.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/Modal/Nickelony.Toolkit.Modal.Tests/Nickelony.Toolkit.Modal.Tests.csproj" />
+		<Project Path="tests/Toolkit/Modal/Nickelony.Toolkit.Modal.Wpf.Tests/Nickelony.Toolkit.Modal.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/QuickPick/">

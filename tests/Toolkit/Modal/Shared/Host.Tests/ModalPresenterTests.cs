@@ -1,0 +1,268 @@
+#if AVALONIA
+using Avalonia.Controls;
+
+namespace Nickelony.Toolkit.Modal.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Nickelony.Toolkit.Modal.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Verifies the two presentations of a modal from one source: the window and the overlay show the same content and answer
+/// through the same session, so the same button or close gives the same answer in both.
+/// </summary>
+[STATestClass]
+public sealed class ModalPresenterTests
+{
+	[TestMethod]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void TheSession_AnswersTheResultOfTheContent_AndTheModalClosesAfterIt(ModalPresentationMode mode)
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<string> result = ModalTestHelpers.Present(owner, mode, out TestModalPanel panel, out ModalSession<string> session);
+
+			ModalTestHelpers.Click(panel.OtherButton);
+
+			Assert.AreEqual(TestModalPanel.Other, ModalTestHelpers.Await(result));
+			Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheWindowPresentation_ShowsTheContentInAWindowOfItsOwnWithTheCaptionAsItsTitle()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<string> result = ModalTestHelpers.Present(owner, ModalPresentationMode.Window, out TestModalPanel panel, out _);
+
+			Window? window = ModalTestHelpers.WindowOf(panel);
+
+			Assert.IsNotNull(window);
+			Assert.AreNotSame(owner, window);
+			Assert.AreEqual("Confirm", window.Title);
+			Assert.IsEmpty(ModalTestHelpers.OverlaysIn(owner));
+
+			window.Close();
+
+			Assert.AreEqual("dismissed", ModalTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AWindowThatTheUserClosesBeforeTheContentAnswers_DismissesTheSession()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<string> result = ModalTestHelpers.Present(
+				owner,
+				ModalPresentationMode.Window,
+				out TestModalPanel panel,
+				out ModalSession<string> session,
+				dismissedResult: "closed"
+			);
+
+			ModalTestHelpers.WindowOf(panel)!.Close();
+
+			Assert.AreEqual("closed", ModalTestHelpers.Await(result));
+			Assert.AreEqual(ModalOutcome.Dismissed, session.Outcome);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AWindow_ClosesWhenTheContentCompletesTheSession()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = ModalTestHelpers.Present(owner, ModalPresentationMode.Window, out TestModalPanel panel, out ModalSession<string> session);
+
+			Window window = ModalTestHelpers.WindowOf(panel)!;
+
+			Assert.IsTrue(window.IsVisible);
+
+			Assert.IsTrue(session.TryComplete("done"));
+
+			Assert.IsFalse(window.IsVisible);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheOverlayPresentation_ShowsTheContentInTheOwnerAndRemovesItselfWhenTheSessionEnds()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<string> result = ModalTestHelpers.Present(owner, ModalPresentationMode.Overlay, out TestModalPanel panel, out _);
+
+			ModalOverlay overlay = ModalTestHelpers.OverlaysIn(owner).Single();
+
+			Assert.AreSame(panel, overlay.Content);
+			Assert.AreEqual("Confirm", overlay.Caption);
+			Assert.IsNull(ModalTestHelpers.WindowOf(overlay), "An overlay opens no window.");
+
+			ModalTestHelpers.Click(panel.AcceptButton);
+
+			Assert.AreEqual(TestModalPanel.Accepted, ModalTestHelpers.Await(result));
+			Assert.IsEmpty(ModalTestHelpers.OverlaysIn(owner));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheOverlay_ClosesWhenTheSessionIsDismissed()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<string> result = ModalTestHelpers.Present(
+				owner,
+				ModalPresentationMode.Overlay,
+				out _,
+				out ModalSession<string> session,
+				dismissedResult: "gone"
+			);
+
+			Assert.IsTrue(session.TryDismiss());
+
+			Assert.AreEqual("gone", ModalTestHelpers.Await(result));
+			Assert.IsEmpty(ModalTestHelpers.OverlaysIn(owner));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ASessionThatHasEnded_ShowsNothingAndReturnsItsResult()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>("dismissed");
+
+			Assert.IsTrue(session.TryComplete("early"));
+
+			Task<string> result = ModalTestHelpers.Show(
+				owner,
+				new Border(),
+				session,
+				caption: null,
+				ModalTestHelpers.Options(ModalPresentationMode.Overlay)
+			);
+
+			Assert.AreEqual("early", ModalTestHelpers.Await(result));
+			Assert.IsEmpty(ModalTestHelpers.OverlaysIn(owner));
+			Assert.IsEmpty(owner.OwnedWindows);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ShowAsync_RejectsNullContentAndANullSession()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => ModalPresenter.ShowAsync(owner: null, content: null!, new ModalSession<int>(0)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ModalPresenter.ShowAsync<int>(owner: null, new Border(), session: null!));
+	}
+
+	[TestMethod]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void TheOpenedHook_RunsOnceTheModalShows_InEveryPresentation(ModalPresentationMode mode)
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			int calls = 0;
+
+			Task<string> result = ModalTestHelpers.Present(
+				owner,
+				mode,
+				out TestModalPanel panel,
+				out _,
+				options: ModalTestHelpers.Options(mode) with
+				{
+					Opened = () => calls++,
+				}
+			);
+
+#if AVALONIA
+			global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+#else
+			owner.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
+#endif // AVALONIA
+
+			Assert.AreEqual(1, calls);
+
+			ModalTestHelpers.Click(panel.CancelButton);
+
+			Assert.AreEqual(TestModalPanel.Canceled, ModalTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheContent_CanBeAnObjectThatTheDataTemplateOfTheHostGivesALook()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<int>(dismissedResult: 0);
+
+			_ = ModalTestHelpers.Show(owner, content: "A model of the host", session, caption: null, ModalTestHelpers.Options(ModalPresentationMode.Overlay));
+
+			ModalOverlay overlay = ModalTestHelpers.OverlaysIn(owner).Single();
+
+			Assert.AreEqual("A model of the host", overlay.Content);
+
+			Assert.IsTrue(session.TryComplete(1));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+}

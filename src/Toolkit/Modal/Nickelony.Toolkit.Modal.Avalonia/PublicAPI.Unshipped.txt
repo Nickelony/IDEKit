@@ -1,0 +1,50 @@
+#nullable enable
+Nickelony.Toolkit.Modal.Avalonia.ModalButtonBehavior
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.<Clone>$() -> Nickelony.Toolkit.Modal.Avalonia.ModalOptions!
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Equals(Nickelony.Toolkit.Modal.Avalonia.ModalOptions? other) -> bool
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.IsModal.get -> bool
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.IsModal.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ModalOptions() -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Opened.get -> System.Action?
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Opened.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Presentation.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowInTaskbar.get -> bool
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowInTaskbar.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowTitleBarIcon.get -> bool
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowTitleBarIcon.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Topmost.get -> bool
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Topmost.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStartupLocation.get -> Avalonia.Controls.WindowStartupLocation
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStartupLocation.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStyleOverrideKey.get -> string?
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStyleOverrideKey.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOverlay
+Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.Caption.get -> string?
+Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.Caption.set -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.Content.get -> object?
+Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.Content.set -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.HasCaption.get -> bool
+Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.ModalOverlay() -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalPresenter
+Nickelony.Toolkit.Modal.Avalonia.ModalResourceKeys
+override Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Modal.Avalonia.ModalOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ToString() -> string!
+static Nickelony.Toolkit.Modal.Avalonia.ModalButtonBehavior.GetRoles(Avalonia.Controls.Control! element) -> Nickelony.Toolkit.Modal.ModalButtonRoles
+static Nickelony.Toolkit.Modal.Avalonia.ModalButtonBehavior.SetRoles(Avalonia.Controls.Control! element, Nickelony.Toolkit.Modal.ModalButtonRoles value) -> void
+static Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Default.get -> Nickelony.Toolkit.Modal.Avalonia.ModalOptions!
+static Nickelony.Toolkit.Modal.Avalonia.ModalOptions.operator !=(Nickelony.Toolkit.Modal.Avalonia.ModalOptions? left, Nickelony.Toolkit.Modal.Avalonia.ModalOptions? right) -> bool
+static Nickelony.Toolkit.Modal.Avalonia.ModalOptions.operator ==(Nickelony.Toolkit.Modal.Avalonia.ModalOptions? left, Nickelony.Toolkit.Modal.Avalonia.ModalOptions? right) -> bool
+static Nickelony.Toolkit.Modal.Avalonia.ModalPresenter.ShowAsync<TResult>(Avalonia.Controls.TopLevel? owner, object! content, Nickelony.Toolkit.Modal.ModalSession<TResult>! session, string? caption = null, Nickelony.Toolkit.Modal.Avalonia.ModalOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+static Nickelony.Toolkit.Modal.Avalonia.ModalResourceKeys.ModalOverlayBackground.get -> string!
+static Nickelony.Toolkit.Modal.Avalonia.ModalResourceKeys.ModalOverlayCaptionForeground.get -> string!
+static Nickelony.Toolkit.Modal.Avalonia.ModalResourceKeys.ModalOverlayFrameBackground.get -> string!
+static Nickelony.Toolkit.Modal.Avalonia.ModalResourceKeys.ModalOverlayFrameBorderBrush.get -> string!
+static Nickelony.Toolkit.Modal.Avalonia.ModalResourceKeys.ModalWindowStyleClass.get -> string!
+static Nickelony.Toolkit.Modal.Avalonia.ModalResourceKeys.ThemeUri.get -> System.Uri!
+static readonly Nickelony.Toolkit.Modal.Avalonia.ModalButtonBehavior.RolesProperty -> Avalonia.AttachedProperty<Nickelony.Toolkit.Modal.ModalButtonRoles>!
+static readonly Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.CaptionProperty -> Avalonia.StyledProperty<string?>!
+static readonly Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.ContentProperty -> Avalonia.StyledProperty<object?>!
+static readonly Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.HasCaptionProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.Modal.Avalonia.ModalOverlay!, bool>!

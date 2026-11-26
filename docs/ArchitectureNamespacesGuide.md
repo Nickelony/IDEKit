@@ -207,6 +207,12 @@ nothing:
 - The keys a button answers, where a modal shows, the session that carries its answer and how it ended are in
   `Nickelony.Toolkit.Modal`, which references no UI framework and no other package. The message box and any other
   content that a modal shows take them from there, so one rule answers Enter and Escape for every content.
+- The window host and the overlay host of a modal, which show any content, answer Enter and Escape by button role,
+  keep the focus inside the overlay and fit the window to the screens, are in `Nickelony.Toolkit.Modal.Wpf` and
+  `Nickelony.Toolkit.Modal.Avalonia`. `ModalOptions`, `ModalResourceKeys`, `ModalButtonBehavior`, `ModalPresenter`
+  and the shared halves of `ModalOverlay` are one source that both compile, because their sizes, brushes and keys are
+  toolkit types, and the theme files stay per engine. They reference `Nickelony.Toolkit.Windowing` for the fit of a
+  window and know nothing about message boxes or view models.
 - The outcomes and button sets of a message box are in `Nickelony.Toolkit.MessageBox`, which references
   no UI framework.
 - The `MessageBoxWindowOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of

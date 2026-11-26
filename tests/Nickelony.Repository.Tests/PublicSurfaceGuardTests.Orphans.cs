@@ -435,8 +435,53 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Modal: ModalSession",
-			"scenario: A service that has no UI framework completes or dismisses a modal, and awaits its answer (ModalGuide)."
+			"Toolkit.Modal.Wpf: ModalOverlay",
+			"scenario: A WPF host retemplates the frame and the caption of the overlay that shows a modal inside its owner window, or sets its corner radius (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Avalonia: ModalOverlay",
+			"scenario: An Avalonia host retemplates the frame and the caption of the overlay that shows a modal inside its owner window, or sets its corner radius (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Wpf: ModalPresenter",
+			"scenario: A WPF host shows a content of its own, such as a form with a view model, as a modal and awaits its answer (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Avalonia: ModalPresenter",
+			"scenario: An Avalonia host shows a content of its own, such as a form with a view model, as a modal and awaits its answer (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Wpf: ModalOptions",
+			"scenario: A WPF host chooses the window or the overlay for a modal, and the settings of the window (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Avalonia: ModalOptions",
+			"scenario: An Avalonia host chooses the window or the overlay for a modal, and the settings of the window (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Wpf: ModalButtonBehavior",
+			"scenario: A WPF host marks the buttons of its own content with the keys they answer, so a modal answers Enter and Escape by role (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Avalonia: ModalButtonBehavior",
+			"scenario: An Avalonia host marks the buttons of its own content with the keys they answer, so a modal answers Enter and Escape by role (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Wpf: ModalResourceKeys",
+			"scenario: A WPF host merges the Dark theme of the modal or overrides a key of its overlay (ModalGuide)."
+		),
+
+		(
+			"Toolkit.Modal.Avalonia: ModalResourceKeys",
+			"scenario: An Avalonia host adds the theme of the modal to its styles or overrides a key of its overlay (ModalGuide)."
 		),
 
 		(

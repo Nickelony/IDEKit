@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>Avalonia host for Nickelony.Toolkit.Modal: it shows any content in a window or as a dimmed overlay in the owner window, answers Enter and Escape by the role of a button, keeps the focus inside the overlay and gives it back when the overlay closes, and keeps the window on the screens that exist.</Description>
+		<PackageTags>avalonia;modal;dialog;overlay;lookless;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Avalonia</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
+		<ProjectReference Include="..\..\Windowing\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
+		<ProjectReference Include="..\..\Windowing\Nickelony.Toolkit.Windowing.Avalonia\Nickelony.Toolkit.Windowing.Avalonia.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Modal.Avalonia.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared with the WPF package; the AVALONIA define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Modal\**\*.cs" LinkBase="." />
+	</ItemGroup>
+</Project>
