@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Nickelony.Toolkit.Windowing;
@@ -13,10 +14,12 @@ namespace Nickelony.Toolkit.Modal.Wpf;
 /// </remarks>
 internal sealed class ModalWindow : Window
 {
+	private readonly object _content;
 	private readonly ModalOptions _options;
 
 	internal ModalWindow(object content, string? caption, ModalOptions options)
 	{
+		_content = content;
 		_options = options;
 
 		Title = caption ?? string.Empty;
@@ -33,6 +36,7 @@ internal sealed class ModalWindow : Window
 		Content = content;
 
 		Loaded += (_, _) => ModalPresenter.FocusInitial(root: this, content);
+		PreviewKeyDown += HandlePreviewKeyDown;
 		SourceInitialized += HandleSourceInitialized;
 		IsVisibleChanged += HandleFirstVisible;
 	}
@@ -56,6 +60,18 @@ internal sealed class ModalWindow : Window
 			_ = ShowDialog();
 		else
 			Show();
+	}
+
+	// The default button of the window answers Enter by itself, so the key only tells the content first, as the overlay does.
+	private void HandlePreviewKeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.Key != Key.Enter)
+			return;
+
+		IInputElement? focused = Keyboard.FocusedElement;
+
+		if (!ModalButtonBehavior.KeepsEnter(focused))
+			_ = ModalButtonBehavior.NotifyAccepting(this, _content, focused);
 	}
 
 	private void HandleSourceInitialized(object? sender, EventArgs e)

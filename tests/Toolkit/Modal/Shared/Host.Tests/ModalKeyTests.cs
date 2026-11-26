@@ -115,21 +115,50 @@ public sealed class ModalKeyTests
 	}
 
 	[TestMethod]
-	public void Enter_AsksTheContentToRefreshBeforeItClicksTheDefaultButton()
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void Enter_AsksTheContentToRefreshBeforeItClicksTheDefaultButton_InEveryPresentation(ModalPresentationMode mode)
 	{
 		Window owner = ModalTestHelpers.ShowOwner();
 
 		try
 		{
-			_ = ModalTestHelpers.Present(owner, ModalPresentationMode.Overlay, out TestModalPanel panel, out _);
-
-			ModalOverlay overlay = ModalTestHelpers.OverlaysIn(owner).Single();
+			_ = ModalTestHelpers.Present(owner, mode, out TestModalPanel panel, out ModalSession<string> session);
 
 			Assert.AreEqual(0, panel.AcceptingCalls);
 
-			_ = ModalTestHelpers.RaiseKey(overlay, Key.Enter);
+			_ = ModalTestHelpers.RaiseKey(ModalTestHelpers.RootOf(owner, panel), Key.Enter);
 
 			Assert.AreEqual(1, panel.AcceptingCalls);
+
+			_ = session.TryDismiss();
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void Enter_LeavesTheContentAloneInATextBoxThatAcceptsReturn_InEveryPresentation(ModalPresentationMode mode)
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = ModalTestHelpers.Present(owner, mode, out TestModalPanel panel, out ModalSession<string> session);
+
+			panel.Field.AcceptsReturn = true;
+
+			_ = panel.Field.Focus();
+
+			_ = ModalTestHelpers.RaiseKey(panel.Field, Key.Enter);
+
+			Assert.AreEqual(0, panel.AcceptingCalls, "The key belongs to the text box, so the default button is not about to answer.");
+
+			_ = session.TryDismiss();
 		}
 		finally
 		{

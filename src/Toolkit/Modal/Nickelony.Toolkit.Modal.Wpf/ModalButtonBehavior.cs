@@ -49,6 +49,9 @@ public static partial class ModalButtonBehavior
 		button.IsCancel = roles.HasFlag(ModalButtonRoles.Cancel);
 	}
 
+	/// <summary>Returns the focused element when it is a button below the root, or <see langword="null"/> otherwise.</summary>
+	internal static Button? FindFocusedButton(UIElement root, object? focused) => focused is Button button && root.IsAncestorOf(button) ? button : null;
+
 	private static bool IsAvailable(Button button) => button.IsEnabled && button.IsVisible;
 
 	private static IEnumerable<Button> Buttons(DependencyObject root)

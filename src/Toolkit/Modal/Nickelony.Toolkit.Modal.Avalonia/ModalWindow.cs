@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Nickelony.Toolkit.Windowing;
@@ -14,10 +16,12 @@ namespace Nickelony.Toolkit.Modal.Avalonia;
 /// </remarks>
 internal sealed class ModalWindow : Window
 {
+	private readonly object _content;
 	private readonly ModalOptions _options;
 
 	internal ModalWindow(object content, string? caption, ModalOptions options)
 	{
+		_content = content;
 		_options = options;
 
 		Title = caption ?? string.Empty;
@@ -34,6 +38,8 @@ internal sealed class ModalWindow : Window
 		RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);
 
 		Content = content;
+
+		AddHandler(KeyDownEvent, HandlePreviewKeyDown, RoutingStrategies.Tunnel);
 
 		Opened += (_, _) =>
 		{
@@ -58,6 +64,18 @@ internal sealed class ModalWindow : Window
 			_ = ShowDialog(owner);
 		else
 			Show();
+	}
+
+	// The default button of the window answers Enter by itself, so the key only tells the content first, as the overlay does.
+	private void HandlePreviewKeyDown(object? sender, KeyEventArgs e)
+	{
+		if (e.Key != Key.Enter)
+			return;
+
+		object? focused = FocusManager?.GetFocusedElement();
+
+		if (!ModalButtonBehavior.KeepsEnter(focused))
+			_ = ModalButtonBehavior.NotifyAccepting(this, _content, focused);
 	}
 
 	private static void AddClasses(Classes classes, string? names)

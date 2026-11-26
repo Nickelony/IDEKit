@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 
 namespace Nickelony.Toolkit.Modal.Avalonia;
@@ -45,6 +46,9 @@ public static partial class ModalButtonBehavior
 		button.IsDefault = roles.HasFlag(ModalButtonRoles.Default);
 		button.IsCancel = roles.HasFlag(ModalButtonRoles.Cancel);
 	}
+
+	/// <summary>Returns the focused element when it is a button below the root, or <see langword="null"/> otherwise.</summary>
+	internal static Button? FindFocusedButton(InputElement root, object? focused) => focused is Button button && root.IsVisualAncestorOf(button) ? button : null;
 
 	private static bool IsAvailable(Button button) => button.IsEffectivelyEnabled && button.IsEffectivelyVisible;
 

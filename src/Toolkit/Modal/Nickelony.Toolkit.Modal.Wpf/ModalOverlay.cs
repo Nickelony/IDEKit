@@ -105,8 +105,6 @@ public sealed partial class ModalOverlay : Control
 
 	private void UpdateHasCaption() => SetValue(s_hasCaptionKey, !string.IsNullOrEmpty(Caption));
 
-	private bool IsAncestorOfButton(Button button) => IsAncestorOf(button);
-
 	private void HandlePreviewKeyDown(object sender, KeyEventArgs e)
 	{
 		if (HandleKey(e.Key, Keyboard.FocusedElement))

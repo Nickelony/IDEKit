@@ -80,8 +80,6 @@ public sealed partial class ModalOverlay : TemplatedControl
 		PseudoClasses.Set(":has-caption", _hasCaption);
 	}
 
-	private bool IsAncestorOfButton(Button button) => this.IsVisualAncestorOf(button);
-
 	private void HandlePreviewKeyDown(object? sender, KeyEventArgs e)
 	{
 		object? focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();

@@ -1,6 +1,7 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FocusRoot = Avalonia.Input.InputElement;
 using VisualRoot = Avalonia.Visual;
 
 namespace Nickelony.Toolkit.Modal.Avalonia;
@@ -8,6 +9,7 @@ namespace Nickelony.Toolkit.Modal.Avalonia;
 #else
 using System.Windows;
 using System.Windows.Controls;
+using FocusRoot = System.Windows.UIElement;
 using VisualRoot = System.Windows.DependencyObject;
 
 namespace Nickelony.Toolkit.Modal.Wpf;
@@ -41,6 +43,27 @@ public static partial class ModalButtonBehavior
 		}
 
 		return null;
+	}
+
+	/// <summary>Whether Enter belongs to the focused element, which a text box that accepts Return keeps for a new line.</summary>
+	internal static bool KeepsEnter(object? focused) => focused is TextBox { AcceptsReturn: true };
+
+	/// <summary>
+	/// Asks the content to refresh when Enter is about to click the default button, and returns the focused button of the root.
+	/// </summary>
+	/// <param name="root">The window or the overlay that shows the content.</param>
+	/// <param name="content">The content that was shown.</param>
+	/// <param name="focused">The element that has the keyboard focus.</param>
+	/// <returns>The focused button inside <paramref name="root"/>, or <see langword="null"/> when another element has the focus.</returns>
+	internal static Button? NotifyAccepting(FocusRoot root, object? content, object? focused)
+	{
+		Button? focusedButton = FindFocusedButton(root, focused);
+
+		// The check runs again first, because a text box tells the modal about a change after the change.
+		if (focusedButton is null || GetRoles(focusedButton).HasFlag(ModalButtonRoles.Default))
+			(content as IModalContent)?.OnAccepting();
+
+		return focusedButton;
 	}
 
 	/// <summary>Raises the click of a button the way a press would.</summary>

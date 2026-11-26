@@ -71,7 +71,8 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
 | `None` | No key; the button answers a click only. |
 
 - **A window answers through its buttons.** The roles set `IsDefault` and `IsCancel` of a button, so the window answers
-  Enter and Escape as any window with a default and a cancel button does.
+  Enter and Escape as any window with a default and a cancel button does. Before Enter reaches the button, the window
+  calls `IModalContent.OnAccepting` of the content, as the overlay does.
 - **An overlay answers for the window it has none of.** Enter clicks the focused button, or the first enabled button with
   the default role, and Escape clicks the first enabled button with the cancel role. A button that is disabled or hidden
   answers no key, and a text box that accepts Return keeps its Enter.

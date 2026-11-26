@@ -108,16 +108,10 @@ public sealed partial class ModalOverlay
 				return true;
 
 			case Key.Enter:
-				if (focused is TextBox { AcceptsReturn: true })
+				if (ModalButtonBehavior.KeepsEnter(focused))
 					return false;
 
-				Button? target = focused is Button button && IsAncestorOfButton(button) ? button : null;
-
-				// The check runs again first, because a text box tells the modal about a change after the change.
-				if (target is null || ModalButtonBehavior.GetRoles(target).HasFlag(ModalButtonRoles.Default))
-					(Content as IModalContent)?.OnAccepting();
-
-				target ??= ModalButtonBehavior.FindButton(this, ModalButtonRoles.Default);
+				Button? target = ModalButtonBehavior.NotifyAccepting(this, Content, focused) ?? ModalButtonBehavior.FindButton(this, ModalButtonRoles.Default);
 
 				if (target is null)
 					return false;
