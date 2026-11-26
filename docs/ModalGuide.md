@@ -106,12 +106,15 @@ The overlay is a lookless layer over the owner, and it does four things to keep 
 
 - **It dims the owner and swallows the pointer.** The key `ModalOverlayBackground` paints the dimming layer, which is
   translucent so the owner stays readable.
-- **It disables the content behind it.** An automation client then cannot invoke a command behind the modal. A content that
-  the host had disabled stays disabled afterwards, and two overlays of one owner give the content back only when the last
-  one closes.
-- **It keeps the focus inside.** Tab and the arrows cycle within the content, a key that no element used never reaches the
-  owner except the keys that type text and move the focus, and when the overlay closes, the focus returns to the element that
-  had it.
+- **It disables what is behind it.** An automation client then cannot invoke a command behind the modal. A content that
+  the host had disabled stays disabled afterwards. Overlays of one owner stack: only the top overlay takes input, the one
+  below it is disabled, and the content comes back only when the last overlay closes.
+- **It keeps the focus inside.** Tab and the arrows cycle within the content, and a key that no element used never reaches
+  the owner except the keys that type text and move the focus.
+- **It gives the focus back.** When an overlay closes, the focus returns to the element of the owner that had it when the
+  overlay opened, or to the overlay that is on top again. The overlays may close in any order, and the focus still ends on
+  the element that had it before the first one. An element that left the owner or is no longer shown gets no focus, and
+  the start of the overlay that is on top again, or else the first control of the content, takes it instead.
 - **It reports a dialog to automation.** Its name is the caption.
 
 The focus starts in the content. A content that implements `IModalContent` starts it where it asks, such as the first field

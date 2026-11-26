@@ -130,23 +130,9 @@ public static partial class ModalPresenter
 		EventHandler<SizeChangedEventArgs> follow = (_, _) => Cover(layer.Bounds);
 		layer.SizeChanged += follow;
 		Cover(layer.Bounds);
-		object? previouslyFocused = topLevel.FocusManager?.GetFocusedElement();
 
-		// The overlay swallows the pointer and the keys, but automation reaches the content behind it, so the content is disabled while the modal shows.
-		// A change of the current value leaves the binding or style of the host in place, and the host that had it disabled keeps it disabled.
-		var behind = (topLevel as ContentControl)?.Content as InputElement;
-		OverlayScope? scope = behind is null ? null : ScopeOf(behind);
-
-		if (scope is not null)
-		{
-			if (scope.Count == 0 && behind is { IsEnabled: true })
-			{
-				behind.SetCurrentValue(InputElement.IsEnabledProperty, false);
-				scope.DisabledBehind = true;
-			}
-
-			scope.Count++;
-		}
+		OverlayScope scope = OverlayScope.Of(topLevel);
+		OverlayScope.Entry entry = scope.Enter(topLevel, behind: (topLevel as ContentControl)?.Content as InputElement, overlay);
 
 		Action<Action> post = CaptureUiThread();
 		bool isClosed = false;
@@ -167,18 +153,7 @@ public static partial class ModalPresenter
 			layer.SizeChanged -= follow;
 			layer.Children.Remove(overlay);
 
-			if (scope is not null)
-			{
-				scope.Count--;
-
-				if (scope.Count == 0 && scope.DisabledBehind)
-				{
-					behind?.SetCurrentValue(InputElement.IsEnabledProperty, true);
-					scope.DisabledBehind = false;
-				}
-			}
-
-			(previouslyFocused as IInputElement)?.Focus();
+			scope.Leave(topLevel, entry);
 		}
 
 		ended = (_, _) => post(Close);
@@ -199,5 +174,46 @@ public static partial class ModalPresenter
 		options.Opened?.Invoke();
 
 		return true;
+	}
+
+	/// <summary>Returns the element that has the focus in the owner, which the modal gives back when it closes.</summary>
+	/// <remarks>An element that sits in another top level does not count.</remarks>
+	internal static object? CaptureFocus(TopLevel owner)
+	{
+		return owner.FocusManager?.GetFocusedElement() is Visual focused && (ReferenceEquals(owner, focused) || owner.IsVisualAncestorOf(focused))
+			? focused
+			: null;
+	}
+
+	/// <summary>Gives the focus to an element that was captured earlier, unless it left the root or is no longer shown.</summary>
+	/// <returns>Whether the element took the focus.</returns>
+	internal static bool TryRestoreFocus(InputElement root, object? element)
+	{
+		if (element is not InputElement { IsEffectivelyVisible: true } target || (!ReferenceEquals(root, target) && !root.IsVisualAncestorOf(target)))
+			return false;
+
+		return target.Focus();
+	}
+
+	/// <summary>Moves the focus to the first control of the content behind the overlays, or to the owner when it has none.</summary>
+	internal static void FocusBehind(TopLevel owner, InputElement? behind)
+	{
+		InputElement target = (behind is null ? null : FindFocusable(behind)) ?? owner;
+
+		_ = target.Focus();
+	}
+
+	private static InputElement? FindFocusable(Visual root)
+	{
+		if (root is InputElement { Focusable: true, IsTabStop: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true } element)
+			return element;
+
+		foreach (Visual child in root.GetVisualChildren())
+		{
+			if (FindFocusable(child) is { } found)
+				return found;
+		}
+
+		return null;
 	}
 }

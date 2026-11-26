@@ -107,22 +107,8 @@ public static partial class ModalPresenter
 		var overlay = new ModalOverlay { Caption = caption, Content = content };
 		var adorner = new ModalOverlayAdorner(adorned, overlay);
 
-		// The keyboard focus rests on the window itself while no element of it has taken the focus, and a window that is not active keeps the focus
-		// as the logical focus of its focus scope, so the logical focus stands in for both.
-		IInputElement? previouslyFocused =
-			Keyboard.FocusedElement is { } keyboard && !ReferenceEquals(keyboard, owner) ? keyboard : FocusManager.GetFocusedElement(owner);
-
-		// The overlay swallows the pointer and the keys, but automation reaches the content behind it, so the content is disabled while the modal shows.
-		// A change of the current value leaves the binding or style of the host in place, and the host that had it disabled keeps it disabled.
-		OverlayScope scope = ScopeOf(adorned);
-
-		if (scope.Count == 0 && adorned.IsEnabled)
-		{
-			adorned.SetCurrentValue(UIElement.IsEnabledProperty, false);
-			scope.DisabledBehind = true;
-		}
-
-		scope.Count++;
+		OverlayScope scope = OverlayScope.Of(owner);
+		OverlayScope.Entry entry = scope.Enter(owner, behind: adorned, overlay);
 
 		Action<Action> post = CaptureUiThread();
 		bool isClosed = false;
@@ -143,17 +129,7 @@ public static partial class ModalPresenter
 			layer.Remove(adorner);
 			adorner.Detach();
 
-			scope.Count--;
-
-			if (scope.Count == 0 && scope.DisabledBehind)
-			{
-				adorned.SetCurrentValue(UIElement.IsEnabledProperty, true);
-				scope.DisabledBehind = false;
-			}
-
-			// The element that had the focus before the modal gets it back, unless it left the window meanwhile.
-			if (previouslyFocused is UIElement { IsVisible: true } element)
-				_ = element.Focus();
+			scope.Leave(owner, entry);
 		}
 
 		ended = (_, _) => post(Close);
@@ -172,6 +148,51 @@ public static partial class ModalPresenter
 		options.Opened?.Invoke();
 
 		return true;
+	}
+
+	/// <summary>Returns the element that has the focus in the owner, which the modal gives back when it closes.</summary>
+	/// <remarks>
+	/// The keyboard focus is a single one for the application, so it counts only where it rests inside the owner. It rests on
+	/// the window itself while no element of it has taken the focus, and a window that is not active keeps the focus as the
+	/// logical focus of its focus scope, so the logical focus stands in for both.
+	/// </remarks>
+	internal static object? CaptureFocus(Window owner)
+	{
+		return Keyboard.FocusedElement is Visual keyboard && owner.IsAncestorOf(keyboard) ? keyboard : FocusManager.GetFocusedElement(owner);
+	}
+
+	/// <summary>Gives the focus to an element that was captured earlier, unless it left the root or is no longer shown.</summary>
+	/// <returns>Whether the element took the focus.</returns>
+	internal static bool TryRestoreFocus(UIElement root, object? element)
+	{
+		if (element is not UIElement { IsVisible: true } target || (!ReferenceEquals(root, target) && !root.IsAncestorOf(target)))
+			return false;
+
+		return target.Focus();
+	}
+
+	/// <summary>Moves the focus to the first control of the content behind the overlays, or to the owner when it has none.</summary>
+	internal static void FocusBehind(Window owner, UIElement? behind)
+	{
+		UIElement target = (behind is null ? null : FindFocusable(behind)) ?? owner;
+
+		_ = target.Focus();
+	}
+
+	private static UIElement? FindFocusable(DependencyObject root)
+	{
+		if (root is UIElement { Focusable: true, IsEnabled: true, IsVisible: true } element and not Control { IsTabStop: false })
+			return element;
+
+		int count = VisualTreeHelper.GetChildrenCount(root);
+
+		for (int index = 0; index < count; index++)
+		{
+			if (FindFocusable(VisualTreeHelper.GetChild(root, index)) is { } found)
+				return found;
+		}
+
+		return null;
 	}
 
 	private static AdornerDecorator? FindDecorator(DependencyObject root)

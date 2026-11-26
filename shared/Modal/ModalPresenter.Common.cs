@@ -1,5 +1,4 @@
 #if AVALONIA
-using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using FocusRoot = Avalonia.Input.InputElement;
 using ModalOwner = Avalonia.Controls.TopLevel;
@@ -7,7 +6,6 @@ using ModalOwner = Avalonia.Controls.TopLevel;
 namespace Nickelony.Toolkit.Modal.Avalonia;
 
 #else
-using System.Runtime.CompilerServices;
 using System.Windows;
 using FocusRoot = System.Windows.UIElement;
 using ModalOwner = System.Windows.Window;
@@ -54,8 +52,6 @@ namespace Nickelony.Toolkit.Modal.Wpf;
 /// </remarks>
 public static partial class ModalPresenter
 {
-	private static readonly ConditionalWeakTable<object, OverlayScope> s_scopes = [];
-
 	/// <summary>Shows content as a modal and returns the task of its answer.</summary>
 	/// <typeparam name="TResult">The type of the answer of the session.</typeparam>
 	/// <param name="owner">
@@ -111,16 +107,5 @@ public static partial class ModalPresenter
 			return;
 
 		_ = (ModalButtonBehavior.FindButton(root, ModalButtonRoles.Default) ?? root).Focus();
-	}
-
-	/// <summary>Counts the overlays of one owner, so the content behind them comes back only when the last one closes.</summary>
-	private static OverlayScope ScopeOf(object behind) => s_scopes.GetValue(behind, static _ => new OverlayScope());
-
-	// The first overlay disables the content of the owner unless the host had disabled it, and the last overlay gives the content back.
-	private sealed class OverlayScope
-	{
-		internal int Count { get; set; }
-
-		internal bool DisabledBehind { get; set; }
 	}
 }

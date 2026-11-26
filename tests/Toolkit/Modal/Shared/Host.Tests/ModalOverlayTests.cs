@@ -111,6 +111,94 @@ public sealed class ModalOverlayTests
 	}
 
 	[TestMethod]
+	public void TwoOverlays_TakeInputOnlyOnTheTopOne_AndGiveItBackToTheOneBelowWhenTheTopOneCloses()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = ModalTestHelpers.Present(owner, ModalPresentationMode.Overlay, out TestModalPanel lower, out ModalSession<string> lowerSession);
+			_ = ModalTestHelpers.Present(owner, ModalPresentationMode.Overlay, out TestModalPanel upper, out ModalSession<string> upperSession);
+
+			Assert.IsFalse(ModalTestHelpers.IsEnabled(lower.AcceptButton), "The overlay below the top one takes no input.");
+			Assert.IsTrue(ModalTestHelpers.IsEnabled(upper.AcceptButton));
+
+			Assert.IsTrue(upperSession.TryComplete("upper"));
+
+			Assert.IsTrue(ModalTestHelpers.IsEnabled(lower.AcceptButton));
+			Assert.AreSame(lower.AcceptButton, ModalTestHelpers.FocusedElementOf(owner), "The focus returns to the overlay that is on top now.");
+
+			Assert.IsTrue(lowerSession.TryDismiss());
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TwoOverlays_ThatCloseInTheOrderOfTheirOpening_LeaveTheFocusOnTheElementThatHadItBeforeTheFirst()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var before = new TextBox();
+
+			owner.Content = before;
+
+			ModalTestHelpers.Pump(owner);
+
+			_ = before.Focus();
+
+			_ = ModalTestHelpers.Present(owner, ModalPresentationMode.Overlay, out _, out ModalSession<string> lowerSession);
+			_ = ModalTestHelpers.Present(owner, ModalPresentationMode.Overlay, out TestModalPanel upper, out ModalSession<string> upperSession);
+
+			Assert.IsTrue(lowerSession.TryComplete("lower"));
+
+			Assert.AreSame(upper.AcceptButton, ModalTestHelpers.FocusedElementOf(owner), "An overlay below the top one closes without moving the focus.");
+
+			Assert.IsTrue(upperSession.TryComplete("upper"));
+
+			Assert.AreSame(before, ModalTestHelpers.FocusedElementOf(owner));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheFocusToGiveBack_IsOneOfTheOwner_NotOneOfAnotherWindow()
+	{
+		Window background = ModalTestHelpers.ShowOwner();
+		Window front = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var box = new TextBox();
+
+			front.Content = box;
+
+			ModalTestHelpers.Pump(front);
+
+			_ = box.Focus();
+
+#if !AVALONIA
+			if (!box.IsKeyboardFocused)
+				Assert.Inconclusive("The test needs a window with the keyboard focus, which this session did not give it.");
+#endif // !AVALONIA
+
+			Assert.AreNotSame(box, ModalPresenter.CaptureFocus(background));
+		}
+		finally
+		{
+			front.Close();
+			background.Close();
+		}
+	}
+
+	[TestMethod]
 	public void TheOverlay_DimsTheOwnerWithTheKeyOfTheTheme()
 	{
 		Window owner = ModalTestHelpers.ShowOwner();
@@ -282,9 +370,7 @@ public sealed class ModalOverlayTests
 
 			owner.Content = before;
 
-#if AVALONIA
-			global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-#endif // AVALONIA
+			ModalTestHelpers.Pump(owner);
 
 			_ = before.Focus();
 
