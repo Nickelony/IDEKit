@@ -104,6 +104,17 @@ internal static class ModalTestHelpers
 		return owner;
 	}
 
+	/// <summary>Lets the pending work of the dispatcher run, which includes the load of a window that was just shown.</summary>
+	/// <param name="window">A window of the thread that shows the modal.</param>
+	internal static void Pump(Window window)
+	{
+#if AVALONIA
+		Dispatcher.UIThread.RunJobs();
+#else
+		window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
+#endif // AVALONIA
+	}
+
 	/// <summary>Returns the overlays that the owner window holds.</summary>
 	internal static IReadOnlyList<ModalOverlay> OverlaysIn(Window owner)
 	{
@@ -130,16 +141,19 @@ internal static class ModalTestHelpers
 #endif // AVALONIA
 	}
 
+	/// <summary>Returns the root of a modal that shows the panel: its window, or else its overlay in the owner.</summary>
+	internal static Element RootOf(Window owner, TestModalPanel panel) => WindowOf(panel) ?? (Element)OverlaysIn(owner).Single();
+
 	/// <summary>
 	/// Returns the element that has the focus in the window, which is the logical focus in WPF because a test window
-	/// is not always active.
+	/// is not always active, and the window itself while it holds the keyboard focus, which no logical focus records.
 	/// </summary>
 	internal static object? FocusedElementOf(Window window)
 	{
 #if AVALONIA
 		return window.FocusManager?.GetFocusedElement();
 #else
-		return FocusManager.GetFocusedElement(window);
+		return FocusManager.GetFocusedElement(window) ?? (window.IsKeyboardFocused ? window : null);
 #endif // AVALONIA
 	}
 

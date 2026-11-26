@@ -1,16 +1,16 @@
 #if AVALONIA
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
+using FocusRoot = Avalonia.Input.InputElement;
 using ModalOwner = Avalonia.Controls.TopLevel;
-using VisualRoot = Avalonia.Visual;
 
 namespace Nickelony.Toolkit.Modal.Avalonia;
 
 #else
 using System.Runtime.CompilerServices;
 using System.Windows;
+using FocusRoot = System.Windows.UIElement;
 using ModalOwner = System.Windows.Window;
-using VisualRoot = System.Windows.DependencyObject;
 
 namespace Nickelony.Toolkit.Modal.Wpf;
 
@@ -98,14 +98,18 @@ public static partial class ModalPresenter
 
 	/// <summary>
 	/// Moves the keyboard focus to where the content starts it, or else to the first button with the default role,
-	/// or to the first control below the root that takes the focus.
+	/// or to the modal itself.
 	/// </summary>
-	internal static void FocusInitial(VisualRoot root, object? content)
+	/// <remarks>
+	/// A modal with no default button leaves every button unfocused, because a focused button answers Enter, so
+	/// the focus rests on the root of the modal and Enter clicks nothing.
+	/// </remarks>
+	internal static void FocusInitial(FocusRoot root, object? content)
 	{
 		if (content is IModalContent modal && modal.TryFocusInitial())
 			return;
 
-		(ModalButtonBehavior.FindButton(root, ModalButtonRoles.Default) ?? FindFocusable(root))?.Focus();
+		_ = (ModalButtonBehavior.FindButton(root, ModalButtonRoles.Default) ?? root).Focus();
 	}
 
 	/// <summary>Counts the overlays of one owner, so the content behind them comes back only when the last one closes.</summary>

@@ -27,6 +27,9 @@ public sealed partial class ModalOverlay : TemplatedControl
 
 	static ModalOverlay()
 	{
+		// The overlay takes the focus as the root of its modal, and Tab skips it.
+		FocusableProperty.OverrideDefaultValue<ModalOverlay>(true);
+		IsTabStopProperty.OverrideDefaultValue<ModalOverlay>(false);
 		KeyboardNavigation.TabNavigationProperty.OverrideDefaultValue<ModalOverlay>(KeyboardNavigationMode.Cycle);
 		CaptionProperty.Changed.AddClassHandler<ModalOverlay>((overlay, _) => overlay.UpdateHasCaption());
 	}

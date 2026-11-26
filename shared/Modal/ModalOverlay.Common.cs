@@ -37,7 +37,7 @@ public sealed partial class ModalOverlay
 {
 	/// <summary>
 	/// Moves the keyboard focus to where the content starts it, or else to the button with the default role,
-	/// or to the first control that takes the focus.
+	/// or to the overlay itself.
 	/// </summary>
 	internal void FocusContent() => ModalPresenter.FocusInitial(root: this, Content);
 

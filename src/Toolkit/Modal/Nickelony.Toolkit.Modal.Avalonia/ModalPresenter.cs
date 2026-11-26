@@ -81,20 +81,6 @@ public static partial class ModalPresenter
 
 	private static bool IsShown(Window window) => window.IsVisible;
 
-	private static InputElement? FindFocusable(Visual root)
-	{
-		foreach (Visual child in root.GetVisualChildren())
-		{
-			if (child is InputElement { Focusable: true, IsTabStop: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true } element)
-				return element;
-
-			if (FindFocusable(child) is { } found)
-				return found;
-		}
-
-		return null;
-	}
-
 	private static bool TryShowOverlay<TResult>(
 		TopLevel? owner,
 		object content,

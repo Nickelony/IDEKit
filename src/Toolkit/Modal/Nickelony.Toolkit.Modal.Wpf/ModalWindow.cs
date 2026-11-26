@@ -20,6 +20,7 @@ internal sealed class ModalWindow : Window
 		_options = options;
 
 		Title = caption ?? string.Empty;
+		Focusable = true;
 		ResizeMode = ResizeMode.NoResize;
 		WindowStartupLocation = options.WindowStartupLocation;
 		ShowInTaskbar = options.ShowInTaskbar;

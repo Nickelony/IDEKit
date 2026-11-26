@@ -21,6 +21,7 @@ internal sealed class ModalWindow : Window
 		_options = options;
 
 		Title = caption ?? string.Empty;
+		Focusable = true;
 		CanResize = false;
 		SizeToContent = SizeToContent.WidthAndHeight;
 		WindowStartupLocation = options.WindowStartupLocation;

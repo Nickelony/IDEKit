@@ -43,6 +43,10 @@ public sealed partial class ModalOverlay : Control
 	{
 		DefaultStyleKeyProperty.OverrideMetadata(typeof(ModalOverlay), new FrameworkPropertyMetadata(typeof(ModalOverlay)));
 
+		// The overlay takes the focus as the root of its modal, and Tab skips it.
+		FocusableProperty.OverrideMetadata(typeof(ModalOverlay), new FrameworkPropertyMetadata(true));
+		IsTabStopProperty.OverrideMetadata(typeof(ModalOverlay), new FrameworkPropertyMetadata(false));
+
 		KeyboardNavigation.TabNavigationProperty.OverrideMetadata(
 			typeof(ModalOverlay),
 			new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle)

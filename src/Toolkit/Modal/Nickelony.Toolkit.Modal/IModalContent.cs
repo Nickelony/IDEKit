@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.Modal;
 /// </summary>
 /// <remarks>
 /// A content that implements no member of this contract still works. The host then focuses the button with the default
-/// role, or the first control that takes the focus, and Enter clicks that button as it is.
+/// role, or the modal itself when no button has it, and Enter clicks the default button as it is.
 /// </remarks>
 public interface IModalContent
 {
@@ -14,7 +14,8 @@ public interface IModalContent
 	/// Moves the keyboard focus to the control of the content that should take it first, such as the first field of a form.
 	/// </summary>
 	/// <returns>
-	/// <see langword="false"/> when the content has no such control, so the host focuses its default button instead.
+	/// <see langword="false"/> when the content has no such control, so the host focuses its default button instead,
+	/// or the modal itself when it has none.
 	/// </returns>
 	bool TryFocusInitial();
 

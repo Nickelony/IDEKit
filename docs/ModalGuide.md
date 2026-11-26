@@ -112,8 +112,9 @@ The overlay is a lookless layer over the owner, and it does four things to keep 
 - **It reports a dialog to automation.** Its name is the caption.
 
 The focus starts in the content. A content that implements `IModalContent` starts it where it asks, such as the first field
-of a form, and one that does not gets the focus on its default button, or on its first control that takes it. `OnAccepting`
-tells the content that Enter is about to click the default button, so it brings the enabled state of that button up to date.
+of a form, and one that does not gets the focus on its default button. A modal with no default button starts with the focus
+on the modal itself, the window or the overlay, because a focused button answers Enter. `OnAccepting` tells the content
+that Enter is about to click the default button, so it brings the enabled state of that button up to date.
 
 ## Change the look
 

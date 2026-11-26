@@ -247,23 +247,21 @@ public sealed class ModalOverlayTests
 	}
 
 	[TestMethod]
-	public void TheFocus_StartsAtTheFirstControlThatTakesIt_WhenTheContentIsNoContentContract()
+	public void TheFocus_StartsAtTheOverlayItself_WhenTheContentTakesNoneAndNoButtonHasTheDefaultRole()
 	{
 		Window owner = ModalTestHelpers.ShowOwner();
 
 		try
 		{
 			var session = new ModalSession<int>(dismissedResult: 0);
-			var first = new TextBox();
-
 			var content = new StackPanel();
 
-			content.Children.Add(first);
 			content.Children.Add(new TextBox());
+			content.Children.Add(new Button());
 
 			_ = ModalTestHelpers.Show(owner, content, session, caption: null, ModalTestHelpers.Options(ModalPresentationMode.Overlay));
 
-			Assert.AreSame(first, ModalTestHelpers.FocusedElementOf(owner));
+			Assert.AreSame(ModalTestHelpers.OverlaysIn(owner).Single(), ModalTestHelpers.FocusedElementOf(owner));
 
 			Assert.IsTrue(session.TryDismiss());
 		}

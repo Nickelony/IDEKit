@@ -25,9 +25,14 @@ internal sealed class TestModalPanel : StackPanel, IModalContent
 	/// <summary>Creates the content over a session that its buttons complete.</summary>
 	/// <param name="session">The session that a click of a button completes.</param>
 	/// <param name="cancelRoles">The roles of the cancel button; defaults to the cancel role.</param>
-	internal TestModalPanel(ModalSession<string> session, ModalButtonRoles cancelRoles = ModalButtonRoles.Cancel)
+	/// <param name="acceptRoles">The roles of the accept button; defaults to the default role.</param>
+	internal TestModalPanel(
+		ModalSession<string> session,
+		ModalButtonRoles cancelRoles = ModalButtonRoles.Cancel,
+		ModalButtonRoles acceptRoles = ModalButtonRoles.Default
+	)
 	{
-		AcceptButton = CreateButton("Accept", ModalButtonRoles.Default, Accepted, session);
+		AcceptButton = CreateButton("Accept", acceptRoles, Accepted, session);
 		OtherButton = CreateButton("Other", ModalButtonRoles.None, Other, session);
 		CancelButton = CreateButton("Cancel", cancelRoles, Canceled, session);
 

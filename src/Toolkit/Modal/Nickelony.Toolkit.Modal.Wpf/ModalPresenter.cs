@@ -64,24 +64,6 @@ public static partial class ModalPresenter
 
 	private static bool IsShown(Window window) => window.IsLoaded;
 
-	private static UIElement? FindFocusable(DependencyObject root)
-	{
-		int count = VisualTreeHelper.GetChildrenCount(root);
-
-		for (int index = 0; index < count; index++)
-		{
-			DependencyObject child = VisualTreeHelper.GetChild(root, index);
-
-			if (child is UIElement { Focusable: true, IsEnabled: true, IsVisible: true } element and not Control { IsTabStop: false })
-				return element;
-
-			if (FindFocusable(child) is { } found)
-				return found;
-		}
-
-		return null;
-	}
-
 	private static bool TryShowOverlay<TResult>(
 		Window owner,
 		object content,

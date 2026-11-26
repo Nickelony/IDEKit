@@ -35,8 +35,6 @@
 		<Setter Property="Background" Value="{DynamicResource ModalOverlayBackground}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource ModalOverlayFrameBorderBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="Focusable" Value="False" />
-		<Setter Property="IsTabStop" Value="False" />
 
 		<Setter Property="Template">
 			<ControlTemplate>
