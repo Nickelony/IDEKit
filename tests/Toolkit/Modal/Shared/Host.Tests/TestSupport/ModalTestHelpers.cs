@@ -25,12 +25,14 @@ namespace Nickelony.Toolkit.Modal.Wpf.Tests;
 /// <summary>Opens, clicks and awaits the modals of the shared tests, one body for both toolkits.</summary>
 internal static class ModalTestHelpers
 {
-	/// <summary>Creates the options of a test: a window that does not block the test, in the given presentation.</summary>
-	internal static ModalOptions Options(ModalPresentationMode presentation) =>
+	/// <summary>Creates the options of a test: a window that does not block the test unless it is asked to, in the given presentation.</summary>
+	/// <param name="presentation">Where the modal shows.</param>
+	/// <param name="isModal">Whether a window opens as a modal dialog, which a test drives with <see cref="RunInModalLoop"/>.</param>
+	internal static ModalOptions Options(ModalPresentationMode presentation, bool isModal = false) =>
 		ModalOptions.Default with
 		{
 			Presentation = presentation,
-			IsModal = false,
+			IsModal = isModal,
 		};
 
 	/// <summary>Shows a test panel as a modal over a new session, and returns the task of its answer.</summary>
@@ -112,6 +114,26 @@ internal static class ModalTestHelpers
 		Dispatcher.UIThread.RunJobs();
 #else
 		window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
+#endif // AVALONIA
+	}
+
+	/// <summary>
+	/// Runs an action while a modal dialog that was requested is open, then lets the dialog end if the action ended its session.
+	/// </summary>
+	/// <param name="owner">The owner of the dialog.</param>
+	/// <param name="whileOpen">
+	/// The action, which must end the session of the dialog: a modal dialog of WPF keeps the dispatcher in its own loop until
+	/// its window closes, and the action is the only code that runs there.
+	/// </param>
+	internal static void RunInModalLoop(Window owner, Action whileOpen)
+	{
+#if AVALONIA
+		Dispatcher.UIThread.RunJobs();
+		whileOpen();
+#else
+		_ = owner.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, whileOpen);
+
+		Pump(owner);
 #endif // AVALONIA
 	}
 

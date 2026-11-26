@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Nickelony.Toolkit.Windowing;
 using Nickelony.Toolkit.Windowing.Wpf;
 
@@ -45,7 +46,11 @@ internal sealed class ModalWindow : Window
 	/// <param name="owner">
 	/// The WPF window that owns this one, or <see langword="null"/> to take the native owner of the options, if any.
 	/// </param>
-	internal void ShowWindow(Window? owner)
+	/// <param name="blocks">
+	/// Whether a modal dialog runs its loop in this call, which returns when the window closes; otherwise, the dialog opens
+	/// from the dispatcher after the call returns.
+	/// </param>
+	internal void ShowWindow(Window? owner, bool blocks)
 	{
 		Icon = owner?.Icon;
 
@@ -56,10 +61,12 @@ internal sealed class ModalWindow : Window
 		else if (WindowStartupLocation == WindowStartupLocation.CenterOwner)
 			WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-		if (_options.IsModal)
+		if (!_options.IsModal)
+			Show();
+		else if (blocks)
 			_ = ShowDialog();
 		else
-			Show();
+			_ = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => ShowDialog()));
 	}
 
 	// The default button of the window answers Enter by itself, so the key only tells the content first, as the overlay does.

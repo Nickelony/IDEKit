@@ -24,8 +24,8 @@ internal static partial class MessageBoxPresenter
 {
 	/// <summary>Builds the content, shows it, and returns the task that completes when the box answers.</summary>
 	/// <remarks>
-	/// A window opens as a modal dialog unless the modal options clear <c>IsModal</c>, as a test does so the call does not
-	/// block. <c>content</c> receives the content that the box shows.
+	/// A WPF window opens as a modal dialog from the dispatcher after the call returns, unless <c>blocks</c> runs the dialog
+	/// in the call and returns the completed task. <c>content</c> receives the content that the box shows.
 	/// </remarks>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxOwner? owner,
@@ -35,11 +35,12 @@ internal static partial class MessageBoxPresenter
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
 		MessageBoxWindowOptions options,
 		MessageBoxInput? input,
+		bool blocks,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
 	{
-		return PresentAsync(owner, message, caption, icon, buttons, options, input, answer: outcome => outcome, out content);
+		return PresentAsync(owner, message, caption, icon, buttons, options, input, blocks, answer: outcome => outcome, out content);
 	}
 
 	/// <summary>
@@ -58,6 +59,7 @@ internal static partial class MessageBoxPresenter
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
 		MessageBoxWindowOptions options,
 		MessageBoxInput? input,
+		bool blocks,
 		Func<TOutcome, TResult> answer,
 		out MessageBoxContent content
 	)
@@ -75,7 +77,7 @@ internal static partial class MessageBoxPresenter
 
 		content = box;
 
-		return ModalPresenter.ShowAsync(owner, box, session, caption, CreateModalOptions(icon, options));
+		return ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
 	}
 
 	/// <summary>
@@ -92,6 +94,7 @@ internal static partial class MessageBoxPresenter
 		MessageBoxIcon icon,
 		MessageBoxPromptOptions prompt,
 		MessageBoxWindowOptions options,
+		bool blocks,
 		out MessageBoxContent content
 	)
 	{
@@ -112,6 +115,7 @@ internal static partial class MessageBoxPresenter
 			buttons,
 			options,
 			input: field.Input,
+			blocks,
 			answer: outcome => new MessageBoxPromptResult(outcome, outcome == MessageBoxOutcome.OK ? field.Text : null),
 			out content
 		);

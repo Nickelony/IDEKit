@@ -1,5 +1,7 @@
 using System.Media;
+using System.Windows;
 using System.Windows.Media;
+using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Wpf;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -28,6 +30,19 @@ internal static partial class MessageBoxPresenter
 
 		return options.SoundOverride ?? ofIcon;
 	}
+
+	// A box that blocks waits for its modal dialog, so the task it returns is complete; any other box returns the pending task at once.
+	private static Task<TResult> ShowModalAsync<TResult>(
+		Window? owner,
+		object box,
+		ModalSession<TResult> session,
+		string? caption,
+		ModalOptions options,
+		bool blocks
+	) =>
+		blocks
+			? Task.FromResult(ModalPresenter.Show(owner, box, session, caption, options))
+			: ModalPresenter.ShowAsync(owner, box, session, caption, options);
 
 	// The modal plays the sound when it is on screen, in a window and in an overlay alike, after any hook that the host set.
 	private static ModalOptions CreateModalOptions(MessageBoxIcon icon, MessageBoxWindowOptions options)

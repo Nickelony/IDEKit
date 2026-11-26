@@ -90,11 +90,13 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
 | `Window` | In a window of the operating system. | Where no window can open, the modal shows as an overlay instead, so a modal can always ask its question. |
 | `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. |
 
-- **A WPF window blocks the caller.** It opens as a modal dialog, so the task of `ShowAsync` is complete when the call
-  returns. `ModalOptions.IsModal` set to `false` shows the window without blocking and without disabling the owner.
-- **An Avalonia window never blocks.** `ShowAsync` returns at once with the task of the session, because the loop that
-  shows the dialog runs on the thread of the caller.
-- **An overlay returns at once.** The task completes when the session ends.
+- **`ShowAsync` never blocks.** It returns at once with the task of the session in every presentation, and the task
+  completes when the session ends. A WPF window opens as a modal dialog from the dispatcher after the call returns, so the
+  caller continues first. An Avalonia dialog opens in the call, because Avalonia runs no loop of its own for it.
+- **`IsModal` set to `false` shows a window beside its owner.** The owner stays usable, and the window is not a dialog.
+- **WPF can block on purpose.** `ModalPresenter.Show` opens the modal dialog and returns the answer when the window
+  closes, for code that is not asynchronous. It refuses the overlay and a window that is not modal, because neither could
+  make the caller wait.
 - **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
   `Topmost`, `ShowTitleBarIcon`, `IsModal`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its
   owner.

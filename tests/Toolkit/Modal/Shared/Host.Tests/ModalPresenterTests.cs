@@ -168,6 +168,50 @@ public sealed class ModalPresenterTests
 	}
 
 	[TestMethod]
+	public void AModalWindow_ReturnsAPendingTask_AndAnswersWhileTheDialogIsOpen()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>("dismissed");
+			var panel = new TestModalPanel(session);
+			bool? shownInTheLoop = null;
+			bool? pendingInTheLoop = null;
+
+			Task<string> result = ModalTestHelpers.Show(
+				owner,
+				panel,
+				session,
+				caption: "Confirm",
+				ModalTestHelpers.Options(ModalPresentationMode.Window, isModal: true)
+			);
+
+			Assert.IsFalse(result.IsCompleted, "ShowAsync returns before the dialog ends.");
+
+			ModalTestHelpers.RunInModalLoop(
+				owner,
+				() =>
+				{
+					shownInTheLoop = ModalTestHelpers.WindowOf(panel)?.IsVisible;
+					pendingInTheLoop = !result.IsCompleted;
+
+					_ = session.TryComplete("answered");
+				}
+			);
+
+			Assert.IsTrue(shownInTheLoop, "The dialog is on screen while it waits for its answer.");
+			Assert.IsTrue(pendingInTheLoop);
+			Assert.AreEqual("answered", ModalTestHelpers.Await(result));
+			Assert.IsFalse(ModalTestHelpers.WindowOf(panel)!.IsVisible);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void TheOverlayPresentation_ShowsTheContentInTheOwnerAndRemovesItselfWhenTheSessionEnds()
 	{
 		Window owner = ModalTestHelpers.ShowOwner();

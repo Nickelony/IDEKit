@@ -12,9 +12,9 @@ public static partial class MessageBoxWindow
 	/// The options select the overlay presentation or a window that is not modal, which only <c>ShowAsync</c> supports.
 	/// </exception>
 	/// <remarks>
-	/// The box is a modal dialog, so the call
+	/// The box is a modal dialog that runs inside the call, so the call
 	/// returns the outcome itself, as <see cref="System.Windows.MessageBox.Show(string)"/> does. It shares its body
-	/// with <c>ShowAsync</c> and differs only in handing back the outcome instead of the completed task.
+	/// with <c>ShowAsync</c> and differs only in running the dialog in the call and handing back the outcome instead of the task.
 	/// </remarks>
 	public static MessageBoxOutcome Show(
 		Window? owner,
@@ -31,7 +31,11 @@ public static partial class MessageBoxWindow
 
 		RejectNonBlocking(options);
 
-		return Complete(ShowAsync(owner, message, caption, buttons, icon, defaultButton, options, input));
+		options ??= DefaultOptions;
+
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> presets = MessageBoxButtonFactory.Create(buttons, defaultButton, labels: options.Labels);
+
+		return Show(owner, message, caption, icon, presets, options, input);
 	}
 
 	/// <summary>Shows a message box with a text field below its message and blocks until the user closes it.</summary>
@@ -52,7 +56,7 @@ public static partial class MessageBoxWindow
 
 		RejectNonBlocking(options);
 
-		return Complete(PromptAsync(owner, message, caption, icon, prompt, options));
+		return Complete(PromptCoreAsync(owner, message, caption, icon, prompt, options, blocks: true));
 	}
 
 	/// <summary>
@@ -121,7 +125,7 @@ public static partial class MessageBoxWindow
 
 		RejectNonBlocking(options);
 
-		return Complete(ShowAsync(owner, message, caption, icon, buttons, options, input));
+		return Complete(ShowCoreAsync(owner, message, caption, icon, buttons, options, input, blocks: true));
 	}
 
 	// An overlay cannot run a modal loop on the thread of its caller, and a window that is not modal returns before the answer, so the blocking
@@ -137,7 +141,7 @@ public static partial class MessageBoxWindow
 			throw new InvalidOperationException("A window that is not modal returns before the answer; Show waits for a modal window.");
 	}
 
-	// ShowDialog returns only after the window closed, so the task of a modal box is complete and this never waits.
+	// The dialog runs inside the call, so the task of a blocking box is complete and this never waits.
 	private static TOutcome Complete<TOutcome>(Task<TOutcome> task)
 		where TOutcome : struct
 	{

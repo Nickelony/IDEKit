@@ -175,7 +175,7 @@ public sealed class ModalWindowSettingsTests
 #else
 		try
 		{
-			window.ShowWindow(owner: null);
+			window.ShowWindow(owner: null, blocks: false);
 		}
 		catch (Win32Exception exception)
 		{

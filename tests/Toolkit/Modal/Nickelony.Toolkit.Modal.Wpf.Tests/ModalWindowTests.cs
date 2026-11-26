@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Threading;
 
 namespace Nickelony.Toolkit.Modal.Wpf.Tests;
 
@@ -28,6 +29,109 @@ public sealed class ModalWindowTests
 		{
 			owner.Close();
 		}
+	}
+
+	[TestMethod]
+	public void AModalWindow_OpensFromTheDispatcher_AfterShowAsyncReturned()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>("dismissed");
+			var panel = new TestModalPanel(session);
+
+			_ = ModalTestHelpers.Show(
+				owner,
+				panel,
+				session,
+				caption: "Confirm",
+				ModalTestHelpers.Options(ModalPresentationMode.Window, isModal: true)
+			);
+
+			Window window = ModalTestHelpers.WindowOf(panel)!;
+
+			Assert.IsFalse(window.IsVisible, "The dialog opens from the dispatcher, not in the call.");
+
+			ModalTestHelpers.RunInModalLoop(owner, () => _ = session.TryDismiss());
+
+			Assert.IsFalse(window.IsVisible);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void Show_BlocksUntilTheWindowCloses_AndReturnsTheAnswer()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>("dismissed");
+			var panel = new TestModalPanel(session);
+			bool? shownInTheLoop = null;
+
+			_ = owner.Dispatcher.BeginInvoke(
+				DispatcherPriority.Background,
+				() =>
+				{
+					shownInTheLoop = ModalTestHelpers.WindowOf(panel)?.IsVisible;
+
+					_ = session.TryComplete("answered");
+				}
+			);
+
+			string answer = ModalPresenter.Show(owner, panel, session, caption: "Confirm");
+
+			Assert.AreEqual("answered", answer);
+			Assert.IsTrue(shownInTheLoop, "The call waited for a window that was open.");
+			Assert.IsTrue(session.Result.IsCompleted);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void Show_ReturnsTheResultOfASessionThatHadEnded_WithoutOpeningAWindow()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>("dismissed");
+
+			Assert.IsTrue(session.TryComplete("early"));
+
+			Assert.AreEqual("early", ModalPresenter.Show(owner, new TestModalPanel(session), session));
+			Assert.IsEmpty(owner.OwnedWindows);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void Show_RefusesAnOverlayAndAWindowThatIsNotModal()
+	{
+		var session = new ModalSession<string>("dismissed");
+		var panel = new TestModalPanel(session);
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => ModalPresenter.Show(owner: null, panel, session, options: ModalTestHelpers.Options(ModalPresentationMode.Overlay)));
+		Assert.ThrowsExactly<InvalidOperationException>(() => ModalPresenter.Show(owner: null, panel, session, options: ModalTestHelpers.Options(ModalPresentationMode.Window)));
+		Assert.IsFalse(session.IsEnded);
+	}
+
+	[TestMethod]
+	public void Show_RejectsNullContentAndANullSession()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => ModalPresenter.Show(owner: null, content: null!, new ModalSession<int>(0)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ModalPresenter.Show<int>(owner: null, new TestModalPanel(new ModalSession<string>("x")), session: null!));
 	}
 
 	[TestMethod]

@@ -134,6 +134,7 @@ internal static class MessageBoxWindowTestHelpers
 			buttons,
 			options: NonBlocking(Quiet(options)),
 			input,
+			blocks: false,
 			out content
 		);
 #else
@@ -147,6 +148,7 @@ internal static class MessageBoxWindowTestHelpers
 				buttons,
 				options: NonBlocking(Quiet(options)),
 				input,
+				blocks: false,
 				out content
 			);
 		}
@@ -179,6 +181,7 @@ internal static class MessageBoxWindowTestHelpers
 			icon: MessageBoxIcon.None,
 			prompt,
 			options: NonBlocking(Quiet(options)),
+			blocks: false,
 			out content
 		);
 #else
@@ -191,6 +194,7 @@ internal static class MessageBoxWindowTestHelpers
 				icon: MessageBoxIcon.None,
 				prompt,
 				options: NonBlocking(Quiet(options)),
+				blocks: false,
 				out content
 			);
 		}
@@ -437,6 +441,9 @@ internal static class MessageBoxWindowTestHelpers
 			);
 
 			Task<TOutcome> task = show(owner);
+
+			// The dialog opens from the dispatcher, which runs the queued action inside the loop of the dialog.
+			owner.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
 #endif // AVALONIA
 
 			return (value, Await(task));

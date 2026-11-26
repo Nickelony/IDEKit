@@ -9,7 +9,57 @@ namespace Nickelony.Toolkit.Modal.Wpf;
 
 public static partial class ModalPresenter
 {
-	private static void Show<TResult>(Window? owner, object content, string? caption, ModalSession<TResult> session, ModalOptions options)
+	/// <summary>Shows content as a modal window and blocks the caller until the window closes.</summary>
+	/// <typeparam name="TResult">The type of the answer of the session.</typeparam>
+	/// <param name="owner">The window the modal belongs to, or <see langword="null"/> for the active window, and without one the main window.</param>
+	/// <param name="content">The content to show.</param>
+	/// <param name="session">The session that the content completes. A session that has ended shows nothing and returns its result.</param>
+	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
+	/// <param name="options">How the window shows, or <see langword="null"/> for <see cref="ModalOptions.Default"/>.</param>
+	/// <returns>The result of <paramref name="session"/>, which is complete when the call returns.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="session"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The options select the overlay presentation or a window that is not modal.</exception>
+	/// <remarks>
+	/// The window opens as a modal dialog, so the call runs a nested message loop on the thread of the caller, like
+	/// <see cref="System.Windows.MessageBox.Show(string)"/> does. A host that cannot block calls <c>ShowAsync</c>, which
+	/// returns at once for every presentation.
+	/// </remarks>
+	public static TResult Show<TResult>(
+		Window? owner,
+		object content,
+		ModalSession<TResult> session,
+		string? caption = null,
+		ModalOptions? options = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(content);
+		ArgumentNullException.ThrowIfNull(session);
+
+		ModalOptions shown = options ?? ModalOptions.Default;
+
+		if (shown.Presentation == ModalPresentationMode.Overlay)
+			throw new InvalidOperationException("An overlay returns at once; Show blocks on a modal window.");
+
+		if (!shown.IsModal)
+			throw new InvalidOperationException("A window that is not modal returns before the answer; Show waits for a modal window.");
+
+		if (!session.IsEnded)
+			Present(owner, content, caption, session, shown, blocks: true);
+
+		return session.Result.GetAwaiter().GetResult();
+	}
+
+	private static void Present<TResult>(Window? owner, object content, string? caption, ModalSession<TResult> session, ModalOptions options) =>
+		Present(owner, content, caption, session, options, blocks: false);
+
+	private static void Present<TResult>(
+		Window? owner,
+		object content,
+		string? caption,
+		ModalSession<TResult> session,
+		ModalOptions options,
+		bool blocks
+	)
 	{
 		Window? chosenOwner = owner ?? FindOwner(options);
 
@@ -22,7 +72,7 @@ public static partial class ModalPresenter
 			return;
 		}
 
-		ShowWindow(chosenOwner, content, caption, session, options);
+		ShowWindow(chosenOwner, content, caption, session, options, blocks);
 	}
 
 	private static void ShowWindow<TResult>(
@@ -30,7 +80,8 @@ public static partial class ModalPresenter
 		object content,
 		string? caption,
 		ModalSession<TResult> session,
-		ModalOptions options
+		ModalOptions options,
+		bool blocks
 	)
 	{
 		var window = new ModalWindow(content, caption, options);
@@ -55,7 +106,7 @@ public static partial class ModalPresenter
 			_ = session.TryDismiss();
 		};
 
-		window.ShowWindow(owner);
+		window.ShowWindow(owner, blocks);
 	}
 
 	/// <summary>

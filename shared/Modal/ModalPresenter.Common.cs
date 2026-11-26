@@ -41,9 +41,9 @@ namespace Nickelony.Toolkit.Modal.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// A window is a modal dialog unless <see cref="ModalOptions.IsModal"/> is cleared, and a WPF window that is modal blocks
-/// the caller until it closes, so the task is complete when the call returns. An overlay returns at once with a task
-/// that completes when the session ends.
+/// A window is a modal dialog unless <see cref="ModalOptions.IsModal"/> is cleared. <c>ShowAsync</c> returns at once in
+/// every presentation, with a task that completes when the session ends, and a WPF dialog opens from the dispatcher after
+/// the call returns.
 /// </description>
 /// </item>
 /// </list>
@@ -78,7 +78,7 @@ public static partial class ModalPresenter
 		ArgumentNullException.ThrowIfNull(session);
 
 		if (!session.IsEnded)
-			Show(owner, content, caption, session, options ?? ModalOptions.Default);
+			Present(owner, content, caption, session, options ?? ModalOptions.Default);
 
 		return session.Result;
 	}

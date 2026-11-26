@@ -137,7 +137,7 @@ public sealed class ModalOwnerHandleTests
 
 		ModalOptions options = ModalOptions.Default with { OwnerHandle = ownerHandle };
 
-		_ = ModalPresenter.ShowAsync(owner, new TextBlock { Text = "Text" }, session, caption: "Caption", options);
+		_ = ModalPresenter.Show(owner, new TextBlock { Text = "Text" }, session, caption: "Caption", options);
 
 		return snapshot ?? throw new InvalidOperationException("The queued action did not run.");
 	}

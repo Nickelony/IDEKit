@@ -10,10 +10,8 @@ namespace Nickelony.Toolkit.Modal.Avalonia;
 
 public static partial class ModalPresenter
 {
-	private static void Show<TResult>(TopLevel? owner, object content, string? caption, ModalSession<TResult> session, ModalOptions options)
-	{
+	private static void Present<TResult>(TopLevel? owner, object content, string? caption, ModalSession<TResult> session, ModalOptions options) =>
 		Show(owner, content, caption, session, options, lifetime: Application.Current?.ApplicationLifetime);
-	}
 
 	/// <summary>
 	/// Shows the content in the presentation that the options and the lifetime of the application choose.

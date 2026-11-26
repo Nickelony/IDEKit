@@ -41,6 +41,7 @@ static Nickelony.Toolkit.Modal.Wpf.ModalButtonBehavior.SetRoles(System.Windows.D
 static Nickelony.Toolkit.Modal.Wpf.ModalOptions.Default.get -> Nickelony.Toolkit.Modal.Wpf.ModalOptions!
 static Nickelony.Toolkit.Modal.Wpf.ModalOptions.operator !=(Nickelony.Toolkit.Modal.Wpf.ModalOptions? left, Nickelony.Toolkit.Modal.Wpf.ModalOptions? right) -> bool
 static Nickelony.Toolkit.Modal.Wpf.ModalOptions.operator ==(Nickelony.Toolkit.Modal.Wpf.ModalOptions? left, Nickelony.Toolkit.Modal.Wpf.ModalOptions? right) -> bool
+static Nickelony.Toolkit.Modal.Wpf.ModalPresenter.Show<TResult>(System.Windows.Window? owner, object! content, Nickelony.Toolkit.Modal.ModalSession<TResult>! session, string? caption = null, Nickelony.Toolkit.Modal.Wpf.ModalOptions? options = null) -> TResult
 static Nickelony.Toolkit.Modal.Wpf.ModalPresenter.ShowAsync<TResult>(System.Windows.Window? owner, object! content, Nickelony.Toolkit.Modal.ModalSession<TResult>! session, string? caption = null, Nickelony.Toolkit.Modal.Wpf.ModalOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
 static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.Modal.Wpf.ModalResourceKeys.LightThemeUri.get -> System.Uri!

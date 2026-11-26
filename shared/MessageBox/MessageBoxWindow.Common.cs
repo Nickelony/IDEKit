@@ -156,18 +156,7 @@ public static partial class MessageBoxWindow
 	{
 		ArgumentNullException.ThrowIfNull(message);
 
-		if (!Enum.IsDefined(icon))
-			throw new ArgumentOutOfRangeException(nameof(icon));
-
-		return MessageBoxPresenter.PresentPromptAsync(
-			owner,
-			message,
-			caption,
-			icon,
-			prompt: prompt ?? MessageBoxPromptOptions.Default,
-			options: options ?? DefaultOptions,
-			content: out _
-		);
+		return PromptCoreAsync(owner, message, caption, icon, prompt, options, blocks: false);
 	}
 
 	/// <summary>
@@ -242,6 +231,22 @@ public static partial class MessageBoxWindow
 		ArgumentNullException.ThrowIfNull(message);
 		ArgumentNullException.ThrowIfNull(buttons);
 
+		return ShowCoreAsync(owner, message, caption, icon, buttons, options, input, blocks: false);
+	}
+
+	// A WPF window that is modal runs its own loop on the thread of the caller when blocks is set, which only the blocking calls do.
+	private static Task<TOutcome> ShowCoreAsync<TOutcome>(
+		MessageBoxOwner? owner,
+		object message,
+		string? caption,
+		MessageBoxIcon icon,
+		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxWindowOptions? options,
+		MessageBoxInput? input,
+		bool blocks
+	)
+		where TOutcome : struct
+	{
 		if (!Enum.IsDefined(icon))
 			throw new ArgumentOutOfRangeException(nameof(icon));
 
@@ -253,6 +258,32 @@ public static partial class MessageBoxWindow
 			buttons,
 			options: options ?? DefaultOptions,
 			input,
+			blocks,
+			content: out _
+		);
+	}
+
+	private static Task<MessageBoxPromptResult> PromptCoreAsync(
+		MessageBoxOwner? owner,
+		object message,
+		string? caption,
+		MessageBoxIcon icon,
+		MessageBoxPromptOptions? prompt,
+		MessageBoxWindowOptions? options,
+		bool blocks
+	)
+	{
+		if (!Enum.IsDefined(icon))
+			throw new ArgumentOutOfRangeException(nameof(icon));
+
+		return MessageBoxPresenter.PresentPromptAsync(
+			owner,
+			message,
+			caption,
+			icon,
+			prompt: prompt ?? MessageBoxPromptOptions.Default,
+			options: options ?? DefaultOptions,
+			blocks,
 			content: out _
 		);
 	}
