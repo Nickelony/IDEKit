@@ -50,13 +50,10 @@ Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.Title.get -> string?
 Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.Title.set -> void
 Nickelony.Toolkit.Dialogs.FilePickerFilter
 Nickelony.Toolkit.Dialogs.FilePickerFilter.<Clone>$() -> Nickelony.Toolkit.Dialogs.FilePickerFilter!
-Nickelony.Toolkit.Dialogs.FilePickerFilter.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<string!>! Patterns) -> void
 Nickelony.Toolkit.Dialogs.FilePickerFilter.Equals(Nickelony.Toolkit.Dialogs.FilePickerFilter? other) -> bool
-Nickelony.Toolkit.Dialogs.FilePickerFilter.FilePickerFilter(string! Name, System.Collections.Generic.IReadOnlyList<string!>! Patterns) -> void
+Nickelony.Toolkit.Dialogs.FilePickerFilter.FilePickerFilter(string! name, System.Collections.Generic.IReadOnlyList<string!>! patterns) -> void
 Nickelony.Toolkit.Dialogs.FilePickerFilter.Name.get -> string!
-Nickelony.Toolkit.Dialogs.FilePickerFilter.Name.init -> void
 Nickelony.Toolkit.Dialogs.FilePickerFilter.Patterns.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.Dialogs.FilePickerFilter.Patterns.init -> void
 Nickelony.Toolkit.Dialogs.FilePickerFilter.ToNativeFilter() -> string!
 Nickelony.Toolkit.Dialogs.FolderPickerOptions
 Nickelony.Toolkit.Dialogs.FolderPickerOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.FolderPickerOptions!

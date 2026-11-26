@@ -109,7 +109,11 @@ foreach (string path in result.Paths)
   and `FirstPath` is the path of a single selection.
 - **A filter is a name and its patterns.** `FilePickerFilter.Parse` reads the filter string of the Windows file dialog, and
   `ToNativeFilter()` writes it back. WPF shows the name as it is and Avalonia shows the name alone, so a name that wants its
-  patterns in view includes them, such as `Images (*.png)`.
+  patterns in view includes them, such as `Images (*.png)`. A filter is valid when it is created: a name is not blank and
+  holds no vertical bar, there is at least one pattern, and no pattern holds a vertical bar or a semicolon. `Parse` throws
+  `ArgumentException` for a string whose segments do not pair up, such as one with a trailing separator, and for a pair with
+  no name or no pattern, so a typo shows when the options are built and not as a missing entry in the picker. A `null` or
+  blank string is no filter.
 - **Two options belong to WPF.** `CheckFileExists` and `OverwritePrompt` apply to the Windows dialogs only, because the
   Avalonia pickers list existing files and leave the overwrite question to the system.
 
