@@ -26,7 +26,9 @@ internal sealed class ModalWindow : Window
 
 		Title = caption ?? string.Empty;
 		Focusable = true;
-		CanResize = false;
+		CanResize = options.CanResize;
+		MinWidth = options.MinWidth;
+		MinHeight = options.MinHeight;
 		SizeToContent = SizeToContent.WidthAndHeight;
 		WindowStartupLocation = options.WindowStartupLocation;
 		ShowInTaskbar = options.ShowInTaskbar;

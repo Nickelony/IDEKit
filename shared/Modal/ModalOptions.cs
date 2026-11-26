@@ -25,6 +25,8 @@ public sealed record ModalOptions
 {
 	private ModalPresentationMode _presentation = ModalPresentationMode.Automatic;
 	private WindowStartupLocation _windowStartupLocation = WindowStartupLocation.CenterOwner;
+	private double _minWidth;
+	private double _minHeight;
 
 	/// <summary>The options with the default of every option.</summary>
 	public static ModalOptions Default { get; } = new();
@@ -68,6 +70,22 @@ public sealed record ModalOptions
 	public Action? Opened { get; init; }
 
 	/// <summary>
+	/// Asks whether the user may close the window with its close button or Alt+F4, which applies to the window presentation
+	/// only; defaults to <see langword="null"/>, which lets the user close it.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The window stays open when the call returns <see langword="false"/>, so a host keeps a dialog with a pending
+	/// operation open. It runs on the UI thread, once for each attempt, and only while the session is open.
+	/// </para>
+	/// <para>
+	/// The call never keeps the session from ending: a content that completes the session, a host that dismisses it, and an
+	/// owner that closes all close the window without asking.
+	/// </para>
+	/// </remarks>
+	public Func<bool>? CanClose { get; init; }
+
+	/// <summary>
 	/// Where the window opens, which applies to the window presentation only; defaults to the center of its owner,
 	/// and the center of the screen when it has none.
 	/// </summary>
@@ -92,6 +110,37 @@ public sealed record ModalOptions
 	/// which applies to the window presentation only; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool Topmost { get; init; }
+
+	/// <summary>
+	/// Whether the user can resize the window, which applies to the window presentation only;
+	/// defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// The window opens at the size of its content either way, and a user who resizes it sets the size from then on.
+	/// </remarks>
+	public bool CanResize { get; init; }
+
+	/// <summary>
+	/// The smallest width of the window in device-independent units, which applies to the window presentation only;
+	/// defaults to <c>0.0</c>, which sets no minimum.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not a finite number.</exception>
+	public double MinWidth
+	{
+		get => _minWidth;
+		init => _minWidth = ValidateSize(value, nameof(MinWidth));
+	}
+
+	/// <summary>
+	/// The smallest height of the window in device-independent units, which applies to the window presentation only;
+	/// defaults to <c>0.0</c>, which sets no minimum.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not a finite number.</exception>
+	public double MinHeight
+	{
+		get => _minHeight;
+		init => _minHeight = ValidateSize(value, nameof(MinHeight));
+	}
 
 #if AVALONIA
 	/// <summary>
@@ -131,4 +180,12 @@ public sealed record ModalOptions
 	/// </remarks>
 	public nint OwnerHandle { get; init; }
 #endif // !AVALONIA
+
+	private static double ValidateSize(double value, string name)
+	{
+		if (!double.IsFinite(value) || value < 0.0)
+			throw new ArgumentOutOfRangeException(name, value, "The value must be a finite number that is not negative.");
+
+		return value;
+	}
 }

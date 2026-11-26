@@ -149,6 +149,98 @@ public sealed class ModalPresenterTests
 	}
 
 	[TestMethod]
+	public void TheCanCloseOption_KeepsAWindowOpenThatTheUserCloses_ButNeverOneWhoseSessionEnded()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			bool allowed = false;
+			int asked = 0;
+
+			Task<string> result = ModalTestHelpers.Present(
+				owner,
+				ModalPresentationMode.Window,
+				out TestModalPanel panel,
+				out ModalSession<string> session,
+				options: ModalTestHelpers.Options(ModalPresentationMode.Window) with
+				{
+					CanClose = () =>
+					{
+						asked++;
+						return allowed;
+					},
+				}
+			);
+
+			Window window = ModalTestHelpers.WindowOf(panel)!;
+
+			window.Close();
+
+			Assert.AreEqual(1, asked);
+			Assert.IsTrue(window.IsVisible, "The host refused the close.");
+			Assert.IsFalse(session.IsEnded);
+
+			allowed = true;
+
+			window.Close();
+
+			Assert.AreEqual("dismissed", ModalTestHelpers.Await(result));
+			Assert.AreEqual(ModalOutcome.Dismissed, session.Outcome);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheCanCloseOption_IsNotAskedWhenTheContentAnswers_OrWhenTheOwnerCloses()
+	{
+		Window answered = ModalTestHelpers.ShowOwner();
+		Window closing = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			int asked = 0;
+
+			ModalOptions options = ModalTestHelpers.Options(ModalPresentationMode.Window) with
+			{
+				CanClose = () =>
+				{
+					asked++;
+					return false;
+				},
+			};
+
+			Task<string> first = ModalTestHelpers.Present(answered, ModalPresentationMode.Window, out TestModalPanel panel, out _, options: options);
+
+			ModalTestHelpers.Click(panel.AcceptButton);
+
+			Assert.AreEqual(TestModalPanel.Accepted, ModalTestHelpers.Await(first));
+			Assert.IsFalse(ModalTestHelpers.WindowOf(panel)!.IsVisible);
+
+			Task<string> second = ModalTestHelpers.Present(
+				closing,
+				ModalPresentationMode.Window,
+				out TestModalPanel other,
+				out ModalSession<string> otherSession,
+				options: options
+			);
+
+			closing.Close();
+
+			Assert.AreEqual("dismissed", ModalTestHelpers.Await(second));
+			Assert.AreEqual(ModalOutcome.Dismissed, otherSession.Outcome);
+			Assert.IsFalse(ModalTestHelpers.WindowOf(other)!.IsVisible, "A window does not outlive its owner, whatever the host asked.");
+		}
+		finally
+		{
+			answered.Close();
+		}
+	}
+
+	[TestMethod]
 	public void AnOverlay_DismissesItsSession_WhenItsOwnerCloses()
 	{
 		Window owner = ModalTestHelpers.ShowOwner();

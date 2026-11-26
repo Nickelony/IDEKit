@@ -98,8 +98,8 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
   closes, for code that is not asynchronous. It refuses the overlay and a window that is not modal, because neither could
   make the caller wait.
 - **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
-  `Topmost`, `ShowTitleBarIcon`, `IsModal`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its
-  owner.
+  `Topmost`, `ShowTitleBarIcon`, `IsModal`, `CanResize`, `MinWidth`, `MinHeight`, `CanClose`, `OwnerHandle` and
+  `WindowStyleOverrideKey`. The overlay centers itself in its owner.
 - **`Opened` runs once the modal is on screen.** A window runs it when it first becomes visible and an overlay right
   after it is laid out, so a host plays a sound or announces the modal there.
 
@@ -147,6 +147,17 @@ in Light, Dark and high contrast. The [theming guide](ThemingGuide.md) owns how 
 A window sizes itself to its content when it first shows. The host then fits it to the screens that exist with
 `Nickelony.Toolkit.Windowing`: a window that grew past an edge, or opened on a screen that is gone, comes back onto
 one. A WPF window under `WindowStartupLocation.CenterOwner` is centered over its owner again once its size is known.
+
+## Resize and close
+
+A window cannot be resized by default: it opens at the size of its content and keeps it.
+
+- **`CanResize` lets the user resize the window.** The window still opens at the size of its content, and `MinWidth` and
+  `MinHeight` set the smallest size in device-independent units, which is `0.0` for no minimum.
+- **`CanClose` lets the host keep a window open.** The call runs on the UI thread each time the user closes the window with
+  its close button or Alt+F4 before the content answered, and the window stays open when the call returns `false`. It is
+  never asked once the session ended, so a content that completes the session, a host that dismisses it, and an owner that
+  closes still close the window. A cancel button that completes the session is the answer of the content, not a close.
 
 ## A native window as the owner
 

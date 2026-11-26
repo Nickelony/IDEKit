@@ -145,6 +145,42 @@ public sealed class ModalWindowSettingsTests
 	}
 
 	[TestMethod]
+	public void TheWindow_CannotBeResized_UntilTheOptionsSayItCan()
+	{
+		ModalWindow fixedSize = Open(ModalOptions.Default, prepare: null);
+		ModalWindow resizable = Open(
+			ModalOptions.Default with
+			{
+				CanResize = true,
+				MinWidth = 210.0,
+				MinHeight = 120.0,
+			},
+
+			prepare: null
+		);
+
+		try
+		{
+#if AVALONIA
+			Assert.IsFalse(fixedSize.CanResize);
+			Assert.IsTrue(resizable.CanResize);
+#else
+			Assert.AreEqual(ResizeMode.NoResize, fixedSize.ResizeMode);
+			Assert.AreEqual(ResizeMode.CanResize, resizable.ResizeMode);
+#endif // AVALONIA
+
+			Assert.AreEqual(0.0, fixedSize.MinWidth);
+			Assert.AreEqual(210.0, resizable.MinWidth);
+			Assert.AreEqual(120.0, resizable.MinHeight);
+		}
+		finally
+		{
+			fixedSize.Close();
+			resizable.Close();
+		}
+	}
+
+	[TestMethod]
 	public void TheTitle_IsTheCaption_AndAMissingCaptionLeavesItEmpty()
 	{
 		ModalWindow captioned = Open(ModalOptions.Default, prepare: null, caption: "Confirm");

@@ -26,6 +26,10 @@ public sealed class ModalOptionsTests
 		Assert.IsFalse(options.ShowInTaskbar);
 		Assert.IsFalse(options.Topmost);
 		Assert.IsNull(options.WindowStyleOverrideKey);
+		Assert.IsFalse(options.CanResize);
+		Assert.AreEqual(0.0, options.MinWidth);
+		Assert.AreEqual(0.0, options.MinHeight);
+		Assert.IsNull(options.CanClose);
 
 #if AVALONIA
 		Assert.IsTrue(options.ShowTitleBarIcon);
@@ -60,5 +64,31 @@ public sealed class ModalOptionsTests
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = ModalOptions.Default with { Presentation = (ModalPresentationMode)99 });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = ModalOptions.Default with { WindowStartupLocation = (WindowStartupLocation)99 });
+	}
+
+	[TestMethod]
+	[DataRow(-1.0)]
+	[DataRow(double.NaN)]
+	[DataRow(double.PositiveInfinity)]
+	public void AMinimumSizeThatIsNegativeOrNotFinite_FailsAtTheInitializer(double size)
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = ModalOptions.Default with { MinWidth = size });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = ModalOptions.Default with { MinHeight = size });
+	}
+
+	[TestMethod]
+	public void TheResizeOptions_CopyThroughAWithExpression()
+	{
+		ModalOptions changed = ModalOptions.Default with
+		{
+			CanResize = true,
+			MinWidth = 320.0,
+			MinHeight = 200.5,
+		};
+
+		Assert.IsTrue(changed.CanResize);
+		Assert.AreEqual(320.0, changed.MinWidth);
+		Assert.AreEqual(200.5, changed.MinHeight);
+		Assert.IsFalse(ModalOptions.Default.CanResize);
 	}
 }

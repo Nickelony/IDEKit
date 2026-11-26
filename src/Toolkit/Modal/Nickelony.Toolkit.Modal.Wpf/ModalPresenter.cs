@@ -99,10 +99,27 @@ public static partial class ModalPresenter
 
 		session.Ended += close;
 
+		// The host may keep a window open that the user closes, but never one whose session ended.
+		window.Closing += (_, e) =>
+		{
+			if (!session.IsEnded && options.CanClose is { } canClose && !canClose())
+				e.Cancel = true;
+		};
+
+		// An owner that closes takes its dialogs with it even when the host would keep them, because nothing could answer them.
+		EventHandler? ownerClosed = (_, _) => _ = session.TryDismiss();
+
+		if (owner is not null)
+			owner.Closed += ownerClosed;
+
 		window.Closed += (_, _) =>
 		{
 			isClosed = true;
 			session.Ended -= close;
+
+			if (owner is not null)
+				owner.Closed -= ownerClosed;
+
 			_ = session.TryDismiss();
 		};
 

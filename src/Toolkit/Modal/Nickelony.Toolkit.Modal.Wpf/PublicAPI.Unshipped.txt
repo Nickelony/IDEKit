@@ -2,9 +2,17 @@
 Nickelony.Toolkit.Modal.Wpf.ModalButtonBehavior
 Nickelony.Toolkit.Modal.Wpf.ModalOptions
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.<Clone>$() -> Nickelony.Toolkit.Modal.Wpf.ModalOptions!
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.CanClose.get -> System.Func<bool>?
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.CanClose.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.CanResize.get -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.CanResize.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Equals(Nickelony.Toolkit.Modal.Wpf.ModalOptions? other) -> bool
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.IsModal.get -> bool
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.IsModal.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.MinHeight.get -> double
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.MinHeight.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.MinWidth.get -> double
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.MinWidth.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.ModalOptions() -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.get -> System.Action?
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.init -> void
