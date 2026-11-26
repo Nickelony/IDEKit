@@ -1,0 +1,70 @@
+#nullable enable
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.AcceptCommand.get -> System.Windows.Input.ICommand?
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.AcceptCommand.set -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.AcceptText.get -> string!
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.AcceptText.set -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CancelCommand.get -> System.Windows.Input.ICommand?
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CancelCommand.set -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CancelText.get -> string!
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CancelText.set -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.Content.get -> object?
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.Content.set -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CornerRadius.get -> System.Windows.CornerRadius
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CornerRadius.set -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.DialogFrame() -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.HasAcceptButton.get -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.HasCancelButton.get -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.IsBusy.get -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.IsBusy.set -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver
+Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver.DialogOwnerResolver() -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver.Find(System.ComponentModel.INotifyPropertyChanged! viewModel) -> System.Windows.Window?
+Nickelony.Toolkit.Dialogs.Wpf.DialogService
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.DialogService(Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator! locator, Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<System.Windows.Window!>? ownerResolver = null, Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions? options = null) -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickFolderAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.FolderPickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickOpenFilesAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickSaveFileAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.ShowAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.ShowDialogAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions!
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.DialogServiceOptions() -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Equals(Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions? other) -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Labels.get -> Nickelony.Toolkit.Dialogs.DialogLabels!
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Labels.init -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Modal.get -> Nickelony.Toolkit.Modal.Wpf.ModalOptions!
+Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Modal.init -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator
+Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.CanLocate(System.Type! viewModelType) -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.DialogViewLocator() -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.IsFramed(System.Type! viewModelType) -> bool
+Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.Locate(object! viewModel) -> object!
+Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.Register<TViewModel, TView>(bool framed = true) -> Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator!
+Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.Register<TViewModel>(System.Func<object!>! factory, bool framed = true) -> Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator!
+Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys
+override Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.OnApplyTemplate() -> void
+override Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.ToString() -> string!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Default.get -> Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.operator !=(Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions? left, Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.operator ==(Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions? left, Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys.DialogFrameBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys.DialogFrameButtonRowBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys.DialogFrameButtonRowBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys.DialogFrameButtonRowPadding.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys.DialogFrameForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys.LightThemeUri.get -> System.Uri!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.AcceptCommandProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.AcceptTextProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CancelCommandProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CancelTextProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.ContentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.HasAcceptButtonProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.HasCancelButtonProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.IsBusyProperty -> System.Windows.DependencyProperty!

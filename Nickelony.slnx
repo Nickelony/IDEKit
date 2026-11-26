@@ -101,6 +101,8 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/Dialogs/">
+		<Project Path="src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia/Nickelony.Toolkit.Dialogs.Avalonia.csproj" />
+		<Project Path="src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf/Nickelony.Toolkit.Dialogs.Wpf.csproj" />
 		<Project Path="src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs/Nickelony.Toolkit.Dialogs.csproj" />
 	</Folder>
 
@@ -293,7 +295,9 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Dialogs/">
+		<Project Path="tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia.Tests/Nickelony.Toolkit.Dialogs.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Tests/Nickelony.Toolkit.Dialogs.Tests.csproj" />
+		<Project Path="tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf.Tests/Nickelony.Toolkit.Dialogs.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/DragAndDrop/">

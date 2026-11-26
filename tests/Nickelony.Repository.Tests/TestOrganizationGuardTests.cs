@@ -67,6 +67,11 @@ public sealed class TestOrganizationGuardTests
 		),
 
 		(
+			"tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia.Tests/TestSupport/AvaloniaTestApp.cs: AvaloniaTestApp",
+			"The Avalonia application subclass that the dialog suite starts, named for the toolkit type it extends; it adds the theme of the package to the plain one."
+		),
+
+		(
 			"tests/Toolkit/Modal/Nickelony.Toolkit.Modal.Avalonia.Tests/TestSupport/AvaloniaTestApp.cs: AvaloniaTestApp",
 			"The Avalonia application subclass that the modal suite starts, named for the toolkit type it extends; it adds the theme of the package to the plain one."
 		),

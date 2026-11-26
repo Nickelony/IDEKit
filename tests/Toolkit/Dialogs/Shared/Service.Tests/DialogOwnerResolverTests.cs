@@ -1,0 +1,120 @@
+#if AVALONIA
+using Avalonia.Controls;
+using Nickelony.Toolkit.Modal;
+using DialogOwner = Avalonia.Controls.TopLevel;
+
+namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using Nickelony.Toolkit.Modal;
+using DialogOwner = System.Windows.Window;
+
+namespace Nickelony.Toolkit.Dialogs.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>Verifies how the standard resolver finds the window that shows a view model, from one source for both toolkits.</summary>
+[STATestClass]
+public sealed class DialogOwnerResolverTests
+{
+	[TestMethod]
+	public void AWindowThatHoldsTheViewModelAsItsOwnDataContext_IsItsOwner()
+	{
+		Window window = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var viewModel = new TestDialogViewModel();
+
+			window.DataContext = viewModel;
+
+			Assert.AreSame(window, DialogOwnerResolver.Find([window], viewModel));
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AViewInsideTheWindow_ThatHoldsTheViewModel_MakesTheWindowItsOwner()
+	{
+		Window first = DialogTestHelpers.ShowOwner();
+		Window second = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var viewModel = new TestDialogViewModel();
+
+			first.Content = new TextBlock();
+			second.Content = new StackPanel { Children = { new Border { Child = new TextBlock { DataContext = viewModel } } } };
+
+			DialogTestHelpers.Pump(second);
+
+			Assert.AreSame(second, DialogOwnerResolver.Find([first, second], viewModel));
+		}
+		finally
+		{
+			first.Close();
+			second.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AViewModelThatNoWindowHolds_HasNoOwner()
+	{
+		Window window = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			window.DataContext = new TestDialogViewModel();
+
+			Assert.IsNull(DialogOwnerResolver.Find([window], new TestDialogViewModel()));
+			Assert.IsNull(DialogOwnerResolver.Find([], new TestDialogViewModel()));
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheDialogOfAViewModel_ShowsInTheWindowThatHoldsItsOwner_AndItsOwnViewModelFindsThatWindowToo()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var ownerViewModel = new TestDialogViewModel();
+
+			owner.DataContext = ownerViewModel;
+
+			var locator = new DialogViewLocator().Register<StubDialogViewModel>(() => new TestDialogView());
+			var service = new DialogService(locator, new FixedWindows(owner));
+			var dialog = new StubDialogViewModel();
+
+			Task<int> result = service.ShowDialogAsync(ownerViewModel, dialog, DialogOptions.Default with { Presentation = ModalPresentationMode.Overlay });
+
+			Assert.HasCount(1, DialogTestHelpers.FramesIn(owner), "The dialog shows in the window that holds its owner.");
+			Assert.AreSame(owner, DialogOwnerResolver.Find([owner], dialog), "A dialog that another dialog opens finds the window of the first.");
+
+			dialog.Finish(1);
+
+			Assert.AreEqual(1, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheResolver_RejectsNull() => Assert.ThrowsExactly<ArgumentNullException>(() => new DialogOwnerResolver().Find(null!));
+
+	private sealed class FixedWindows(Window window) : IDialogOwnerResolver<DialogOwner>
+	{
+		public DialogOwner? Find(System.ComponentModel.INotifyPropertyChanged viewModel) => DialogOwnerResolver.Find([window], viewModel);
+	}
+}

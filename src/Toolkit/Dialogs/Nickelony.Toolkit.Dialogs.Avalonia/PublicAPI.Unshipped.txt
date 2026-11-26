@@ -1,0 +1,65 @@
+#nullable enable
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.AcceptCommand.get -> System.Windows.Input.ICommand?
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.AcceptCommand.set -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.AcceptText.get -> string!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.AcceptText.set -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.CancelCommand.get -> System.Windows.Input.ICommand?
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.CancelCommand.set -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.CancelText.get -> string!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.CancelText.set -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.Content.get -> object?
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.Content.set -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.DialogFrame() -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.HasAcceptButton.get -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.HasCancelButton.get -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.IsBusy.get -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.IsBusy.set -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver
+Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver.DialogOwnerResolver() -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver.Find(System.ComponentModel.INotifyPropertyChanged! viewModel) -> Avalonia.Controls.TopLevel?
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.DialogService(Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator! locator, Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<Avalonia.Controls.TopLevel!>? ownerResolver = null, Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? options = null) -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.PickFolderAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.FolderPickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.PickOpenFilesAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.PickSaveFileAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.ShowAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogService.ShowDialogAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.DialogServiceOptions() -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Equals(Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? other) -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Labels.get -> Nickelony.Toolkit.Dialogs.DialogLabels!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Labels.init -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Modal.get -> Nickelony.Toolkit.Modal.Avalonia.ModalOptions!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Modal.init -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator
+Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.CanLocate(System.Type! viewModelType) -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.DialogViewLocator() -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.IsFramed(System.Type! viewModelType) -> bool
+Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.Locate(object! viewModel) -> object!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.Register<TViewModel, TView>(bool framed = true) -> Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.Register<TViewModel>(System.Func<object!>! factory, bool framed = true) -> Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys
+override Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.ToString() -> string!
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Default.get -> Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions!
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.operator !=(Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? left, Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.operator ==(Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? left, Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? right) -> bool
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys.DialogFrameBackground.get -> string!
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys.DialogFrameButtonRowBackground.get -> string!
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys.DialogFrameButtonRowBorderBrush.get -> string!
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys.DialogFrameButtonRowPadding.get -> string!
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys.DialogFrameForeground.get -> string!
+static Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys.ThemeUri.get -> System.Uri!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.AcceptCommandProperty -> Avalonia.StyledProperty<System.Windows.Input.ICommand?>!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.AcceptTextProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.CancelCommandProperty -> Avalonia.StyledProperty<System.Windows.Input.ICommand?>!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.CancelTextProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.ContentProperty -> Avalonia.StyledProperty<object?>!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.HasAcceptButtonProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame!, bool>!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.HasCancelButtonProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame!, bool>!
+static readonly Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.IsBusyProperty -> Avalonia.StyledProperty<bool>!

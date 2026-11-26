@@ -80,6 +80,11 @@ internal static class RepositoryModel
 	internal const string ModalSharedTreesFolder = "tests/Toolkit/Modal/Shared";
 
 	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the dialog adapter packages.
+	/// </summary>
+	internal const string DialogsSharedTreesFolder = "tests/Toolkit/Dialogs/Shared";
+
+	/// <summary>
 	/// The folder below which each subfolder is one shared test tree of the color picker adapter packages.
 	/// </summary>
 	internal const string ColorPickerSharedTreesFolder = "tests/Toolkit/ColorPicker/Shared";
@@ -122,6 +127,7 @@ internal static class RepositoryModel
 		CommandsSharedTreesFolder,
 		MessageBoxSharedTreesFolder,
 		ModalSharedTreesFolder,
+		DialogsSharedTreesFolder,
 		TreeListSharedTreesFolder,
 		ColorPickerSharedTreesFolder,
 		DragAndDropSharedTreesFolder,
@@ -173,6 +179,7 @@ internal static class RepositoryModel
 
 		new(Folder: "shared/MessageBox", Kind: SharedHomeKind.MessageBox, Namespace: "Nickelony.Toolkit.MessageBox.{Engine}", FolderDerived: false),
 		new(Folder: "shared/Modal", Kind: SharedHomeKind.Modal, Namespace: "Nickelony.Toolkit.Modal.{Engine}", FolderDerived: false),
+		new(Folder: "shared/Dialogs", Kind: SharedHomeKind.Dialogs, Namespace: "Nickelony.Toolkit.Dialogs.{Engine}", FolderDerived: false),
 		new(Folder: "shared/TreeList", Kind: SharedHomeKind.TreeList, Namespace: "Nickelony.Toolkit.TreeList.{Engine}", FolderDerived: false),
 
 		new(
@@ -272,6 +279,13 @@ internal static class RepositoryModel
 			Folder: $"{MessageBoxSharedTreesFolder}/Window.Tests",
 			Kind: SharedHomeKind.MessageBox,
 			Namespace: "Nickelony.Toolkit.MessageBox.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{DialogsSharedTreesFolder}/Service.Tests",
+			Kind: SharedHomeKind.Dialogs,
+			Namespace: "Nickelony.Toolkit.Dialogs.{Engine}.Tests",
 			FolderDerived: false
 		),
 

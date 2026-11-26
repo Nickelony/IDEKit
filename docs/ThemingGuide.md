@@ -14,6 +14,7 @@ reasons.
 | Package | Controls | Key holder |
 | --- | --- | --- |
 | `Nickelony.Toolkit.Modal.Wpf`, `Nickelony.Toolkit.Modal.Avalonia` | `ModalOverlay` | `ModalResourceKeys` |
+| `Nickelony.Toolkit.Dialogs.Wpf`, `Nickelony.Toolkit.Dialogs.Avalonia` | `DialogFrame` | `DialogsResourceKeys` |
 | `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` | `MessageBoxContent` | `MessageBoxResourceKeys` |
 | `Nickelony.Toolkit.QuickPick.Wpf`, `Nickelony.Toolkit.QuickPick.Avalonia` | `QuickPickBox` | `QuickPickResourceKeys` |
 | `Nickelony.Toolkit.ColorPicker.Wpf`, `Nickelony.Toolkit.ColorPicker.Avalonia` | `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker`, `ColorPickerButton` | `ColorPickerResourceKeys` |

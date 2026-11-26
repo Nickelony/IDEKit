@@ -1,0 +1,217 @@
+using System.ComponentModel;
+
+#if AVALONIA
+using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Avalonia;
+using DialogOwner = Avalonia.Controls.TopLevel;
+
+namespace Nickelony.Toolkit.Dialogs.Avalonia;
+
+#else
+using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
+using DialogOwner = System.Windows.Window;
+
+namespace Nickelony.Toolkit.Dialogs.Wpf;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Shows the dialog of a view model in a window or as an overlay through <see cref="ModalPresenter"/>, returns its typed
+/// result, and opens the pickers of the system.
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The service finds the view of the view model with a <see cref="DialogViewLocator"/> and sets the view model as its data
+/// context. A view that is framed is the content of a <see cref="DialogFrame"/>, which the service keeps in step with the
+/// accept and cancel commands, the texts and the busy state of the view model.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The dialog ends when the view model raises <see cref="IDialogViewModel{TResult}.CloseRequested"/>, with the result it
+/// gives. A window that the user closes asks <see cref="IDialogViewModel.CanClose"/> first and then ends with
+/// <see cref="IDialogViewModel{TResult}.DismissedResult"/>, as does an owner that closes under an overlay.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A view model shows one dialog at a time, and a second call for it fails with <see cref="InvalidOperationException"/>.
+/// The service keeps a shown view model until its dialog ends, so <see cref="IDialogService.Activate"/> and
+/// <see cref="IDialogService.Close"/> find it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Every call comes from the thread of the UI, and a task that a call returns completes on the context the caller had.
+/// </description>
+/// </item>
+/// </list>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DialogsGuide.md">dialogs guide</see> covers the view
+/// location, the frame, the owner and the pickers.
+/// </remarks>
+public sealed partial class DialogService : IDialogService
+{
+	private readonly DialogViewLocator _locator;
+	private readonly IDialogOwnerResolver<DialogOwner> _ownerResolver;
+	private readonly DialogServiceOptions _options;
+	private readonly Dictionary<INotifyPropertyChanged, ShownEntry> _shown = new(ReferenceEqualityComparer.Instance);
+
+	/// <summary>Creates a service over a view locator.</summary>
+	/// <param name="locator">Finds the view of each dialog view model.</param>
+	/// <param name="ownerResolver">
+	/// Maps the owner view model of a call to its window, or <see langword="null"/> for a <see cref="DialogOwnerResolver"/>.
+	/// </param>
+	/// <param name="options">What every dialog starts from, or <see langword="null"/> for <see cref="DialogServiceOptions.Default"/>.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="locator"/> is <see langword="null"/>.</exception>
+	public DialogService(
+		DialogViewLocator locator,
+		IDialogOwnerResolver<DialogOwner>? ownerResolver = null,
+		DialogServiceOptions? options = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(locator);
+
+		_locator = locator;
+		_ownerResolver = ownerResolver ?? new DialogOwnerResolver();
+		_options = options ?? DialogServiceOptions.Default;
+	}
+
+	/// <inheritdoc/>
+	/// <exception cref="ArgumentNullException"><paramref name="dialog"/> is <see langword="null"/>.</exception>
+	public Task<TResult> ShowDialogAsync<TResult>(INotifyPropertyChanged? owner, IDialogViewModel<TResult> dialog, DialogOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(dialog);
+
+		return ShowCoreAsync(owner, dialog, options, isModal: true);
+	}
+
+	/// <inheritdoc/>
+	/// <exception cref="ArgumentNullException"><paramref name="dialog"/> is <see langword="null"/>.</exception>
+	public Task<TResult> ShowAsync<TResult>(INotifyPropertyChanged? owner, IDialogViewModel<TResult> dialog, DialogOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(dialog);
+
+		return ShowCoreAsync(owner, dialog, options, isModal: false);
+	}
+
+	/// <inheritdoc/>
+	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
+	public bool Activate(INotifyPropertyChanged viewModel)
+	{
+		ArgumentNullException.ThrowIfNull(viewModel);
+
+		if (!_shown.TryGetValue(viewModel, out ShownEntry? shown))
+			return false;
+
+		DialogSeam.Activate(shown.Root);
+
+		return true;
+	}
+
+	/// <inheritdoc/>
+	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
+	public bool Close(INotifyPropertyChanged viewModel)
+	{
+		ArgumentNullException.ThrowIfNull(viewModel);
+
+		if (!_shown.TryGetValue(viewModel, out ShownEntry? shown))
+			return false;
+
+		shown.Dismiss();
+
+		return true;
+	}
+
+	private static async Task<TResult> CompleteAsync<TResult>(Task<TResult> shown, Action release)
+	{
+		try
+		{
+			// The release tells the view model that its dialog closed, so it runs on the thread that showed the dialog.
+			return await shown.ConfigureAwait(true);
+		}
+		finally
+		{
+			release();
+		}
+	}
+
+	private DialogOwner? FindOwner(INotifyPropertyChanged? owner) => owner is null ? null : _ownerResolver.Find(owner);
+
+	private Task<TResult> ShowCoreAsync<TResult>(
+		INotifyPropertyChanged? owner,
+		IDialogViewModel<TResult> dialog,
+		DialogOptions? options,
+		bool isModal
+	)
+	{
+		if (_shown.ContainsKey(dialog))
+			throw new InvalidOperationException("The view model has a dialog open already.");
+
+		DialogOptions shown = options ?? DialogOptions.Default;
+
+		(object view, bool isFramed) = _locator.LocateCore(dialog);
+
+		DialogSeam.SetDataContext(view, dialog);
+
+		DialogFrameSynchronizer? binding = null;
+		object content = view;
+
+		if (isFramed)
+		{
+			var frame = new DialogFrame { Content = view };
+
+			DialogSeam.SetDataContext(frame, dialog);
+
+			binding = new DialogFrameSynchronizer(frame, dialog, _options.Labels);
+			content = frame;
+		}
+
+		var session = new ModalSession<TResult>(dialog.DismissedResult);
+		EventHandler<CloseRequestedEventArgs<TResult>> requested = (_, e) => session.TryComplete(e.Result);
+
+		dialog.CloseRequested += requested;
+
+		_shown[dialog] = new ShownEntry(Dismiss: () => session.TryDismiss(), Root: content);
+
+		void Release(bool notify)
+		{
+			dialog.CloseRequested -= requested;
+			binding?.Dispose();
+
+			_ = _shown.Remove(dialog);
+
+			if (notify)
+				dialog.OnClosed();
+		}
+
+		ModalOptions modal = _options.Modal with
+		{
+			Presentation = isModal ? shown.Presentation : ModalPresentationMode.Window,
+			IsModal = isModal,
+			CanResize = shown.CanResize,
+			MinWidth = shown.MinWidth,
+			MinHeight = shown.MinHeight,
+			CanClose = dialog.CanClose,
+			Opened = dialog.OnOpened,
+		};
+
+		Task<TResult> task;
+
+		try
+		{
+			task = ModalPresenter.ShowAsync(FindOwner(owner), content, session, dialog.Title, modal);
+		}
+		catch
+		{
+			Release(notify: false);
+			throw;
+		}
+
+		return CompleteAsync(task, () => Release(notify: true));
+	}
+
+	private sealed record ShownEntry(Action Dismiss, object Root);
+}

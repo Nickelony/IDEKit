@@ -1,0 +1,459 @@
+#if AVALONIA
+using Avalonia.Controls;
+using Nickelony.Toolkit.Modal;
+
+namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using Nickelony.Toolkit.Modal;
+
+namespace Nickelony.Toolkit.Dialogs.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Verifies the service from one source for both toolkits: it shows the view of a view model in a frame, over the window of
+/// its owner, and the dialog ends with the result that the view model gives.
+/// </summary>
+[STATestClass]
+public sealed class DialogServiceTests
+{
+	private static readonly DialogOptions s_overlay = DialogOptions.Default with { Presentation = ModalPresentationMode.Overlay };
+
+	[TestMethod]
+	public void TheDialog_ShowsTheViewInAFrameOverTheOwner_AndAcceptEndsItWithTheAcceptedResult()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			DialogFrame frame = DialogTestHelpers.FramesIn(owner).Single();
+			var view = (TestDialogView)frame.Content!;
+
+			Assert.AreSame(dialog, DialogTestHelpers.DataContextOf(view));
+			Assert.AreSame(dialog, DialogTestHelpers.DataContextOf(frame));
+			Assert.AreEqual(1, dialog.OpenedCalls);
+			Assert.AreEqual(0, dialog.ClosedCalls);
+			Assert.IsFalse(result.IsCompleted);
+
+			DialogTestHelpers.Click(DialogTestHelpers.ButtonOf(frame, ModalButtonRoles.Default));
+
+			Assert.AreEqual("accepted:Moat", DialogTestHelpers.Await(result));
+			Assert.AreEqual(1, dialog.ClosedCalls);
+			Assert.IsEmpty(DialogTestHelpers.FramesIn(owner));
+			Assert.AreEqual(0, dialog.CanCloseCalls, "Accept is the decision of the user, so it asks no veto.");
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheCancelButton_AsksTheVeto_AndEndsTheDialogWithTheDismissedResult()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			DialogTestHelpers.Click(DialogTestHelpers.ButtonOf(DialogTestHelpers.FramesIn(owner).Single(), ModalButtonRoles.Cancel));
+
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+			Assert.AreEqual(1, dialog.CanCloseCalls);
+			Assert.AreEqual(1, dialog.ClosedCalls);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AVetoedCancel_KeepsTheDialogOpen()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel { AllowsClose = false };
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			DialogTestHelpers.Click(DialogTestHelpers.ButtonOf(DialogTestHelpers.FramesIn(owner).Single(), ModalButtonRoles.Cancel));
+
+			Assert.IsFalse(result.IsCompleted);
+			Assert.HasCount(1, DialogTestHelpers.FramesIn(owner));
+
+			Assert.IsTrue(service.Close(dialog), "A close of the service does not ask the veto.");
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AValidationError_DisablesTheAcceptButtonOfTheFrame_AndFixingItEnablesTheButton()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			_ = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			Button accept = DialogTestHelpers.ButtonOf(DialogTestHelpers.FramesIn(owner).Single(), ModalButtonRoles.Default);
+
+			Assert.IsTrue(DialogTestHelpers.IsLive(accept));
+
+			dialog.Name = string.Empty;
+
+			Assert.IsFalse(DialogTestHelpers.IsLive(accept));
+
+			dialog.Name = "Moat";
+
+			Assert.IsTrue(DialogTestHelpers.IsLive(accept));
+
+			Assert.IsTrue(service.Close(dialog));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ABusyViewModel_DisablesAcceptAndKeepsCancelLive_AndCancelStopsTheWorkFirst()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			DialogFrame frame = DialogTestHelpers.FramesIn(owner).Single();
+			Button accept = DialogTestHelpers.ButtonOf(frame, ModalButtonRoles.Default);
+			Button cancel = DialogTestHelpers.ButtonOf(frame, ModalButtonRoles.Cancel);
+			var view = (TestDialogView)frame.Content!;
+
+			IDisposable busy = dialog.Work();
+
+			CancellationToken token = dialog.CurrentToken;
+
+			Assert.IsTrue(frame.IsBusy);
+			Assert.IsFalse(DialogTestHelpers.IsLive(accept));
+			Assert.IsTrue(DialogTestHelpers.IsLive(cancel));
+			Assert.IsFalse(DialogTestHelpers.IsLive(view), "Only cancel is live, so the content of the frame is disabled.");
+
+			DialogTestHelpers.Click(cancel);
+
+			Assert.IsTrue(token.IsCancellationRequested);
+			Assert.IsFalse(result.IsCompleted, "The first cancel stops the work and keeps the dialog open.");
+
+			busy.Dispose();
+
+			Assert.IsFalse(frame.IsBusy);
+			Assert.IsTrue(DialogTestHelpers.IsLive(view));
+
+			DialogTestHelpers.Click(cancel);
+
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheLabelsOfTheService_TextTheButtons_AndAViewModelOverridesThemForItsOwnDialog()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogServiceOptions options = DialogServiceOptions.Default with
+			{
+				Labels = DialogLabels.Default with { Accept = "Save", Cancel = "Keep" },
+			};
+
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner, options);
+			var dialog = new TestDialogViewModel();
+
+			_ = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			DialogFrame frame = DialogTestHelpers.FramesIn(owner).Single();
+
+			Assert.AreEqual("Save", frame.AcceptText);
+			Assert.AreEqual("Keep", frame.CancelText);
+
+			dialog.AcceptText = "Rename now";
+
+			Assert.AreEqual("Rename now", frame.AcceptText);
+			Assert.AreEqual("Keep", frame.CancelText);
+
+			Assert.IsTrue(service.Close(dialog));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AViewThatIsNotFramed_ShowsAsItIs_WithTheViewModelAsItsDataContext()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => new TestDialogView(), framed: false);
+			DialogService service = DialogTestHelpers.CreateService(locator, owner);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			Assert.IsEmpty(DialogTestHelpers.FramesIn(owner));
+			Assert.AreSame(dialog, DialogTestHelpers.DataContextOf(DialogTestHelpers.ViewsIn(owner).Single()));
+
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AViewModelThatImplementsOnlyTheResultContract_EndsItsDialogThroughItsRequest_AndTheFrameShowsNoButton()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var locator = new DialogViewLocator().Register<StubDialogViewModel>(() => new TestDialogView());
+			DialogService service = DialogTestHelpers.CreateService(locator, owner);
+			var dialog = new StubDialogViewModel();
+
+			Task<int> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			DialogFrame frame = DialogTestHelpers.FramesIn(owner).Single();
+
+			Assert.IsFalse(frame.HasAcceptButton);
+			Assert.IsFalse(frame.HasCancelButton);
+			Assert.IsFalse(DialogTestHelpers.IsShown(DialogTestHelpers.ButtonOf(frame, ModalButtonRoles.Default)));
+			Assert.IsFalse(DialogTestHelpers.IsShown(DialogTestHelpers.ButtonOf(frame, ModalButtonRoles.Cancel)));
+
+			dialog.Finish(7);
+
+			Assert.AreEqual(7, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ADialogWhoseViewModelHasNoView_FailsWhenItIsShown_AndLeavesTheViewModelFree()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(new DialogViewLocator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			Assert.ThrowsExactly<InvalidOperationException>(() => service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay));
+			Assert.IsFalse(service.Close(dialog));
+			Assert.AreEqual(0, dialog.ClosedCalls, "A dialog that never opened is never told that it closed.");
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AViewModelShowsOneDialogAtATime()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> first = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			Assert.ThrowsExactly<InvalidOperationException>(() => service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay));
+
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(first));
+
+			Task<string> again = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(again));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheServiceKnowsTheViewModelsItShows_ForActivateAndClose()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			Assert.IsFalse(service.Activate(dialog));
+			Assert.IsFalse(service.Close(dialog));
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			Assert.IsTrue(service.Activate(dialog));
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+
+			Assert.IsFalse(service.Activate(dialog));
+			Assert.IsFalse(service.Close(dialog));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AToolWindow_ShowsBesideItsOwner_WithTheTitleOfTheViewModel_AndLeavesTheOwnerUsable()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			TestDialogView? view = null;
+
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => view = new TestDialogView());
+			DialogService service = DialogTestHelpers.CreateService(locator, owner);
+			var dialog = new TestDialogViewModel();
+
+			// A tool window is a window of its own, whatever presentation the options ask for.
+			Task<string> result = service.ShowAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			Assert.IsEmpty(DialogTestHelpers.FramesIn(owner), "The tool window is no overlay of its owner.");
+
+			Window window = DialogTestHelpers.WindowOfView(view!);
+
+			Assert.AreNotSame(owner, window);
+
+			Assert.AreEqual("Rename", window.Title);
+			Assert.IsTrue(DialogTestHelpers.IsLive(owner));
+
+			Assert.IsTrue(service.Activate(dialog));
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+			Assert.AreEqual(1, dialog.ClosedCalls);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AWindowThatTheUserCloses_AsksTheVeto_AndKeepsTheDialogOpenWhileItRefuses()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			TestDialogView? view = null;
+
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => view = new TestDialogView());
+			DialogService service = DialogTestHelpers.CreateService(locator, owner);
+			var dialog = new TestDialogViewModel { AllowsClose = false };
+
+			Task<string> result = service.ShowAsync(new TestDialogViewModel(), dialog);
+
+			Window window = DialogTestHelpers.WindowOfView(view!);
+
+			window.Close();
+
+			Assert.AreEqual(1, dialog.CanCloseCalls);
+			Assert.IsFalse(result.IsCompleted);
+			Assert.IsTrue(DialogTestHelpers.IsOpen(window));
+
+			dialog.AllowsClose = true;
+
+			window.Close();
+
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+			Assert.AreEqual(1, dialog.ClosedCalls);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheFrame_StartsTheFocusInTheView_AndPassesTheAcceptingHookOn()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			TestDialogView? created = null;
+
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => created = new TestDialogView { FocusesField = true });
+			DialogService service = DialogTestHelpers.CreateService(locator, owner);
+			var dialog = new TestDialogViewModel();
+
+			_ = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			DialogTestHelpers.Pump(owner);
+
+			DialogFrame frame = DialogTestHelpers.FramesIn(owner).Single();
+
+			Assert.AreEqual(1, created!.FocusRequests, "The frame asks its view where the focus starts.");
+
+			((IModalContent)frame).OnAccepting();
+
+			Assert.AreEqual(1, created.AcceptingCalls);
+
+			Assert.IsTrue(service.Close(dialog));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	private static DialogViewLocator Locator() => new DialogViewLocator().Register<TestDialogViewModel>(() => new TestDialogView());
+}

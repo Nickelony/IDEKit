@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>Avalonia implementation of Nickelony.Toolkit.Dialogs: the service that shows the dialog of a view model in a window or as an overlay over the window of its owner view model, the view locator over registered factories and data templates, a lookless dialog frame with accept and cancel buttons, and the open, save and folder pickers over the storage provider.</Description>
+		<PackageTags>avalonia;dialog;mvvm;viewmodel;picker;lookless;nickelony</PackageTags>
+		<AdapterEngine>Avalonia</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Dialogs\Nickelony.Toolkit.Dialogs.csproj" />
+		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
+		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal.Avalonia\Nickelony.Toolkit.Modal.Avalonia.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Dialogs.Avalonia.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared with the WPF package; the AVALONIA define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Dialogs\**\*.cs" LinkBase="." />
+	</ItemGroup>
+</Project>

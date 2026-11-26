@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF implementation of Nickelony.Toolkit.Dialogs: the service that shows the dialog of a view model in a window or as an overlay over the window of its owner view model, the view locator over registered factories and data templates, a lookless dialog frame with accept and cancel buttons, and the open, save and folder pickers of Windows with no Windows Forms.</Description>
+		<PackageTags>wpf;dialog;mvvm;viewmodel;picker;lookless;nickelony</PackageTags>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Dialogs\Nickelony.Toolkit.Dialogs.csproj" />
+		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
+		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal.Wpf\Nickelony.Toolkit.Modal.Wpf.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Dialogs.Wpf.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The service, the locator and the frame are one source with the Avalonia package; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Dialogs\**\*.cs" LinkBase="." />
+	</ItemGroup>
+</Project>

@@ -66,6 +66,16 @@ public sealed class MethodNameGuardTests
 		),
 
 		(
+			"src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf/DialogFrame.cs: DialogFrame.OnAccepting",
+			"The method implements the OnAccepting hook that IModalContent declares, as an explicit interface member, and the modal host invokes before Enter clicks the default button."
+		),
+
+		(
+			"src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia/DialogFrame.cs: DialogFrame.OnAccepting",
+			"The method implements the OnAccepting hook that IModalContent declares, as an explicit interface member, and the modal host invokes before Enter clicks the default button."
+		),
+
+		(
 			"shared/MessageBox/MessageBoxContent.Common.cs: MessageBoxContent.OnAccepting",
 			"The method implements the OnAccepting hook that IModalContent declares, as an explicit interface member, and the modal host invokes before Enter clicks the default button."
 		)

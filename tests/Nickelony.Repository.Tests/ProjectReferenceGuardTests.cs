@@ -248,6 +248,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.Modal", []),
 		("Toolkit.Modal.{Engine}", ["Toolkit.Modal", "Toolkit.Windowing", "Toolkit.Windowing.{Engine}", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.Dialogs", ["Toolkit.Modal"]),
+		("Toolkit.Dialogs.{Engine}", ["Toolkit.Dialogs", "Toolkit.Modal", "Toolkit.Modal.{Engine}", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.MessageBox", ["Toolkit.Modal"]),
 
 		(

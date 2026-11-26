@@ -23,6 +23,7 @@ Each folder below is one home. A file that differs by editor engine or UI toolki
 | `Editor.LanguageFeatures/` | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` |
 | `Editor.Markdown/` | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` |
 | `Editor.TextMate/` | `Nickelony.CodeKit.TextMate.Wpf`, `Nickelony.CodeKit.TextMate.Avalonia` |
+| `Dialogs/` | `Nickelony.Toolkit.Dialogs.Wpf`, `Nickelony.Toolkit.Dialogs.Avalonia` |
 | `MessageBox/` | `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` |
 | `Modal/` | `Nickelony.Toolkit.Modal.Wpf`, `Nickelony.Toolkit.Modal.Avalonia` |
 | `ColorPicker/` | `Nickelony.Toolkit.ColorPicker.Wpf`, `Nickelony.Toolkit.ColorPicker.Avalonia` |

@@ -1,0 +1,99 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of DialogFrame, the padding of the row of buttons (the same in every variant), and the control
+	theme of the control: the content above a row of the accept and cancel buttons. The frame has no corner radius and no shadow, which a theme sets on
+	the control or retemplates.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.Toolkit.Dialogs.Avalonia"
+	xmlns:modal="using:Nickelony.Toolkit.Modal.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DialogFrameBackground" Color="#F0F0F0" />
+			<SolidColorBrush x:Key="DialogFrameForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="DialogFrameButtonRowBackground" Color="#E6E6E6" />
+			<SolidColorBrush x:Key="DialogFrameButtonRowBorderBrush" Color="#D0D0D0" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DialogFrameBackground" Color="#333337" />
+			<SolidColorBrush x:Key="DialogFrameForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="DialogFrameButtonRowBackground" Color="#2D2D30" />
+			<SolidColorBrush x:Key="DialogFrameButtonRowBorderBrush" Color="#555555" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DialogFrameBackground" Color="#000000" />
+			<SolidColorBrush x:Key="DialogFrameForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="DialogFrameButtonRowBackground" Color="#000000" />
+			<SolidColorBrush x:Key="DialogFrameButtonRowBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="DialogFrameButtonRowPadding">12,8,12,8</Thickness>
+
+	<ControlTheme x:Key="{x:Type local:DialogFrame}" TargetType="local:DialogFrame">
+		<Setter Property="Background" Value="{DynamicResource DialogFrameBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource DialogFrameForeground}" />
+
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					Background="{TemplateBinding Background}"
+					CornerRadius="{TemplateBinding CornerRadius}"
+					TextElement.Foreground="{TemplateBinding Foreground}"
+				>
+					<DockPanel>
+						<Border
+							Name="ButtonRow"
+							Padding="{DynamicResource DialogFrameButtonRowPadding}"
+							Background="{DynamicResource DialogFrameButtonRowBackground}"
+							BorderBrush="{DynamicResource DialogFrameButtonRowBorderBrush}"
+							BorderThickness="0,1,0,0"
+							DockPanel.Dock="Bottom"
+						>
+							<StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+								<Button
+									Name="AcceptButton"
+									MinWidth="75"
+									HorizontalContentAlignment="Center"
+									modal:ModalButtonBehavior.Roles="Default"
+									Command="{TemplateBinding AcceptCommand}"
+									Content="{TemplateBinding AcceptText}"
+								/>
+								<Button
+									Name="CancelButton"
+									MinWidth="75"
+									HorizontalContentAlignment="Center"
+									modal:ModalButtonBehavior.Roles="Cancel"
+									Command="{TemplateBinding CancelCommand}"
+									Content="{TemplateBinding CancelText}"
+								/>
+							</StackPanel>
+						</Border>
+						<ContentPresenter Name="PART_Content" Content="{TemplateBinding Content}" />
+					</DockPanel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:not(:has-accept-button) /template/ Button#AcceptButton">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:not(:has-cancel-button) /template/ Button#CancelButton">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:not(:has-accept-button):not(:has-cancel-button) /template/ Border#ButtonRow">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:busy /template/ ContentPresenter#PART_Content">
+			<Setter Property="IsEnabled" Value="False" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

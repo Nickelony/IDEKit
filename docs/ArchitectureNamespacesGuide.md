@@ -217,6 +217,11 @@ nothing:
   and the options and results of the file and folder pickers are in `Nickelony.Toolkit.Dialogs`, which references no UI
   framework and takes the presentation mode of `Nickelony.Toolkit.Modal` alone. A view model names these types with no
   engine reference.
+- The `DialogService`, the `DialogViewLocator`, the `DialogFrame` and the pickers of `Nickelony.Toolkit.Dialogs.Wpf` and
+  `Nickelony.Toolkit.Dialogs.Avalonia` are one source that both compile, because their frame, view and window types are
+  toolkit types, and the theme files stay per engine. They reference the host of their engine in
+  `Nickelony.Toolkit.Modal.Wpf` or `Nickelony.Toolkit.Modal.Avalonia`, which shows each dialog, and the theming leaf of
+  their engine.
 - The outcomes and button sets of a message box are in `Nickelony.Toolkit.MessageBox`, which references
   no UI framework.
 - The `MessageBoxWindowOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of

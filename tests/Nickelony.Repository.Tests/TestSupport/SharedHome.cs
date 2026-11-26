@@ -26,6 +26,9 @@ internal enum SharedHomeKind
 	/// <summary>A modal host adapter namespace, chosen by the AVALONIA symbol.</summary>
 	Modal,
 
+	/// <summary>A dialog adapter namespace, chosen by the AVALONIA symbol.</summary>
+	Dialogs,
+
 	/// <summary>A message box adapter namespace, chosen by the AVALONIA symbol.</summary>
 	MessageBox,
 

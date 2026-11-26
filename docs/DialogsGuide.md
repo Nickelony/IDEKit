@@ -116,3 +116,93 @@ uses the active window. A host whose views live in a place the standard resolver
 `DialogOptions` carries what one dialog decides for itself: `Presentation` (a window or an overlay, as
 `ModalPresentationMode` says), `CanResize`, `MinWidth` and `MinHeight`. The sizes apply to a window only, and an overlay
 sizes itself to its content.
+
+## Showing dialogs in WPF and Avalonia
+
+`Nickelony.Toolkit.Dialogs.Wpf` and `Nickelony.Toolkit.Dialogs.Avalonia` implement `IDialogService` from one shared source, so
+a dialog opens and ends the same way in both. `DialogService` shows each dialog through the
+[modal host](ModalGuide.md), so the window, the overlay, the keys and the focus are the ones that guide describes.
+
+```csharp
+var locator = new DialogViewLocator()
+    .Register<RenameViewModel, RenameView>()
+    .Register<ColorViewModel>(() => new ColorView(), framed: false);
+
+IDialogService dialogs = new DialogService(locator, options: DialogServiceOptions.Default with
+{
+    Labels = DialogLabels.Default with { Accept = "_Save", Cancel = "Cancel" },
+});
+```
+
+The service takes its collaborators as constructor parameters, never from a container, so a host registers one instance with
+its own container or passes it by hand. An Avalonia host adds the theme of the package once, and a WPF host merges the Dark
+dictionary for a dark look, as the [theming guide](ThemingGuide.md) shows.
+
+### Finding the view
+
+`DialogViewLocator` maps the type of a view model to a factory of its view. The lookup takes the registration of the exact
+type, then of the nearest base type, then of an interface, so one registration serves the view models that share a base.
+
+- **A view is the content of the dialog.** The factory creates it for each dialog, and the service sets the view model as
+  its data context. A view that is no control, or a view model with no registration, is shown through the data template
+  that the application defines for the type of the view model.
+- **A missing view fails early.** A type with neither a registration nor a template makes the call throw
+  `InvalidOperationException` before anything opens, and `CanLocate` asks the same question without showing anything. An
+  Avalonia host defines such a template in XAML for the type, because the check has no instance to match.
+- **The frame is the default.** A registration states `framed: false` for a view that has buttons of its own, and the
+  dialog then shows the view as it is.
+
+### The frame
+
+`DialogFrame` is the lookless content that a framed dialog shows: the view above a row of the accept and cancel buttons.
+The service keeps the frame in step with the view model, so a change that the view model announces reaches the buttons.
+
+- **The buttons answer by role.** The accept button carries the default role and the cancel button the cancel role, so
+  Enter and Escape answer in a window and in an overlay, and the buttons run the commands of the view model.
+- **A button with no command is hidden.** The row is hidden when both are, which is the frame of a view model that
+  implements only `IDialogViewModel<TResult>`.
+- **A busy view model disables the content.** `IsBusy` disables the content of the frame, so only the cancel button is live,
+  and a theme that wants the content live styles the part `PART_Content` in its own template.
+- **The frame starts the focus.** It asks the view first, when the view implements `IModalContent`, and else focuses
+  the first control of the content. In WPF it also writes the text field that has the focus to the view model before
+  Enter accepts, so the accept button reads what the user sees.
+- **The look is a theme.** `DialogsResourceKeys` holds the background, the foreground and the button row of the frame in
+  Light, Dark and high contrast. The frame has no corner radius and no shadow; `DialogFrame.CornerRadius` sets the radius, and
+  a retemplated frame sets a shadow.
+
+### Window or overlay
+
+`DialogOptions.Presentation` selects where one dialog shows, with the modes of `ModalPresentationMode`, and the window
+settings that belong to the application, such as the startup location, are the `Modal` options of `DialogServiceOptions`.
+
+- **`ShowDialogAsync` is modal.** The owner stays disabled until the dialog ends, and the call returns a pending task.
+- **`ShowAsync` is a tool window.** It shows a window beside its owner and ignores the presentation, because an overlay would
+  block its owner. `Activate` brings the window forward and `Close` ends it.
+- **A window that the user closes asks `CanClose()`.** The window stays open while the view model refuses, and the task
+  completes with `DismissedResult` once it closes.
+- **One dialog for each view model.** A second call for a view model that is shown throws `InvalidOperationException`, so a
+  view model never shows two windows for one state.
+- **`OnOpened()` and `OnClosed()` bracket the dialog.** The first runs once it is on screen, and the second runs after it
+  closed and before the awaiting code resumes, on the context of the caller. A dialog that fails to show is never told that
+  it closed.
+
+### The owner
+
+A call names the view model that opens the dialog, and the owner of the dialog is the window that shows it.
+`DialogOwnerResolver` searches the visual tree of each window of the application for an element whose data context is the
+view model, so a docked panel finds its window and a dialog that another dialog opens finds the window of the first.
+A view model that no tree holds, or `null`, gets the active window. A host passes its own `IDialogOwnerResolver<TOwner>` to the
+service, such as one that keeps the window of each project of a studio.
+
+## Pickers in WPF and Avalonia
+
+WPF opens the dialogs of Windows from `Microsoft.Win32`, including `OpenFolderDialog`, so the package references no Windows
+Forms. The dialog runs its loop on the thread of the caller, and the task it returns is complete. Avalonia calls the storage
+provider of the owner, which is asynchronous, and returns the local paths of the items that have one.
+
+- **A path that is no file is dropped.** A storage item with no local path, as a browser or a mobile platform returns,
+  gives no entry of `Paths`.
+- **An application with no window fails.** An Avalonia picker needs a top level, and it throws `InvalidOperationException`
+  instead of waiting for one.
+- **A name comes from `FilePickerFilter`.** WPF joins the name and the patterns in the filter string, and Avalonia gives the
+  name and the patterns to a file type, with `*` for the pattern `*.*`.

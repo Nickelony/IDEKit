@@ -430,63 +430,68 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Dialogs: CloseRequestedEventArgs",
-			"scenario: A view model that implements the dialog contract itself raises the request to close with a result (DialogsGuide)."
-		),
-
-		(
-			"Toolkit.Dialogs: DialogLabels",
-			"scenario: A host translates the texts of the accept and cancel buttons of the dialog frame (DialogsGuide)."
-		),
-
-		(
-			"Toolkit.Dialogs: DialogOptions",
-			"scenario: A view model chooses a window or an overlay for one dialog, and its smallest size (DialogsGuide)."
-		),
-
-		(
 			"Toolkit.Dialogs: DialogViewModelBase",
 			"scenario: A host derives the view model of a dialog from the base, which supplies accept, cancel, validation and a busy state (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: FilePickerFilter",
-			"scenario: A view model gives a picker the file types to choose from, or reads the filter string of the Windows file dialog (DialogsGuide)."
+			"Toolkit.Dialogs.Wpf: DialogFrame",
+			"scenario: A WPF host retemplates the frame of a dialog, sets its corner radius, or shows a frame of its own around a view (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: FolderPickerOptions",
-			"scenario: A view model asks the user to select a folder, and names its title and starting folder (DialogsGuide)."
+			"Toolkit.Dialogs.Wpf: DialogOwnerResolver",
+			"scenario: A WPF host builds the service with the standard owner resolver, or hands it to a resolver of its own as the one to fall back on (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: IDialogOwnerResolver",
-			"scenario: A host whose views live in a place the standard resolver does not search tells the service which window shows a view model (DialogsGuide)."
+			"Toolkit.Dialogs.Wpf: DialogsResourceKeys",
+			"scenario: A WPF host merges the Dark theme of the dialog or overrides a key of its frame (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: IDialogService",
-			"scenario: A view model takes the service as a constructor parameter, shows the dialog of another view model and awaits its result, and a test replaces it (DialogsGuide)."
+			"Toolkit.Dialogs.Wpf: DialogService",
+			"scenario: A WPF host constructs the service over a view locator and registers it for its view models (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: IDialogViewModel",
-			"scenario: A view model that cannot derive from the base implements the contract of a dialog with the members it needs (DialogsGuide)."
+			"Toolkit.Dialogs.Wpf: DialogServiceOptions",
+			"scenario: A WPF host sets the texts of the dialog buttons and the window settings that every dialog starts from (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: OpenFilePickerOptions",
-			"scenario: A view model asks the user to open one or several files, and names the title, the starting folder and the file types (DialogsGuide)."
+			"Toolkit.Dialogs.Wpf: DialogViewLocator",
+			"scenario: A WPF host registers the view of each dialog view model, or leaves a view model to the data template of the application (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: PickerResult",
-			"scenario: A view model reads the local paths that a picker returned, or that the user canceled (DialogsGuide)."
+			"Toolkit.Dialogs.Avalonia: DialogFrame",
+			"scenario: A Avalonia host retemplates the frame of a dialog, sets its corner radius, or shows a frame of its own around a view (DialogsGuide)."
 		),
 
 		(
-			"Toolkit.Dialogs: SaveFilePickerOptions",
-			"scenario: A view model asks the user to name a file to write, and names the title, the suggested name and the default extension (DialogsGuide)."
+			"Toolkit.Dialogs.Avalonia: DialogOwnerResolver",
+			"scenario: A Avalonia host builds the service with the standard owner resolver, or hands it to a resolver of its own as the one to fall back on (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs.Avalonia: DialogsResourceKeys",
+			"scenario: A Avalonia host merges the Dark theme of the dialog or overrides a key of its frame (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs.Avalonia: DialogService",
+			"scenario: A Avalonia host constructs the service over a view locator and registers it for its view models (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs.Avalonia: DialogServiceOptions",
+			"scenario: A Avalonia host sets the texts of the dialog buttons and the window settings that every dialog starts from (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs.Avalonia: DialogViewLocator",
+			"scenario: A Avalonia host registers the view of each dialog view model, or leaves a view model to the data template of the application (DialogsGuide)."
 		),
 
 		(

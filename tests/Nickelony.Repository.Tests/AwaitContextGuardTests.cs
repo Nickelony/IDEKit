@@ -41,6 +41,16 @@ public sealed partial class AwaitContextGuardTests
 		),
 
 		(
+			"Nickelony.Toolkit.Dialogs.Avalonia",
+			"The service tells a view model that its dialog closed, and the pickers touch the storage provider of an Avalonia window, after an await."
+		),
+
+		(
+			"Nickelony.Toolkit.Dialogs.Wpf",
+			"The service tells a view model that its dialog closed after an await, on the thread of the dialog."
+		),
+
+		(
 			"Nickelony.Toolkit.DragAndDrop.Avalonia",
 			"The drag awaits the storage provider and the drag of the system, and the preview and the drop events touch Avalonia elements after the await."
 		),
