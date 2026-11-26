@@ -1,12 +1,10 @@
 #if AVALONIA
 using System.Reflection;
-using Avalonia.Controls;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 
 #else
 using System.Reflection;
-using System.Windows;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
@@ -66,10 +64,7 @@ public sealed class MessageBoxWindowOptionsTests
 			.. typeof(MessageBoxWindowOptions)
 				.GetProperties(BindingFlags.Public | BindingFlags.Instance)
 				.Select(property => property.Name)
-				.Where(name =>
-					name != nameof(MessageBoxWindowOptions.WindowStyleOverrideKey)
-					&& lookNames.Any(look => name.Contains(look, StringComparison.Ordinal))
-				),
+				.Where(name => lookNames.Any(look => name.Contains(look, StringComparison.Ordinal))),
 		];
 
 		Assert.IsEmpty(looks, "A look is a property or a key of the content: " + string.Join(", ", looks));
@@ -78,23 +73,22 @@ public sealed class MessageBoxWindowOptionsTests
 	[TestMethod]
 	public void With_CopiesTheOptionsAndLeavesTheOriginalAlone()
 	{
-		MessageBoxWindowOptions changed = s_default with { ShowInTaskbar = true, Presentation = ModalPresentationMode.Overlay };
+		MessageBoxWindowOptions changed = s_default with
+		{
+			Modal = ModalOptions.Default with { ShowInTaskbar = true, Presentation = ModalPresentationMode.Overlay },
+		};
 
-		Assert.IsTrue(changed.ShowInTaskbar);
-		Assert.AreEqual(ModalPresentationMode.Overlay, changed.Presentation);
-		Assert.IsFalse(s_default.ShowInTaskbar);
-		Assert.AreEqual(ModalPresentationMode.Automatic, s_default.Presentation);
+		Assert.IsTrue(changed.Modal.ShowInTaskbar);
+		Assert.AreEqual(ModalPresentationMode.Overlay, changed.Modal.Presentation);
+		Assert.IsFalse(s_default.Modal.ShowInTaskbar);
+		Assert.AreEqual(ModalPresentationMode.Automatic, s_default.Modal.Presentation);
 	}
 
 	[TestMethod]
 	public void ANullLabels_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => _ = s_default with { Labels = null! });
 
 	[TestMethod]
-	public void AnEnumOption_ThatIsNotDefined_Throws()
-	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = s_default with { WindowStartupLocation = (WindowStartupLocation)99 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = s_default with { Presentation = (ModalPresentationMode)99 });
-	}
+	public void ANullModal_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => _ = s_default with { Modal = null! });
 
 	private static Action<object?> Is(object? expected) => actual => Assert.AreEqual(expected, actual);
 
@@ -103,23 +97,15 @@ public sealed class MessageBoxWindowOptionsTests
 		Dictionary<string, Action<object?>> expected = new(StringComparer.Ordinal)
 		{
 			[nameof(MessageBoxWindowOptions.Labels)] = actual => Assert.AreSame(MessageBoxLabels.Default, actual),
-			[nameof(MessageBoxWindowOptions.Presentation)] = Is(ModalPresentationMode.Automatic),
+			[nameof(MessageBoxWindowOptions.Modal)] = actual => Assert.AreSame(ModalOptions.Default, actual),
 			[nameof(MessageBoxWindowOptions.CustomIcon)] = Is(null),
 			[nameof(MessageBoxWindowOptions.QuestionIconOverride)] = Is(null),
 			[nameof(MessageBoxWindowOptions.ErrorIconOverride)] = Is(null),
 			[nameof(MessageBoxWindowOptions.WarningIconOverride)] = Is(null),
 			[nameof(MessageBoxWindowOptions.InformationIconOverride)] = Is(null),
 			[nameof(MessageBoxWindowOptions.ConfigureContent)] = Is(null),
-			[nameof(MessageBoxWindowOptions.WindowStartupLocation)] = Is(WindowStartupLocation.CenterOwner),
-			[nameof(MessageBoxWindowOptions.ShowInTaskbar)] = Is(false),
-			[nameof(MessageBoxWindowOptions.Topmost)] = Is(false),
-			[nameof(MessageBoxWindowOptions.WindowStyleOverrideKey)] = Is(null),
-#if AVALONIA
-			[nameof(MessageBoxWindowOptions.ShowTitleBarIcon)] = Is(true),
-#else
-			[nameof(MessageBoxWindowOptions.ShowTitleBarIcon)] = Is(false),
+#if !AVALONIA
 			[nameof(MessageBoxWindowOptions.UsePathIcons)] = Is(false),
-			[nameof(MessageBoxWindowOptions.OwnerHandle)] = Is((nint)0),
 			[nameof(MessageBoxWindowOptions.PlaysSound)] = Is(true),
 			[nameof(MessageBoxWindowOptions.SoundOverride)] = Is(null),
 #endif // AVALONIA

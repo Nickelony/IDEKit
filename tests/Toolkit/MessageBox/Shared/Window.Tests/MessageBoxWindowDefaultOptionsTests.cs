@@ -186,7 +186,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 		}
 	}
 
-	private static Snapshot Capture(MessageBoxWindow box) =>
+	private static Snapshot Capture(MessageBoxTestHost box) =>
 		new(((MessageBoxContent)box.Content!).HorizontalButtonsPanelAlignment, [.. box.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf)]);
 
 	private sealed record Snapshot(HorizontalAlignment ButtonsAlignment, string[] Captions);

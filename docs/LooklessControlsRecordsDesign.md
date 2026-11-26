@@ -48,23 +48,22 @@ The options record keeps what a box says and does. The look moves to the content
 | Stays in `MessageBoxWindowOptions` | Moves to `MessageBoxContent` as properties and keys |
 | --- | --- |
 | `Labels`, `CustomIcon`, the four icon overrides | The path-icon geometries and brushes, as `MessageBoxContent...IconGeometry` and `...IconBrush` keys |
-| `UsePathIcons`, `PlaysSound`, `SoundOverride`, `OwnerHandle` (WPF) | `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` |
-| `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `Presentation` | The spacings, the paddings, the orientations and the alignments |
-| `WindowStyleOverrideKey` | `ButtonsPanelBackground`, which exists in every engine once the look is a template |
-| A `ConfigureContent` hook that receives the content before the box shows | |
+| `UsePathIcons`, `PlaysSound`, `SoundOverride` (WPF) | `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` |
+| `Modal`, the `ModalOptions` that say how the box shows (section 10.2) | The spacings, the paddings, the orientations and the alignments |
+| A `ConfigureContent` hook that receives the content before the box shows | `ButtonsPanelBackground`, which exists in every engine once the look is a template |
 
 - **A setting that one engine had alone is a property of the content in WPF and in Avalonia.** The settings
   `MessagePanelPadding`, `ButtonsPanelPadding`, `ButtonsPanelBackground`, `MessagePanelToButtonsPanelSpacing`,
   `HorizontalButtonContentAlignment` and `VerticalButtonContentAlignment` are properties of the content in
-  every engine, and their defaults differ by engine. `UsePathIcons`, `PlaysSound`, `SoundOverride` and
-  `OwnerHandle` describe the WPF window and stay in the record.
+  every engine, and their defaults differ by engine. `UsePathIcons`, `PlaysSound` and `SoundOverride`
+  describe the WPF box and stay in the record.
 - **The padding of the window is the standard `Padding` of the content.** A window with a padding of its own
   would show its background around the bar of the buttons. By default the content has no padding and the
   message panel has 20 on every side, so the engines differ only in the sizes of the buttons, the icon gap and
   the button gap.
-- **`WindowStyleOverrideKey` stays**, beside `MessageBoxWindowStyle` (WPF) and `MessageBoxWindowStyleClass`
-  (Avalonia). The window stays a `Window`, and a WPF implicit style matches the exact type, so a host's app-wide
-  `Window` style never reaches `MessageBoxWindow` without it. It names a style the host owns, as
+- **`WindowStyleOverrideKey` belongs to the modal**, beside `ModalWindowStyle` (WPF) and `ModalWindowStyleClass`
+  (Avalonia). The window of a modal is a `Window`, and a WPF implicit style matches the exact type, so a host's
+  app-wide `Window` style never reaches it without the key. It names a style the host owns, as
   `MessageBoxButton<TOutcome>.StyleKey` does for one button.
 - **The buttons take their style from a key of the content.** The options have no `DefaultButtonStyleKey` or
   `ButtonStyleOverrideKey`. `MessageBoxContentButtonStyle` (WPF) is declared by `MessageBoxResourceKeys` and
@@ -91,41 +90,32 @@ The options record keeps what a box says and does. The look moves to the content
 
 ### 10.2 Presentation
 
-A box has one content and two ways to show it. `ModalPresentationMode` has the members `Automatic`,
-`Window` and `Overlay`, and the `Presentation` member of `MessageBoxWindowOptions` selects one.
+A box has one content and `Nickelony.Toolkit.Modal` shows it in one of two ways. `ModalPresentationMode` has the members
+`Automatic`, `Window` and `Overlay`, and the `Presentation` member of `ModalOptions` selects one. The `Modal` member of
+`MessageBoxWindowOptions` carries those options, so the box and every other content of a modal choose a presentation the
+same way. The [modal guide](ModalGuide.md) owns the presentations, the owner rule, the overlay and the keys.
 
-- **`Window` shows the content in an OS window**, `MessageBoxWindow`. It is the only mode with the synchronous
-  WPF `Show`, because a window can run a modal loop on the thread of its caller and an overlay cannot, so `Show`
-  throws `InvalidOperationException` for options that select `Overlay`. A WPF box with a native owner handle shows in
-  a window, because the overlay lives in a WPF window.
-- **`Overlay` shows the same content in the overlay layer of the owner window**: the adorner layer in WPF and
-  the `OverlayLayer` in Avalonia. A lookless `MessageBoxOverlay` hosts the content and draws the caption and the
-  frame that the platform draws around a window. It dims the window behind it, keeps keyboard focus inside the
-  box, closes on Escape, exposes itself to automation as a dialog named by the caption, and is shown with
-  `ShowAsync` only. Where the box has no owner or no overlay layer, it shows in a window instead.
+- **`Window` is the only mode with the synchronous WPF `Show`**, because a window can run a modal loop on the thread
+  of its caller and an overlay cannot, so `Show` throws `InvalidOperationException` for options that select `Overlay`
+  or a window that is not modal. A WPF box with a native owner handle shows in a window, because the overlay lives in a
+  WPF window.
 - **`Automatic` is the default.** It resolves to `Window` in WPF and on an Avalonia desktop lifetime. In
   Avalonia it resolves to `Overlay` where the owner is a top level that is no window, or where the lifetime is
   single-view, such as on mobile or in the browser. There an explicit `Window` also shows an overlay, because
   a message box must be able to ask its question wherever the host runs.
-- **The option lives in the options record.** It is behavior and not look, a call chooses it for one box, and
-  the record already holds the members that say how a box shows (`WindowStartupLocation`, `ShowInTaskbar`,
-  `Topmost`). The enum names no engine type, so it sits in the neutral `Nickelony.Toolkit.MessageBox` package
-  beside the outcomes.
-- **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`,
-  `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `OwnerHandle` and `WindowStyleOverrideKey`, and their docs say
-  so. The overlay centers itself in the owner and uses the owner rule of the window: the given owner, the
+- **The option is behavior and not look**, and a call chooses it for one box. The enum names no engine type, so it sits
+  in the neutral `Nickelony.Toolkit.Modal` package beside the roles.
+- **The settings that name a window apply to `Window` only.** They are the window members of `ModalOptions`, and their
+  docs say so. The overlay centers itself in the owner and uses the owner rule of the window: the given owner, the
   active window, then the main window or the single view.
-- **The overlay has keys of its own.** `MessageBoxOverlayBackground` is the dimming brush, the standard
-  `Background` of the overlay, and `MessageBoxOverlayFrameBackground`, `MessageBoxOverlayFrameBorderBrush` and
-  `MessageBoxOverlayCaptionForeground` style the frame and the caption. Every variant defines them,
-  HighContrast included, and the dimming brush is translucent so the owner stays readable behind the box.
-- **Focus stays inside the box.** The overlay swallows pointer input over the owner, cycles Tab within the
-  content, and returns focus to the element that had it when the box closes.
+- **The overlay has keys of its own.** `ModalResourceKeys` declares the dimming brush, the frame and the caption, and
+  every variant defines them, HighContrast included. The dimming brush is translucent so the owner stays readable
+  behind the box.
 - **Both modes share one result path.** The call builds the `MessageBoxContent` from the options, runs
-  `ConfigureContent`, and presents the content in the chosen host. The content turns a button, Enter or Escape
-  into one outcome through the roles of the button factory and raises it once.
-- **Both modes answer the same way.** The window and the overlay only display the content and close on that
-  outcome, and `ShowAsync` returns it. The table of what a close answers therefore holds for both, the options
+  `ConfigureContent`, and hands the content to the modal with a `ModalSession`. The content turns a button, Enter or
+  Escape into one outcome through the roles of the button factory and completes the session once.
+- **Both modes answer the same way.** The window and the overlay only display the content and close when the session
+  ends, and `ShowAsync` returns the outcome. The table of what a close answers therefore holds for both, the options
   validate once, and a test of the answers runs against the content with no window.
 
 ## 11. Tests

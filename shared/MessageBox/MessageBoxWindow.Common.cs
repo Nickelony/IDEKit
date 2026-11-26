@@ -1,12 +1,9 @@
 #if AVALONIA
-using Avalonia.Controls;
 using MessageBoxOwner = Avalonia.Controls.TopLevel;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
-using System.Windows;
-using System.Windows.Controls;
 using MessageBoxOwner = System.Windows.Window;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -44,14 +41,15 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// <item>
 /// <description>
 /// A WPF window opens as a modal dialog, and an Avalonia window with an owner opens
-/// as a dialog too, whereas one without an owner opens beside the others.
+/// as a dialog too, whereas one without an owner opens beside the others. The box is a content that
+/// <c>ModalPresenter</c> of <c>Nickelony.Toolkit.Modal</c> shows.
 /// </description>
 /// </item>
 /// </list>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md">message box guide</see>
 /// covers the presentations, the answer of a close and the blocking calls.
 /// </remarks>
-public sealed partial class MessageBoxWindow : Window
+public static partial class MessageBoxWindow
 {
 	private static MessageBoxWindowOptions s_defaultOptions = MessageBoxWindowOptions.Default;
 
@@ -75,9 +73,6 @@ public sealed partial class MessageBoxWindow : Window
 			Volatile.Write(ref s_defaultOptions, value);
 		}
 	}
-
-	/// <summary>The buttons of the box, left to right, which a test clicks.</summary>
-	internal IReadOnlyList<Button> Buttons => (Content as MessageBoxContent)?.Buttons ?? [];
 
 	/// <summary>Shows a message box with a preset set of buttons.</summary>
 	/// <param name="owner">
@@ -171,7 +166,6 @@ public sealed partial class MessageBoxWindow : Window
 			icon,
 			prompt: prompt ?? MessageBoxPromptOptions.Default,
 			options: options ?? DefaultOptions,
-			isModal: true,
 			content: out _
 		);
 	}
@@ -258,19 +252,8 @@ public sealed partial class MessageBoxWindow : Window
 			icon,
 			buttons,
 			options: options ?? DefaultOptions,
-			isModal: true,
 			input,
 			content: out _
 		);
-	}
-
-	/// <summary>
-	/// Picks the active window, or else the main window when it is shown, because a window that is not shown
-	/// cannot own a dialog.
-	/// </summary>
-	internal static Window? ChooseOwner(IEnumerable<Window> windows, Window? mainWindow)
-	{
-		Window? active = windows.FirstOrDefault(window => window.IsActive);
-		return active ?? (mainWindow is not null && IsShown(mainWindow) ? mainWindow : null);
 	}
 }

@@ -381,52 +381,21 @@ public sealed class MessageBoxContentTests
 		MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
 		MessageBoxWindowTestHelpers.Click(content.Buttons[0]);
 
-		content.Dismiss();
-
 		Assert.AreSequenceEqual([SaveKind.Discard], answers);
 	}
 
 	[TestMethod]
-	public void TryCancel_AnswersTheCancelButton_AndDoesNothingWhenTheSetHasNone()
-	{
-		var withCancel = new MessageBoxContent();
-		var withoutCancel = new MessageBoxContent();
-
-		List<SaveKind> answers = [];
-		bool closed = false;
-
-		withCancel.CloseHost = () => closed = true;
-
-		withCancel.SetButtons(
-			new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel) },
-			answers.Add
-		);
-
-		withoutCancel.SetButtons(new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save) }, answers.Add);
-
-		Assert.IsFalse(withoutCancel.TryCancel());
-		Assert.IsEmpty(answers);
-
-		Assert.IsTrue(withCancel.TryCancel());
-		Assert.AreSequenceEqual([SaveKind.Discard], answers);
-		Assert.IsTrue(closed, "An answer asks its host to close the box.");
-	}
-
-	[TestMethod]
-	public void Dismiss_AnswersTheCancelButton_OrTheDefaultOutcome_WithoutClosingTheHost()
+	public void TheCancelRole_MarksTheButtonThatAnswersEscape()
 	{
 		var content = new MessageBoxContent();
 
-		List<SaveKind> answers = [];
-		bool closed = false;
+		content.SetButtons(
+			new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel) },
+			_ => { }
+		);
 
-		content.CloseHost = () => closed = true;
-		content.SetButtons(new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save) }, answers.Add);
-
-		content.Dismiss();
-
-		Assert.AreSequenceEqual([SaveKind.None], answers);
-		Assert.IsFalse(closed, "A host that is already closing is not asked to close again.");
+		Assert.AreSequenceEqual([false, true], content.Buttons.Select(button => button.IsCancel));
+		Assert.AreSequenceEqual([ModalButtonRoles.None, ModalButtonRoles.Cancel], content.Buttons.Select(ModalButtonBehavior.GetRoles));
 	}
 
 	[TestMethod]

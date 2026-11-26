@@ -43,6 +43,7 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Toolkit.Modal" />
+		<Using Include="Nickelony.Toolkit.Modal.Wpf" />
 		<Using Include="Nickelony.Testing.WpfTestClassAttribute" Alias="STATestClassAttribute" />
 	</ItemGroup>
 </Project>

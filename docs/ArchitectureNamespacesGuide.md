@@ -216,9 +216,10 @@ nothing:
 - The outcomes and button sets of a message box are in `Nickelony.Toolkit.MessageBox`, which references
   no UI framework.
 - The `MessageBoxWindowOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of
-  `MessageBoxContent`, `MessageBoxOverlay` and `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and
+  `MessageBoxContent` and `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and
   `Nickelony.Toolkit.MessageBox.Avalonia` are one source that both compile, because their images, sizes and
-  brushes are toolkit types, so a window and an overlay answer by the same roles.
+  brushes are toolkit types, so a box answers by the same roles in every presentation. They reference the host
+  of their engine in `Nickelony.Toolkit.Modal.Wpf` or `Nickelony.Toolkit.Modal.Avalonia`, which shows the box.
 - The theme files stay per engine. `Nickelony.Toolkit.MessageBox.Wpf` references
   `Nickelony.Toolkit.SpacedPanels.Wpf` for the gaps of its template, and each package references the theming
   leaf of its engine.

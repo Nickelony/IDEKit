@@ -1,11 +1,15 @@
-<!-- The theme of the package: a host adds this file once to the styles of its application. It merges the file of each control. -->
+<!--
+	The theme of the package: a host adds this file once to the styles of its application. It merges the file of each control and the theme of
+	the modal that hosts the overlay, so a box that shows as an overlay needs no second include.
+-->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 	<Styles.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceInclude Source="/Themes/MessageBoxContent.axaml" />
-				<ResourceInclude Source="/Themes/MessageBoxOverlay.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>
+
+	<StyleInclude Source="avares://Nickelony.Toolkit.Modal.Avalonia/Themes/Generic.axaml" />
 </Styles>

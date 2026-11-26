@@ -6,6 +6,5 @@
 	<ResourceDictionary.MergedDictionaries>
 		<ResourceDictionary Source="/Nickelony.Toolkit.MessageBox.Wpf;component/Themes/Light.xaml" />
 		<ResourceDictionary Source="/Nickelony.Toolkit.MessageBox.Wpf;component/Themes/MessageBoxContent.xaml" />
-		<ResourceDictionary Source="/Nickelony.Toolkit.MessageBox.Wpf;component/Themes/MessageBoxOverlay.xaml" />
 	</ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

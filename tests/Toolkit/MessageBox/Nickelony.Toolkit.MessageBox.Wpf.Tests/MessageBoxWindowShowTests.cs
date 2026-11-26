@@ -231,11 +231,13 @@ public sealed class MessageBoxWindowShowTests
 
 			() =>
 			{
-				MessageBoxWindow box = PresentationSource
-					.CurrentSources.OfType<PresentationSource>()
-					.Select(source => source.RootVisual)
-					.OfType<MessageBoxWindow>()
-					.Single();
+				var box = new MessageBoxTestHost(
+					PresentationSource
+						.CurrentSources.OfType<PresentationSource>()
+						.Select(source => source.RootVisual)
+						.OfType<Window>()
+						.Single(window => window.Content is MessageBoxContent)
+				);
 
 				snapshot = Capture(box, owner: null);
 				box.Close();
@@ -292,7 +294,7 @@ public sealed class MessageBoxWindowShowTests
 	/// Makes the blocking call with an open owner. A modal box does not return until it closes, so a queued action
 	/// reads the open box and then ends it.
 	/// </summary>
-	private static (TOutcome Outcome, Snapshot Snapshot) Run<TOutcome>(Func<Window, TOutcome> show, Action<MessageBoxWindow> end)
+	private static (TOutcome Outcome, Snapshot Snapshot) Run<TOutcome>(Func<Window, TOutcome> show, Action<MessageBoxTestHost> end)
 	{
 		var owner = new Window();
 
@@ -307,7 +309,7 @@ public sealed class MessageBoxWindowShowTests
 
 				() =>
 				{
-					MessageBoxWindow box = owner.OwnedWindows.OfType<MessageBoxWindow>().Single();
+					var box = new MessageBoxTestHost(owner.OwnedWindows.Cast<Window>().Single(window => window.Content is MessageBoxContent));
 
 					snapshot = Capture(box, owner);
 					end(box);
@@ -324,15 +326,15 @@ public sealed class MessageBoxWindowShowTests
 		}
 	}
 
-	private static Snapshot Capture(MessageBoxWindow box, Window? owner)
+	private static Snapshot Capture(MessageBoxTestHost box, Window? owner)
 	{
 		return new Snapshot(
-			Title: box.Title,
+			Title: box.Title ?? string.Empty,
 			Captions: [.. box.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf)],
 			Defaults: [.. box.Buttons.Select(button => button.IsDefault)],
-			ButtonsAlignment: ((MessageBoxContent)box.Content!).HorizontalButtonsPanelAlignment,
-			Owner: box.Owner,
-			IsOwned: owner is not null && ReferenceEquals(box.Owner, owner)
+			ButtonsAlignment: box.Content.HorizontalButtonsPanelAlignment,
+			Owner: box.Window.Owner,
+			IsOwned: owner is not null && ReferenceEquals(box.Window.Owner, owner)
 		);
 	}
 

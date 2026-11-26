@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using Nickelony.Toolkit.Modal;
 using PathShape = System.Windows.Shapes.Path;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -526,11 +527,11 @@ public sealed partial class MessageBoxContent : Control
 
 	private void SetHasInput(bool hasInput) => SetValue(s_hasInputKey, hasInput);
 
-	/// <summary>
-	/// Moves the focus to the first control of the input that takes it, and selects the text of a text box.
-	/// </summary>
-	/// <returns><see langword="false"/> when the box has no input or none of its controls takes the focus.</returns>
-	internal bool FocusInput()
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The focus goes to the first control of the input that takes it, and a text box selects its text.
+	/// </remarks>
+	bool IModalContent.TryFocusInitial()
 	{
 		if (_input is null || FindFocusable(_input.Control) is not { } target)
 			return false;

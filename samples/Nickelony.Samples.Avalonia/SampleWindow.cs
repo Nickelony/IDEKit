@@ -32,6 +32,7 @@ using Nickelony.Toolkit.KeyBindings.Avalonia;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Avalonia;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Nickelony.Toolkit.TreeList;
@@ -1772,7 +1773,7 @@ internal sealed class SampleWindow : Window
 
 			options: MessageBoxWindowOptions.Default with
 			{
-				Presentation = presentation,
+				Modal = ModalOptions.Default with { Presentation = presentation },
 				ConfigureContent = (MessageBoxContent content) => content.MaxTextWidth = 420,
 			}
 		);

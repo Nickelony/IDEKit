@@ -212,9 +212,9 @@ A type name whose last word the vocabulary table lacks is added to the table in 
 - **`QuickPickBox` and `MessageBoxContent`** name the lookless control that shows a quick pick and the lookless
   control that fills a message box window. `Box` is listed only as a framework word and `Content` only as a
   specification noun, so each takes a row with its own reason.
-- **`MessageBoxOverlay` and `ModalPresentationMode`** name the lookless layer that shows a box inside its
+- **`ModalOverlay` and `ModalPresentationMode`** name the lookless layer that shows a modal inside its
   owner window and the enum that selects it. `Overlay` is listed for the parts of a tree list view and
-  `Presentation` for a message box, so the reasons widen to cover them, and the enum ends in `Mode` as N7 asks.
+  `Presentation` for a modal, so the reasons widen to cover them, and the enum ends in `Mode` as N7 asks.
 - **`FeaturePopupChrome`** names the border, background and padding around the host content of a popup, as
   `WindowChrome` names the frame of a window. The name avoids `Frame`, because WPF's
   `System.Windows.Controls.Frame` is a navigation host and the vocabulary gives `Frame` to the render frame of

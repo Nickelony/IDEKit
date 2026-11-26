@@ -60,7 +60,7 @@ optional `OperationHandle` of `Nickelony.Toolkit.Operations` for progress, a de-
 The center raises, updates and dismisses them, keeps a bounded history, has a do-not-disturb state, and remembers
 "do not show again" by key through a store the host supplies. Its `Changed` event is marshaled to the UI thread
 as the operation tracker's is. A lookless control per engine shows a stack of toasts in the overlay layer of the
-owner window, as `MessageBoxOverlay` does, and a list of the history. A bridge from the client hooks to the
+owner window, as `ModalOverlay` does, and a list of the history. A bridge from the client hooks to the
 center raises one notification per server message and one with progress per work-done progress token. Seen in
 Visual Studio Code, Visual Studio, Rider, Fleet and Zed.
 

@@ -1,14 +1,12 @@
 #if AVALONIA
-using Avalonia.Controls;
-using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Avalonia;
 using IconImage = Avalonia.Media.IImage;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
 using System.Media;
-using System.Windows;
-using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 using IconImage = System.Windows.Media.ImageSource;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -16,8 +14,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Carries what a message box says and does beyond its message, buttons and icon: its texts, its images and the way
-/// it shows.
+/// Carries what a message box says and does beyond its message, buttons and icon: its texts, its images and the
+/// <see cref="ModalOptions"/> that decide how it shows.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -36,8 +34,7 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 public sealed record MessageBoxWindowOptions
 {
 	private MessageBoxLabels _labels = MessageBoxLabels.Default;
-	private WindowStartupLocation _windowStartupLocation = WindowStartupLocation.CenterOwner;
-	private ModalPresentationMode _presentation = ModalPresentationMode.Automatic;
+	private ModalOptions _modal = ModalOptions.Default;
 
 	/// <summary>The options with the default of every option.</summary>
 	public static MessageBoxWindowOptions Default { get; } = new();
@@ -51,22 +48,18 @@ public sealed record MessageBoxWindowOptions
 	}
 
 	/// <summary>
-	/// Where the box shows: in a window of its own, or in the overlay layer of its owner;
-	/// defaults to <see cref="ModalPresentationMode.Automatic"/>.
+	/// How the box shows: in a window or as an overlay, and the settings of the window; defaults to
+	/// <see cref="ModalOptions.Default"/>.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined mode.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The settings that name a window
-	/// apply to the <see cref="ModalPresentationMode.Window"/> mode only. An overlay centers itself in the owner,
-	/// which is the given owner, the active window, then the main window or the single view.
+	/// A <c>with</c> expression over <see cref="ModalOptions"/> changes one of them, such as
+	/// <c>Modal = options.Modal with { Presentation = ModalPresentationMode.Overlay }</c>.
 	/// </remarks>
-	public ModalPresentationMode Presentation
+	public ModalOptions Modal
 	{
-		get => _presentation;
-		init =>
-			_presentation = Enum.IsDefined(value)
-				? value
-				: throw new ArgumentOutOfRangeException(nameof(Presentation), value, "The value is not a defined member of its enum.");
+		get => _modal;
+		init => _modal = value ?? throw new ArgumentNullException(nameof(Modal));
 	}
 
 	/// <summary>
@@ -110,75 +103,12 @@ public sealed record MessageBoxWindowOptions
 	/// </remarks>
 	public Action<MessageBoxContent>? ConfigureContent { get; init; }
 
-	/// <summary>
-	/// Where the window opens, which applies to the window presentation only; defaults to the center of its owner,
-	/// and the center of the screen when it has none.
-	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined location.</exception>
-	public WindowStartupLocation WindowStartupLocation
-	{
-		get => _windowStartupLocation;
-		init =>
-			_windowStartupLocation = Enum.IsDefined(value)
-				? value
-				: throw new ArgumentOutOfRangeException(nameof(WindowStartupLocation), value, "The value is not a defined member of its enum.");
-	}
-
-	/// <summary>
-	/// Whether the window has a taskbar button,
-	/// which applies to the window presentation only; defaults to <see langword="false"/>.
-	/// </summary>
-	public bool ShowInTaskbar { get; init; }
-
-	/// <summary>
-	/// Whether the window stays above the other windows,
-	/// which applies to the window presentation only; defaults to <see langword="false"/>.
-	/// </summary>
-	public bool Topmost { get; init; }
-
-#if AVALONIA
-	/// <summary>
-	/// Whether the title bar shows the icon of the owner,
-	/// which applies to the window presentation only; defaults to <see langword="true"/>.
-	/// </summary>
-	public bool ShowTitleBarIcon { get; init; } = true;
-#else
-	/// <summary>
-	/// Whether the title bar shows the icon of the owner,
-	/// which applies to the window presentation only; defaults to <see langword="false"/>.
-	/// </summary>
-	public bool ShowTitleBarIcon { get; init; }
-#endif // AVALONIA
-
-	/// <summary>
-	/// The key of a style for the window in place of the window style that <see cref="MessageBoxResourceKeys"/> names,
-	/// which applies to the window presentation only; defaults to <see langword="null"/>.
-	/// </summary>
-	/// <remarks>
-	/// A WPF window looks the key up as a resource instead of <c>MessageBoxWindowStyle</c>, because an implicit style
-	/// of a host for <c>Window</c> never reaches a derived type. An Avalonia window adds each space-separated name
-	/// as a style class beside the class <c>MessageBoxWindowStyleClass</c>.
-	/// </remarks>
-	public string? WindowStyleOverrideKey { get; init; }
-
 #if !AVALONIA
 	/// <summary>
 	/// Whether the icon is the path icon instead of the system icon or an override;
 	/// defaults to <see langword="false"/>.
 	/// </summary>
 	public bool UsePathIcons { get; init; }
-
-	/// <summary>
-	/// The handle of a native window, such as a WinForms form, that owns the box when the call names no WPF owner;
-	/// defaults to <c>0</c>, which names none.
-	/// </summary>
-	/// <remarks>
-	/// The handle applies to the window presentation only. A WPF owner wins
-	/// over the handle, and a handle skips the search for the active window. The window opens centered on the handle's
-	/// window under <see cref="WindowStartupLocation.CenterOwner"/>. A handle that is no window is ignored, so the box
-	/// opens unowned.
-	/// </remarks>
-	public nint OwnerHandle { get; init; }
 
 	/// <summary>
 	/// Whether the box plays the sound of its icon when it opens; defaults to <see langword="true"/>.

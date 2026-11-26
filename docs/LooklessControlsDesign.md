@@ -125,8 +125,8 @@ The table lists the controls and what makes each look. Each new control name is 
 | Rename box, filter box, frame of the tree list | Elements that the list adds to its canvas, and a filter box in a band above it. | Composite: parts of `TreeListView` |
 | Drop line, drop highlight, drop hint and drag preview | The insertion line, the highlight of the target, the text beside the pointer and the preview of the dragged items. | Composite elements of the drag-and-drop packages, which the tree list uses too (section 9) |
 | `MessageBoxContent` | The icon, the message and the buttons of a message box. | Composite |
-| `MessageBoxOverlay` | The dimming layer, the caption and the frame around the content of a box that shows in the owner window. | Composite (section 10.2) |
-| `MessageBoxWindow` | A `Window`. | Behavior only: it shows the content in an OS window, and owns the owner, the sound and the outcome |
+| `ModalOverlay` | The dimming layer, the caption and the frame around the content of a modal that shows in the owner window. | Composite (section 10.2) |
+| `MessageBoxWindow` | The static calls that show a message box. | Behavior only: it builds the content and hands it to the modal that shows it in a window or an overlay |
 | `FeaturePopupChrome` | The border, background and padding that frame hover and signature help. | Composite |
 | Completion popup frame (WPF) | The `Border` of `CompletionPopup` around the list of AvalonEdit. | Composite |
 | Completion row | The item of a completion list. | Composite: a data template of the theme |

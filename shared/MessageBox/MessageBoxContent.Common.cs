@@ -6,6 +6,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Avalonia;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Element = Avalonia.Controls.Control;
 using PathShape = Avalonia.Controls.Shapes.Path;
@@ -20,6 +21,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
 using PathShape = System.Windows.Shapes.Path;
@@ -61,7 +63,7 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// <see cref="HasInput"/> is a state too, which WPF styles trigger on and Avalonia themes select as <c>:has-input</c>.
 /// </para>
 /// </remarks>
-public sealed partial class MessageBoxContent
+public sealed partial class MessageBoxContent : IModalContent
 {
 	internal const string IconHostPartName = "PART_IconHost";
 	internal const string IconGlyphPartName = "PART_IconGlyph";
@@ -78,8 +80,6 @@ public sealed partial class MessageBoxContent
 
 	private MessageBoxInput? _input;
 	private Action? _stopListeningToInput;
-	private Func<bool>? _cancel;
-	private Action? _dismiss;
 
 #if AVALONIA
 	private IDisposable? _messageForeground;
@@ -117,14 +117,11 @@ public sealed partial class MessageBoxContent
 	/// <summary>The button with the default role, or <see langword="null"/> when no button has it.</summary>
 	internal Button? DefaultButton { get; private set; }
 
-	/// <summary>Asks the host that shows the box to close it; the host sets it before it shows the box.</summary>
-	internal Action? CloseHost { get; set; }
-
 	/// <summary>
 	/// Creates the buttons of the box, and answers the outcome of the first one that is chosen, once.
 	/// </summary>
 	/// <param name="buttons">The buttons, left to right.</param>
-	/// <param name="answered">Receives the outcome when a button, Escape or <see cref="Dismiss"/> answers.</param>
+	/// <param name="answered">Receives the outcome when a button, Enter or Escape answers.</param>
 	internal void SetButtons<TOutcome>(IReadOnlyList<MessageBoxButton<TOutcome>> buttons, Action<TOutcome> answered)
 		where TOutcome : struct
 	{
@@ -135,13 +132,8 @@ public sealed partial class MessageBoxContent
 		DefaultButton = null;
 		_isAnswered = false;
 
-		TOutcome? cancel = null;
-
 		foreach (MessageBoxButton<TOutcome> definition in buttons)
 		{
-			if (definition.Roles.HasFlag(ModalButtonRoles.Cancel))
-				cancel ??= definition.Outcome;
-
 			MessageBoxButton<TOutcome> captured = definition;
 			Button button = CreateButton(captured.Content, captured.Roles, captured.StyleKey);
 
@@ -151,7 +143,7 @@ public sealed partial class MessageBoxContent
 				if (ReferenceEquals(button, DefaultButton) && !AcceptsInput())
 					return;
 
-				Answer(captured.Outcome, closeHost: true);
+				Answer(captured.Outcome);
 			};
 
 			if (captured.Roles.HasFlag(ModalButtonRoles.Default))
@@ -160,22 +152,10 @@ public sealed partial class MessageBoxContent
 			_buttons.Add(button);
 		}
 
-		_cancel = () =>
-		{
-			if (cancel is not { } outcome)
-				return false;
-
-			Answer(outcome, closeHost: true);
-
-			return true;
-		};
-
-		_dismiss = () => Answer(cancel ?? default, closeHost: false);
-
 		AddButtonsToPanel();
 		Revalidate();
 
-		void Answer(TOutcome outcome, bool closeHost)
+		void Answer(TOutcome outcome)
 		{
 			if (_isAnswered)
 				return;
@@ -183,9 +163,6 @@ public sealed partial class MessageBoxContent
 			_isAnswered = true;
 
 			answered(outcome);
-
-			if (closeHost)
-				CloseHost?.Invoke();
 
 			// The control of the host leaves the box with its answer, so the host can show the same control in a box again.
 			SetInput(null);
@@ -237,15 +214,8 @@ public sealed partial class MessageBoxContent
 		return InputProblem is null;
 	}
 
-	/// <summary>Answers the outcome of the button with the cancel role, which is how Escape answers.</summary>
-	/// <returns><see langword="false"/> when no button has the cancel role, so the box stays open.</returns>
-	internal bool TryCancel() => _cancel?.Invoke() == true;
-
-	/// <summary>
-	/// Answers the outcome of the button with the cancel role, or the default outcome when none has it, for a box
-	/// that closed without a choice.
-	/// </summary>
-	internal void Dismiss() => _dismiss?.Invoke();
+	/// <inheritdoc/>
+	void IModalContent.OnAccepting() => Revalidate();
 
 #if !AVALONIA
 	private static readonly DataTemplate s_buttonTextTemplate = CreateButtonTextTemplate();
@@ -468,12 +438,9 @@ public sealed partial class MessageBoxContent
 
 	private Button CreateButton(object content, ModalButtonRoles roles, string? styleKey)
 	{
-		var button = new Button
-		{
-			Content = content,
-			IsDefault = roles.HasFlag(ModalButtonRoles.Default),
-			IsCancel = roles.HasFlag(ModalButtonRoles.Cancel),
-		};
+		var button = new Button { Content = content };
+
+		ModalButtonBehavior.SetRoles(button, roles);
 
 		ApplyButtonMetrics(button);
 		ApplyButtonStyle(button, styleKey);

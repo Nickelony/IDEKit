@@ -65,13 +65,6 @@ Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.Control.get -> Avalonia.Co
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.MessageBoxInput(Avalonia.Controls.Control! control, System.Func<string?>? validate = null) -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.Revalidate() -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.Validate.get -> System.Func<string?>?
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Caption.get -> string?
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Caption.set -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Content.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent?
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Content.set -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.HasCaption.get -> bool
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.MessageBoxOverlay() -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions
@@ -88,22 +81,12 @@ Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationIconOve
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Labels.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Labels.init -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MessageBoxWindowOptions() -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Presentation.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Modal.get -> Nickelony.Toolkit.Modal.Avalonia.ModalOptions!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Modal.init -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionIconOverride.get -> Avalonia.Media.IImage?
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowInTaskbar.get -> bool
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowInTaskbar.init -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowTitleBarIcon.get -> bool
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowTitleBarIcon.init -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Topmost.get -> bool
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Topmost.init -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningIconOverride.get -> Avalonia.Media.IImage?
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStartupLocation.get -> Avalonia.Controls.WindowStartupLocation
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStartupLocation.init -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStyleOverrideKey.get -> string?
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStyleOverrideKey.init -> void
 override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.GetHashCode() -> int
 override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ToString() -> string!
@@ -122,11 +105,6 @@ static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxCo
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentWarningIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayBackground.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayFrameBackground.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayFrameBorderBrush.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxWindowStyleClass.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.set -> void
@@ -168,6 +146,3 @@ static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.Vertical
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalIconAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessageAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessagePanelAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
-static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.CaptionProperty -> Avalonia.StyledProperty<string?>!
-static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.ContentProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent?>!
-static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.HasCaptionProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay!, bool>!

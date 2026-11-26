@@ -2,11 +2,11 @@
 
 `Nickelony.Toolkit.MessageBox` models a message box: the preset button sets, icons and outcomes of the Windows
 message box, the host's own buttons, and the keys each button answers. `Nickelony.Toolkit.MessageBox.Wpf` and
-`Nickelony.Toolkit.MessageBox.Avalonia` show it from one shared source, so both answer the same way.
+`Nickelony.Toolkit.MessageBox.Avalonia` build it from one shared source, so both answer the same way.
 
-A box has one lookless content control, `MessageBoxContent`, and two ways to show it: in a window of its own,
-or as an overlay inside the window of its owner. This guide owns what a box answers and how a host customizes
-it.
+A box has one lookless content control, `MessageBoxContent`, which `Nickelony.Toolkit.Modal` shows in a window of its own
+or as an overlay inside the window of its owner. The [modal guide](ModalGuide.md) owns the window, the overlay, the owner
+and the keys, and this guide owns what a box answers and how a host customizes it.
 
 A message box asks one question and returns one answer. It can carry one line of text or a small form of the
 host below its message, but it is not a dialog service: a window with several panes, a progress bar or a file
@@ -53,11 +53,13 @@ MessageBoxOutcome answer = MessageBoxWindow.Show(
 - **`Show` and `ShowAsync` answer the same.** `Show` returns the result of the task of `ShowAsync`, which is complete
   when the dialog returns, so the owner rule, the options, the roles and the argument checks cannot differ between the two.
 - **`Show` shows a window only.** A window can run a modal loop on the thread of its caller and an overlay cannot, so
-  `Show` throws `InvalidOperationException` for options that select `ModalPresentationMode.Overlay`.
+  `Show` throws `InvalidOperationException` for options whose `Modal` selects `ModalPresentationMode.Overlay`.
 - **Avalonia has `ShowAsync` only.** An Avalonia dialog cannot block its thread, because the loop that shows it runs on
   that thread, so a caller awaits the task.
+- **A window that is not modal cannot be waited for.** `Show` also throws `InvalidOperationException` for options whose
+  `Modal` clears `IsModal`, because such a window returns before the user answers. `ShowAsync` shows it.
 - **The owner is a WPF `Window`, or a native window handle.** A host whose owner is not a WPF window, such as a WinForms
-  form, sets `OwnerHandle` in the options and passes `null` as the owner (see "A native window as the owner").
+  form, sets `OwnerHandle` in `Modal` of the options and passes `null` as the owner (see "A native window as the owner").
 
 ## What a close answers
 
@@ -72,7 +74,7 @@ gives each preset button the keys it answers, and the box answers by those roles
 
 - **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered.
 - **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any
-  struct, usually an enum, the `ModalButtonRoles` and an optional style key.
+  struct, usually an enum, the `ModalButtonRoles` of `Nickelony.Toolkit.Modal` and an optional style key.
 - **A box that closes without a choice answers the cancel button's outcome.** That is the outcome of the
   button with the cancel role, or `default` when no button has that role.
 - **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
@@ -82,34 +84,20 @@ gives each preset button the keys it answers, and the box answers by those roles
 
 ## Two presentations
 
-`MessageBoxWindowOptions.Presentation` selects where the box shows.
+`MessageBoxWindowOptions.Modal` holds the `ModalOptions` of the box, and its `Presentation` selects where the box shows:
+`Automatic`, `Window` or `Overlay`. The [modal guide](ModalGuide.md#presentation) says what each mode does, which owner the
+box takes, and how the overlay dims the owner, keeps the focus and answers Enter and Escape. This guide adds what is
+specific to a box:
 
-| Mode | The box shows | Notes |
-| --- | --- | --- |
-| `Automatic` | In a window where the application has windows, and as an overlay where it has none. | The default. WPF always has windows. An Avalonia desktop lifetime has them, and a single-view lifetime, as on mobile or in a browser, has none. |
-| `Window` | In a window of the operating system. | Where no window can open, the box shows as an overlay instead, so a box can always ask its question. |
-| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | `ShowAsync` only. The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. |
-
-- **The overlay dims the owner and keeps the focus in the box.** It swallows the pointer over the owner and
-  cycles Tab within the box.
-- **The overlay answers the keys of the box.** Escape answers by the cancel role, and Enter answers by the
-  focused button or the default one. When the box closes, the focus returns to the element that had it.
-- **The overlay reports a dialog to automation.** Its name is the caption of the box. It also disables the content of the
-  owner while it shows, so an automation client cannot invoke a command behind the box. A content that the host had
-  disabled stays disabled afterwards.
-- **The overlay is a lookless control of its own.** `MessageBoxOverlay` holds the caption and the frame around
-  the content, and a host that needs another frame retemplates it as it retemplates the content.
-- **The overlay has keys of its own.** `MessageBoxOverlayBackground` paints the dimming layer, which is
-  translucent so the owner stays readable. `MessageBoxOverlayFrameBackground`,
-  `MessageBoxOverlayFrameBorderBrush` and `MessageBoxOverlayCaptionForeground` paint the frame and the
-  caption.
-- **The overlay keeps unused keys inside the box.** It keeps a key that no element of the box used, except the
-  keys that type text and move the focus, so a shortcut or a function key never reaches the owner window.
-- **Focus and typing stay in the box.** Tab and the arrows move the focus within the box, and a text field of
-  the box takes its typing.
-- **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
-  `Topmost`, `ShowTitleBarIcon`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its owner.
-- **The sound of a WPF box plays in both presentations.**
+- **The box answers the same in both presentations.** The window and the overlay close when the session of the box ends, so
+  the table of what a close answers holds for both.
+- **`Overlay` is `ShowAsync` only.** A window can run a modal loop on the thread of its caller and an overlay cannot, so
+  `Show` throws for `ModalPresentationMode.Overlay`.
+- **The settings that name a window apply to `Window` only.** They are the window members of `ModalOptions`:
+  `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `IsModal`, `OwnerHandle` and
+  `WindowStyleOverrideKey`.
+- **The sound of a WPF box plays in both presentations.** The box plays it from the `Opened` hook of the modal options,
+  after any hook of the host.
 
 ## Ask for text
 
@@ -215,7 +203,10 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
     message: "Delete the file?",
     buttons: MessageBoxButtons.YesNo,
     icon: MessageBoxIcon.Warning,
-    options: MessageBoxWindow.DefaultOptions with { Presentation = ModalPresentationMode.Overlay });
+    options: MessageBoxWindow.DefaultOptions with
+    {
+        Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
+    });
 ```
 
 - **The record is immutable.** A `with` expression copies it, so a box that is open keeps the options it started with and
@@ -233,11 +224,10 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 - **Glyphs.** A WPF box draws the glyphs when `UsePathIcons` is set. Otherwise it loads the modern system
   icons only when the application manifest depends on `Microsoft.Windows.Common-Controls` version 6, because
   the scaling call that loads them lives there, and without it the box falls back to the classic system icons.
-- **Window.** `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `WindowStyleOverrideKey`, and the
-  native owner of a WPF box (see below).
+- **Window.** `Modal` holds the presentation, the startup location, the taskbar button, the stacking, the title bar icon,
+  the style of the window and the native owner of a WPF box (see below).
 - **Sound.** A WPF box plays the system sound of its icon; `PlaysSound` turns it off and `SoundOverride` replaces it.
-- **Presentation and content.** `Presentation` selects the window or the overlay, and `ConfigureContent` receives the
-  content before the box shows.
+- **Content.** `ConfigureContent` receives the content before the box shows.
 
 ## Change the look
 
@@ -247,7 +237,8 @@ and the [theming guide](ThemingGuide.md) owns how a key reaches the controls.
 
 - **A key.** `MessageBoxResourceKeys` declares the keys of the theme, such as `MessageBoxContentBackground`
   and `MessageBoxContentInputErrorForeground` for the message of a failed input check, and
-  `MessageBoxOverlayBackground` for the dimming layer of the overlay. A host sets a key in the resources of
+  `MessageBoxContentButtonsPanelBackground` for the bar behind the buttons. The overlay and the window that show the box
+  take their keys from `ModalResourceKeys`, such as `ModalOverlayBackground` for the dimming layer. A host sets a key in the resources of
   the application, the window or a dictionary of its own.
 - **A style of the buttons.** The theme leaves `MessageBoxResourceKeys.MessageBoxContentButtonStyle` undefined. A WPF
   host defines a `Style` for `Button` under it, and an Avalonia host writes a style for the class
@@ -258,11 +249,10 @@ and the [theming guide](ThemingGuide.md) owns how a key reaches the controls.
 - **A button can take its own style.** The `MessageBoxButton<TOutcome>.StyleKey` of one button wins for that button. The
   button that answers Enter has `IsDefault` set, which a WPF button style triggers on and an Avalonia style selects as
   `Button[IsDefault=true]`.
-- **A style of the window.** A WPF host defines a `Style` under
-  `MessageBoxResourceKeys.MessageBoxWindowStyle`, and an Avalonia host styles the class
-  `MessageBoxWindowStyleClass`.
-- **`WindowStyleOverrideKey` names a style of the host.** A WPF implicit style for `Window` never reaches the
-  derived type, so the key names a style the host owns in its place.
+- **A style of the window.** The window belongs to the modal, so a WPF host defines a `Style` under
+  `ModalResourceKeys.ModalWindowStyle`, and an Avalonia host styles the class `ModalWindowStyleClass`.
+- **`WindowStyleOverrideKey` names a style of the host.** It is an option of `Modal`. A WPF implicit style for `Window` never
+  reaches the derived type, so the key names a style the host owns in its place.
 - **A property for one box.** `ConfigureContent` runs on the UI thread before the box shows, in both presentations, and
   receives the `MessageBoxContent`:
 
@@ -312,7 +302,7 @@ MessageBoxOutcome answer = MessageBoxWindow.Show(
     owner: null,
     message: "Close without saving?",
     buttons: MessageBoxButtons.YesNo,
-    options: MessageBoxWindow.DefaultOptions with { OwnerHandle = form.Handle });
+    options: MessageBoxWindow.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = form.Handle } });
 ```
 
 - **The window owns the box.** The box stays above it, and the startup location `CenterOwner` centers the box on it.
@@ -359,9 +349,9 @@ the content for its look, or the `ConfigureContent` hook for one box. A static d
 | `DefaultHorizontalButtonContentAlignment`, `DefaultVerticalButtonContentAlignment` | The properties `HorizontalButtonContentAlignment`, `VerticalButtonContentAlignment` |
 | `DefaultDialogContentOrientation`, `DefaultMessagePanelOrientation`, `DefaultButtonsPanelOrientation` | The properties `DialogContentOrientation`, `MessagePanelOrientation`, `ButtonsPanelOrientation` |
 | `DefaultHorizontal...Alignment` and `DefaultVertical...Alignment` of the message panel, buttons panel, icon and message | The properties of the same names without `Default` |
-| `WindowStyleOverride`, a `Style` | The option `WindowStyleOverrideKey`, the key of a style the host owns |
+| `WindowStyleOverride`, a `Style` | The option `WindowStyleOverrideKey` of `Modal`, the key of a style the host owns |
 | `ButtonStyleOverride`, a `Style` | A style under the key `MessageBoxContentButtonStyle` |
-| `WINDOW_STYLE_KEY` (`WINDOW_STYLE_CLASS`) | The key `MessageBoxWindowStyle` (WPF) or the class `MessageBoxWindowStyleClass` (Avalonia) |
+| `WINDOW_STYLE_KEY` (`WINDOW_STYLE_CLASS`) | The key `ModalWindowStyle` (WPF) or the class `ModalWindowStyleClass` (Avalonia) of `ModalResourceKeys` |
 | `BUTTON_STYLE_KEY` (`BUTTON_STYLE_CLASS`) | The key `MessageBoxContentButtonStyle` (WPF) or the class `MessageBoxContentButtonStyleClass` (Avalonia) |
 | `defaultButtonClassNames` | The `IsDefault` state of the button that answers Enter, which a button style selects |
 | `CMessageBoxButton.SpecialRole`, `StyleKey` (`MessageBoxButton.ClassNames`) | `MessageBoxButton<TOutcome>.Roles`, `StyleKey` |
@@ -398,11 +388,11 @@ MessageBoxOutcome result = MessageBoxWindow.Show(
         new MessageBoxButton<MessageBoxOutcome>("No", MessageBoxOutcome.No),
         new MessageBoxButton<MessageBoxOutcome>("Select Code.exe file...", MessageBoxOutcome.Continue),
     ],
-    options: MessageBoxWindow.DefaultOptions with { OwnerHandle = dialogOwner.Handle });
+    options: MessageBoxWindow.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = dialogOwner.Handle } });
 ```
 
 - **The owner moves into the options.** `dialogOwner` is a WinForms window here. The original set its handle through
-  `WindowInteropHelper`, and `OwnerHandle` takes that handle; a host whose owner is a WPF `Window` passes it as `owner`.
+  `WindowInteropHelper`, and `OwnerHandle` of `Modal` takes that handle; a host whose owner is a WPF `Window` passes it as `owner`.
 - **The outcome type is a choice.** `MessageBoxOutcome` has `Yes`, `No` and `Continue`, and a host that prefers its own
   enum passes it as the outcome type of the buttons.
 - **Roles are optional.** A set of buttons without a cancel role answers the default value of the outcome type when the

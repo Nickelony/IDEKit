@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 
 namespace Nickelony.Samples.Wpf;
 
@@ -68,7 +69,7 @@ internal static class SampleMessageBoxes
 
 			options: MessageBoxWindow.DefaultOptions with
 			{
-				Presentation = ModalPresentationMode.Overlay,
+				Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 				Labels = MessageBoxWindow.DefaultOptions.Labels with { OK = "_Sign in" },
 			},
 

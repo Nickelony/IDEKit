@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 
@@ -64,7 +65,7 @@ internal static class SampleMessageBoxes
 
 			options: MessageBoxWindow.DefaultOptions with
 			{
-				Presentation = ModalPresentationMode.Overlay,
+				Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 				Labels = MessageBoxWindow.DefaultOptions.Labels with { OK = "_Sign in" },
 			},
 

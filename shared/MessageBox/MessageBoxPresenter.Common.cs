@@ -1,12 +1,14 @@
 #if AVALONIA
-using Avalonia.Controls;
+using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Avalonia;
 using IconImage = Avalonia.Media.IImage;
 using MessageBoxOwner = Avalonia.Controls.TopLevel;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
-using System.Windows;
+using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 using IconImage = System.Windows.Media.ImageSource;
 using MessageBoxOwner = System.Windows.Window;
 
@@ -15,15 +17,15 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Builds the content of a message box from its options and shows it in the chosen presentation, so a window
+/// Builds the content of a message box from its options and hands it to the modal that shows it, so a window
 /// and an overlay answer by one path.
 /// </summary>
 internal static partial class MessageBoxPresenter
 {
 	/// <summary>Builds the content, shows it, and returns the task that completes when the box answers.</summary>
 	/// <remarks>
-	/// A window opens as a modal dialog when <c>isModal</c> is set, and a test clears it so the call does not block.
-	/// <c>content</c> receives the content that the box shows.
+	/// A window opens as a modal dialog unless the modal options clear <c>IsModal</c>, as a test does so the call does not
+	/// block. <c>content</c> receives the content that the box shows.
 	/// </remarks>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxOwner? owner,
@@ -32,13 +34,12 @@ internal static partial class MessageBoxPresenter
 		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
 		MessageBoxWindowOptions options,
-		bool isModal,
 		MessageBoxInput? input,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
 	{
-		return PresentAsync(owner, message, caption, icon, buttons, options, isModal, input, answer: outcome => outcome, out content);
+		return PresentAsync(owner, message, caption, icon, buttons, options, input, answer: outcome => outcome, out content);
 	}
 
 	/// <summary>
@@ -56,19 +57,25 @@ internal static partial class MessageBoxPresenter
 		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
 		MessageBoxWindowOptions options,
-		bool isModal,
 		MessageBoxInput? input,
 		Func<TOutcome, TResult> answer,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
 	{
-		content = CreateContent(message, icon, options, input);
-		var completion = new TaskCompletionSource<TResult>(TaskCreationOptions.RunContinuationsAsynchronously);
-		content.SetButtons(buttons, outcome => completion.TrySetResult(answer(outcome)));
-		Show(owner, content, caption, icon, options, isModal);
+		MessageBoxContent box = CreateContent(message, icon, options, input);
 
-		return completion.Task;
+		// A box that closes without a choice answers the outcome of its cancel button, or the default outcome when it has none.
+		var session = new ModalSession<TResult>(answer(FindCancelOutcome(buttons)));
+
+		box.SetButtons(buttons, outcome => session.TryComplete(answer(outcome)));
+
+		// The control of the host leaves the box with its answer, also when the window closes first, so the host can show it in a box again.
+		session.Ended += (_, _) => box.SetInput(null);
+
+		content = box;
+
+		return ModalPresenter.ShowAsync(owner, box, session, caption, CreateModalOptions(icon, options));
 	}
 
 	/// <summary>
@@ -85,7 +92,6 @@ internal static partial class MessageBoxPresenter
 		MessageBoxIcon icon,
 		MessageBoxPromptOptions prompt,
 		MessageBoxWindowOptions options,
-		bool isModal,
 		out MessageBoxContent content
 	)
 	{
@@ -105,11 +111,23 @@ internal static partial class MessageBoxPresenter
 			icon,
 			buttons,
 			options,
-			isModal,
 			input: field.Input,
 			answer: outcome => new MessageBoxPromptResult(outcome, outcome == MessageBoxOutcome.OK ? field.Text : null),
 			out content
 		);
+	}
+
+	/// <summary>Returns the outcome of the first button with the cancel role, or the default outcome when none has it.</summary>
+	private static TOutcome FindCancelOutcome<TOutcome>(IReadOnlyList<MessageBoxButton<TOutcome>> buttons)
+		where TOutcome : struct
+	{
+		foreach (MessageBoxButton<TOutcome> button in buttons)
+		{
+			if (button.Roles.HasFlag(ModalButtonRoles.Cancel))
+				return button.Outcome;
+		}
+
+		return default;
 	}
 
 	/// <summary>

@@ -28,7 +28,7 @@ public sealed class MessageBoxWindowTests
 	[TestMethod]
 	public void Buttons_OfAPresetSet_ShowTheCaptionsOfTheSetAndTheKeysTheyAnswer()
 	{
-		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
+		MessageBoxTestHost window = MessageBoxWindowTestHelpers.Open(
 			options: MessageBoxWindowOptions.Default,
 			buttons: MessageBoxButtons.YesNoCancel,
 			outcome: out _,
@@ -54,7 +54,7 @@ public sealed class MessageBoxWindowTests
 	[DataRow(2, MessageBoxOutcome.Cancel)]
 	public void Click_OnAButton_AnswersItsOutcomeAndClosesTheWindow(int position, MessageBoxOutcome expected)
 	{
-		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
+		MessageBoxTestHost window = MessageBoxWindowTestHelpers.Open(
 			MessageBoxWindowOptions.Default,
 			MessageBoxButtons.YesNoCancel,
 			out Task<MessageBoxOutcome> outcome
@@ -75,7 +75,7 @@ public sealed class MessageBoxWindowTests
 	[DataRow(MessageBoxButtons.AbortRetryIgnore, MessageBoxOutcome.None)]
 	public void Close_WithoutAChoice_AnswersTheCancelButtonOfTheSet_OrNoneWhenTheSetHasNone(MessageBoxButtons set, MessageBoxOutcome expected)
 	{
-		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
+		MessageBoxTestHost window = MessageBoxWindowTestHelpers.Open(
 			options: MessageBoxWindowOptions.Default,
 			buttons: set,
 			out Task<MessageBoxOutcome> outcome,
@@ -118,7 +118,7 @@ public sealed class MessageBoxWindowTests
 
 		foreach ((MessageBoxButtons set, string[] captions) in sets)
 		{
-			MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(options, set);
+			MessageBoxTestHost window = MessageBoxWindowTestHelpers.Open(options, set);
 
 			try
 			{
@@ -135,17 +135,28 @@ public sealed class MessageBoxWindowTests
 	public void CustomButtons_AnswerTheOutcomeTypeOfTheHost_AndTheCancelRoleAnswersWhenTheWindowCloses()
 	{
 		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, ModalButtonRoles.Default), new("Discard", SaveKind.Discard)];
-		MessageBoxWindowOptions options = MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default);
 
-		MessageBoxWindow clicked = MessageBoxWindowTestHelpers.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
-		Task<SaveKind> clickedOutcome = MessageBoxWindowTestHelpers.PresentAsync(clicked, buttons);
+		MessageBoxTestHost clicked = MessageBoxWindowTestHelpers.Open(
+			MessageBoxWindowOptions.Default,
+			buttons,
+			out Task<SaveKind> clickedOutcome,
+			caption: null,
+			icon: MessageBoxIcon.None,
+			message: "Keep it?"
+		);
 
 		MessageBoxWindowTestHelpers.Click(clicked.Buttons[1]);
 
 		Assert.AreEqual(SaveKind.Discard, MessageBoxWindowTestHelpers.Await(clickedOutcome));
 
-		MessageBoxWindow closed = MessageBoxWindowTestHelpers.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
-		Task<SaveKind> closedOutcome = MessageBoxWindowTestHelpers.PresentAsync(closed, buttons);
+		MessageBoxTestHost closed = MessageBoxWindowTestHelpers.Open(
+			MessageBoxWindowOptions.Default,
+			buttons,
+			out Task<SaveKind> closedOutcome,
+			caption: null,
+			icon: MessageBoxIcon.None,
+			message: "Keep it?"
+		);
 
 		closed.Close();
 
@@ -161,48 +172,19 @@ public sealed class MessageBoxWindowTests
 			new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel),
 		];
 
-		MessageBoxWindow window = MessageBoxWindowTestHelpers.Create(
-			message: "Keep it?",
+		MessageBoxTestHost window = MessageBoxWindowTestHelpers.Open(
+			MessageBoxWindowOptions.Default,
+			buttons,
+			out Task<SaveKind> outcome,
 			caption: null,
 			icon: MessageBoxIcon.Warning,
-			options: MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default)
+			message: "Keep it?"
 		);
-
-		Task<SaveKind> outcome = MessageBoxWindowTestHelpers.PresentAsync(window, buttons);
 
 		window.Close();
 
 		Assert.AreEqual(SaveKind.Discard, MessageBoxWindowTestHelpers.Await(outcome));
 	}
-
-	[TestMethod]
-	public void ChooseOwner_NeverTakesAMainWindowThatIsNotShown()
-	{
-		var main = new Window();
-
-		Assert.IsNull(MessageBoxWindow.ChooseOwner([main], main));
-		Assert.IsNull(MessageBoxWindow.ChooseOwner([], main));
-		Assert.IsNull(MessageBoxWindow.ChooseOwner([], mainWindow: null));
-	}
-
-#if AVALONIA
-	[TestMethod]
-	public void ChooseOwner_TakesTheMainWindowOnceItIsShown()
-	{
-		var main = new Window();
-
-		main.Show();
-
-		try
-		{
-			Assert.AreSame(main, MessageBoxWindow.ChooseOwner([], main));
-		}
-		finally
-		{
-			main.Close();
-		}
-	}
-#endif // AVALONIA
 
 	[TestMethod]
 	public void TheStatics_RejectANullMessageAndUndefinedValues()

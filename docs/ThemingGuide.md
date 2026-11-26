@@ -14,7 +14,7 @@ reasons.
 | Package | Controls | Key holder |
 | --- | --- | --- |
 | `Nickelony.Toolkit.Modal.Wpf`, `Nickelony.Toolkit.Modal.Avalonia` | `ModalOverlay` | `ModalResourceKeys` |
-| `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` | `MessageBoxContent`, `MessageBoxOverlay` | `MessageBoxResourceKeys` |
+| `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` | `MessageBoxContent` | `MessageBoxResourceKeys` |
 | `Nickelony.Toolkit.QuickPick.Wpf`, `Nickelony.Toolkit.QuickPick.Avalonia` | `QuickPickBox` | `QuickPickResourceKeys` |
 | `Nickelony.Toolkit.ColorPicker.Wpf`, `Nickelony.Toolkit.ColorPicker.Avalonia` | `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker`, `ColorPickerButton` | `ColorPickerResourceKeys` |
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
@@ -32,7 +32,8 @@ and `string` in Avalonia. Its `Uri` properties name the theme files, so a host s
 
 A key that is the same in every variant, such as a glyph geometry, is defined once in the file of the control.
 A key that a host defines, such as the style of the message box buttons, is declared and left undefined by the
-theme.
+theme. The theme of the message box includes the theme of the modal that shows it as an overlay, so a host that includes
+the one needs no second include.
 
 ## Include a theme
 

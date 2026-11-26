@@ -6,20 +6,9 @@ using System.Windows.Media.Imaging;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-/// <summary>
-/// Loads the system icon of a message box, hides the title bar icon of its window and checks a window handle,
-/// through the Win32 calls WPF does not wrap.
-/// </summary>
+/// <summary>Loads the system icon of a message box through the Win32 calls WPF does not wrap.</summary>
 internal static class MessageBoxIconInterop
 {
-	private const int ExtendedStyleIndex = -20;
-	private const int DialogModalFrameStyle = 0x0001;
-
-	private const uint SetWindowPositionFrameChanged = 0x0020;
-	private const uint SetWindowPositionNoMove = 0x0002;
-	private const uint SetWindowPositionNoSize = 0x0001;
-	private const uint SetWindowPositionNoZOrder = 0x0004;
-
 	private delegate int LoadIconWithScaleDown(IntPtr instance, int name, int width, int height, out IntPtr icon);
 
 	/// <summary>
@@ -45,28 +34,6 @@ internal static class MessageBoxIconInterop
 		{
 			_ = DestroyIcon(handle);
 		}
-	}
-
-	/// <summary>Returns whether the handle names an existing window.</summary>
-	internal static bool IsWindow(nint handle) => IsWindowNative(handle);
-
-	/// <summary>Hides the icon in the title bar of the window, which the dialog frame style leaves out.</summary>
-	internal static void HideTitleBarIcon(Window window)
-	{
-		IntPtr handle = new WindowInteropHelper(window).Handle;
-		int style = GetWindowLong(handle, ExtendedStyleIndex);
-
-		_ = SetWindowLong(handle, ExtendedStyleIndex, style | DialogModalFrameStyle);
-
-		_ = SetWindowPos(
-			window: handle,
-			insertAfter: IntPtr.Zero,
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
-			flags: SetWindowPositionNoMove | SetWindowPositionNoSize | SetWindowPositionNoZOrder | SetWindowPositionFrameChanged
-		);
 	}
 
 	// The system icon identifiers (IDI_ERROR, IDI_QUESTION, IDI_WARNING and IDI_INFORMATION) of user32.
@@ -106,19 +73,6 @@ internal static class MessageBoxIconInterop
 			_ = FreeLibrary(library);
 		}
 	}
-
-	[DllImport("user32.dll", EntryPoint = "IsWindow")]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static extern bool IsWindowNative(IntPtr window);
-
-	[DllImport("user32.dll")]
-	private static extern int GetWindowLong(IntPtr window, int index);
-
-	[DllImport("user32.dll")]
-	private static extern int SetWindowLong(IntPtr window, int index, int value);
-
-	[DllImport("user32.dll")]
-	private static extern bool SetWindowPos(IntPtr window, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr LoadIcon(IntPtr instance, IntPtr name);

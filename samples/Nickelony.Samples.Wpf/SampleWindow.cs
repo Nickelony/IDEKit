@@ -32,7 +32,7 @@ using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.Modal;
-using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 using Nickelony.Toolkit.QuickPick.Wpf;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
@@ -1865,7 +1865,7 @@ internal sealed class SampleWindow : Window
 
 			options: MessageBoxWindowOptions.Default with
 			{
-				Presentation = presentation,
+				Modal = ModalOptions.Default with { Presentation = presentation },
 				ConfigureContent = (MessageBoxContent content) => content.MaxTextWidth = 420,
 			}
 		);

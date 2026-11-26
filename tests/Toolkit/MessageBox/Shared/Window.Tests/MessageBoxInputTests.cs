@@ -212,7 +212,7 @@ public sealed class MessageBoxInputTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = mode,
+					Modal = ModalOptions.Default with { Presentation = mode },
 				},
 
 				buttons: s_okCancel,
@@ -261,7 +261,7 @@ public sealed class MessageBoxInputTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = mode,
+					Modal = ModalOptions.Default with { Presentation = mode },
 				},
 
 				buttons: s_okCancel,
@@ -280,7 +280,7 @@ public sealed class MessageBoxInputTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = mode,
+					Modal = ModalOptions.Default with { Presentation = mode },
 				},
 
 				buttons: s_okCancel,
@@ -288,7 +288,7 @@ public sealed class MessageBoxInputTests
 				input: input
 			);
 
-			Assert.IsTrue(secondContent.TryCancel());
+			MessageBoxWindowTestHelpers.PressEscape(secondContent);
 
 			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(second));
 		}
@@ -309,7 +309,7 @@ public sealed class MessageBoxInputTests
 
 			Task<MessageBoxOutcome> outcome = PresentOverlay(owner, new MessageBoxInput(form.Panel, form.Check), out _);
 
-			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
+			ModalOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
 			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.Enter), "The overlay keeps the key inside the box.");
 			Assert.IsFalse(outcome.IsCompleted);
@@ -392,7 +392,7 @@ public sealed class MessageBoxInputTests
 
 			options: MessageBoxWindowOptions.Default with
 			{
-				Presentation = ModalPresentationMode.Overlay,
+				Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 			},
 
 			buttons: s_okCancel,

@@ -68,7 +68,7 @@ public sealed class MessageBoxPromptTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = mode,
+					Modal = ModalOptions.Default with { Presentation = mode },
 #if !AVALONIA
 					ConfigureContent = content => content.Resources[MessageBoxResourceKeys.MessageBoxContentInputStyle] = style,
 #endif // AVALONIA
@@ -295,7 +295,7 @@ public sealed class MessageBoxPromptTests
 				out MessageBoxContent content
 			);
 
-			Assert.IsTrue(content.TryCancel());
+			MessageBoxWindowTestHelpers.PressEscape(content);
 
 			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.Cancel, Text: null), MessageBoxWindowTestHelpers.Await(result));
 		}
@@ -341,7 +341,7 @@ public sealed class MessageBoxPromptTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = ModalPresentationMode.Overlay,
+					Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "_Abandon" },
 				},
 
@@ -371,7 +371,7 @@ public sealed class MessageBoxPromptTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = ModalPresentationMode.Overlay,
+					Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "Ab__ort" },
 				},
 
@@ -513,7 +513,7 @@ public sealed class MessageBoxPromptTests
 
 			options: MessageBoxWindowOptions.Default with
 			{
-				Presentation = mode,
+				Modal = ModalOptions.Default with { Presentation = mode },
 			},
 
 			prompt,

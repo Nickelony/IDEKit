@@ -1,45 +1,15 @@
-using System.Media;
 using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-public sealed partial class MessageBoxWindow
+public static partial class MessageBoxWindow
 {
-	private readonly MessageBoxWindowOptions _options;
-	private readonly SystemSound? _sound;
-
-	internal MessageBoxWindow(MessageBoxContent content, string? caption, MessageBoxWindowOptions options, SystemSound? sound)
-	{
-		_options = options;
-		_sound = sound;
-
-		Title = caption ?? string.Empty;
-		ResizeMode = ResizeMode.NoResize;
-		WindowStartupLocation = options.WindowStartupLocation;
-		ShowInTaskbar = options.ShowInTaskbar;
-		Topmost = options.Topmost;
-
-		SetResourceReference(StyleProperty, options.WindowStyleOverrideKey ?? (object)MessageBoxResourceKeys.MessageBoxWindowStyle);
-
-		RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
-
-		Content = content;
-
-		content.CloseHost = Close;
-
-		Closed += (_, _) => content.Dismiss();
-		Loaded += (_, _) => _ = content.FocusInput();
-		SourceInitialized += HandleSourceInitialized;
-		IsVisibleChanged += HandleFirstVisible;
-	}
-
 	/// <summary>Shows a message box with a preset set of buttons and blocks until the user closes it.</summary>
 	/// <inheritdoc cref="ShowAsync(Window?, object, string?, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxWindowOptions?, MessageBoxInput?)" path="/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
-	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
+	/// The options select the overlay presentation or a window that is not modal, which only <c>ShowAsync</c> supports.
 	/// </exception>
 	/// <remarks>
 	/// The box is a modal dialog, so the call
@@ -59,7 +29,7 @@ public sealed partial class MessageBoxWindow
 	{
 		ArgumentNullException.ThrowIfNull(message);
 
-		RejectOverlay(options);
+		RejectNonBlocking(options);
 
 		return Complete(ShowAsync(owner, message, caption, buttons, icon, defaultButton, options, input));
 	}
@@ -80,7 +50,7 @@ public sealed partial class MessageBoxWindow
 	{
 		ArgumentNullException.ThrowIfNull(message);
 
-		RejectOverlay(options);
+		RejectNonBlocking(options);
 
 		return Complete(PromptAsync(owner, message, caption, icon, prompt, options));
 	}
@@ -95,7 +65,7 @@ public sealed partial class MessageBoxWindow
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
 	/// <exception cref="InvalidOperationException">
-	/// The options of <see cref="DefaultOptions"/> select the overlay presentation.
+	/// The options of <see cref="DefaultOptions"/> select the overlay presentation or a window that is not modal.
 	/// </exception>
 	public static TOutcome Show<TOutcome>(
 		Window? owner,
@@ -112,7 +82,7 @@ public sealed partial class MessageBoxWindow
 	/// <summary>Shows a message box with the host's own buttons and blocks until the user closes it.</summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?)" path="/typeparam|/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
-	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
+	/// The options select the overlay presentation or a window that is not modal, which only <c>ShowAsync</c> supports.
 	/// </exception>
 	public static TOutcome Show<TOutcome>(
 		Window? owner,
@@ -133,7 +103,7 @@ public sealed partial class MessageBoxWindow
 	/// </summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?, MessageBoxInput?)" path="/typeparam|/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
-	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
+	/// The options select the overlay presentation or a window that is not modal, which only <c>ShowAsync</c> supports.
 	/// </exception>
 	public static TOutcome Show<TOutcome>(
 		Window? owner,
@@ -149,18 +119,22 @@ public sealed partial class MessageBoxWindow
 		ArgumentNullException.ThrowIfNull(message);
 		ArgumentNullException.ThrowIfNull(buttons);
 
-		RejectOverlay(options);
+		RejectNonBlocking(options);
 
 		return Complete(ShowAsync(owner, message, caption, icon, buttons, options, input));
 	}
 
-	private static bool IsShown(Window window) => window.IsLoaded;
-
-	// An overlay cannot run a modal loop on the thread of its caller, so the blocking call is a window only.
-	private static void RejectOverlay(MessageBoxWindowOptions? options)
+	// An overlay cannot run a modal loop on the thread of its caller, and a window that is not modal returns before the answer, so the blocking
+	// call is a modal window only.
+	private static void RejectNonBlocking(MessageBoxWindowOptions? options)
 	{
-		if ((options ?? DefaultOptions).Presentation == ModalPresentationMode.Overlay)
+		ModalOptions modal = (options ?? DefaultOptions).Modal;
+
+		if (modal.Presentation == ModalPresentationMode.Overlay)
 			throw new InvalidOperationException("The overlay presentation shows through ShowAsync only; Show blocks on a modal window.");
+
+		if (!modal.IsModal)
+			throw new InvalidOperationException("A window that is not modal returns before the answer; Show waits for a modal window.");
 	}
 
 	// ShowDialog returns only after the window closed, so the task of a modal box is complete and this never waits.
@@ -168,40 +142,5 @@ public sealed partial class MessageBoxWindow
 		where TOutcome : struct
 	{
 		return task.GetAwaiter().GetResult();
-	}
-
-	internal void ShowWindow(Window? owner, bool isModal)
-	{
-		Icon = owner?.Icon;
-
-		if (owner is not null)
-			Owner = owner;
-		else if (_options.OwnerHandle != 0 && MessageBoxIconInterop.IsWindow(_options.OwnerHandle))
-			new WindowInteropHelper(this).Owner = _options.OwnerHandle;
-		else if (WindowStartupLocation == WindowStartupLocation.CenterOwner)
-			WindowStartupLocation = WindowStartupLocation.CenterScreen;
-
-		if (isModal)
-			_ = ShowDialog();
-		else
-			Show();
-	}
-
-	private void HandleSourceInitialized(object? sender, EventArgs e)
-	{
-		SourceInitialized -= HandleSourceInitialized;
-
-		if (!_options.ShowTitleBarIcon)
-			MessageBoxIconInterop.HideTitleBarIcon(this);
-	}
-
-	// The size follows the content only once the window is shown, because a custom window style would otherwise be measured too early.
-	private void HandleFirstVisible(object sender, DependencyPropertyChangedEventArgs e)
-	{
-		IsVisibleChanged -= HandleFirstVisible;
-
-		SizeToContent = SizeToContent.WidthAndHeight;
-
-		_sound?.Play();
 	}
 }

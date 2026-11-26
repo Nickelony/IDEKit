@@ -63,6 +63,11 @@ public sealed class MethodNameGuardTests
 		(
 			"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.OnDeactivated",
 			"The method implements the OnDeactivated hook that IQuickPickProvider declares and the quick-pick controller invokes."
+		),
+
+		(
+			"shared/MessageBox/MessageBoxContent.Common.cs: MessageBoxContent.OnAccepting",
+			"The method implements the OnAccepting hook that IModalContent declares, as an explicit interface member, and the modal host invokes before Enter clicks the default button."
 		)
 	);
 

@@ -52,36 +52,4 @@ public sealed class ModalWindowTests
 			owner.Close();
 		}
 	}
-
-	[TestMethod]
-	public void TheOptions_SetTheTaskbarButtonAndTheTopmostStateOfTheWindow()
-	{
-		Window owner = ModalTestHelpers.ShowOwner();
-
-		try
-		{
-			_ = ModalTestHelpers.Present(
-				owner,
-				ModalPresentationMode.Window,
-				out TestModalPanel panel,
-				out ModalSession<string> session,
-				options: ModalTestHelpers.Options(ModalPresentationMode.Window) with
-				{
-					ShowInTaskbar = true,
-					Topmost = true,
-				}
-			);
-
-			Window window = ModalTestHelpers.WindowOf(panel)!;
-
-			Assert.IsTrue(window.ShowInTaskbar);
-			Assert.IsTrue(window.Topmost);
-
-			Assert.IsTrue(session.TryDismiss());
-		}
-		finally
-		{
-			owner.Close();
-		}
-	}
 }

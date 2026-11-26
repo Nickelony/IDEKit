@@ -98,11 +98,6 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
-			"Nickelony.Toolkit.MessageBox: MessageBoxWindowStyle",
-			"The WPF style of the message box window, which a host defines to restyle the window because an implicit style for Window never reaches a derived type; the theme defines none. Avalonia styles the class that the window carries."
-		),
-
-		(
 			"Nickelony.CodeKit.Editor: DiagnosticTagColorizerDeprecatedStrikeBrush",
 			"The brush of the line through deprecated text, which a host defines to color the line apart from the text; without it the line takes the color of the text it crosses."
 		),

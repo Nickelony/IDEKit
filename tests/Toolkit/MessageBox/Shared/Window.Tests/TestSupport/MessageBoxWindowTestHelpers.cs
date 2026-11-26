@@ -45,78 +45,67 @@ internal static class MessageBoxWindowTestHelpers
 	}
 
 	/// <summary>
-	/// Creates the window of a box without presenting it, with the content that the options and the icon build.
+	/// Returns the options with a window that does not block, so a test shows a box without waiting for it and the call returns
+	/// at once; the overlay never blocks.
 	/// </summary>
-	internal static MessageBoxWindow Create(object message, string? caption, MessageBoxIcon icon, MessageBoxWindowOptions options)
-	{
-		MessageBoxContent content = MessageBoxPresenter.CreateContent(message, icon, options);
+	internal static MessageBoxWindowOptions NonBlocking(MessageBoxWindowOptions options) =>
+		options with
+		{
+			Modal = options.Modal with { IsModal = false },
+		};
 
-#if AVALONIA
-		return new MessageBoxWindow(content, caption, options);
-#else
-		return new MessageBoxWindow(content, caption, options, sound: MessageBoxPresenter.ChooseSound(icon, options));
-#endif // AVALONIA
-	}
-
-	/// <summary>Creates a quiet window with a text message and presents it as a window that does not block.</summary>
-	/// <remarks>
-	/// The caller closes the window. <paramref name="prepare"/> runs between the creation and the presentation,
-	/// where a test adds a resource.
-	/// </remarks>
-	internal static MessageBoxWindow Open(
+	/// <summary>
+	/// Shows a quiet box with a text message and the buttons of a preset set as a window that does not block, and returns what
+	/// a test reads and closes.
+	/// </summary>
+	/// <remarks>The caller closes the box.</remarks>
+	internal static MessageBoxTestHost Open(
 		MessageBoxWindowOptions options,
 		MessageBoxButtons buttons,
 		out Task<MessageBoxOutcome> outcome,
 		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None,
 		MessageBoxIcon icon = MessageBoxIcon.Question,
 		object? message = null,
-		Action<MessageBoxWindow>? prepare = null,
 		Window? owner = null
 	)
 	{
-		options = Quiet(options);
-
-		MessageBoxWindow window = Create(message: message ?? "Save the changes?", caption: "Unsaved changes", icon, options);
-
-		prepare?.Invoke(window);
-
-		outcome = PresentAsync(window, MessageBoxButtonFactory.Create(buttons, defaultButton, labels: options.Labels), owner);
-
-		return window;
+		return Open(
+			options,
+			MessageBoxButtonFactory.Create(buttons, defaultButton, labels: options.Labels),
+			out outcome,
+			caption: "Unsaved changes",
+			icon,
+			message,
+			owner
+		);
 	}
 
-	/// <summary>
-	/// Creates a quiet window with the buttons of a preset set and presents it as a window that does not block.
-	/// </summary>
-	internal static MessageBoxWindow Open(
+	/// <summary>Shows a quiet box with the buttons of a preset set as a window that does not block.</summary>
+	internal static MessageBoxTestHost Open(
 		MessageBoxWindowOptions options,
 		MessageBoxButtons buttons = MessageBoxButtons.YesNoCancel,
 		MessageBoxIcon icon = MessageBoxIcon.Question,
-		Action<MessageBoxWindow>? prepare = null,
 		Window? owner = null
 	)
 	{
-		return Open(options, buttons, outcome: out _, defaultButton: MessageBoxDefaultButton.Button1, icon, message: null, prepare, owner);
+		return Open(options, buttons, outcome: out _, defaultButton: MessageBoxDefaultButton.Button1, icon, message: null, owner);
 	}
 
-	/// <summary>
-	/// Gives the window its buttons and shows it as a window that does not block; an environment without a window
-	/// station is inconclusive.
-	/// </summary>
-	internal static Task<TOutcome> PresentAsync<TOutcome>(
-		MessageBoxWindow window,
+	/// <summary>Shows a quiet box with the host's own buttons as a window that does not block.</summary>
+	internal static MessageBoxTestHost Open<TOutcome>(
+		MessageBoxWindowOptions options,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		out Task<TOutcome> outcome,
+		string? caption = "Unsaved changes",
+		MessageBoxIcon icon = MessageBoxIcon.Question,
+		object? message = null,
 		Window? owner = null
 	)
 		where TOutcome : struct
 	{
-		var completion = new TaskCompletionSource<TOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
+		outcome = PresentAsync(owner, options, buttons, out MessageBoxContent content, caption, icon, message: message ?? "Save the changes?");
 
-		((MessageBoxContent)window.Content!).SetButtons(buttons, outcome => completion.TrySetResult(outcome));
-
-		Show(window, owner);
-
-		return completion.Task;
+		return new MessageBoxTestHost(content);
 	}
 
 	/// <summary>
@@ -131,19 +120,19 @@ internal static class MessageBoxWindowTestHelpers
 		out MessageBoxContent content,
 		string? caption = "Unsaved changes",
 		MessageBoxIcon icon = MessageBoxIcon.Question,
-		MessageBoxInput? input = null
+		MessageBoxInput? input = null,
+		object? message = null
 	)
 		where TOutcome : struct
 	{
 #if AVALONIA
 		return MessageBoxPresenter.PresentAsync(
 			owner,
-			message: "Save the changes?",
+			message: message ?? "Save the changes?",
 			caption,
 			icon,
 			buttons,
-			options: Quiet(options),
-			isModal: false,
+			options: NonBlocking(Quiet(options)),
 			input,
 			out content
 		);
@@ -152,12 +141,11 @@ internal static class MessageBoxWindowTestHelpers
 		{
 			return MessageBoxPresenter.PresentAsync(
 				owner,
-				message: "Save the changes?",
+				message: message ?? "Save the changes?",
 				caption,
 				icon,
 				buttons,
-				options: Quiet(options),
-				isModal: false,
+				options: NonBlocking(Quiet(options)),
 				input,
 				out content
 			);
@@ -190,8 +178,7 @@ internal static class MessageBoxWindowTestHelpers
 			caption: "New file",
 			icon: MessageBoxIcon.None,
 			prompt,
-			options: Quiet(options),
-			isModal: false,
+			options: NonBlocking(Quiet(options)),
 			out content
 		);
 #else
@@ -203,8 +190,7 @@ internal static class MessageBoxWindowTestHelpers
 				caption: "New file",
 				icon: MessageBoxIcon.None,
 				prompt,
-				options: Quiet(options),
-				isModal: false,
+				options: NonBlocking(Quiet(options)),
 				out content
 			);
 		}
@@ -284,30 +270,31 @@ internal static class MessageBoxWindowTestHelpers
 	}
 
 	/// <summary>Finds the overlay that holds the content, once the layer has laid it out.</summary>
-	internal static MessageBoxOverlay? OverlayOf(MessageBoxContent content)
+	internal static ModalOverlay? OverlayOf(MessageBoxContent content)
 	{
 #if AVALONIA
-		return content.FindAncestorOfType<MessageBoxOverlay>();
+		return content.FindAncestorOfType<ModalOverlay>();
 #else
 		DependencyObject? current = content;
 
-		while (current is not null and not MessageBoxOverlay)
+		while (current is not null and not ModalOverlay)
 			current = VisualTreeHelper.GetParent(current);
 
-		return current as MessageBoxOverlay;
+		return current as ModalOverlay;
 #endif // AVALONIA
 	}
 
 	/// <summary>Returns the overlays that the owner window holds.</summary>
-	internal static IReadOnlyList<MessageBoxOverlay> OverlaysIn(Window owner)
+	internal static IReadOnlyList<ModalOverlay> OverlaysIn(Window owner)
 	{
 #if AVALONIA
-		return [.. OverlayLayer.GetOverlayLayer(owner)!.Children.OfType<MessageBoxOverlay>()];
+		return [.. OverlayLayer.GetOverlayLayer(owner)!.Children.OfType<ModalOverlay>()];
 #else
 		AdornerDecorator decorator = Nickelony.Testing.WpfToolkitTestHost.FindVisualDescendants<AdornerDecorator>(owner).First();
 		Adorner[] adorners = decorator.AdornerLayer.GetAdorners(decorator.Child) ?? [];
 
-		return [.. adorners.OfType<MessageBoxOverlayAdorner>().Select(adorner => (MessageBoxOverlay)VisualTreeHelper.GetChild(adorner, 0))];
+		// The adorner is internal to the modal package, so the overlay is found as the visual child of any adorner that holds one.
+		return [.. adorners.Select(adorner => VisualTreeHelper.GetChild(adorner, 0)).OfType<ModalOverlay>()];
 #endif // AVALONIA
 	}
 
@@ -315,12 +302,13 @@ internal static class MessageBoxWindowTestHelpers
 	/// Returns the window that holds the content, or <see langword="null"/> when the content is not in a window
 	/// of its own.
 	/// </summary>
-	internal static MessageBoxWindow? WindowOf(MessageBoxContent content)
+	internal static Window? WindowOf(MessageBoxContent content)
 	{
+		// The window of a modal holds the content as its own content, whereas an owner window holds the content of the host.
 #if AVALONIA
-		return TopLevel.GetTopLevel(content) as MessageBoxWindow;
+		return TopLevel.GetTopLevel(content) is Window window && ReferenceEquals(window.Content, content) ? window : null;
 #else
-		return Window.GetWindow(content) as MessageBoxWindow;
+		return Window.GetWindow(content) is { } window && ReferenceEquals(window.Content, content) ? window : null;
 #endif // AVALONIA
 	}
 
@@ -365,6 +353,22 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
+	/// <summary>
+	/// Presses Escape the way the user does in the presentation of the content: an overlay answers the key itself, and a
+	/// window answers it through the button with the cancel role.
+	/// </summary>
+	internal static void PressEscape(MessageBoxContent content)
+	{
+		if (OverlayOf(content) is { } overlay)
+		{
+			_ = RaiseKey(overlay, Key.Escape);
+			return;
+		}
+
+		if (content.Buttons.FirstOrDefault(button => button.IsCancel) is { } cancel)
+			Click(cancel);
+	}
+
 	/// <summary>Raises the click of a button the way a press would.</summary>
 	internal static void Click(Button button)
 	{
@@ -400,7 +404,7 @@ internal static class MessageBoxWindowTestHelpers
 	/// An Avalonia box returns at once, so the read runs after the call. Either way the owner holds the box
 	/// in its owned windows.
 	/// </remarks>
-	internal static (T Value, TOutcome Outcome) ShowAndRead<T, TOutcome>(Func<Window, Task<TOutcome>> show, Func<MessageBoxWindow, T> read)
+	internal static (T Value, TOutcome Outcome) ShowAndRead<T, TOutcome>(Func<Window, Task<TOutcome>> show, Func<MessageBoxTestHost, T> read)
 		where TOutcome : struct
 	{
 		var owner = new Window();
@@ -411,11 +415,11 @@ internal static class MessageBoxWindowTestHelpers
 
 			T value = default!;
 
-			MessageBoxWindow Find() => owner.OwnedWindows.OfType<MessageBoxWindow>().Single();
+			MessageBoxTestHost Find() => new(owner.OwnedWindows.Cast<Window>().Single(window => window.Content is MessageBoxContent));
 
 #if AVALONIA
 			Task<TOutcome> task = show(owner);
-			MessageBoxWindow box = Find();
+			MessageBoxTestHost box = Find();
 
 			value = read(box);
 			box.Close();
@@ -425,7 +429,7 @@ internal static class MessageBoxWindowTestHelpers
 
 				() =>
 				{
-					MessageBoxWindow box = Find();
+					MessageBoxTestHost box = Find();
 
 					value = read(box);
 					box.Close();
@@ -490,22 +494,36 @@ internal static class MessageBoxWindowTestHelpers
 		return new Style(typeof(Button));
 #endif // AVALONIA
 	}
+}
 
-	private static void Show(MessageBoxWindow window, Window? owner)
+/// <summary>
+/// A box that a test opened as a window that does not block: the window that holds its content, the content, and the buttons
+/// and the title that the tests read.
+/// </summary>
+internal sealed class MessageBoxTestHost
+{
+	/// <summary>Reads the box whose content shows in a window of its own.</summary>
+	internal MessageBoxTestHost(MessageBoxContent content)
 	{
-#if AVALONIA
-		window.ShowWindow(owner, isModal: false);
-#else
-		try
-		{
-			window.ShowWindow(owner, isModal: false);
-		}
-		catch (Win32Exception exception)
-		{
-			// A session without an interactive window station cannot show any window, which is the environment and not the code.
-			Assert.Inconclusive($"The WPF window test requires an interactive window station: {exception.Message}");
-			throw;
-		}
-#endif // AVALONIA
+		Content = content;
+		Window = MessageBoxWindowTestHelpers.WindowOf(content)!;
 	}
+
+	/// <summary>Reads the box that a window holds.</summary>
+	internal MessageBoxTestHost(Window window)
+	{
+		Window = window;
+		Content = (MessageBoxContent)window.Content!;
+	}
+
+	internal Window Window { get; }
+
+	internal MessageBoxContent Content { get; }
+
+	internal IReadOnlyList<Button> Buttons => Content.Buttons;
+
+	internal string? Title => Window.Title;
+
+	/// <summary>Closes the window of the box, which answers as the close button of the window does.</summary>
+	internal void Close() => Window.Close();
 }
