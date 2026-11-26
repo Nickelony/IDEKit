@@ -77,8 +77,9 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
   Enter and Escape as any window with a default and a cancel button does. Before Enter reaches the button, the window
   calls `IModalContent.OnAccepting` of the content, as the overlay does.
 - **An overlay answers for the window it has none of.** Enter clicks the focused button, or the first enabled button with
-  the default role, and Escape clicks the first enabled button with the cancel role. A button that is disabled or hidden
-  answers no key, and a text box that accepts Return keeps its Enter.
+  the default role, and Escape clicks the first enabled button with the cancel role. A click raises the click event and
+  then runs the command of the button, as a press does, so a button that carries its answer as a command answers too.
+  A button that is disabled or hidden answers no key, and a text box that accepts Return keeps its Enter.
 - **A modal with no cancel button stays open on Escape.** The overlay still keeps the key, so it never reaches the owner.
 - **The close button of a window dismisses the session.** The window has no role to click, so the session gives the
   `dismissedResult` it was created with.

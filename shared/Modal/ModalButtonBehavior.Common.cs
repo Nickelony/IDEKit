@@ -1,13 +1,11 @@
 #if AVALONIA
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using FocusRoot = Avalonia.Input.InputElement;
 using VisualRoot = Avalonia.Visual;
 
 namespace Nickelony.Toolkit.Modal.Avalonia;
 
 #else
-using System.Windows;
 using System.Windows.Controls;
 using FocusRoot = System.Windows.UIElement;
 using VisualRoot = System.Windows.DependencyObject;
@@ -65,7 +63,4 @@ public static partial class ModalButtonBehavior
 
 		return focusedButton;
 	}
-
-	/// <summary>Raises the click of a button the way a press would.</summary>
-	internal static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 }

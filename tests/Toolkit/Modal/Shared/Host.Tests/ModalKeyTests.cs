@@ -1,4 +1,5 @@
 #if AVALONIA
+using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
 
@@ -37,6 +38,42 @@ public sealed class ModalKeyTests
 			Assert.IsTrue(ModalTestHelpers.RaiseKey(overlay, Key.Escape));
 
 			Assert.AreEqual(TestModalPanel.Canceled, ModalTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AButtonThatCarriesItsAnswerAsACommand_RunsTheCommandWhenAKeyClicksIt()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>(dismissedResult: "dismissed");
+			var command = new TestCommand(() => session.TryComplete("by command"));
+			var cancel = new Button { Content = "Cancel", Command = command };
+			var accept = new Button { Content = "Accept", Command = new TestCommand(() => session.TryComplete("accepted by command")) };
+
+			ModalButtonBehavior.SetRoles(cancel, ModalButtonRoles.Cancel);
+			ModalButtonBehavior.SetRoles(accept, ModalButtonRoles.Default);
+
+			Task<string> result = ModalTestHelpers.Show(
+				owner,
+				new StackPanel { Children = { accept, cancel } },
+				session,
+				caption: "Command",
+				ModalTestHelpers.Options(ModalPresentationMode.Overlay)
+			);
+
+			ModalOverlay overlay = ModalTestHelpers.OverlaysIn(owner).Single();
+
+			Assert.IsTrue(ModalTestHelpers.RaiseKey(overlay, Key.Escape));
+
+			Assert.AreEqual("by command", ModalTestHelpers.Await(result));
+			Assert.AreEqual(1, command.Runs);
 		}
 		finally
 		{
@@ -260,6 +297,25 @@ public sealed class ModalKeyTests
 		finally
 		{
 			owner.Close();
+		}
+	}
+
+	private sealed class TestCommand(Action run) : ICommand
+	{
+		public int Runs { get; private set; }
+
+		public event EventHandler? CanExecuteChanged
+		{
+			add { }
+			remove { }
+		}
+
+		public bool CanExecute(object? parameter) => true;
+
+		public void Execute(object? parameter)
+		{
+			Runs++;
+			run();
 		}
 	}
 }
