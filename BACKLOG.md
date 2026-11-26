@@ -1431,6 +1431,17 @@ into a read-only snapshot). An ownership-taking overload or constructor would re
 public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbol` is in `LanguageFeatures`, and
 `InternalsVisibleTo` names test assemblies only.
 
+### MODAL-1 - Scope an overlay to one element or tab instead of the whole window
+**Value 6 · M · feature · Nickelony.Toolkit.Modal.Wpf/Avalonia**
+
+An overlay covers the content of its whole owner window, so a modal about one document or one tab of a docking layout
+dims and disables everything else too. A host that wants the user to keep working in the other tabs while one asks a
+question has no overlay host narrower than the window. The overlay would take an element as its scope, lay itself over
+that element and disable only its subtree, with the stacking and the focus return of `OverlayScope` per element.
+
+Done when a modal can be shown over one element of a window in both engines, the rest of the window stays usable, and
+the tests of the stacking and the focus return run for an element scope.
+
 ## Waiting on a trigger
 
 Entries that stay open until a measurement, a host report or an upstream change calls for them; each names its

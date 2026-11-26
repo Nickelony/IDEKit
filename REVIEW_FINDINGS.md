@@ -2499,3 +2499,45 @@ blocking.**
 
 - The full solution run and the pack. The commit does not change the version.
 - `CA1822` on `RunCanceledDuringTheDrainAsync` (`ProcessRunnerTests.cs:744`) predates this commit; I only noted it.
+
+## 2026-11-26: 08240ae2a..1e5fefdab
+
+- **F1**, blocker. A window box with no default button focused its first button, so Enter answered it and broke the
+  promise of `MessageBoxDefaultButton.None`; the overlay did the same through its fallback. Fixed in `e0ed62c30`:
+  with no content target and no default button the focus rests on the root of the modal, the window or the overlay,
+  which takes the focus without being a tab stop, and the shared suite pins it in both presentations and engines.
+  The first-control fallback goes with it. `2812d66ba` rewords one banned word that the first commit left in a test
+  helper doc.
+- **F2**, blocker. Closing the owner under an overlay left the task of `ShowAsync` pending forever and kept the owner
+  alive through the handlers. Fixed in `2812d66ba`: the overlay dismisses its session when the owner closes and drops
+  its handlers, and a test closes the owner. A window dismisses its session on owner close in `2d6b379d1`.
+- **F3**, blocker. A session that ended on another thread raised `Ended` there, so the close handlers threw
+  `InvalidOperationException` to the caller and the overlay stayed. Fixed in `2812d66ba`: the presenters capture the
+  dispatcher and hand the close to it, `ModalSession` runs every handler of `Ended` and reports the faults together
+  after the session ended, and the shared suite completes a session from a worker in both presentations and engines.
+- **F4**, should-fix. Out-of-order close of several overlays restored the focus to a detached element, an overlay on a
+  background window captured the keyboard focus of another window, and the lower overlay stayed enabled. Fixed in
+  `6c633781c`: `OverlayScope` keeps the overlays of an owner in order, disables the one below the top, hands what a
+  lower overlay remembered to the one above it when it closes out of order, and restores only an element that is
+  inside the owner and shown, in both engines.
+- **F5**, should-fix. `IModalContent.OnAccepting` was promised before Enter but only the overlay called it. Fixed in
+  `32b16cea5`: the window runs the same step, `ModalButtonBehavior.NotifyAccepting`, on Enter on its way down, and a
+  shared test checks both presentations. The click stays with the `IsDefault` button of the window.
+- **F6**, should-fix. The base for dialogs. (a) WPF `ShowAsync` blocked for a modal window. Fixed in `c574b81e0`: it
+  returns a pending task, the dialog opens from the dispatcher, and `ModalPresenter.Show` is the blocking call that
+  `MessageBoxWindow.Show` and `Prompt` use. (b) No resizing. Fixed in `2d6b379d1`: `CanResize`, `MinWidth` and
+  `MinHeight`, with the fixed window as the default. (c) No close veto. Fixed in `2d6b379d1`: `CanClose`, asked only
+  for a user close while the session is open. There is no Escape path that dismisses a session, because Escape clicks
+  the cancel button and that button answers, so the veto covers the close button, Alt+F4 and the close that a cancel
+  button of a WPF dialog does by itself. (d) A failure while showing left handlers, overlay and scope count behind. Fixed in `5c9140e0e`: the
+  modal takes itself down, the session stays open, and a deferred dialog faults the returned task.
+- **F7**, nit. Several docs were wrong. Fixed in `bbe8fa6e9`: the Tab and arrow claim of the overlay, the reason that an
+  Avalonia dialog never blocks, the focus restore (also in `6c633781c`), the owner rule of an Avalonia window with
+  `IsModal` and no owner, the shrink rule of an oversized Avalonia window and the `Prompt` exception for a window
+  that is not modal. The blocking sentences follow the code in `c574b81e0`.
+- **F8**, nit. The test options cleared `IsModal`, so the Avalonia dialog path never ran under test, and the focus
+  search existed four times. Fixed in `c574b81e0` and `bbe8fa6e9`: the options take `IsModal`, a shared test drives a
+  modal window from inside its loop in both engines without blocking the runner, and an Avalonia suite covers a
+  dialog and a window with no owner. Not changed: the focus search. The two engines need their own tree walk, and
+  the Modal and MessageBox packages cannot share one body, because a package reads no other package's internals
+  and a public helper would add surface that nothing else asks for; each engine of each package keeps its half.
