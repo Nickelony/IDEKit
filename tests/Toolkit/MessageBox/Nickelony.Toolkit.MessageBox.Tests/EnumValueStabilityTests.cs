@@ -45,25 +45,11 @@ public sealed class EnumValueStabilityTests
 	public void MessageBoxOutcome_Member_KeepsItsValue(MessageBoxOutcome member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
-	[DataRow(MessageBoxButtonRoles.None, 0)]
-	[DataRow(MessageBoxButtonRoles.Default, 1)]
-	[DataRow(MessageBoxButtonRoles.Cancel, 2)]
-	public void MessageBoxButtonRoles_Member_KeepsItsValue(MessageBoxButtonRoles member, int value) => Assert.AreEqual(value, (int)member);
-
-	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Automatic, 0)]
-	[DataRow(MessageBoxPresentationMode.Window, 1)]
-	[DataRow(MessageBoxPresentationMode.Overlay, 2)]
-	public void MessageBoxPresentationMode_Member_KeepsItsValue(MessageBoxPresentationMode member, int value) => Assert.AreEqual(value, (int)member);
-
-	[TestMethod]
 	public void TheEnums_HaveNoMemberBeyondThePinnedOnes()
 	{
 		Assert.AreEqual(7, Enum.GetValues<MessageBoxButtons>().Length);
 		Assert.AreEqual(5, Enum.GetValues<MessageBoxIcon>().Length);
 		Assert.AreEqual(4, Enum.GetValues<MessageBoxDefaultButton>().Length);
 		Assert.AreEqual(10, Enum.GetValues<MessageBoxOutcome>().Length);
-		Assert.AreEqual(3, Enum.GetValues<MessageBoxButtonRoles>().Length);
-		Assert.AreEqual(3, Enum.GetValues<MessageBoxPresentationMode>().Length);
 	}
 }

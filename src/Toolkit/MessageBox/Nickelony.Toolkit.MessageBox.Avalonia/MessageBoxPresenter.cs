@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
+using Nickelony.Toolkit.Modal;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
@@ -43,8 +44,8 @@ internal static partial class MessageBoxPresenter
 
 	// A top level that is no window cannot own a dialog, and an application whose lifetime has a single view, such as one on mobile or in a browser,
 	// can open no window, so any presentation shows an overlay there.
-	private static bool UsesOverlay(MessageBoxPresentationMode mode, TopLevel? owner, IApplicationLifetime? lifetime) =>
-		mode == MessageBoxPresentationMode.Overlay || (owner is not Window && (owner is not null || lifetime is ISingleViewApplicationLifetime));
+	private static bool UsesOverlay(ModalPresentationMode mode, TopLevel? owner, IApplicationLifetime? lifetime) =>
+		mode == ModalPresentationMode.Overlay || (owner is not Window && (owner is not null || lifetime is ISingleViewApplicationLifetime));
 
 	private static Window? FindOwner(IApplicationLifetime? lifetime)
 	{

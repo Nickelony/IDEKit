@@ -1,0 +1,21 @@
+#nullable enable
+Nickelony.Toolkit.Modal.ModalButtonRoles
+Nickelony.Toolkit.Modal.ModalButtonRoles.Cancel = 2 -> Nickelony.Toolkit.Modal.ModalButtonRoles
+Nickelony.Toolkit.Modal.ModalButtonRoles.Default = 1 -> Nickelony.Toolkit.Modal.ModalButtonRoles
+Nickelony.Toolkit.Modal.ModalButtonRoles.None = 0 -> Nickelony.Toolkit.Modal.ModalButtonRoles
+Nickelony.Toolkit.Modal.ModalOutcome
+Nickelony.Toolkit.Modal.ModalOutcome.Completed = 1 -> Nickelony.Toolkit.Modal.ModalOutcome
+Nickelony.Toolkit.Modal.ModalOutcome.Dismissed = 2 -> Nickelony.Toolkit.Modal.ModalOutcome
+Nickelony.Toolkit.Modal.ModalOutcome.Unknown = 0 -> Nickelony.Toolkit.Modal.ModalOutcome
+Nickelony.Toolkit.Modal.ModalPresentationMode
+Nickelony.Toolkit.Modal.ModalPresentationMode.Automatic = 0 -> Nickelony.Toolkit.Modal.ModalPresentationMode
+Nickelony.Toolkit.Modal.ModalPresentationMode.Overlay = 2 -> Nickelony.Toolkit.Modal.ModalPresentationMode
+Nickelony.Toolkit.Modal.ModalPresentationMode.Window = 1 -> Nickelony.Toolkit.Modal.ModalPresentationMode
+Nickelony.Toolkit.Modal.ModalSession<TResult>
+Nickelony.Toolkit.Modal.ModalSession<TResult>.Ended -> System.EventHandler?
+Nickelony.Toolkit.Modal.ModalSession<TResult>.IsEnded.get -> bool
+Nickelony.Toolkit.Modal.ModalSession<TResult>.ModalSession(TResult dismissedResult) -> void
+Nickelony.Toolkit.Modal.ModalSession<TResult>.Outcome.get -> Nickelony.Toolkit.Modal.ModalOutcome
+Nickelony.Toolkit.Modal.ModalSession<TResult>.Result.get -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Modal.ModalSession<TResult>.TryComplete(TResult result) -> bool
+Nickelony.Toolkit.Modal.ModalSession<TResult>.TryDismiss() -> bool

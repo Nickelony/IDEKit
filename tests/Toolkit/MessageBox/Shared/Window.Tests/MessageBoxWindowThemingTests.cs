@@ -162,7 +162,7 @@ public sealed class MessageBoxWindowThemingTests
 
 		MessageBoxButton<MessageBoxOutcome>[] buttons =
 		[
-			new(Content: "Save", Outcome: MessageBoxOutcome.Yes, Roles: MessageBoxButtonRoles.Default, StyleKey: "accent big"),
+			new(Content: "Save", Outcome: MessageBoxOutcome.Yes, Roles: ModalButtonRoles.Default, StyleKey: "accent big"),
 			new("Discard", MessageBoxOutcome.No),
 		];
 

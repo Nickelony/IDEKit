@@ -17,10 +17,10 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 public sealed class MessageBoxSingleViewTests
 {
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Automatic)]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void ASingleViewLifetime_ShowsEveryPresentationAsAnOverlayInTheMainView(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Automatic)]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ASingleViewLifetime_ShowsEveryPresentationAsAnOverlayInTheMainView(ModalPresentationMode mode)
 	{
 		using HostWindow host = AvaloniaToolkitTestHost.ShowInHostWindow(new Border());
 
@@ -41,10 +41,10 @@ public sealed class MessageBoxSingleViewTests
 	}
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Automatic)]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void ATopLevelThatIsNoWindow_AsTheOwner_ShowsEveryPresentationAsAnOverlayInIt(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Automatic)]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ATopLevelThatIsNoWindow_AsTheOwner_ShowsEveryPresentationAsAnOverlayInIt(ModalPresentationMode mode)
 	{
 		var owner = new ViewTopLevel();
 
@@ -85,7 +85,7 @@ public sealed class MessageBoxSingleViewTests
 		try
 		{
 			Task<MessageBoxOutcome> outcome = Present(
-				mode: MessageBoxPresentationMode.Automatic,
+				mode: ModalPresentationMode.Automatic,
 				lifetime: null,
 				owner,
 				out MessageBoxContent content
@@ -108,7 +108,7 @@ public sealed class MessageBoxSingleViewTests
 	public void ASingleViewLifetime_WithoutAMainView_ShowsAWindow()
 	{
 		Task<MessageBoxOutcome> outcome = Present(
-			mode: MessageBoxPresentationMode.Overlay,
+			mode: ModalPresentationMode.Overlay,
 			lifetime: CreateSingleView(mainView: null),
 			owner: null,
 			out MessageBoxContent content
@@ -124,7 +124,7 @@ public sealed class MessageBoxSingleViewTests
 	}
 
 	private static Task<MessageBoxOutcome> Present(
-		MessageBoxPresentationMode mode,
+		ModalPresentationMode mode,
 		IApplicationLifetime? lifetime,
 		TopLevel? owner,
 		out MessageBoxContent content

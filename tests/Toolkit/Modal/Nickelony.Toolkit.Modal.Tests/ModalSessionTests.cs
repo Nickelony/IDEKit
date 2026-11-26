@@ -1,0 +1,94 @@
+namespace Nickelony.Toolkit.Modal.Tests;
+
+[TestClass]
+public sealed class ModalSessionTests
+{
+	[TestMethod]
+	public void ANewSession_HasNotEnded_AndItsResultIsPending()
+	{
+		var session = new ModalSession<int>(dismissedResult: -1);
+
+		Assert.IsFalse(session.IsEnded);
+		Assert.AreEqual(ModalOutcome.Unknown, session.Outcome);
+		Assert.IsFalse(session.Result.IsCompleted);
+	}
+
+	[TestMethod]
+	public async Task TryComplete_EndsTheSessionWithTheAnswerOfTheContent()
+	{
+		var session = new ModalSession<int>(dismissedResult: -1);
+
+		Assert.IsTrue(session.TryComplete(7));
+
+		Assert.IsTrue(session.IsEnded);
+		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
+		Assert.AreEqual(7, await session.Result);
+	}
+
+	[TestMethod]
+	public async Task TryDismiss_EndsTheSessionWithTheDismissedResult()
+	{
+		var session = new ModalSession<int>(dismissedResult: -1);
+
+		Assert.IsTrue(session.TryDismiss());
+
+		Assert.AreEqual(ModalOutcome.Dismissed, session.Outcome);
+		Assert.AreEqual(-1, await session.Result);
+	}
+
+	[TestMethod]
+	public async Task TheFirstCallWins_AndEveryLaterCallReportsThatTheSessionHadEnded()
+	{
+		var session = new ModalSession<string?>(dismissedResult: null);
+
+		Assert.IsTrue(session.TryComplete("first"));
+		Assert.IsFalse(session.TryComplete("second"));
+		Assert.IsFalse(session.TryDismiss());
+
+		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
+		Assert.AreEqual("first", await session.Result);
+	}
+
+	[TestMethod]
+	public void ADismissedSession_RefusesALateAnswer()
+	{
+		var session = new ModalSession<int>(dismissedResult: -1);
+
+		Assert.IsTrue(session.TryDismiss());
+		Assert.IsFalse(session.TryComplete(3));
+
+		Assert.AreEqual(ModalOutcome.Dismissed, session.Outcome);
+	}
+
+	[TestMethod]
+	public void Ended_IsRaisedOnce_AfterTheResultIsSet()
+	{
+		var session = new ModalSession<int>(dismissedResult: 0);
+		var raised = new List<(object? Sender, bool ResultWasSet, ModalOutcome Outcome)>();
+
+		session.Ended += (sender, _) => raised.Add((sender, session.Result.IsCompleted, session.Outcome));
+
+		_ = session.TryComplete(1);
+		_ = session.TryComplete(2);
+
+		_ = session.TryDismiss();
+
+		Assert.HasCount(1, raised);
+		Assert.AreSame(session, raised[0].Sender);
+		Assert.IsTrue(raised[0].ResultWasSet);
+		Assert.AreEqual(ModalOutcome.Completed, raised[0].Outcome);
+	}
+
+	[TestMethod]
+	public async Task Ended_ReachesAHandlerThatCompletesTheSessionAgain_WithoutChangingTheAnswer()
+	{
+		var session = new ModalSession<int>(dismissedResult: 0);
+
+		session.Ended += (_, _) => session.TryDismiss();
+
+		Assert.IsTrue(session.TryComplete(5));
+
+		Assert.AreEqual(5, await session.Result);
+		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
+	}
+}

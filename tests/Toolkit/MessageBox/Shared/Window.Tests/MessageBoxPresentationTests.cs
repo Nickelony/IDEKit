@@ -26,15 +26,15 @@ public sealed class MessageBoxPresentationTests
 {
 	private static readonly MessageBoxButton<MessageBoxOutcome>[] s_yesNoCancel =
 	[
-		new("Yes", MessageBoxOutcome.Yes, MessageBoxButtonRoles.Default),
+		new("Yes", MessageBoxOutcome.Yes, ModalButtonRoles.Default),
 		new("No", MessageBoxOutcome.No),
-		new("Cancel", MessageBoxOutcome.Cancel, MessageBoxButtonRoles.Cancel),
+		new("Cancel", MessageBoxOutcome.Cancel, ModalButtonRoles.Cancel),
 	];
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void ABox_AnswersTheOutcomeOfTheButtonThatIsClicked_InEveryPresentation(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ABox_AnswersTheOutcomeOfTheButtonThatIsClicked_InEveryPresentation(ModalPresentationMode mode)
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
 
@@ -53,9 +53,9 @@ public sealed class MessageBoxPresentationTests
 	}
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void ABox_AnswersTheCancelButton_WhenTheCancelKeyIsUsed_InEveryPresentation(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ABox_AnswersTheCancelButton_WhenTheCancelKeyIsUsed_InEveryPresentation(ModalPresentationMode mode)
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
 
@@ -80,7 +80,7 @@ public sealed class MessageBoxPresentationTests
 
 		try
 		{
-			Task<MessageBoxOutcome> outcome = Present(owner, MessageBoxPresentationMode.Window, out MessageBoxContent content);
+			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Window, out MessageBoxContent content);
 
 			Assert.IsNotNull(MessageBoxWindowTestHelpers.WindowOf(content));
 			Assert.IsEmpty(MessageBoxWindowTestHelpers.OverlaysIn(owner));
@@ -102,7 +102,7 @@ public sealed class MessageBoxPresentationTests
 
 		try
 		{
-			Task<MessageBoxOutcome> outcome = Present(owner, MessageBoxPresentationMode.Overlay, out MessageBoxContent content);
+			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Overlay, out MessageBoxContent content);
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
@@ -134,7 +134,7 @@ public sealed class MessageBoxPresentationTests
 
 			Assert.IsTrue(IsEnabled(behind));
 
-			Task<MessageBoxOutcome> outcome = Present(owner, MessageBoxPresentationMode.Overlay, out MessageBoxContent content);
+			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Overlay, out MessageBoxContent content);
 
 			Assert.IsFalse(IsEnabled(behind));
 			Assert.IsTrue(IsEnabled(content.Buttons[0]));
@@ -157,7 +157,7 @@ public sealed class MessageBoxPresentationTests
 
 		try
 		{
-			_ = Present(owner, MessageBoxPresentationMode.Overlay, out MessageBoxContent content);
+			_ = Present(owner, ModalPresentationMode.Overlay, out MessageBoxContent content);
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
@@ -190,7 +190,7 @@ public sealed class MessageBoxPresentationTests
 
 		try
 		{
-			_ = Present(owner, MessageBoxPresentationMode.Overlay, out _);
+			_ = Present(owner, ModalPresentationMode.Overlay, out _);
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
@@ -216,7 +216,7 @@ public sealed class MessageBoxPresentationTests
 
 		try
 		{
-			Task<MessageBoxOutcome> outcome = Present(owner, MessageBoxPresentationMode.Overlay, out _);
+			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Overlay, out _);
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
@@ -246,7 +246,7 @@ public sealed class MessageBoxPresentationTests
 
 		try
 		{
-			_ = Present(owner, MessageBoxPresentationMode.Overlay, out _);
+			_ = Present(owner, ModalPresentationMode.Overlay, out _);
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
@@ -268,7 +268,7 @@ public sealed class MessageBoxPresentationTests
 
 		try
 		{
-			Task<MessageBoxOutcome> outcome = Present(owner, MessageBoxPresentationMode.Overlay, out _);
+			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Overlay, out _);
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
@@ -294,7 +294,7 @@ public sealed class MessageBoxPresentationTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = MessageBoxPresentationMode.Overlay,
+					Presentation = ModalPresentationMode.Overlay,
 				},
 
 				buttons: MessageBoxButtonFactory.Create(MessageBoxButtons.YesNo),
@@ -325,7 +325,7 @@ public sealed class MessageBoxPresentationTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = MessageBoxPresentationMode.Overlay,
+					Presentation = ModalPresentationMode.Overlay,
 					ConfigureContent = content => content.Resources[MessageBoxResourceKeys.MessageBoxContentBackground] = ColorBrush(),
 				},
 
@@ -341,7 +341,7 @@ public sealed class MessageBoxPresentationTests
 		}
 	}
 
-	private static Task<MessageBoxOutcome> Present(Window owner, MessageBoxPresentationMode mode, out MessageBoxContent content)
+	private static Task<MessageBoxOutcome> Present(Window owner, ModalPresentationMode mode, out MessageBoxContent content)
 	{
 		return MessageBoxWindowTestHelpers.PresentAsync(
 			owner,

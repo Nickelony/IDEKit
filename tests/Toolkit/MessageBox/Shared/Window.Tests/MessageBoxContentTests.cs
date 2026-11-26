@@ -369,8 +369,8 @@ public sealed class MessageBoxContentTests
 		content.SetButtons(
 			new MessageBoxButton<SaveKind>[]
 			{
-				new("Save", SaveKind.Save, MessageBoxButtonRoles.Default),
-				new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel),
+				new("Save", SaveKind.Save, ModalButtonRoles.Default),
+				new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel),
 			},
 
 			answers.Add
@@ -398,7 +398,7 @@ public sealed class MessageBoxContentTests
 		withCancel.CloseHost = () => closed = true;
 
 		withCancel.SetButtons(
-			new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel) },
+			new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel) },
 			answers.Add
 		);
 
@@ -438,7 +438,7 @@ public sealed class MessageBoxContentTests
 			new MessageBoxButton<MessageBoxOutcome>[]
 			{
 				new("Yes", MessageBoxOutcome.Yes),
-				new("No", MessageBoxOutcome.No, MessageBoxButtonRoles.Default),
+				new("No", MessageBoxOutcome.No, ModalButtonRoles.Default),
 			},
 
 			_ => { }

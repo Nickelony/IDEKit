@@ -118,7 +118,7 @@ public sealed class MessageBoxWindowShowTests
 	[TestMethod]
 	public void Show_WithTheHostsButtons_ReturnsTheOutcomeOfTheHost_AndReadsTheDefaultOptions()
 	{
-		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, MessageBoxButtonRoles.Default), new("Discard", SaveKind.Discard)];
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, ModalButtonRoles.Default), new("Discard", SaveKind.Discard)];
 
 		UsingDefault(
 			Quiet() with
@@ -172,7 +172,7 @@ public sealed class MessageBoxWindowShowTests
 	[TestMethod]
 	public void Show_WithTheHostsButtons_ClosedWithoutAChoice_ReturnsTheOutcomeOfTheCancelButton_OrTheDefaultValue()
 	{
-		MessageBoxButton<SaveKind>[] withCancel = [new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel)];
+		MessageBoxButton<SaveKind>[] withCancel = [new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel)];
 		MessageBoxButton<SaveKind>[] withoutCancel = [new("Save", SaveKind.Save)];
 
 		(SaveKind answered, _) = Run(
@@ -194,7 +194,7 @@ public sealed class MessageBoxWindowShowTests
 	[TestMethod]
 	public void Show_WithTheHostsButtonsAndOptions_ReadsTheOptionsOfTheCall()
 	{
-		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, MessageBoxButtonRoles.Cancel)];
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, ModalButtonRoles.Cancel)];
 
 		(SaveKind outcome, Snapshot snapshot) = Run(
 			owner =>

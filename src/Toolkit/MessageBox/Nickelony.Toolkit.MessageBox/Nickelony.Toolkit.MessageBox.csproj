@@ -4,4 +4,8 @@
 		<PackageTags>messagebox;dialog;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
+	</ItemGroup>
 </Project>

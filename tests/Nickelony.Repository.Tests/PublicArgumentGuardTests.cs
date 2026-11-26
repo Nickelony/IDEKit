@@ -100,6 +100,11 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
+			"src/Toolkit/Modal/Nickelony.Toolkit.Modal/ModalSession.cs: ModalSession..ctor(dismissedResult)",
+			"The session hands the dismissed result back as given, so a null is the answer of a modal whose result type has no value for a close."
+		),
+
+		(
 			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Callbacks/CallbackContainment.cs: CallbackContainment.Invoke(fallbackValue)",
 			"The method returns the fallback as given, so a null fallback is a valid result."
 		),

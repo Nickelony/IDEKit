@@ -71,7 +71,7 @@ public sealed class MessageBoxWindowDefaultOptionsTests
 				ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
 			};
 
-			MessageBoxButton<MessageBoxOutcome>[] buttons = [new("Go", MessageBoxOutcome.OK, MessageBoxButtonRoles.Cancel)];
+			MessageBoxButton<MessageBoxOutcome>[] buttons = [new("Go", MessageBoxOutcome.OK, ModalButtonRoles.Cancel)];
 
 			(Snapshot snapshot, MessageBoxOutcome outcome) = MessageBoxWindowTestHelpers.ShowAndRead(
 				owner => MessageBoxWindow.ShowAsync(owner, message: "Text", caption: "Caption", icon: MessageBoxIcon.None, buttons),

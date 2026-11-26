@@ -10,7 +10,7 @@ public sealed class MessageBoxButtonFactoryTests
 			.. MessageBoxButtonFactory
 				.Create(buttons, defaultButton)
 				.Select(button =>
-					$"{button.Content}:{button.Outcome}:{(button.Roles.HasFlag(MessageBoxButtonRoles.Default) ? "D" : "")}{(button.Roles.HasFlag(MessageBoxButtonRoles.Cancel) ? "C" : "")}"
+					$"{button.Content}:{button.Outcome}:{(button.Roles.HasFlag(ModalButtonRoles.Default) ? "D" : "")}{(button.Roles.HasFlag(ModalButtonRoles.Cancel) ? "C" : "")}"
 				),
 		];
 	}
@@ -36,14 +36,14 @@ public sealed class MessageBoxButtonFactoryTests
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNoCancel, defaultButton);
 
 		for (int index = 0; index < buttons.Count; index++)
-			Assert.AreEqual(index == position, buttons[index].Roles.HasFlag(MessageBoxButtonRoles.Default), $"button {index}");
+			Assert.AreEqual(index == position, buttons[index].Roles.HasFlag(ModalButtonRoles.Default), $"button {index}");
 	}
 
 	[TestMethod]
 	public void Create_NoDefaultButton_GivesNoButtonTheDefaultRole()
 	{
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNoCancel);
-		Assert.IsFalse(buttons.Any(button => button.Roles.HasFlag(MessageBoxButtonRoles.Default)));
+		Assert.IsFalse(buttons.Any(button => button.Roles.HasFlag(ModalButtonRoles.Default)));
 	}
 
 	[TestMethod]
@@ -54,14 +54,14 @@ public sealed class MessageBoxButtonFactoryTests
 			MessageBoxDefaultButton.Button3
 		);
 
-		Assert.IsFalse(buttons.Any(button => button.Roles.HasFlag(MessageBoxButtonRoles.Default)));
+		Assert.IsFalse(buttons.Any(button => button.Roles.HasFlag(ModalButtonRoles.Default)));
 	}
 
 	[TestMethod]
 	public void Create_TheOnlyOKButtonIsBothTheDefaultAndTheCancelButton()
 	{
 		MessageBoxButton<MessageBoxOutcome> button = MessageBoxButtonFactory.Create(MessageBoxButtons.OK, MessageBoxDefaultButton.Button1).Single();
-		Assert.AreEqual(MessageBoxButtonRoles.Default | MessageBoxButtonRoles.Cancel, button.Roles);
+		Assert.AreEqual(ModalButtonRoles.Default | ModalButtonRoles.Cancel, button.Roles);
 	}
 
 	[TestMethod]
@@ -74,7 +74,7 @@ public sealed class MessageBoxButtonFactoryTests
 	{
 		MessageBoxButton<MessageBoxOutcome> cancel = MessageBoxButtonFactory
 			.Create(set)
-			.Single(button => button.Roles.HasFlag(MessageBoxButtonRoles.Cancel));
+			.Single(button => button.Roles.HasFlag(ModalButtonRoles.Cancel));
 
 		Assert.AreEqual(expected, cancel.Outcome);
 	}
@@ -83,7 +83,7 @@ public sealed class MessageBoxButtonFactoryTests
 	[DataRow(MessageBoxButtons.YesNo)]
 	[DataRow(MessageBoxButtons.AbortRetryIgnore)]
 	public void Create_ASetWithoutACancelButton_GivesNoButtonTheCancelRole(MessageBoxButtons set) =>
-		Assert.IsFalse(MessageBoxButtonFactory.Create(set).Any(button => button.Roles.HasFlag(MessageBoxButtonRoles.Cancel)));
+		Assert.IsFalse(MessageBoxButtonFactory.Create(set).Any(button => button.Roles.HasFlag(ModalButtonRoles.Cancel)));
 
 	[TestMethod]
 	public void Create_TheLabelsReplaceTheTextsOfTheButtons()
@@ -137,13 +137,13 @@ public sealed class MessageBoxButtonFactoryTests
 		var button = new MessageBoxButton<MessageBoxOutcome>(
 			Content: "Save",
 			Outcome: MessageBoxOutcome.Yes,
-			Roles: MessageBoxButtonRoles.Default,
+			Roles: ModalButtonRoles.Default,
 			StyleKey: "accent"
 		);
 
 		Assert.AreEqual("Save", button.Content);
 		Assert.AreEqual(MessageBoxOutcome.Yes, button.Outcome);
-		Assert.AreEqual(MessageBoxButtonRoles.Default, button.Roles);
+		Assert.AreEqual(ModalButtonRoles.Default, button.Roles);
 		Assert.AreEqual("accent", button.StyleKey);
 	}
 }

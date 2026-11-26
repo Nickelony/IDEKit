@@ -14,6 +14,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
+		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
 		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 	</ItemGroup>
 

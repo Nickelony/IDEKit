@@ -53,7 +53,7 @@ MessageBoxOutcome answer = MessageBoxWindow.Show(
 - **`Show` and `ShowAsync` answer the same.** `Show` returns the result of the task of `ShowAsync`, which is complete
   when the dialog returns, so the owner rule, the options, the roles and the argument checks cannot differ between the two.
 - **`Show` shows a window only.** A window can run a modal loop on the thread of its caller and an overlay cannot, so
-  `Show` throws `InvalidOperationException` for options that select `MessageBoxPresentationMode.Overlay`.
+  `Show` throws `InvalidOperationException` for options that select `ModalPresentationMode.Overlay`.
 - **Avalonia has `ShowAsync` only.** An Avalonia dialog cannot block its thread, because the loop that shows it runs on
   that thread, so a caller awaits the task.
 - **The owner is a WPF `Window`, or a native window handle.** A host whose owner is not a WPF window, such as a WinForms
@@ -72,7 +72,7 @@ gives each preset button the keys it answers, and the box answers by those roles
 
 - **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered.
 - **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any
-  struct, usually an enum, the `MessageBoxButtonRoles` and an optional style key.
+  struct, usually an enum, the `ModalButtonRoles` and an optional style key.
 - **A box that closes without a choice answers the cancel button's outcome.** That is the outcome of the
   button with the cancel role, or `default` when no button has that role.
 - **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
@@ -215,7 +215,7 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
     message: "Delete the file?",
     buttons: MessageBoxButtons.YesNo,
     icon: MessageBoxIcon.Warning,
-    options: MessageBoxWindow.DefaultOptions with { Presentation = MessageBoxPresentationMode.Overlay });
+    options: MessageBoxWindow.DefaultOptions with { Presentation = ModalPresentationMode.Overlay });
 ```
 
 - **The record is immutable.** A `with` expression copies it, so a box that is open keeps the options it started with and
@@ -406,7 +406,7 @@ MessageBoxOutcome result = MessageBoxWindow.Show(
 - **The outcome type is a choice.** `MessageBoxOutcome` has `Yes`, `No` and `Continue`, and a host that prefers its own
   enum passes it as the outcome type of the buttons.
 - **Roles are optional.** A set of buttons without a cancel role answers the default value of the outcome type when the
-  box closes without a choice; give one button `MessageBoxButtonRoles.Cancel` to answer Escape.
+  box closes without a choice; give one button `ModalButtonRoles.Cancel` to answer Escape.
 
 ## What stays out
 

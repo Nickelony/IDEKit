@@ -31,6 +31,8 @@ using Nickelony.Toolkit.DragAndDrop.Wpf;
 using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
+using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.QuickPick.Wpf;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
@@ -1833,11 +1835,11 @@ internal sealed class SampleWindow : Window
 				break;
 
 			case SampleDialogKind.MessageBoxInWindow:
-				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Window);
+				await ShowSampleMessageBoxAsync(ModalPresentationMode.Window);
 				break;
 
 			case SampleDialogKind.MessageBoxAsOverlay:
-				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Overlay);
+				await ShowSampleMessageBoxAsync(ModalPresentationMode.Overlay);
 				break;
 
 			case SampleDialogKind.MessageBoxWithPrompt:
@@ -1851,11 +1853,11 @@ internal sealed class SampleWindow : Window
 	}
 
 	// The hook of the call narrows the wrap width of this one box, which shows how a call reaches the content of a box.
-	private async Task ShowSampleMessageBoxAsync(MessageBoxPresentationMode presentation)
+	private async Task ShowSampleMessageBoxAsync(ModalPresentationMode presentation)
 	{
 		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 			owner: this,
-			message: $"Save the changes to Sample.cs? This box shows as {(presentation == MessageBoxPresentationMode.Overlay ? "an overlay in the window" : "a window")}.",
+			message: $"Save the changes to Sample.cs? This box shows as {(presentation == ModalPresentationMode.Overlay ? "an overlay in the window" : "a window")}.",
 			caption: "Unsaved changes",
 			buttons: MessageBoxButtons.YesNoCancel,
 			icon: MessageBoxIcon.Question,

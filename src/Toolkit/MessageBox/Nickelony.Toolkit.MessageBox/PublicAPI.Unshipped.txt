@@ -2,21 +2,17 @@
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Content.get -> object!
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Content.init -> void
-Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Deconstruct(out object! Content, out TOutcome Outcome, out Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles Roles, out string? StyleKey) -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Deconstruct(out object! Content, out TOutcome Outcome, out Nickelony.Toolkit.Modal.ModalButtonRoles Roles, out string? StyleKey) -> void
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Equals(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> other) -> bool
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.MessageBoxButton() -> void
-Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.MessageBoxButton(object! Content, TOutcome Outcome, Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles Roles = Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.None, string? StyleKey = null) -> void
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.MessageBoxButton(object! Content, TOutcome Outcome, Nickelony.Toolkit.Modal.ModalButtonRoles Roles = Nickelony.Toolkit.Modal.ModalButtonRoles.None, string? StyleKey = null) -> void
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Outcome.get -> TOutcome
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Outcome.init -> void
-Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Roles.get -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
+Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Roles.get -> Nickelony.Toolkit.Modal.ModalButtonRoles
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Roles.init -> void
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.StyleKey.get -> string?
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.StyleKey.init -> void
 Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory
-Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
-Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.Cancel = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
-Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.Default = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
-Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles.None = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxButtonRoles
 Nickelony.Toolkit.MessageBox.MessageBoxButtons
 Nickelony.Toolkit.MessageBox.MessageBoxButtons.AbortRetryIgnore = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
 Nickelony.Toolkit.MessageBox.MessageBoxButtons.CancelTryContinue = 6 -> Nickelony.Toolkit.MessageBox.MessageBoxButtons
@@ -69,10 +65,6 @@ Nickelony.Toolkit.MessageBox.MessageBoxOutcome.OK = 1 -> Nickelony.Toolkit.Messa
 Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Retry = 4 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
 Nickelony.Toolkit.MessageBox.MessageBoxOutcome.TryAgain = 8 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
 Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Yes = 6 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
-Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
-Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Automatic = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
-Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Overlay = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
-Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Window = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions!
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.ClearLabel.get -> string!

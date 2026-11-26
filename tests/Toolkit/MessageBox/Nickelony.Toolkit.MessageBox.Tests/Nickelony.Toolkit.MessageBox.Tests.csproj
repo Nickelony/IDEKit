@@ -17,5 +17,6 @@
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.Toolkit.Modal" />
 	</ItemGroup>
 </Project>

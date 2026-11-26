@@ -256,6 +256,7 @@ names the package a common host references. Each package name links to its folde
 | **Processes** (no editor) | [`Nickelony.Toolkit.Subprocess`](src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/), [`Nickelony.Toolkit.Subprocess.Windows`](src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows/) | A batch process runner with a child-process lifetime guard and the read of the login-shell environment, and the Windows job object that guard builds on, for any application. |
 | **Text diff** (no editor) | [`Nickelony.Toolkit.TextDiff`](src/Toolkit/Nickelony.Toolkit.TextDiff/) | A line diff with a word diff, hunks to stage or revert and a three-way merge, for any application. |
 | **Colors** (no editor) | [`Nickelony.Toolkit.ColorSpaces`](src/Toolkit/Nickelony.Toolkit.ColorSpaces/) | An ARGB color value with hexadecimal parsing and blending and the RGB, HSV and HSL models that a color picker edits, for any application. |
+| **Modal** (UI-framework-neutral) | [`Nickelony.Toolkit.Modal`](src/Toolkit/Modal/Nickelony.Toolkit.Modal/) | The contract of a modal surface for any application: the keys a button answers, where a modal shows, the session that carries its answer and how it ended, which the message box and every other content of a modal share. |
 | **Message box** (UI-framework-neutral, WPF and Avalonia) | [`Nickelony.Toolkit.MessageBox`](src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox/), [`Nickelony.Toolkit.MessageBox.Wpf`](src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf/), [`Nickelony.Toolkit.MessageBox.Avalonia`](src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia/) | The preset button sets, icons and outcomes of the Windows message box and the host's own buttons, with a WPF and an Avalonia message box that show in a window or as an overlay in the owner window, answer by the same keys, take one options record for the texts, images and presentation, and look as a lookless content control with a Light, Dark and high-contrast theme. |
 | **Spaced panels** (WPF) | [`Nickelony.Toolkit.SpacedPanels.Wpf`](src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/) | A grid, stack panel, dock panel, uniform grid and wrap panel for WPF whose spacing properties, defaults and gaps match the native spacing of the Avalonia 12 panels, and the Avalonia string shorthand for the grid definitions. |
 | **Drag and drop** (UI-framework-neutral) | [`Nickelony.Toolkit.DragAndDrop`](src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop/), [`Nickelony.Toolkit.DragAndDrop.Wpf`](src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Wpf/), [`Nickelony.Toolkit.DragAndDrop.Avalonia`](src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Avalonia/) | The core of drag and drop for any control: the session and payload of a drag, a hub that connects sources and targets, the coordinators that decide an effect, an indicator and the work of a drop, and the policies of a source and a target, with the WPF and Avalonia calls of the drag of the system, the reading of a drop, the lookless drop line, drop highlight and drop hint, and the preview that follows the pointer. |
@@ -393,10 +394,13 @@ Toolkit color picker packages:
   Toolkit.ColorPicker.Wpf               -> Toolkit.ColorPicker, Toolkit.ColorSpaces, Toolkit.Theming.Wpf (WPF)
   Toolkit.ColorPicker.Avalonia          -> Toolkit.ColorPicker, Toolkit.ColorSpaces, Toolkit.Theming.Avalonia, Avalonia
 
+Toolkit modal package:
+  Toolkit.Modal                         no references
+
 Toolkit message box packages:
-  Toolkit.MessageBox                    no references
-  Toolkit.MessageBox.Wpf                -> Toolkit.MessageBox, Toolkit.SpacedPanels.Wpf, Toolkit.Theming.Wpf (WPF)
-  Toolkit.MessageBox.Avalonia           -> Toolkit.MessageBox, Toolkit.Theming.Avalonia, Avalonia
+  Toolkit.MessageBox                    -> Toolkit.Modal
+  Toolkit.MessageBox.Wpf                -> Toolkit.MessageBox, Toolkit.Modal, Toolkit.SpacedPanels.Wpf, Toolkit.Theming.Wpf (WPF)
+  Toolkit.MessageBox.Avalonia           -> Toolkit.MessageBox, Toolkit.Modal, Toolkit.Theming.Avalonia, Avalonia
 
 Toolkit theming packages:
   Toolkit.Theming                       no references

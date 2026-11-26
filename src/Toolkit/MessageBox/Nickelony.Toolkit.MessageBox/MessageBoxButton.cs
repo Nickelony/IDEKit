@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Modal;
+
 namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>One button of a message box and the outcome a click on it answers with.</summary>
@@ -14,7 +16,7 @@ namespace Nickelony.Toolkit.MessageBox;
 public readonly record struct MessageBoxButton<TOutcome>(
 	object Content,
 	TOutcome Outcome,
-	MessageBoxButtonRoles Roles = MessageBoxButtonRoles.None,
+	ModalButtonRoles Roles = ModalButtonRoles.None,
 	string? StyleKey = null
 )
 	where TOutcome : struct;

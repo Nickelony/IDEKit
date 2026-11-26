@@ -28,8 +28,8 @@ public sealed class MessageBoxInputTests
 {
 	private static readonly MessageBoxButton<MessageBoxOutcome>[] s_okCancel =
 	[
-		new("OK", MessageBoxOutcome.OK, MessageBoxButtonRoles.Default),
-		new("Cancel", MessageBoxOutcome.Cancel, MessageBoxButtonRoles.Cancel),
+		new("OK", MessageBoxOutcome.OK, ModalButtonRoles.Default),
+		new("Cancel", MessageBoxOutcome.Cancel, ModalButtonRoles.Cancel),
 	];
 
 	[TestMethod]
@@ -102,7 +102,7 @@ public sealed class MessageBoxInputTests
 			new MessageBoxButton<MessageBoxOutcome>[]
 			{
 				new("OK", MessageBoxOutcome.OK),
-				new("Cancel", MessageBoxOutcome.Cancel, MessageBoxButtonRoles.Cancel),
+				new("Cancel", MessageBoxOutcome.Cancel, ModalButtonRoles.Cancel),
 			},
 
 			_ => { }
@@ -197,9 +197,9 @@ public sealed class MessageBoxInputTests
 	}
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void AHostFormOfTwoFields_ValidatesAndReturns_InEveryPresentation(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void AHostFormOfTwoFields_ValidatesAndReturns_InEveryPresentation(ModalPresentationMode mode)
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
 
@@ -245,9 +245,9 @@ public sealed class MessageBoxInputTests
 	}
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void TheControlOfTheHost_LeavesTheBoxWhenTheBoxAnswers_SoAnotherBoxCanShowItAgain(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void TheControlOfTheHost_LeavesTheBoxWhenTheBoxAnswers_SoAnotherBoxCanShowItAgain(ModalPresentationMode mode)
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
 
@@ -392,7 +392,7 @@ public sealed class MessageBoxInputTests
 
 			options: MessageBoxWindowOptions.Default with
 			{
-				Presentation = MessageBoxPresentationMode.Overlay,
+				Presentation = ModalPresentationMode.Overlay,
 			},
 
 			buttons: s_okCancel,

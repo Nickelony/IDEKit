@@ -58,6 +58,7 @@
 		<ProjectReference Include="..\..\src\Toolkit\ColorPicker\Nickelony.Toolkit.ColorPicker.Avalonia\Nickelony.Toolkit.ColorPicker.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\MessageBox\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\MessageBox\Nickelony.Toolkit.MessageBox.Avalonia\Nickelony.Toolkit.MessageBox.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Modal\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Theming\Nickelony.Toolkit.Theming\Nickelony.Toolkit.Theming.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />

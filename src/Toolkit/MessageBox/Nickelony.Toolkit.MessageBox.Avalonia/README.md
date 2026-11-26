@@ -46,7 +46,7 @@ await MessageBoxWindow.ShowAsync(
     buttons: MessageBoxButtons.YesNo,
     options: MessageBoxWindow.DefaultOptions with
     {
-        Presentation = MessageBoxPresentationMode.Overlay,
+        Presentation = ModalPresentationMode.Overlay,
         ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
     });
 ```

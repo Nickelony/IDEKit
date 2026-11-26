@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Modal;
+
 namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>Creates the buttons of a preset set, with the keys each one answers.</summary>
@@ -71,10 +73,10 @@ public static class MessageBoxButtonFactory
 			(string text, MessageBoxOutcome outcome) = entries[index];
 
 			bool isDefault = index == (int)defaultButton;
-			MessageBoxButtonRoles roles = isDefault ? MessageBoxButtonRoles.Default : MessageBoxButtonRoles.None;
+			ModalButtonRoles roles = isDefault ? ModalButtonRoles.Default : ModalButtonRoles.None;
 
 			if (outcome == MessageBoxOutcome.Cancel || buttons == MessageBoxButtons.OK)
-				roles |= MessageBoxButtonRoles.Cancel;
+				roles |= ModalButtonRoles.Cancel;
 
 			created[index] = new MessageBoxButton<MessageBoxOutcome>(Content: text, outcome, roles);
 		}

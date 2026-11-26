@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral contract of a modal surface: the keys a button answers, where a modal shows, the session that carries its answer, and how it ended.</Description>
+		<PackageTags>modal;dialog;overlay;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+</Project>

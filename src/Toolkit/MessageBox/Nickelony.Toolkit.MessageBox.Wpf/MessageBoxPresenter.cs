@@ -5,6 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Nickelony.Toolkit.Modal;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
@@ -46,7 +47,7 @@ internal static partial class MessageBoxPresenter
 		SystemSound? sound = ChooseSound(icon, options);
 
 		if (
-			options.Presentation == MessageBoxPresentationMode.Overlay
+			options.Presentation == ModalPresentationMode.Overlay
 			&& chosenOwner is not null
 			&& TryShowOverlay(owner: chosenOwner, content, caption, sound)
 		)

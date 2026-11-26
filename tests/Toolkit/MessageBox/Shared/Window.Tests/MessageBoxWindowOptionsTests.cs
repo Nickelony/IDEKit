@@ -78,12 +78,12 @@ public sealed class MessageBoxWindowOptionsTests
 	[TestMethod]
 	public void With_CopiesTheOptionsAndLeavesTheOriginalAlone()
 	{
-		MessageBoxWindowOptions changed = s_default with { ShowInTaskbar = true, Presentation = MessageBoxPresentationMode.Overlay };
+		MessageBoxWindowOptions changed = s_default with { ShowInTaskbar = true, Presentation = ModalPresentationMode.Overlay };
 
 		Assert.IsTrue(changed.ShowInTaskbar);
-		Assert.AreEqual(MessageBoxPresentationMode.Overlay, changed.Presentation);
+		Assert.AreEqual(ModalPresentationMode.Overlay, changed.Presentation);
 		Assert.IsFalse(s_default.ShowInTaskbar);
-		Assert.AreEqual(MessageBoxPresentationMode.Automatic, s_default.Presentation);
+		Assert.AreEqual(ModalPresentationMode.Automatic, s_default.Presentation);
 	}
 
 	[TestMethod]
@@ -93,7 +93,7 @@ public sealed class MessageBoxWindowOptionsTests
 	public void AnEnumOption_ThatIsNotDefined_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = s_default with { WindowStartupLocation = (WindowStartupLocation)99 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = s_default with { Presentation = (MessageBoxPresentationMode)99 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = s_default with { Presentation = (ModalPresentationMode)99 });
 	}
 
 	private static Action<object?> Is(object? expected) => actual => Assert.AreEqual(expected, actual);
@@ -103,7 +103,7 @@ public sealed class MessageBoxWindowOptionsTests
 		Dictionary<string, Action<object?>> expected = new(StringComparer.Ordinal)
 		{
 			[nameof(MessageBoxWindowOptions.Labels)] = actual => Assert.AreSame(MessageBoxLabels.Default, actual),
-			[nameof(MessageBoxWindowOptions.Presentation)] = Is(MessageBoxPresentationMode.Automatic),
+			[nameof(MessageBoxWindowOptions.Presentation)] = Is(ModalPresentationMode.Automatic),
 			[nameof(MessageBoxWindowOptions.CustomIcon)] = Is(null),
 			[nameof(MessageBoxWindowOptions.QuestionIconOverride)] = Is(null),
 			[nameof(MessageBoxWindowOptions.ErrorIconOverride)] = Is(null),

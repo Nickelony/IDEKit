@@ -50,6 +50,8 @@ command and a runnable example.
 - To rank a list of names by a typed query, read the [fuzzy matching guide](FuzzyMatchingGuide.md).
 - To compare two texts line by line and word by word, stage or revert one change, or merge two edits of one base text,
   read the [text diff guide](TextDiffGuide.md).
+- To show any content in a window or as a layer inside the window of its owner, with the same keys and the same
+  answer in WPF and Avalonia, read the [modal guide](ModalGuide.md).
 - To ask one question with a message box in WPF or Avalonia, with the same answers in both, read the
   [message box guide](MessageBoxGuide.md).
 - To let the user choose a color from a square, sliders, fields and swatches, in a popup or inline, with a live change and a

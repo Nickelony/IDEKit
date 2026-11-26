@@ -2,6 +2,7 @@ using System.Media;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Nickelony.Toolkit.Modal;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
@@ -158,7 +159,7 @@ public sealed partial class MessageBoxWindow
 	// An overlay cannot run a modal loop on the thread of its caller, so the blocking call is a window only.
 	private static void RejectOverlay(MessageBoxWindowOptions? options)
 	{
-		if ((options ?? DefaultOptions).Presentation == MessageBoxPresentationMode.Overlay)
+		if ((options ?? DefaultOptions).Presentation == ModalPresentationMode.Overlay)
 			throw new InvalidOperationException("The overlay presentation shows through ShowAsync only; Show blocks on a modal window.");
 	}
 

@@ -1,8 +1,8 @@
-namespace Nickelony.Toolkit.MessageBox;
+namespace Nickelony.Toolkit.Modal;
 
-/// <summary>The keys a button answers, which a window maps to its default and cancel buttons.</summary>
+/// <summary>The keys a button answers, which a modal maps to its default and cancel buttons.</summary>
 [Flags]
-public enum MessageBoxButtonRoles
+public enum ModalButtonRoles
 {
 	/// <summary>The button answers no key.</summary>
 	None = 0,

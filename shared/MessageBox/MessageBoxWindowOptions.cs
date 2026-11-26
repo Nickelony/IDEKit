@@ -1,5 +1,6 @@
 #if AVALONIA
 using Avalonia.Controls;
+using Nickelony.Toolkit.Modal;
 using IconImage = Avalonia.Media.IImage;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
@@ -7,6 +8,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 #else
 using System.Media;
 using System.Windows;
+using Nickelony.Toolkit.Modal;
 using IconImage = System.Windows.Media.ImageSource;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -35,7 +37,7 @@ public sealed record MessageBoxWindowOptions
 {
 	private MessageBoxLabels _labels = MessageBoxLabels.Default;
 	private WindowStartupLocation _windowStartupLocation = WindowStartupLocation.CenterOwner;
-	private MessageBoxPresentationMode _presentation = MessageBoxPresentationMode.Automatic;
+	private ModalPresentationMode _presentation = ModalPresentationMode.Automatic;
 
 	/// <summary>The options with the default of every option.</summary>
 	public static MessageBoxWindowOptions Default { get; } = new();
@@ -50,15 +52,15 @@ public sealed record MessageBoxWindowOptions
 
 	/// <summary>
 	/// Where the box shows: in a window of its own, or in the overlay layer of its owner;
-	/// defaults to <see cref="MessageBoxPresentationMode.Automatic"/>.
+	/// defaults to <see cref="ModalPresentationMode.Automatic"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined mode.</exception>
 	/// <remarks>
 	/// The settings that name a window
-	/// apply to the <see cref="MessageBoxPresentationMode.Window"/> mode only. An overlay centers itself in the owner,
+	/// apply to the <see cref="ModalPresentationMode.Window"/> mode only. An overlay centers itself in the owner,
 	/// which is the given owner, the active window, then the main window or the single view.
 	/// </remarks>
-	public MessageBoxPresentationMode Presentation
+	public ModalPresentationMode Presentation
 	{
 		get => _presentation;
 		init =>

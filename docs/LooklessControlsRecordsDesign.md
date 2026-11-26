@@ -91,7 +91,7 @@ The options record keeps what a box says and does. The look moves to the content
 
 ### 10.2 Presentation
 
-A box has one content and two ways to show it. `MessageBoxPresentationMode` has the members `Automatic`,
+A box has one content and two ways to show it. `ModalPresentationMode` has the members `Automatic`,
 `Window` and `Overlay`, and the `Presentation` member of `MessageBoxWindowOptions` selects one.
 
 - **`Window` shows the content in an OS window**, `MessageBoxWindow`. It is the only mode with the synchronous

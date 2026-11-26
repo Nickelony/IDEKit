@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Element = Avalonia.Controls.Control;
 using PathShape = Avalonia.Controls.Shapes.Path;
@@ -18,6 +19,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
 using PathShape = System.Windows.Shapes.Path;
@@ -137,7 +139,7 @@ public sealed partial class MessageBoxContent
 
 		foreach (MessageBoxButton<TOutcome> definition in buttons)
 		{
-			if (definition.Roles.HasFlag(MessageBoxButtonRoles.Cancel))
+			if (definition.Roles.HasFlag(ModalButtonRoles.Cancel))
 				cancel ??= definition.Outcome;
 
 			MessageBoxButton<TOutcome> captured = definition;
@@ -152,7 +154,7 @@ public sealed partial class MessageBoxContent
 				Answer(captured.Outcome, closeHost: true);
 			};
 
-			if (captured.Roles.HasFlag(MessageBoxButtonRoles.Default))
+			if (captured.Roles.HasFlag(ModalButtonRoles.Default))
 				DefaultButton ??= button;
 
 			_buttons.Add(button);
@@ -464,13 +466,13 @@ public sealed partial class MessageBoxContent
 	}
 #endif // AVALONIA
 
-	private Button CreateButton(object content, MessageBoxButtonRoles roles, string? styleKey)
+	private Button CreateButton(object content, ModalButtonRoles roles, string? styleKey)
 	{
 		var button = new Button
 		{
 			Content = content,
-			IsDefault = roles.HasFlag(MessageBoxButtonRoles.Default),
-			IsCancel = roles.HasFlag(MessageBoxButtonRoles.Cancel),
+			IsDefault = roles.HasFlag(ModalButtonRoles.Default),
+			IsCancel = roles.HasFlag(ModalButtonRoles.Cancel),
 		};
 
 		ApplyButtonMetrics(button);

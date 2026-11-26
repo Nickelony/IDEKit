@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package has no UI dependency. [`Nickelony.Toolkit.MessageBox.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf/README.md) and [`Nickelony.Toolkit.MessageBox.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia/README.md) show the window.
+The package has no UI dependency and takes the button roles from `Nickelony.Toolkit.Modal`. [`Nickelony.Toolkit.MessageBox.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf/README.md) and [`Nickelony.Toolkit.MessageBox.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia/README.md) show the window.
 
 ## Getting started
 
@@ -39,7 +39,7 @@ buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNo, labels: labels
 - **A host's own buttons answer the host's own outcome type.** `MessageBoxButton<TOutcome>` takes any struct, usually an enum, and a closed window answers the outcome of the button with the cancel role, or `default` when no button has that role.
 - **The names are those of the Windows message box.** `MessageBoxButtons`, `MessageBoxIcon` and `MessageBoxDefaultButton` follow its names, and the answer is a `MessageBoxOutcome`.
 - **The core describes a text prompt.** `MessageBoxPromptOptions` holds the start value, the hint and the check of the text, and `MessageBoxPromptResult` carries the outcome of the button and the accepted text.
-- **The look of a box is not here.** `MessageBoxContent` and `MessageBoxWindowOptions` live in the WPF and Avalonia packages, because its brushes, sizes and alignments are types of those toolkits. `MessageBoxPresentationMode` is here, because it names no toolkit type: a box shows in a window or as an overlay in the window of its owner.
+- **The look of a box is not here.** `MessageBoxContent` and `MessageBoxWindowOptions` live in the WPF and Avalonia packages, because its brushes, sizes and alignments are types of those toolkits. The keys a button answers and where a box shows come from [`Nickelony.Toolkit.Modal`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Modal/Nickelony.Toolkit.Modal/README.md): `ModalButtonRoles` and `ModalPresentationMode`.
 
 The [message box guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md) owns the rest.
 

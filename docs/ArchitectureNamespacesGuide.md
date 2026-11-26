@@ -202,10 +202,13 @@ nothing:
   `Nickelony.Toolkit.Commands.Mcp` and the [single-instance gate](SingleInstanceGuide.md) of
   `Nickelony.Toolkit.SingleInstance` build their pipes with it, so the rule that admits one user exists once.
 
-### Message boxes and quick picks
+### Modals, message boxes and quick picks
 
-- The outcomes, button sets and button roles of a message box are in `Nickelony.Toolkit.MessageBox`, which
-  references no UI framework. `MessageBoxPresentationMode` names no toolkit type.
+- The keys a button answers, where a modal shows, the session that carries its answer and how it ended are in
+  `Nickelony.Toolkit.Modal`, which references no UI framework and no other package. The message box and any other
+  content that a modal shows take them from there, so one rule answers Enter and Escape for every content.
+- The outcomes and button sets of a message box are in `Nickelony.Toolkit.MessageBox`, which references
+  no UI framework.
 - The `MessageBoxWindowOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of
   `MessageBoxContent`, `MessageBoxOverlay` and `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and
   `Nickelony.Toolkit.MessageBox.Avalonia` are one source that both compile, because their images, sizes and

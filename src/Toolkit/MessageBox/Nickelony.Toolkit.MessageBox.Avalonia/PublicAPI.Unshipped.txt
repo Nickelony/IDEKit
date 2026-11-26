@@ -88,7 +88,7 @@ Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationIconOve
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Labels.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Labels.init -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MessageBoxWindowOptions() -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Presentation.get -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Presentation.init -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionIconOverride.get -> Avalonia.Media.IImage?
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionIconOverride.init -> void
@@ -110,7 +110,6 @@ override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ToString(
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentBorderBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentButtonStyleClass.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInputStyleClass.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentErrorIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry.get -> string!
@@ -118,6 +117,7 @@ static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxCo
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInformationIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInputErrorForeground.get -> string!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInputStyleClass.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentWarningIconBrush.get -> string!

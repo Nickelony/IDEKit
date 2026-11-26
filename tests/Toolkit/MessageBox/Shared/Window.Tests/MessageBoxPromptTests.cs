@@ -28,9 +28,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 public sealed class MessageBoxPromptTests
 {
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void ThePrompt_ReturnsTheEnteredText_WhenTheOkButtonAnswers(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ThePrompt_ReturnsTheEnteredText_WhenTheOkButtonAnswers(ModalPresentationMode mode)
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
 
@@ -51,9 +51,9 @@ public sealed class MessageBoxPromptTests
 	}
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void TheInputStyleOfTheContent_StylesTheFieldWithoutAWalkOfTheTree(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void TheInputStyleOfTheContent_StylesTheFieldWithoutAWalkOfTheTree(ModalPresentationMode mode)
 	{
 #if !AVALONIA
 		var style = new Style(typeof(TextBox));
@@ -103,7 +103,7 @@ public sealed class MessageBoxPromptTests
 
 		try
 		{
-			Task<MessageBoxPromptResult> result = Present(owner, MessageBoxPresentationMode.Overlay, MessageBoxPromptOptions.Default, out MessageBoxContent content);
+			Task<MessageBoxPromptResult> result = Present(owner, ModalPresentationMode.Overlay, MessageBoxPromptOptions.Default, out MessageBoxContent content);
 
 #if !AVALONIA
 			// A local style that no key supplied would hide the implicit style of the host.
@@ -130,7 +130,7 @@ public sealed class MessageBoxPromptTests
 		{
 			Task<MessageBoxPromptResult> result = Present(
 				owner,
-				mode: MessageBoxPresentationMode.Overlay,
+				mode: ModalPresentationMode.Overlay,
 
 				prompt: MessageBoxPromptOptions.Default with
 				{
@@ -154,9 +154,9 @@ public sealed class MessageBoxPromptTests
 	}
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void ThePrompt_RefusesTheTextThatItsCheckRefuses_WithTheMessageBelowTheField(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ThePrompt_RefusesTheTextThatItsCheckRefuses_WithTheMessageBelowTheField(ModalPresentationMode mode)
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
 
@@ -204,7 +204,7 @@ public sealed class MessageBoxPromptTests
 		{
 			_ = Present(
 				owner,
-				mode: MessageBoxPresentationMode.Overlay,
+				mode: ModalPresentationMode.Overlay,
 
 				prompt: MessageBoxPromptOptions.Default with
 				{
@@ -248,7 +248,7 @@ public sealed class MessageBoxPromptTests
 		{
 			Task<MessageBoxPromptResult> result = Present(
 				owner,
-				mode: MessageBoxPresentationMode.Overlay,
+				mode: ModalPresentationMode.Overlay,
 
 				prompt: MessageBoxPromptOptions.Default with
 				{
@@ -275,9 +275,9 @@ public sealed class MessageBoxPromptTests
 	}
 
 	[TestMethod]
-	[DataRow(MessageBoxPresentationMode.Window)]
-	[DataRow(MessageBoxPresentationMode.Overlay)]
-	public void ThePrompt_CancelsWithNoText_OnEscape(MessageBoxPresentationMode mode)
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ThePrompt_CancelsWithNoText_OnEscape(ModalPresentationMode mode)
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
 
@@ -314,7 +314,7 @@ public sealed class MessageBoxPromptTests
 		{
 			Task<MessageBoxPromptResult> result = Present(
 				owner,
-				mode: MessageBoxPresentationMode.Window,
+				mode: ModalPresentationMode.Window,
 				prompt: MessageBoxPromptOptions.Default,
 				out MessageBoxContent content
 			);
@@ -341,7 +341,7 @@ public sealed class MessageBoxPromptTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = MessageBoxPresentationMode.Overlay,
+					Presentation = ModalPresentationMode.Overlay,
 					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "_Abandon" },
 				},
 
@@ -371,7 +371,7 @@ public sealed class MessageBoxPromptTests
 
 				options: MessageBoxWindowOptions.Default with
 				{
-					Presentation = MessageBoxPresentationMode.Overlay,
+					Presentation = ModalPresentationMode.Overlay,
 					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "Ab__ort" },
 				},
 
@@ -398,7 +398,7 @@ public sealed class MessageBoxPromptTests
 		{
 			_ = Present(
 				owner,
-				mode: MessageBoxPresentationMode.Overlay,
+				mode: ModalPresentationMode.Overlay,
 
 				prompt: MessageBoxPromptOptions.Default with
 				{
@@ -427,7 +427,7 @@ public sealed class MessageBoxPromptTests
 		{
 			_ = Present(
 				owner,
-				mode: MessageBoxPresentationMode.Overlay,
+				mode: ModalPresentationMode.Overlay,
 
 				prompt: MessageBoxPromptOptions.Default with
 				{
@@ -503,7 +503,7 @@ public sealed class MessageBoxPromptTests
 
 	private static Task<MessageBoxPromptResult> Present(
 		Window owner,
-		MessageBoxPresentationMode mode,
+		ModalPresentationMode mode,
 		MessageBoxPromptOptions prompt,
 		out MessageBoxContent content
 	)

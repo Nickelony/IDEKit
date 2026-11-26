@@ -113,6 +113,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
+          dotnet build tests/Toolkit/Modal/Nickelony.Toolkit.Modal.Tests
           dotnet build tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Tests
           dotnet build tests/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Tests
           dotnet build tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests
@@ -350,6 +351,10 @@ jobs:
       - name: Test Settings.QuickPick
         if: success() || failure()
         run: dotnet test tests/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Modal
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Modal/Nickelony.Toolkit.Modal.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test MessageBox
         if: success() || failure()

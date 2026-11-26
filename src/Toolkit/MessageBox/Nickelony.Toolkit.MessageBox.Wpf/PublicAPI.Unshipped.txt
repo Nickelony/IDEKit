@@ -94,7 +94,7 @@ Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.OwnerHandle.get -> nint
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.OwnerHandle.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.get -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Presentation.get -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Presentation.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionIconOverride.get -> System.Windows.Media.ImageSource?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionIconOverride.init -> void
@@ -123,7 +123,6 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.LightThemeUri.get
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonStyle.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInputStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry.get -> System.Windows.ComponentResourceKey!
@@ -132,6 +131,7 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContent
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInputErrorForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInputPlaceholderForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentInputStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentWarningIconBrush.get -> System.Windows.ComponentResourceKey!
