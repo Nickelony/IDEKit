@@ -40,6 +40,7 @@ string? name = await dialogs.ShowDialogAsync(owner: this, new RenameViewModel())
 - **The owner is the window that shows the owner view model.** `DialogOwnerResolver` searches the visual tree of each window for the view model as a data context, and a view model that no window holds gets the active window.
 - **A window or an overlay is a choice of the call.** `DialogOptions.Presentation` selects it, and the settings of the window that every dialog shares are the `Modal` options of `DialogServiceOptions`.
 - **A tool window leaves the owner usable.** `ShowAsync` shows a window beside the owner, `Activate` brings it forward and `Close` ends it.
+- **A call site that cannot await blocks with `ShowDialog`.** It is a WPF-only method of `DialogService`, not of `IDialogService`: it shows the dialog in a window, runs a nested message loop until the dialog ends, and throws for the overlay. Prefer `ShowDialogAsync`.
 - **The pickers use the dialogs of Windows.** `PickOpenFilesAsync`, `PickSaveFileAsync` and `PickFolderAsync` run the dialog on the thread of the caller and return a `PickerResult` of local paths.
 - **The frame has no corner radius and no shadow.** A theme sets `DialogFrame.CornerRadius`, or retemplates the frame, and overrides the keys of `DialogsResourceKeys`.
 

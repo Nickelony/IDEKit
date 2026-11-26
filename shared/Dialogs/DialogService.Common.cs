@@ -125,7 +125,7 @@ public sealed partial class DialogService : IDialogService
 		return true;
 	}
 
-	private static async Task<TResult> CompleteAsync<TResult>(Task<TResult> shown, Action<bool> release)
+	private static async Task<TResult> CompleteAsync<TResult>(Task<TResult> shown, DialogRelease release)
 	{
 		bool ended = false;
 
@@ -141,7 +141,7 @@ public sealed partial class DialogService : IDialogService
 		{
 			// The release tells the view model that its dialog closed, so it runs on the thread that showed the dialog. A dialog
 			// whose window failed to open from the dispatcher faults the task and was never on screen, so it is not told.
-			release(ended);
+			release(notify: ended);
 		}
 	}
 
@@ -153,6 +153,25 @@ public sealed partial class DialogService : IDialogService
 		DialogOptions? options,
 		bool isModal
 	)
+	{
+		ShowContext<TResult> prepared = Prepare(dialog, options, isModal);
+		Task<TResult> task;
+
+		try
+		{
+			task = ModalPresenter.ShowAsync(FindOwner(owner), prepared.Content, prepared.Session, dialog.Title, prepared.Modal);
+		}
+		catch
+		{
+			prepared.Release(notify: false);
+			throw;
+		}
+
+		return CompleteAsync(task, prepared.Release);
+	}
+
+	// Locates and frames the view, registers the dialog as shown, and gathers what the modal needs to show it.
+	private ShowContext<TResult> Prepare<TResult>(IDialogViewModel<TResult> dialog, DialogOptions? options, bool isModal)
 	{
 		if (_shown.ContainsKey(dialog))
 			throw new InvalidOperationException("The view model has a dialog open already.");
@@ -209,20 +228,13 @@ public sealed partial class DialogService : IDialogService
 			Opened = dialog.OnOpened,
 		};
 
-		Task<TResult> task;
-
-		try
-		{
-			task = ModalPresenter.ShowAsync(FindOwner(owner), content, session, dialog.Title, modal);
-		}
-		catch
-		{
-			Release(notify: false);
-			throw;
-		}
-
-		return CompleteAsync(task, Release);
+		return new ShowContext<TResult>(content, session, modal, Release);
 	}
+
+	// Ends what the service keeps for a dialog, and tells the view model that its dialog closed when it was on screen.
+	private delegate void DialogRelease(bool notify);
+
+	private sealed record ShowContext<TResult>(object Content, ModalSession<TResult> Session, ModalOptions Modal, DialogRelease Release);
 
 	private sealed record ShownEntry(Action Dismiss, object Root);
 }

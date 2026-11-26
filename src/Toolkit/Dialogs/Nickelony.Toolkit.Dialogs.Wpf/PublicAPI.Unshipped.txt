@@ -28,6 +28,7 @@ Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickFolderAsync(System.ComponentMode
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickOpenFilesAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.OpenFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.PickSaveFileAsync(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Dialogs.PickerResult!>!
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.ShowAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Dialogs.Wpf.DialogService.ShowDialog<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> TResult
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.ShowDialogAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions
 Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions!

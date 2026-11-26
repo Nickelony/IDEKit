@@ -196,6 +196,12 @@ settings that belong to the application, such as the startup location, are the `
 - **`ShowDialogAsync` is modal.** The owner stays disabled until the dialog ends, and the call returns a pending task.
 - **`ShowAsync` is a tool window.** It shows a window beside its owner and ignores the presentation, because an overlay would
   block its owner. `Activate` brings the window forward and `Close` ends it.
+- **A WPF call site that cannot await has `ShowDialog`.** It is a method of the WPF `DialogService` and not of
+  `IDialogService`. It shows the dialog in a window, runs a nested message loop on the thread of the caller until the dialog
+  ends, and returns the result after `OnClosed()`. An overlay returns at once and cannot block, so the call throws
+  `InvalidOperationException` for it, whether the options of the call or the default options of the service select it.
+  Prefer `ShowDialogAsync`, which blocks nothing and shows in either presentation; use `ShowDialog` where the code cannot
+  be asynchronous yet.
 - **A window that the user closes asks `CanClose()`.** The window stays open while the view model refuses, and the task
   completes with `DismissedResult` once it closes.
 - **One dialog for each view model.** A second call for a view model that is shown throws `InvalidOperationException`, so a
