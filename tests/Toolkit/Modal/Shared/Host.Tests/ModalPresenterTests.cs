@@ -385,6 +385,44 @@ public sealed class ModalPresenterTests
 	}
 
 	[TestMethod]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ASessionThatIsShownTwice_ShowsTwoSurfaces_AndItsOneAnswerClosesBoth(ModalPresentationMode mode)
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<string> first = ModalTestHelpers.Present(owner, mode, out TestModalPanel panel, out ModalSession<string> session);
+
+			var secondPanel = new TestModalPanel(session);
+
+			Task<string> second = ModalTestHelpers.Show(owner, secondPanel, session, caption: "Again", ModalTestHelpers.Options(mode));
+
+			Assert.AreSame(session.Result, first);
+			Assert.AreSame(session.Result, second);
+
+			ModalTestHelpers.Click(panel.AcceptButton);
+
+			Assert.AreEqual(TestModalPanel.Accepted, ModalTestHelpers.Await(first));
+
+			if (mode == ModalPresentationMode.Window)
+			{
+				Assert.IsFalse(ModalTestHelpers.WindowOf(panel)!.IsVisible);
+				Assert.IsFalse(ModalTestHelpers.WindowOf(secondPanel)!.IsVisible);
+			}
+			else
+			{
+				Assert.IsEmpty(ModalTestHelpers.OverlaysIn(owner));
+			}
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void ShowAsync_RejectsNullContentAndANullSession()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => ModalPresenter.ShowAsync(owner: null, content: null!, new ModalSession<int>(0)));

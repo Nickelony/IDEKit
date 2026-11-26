@@ -57,6 +57,9 @@ raises `Ended` and wins over every later call.
 - **`Outcome` tells an answer from a close.** `ModalOutcome.Completed` means the content answered, and
   `ModalOutcome.Dismissed` means the surface closed first. The value is `ModalOutcome.Unknown` while the session is open.
 - **A session that has ended shows nothing.** `ShowAsync` returns the result of such a session without opening a surface.
+- **Show a session once.** A session that is shown a second time opens a second surface over the same answer, and the first
+  answer closes both. Nothing refuses the second call, so a host that wants one surface per question creates one session
+  for each.
 
 ## Roles
 

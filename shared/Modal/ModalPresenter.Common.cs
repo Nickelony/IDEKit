@@ -69,7 +69,8 @@ public static partial class ModalPresenter
 	/// <remarks>
 	/// A modal that fails to show, because its window or the <see cref="ModalOptions.Opened"/> hook throws, leaves nothing
 	/// behind and does not end <paramref name="session"/>. The exception reaches the caller, and a WPF dialog that opens
-	/// after the call returned faults the returned task with it.
+	/// after the call returned faults the returned task with it. A session that is shown twice opens two surfaces, and its
+	/// first answer closes both.
 	/// </remarks>
 	public static Task<TResult> ShowAsync<TResult>(
 		ModalOwner? owner,
