@@ -108,6 +108,21 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
+			"Nickelony.Toolkit.QuickPick: QuickPickBoxInputBackground",
+			"The background of the input, which a host defines to color the input apart from the box; without it the input takes the background of the box, so a host that maps the keys of the box needs no key of the input."
+		),
+
+		(
+			"Nickelony.Toolkit.QuickPick: QuickPickBoxInputBorderBrush",
+			"The border brush of the input, which a host defines to color the input apart from the box; without it the input takes the border brush of the box."
+		),
+
+		(
+			"Nickelony.Toolkit.QuickPick: QuickPickBoxInputForeground",
+			"The text color of the input, its caret and the placeholder, which a host defines to color them apart from the box; without it they take the foreground of the box."
+		),
+
+		(
 			"Nickelony.Toolkit.TreeList: TreeListRowElementExpanderFontSize",
 			"The font size of the triangle that expands a row, which a host defines to size it apart from the row; without it the triangle follows the font size of the row, as it did before the key existed."
 		)

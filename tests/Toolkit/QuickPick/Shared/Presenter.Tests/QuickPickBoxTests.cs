@@ -99,9 +99,6 @@ public sealed class QuickPickBoxTests
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxForeground, Color.FromRgb(0xD4, 0xD4, 0xD4));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxBorderBrush, Color.FromRgb(0x55, 0x55, 0x55));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected, Color.FromRgb(0x09, 0x4F, 0x8B));
-		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxInputBackground, Color.FromRgb(0x25, 0x25, 0x26));
-		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxInputForeground, Color.FromRgb(0xD4, 0xD4, 0xD4));
-		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxInputBorderBrush, Color.FromRgb(0x55, 0x55, 0x55));
 	}
 
 	[TestMethod]
@@ -133,6 +130,52 @@ public sealed class QuickPickBoxTests
 		Assert.AreEqual(Colors.Orange, ColorOf(box.Input.Foreground));
 		Assert.AreEqual(Colors.Orange, ColorOf(box.PlaceholderPart!.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(box.Background), "The box keeps its own background.");
+	}
+
+	[TestMethod]
+	public void TheInput_FollowsTheKeysOfTheBox_WhenAHostSetsNoKeyOfTheInput()
+	{
+		var box = new QuickPickBox();
+
+		box.Resources[QuickPickResourceKeys.QuickPickBoxBackground] = new SolidColorBrush(Colors.Magenta);
+		box.Resources[QuickPickResourceKeys.QuickPickBoxBorderBrush] = new SolidColorBrush(Colors.Green);
+		box.Resources[QuickPickResourceKeys.QuickPickBoxForeground] = new SolidColorBrush(Colors.Orange);
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.IsNull(box.InputBackground);
+		Assert.IsNull(box.InputBorderBrush);
+		Assert.IsNull(box.InputForeground);
+		Assert.AreEqual(Colors.Magenta, ColorOf(box.Input!.Background));
+		Assert.AreEqual(Colors.Green, ColorOf(box.Input.BorderBrush));
+		Assert.AreEqual(Colors.Orange, ColorOf(box.Input.Foreground));
+		Assert.AreEqual(Colors.Orange, ColorOf(box.PlaceholderPart!.Foreground));
+	}
+
+	[TestMethod]
+	public void TheInput_TakesAPropertyOfTheHost_AndFallsBackToTheBoxWhenTheHostClearsIt()
+	{
+		var box = new QuickPickBox();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		box.InputBackground = new SolidColorBrush(Colors.Magenta);
+		box.InputForeground = new SolidColorBrush(Colors.Orange);
+
+		Assert.AreEqual(Colors.Magenta, ColorOf(box.Input!.Background));
+		Assert.AreEqual(Colors.Orange, ColorOf(box.Input.Foreground));
+		Assert.AreEqual(Colors.Orange, ColorOf(box.PlaceholderPart!.Foreground));
+
+		box.Background = new SolidColorBrush(Colors.Green);
+
+		Assert.AreEqual(Colors.Magenta, ColorOf(box.Input.Background), "A color of the input wins over the box.");
+
+		box.InputBackground = null;
+		box.InputForeground = null;
+
+		Assert.AreEqual(Colors.Green, ColorOf(box.Input.Background));
+		Assert.AreEqual(ColorOf(box.Foreground), ColorOf(box.Input.Foreground));
+		Assert.AreEqual(ColorOf(box.Foreground), ColorOf(box.PlaceholderPart.Foreground));
 	}
 
 	[TestMethod]

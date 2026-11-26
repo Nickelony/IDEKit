@@ -13,9 +13,6 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#A0A0A0" />
-			<SolidColorBrush x:Key="QuickPickBoxInputBackground" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="QuickPickBoxInputForeground" Color="#1E1E1E" />
-			<SolidColorBrush x:Key="QuickPickBoxInputBorderBrush" Color="#A0A0A0" />
 			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#0078D4" />
 			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#0078D4" />
@@ -25,9 +22,6 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#252526" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#555555" />
-			<SolidColorBrush x:Key="QuickPickBoxInputBackground" Color="#252526" />
-			<SolidColorBrush x:Key="QuickPickBoxInputForeground" Color="#D4D4D4" />
-			<SolidColorBrush x:Key="QuickPickBoxInputBorderBrush" Color="#555555" />
 			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#094F8B" />
 			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#007FD4" />
@@ -37,9 +31,6 @@
 			<SolidColorBrush x:Key="QuickPickBoxBackground" Color="#000000" />
 			<SolidColorBrush x:Key="QuickPickBoxForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxBorderBrush" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="QuickPickBoxInputBackground" Color="#000000" />
-			<SolidColorBrush x:Key="QuickPickBoxInputForeground" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="QuickPickBoxInputBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="QuickPickBoxRowBackgroundSelected" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="QuickPickBoxRowForegroundSelected" Color="#000000" />
 			<SolidColorBrush x:Key="QuickPickBoxBusyBarForeground" Color="#1AEBFF" />
@@ -152,16 +143,16 @@
 								Name="PART_Input"
 								Padding="{TemplateBinding InputPadding}"
 								AutomationProperties.Name="{TemplateBinding Placeholder}"
-								Background="{TemplateBinding InputBackground}"
-								BorderBrush="{TemplateBinding InputBorderBrush}"
-								CaretBrush="{TemplateBinding InputForeground}"
-								Foreground="{ReflectionBinding InputForeground, RelativeSource={RelativeSource TemplatedParent}}"
+								Background="{TemplateBinding ActualInputBackground}"
+								BorderBrush="{TemplateBinding ActualInputBorderBrush}"
+								CaretBrush="{TemplateBinding ActualInputForeground}"
+								Foreground="{ReflectionBinding ActualInputForeground, RelativeSource={RelativeSource TemplatedParent}}"
 							/>
 							<TextBlock
 								Name="PART_Placeholder"
 								Margin="{TemplateBinding PlaceholderMargin}"
 								VerticalAlignment="Center"
-								Foreground="{TemplateBinding InputForeground}"
+								Foreground="{TemplateBinding ActualInputForeground}"
 								IsHitTestVisible="False"
 								Opacity="{DynamicResource QuickPickBoxPlaceholderOpacity}"
 								Text="{TemplateBinding Placeholder}"

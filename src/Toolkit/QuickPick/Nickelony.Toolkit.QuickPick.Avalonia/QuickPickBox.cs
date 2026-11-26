@@ -64,6 +64,22 @@ public sealed partial class QuickPickBox : TemplatedControl
 		nameof(InputForeground)
 	);
 
+	// The brushes that the template gives the input, which are the ones of the box until the host sets one for the input.
+	internal static readonly DirectProperty<QuickPickBox, IBrush?> ActualInputBackgroundProperty = AvaloniaProperty.RegisterDirect<
+		QuickPickBox,
+		IBrush?
+	>(nameof(ActualInputBackground), box => box._actualInputBackground);
+
+	internal static readonly DirectProperty<QuickPickBox, IBrush?> ActualInputBorderBrushProperty = AvaloniaProperty.RegisterDirect<
+		QuickPickBox,
+		IBrush?
+	>(nameof(ActualInputBorderBrush), box => box._actualInputBorderBrush);
+
+	internal static readonly DirectProperty<QuickPickBox, IBrush?> ActualInputForegroundProperty = AvaloniaProperty.RegisterDirect<
+		QuickPickBox,
+		IBrush?
+	>(nameof(ActualInputForeground), box => box._actualInputForeground);
+
 	/// <summary>Identifies the <see cref="InputPadding"/> styled property.</summary>
 	public static readonly StyledProperty<Thickness> InputPaddingProperty = AvaloniaProperty.Register<QuickPickBox, Thickness>(
 		nameof(InputPadding),
@@ -103,6 +119,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 
 	private bool _hasRows;
 	private bool _hasText;
+	private IBrush? _actualInputBackground;
+	private IBrush? _actualInputBorderBrush;
+	private IBrush? _actualInputForeground;
 
 	static QuickPickBox()
 	{
@@ -110,6 +129,13 @@ public sealed partial class QuickPickBox : TemplatedControl
 		MaxVisibleRowsProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateListHeight());
 		RowHeightProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateListHeight());
 		IsBusyProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.PseudoClasses.Set(":busy", box.IsBusy));
+
+		InputBackgroundProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
+		InputBorderBrushProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
+		InputForegroundProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
+		BackgroundProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
+		BorderBrushProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
+		ForegroundProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
 
 		HighlightRunsProperty.Changed.AddClassHandler<TextBlock>(
 			(textBlock, e) => QuickPickSeam.SetRuns(textBlock, (IReadOnlyList<(string Text, bool IsBold)>?)e.NewValue ?? [])
@@ -173,7 +199,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 	}
 
 	/// <summary>
-	/// The background of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBackground"/>.
+	/// The background of the input, which the default style sets from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputBackground"/> when a host defines it; defaults to
+	/// <see langword="null"/>, which gives the input the <c>Background</c> of the box.
 	/// </summary>
 	public IBrush? InputBackground
 	{
@@ -182,7 +210,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 	}
 
 	/// <summary>
-	/// The border brush of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBorderBrush"/>.
+	/// The border brush of the input, which the default style sets from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputBorderBrush"/> when a host defines it; defaults to
+	/// <see langword="null"/>, which gives the input the <c>BorderBrush</c> of the box.
 	/// </summary>
 	public IBrush? InputBorderBrush
 	{
@@ -191,8 +221,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 	}
 
 	/// <summary>
-	/// The text color of the input, of its caret and of the placeholder; the default theme sets it from the key
-	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputForeground"/>.
+	/// The text color of the input, of its caret and of the placeholder, which the default style sets from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputForeground"/> when a host defines it; defaults to
+	/// <see langword="null"/>, which gives them the <c>Foreground</c> of the box.
 	/// </summary>
 	public IBrush? InputForeground
 	{
@@ -222,6 +253,12 @@ public sealed partial class QuickPickBox : TemplatedControl
 		get => GetValue(IsBusyProperty);
 		set => SetValue(IsBusyProperty, value);
 	}
+
+	internal IBrush? ActualInputBackground => _actualInputBackground;
+
+	internal IBrush? ActualInputBorderBrush => _actualInputBorderBrush;
+
+	internal IBrush? ActualInputForeground => _actualInputForeground;
 
 	/// <summary>Whether <see cref="Rows"/> holds a row, so the list shows.</summary>
 	public bool HasRows => _hasRows;
@@ -277,6 +314,13 @@ public sealed partial class QuickPickBox : TemplatedControl
 	{
 		if (e.Property == TextBox.TextProperty)
 			UpdateHasText();
+	}
+
+	private void UpdateActualInputBrushes()
+	{
+		SetAndRaise(ActualInputBackgroundProperty, ref _actualInputBackground, InputBackground ?? Background);
+		SetAndRaise(ActualInputBorderBrushProperty, ref _actualInputBorderBrush, InputBorderBrush ?? BorderBrush);
+		SetAndRaise(ActualInputForegroundProperty, ref _actualInputForeground, InputForeground ?? Foreground);
 	}
 
 	private void SetHasRows(bool value)

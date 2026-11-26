@@ -214,7 +214,9 @@ public sealed partial class QuickPickBox : Control
 	}
 
 	/// <summary>
-	/// The background of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBackground"/>.
+	/// The background of the input, which the default style sets from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputBackground"/> when a host defines it; defaults to
+	/// <see langword="null"/>, which gives the input the <c>Background</c> of the box.
 	/// </summary>
 	public Brush? InputBackground
 	{
@@ -223,7 +225,9 @@ public sealed partial class QuickPickBox : Control
 	}
 
 	/// <summary>
-	/// The border brush of the input; the default theme sets it from the key <see cref="QuickPickResourceKeys.QuickPickBoxInputBorderBrush"/>.
+	/// The border brush of the input, which the default style sets from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputBorderBrush"/> when a host defines it; defaults to
+	/// <see langword="null"/>, which gives the input the <c>BorderBrush</c> of the box.
 	/// </summary>
 	public Brush? InputBorderBrush
 	{
@@ -232,8 +236,9 @@ public sealed partial class QuickPickBox : Control
 	}
 
 	/// <summary>
-	/// The text color of the input, of its caret and of the placeholder; the default theme sets it from the key
-	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputForeground"/>.
+	/// The text color of the input, of its caret and of the placeholder, which the default style sets from the key
+	/// <see cref="QuickPickResourceKeys.QuickPickBoxInputForeground"/> when a host defines it; defaults to
+	/// <see langword="null"/>, which gives them the <c>Foreground</c> of the box.
 	/// </summary>
 	public Brush? InputForeground
 	{

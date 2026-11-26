@@ -226,6 +226,37 @@
 						<Trigger Property="HasText" Value="True">
 							<Setter TargetName="PART_Placeholder" Property="Visibility" Value="Collapsed" />
 						</Trigger>
+						<Trigger Property="InputBackground" Value="{x:Null}">
+							<Setter
+								TargetName="PART_Input"
+								Property="Background"
+								Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+						</Trigger>
+						<Trigger Property="InputBorderBrush" Value="{x:Null}">
+							<Setter
+								TargetName="PART_Input"
+								Property="BorderBrush"
+								Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+						</Trigger>
+						<Trigger Property="InputForeground" Value="{x:Null}">
+							<Setter
+								TargetName="PART_Input"
+								Property="Foreground"
+								Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+							<Setter
+								TargetName="PART_Input"
+								Property="CaretBrush"
+								Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+							<Setter
+								TargetName="PART_Placeholder"
+								Property="Foreground"
+								Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
 			</Setter.Value>
