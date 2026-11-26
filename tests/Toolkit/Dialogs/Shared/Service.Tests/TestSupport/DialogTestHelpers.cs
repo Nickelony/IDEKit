@@ -116,6 +116,16 @@ internal static class DialogTestHelpers
 #endif // AVALONIA
 	}
 
+	/// <summary>Returns the overlays that the window holds.</summary>
+	internal static IReadOnlyList<ModalOverlay> OverlaysIn(Window window)
+	{
+#if AVALONIA
+		return [.. window.GetVisualDescendants().OfType<ModalOverlay>()];
+#else
+		return [.. Nickelony.Testing.WpfToolkitTestHost.FindVisualDescendants<ModalOverlay>(window)];
+#endif // AVALONIA
+	}
+
 	/// <summary>Returns the test views that the window holds, in an overlay or as its own content.</summary>
 	internal static IReadOnlyList<TestDialogView> ViewsIn(Window window)
 	{

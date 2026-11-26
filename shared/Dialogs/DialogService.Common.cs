@@ -125,16 +125,23 @@ public sealed partial class DialogService : IDialogService
 		return true;
 	}
 
-	private static async Task<TResult> CompleteAsync<TResult>(Task<TResult> shown, Action release)
+	private static async Task<TResult> CompleteAsync<TResult>(Task<TResult> shown, Action<bool> release)
 	{
+		bool ended = false;
+
 		try
 		{
-			// The release tells the view model that its dialog closed, so it runs on the thread that showed the dialog.
-			return await shown.ConfigureAwait(true);
+			TResult result = await shown.ConfigureAwait(true);
+
+			ended = true;
+
+			return result;
 		}
 		finally
 		{
-			release();
+			// The release tells the view model that its dialog closed, so it runs on the thread that showed the dialog. A dialog
+			// whose window failed to open from the dispatcher faults the task and was never on screen, so it is not told.
+			release(ended);
 		}
 	}
 
@@ -156,18 +163,19 @@ public sealed partial class DialogService : IDialogService
 
 		DialogSeam.SetDataContext(view, dialog);
 
-		DialogFrameSynchronizer? binding = null;
+		DialogFrame? frame = null;
 		object content = view;
 
 		if (isFramed)
 		{
-			var frame = new DialogFrame { Content = view };
+			frame = new DialogFrame { Content = view };
 
 			DialogSeam.SetDataContext(frame, dialog);
 
-			binding = new DialogFrameSynchronizer(frame, dialog, _options.Labels);
 			content = frame;
 		}
+
+		var binding = new DialogSynchronizer(content, frame, dialog, _options.Labels);
 
 		var session = new ModalSession<TResult>(dialog.DismissedResult);
 		EventHandler<CloseRequestedEventArgs<TResult>> requested = (_, e) => session.TryComplete(e.Result);
@@ -179,7 +187,7 @@ public sealed partial class DialogService : IDialogService
 		void Release(bool notify)
 		{
 			dialog.CloseRequested -= requested;
-			binding?.Dispose();
+			binding.Dispose();
 
 			_ = _shown.Remove(dialog);
 
@@ -210,7 +218,7 @@ public sealed partial class DialogService : IDialogService
 			throw;
 		}
 
-		return CompleteAsync(task, () => Release(notify: true));
+		return CompleteAsync(task, Release);
 	}
 
 	private sealed record ShownEntry(Action Dismiss, object Root);

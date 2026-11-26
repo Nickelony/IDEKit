@@ -156,7 +156,8 @@ type, then of the nearest base type, then of an interface, so one registration s
   that the application defines for the type of the view model.
 - **A missing view fails early.** A type with neither a registration nor a template makes the call throw
   `InvalidOperationException` before anything opens, and `CanLocate` asks the same question without showing anything. An
-  Avalonia host defines such a template in XAML for the type, because the check has no instance to match.
+  Avalonia host defines such a template in XAML for the type, because the check has no instance to match. A factory that
+  returns `null` fails the same way.
 - **The frame is the default.** A registration states `framed: false` for a view that has buttons of its own, and the
   dialog then shows the view as it is.
 
@@ -191,8 +192,11 @@ settings that belong to the application, such as the startup location, are the `
 - **One dialog for each view model.** A second call for a view model that is shown throws `InvalidOperationException`, so a
   view model never shows two windows for one state.
 - **`OnOpened()` and `OnClosed()` bracket the dialog.** The first runs once it is on screen, and the second runs after it
-  closed and before the awaiting code resumes, on the context of the caller. A dialog that fails to show is never told that
-  it closed.
+  closed and before the awaiting code resumes, on the context of the caller. A dialog that fails to show, because its view
+  cannot show or `OnOpened()` throws, reaches the caller as an exception, and the view model is never told that it closed and
+  can show a dialog again.
+- **The title follows the view model.** A change of `Title` while the dialog is shown sets the title of its window or the
+  caption of its overlay, for a framed view and for one that is not framed. The title of the owner window never changes.
 
 ### The owner
 

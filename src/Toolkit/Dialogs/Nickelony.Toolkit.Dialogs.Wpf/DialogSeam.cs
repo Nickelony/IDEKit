@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
+using Nickelony.Toolkit.Modal.Wpf;
 
 namespace Nickelony.Toolkit.Dialogs.Wpf;
 
@@ -40,12 +42,37 @@ internal static class DialogSeam
 		_ = window.Activate();
 	}
 
-	/// <summary>Runs an action on the thread of an element: at once when the caller is that thread, and later on it otherwise.</summary>
-	internal static void RunOnUiThread(DependencyObject element, Action action)
+	/// <summary>
+	/// Sets the title of the window or the caption of the overlay that shows the root, and leaves the title of the owner
+	/// window alone when the root is no content of a window of its own.
+	/// </summary>
+	internal static void SetTitle(object root, string? title)
 	{
-		if (element.Dispatcher.CheckAccess())
+		if (root is not DependencyObject element)
+			return;
+
+		for (DependencyObject? ancestor = element; ancestor is not null; ancestor = VisualTreeHelper.GetParent(ancestor))
+		{
+			if (ancestor is ModalOverlay overlay && ReferenceEquals(overlay.Content, root))
+			{
+				overlay.Caption = title;
+
+				return;
+			}
+		}
+
+		if (Window.GetWindow(element) is { } window && ReferenceEquals(window.Content, root))
+			window.Title = title ?? string.Empty;
+	}
+
+	/// <summary>Runs an action on the thread of the root: at once when the caller is that thread, and later on it otherwise.</summary>
+	internal static void RunOnUiThread(object root, Action action)
+	{
+		Dispatcher? dispatcher = root is DispatcherObject element ? element.Dispatcher : Application.Current?.Dispatcher;
+
+		if (dispatcher is null || dispatcher.CheckAccess())
 			action();
 		else
-			_ = element.Dispatcher.BeginInvoke(DispatcherPriority.Normal, action);
+			_ = dispatcher.BeginInvoke(DispatcherPriority.Normal, action);
 	}
 }

@@ -1,6 +1,7 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Avalonia;
 
 namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
 
@@ -8,6 +9,7 @@ namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Modal.Wpf;
 
 namespace Nickelony.Toolkit.Dialogs.Wpf.Tests;
 
@@ -558,6 +560,170 @@ public sealed class DialogServiceTests
 		Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
 		Assert.IsTrue(token.IsCancellationRequested);
 		Assert.AreEqual(1, dialog.ClosedCalls);
+	}
+
+	[TestMethod]
+	public void ADialogWhoseViewModelFailsInItsOpenedHook_ReachesTheCaller_NeverGetsTheClosedHook_AndCanShowAgain()
+	{
+		foreach (DialogOptions options in new[] { s_overlay, DialogOptions.Default with { Presentation = ModalPresentationMode.Window } })
+		{
+			Window owner = DialogTestHelpers.ShowOwner();
+
+			try
+			{
+				DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+				var dialog = new TestDialogViewModel { ThrowsOnOpened = true };
+
+				Exception failure = ShowThatFails(service, dialog, options, owner);
+
+				Assert.AreEqual(TestDialogViewModel.OpenedFailure, failure.Message);
+				Assert.AreEqual(1, dialog.OpenedCalls);
+				Assert.AreEqual(0, dialog.ClosedCalls, "A dialog that failed to show is never told that it closed.");
+				Assert.IsFalse(service.Close(dialog), "The service forgot the view model.");
+				Assert.IsEmpty(DialogTestHelpers.FramesIn(owner));
+
+				dialog.ThrowsOnOpened = false;
+
+				Task<string> again = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+				Assert.IsTrue(service.Close(dialog), "The view model can show a dialog after a failure.");
+				Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(again));
+			}
+			finally
+			{
+				owner.Close();
+			}
+		}
+	}
+
+	[TestMethod]
+	public void AViewThatCannotShow_ReachesTheCaller_NeverGetsTheClosedHook_AndLeavesTheViewModelFree()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => null!, framed: false);
+			DialogService service = DialogTestHelpers.CreateService(locator, owner);
+			var dialog = new TestDialogViewModel();
+
+			Exception failure = ShowThatFails(service, dialog, s_overlay, owner);
+
+			Assert.IsInstanceOfType<InvalidOperationException>(failure);
+			Assert.AreEqual(0, dialog.OpenedCalls);
+			Assert.AreEqual(0, dialog.ClosedCalls);
+			Assert.IsFalse(service.Close(dialog));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheCaptionOfAnOverlay_FollowsTheTitleOfTheViewModel_ForAFramedAndAnUnframedView()
+	{
+		foreach (bool framed in new[] { true, false })
+		{
+			Window owner = DialogTestHelpers.ShowOwner();
+
+			try
+			{
+				var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => new TestDialogView(), framed);
+				DialogService service = DialogTestHelpers.CreateService(locator, owner);
+				var dialog = new TestDialogViewModel();
+
+				Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+				ModalOverlay overlay = DialogTestHelpers.OverlaysIn(owner).Single();
+				string ownerTitle = owner.Title;
+
+				Assert.AreEqual("Rename", overlay.Caption);
+
+				dialog.Title = "Rename the moat";
+
+				Assert.AreEqual("Rename the moat", overlay.Caption);
+
+				dialog.Title = null;
+
+				Assert.IsNull(overlay.Caption);
+				Assert.AreEqual(ownerTitle, owner.Title, "The title of the owner window is not the title of its overlay.");
+
+				Assert.IsTrue(service.Close(dialog));
+				Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+			}
+			finally
+			{
+				owner.Close();
+			}
+		}
+	}
+
+	[TestMethod]
+	public void TheTitleOfAWindow_FollowsTheTitleOfTheViewModel_ForAFramedAndAnUnframedView()
+	{
+		foreach (bool framed in new[] { true, false })
+		{
+			Window owner = DialogTestHelpers.ShowOwner();
+
+			try
+			{
+				TestDialogView? view = null;
+
+				var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => view = new TestDialogView(), framed);
+				DialogService service = DialogTestHelpers.CreateService(locator, owner);
+				var dialog = new TestDialogViewModel();
+				string ownerTitle = owner.Title;
+
+				Task<string> result = service.ShowAsync(new TestDialogViewModel(), dialog);
+
+				Window window = DialogTestHelpers.WindowOfView(view!);
+
+				Assert.AreEqual("Rename", window.Title);
+
+				dialog.Title = "Rename the moat";
+
+				Assert.AreEqual("Rename the moat", window.Title);
+
+				dialog.Title = null;
+
+				Assert.AreEqual(string.Empty, window.Title);
+				Assert.AreEqual(ownerTitle, owner.Title);
+
+				Assert.IsTrue(service.Close(dialog));
+				Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+			}
+			finally
+			{
+				owner.Close();
+			}
+		}
+	}
+
+	private static Exception ShowThatFails(DialogService service, TestDialogViewModel dialog, DialogOptions options, Window owner)
+	{
+		try
+		{
+			Task<string> task = service.ShowDialogAsync(new TestDialogViewModel(), dialog, options);
+
+			DialogTestHelpers.Pump(owner);
+
+			Assert.IsTrue(task.Wait(TimeSpan.FromSeconds(5.0)) || task.IsFaulted, "The dialog neither opened nor failed.");
+
+			throw new AssertFailedException("The dialog showed instead of failing.");
+		}
+		catch (AggregateException exception)
+		{
+			return exception.InnerException ?? exception;
+		}
+		catch (InvalidOperationException exception)
+		{
+			return exception;
+		}
+		catch (ArgumentException exception)
+		{
+			return exception;
+		}
 	}
 
 	private static DialogViewLocator Locator() => new DialogViewLocator().Register<TestDialogViewModel>(() => new TestDialogView());

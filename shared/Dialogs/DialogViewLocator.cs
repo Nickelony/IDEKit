@@ -86,7 +86,10 @@ public sealed class DialogViewLocator
 	/// application gives it its look.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">No view is registered for the type and the application has no data template for it.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// No view is registered for the type and the application has no data template for it, or the registered factory returned
+	/// <see langword="null"/>.
+	/// </exception>
 	public object Locate(object viewModel)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
@@ -112,7 +115,11 @@ public sealed class DialogViewLocator
 		Type type = viewModel.GetType();
 
 		if (FindViewEntry(type) is { } registration)
-			return (registration.Factory(), registration.Framed);
+		{
+			object view = registration.Factory() ?? throw new InvalidOperationException($"The view factory registered for {type.FullName} returned null.");
+
+			return (view, registration.Framed);
+		}
 
 		if (DialogSeam.HasDataTemplate(type))
 			return (viewModel, true);

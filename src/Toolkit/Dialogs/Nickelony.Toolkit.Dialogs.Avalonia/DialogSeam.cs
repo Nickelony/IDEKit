@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml.Templates;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Nickelony.Toolkit.Modal.Avalonia;
 
 namespace Nickelony.Toolkit.Dialogs.Avalonia;
 
@@ -46,8 +48,31 @@ internal static class DialogSeam
 		window.Activate();
 	}
 
+	/// <summary>
+	/// Sets the title of the window or the caption of the overlay that shows the root, and leaves the title of the owner
+	/// window alone when the root is no content of a window of its own.
+	/// </summary>
+	internal static void SetTitle(object root, string? title)
+	{
+		if (root is not Visual visual)
+			return;
+
+		foreach (Visual ancestor in visual.GetSelfAndVisualAncestors())
+		{
+			if (ancestor is ModalOverlay overlay && ReferenceEquals(overlay.Content, root))
+			{
+				overlay.Caption = title;
+
+				return;
+			}
+		}
+
+		if (TopLevel.GetTopLevel(visual) is Window window && ReferenceEquals(window.Content, root))
+			window.Title = title ?? string.Empty;
+	}
+
 	/// <summary>Runs an action on the thread of the UI: at once when the caller is that thread, and later on it otherwise.</summary>
-	internal static void RunOnUiThread(StyledElement element, Action action)
+	internal static void RunOnUiThread(object root, Action action)
 	{
 		if (Dispatcher.UIThread.CheckAccess())
 			action();

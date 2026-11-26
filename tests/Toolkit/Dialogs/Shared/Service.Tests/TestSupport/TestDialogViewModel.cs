@@ -13,6 +13,7 @@ namespace Nickelony.Toolkit.Dialogs.Wpf.Tests;
 internal sealed class TestDialogViewModel : DialogViewModelBase<string>
 {
 	internal const string DismissedText = "dismissed";
+	internal const string OpenedFailure = "The dialog fails to open.";
 
 	private string _name = "Moat";
 
@@ -53,8 +54,17 @@ internal sealed class TestDialogViewModel : DialogViewModelBase<string>
 		return AllowsClose && base.CanClose();
 	}
 
+	/// <summary>Whether the hook that the service calls once the dialog is on screen throws, as a view model that fails to start.</summary>
+	internal bool ThrowsOnOpened { get; set; }
+
 	/// <inheritdoc/>
-	public override void OnOpened() => OpenedCalls++;
+	public override void OnOpened()
+	{
+		OpenedCalls++;
+
+		if (ThrowsOnOpened)
+			throw new InvalidOperationException(OpenedFailure);
+	}
 
 	/// <inheritdoc/>
 	protected override void OnClosedCore()

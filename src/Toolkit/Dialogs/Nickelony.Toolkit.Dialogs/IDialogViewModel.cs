@@ -20,7 +20,10 @@ namespace Nickelony.Toolkit.Dialogs;
 /// </remarks>
 public interface IDialogViewModel : INotifyPropertyChanged
 {
-	/// <summary>The title of the dialog window, and the caption of its overlay; defaults to <see langword="null"/>, which shows none.</summary>
+	/// <summary>
+	/// The title of the dialog window, and the caption of its overlay, which follow a change while the dialog is shown;
+	/// defaults to <see langword="null"/>, which shows none.
+	/// </summary>
 	string? Title => null;
 
 	/// <summary>

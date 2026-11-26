@@ -500,16 +500,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Modal.Wpf: ModalOverlay",
-			"scenario: A WPF host retemplates the frame and the caption of the overlay that shows a modal inside its owner window, or sets its corner radius (ModalGuide)."
-		),
-
-		(
-			"Toolkit.Modal.Avalonia: ModalOverlay",
-			"scenario: An Avalonia host retemplates the frame and the caption of the overlay that shows a modal inside its owner window, or sets its corner radius (ModalGuide)."
-		),
-
-		(
 			"Toolkit.Modal.Wpf: ModalResourceKeys",
 			"scenario: A WPF host merges the Dark theme of the modal or overrides a key of its overlay (ModalGuide)."
 		),
