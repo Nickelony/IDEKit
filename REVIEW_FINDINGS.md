@@ -2556,7 +2556,7 @@ blocking.**
   `CanExecuteChanged` on its own thread, and a WPF button threw there. Fixed in `6a1cf6a0a`: the base remembers the
   thread and the `SynchronizationContext` of its creation and posts the three notifications there from another thread,
   so the remark of the dialog synchronizer holds. A test posts through a context without a UI, and the shared suite
-  changes the view model and ends a busy scope from `Task.Run` on both engines. The notification stays on the calling
+  changes the view model and ends a busy scope from `Task.Run` in the WPF and the Avalonia run. The notification stays on the calling
   thread for a view model that no context served.
 - **F3**, should-fix. Busy work kept running when the dialog ended from outside, and a derived `CanClose` that never
   called the base lost the cancel of the work. Fixed in `6a1cf6a0a`: `Cancel` and the veto of the service answer the
@@ -2570,7 +2570,7 @@ blocking.**
   show.
 - **F5**, should-fix. The title never followed a change of `Title`. Fixed in `1512f7928`: `DialogSynchronizer`, which
   replaces the frame synchronizer, sets the window title or the overlay caption, for a framed and an unframed view,
-  and leaves the title of the owner window alone. Tests pin both presentations in both engines.
+  and leaves the title of the owner window alone. Tests pin the window and the overlay in the WPF and the Avalonia run.
 - **F6**, should-fix. `FilePickerFilter.Parse` dropped a malformed filter without a word. Fixed in `2737a0df8`: `Parse`
   throws `ArgumentException` for an odd number of segments, a trailing separator, a blank name or a pair with no pattern,
   and the constructor refuses a name or a pattern that the native filter string cannot carry. The record keeps a copy of
