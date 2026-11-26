@@ -55,7 +55,9 @@ internal sealed class ModalWindow : Window
 
 	/// <summary>Shows the window with its owner, as a modal dialog or beside the other windows.</summary>
 	/// <param name="owner">The window that owns this one, or <see langword="null"/> for none.</param>
-	internal void ShowWindow(Window? owner)
+	/// <param name="blocks">Whether the caller waits for the dialog, which Avalonia never does, so the flag has nothing to select.</param>
+	/// <param name="reportFault">Receives the exception of a dialog that opens later, which Avalonia never does.</param>
+	internal void ShowWindow(Window? owner, bool blocks, Action<Exception> reportFault)
 	{
 		Icon = _options.ShowTitleBarIcon ? owner?.Icon : null;
 
@@ -67,6 +69,9 @@ internal sealed class ModalWindow : Window
 		else
 			Show();
 	}
+
+	/// <summary>Whether the dialog opens after the call returned, which an Avalonia dialog does not.</summary>
+	internal bool OpensLater(bool blocks) => false;
 
 	// The default button of the window answers Enter by itself, so the key only tells the content first, as the overlay does.
 	private void HandlePreviewKeyDown(object? sender, KeyEventArgs e)

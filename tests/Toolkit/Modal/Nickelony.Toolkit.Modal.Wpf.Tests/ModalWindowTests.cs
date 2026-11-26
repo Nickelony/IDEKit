@@ -64,6 +64,76 @@ public sealed class ModalWindowTests
 	}
 
 	[TestMethod]
+	public void AModalWindowThatFailsToOpenAfterTheCall_ReachesTheCallerThroughTheTask()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>("dismissed");
+			var panel = new TestModalPanel(session);
+
+			Task<string> result = ModalTestHelpers.Show(
+				owner,
+				panel,
+				session,
+				caption: "Confirm",
+				ModalTestHelpers.Options(ModalPresentationMode.Window, isModal: true) with
+				{
+					Opened = () => throw new InvalidOperationException("The hook failed."),
+				}
+			);
+
+			Assert.IsFalse(result.IsCompleted);
+
+			ModalTestHelpers.Pump(owner);
+
+			AggregateException fault = Assert.ThrowsExactly<AggregateException>(() => result.Wait(TimeSpan.FromSeconds(5.0)));
+
+			Assert.IsInstanceOfType<InvalidOperationException>(fault.InnerException);
+			Assert.IsFalse(session.IsEnded);
+			Assert.IsFalse(ModalTestHelpers.WindowOf(panel)!.IsVisible);
+			Assert.IsEmpty(owner.OwnedWindows);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ASessionThatEndsBeforeTheModalWindowOpens_OpensNoWindow()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var session = new ModalSession<string>("dismissed");
+			var panel = new TestModalPanel(session);
+
+			Task<string> result = ModalTestHelpers.Show(
+				owner,
+				panel,
+				session,
+				caption: "Confirm",
+				ModalTestHelpers.Options(ModalPresentationMode.Window, isModal: true)
+			);
+
+			Assert.IsTrue(session.TryComplete("early"));
+
+			ModalTestHelpers.Pump(owner);
+
+			Assert.AreEqual("early", ModalTestHelpers.Await(result));
+			Assert.IsFalse(ModalTestHelpers.WindowOf(panel)!.IsVisible);
+			Assert.IsEmpty(owner.OwnedWindows);
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void Show_BlocksUntilTheWindowCloses_AndReturnsTheAnswer()
 	{
 		Window owner = ModalTestHelpers.ShowOwner();

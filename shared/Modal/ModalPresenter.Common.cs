@@ -66,6 +66,11 @@ public static partial class ModalPresenter
 	/// <param name="options">How the modal shows, or <see langword="null"/> for <see cref="ModalOptions.Default"/>.</param>
 	/// <returns>The result of <paramref name="session"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="session"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A modal that fails to show, because its window or the <see cref="ModalOptions.Opened"/> hook throws, leaves nothing
+	/// behind and does not end <paramref name="session"/>. The exception reaches the caller, and a WPF dialog that opens
+	/// after the call returned faults the returned task with it.
+	/// </remarks>
 	public static Task<TResult> ShowAsync<TResult>(
 		ModalOwner? owner,
 		object content,
@@ -77,10 +82,104 @@ public static partial class ModalPresenter
 		ArgumentNullException.ThrowIfNull(content);
 		ArgumentNullException.ThrowIfNull(session);
 
-		if (!session.IsEnded)
-			Present(owner, content, caption, session, options ?? ModalOptions.Default);
+		return session.IsEnded ? session.Result : PresentAsync(owner, content, caption, session, options ?? ModalOptions.Default);
+	}
 
-		return session.Result;
+	private static Task<TResult> ShowWindowAsync<TResult>(
+		Window? owner,
+		object content,
+		string? caption,
+		ModalSession<TResult> session,
+		ModalOptions options,
+		bool blocks
+	)
+	{
+		var window = new ModalWindow(content, caption, options);
+		Action<Action> post = CaptureUiThread();
+		bool isClosed = false;
+		bool isAborted = false;
+
+		// The window closes when the content answers, on the thread of the window whichever thread answered, and a window
+		// that the user closes first dismisses the session.
+		EventHandler close = (_, _) =>
+			post(() =>
+			{
+				if (!isClosed)
+					window.Close();
+			});
+
+		// An owner that closes takes its dialogs with it even when the host would keep them, because nothing could answer them.
+		EventHandler ownerClosed = (_, _) => _ = session.TryDismiss();
+
+		void Detach()
+		{
+			session.Ended -= close;
+
+			if (owner is not null)
+				owner.Closed -= ownerClosed;
+		}
+
+		// The host may keep a window open that the user closes, but never one whose session ended.
+		window.Closing += (_, e) =>
+		{
+			if (!isAborted && !session.IsEnded && options.CanClose is { } canClose && !canClose())
+				e.Cancel = true;
+		};
+
+		window.Closed += (_, _) =>
+		{
+			isClosed = true;
+			Detach();
+
+			if (!isAborted)
+				_ = session.TryDismiss();
+		};
+
+		session.Ended += close;
+
+		if (owner is not null)
+			owner.Closed += ownerClosed;
+
+		// A window that fails to show leaves no trace and does not end the session, so the caller can handle the exception and
+		// try again.
+		void Abort()
+		{
+			isAborted = true;
+			Detach();
+
+			if (window.IsVisible)
+				window.Close();
+		}
+
+		var failure = new TaskCompletionSource<TResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		try
+		{
+			window.ShowWindow(
+				owner,
+				blocks,
+				reportFault: exception =>
+				{
+					Abort();
+					_ = failure.TrySetException(exception);
+				}
+			);
+		}
+		catch
+		{
+			Abort();
+			throw;
+		}
+
+		return window.OpensLater(blocks) ? FollowAsync(session.Result, failure) : session.Result;
+	}
+
+	// The dialog opens after the call returned, so a failure of the window reaches the caller through the task it holds.
+	private static Task<TResult> FollowAsync<TResult>(Task<TResult> result, TaskCompletionSource<TResult> failure)
+	{
+		_ = result.ContinueWith(task => failure.TrySetResult(task.Result), TaskScheduler.Default);
+
+		return failure.Task;
 	}
 
 	/// <summary>

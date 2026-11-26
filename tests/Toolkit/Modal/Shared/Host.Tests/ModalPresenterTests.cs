@@ -432,6 +432,50 @@ public sealed class ModalPresenterTests
 	}
 
 	[TestMethod]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void AnOpenedHookThatThrows_ReachesTheCaller_AndLeavesNoTraceOfTheModal(ModalPresentationMode mode)
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			var behind = new Button();
+
+			owner.Content = behind;
+
+			var session = new ModalSession<string>("dismissed");
+			var panel = new TestModalPanel(session);
+
+			ModalOptions throwing = ModalTestHelpers.Options(mode) with
+			{
+				Opened = () => throw new InvalidOperationException("The hook failed."),
+			};
+
+			Assert.ThrowsExactly<InvalidOperationException>(() => ModalTestHelpers.Show(owner, panel, session, caption: "Confirm", throwing));
+
+			Assert.IsFalse(session.IsEnded, "A modal that failed to show does not answer.");
+			Assert.IsEmpty(ModalTestHelpers.OverlaysIn(owner));
+			Assert.IsEmpty(owner.OwnedWindows);
+			Assert.IsTrue(ModalTestHelpers.IsEnabled(behind), "The content behind the overlay is given back.");
+
+			// The handlers of the failed attempt are gone, so the session ends without a trace of it and the next modal shows normally.
+			Assert.IsTrue(session.TryComplete("answered"));
+
+			Task<string> result = ModalTestHelpers.Present(owner, mode, out TestModalPanel next, out _);
+
+			ModalTestHelpers.Click(next.AcceptButton);
+
+			Assert.AreEqual(TestModalPanel.Accepted, ModalTestHelpers.Await(result));
+			Assert.IsTrue(ModalTestHelpers.IsEnabled(behind));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
 	public void TheContent_CanBeAnObjectThatTheDataTemplateOfTheHostGivesALook()
 	{
 		Window owner = ModalTestHelpers.ShowOwner();

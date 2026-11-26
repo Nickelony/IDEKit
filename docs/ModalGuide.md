@@ -102,6 +102,9 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
   `WindowStyleOverrideKey`. The overlay centers itself in its owner.
 - **`Opened` runs once the modal is on screen.** A window runs it when it first becomes visible and an overlay right
   after it is laid out, so a host plays a sound or announces the modal there.
+- **A modal that fails to show leaves nothing behind.** The exception of the window or of the `Opened` hook reaches the
+  caller, through the returned task for a WPF dialog that opens after the call. The window closes or the overlay goes, the
+  content behind it is enabled again, and the session stays open, so the caller may handle the exception and show again.
 
 ## The overlay
 

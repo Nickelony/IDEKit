@@ -18,6 +18,8 @@ internal sealed class ModalWindow : Window
 	private readonly object _content;
 	private readonly ModalOptions _options;
 
+	private bool _isClosed;
+
 	internal ModalWindow(object content, string? caption, ModalOptions options)
 	{
 		_content = content;
@@ -52,7 +54,10 @@ internal sealed class ModalWindow : Window
 	/// Whether a modal dialog runs its loop in this call, which returns when the window closes; otherwise, the dialog opens
 	/// from the dispatcher after the call returns.
 	/// </param>
-	internal void ShowWindow(Window? owner, bool blocks)
+	/// <param name="reportFault">
+	/// Receives the exception of a dialog that fails to open from the dispatcher, which no caller is left to receive.
+	/// </param>
+	internal void ShowWindow(Window? owner, bool blocks, Action<Exception> reportFault)
 	{
 		Icon = owner?.Icon;
 
@@ -68,7 +73,34 @@ internal sealed class ModalWindow : Window
 		else if (blocks)
 			_ = ShowDialog();
 		else
-			_ = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => ShowDialog()));
+			_ = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => ShowDeferredDialog(reportFault)));
+	}
+
+	/// <inheritdoc/>
+	protected override void OnClosed(EventArgs e)
+	{
+		_isClosed = true;
+		base.OnClosed(e);
+	}
+
+	/// <summary>Whether the dialog opens from the dispatcher after the call returned, so its failures cannot reach the caller.</summary>
+	/// <param name="blocks">Whether the caller waits for the dialog.</param>
+	internal bool OpensLater(bool blocks) => _options.IsModal && !blocks;
+
+	// A dialog that opens from the dispatcher finds the window closed when the session ended in between, which leaves nothing to show.
+	private void ShowDeferredDialog(Action<Exception> reportFault)
+	{
+		if (_isClosed)
+			return;
+
+		try
+		{
+			_ = ShowDialog();
+		}
+		catch (Exception exception)
+		{
+			reportFault(exception);
+		}
 	}
 
 	// The default button of the window answers Enter by itself, so the key only tells the content first, as the overlay does.

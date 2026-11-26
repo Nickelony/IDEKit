@@ -44,15 +44,20 @@ public static partial class ModalPresenter
 			throw new InvalidOperationException("A window that is not modal returns before the answer; Show waits for a modal window.");
 
 		if (!session.IsEnded)
-			Present(owner, content, caption, session, shown, blocks: true);
+			_ = PresentAsync(owner, content, caption, session, shown, blocks: true);
 
 		return session.Result.GetAwaiter().GetResult();
 	}
 
-	private static void Present<TResult>(Window? owner, object content, string? caption, ModalSession<TResult> session, ModalOptions options) =>
-		Present(owner, content, caption, session, options, blocks: false);
+	private static Task<TResult> PresentAsync<TResult>(
+		Window? owner,
+		object content,
+		string? caption,
+		ModalSession<TResult> session,
+		ModalOptions options
+	) => PresentAsync(owner, content, caption, session, options, blocks: false);
 
-	private static void Present<TResult>(
+	private static Task<TResult> PresentAsync<TResult>(
 		Window? owner,
 		object content,
 		string? caption,
@@ -69,61 +74,10 @@ public static partial class ModalPresenter
 			&& TryShowOverlay(owner: chosenOwner, content, caption, session, options)
 		)
 		{
-			return;
+			return session.Result;
 		}
 
-		ShowWindow(chosenOwner, content, caption, session, options, blocks);
-	}
-
-	private static void ShowWindow<TResult>(
-		Window? owner,
-		object content,
-		string? caption,
-		ModalSession<TResult> session,
-		ModalOptions options,
-		bool blocks
-	)
-	{
-		var window = new ModalWindow(content, caption, options);
-		Action<Action> post = CaptureUiThread();
-		bool isClosed = false;
-
-		// The window closes when the content answers, on the thread of the window whichever thread answered, and a window
-		// that the user closes first dismisses the session.
-		EventHandler close = (_, _) =>
-			post(() =>
-			{
-				if (!isClosed)
-					window.Close();
-			});
-
-		session.Ended += close;
-
-		// The host may keep a window open that the user closes, but never one whose session ended.
-		window.Closing += (_, e) =>
-		{
-			if (!session.IsEnded && options.CanClose is { } canClose && !canClose())
-				e.Cancel = true;
-		};
-
-		// An owner that closes takes its dialogs with it even when the host would keep them, because nothing could answer them.
-		EventHandler? ownerClosed = (_, _) => _ = session.TryDismiss();
-
-		if (owner is not null)
-			owner.Closed += ownerClosed;
-
-		window.Closed += (_, _) =>
-		{
-			isClosed = true;
-			session.Ended -= close;
-
-			if (owner is not null)
-				owner.Closed -= ownerClosed;
-
-			_ = session.TryDismiss();
-		};
-
-		window.ShowWindow(owner, blocks);
+		return ShowWindowAsync(chosenOwner, content, caption, session, options, blocks);
 	}
 
 	/// <summary>
@@ -208,12 +162,22 @@ public static partial class ModalPresenter
 		session.Ended += ended;
 		owner.Closed += ownerClosed;
 
-		layer.Add(adorner);
-		adorner.UpdateLayout();
+		// An overlay that fails to show leaves no trace and does not end the session, so the caller can handle the exception and
+		// try again.
+		try
+		{
+			layer.Add(adorner);
+			adorner.UpdateLayout();
 
-		overlay.FocusContent();
+			overlay.FocusContent();
 
-		options.Opened?.Invoke();
+			options.Opened?.Invoke();
+		}
+		catch
+		{
+			Close();
+			throw;
+		}
 
 		return true;
 	}

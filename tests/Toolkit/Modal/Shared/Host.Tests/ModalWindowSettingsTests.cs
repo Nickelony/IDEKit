@@ -207,11 +207,11 @@ public sealed class ModalWindowSettingsTests
 		prepare?.Invoke(window);
 
 #if AVALONIA
-		window.ShowWindow(owner: null);
+		window.ShowWindow(owner: null, blocks: false, reportFault: static _ => { });
 #else
 		try
 		{
-			window.ShowWindow(owner: null, blocks: false);
+			window.ShowWindow(owner: null, blocks: false, reportFault: static _ => { });
 		}
 		catch (Win32Exception exception)
 		{

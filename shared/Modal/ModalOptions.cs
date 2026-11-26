@@ -65,7 +65,8 @@ public sealed record ModalOptions
 	/// </summary>
 	/// <remarks>
 	/// A window runs it when it first becomes visible, and an overlay runs it right after it is laid out. An exception
-	/// that the hook throws reaches the caller of the call that shows the modal.
+	/// that the hook throws takes the modal down again, leaves the session open, and reaches the caller of the call that shows
+	/// the modal, or the task of a WPF dialog that opens after the call returned.
 	/// </remarks>
 	public Action? Opened { get; init; }
 
