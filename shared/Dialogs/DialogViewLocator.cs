@@ -28,7 +28,9 @@ namespace Nickelony.Toolkit.Dialogs.Wpf;
 /// <item>
 /// <description>
 /// A view is the content of the dialog frame, which adds the accept and cancel buttons. A view that has buttons of its own
-/// registers with <c>framed</c> cleared, and the dialog shows it as it is.
+/// registers with <c>framed</c> cleared, and the dialog shows it as it is. A view is content, never a window or a top level,
+/// because the dialog supplies the window or the overlay, so a factory that returns one fails with
+/// <see cref="InvalidOperationException"/>.
 /// </description>
 /// </item>
 /// </list>
@@ -88,7 +90,7 @@ public sealed class DialogViewLocator
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// No view is registered for the type and the application has no data template for it, or the registered factory returned
-	/// <see langword="null"/>.
+	/// <see langword="null"/> or a window.
 	/// </exception>
 	public object Locate(object viewModel)
 	{
@@ -117,6 +119,13 @@ public sealed class DialogViewLocator
 		if (FindViewEntry(type) is { } registration)
 		{
 			object view = registration.Factory() ?? throw new InvalidOperationException($"The view factory registered for {type.FullName} returned null.");
+
+			if (DialogSeam.IsWindow(view))
+			{
+				throw new InvalidOperationException(
+					$"The view factory registered for {type.FullName} returned {view.GetType().FullName}, which is a window. The view of a dialog is its content, such as a UserControl, because the dialog shows it in a window or an overlay of its own."
+				);
+			}
 
 			return (view, registration.Framed);
 		}

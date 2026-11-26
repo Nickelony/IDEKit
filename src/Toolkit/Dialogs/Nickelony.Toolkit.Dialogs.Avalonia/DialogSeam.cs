@@ -17,6 +17,9 @@ internal static class DialogSeam
 			element.DataContext = viewModel;
 	}
 
+	/// <summary>Whether the view is a window or another top level, which owns a surface of its own and so cannot be the content of a dialog.</summary>
+	internal static bool IsWindow(object view) => view is TopLevel;
+
 	/// <summary>Whether the application defines a data template that matches the type.</summary>
 	/// <remarks>
 	/// A template that matches by the content of its data, rather than by type, is not found here, because the check has no

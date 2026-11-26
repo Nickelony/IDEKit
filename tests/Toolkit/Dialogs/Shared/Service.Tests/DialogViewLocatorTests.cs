@@ -1,7 +1,11 @@
 #if AVALONIA
+using Avalonia.Controls;
+
 namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
 
 #else
+using System.Windows;
+
 namespace Nickelony.Toolkit.Dialogs.Wpf.Tests;
 
 #endif // AVALONIA
@@ -85,6 +89,28 @@ public sealed class DialogViewLocatorTests
 		var locator = new DialogViewLocator();
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => locator.Locate(new StubDialogViewModel()));
+	}
+
+	[TestMethod]
+	public void AFactoryThatReturnsAWindow_FailsToLocate_WithAMessageThatNamesTheView()
+	{
+		var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => new Window());
+
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => locator.Locate(new TestDialogViewModel()));
+
+		Assert.Contains(typeof(TestDialogViewModel).FullName!, exception.Message);
+		Assert.Contains("is a window", exception.Message);
+		Assert.Contains("content", exception.Message);
+	}
+
+	[TestMethod]
+	public void AFactoryThatReturnsNull_FailsToLocate()
+	{
+		var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => null!);
+
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => locator.Locate(new TestDialogViewModel()));
+
+		Assert.Contains("returned null", exception.Message);
 	}
 
 	[TestMethod]

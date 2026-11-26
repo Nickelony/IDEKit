@@ -157,7 +157,9 @@ type, then of the nearest base type, then of an interface, so one registration s
 
 - **A view is the content of the dialog.** The factory creates it for each dialog, and the service sets the view model as
   its data context. A view that is no control, or a view model with no registration, is shown through the data template
-  that the application defines for the type of the view model.
+  that the application defines for the type of the view model. A view is never a window or a top level, because the dialog
+  supplies the window or the overlay, so a factory that returns one fails with `InvalidOperationException`; a view that a
+  host has as a window turns its body into a `UserControl`.
 - **A missing view fails early.** A type with neither a registration nor a template makes the call throw
   `InvalidOperationException` before anything opens, and `CanLocate` asks the same question without showing anything. An
   Avalonia host defines such a template in XAML for the type, because the check has no instance to match. A factory that
@@ -195,6 +197,8 @@ settings that belong to the application, such as the startup location, are the `
   completes with `DismissedResult` once it closes.
 - **One dialog for each view model.** A second call for a view model that is shown throws `InvalidOperationException`, so a
   view model never shows two windows for one state.
+- **`Activate` and `Close` know only what the service shows.** Both return `false` for a view model whose window the host
+  opened itself, because the service keeps no entry for it. A host that still owns such windows closes them itself.
 - **`OnOpened()` and `OnClosed()` bracket the dialog.** The first runs once it is on screen, and the second runs after it
   closed and before the awaiting code resumes, on the context of the caller. A dialog that fails to show, because its view
   cannot show or `OnOpened()` throws, reaches the caller as an exception, and the view model is never told that it closed and

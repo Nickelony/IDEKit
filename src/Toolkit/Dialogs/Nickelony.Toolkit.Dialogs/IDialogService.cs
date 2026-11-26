@@ -56,7 +56,9 @@ public interface IDialogService
 
 	/// <summary>Brings the window of a view model that is shown forward.</summary>
 	/// <param name="viewModel">The view model of a dialog or a tool window that this service showed.</param>
-	/// <returns><see langword="false"/> when the service shows no dialog for the view model.</returns>
+	/// <returns>
+	/// <see langword="false"/> when the service shows no dialog for the view model, as for a window that the host opened itself.
+	/// </returns>
 	bool Activate(INotifyPropertyChanged viewModel);
 
 	/// <summary>
@@ -64,7 +66,9 @@ public interface IDialogService
 	/// model other than the one of the dialog closes it.
 	/// </summary>
 	/// <param name="viewModel">The view model of a dialog or a tool window that this service showed.</param>
-	/// <returns><see langword="false"/> when the service shows no dialog for the view model.</returns>
+	/// <returns>
+	/// <see langword="false"/> when the service shows no dialog for the view model, as for a window that the host opened itself.
+	/// </returns>
 	/// <remarks>The call does not ask <see cref="IDialogViewModel.CanClose"/>, because the caller decided to close the dialog.</remarks>
 	bool Close(INotifyPropertyChanged viewModel);
 
