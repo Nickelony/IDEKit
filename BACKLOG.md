@@ -1439,7 +1439,7 @@ dims and disables everything else too. A host that wants the user to keep workin
 question has no overlay host narrower than the window. The overlay would take an element as its scope, lay itself over
 that element and disable only its subtree, with the stacking and the focus return of `OverlayScope` per element.
 
-Done when a modal can be shown over one element of a window in both engines, the rest of the window stays usable, and
+Done when a modal can be shown over one element of a window in each engine, the rest of the window stays usable, and
 the tests of the stacking and the focus return run for an element scope.
 
 ## Waiting on a trigger

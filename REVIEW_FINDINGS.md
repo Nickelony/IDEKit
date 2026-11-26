@@ -2505,7 +2505,7 @@ blocking.**
 - **F1**, blocker. A window box with no default button focused its first button, so Enter answered it and broke the
   promise of `MessageBoxDefaultButton.None`; the overlay did the same through its fallback. Fixed in `e0ed62c30`:
   with no content target and no default button the focus rests on the root of the modal, the window or the overlay,
-  which takes the focus without being a tab stop, and the shared suite pins it in both presentations and engines.
+  which takes the focus without being a tab stop, and the shared suite pins it in each presentation and engine.
   The first-control fallback goes with it. `2812d66ba` rewords one banned word that the first commit left in a test
   helper doc.
 - **F2**, blocker. Closing the owner under an overlay left the task of `ShowAsync` pending forever and kept the owner
@@ -2514,15 +2514,15 @@ blocking.**
 - **F3**, blocker. A session that ended on another thread raised `Ended` there, so the close handlers threw
   `InvalidOperationException` to the caller and the overlay stayed. Fixed in `2812d66ba`: the presenters capture the
   dispatcher and hand the close to it, `ModalSession` runs every handler of `Ended` and reports the faults together
-  after the session ended, and the shared suite completes a session from a worker in both presentations and engines.
+  after the session ended, and the shared suite completes a session from a worker in each presentation and engine.
 - **F4**, should-fix. Out-of-order close of several overlays restored the focus to a detached element, an overlay on a
   background window captured the keyboard focus of another window, and the lower overlay stayed enabled. Fixed in
   `6c633781c`: `OverlayScope` keeps the overlays of an owner in order, disables the one below the top, hands what a
   lower overlay remembered to the one above it when it closes out of order, and restores only an element that is
-  inside the owner and shown, in both engines.
+  inside the owner and shown, in each engine.
 - **F5**, should-fix. `IModalContent.OnAccepting` was promised before Enter but only the overlay called it. Fixed in
   `32b16cea5`: the window runs the same step, `ModalButtonBehavior.NotifyAccepting`, on Enter on its way down, and a
-  shared test checks both presentations. The click stays with the `IsDefault` button of the window.
+  shared test checks each presentation. The click stays with the `IsDefault` button of the window.
 - **F6**, should-fix. The base for dialogs. (a) WPF `ShowAsync` blocked for a modal window. Fixed in `c574b81e0`: it
   returns a pending task, the dialog opens from the dispatcher, and `ModalPresenter.Show` is the blocking call that
   `MessageBoxWindow.Show` and `Prompt` use. (b) No resizing. Fixed in `2d6b379d1`: `CanResize`, `MinWidth` and
@@ -2537,7 +2537,7 @@ blocking.**
   that is not modal. The blocking sentences follow the code in `c574b81e0`.
 - **F8**, nit. The test options cleared `IsModal`, so the Avalonia dialog path never ran under test, and the focus
   search existed four times. Fixed in `c574b81e0` and `bbe8fa6e9`: the options take `IsModal`, a shared test drives a
-  modal window from inside its loop in both engines without blocking the runner, and an Avalonia suite covers a
-  dialog and a window with no owner. Not changed: the focus search. The two engines need their own tree walk, and
+  modal window from inside its loop in each engine without blocking the runner, and an Avalonia suite covers a
+  dialog and a window with no owner. Not changed: the focus search. Each engine needs its own tree walk, and
   the Modal and MessageBox packages cannot share one body, because a package reads no other package's internals
   and a public helper would add surface that nothing else asks for; each engine of each package keeps its half.
