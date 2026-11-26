@@ -918,6 +918,29 @@ benchmarks only in process. The child build takes the path from the parent build
 Done when `benchmarks/README.md` runs a benchmark from a worktree with a private Stanza copy, and the child build
 resolves the analyzer project.
 
+### DIALOGS-1 - Write the text of an editable combo box before Enter accepts a WPF dialog
+**Value 20 · S · feature · Nickelony.Toolkit.Dialogs.Wpf**
+
+`DialogFrame` tells its content that Enter is about to accept and then writes the text box that holds the keyboard focus
+to its source, because a WPF text box writes its text only when it loses the focus. An editable `ComboBox` keeps its text in
+an inner text box whose text is no binding, and the `Text` binding of the combo box updates on the loss of the focus too, so
+a typed value that Enter accepts reaches the view model one step late. The frame finds the editable combo box that owns the
+focused text box and updates the source of its `Text` binding the same way.
+
+Done when a test types into an editable combo box whose `Text` binds to the view model, presses Enter, and the dialog
+accepts with the typed text.
+
+### DIALOGS-2 - A page of the dialogs in the samples
+**Value 30 · M · feature · Nickelony.Toolkit.Dialogs.Wpf, Nickelony.Toolkit.Dialogs.Avalonia**
+
+The samples show the message box and the modal, and no sample opens a dialog of a view model. A page per engine, over the
+source that the samples share, opens a dialog with validation and a busy state in a window and in an overlay, a tool window,
+a dialog that opens another, `CloseAll` for the session, and the three pickers, each from a view model through
+`IDialogService`, so a host sees the whole flow and the agent bridge can drive it.
+
+Done when both samples open each dialog from their page, the agent bridge drives a dialog to accept and to cancel, and the
+guide links the page.
+
 ## Plan for 1.2
 
 Rich editor surfaces: the inline widget host, the preview of a workspace edit, folding, snippets and the
