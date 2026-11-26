@@ -29,13 +29,24 @@ namespace Nickelony.Toolkit.Dialogs;
 /// <item>
 /// <description>
 /// <see cref="BeginBusy"/> disables accept, and <see cref="CancelCommand"/> or a close of the window then cancels
-/// <see cref="BusyCancellationToken"/> and keeps the dialog open, so the work ends first and a second cancel closes.
+/// <see cref="BusyCancellationToken"/> and keeps the dialog open, so the work ends first and a second cancel closes. A
+/// dialog that ends another way, such as a call of <see cref="IDialogService.Close"/> or an owner that closes, cancels the
+/// token when the service reports the close, before <see cref="OnClosedCore"/> runs.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
 /// The view model reports a validation error with <see cref="SetErrors"/>, and <see cref="INotifyDataErrorInfo"/> lets a
 /// view show it beside the field.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A change from another thread, such as the end of a busy scope that a worker disposes, changes the state at once and raises
+/// <see cref="INotifyPropertyChanged.PropertyChanged"/>, <see cref="INotifyDataErrorInfo.ErrorsChanged"/> and the
+/// <see cref="ICommand.CanExecuteChanged"/> of the commands on the thread that created the view model, through the
+/// <see cref="SynchronizationContext"/> that was current there. A view model that no context served raises them on the
+/// calling thread.
 /// </description>
 /// </item>
 /// </list>
@@ -46,6 +57,9 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 	private readonly DialogCommand _acceptCommand;
 	private readonly DialogCommand _cancelCommand;
 	private readonly Dictionary<string, string[]> _errors = [];
+
+	private readonly SynchronizationContext? _context = SynchronizationContext.Current;
+	private readonly int _ownerThreadId = Environment.CurrentManagedThreadId;
 
 	private PropertyChangedEventHandler? _propertyChanged;
 	private EventHandler<DataErrorsChangedEventArgs>? _errorsChanged;
@@ -152,31 +166,33 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 	/// </summary>
 	public void Cancel()
 	{
+		if (TryCancelBusy())
+			return;
+
 		if (CanClose())
 			RequestClose(DismissedResult);
 	}
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Whether the user may dismiss the dialog, which a derived class overrides to keep it open, such as while it asks about
+	/// unsaved changes; defaults to <see langword="true"/>.
+	/// </summary>
+	/// <returns><see langword="false"/> to keep the dialog open.</returns>
 	/// <remarks>
-	/// While the view model is busy, the call cancels <see cref="BusyCancellationToken"/> and returns
-	/// <see langword="false"/>, so the user stops the work first and closes the dialog with a second cancel. Otherwise, it
-	/// returns <see langword="true"/>, which a derived class overrides to keep the dialog open.
+	/// The call comes after the busy state: while the view model is busy, <see cref="CancelCommand"/> and a close of the window
+	/// cancel <see cref="BusyCancellationToken"/> and keep the dialog open without asking, so an override needs no busy check
+	/// and never has to call the base.
 	/// </remarks>
-	public virtual bool CanClose()
-	{
-		if (_busy is null)
-			return true;
-
-		_busy.Cancel();
-
-		return false;
-	}
+	public virtual bool CanClose() => true;
 
 	/// <inheritdoc/>
 	public virtual void OnOpened() { }
 
-	/// <inheritdoc/>
-	public virtual void OnClosed() { }
+	/// <summary>
+	/// Invoked once the dialog has closed, whatever the way, after the base has canceled the work of a busy view model; the
+	/// default does nothing.
+	/// </summary>
+	protected virtual void OnClosedCore() { }
 
 	/// <summary>Asks the service to end the dialog with a result, which does not ask <see cref="CanClose"/>.</summary>
 	/// <param name="result">The result of the dialog.</param>
@@ -196,9 +212,11 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 	/// <param name="propertyName">The name of the property, which defaults to the name of the caller.</param>
 	protected void RaisePropertyChanged([CallerMemberName] string? propertyName = null)
 	{
-		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-		RaiseCanAcceptChanged();
+		RunOnOwnerThread(() =>
+		{
+			_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+			_acceptCommand.RaiseCanExecuteChanged();
+		});
 	}
 
 	/// <summary>Sets a field and raises <see cref="INotifyPropertyChanged.PropertyChanged"/> when the value changed.</summary>
@@ -220,7 +238,7 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 	}
 
 	/// <summary>Refreshes <see cref="AcceptCommand"/> after a change that no <see cref="SetProperty{T}"/> call announced.</summary>
-	protected void RaiseCanAcceptChanged() => _acceptCommand.RaiseCanExecuteChanged();
+	protected void RaiseCanAcceptChanged() => RunOnOwnerThread(_acceptCommand.RaiseCanExecuteChanged);
 
 	/// <summary>Marks the view model busy, which disables accept until the returned scope is disposed.</summary>
 	/// <returns>The scope that ends the busy state when it is disposed.</returns>
@@ -253,7 +271,7 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 		else if (!_errors.Remove(propertyName))
 			return;
 
-		_errorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+		RunOnOwnerThread(() => _errorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName)));
 
 		RaisePropertyChanged(nameof(HasErrors));
 	}
@@ -263,6 +281,44 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 	{
 		foreach (string propertyName in _errors.Keys.ToArray())
 			SetErrors(propertyName, errors: null);
+	}
+
+	void IDialogViewModel.OnClosed()
+	{
+		_ = TryCancelBusy();
+
+		OnClosedCore();
+	}
+
+	bool IDialogViewModel.CanClose() => !TryCancelBusy() && CanClose();
+
+	// Cancels the work of a busy view model, and tells whether there was any.
+	private bool TryCancelBusy()
+	{
+		CancellationTokenSource? busy = _busy;
+
+		if (busy is null)
+			return false;
+
+		try
+		{
+			busy.Cancel();
+		}
+		catch (ObjectDisposedException)
+		{
+			// A worker on another thread ended its scope in the same moment, so no work is left to cancel.
+		}
+
+		return true;
+	}
+
+	// Runs the action at once on the thread that created the view model, and posts it there from another thread.
+	private void RunOnOwnerThread(Action action)
+	{
+		if (_context is null || Environment.CurrentManagedThreadId == _ownerThreadId)
+			action();
+		else
+			_context.Post(_ => action(), state: null);
 	}
 
 	private void EndBusy(CancellationTokenSource source)

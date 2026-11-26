@@ -38,6 +38,9 @@ internal sealed class TestDialogViewModel : DialogViewModelBase<string>
 
 	internal int CanCloseCalls { get; private set; }
 
+	/// <summary>Whether the busy work was told to stop when the service reported the close, which the hook reads.</summary>
+	internal bool TokenWasCanceledWhenClosed { get; private set; }
+
 	internal CancellationToken CurrentToken => BusyCancellationToken;
 
 	internal IDisposable Work() => BeginBusy();
@@ -54,7 +57,11 @@ internal sealed class TestDialogViewModel : DialogViewModelBase<string>
 	public override void OnOpened() => OpenedCalls++;
 
 	/// <inheritdoc/>
-	public override void OnClosed() => ClosedCalls++;
+	protected override void OnClosedCore()
+	{
+		ClosedCalls++;
+		TokenWasCanceledWhenClosed = CurrentToken.IsCancellationRequested;
+	}
 
 	/// <inheritdoc/>
 	protected override string GetAcceptedResult() => $"accepted:{Name}";

@@ -168,6 +168,55 @@ public sealed class DialogViewModelBaseTests
 	}
 
 	[TestMethod]
+	public void AnOverrideOfCanClose_NeedsNoBusyCheck_BecauseTheBaseStopsTheWorkFirst()
+	{
+		var model = new TestDialogViewModel { OverridesWithoutBase = true };
+		var requests = new List<string>();
+
+		model.CloseRequested += (_, e) => requests.Add(e.Result);
+
+		using IDisposable busy = model.Work();
+
+		CancellationToken token = model.CurrentToken;
+
+		model.CancelCommand.Execute(null);
+
+		Assert.IsTrue(token.IsCancellationRequested);
+		Assert.IsEmpty(requests);
+		Assert.AreEqual(0, model.CanCloseCalls, "The busy state answers before the override is asked.");
+
+		Assert.IsFalse(((IDialogViewModel)model).CanClose());
+		Assert.AreEqual(0, model.CanCloseCalls);
+	}
+
+	[TestMethod]
+	public void TheEndOfTheDialog_CancelsTheBusyWork_BeforeTheHookOfTheViewModelRuns()
+	{
+		var model = new TestDialogViewModel();
+
+		using IDisposable busy = model.Work();
+
+		CancellationToken token = model.CurrentToken;
+
+		((IDialogViewModel)model).OnClosed();
+
+		Assert.IsTrue(token.IsCancellationRequested);
+		Assert.AreEqual(1, model.ClosedCalls);
+		Assert.IsTrue(model.TokenWasCanceledWhenClosed, "The work is told to stop before the hook runs.");
+	}
+
+	[TestMethod]
+	public void TheEndOfTheDialog_OfAViewModelThatIsNotBusy_RunsTheHookAndCancelsNothing()
+	{
+		var model = new TestDialogViewModel();
+
+		((IDialogViewModel)model).OnClosed();
+
+		Assert.AreEqual(1, model.ClosedCalls);
+		Assert.IsFalse(model.TokenWasCanceledWhenClosed);
+	}
+
+	[TestMethod]
 	public void TheBusyToken_NeverCancelsWhileTheViewModelIsNotBusy()
 	{
 		var model = new TestDialogViewModel();
@@ -233,6 +282,90 @@ public sealed class DialogViewModelBaseTests
 	}
 
 	[TestMethod]
+	public void AChangeFromAnotherThread_RaisesItsNotificationsOnTheThreadThatCreatedTheViewModel()
+	{
+		var context = new QueueSynchronizationContext();
+		TestDialogViewModel model = CreateUnder(context);
+		var raised = new List<(string Name, int ThreadId)>();
+
+		((INotifyPropertyChanged)model).PropertyChanged += (_, e) => raised.Add(("property:" + e.PropertyName, Environment.CurrentManagedThreadId));
+		((INotifyDataErrorInfo)model).ErrorsChanged += (_, e) => raised.Add(("errors:" + e.PropertyName, Environment.CurrentManagedThreadId));
+		model.AcceptCommand.CanExecuteChanged += (_, _) => raised.Add(("command", Environment.CurrentManagedThreadId));
+
+		Task.Run(() =>
+			{
+				model.Name = "Moat";
+				model.Fail("Name", "The name is taken.");
+
+				using IDisposable busy = model.Work();
+			})
+			.GetAwaiter()
+			.GetResult();
+
+		Assert.IsEmpty(raised, "Nothing is raised on the thread of the worker.");
+		Assert.IsFalse(model.IsBusy, "The state changed at once.");
+		Assert.IsTrue(model.HasErrors);
+
+		context.RunPending();
+
+		Assert.IsTrue(raised.All(entry => entry.ThreadId == Environment.CurrentManagedThreadId));
+		Assert.Contains("property:Name", raised.Select(entry => entry.Name).ToArray());
+		Assert.Contains("errors:Name", raised.Select(entry => entry.Name).ToArray());
+		Assert.Contains("property:IsBusy", raised.Select(entry => entry.Name).ToArray());
+		Assert.Contains("command", raised.Select(entry => entry.Name).ToArray());
+	}
+
+	[TestMethod]
+	public void ABusyScopeThatAWorkerDisposes_RaisesTheEndOfTheBusyStateOnTheThreadThatCreatedTheViewModel()
+	{
+		var context = new QueueSynchronizationContext();
+		TestDialogViewModel model = CreateUnder(context);
+		IDisposable busy = model.Work();
+
+		context.RunPending();
+
+		var raised = new List<int>();
+
+		model.AcceptCommand.CanExecuteChanged += (_, _) => raised.Add(Environment.CurrentManagedThreadId);
+
+		Task.Run(busy.Dispose).GetAwaiter().GetResult();
+
+		Assert.IsFalse(model.IsBusy);
+		Assert.IsEmpty(raised);
+
+		context.RunPending();
+
+		Assert.IsNotEmpty(raised);
+		Assert.IsTrue(raised.All(threadId => threadId == Environment.CurrentManagedThreadId));
+	}
+
+	[TestMethod]
+	public void AChangeOnTheCreatingThread_IsRaisedAtOnce_AndAViewModelThatNoContextServedRaisesOnTheCallingThread()
+	{
+		var context = new QueueSynchronizationContext();
+		TestDialogViewModel served = CreateUnder(context);
+		var model = new TestDialogViewModel();
+		var changes = 0;
+
+		served.AcceptCommand.CanExecuteChanged += (_, _) => changes++;
+		model.AcceptCommand.CanExecuteChanged += (_, _) => changes++;
+
+		served.Name = "Moat";
+
+		Assert.AreEqual(1, changes, "The creating thread raises at once, even when a context served the view model.");
+
+		int workerThreadId = 0;
+
+		model.AcceptCommand.CanExecuteChanged += (_, _) => workerThreadId = Environment.CurrentManagedThreadId;
+
+		Task.Run(() => model.Name = "Moat").GetAwaiter().GetResult();
+
+		Assert.AreNotEqual(0, workerThreadId, "With no context to post to, the notification runs on the calling thread.");
+		Assert.AreNotEqual(Environment.CurrentManagedThreadId, workerThreadId);
+		Assert.AreEqual(0, context.Pending);
+	}
+
+	[TestMethod]
 	public void AViewModelThatImplementsOnlyTheResultContract_GetsTheDefaultsOfEveryOtherMember()
 	{
 		IDialogViewModel<int> model = new MinimalDialogViewModel();
@@ -247,6 +380,41 @@ public sealed class DialogViewModelBaseTests
 
 		model.OnOpened();
 		model.OnClosed();
+	}
+
+	private static TestDialogViewModel CreateUnder(SynchronizationContext context)
+	{
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			return new TestDialogViewModel();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+	}
+
+	private sealed class QueueSynchronizationContext : SynchronizationContext
+	{
+		private readonly Queue<(SendOrPostCallback Callback, object? State)> _posted = new();
+
+		public int Pending => _posted.Count;
+
+		public override void Post(SendOrPostCallback d, object? state) => _posted.Enqueue((d, state));
+
+		public void RunPending()
+		{
+			while (_posted.Count > 0)
+			{
+				(SendOrPostCallback callback, object? state) = _posted.Dequeue();
+
+				callback(state);
+			}
+		}
 	}
 
 	private sealed class TestDialogViewModel : DialogViewModelBase<string>
@@ -266,7 +434,13 @@ public sealed class DialogViewModelBaseTests
 
 		public bool RequiresName { get; init; }
 
+		public bool OverridesWithoutBase { get; init; }
+
 		public int CanCloseCalls { get; private set; }
+
+		public int ClosedCalls { get; private set; }
+
+		public bool TokenWasCanceledWhenClosed { get; private set; }
 
 		public CancellationToken CurrentToken => BusyCancellationToken;
 
@@ -280,7 +454,16 @@ public sealed class DialogViewModelBaseTests
 		{
 			CanCloseCalls++;
 
+			if (OverridesWithoutBase)
+				return true;
+
 			return !AllowsClose ? false : base.CanClose();
+		}
+
+		protected override void OnClosedCore()
+		{
+			ClosedCalls++;
+			TokenWasCanceledWhenClosed = CurrentToken.IsCancellationRequested;
 		}
 
 		protected override string GetAcceptedResult() => $"accepted:{Name}";

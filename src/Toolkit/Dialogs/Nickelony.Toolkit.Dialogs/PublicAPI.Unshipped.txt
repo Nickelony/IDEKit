@@ -175,5 +175,5 @@ static Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.operator !=(Nickelony.Too
 static Nickelony.Toolkit.Dialogs.SaveFilePickerOptions.operator ==(Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? left, Nickelony.Toolkit.Dialogs.SaveFilePickerOptions? right) -> bool
 virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CanAcceptCore() -> bool
 virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.CanClose() -> bool
-virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.OnClosed() -> void
+virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.OnClosedCore() -> void
 virtual Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>.OnOpened() -> void

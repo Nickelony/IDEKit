@@ -52,6 +52,33 @@ internal static class DialogTestHelpers
 		return owner;
 	}
 
+	/// <summary>
+	/// Creates a value while the context of the UI thread is current, as an application creates a view model in a handler, so
+	/// the value can post work back to the UI thread.
+	/// </summary>
+	internal static T CreateOnUiContext<T>(Func<T> create)
+	{
+#if AVALONIA
+		return create();
+#else
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+
+		try
+		{
+			return create();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+#endif // AVALONIA
+	}
+
+	/// <summary>Runs an action on a thread of the pool and waits for it, so a failure of the action fails the test.</summary>
+	internal static void RunOnOtherThread(Action action) => Task.Run(action).GetAwaiter().GetResult();
+
 	/// <summary>Creates a service whose owner resolver names the given window for every view model.</summary>
 	internal static DialogService CreateService(DialogViewLocator locator, Window owner, DialogServiceOptions? options = null) =>
 		new(locator, new FixedOwnerResolver(owner), options);

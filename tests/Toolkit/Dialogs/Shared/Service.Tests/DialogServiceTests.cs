@@ -455,5 +455,110 @@ public sealed class DialogServiceTests
 		}
 	}
 
+	[TestMethod]
+	public void AChangeFromAnotherThread_ReachesTheFrameThroughTheUiThread_WithoutAnException()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			TestDialogViewModel dialog = DialogTestHelpers.CreateOnUiContext(() => new TestDialogViewModel());
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			Button accept = DialogTestHelpers.ButtonOf(DialogTestHelpers.FramesIn(owner).Single(), ModalButtonRoles.Default);
+			DialogFrame frame = DialogTestHelpers.FramesIn(owner).Single();
+			var commandThreads = new List<int>();
+
+			dialog.AcceptCommand.CanExecuteChanged += (_, _) => commandThreads.Add(Environment.CurrentManagedThreadId);
+
+			DialogTestHelpers.RunOnOtherThread(() =>
+			{
+				dialog.Name = string.Empty;
+				dialog.AcceptText = "Rename now";
+			});
+
+			DialogTestHelpers.Pump(owner);
+
+			Assert.IsFalse(DialogTestHelpers.IsLive(accept), "The error that the worker set disables accept.");
+			Assert.AreEqual("Rename now", frame.AcceptText);
+			Assert.IsNotEmpty(commandThreads);
+			Assert.IsTrue(commandThreads.All(threadId => threadId == Environment.CurrentManagedThreadId), "The command changes on the UI thread.");
+
+			DialogTestHelpers.RunOnOtherThread(() => dialog.Name = "Moat");
+
+			DialogTestHelpers.Pump(owner);
+
+			Assert.IsTrue(DialogTestHelpers.IsLive(accept));
+
+			IDisposable busy = dialog.Work();
+
+			DialogTestHelpers.RunOnOtherThread(busy.Dispose);
+			DialogTestHelpers.Pump(owner);
+
+			Assert.IsFalse(frame.IsBusy, "A worker that ends the busy scope refreshes the frame on the UI thread.");
+			Assert.IsTrue(DialogTestHelpers.IsLive(accept));
+
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ACloseOfTheService_CancelsTheBusyWork_BeforeTheViewModelIsToldThatTheDialogClosed()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+			using IDisposable busy = dialog.Work();
+
+			CancellationToken token = dialog.CurrentToken;
+
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+
+			Assert.IsTrue(token.IsCancellationRequested, "The work that the dialog started stops when the dialog is closed from outside.");
+			Assert.IsTrue(dialog.TokenWasCanceledWhenClosed);
+			Assert.AreEqual(1, dialog.ClosedCalls);
+			Assert.AreEqual(0, dialog.CanCloseCalls, "A close of the service asks no veto.");
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AnOwnerThatCloses_CancelsTheBusyWorkOfTheDialogUnderItsOverlay()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		DialogService service = DialogTestHelpers.CreateService(Locator(), owner);
+		var dialog = new TestDialogViewModel();
+
+		Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog, s_overlay);
+
+		using IDisposable busy = dialog.Work();
+
+		CancellationToken token = dialog.CurrentToken;
+
+		owner.Close();
+
+		Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+		Assert.IsTrue(token.IsCancellationRequested);
+		Assert.AreEqual(1, dialog.ClosedCalls);
+	}
+
 	private static DialogViewLocator Locator() => new DialogViewLocator().Register<TestDialogViewModel>(() => new TestDialogView());
 }

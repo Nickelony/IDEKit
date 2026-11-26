@@ -68,11 +68,19 @@ view model implements and changes raises `PropertyChanged`, which refreshes the 
   `RaiseCanAcceptChanged()` refreshes the command after a change that `SetProperty` did not announce. The view
   model implements `INotifyDataErrorInfo`, so a view can show an error beside its field.
 - **Cancel asks first.** `CancelCommand` calls `CanClose()` and ends the dialog with `DismissedResult` unless it returns
-  `false`. A derived class overrides `CanClose()` to keep the dialog open, such as while it asks about unsaved changes.
+  `false`. A derived class overrides `CanClose()` to keep the dialog open, such as while it asks about unsaved changes, and
+  needs no busy check, because the base answers the busy state before it asks.
 - **Accept does not ask.** An accepted dialog is a decision of the user, so `Accept` never calls `CanClose()`.
 - **A busy view model keeps only cancel live.** `BeginBusy()` disables accept until the returned scope is disposed. While
   the view model is busy, cancel and a close of the window cancel `BusyCancellationToken` and keep the dialog open, so
   the work ends first and a second cancel closes the dialog. Only one busy scope is open at a time.
+- **A dialog that ends from outside stops the work.** A call of `IDialogService.Close` and an owner that closes end the dialog
+  without asking, and the base cancels `BusyCancellationToken` when the service reports the close, before `OnClosedCore()`
+  runs. A derived class overrides `OnClosedCore()` for its own cleanup, and the base keeps `OnClosed()` for the service.
+- **Another thread may change the view model.** The base raises `PropertyChanged`, `ErrorsChanged` and the `CanExecuteChanged`
+  of its commands on the thread that created it, through the `SynchronizationContext` that was current there, so a worker
+  can set a property or end a busy scope without touching the UI thread. Create the view model on the UI thread, where an
+  application normally does; a view model that no context served raises on the calling thread.
 - **A close of the window ends the dialog with `DismissedResult`.** The service asks `CanClose()` first, so a view model
   that is busy or has unsaved changes refuses the close.
 

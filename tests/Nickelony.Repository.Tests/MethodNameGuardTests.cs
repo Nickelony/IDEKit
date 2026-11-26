@@ -66,6 +66,11 @@ public sealed class MethodNameGuardTests
 		),
 
 		(
+			"src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs/DialogViewModelBase.cs: DialogViewModelBase.OnClosed",
+			"The method implements the OnClosed hook that IDialogViewModel declares, as an explicit interface member that cancels the busy work before it calls the OnClosedCore hook of the derived class, which the service invokes once the dialog has closed."
+		),
+
+		(
 			"src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf/DialogFrame.cs: DialogFrame.OnAccepting",
 			"The method implements the OnAccepting hook that IModalContent declares, as an explicit interface member, and the modal host invokes before Enter clicks the default button."
 		),
