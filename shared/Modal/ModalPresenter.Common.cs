@@ -30,8 +30,9 @@ namespace Nickelony.Toolkit.Modal.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The content answers by completing its <see cref="ModalSession{TResult}"/>, and the modal closes when the session
-/// ends. A window that the user closes before the content answers dismisses the session.
+/// The content answers by completing its <see cref="ModalSession{TResult}"/> from any thread, and the modal closes on the
+/// UI thread when the session ends. A window that the user closes before the content answers dismisses the session,
+/// and so does the owner of an overlay when it closes.
 /// </description>
 /// </item>
 /// <item>

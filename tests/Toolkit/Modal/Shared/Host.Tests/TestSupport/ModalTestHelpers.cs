@@ -104,7 +104,7 @@ internal static class ModalTestHelpers
 		return owner;
 	}
 
-	/// <summary>Lets the pending work of the dispatcher run, which includes the load of a window that was just shown.</summary>
+	/// <summary>Lets the pending work of the dispatcher run, which includes the load of a window that is shown.</summary>
 	/// <param name="window">A window of the thread that shows the modal.</param>
 	internal static void Pump(Window window)
 	{

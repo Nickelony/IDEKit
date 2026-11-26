@@ -50,6 +50,25 @@ public sealed class ModalSessionTests
 	}
 
 	[TestMethod]
+	public void AHandlerThatThrows_KeepsNoOtherHandlerFromRunning_AndItsFaultReachesTheCaller()
+	{
+		var session = new ModalSession<int>(dismissedResult: -1);
+		int ran = 0;
+
+		session.Ended += (_, _) => throw new InvalidOperationException("first");
+		session.Ended += (_, _) => ran++;
+		session.Ended += (_, _) => throw new ArgumentException("third");
+
+		AggregateException fault = Assert.ThrowsExactly<AggregateException>(() => session.TryComplete(4));
+
+		Assert.HasCount(2, fault.InnerExceptions);
+		Assert.AreEqual(1, ran);
+		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
+		Assert.AreEqual(4, session.Result.Result);
+		Assert.IsFalse(session.TryDismiss());
+	}
+
+	[TestMethod]
 	public void ADismissedSession_RefusesALateAnswer()
 	{
 		var session = new ModalSession<int>(dismissedResult: -1);

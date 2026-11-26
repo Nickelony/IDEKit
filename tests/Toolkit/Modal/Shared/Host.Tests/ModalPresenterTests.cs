@@ -116,6 +116,58 @@ public sealed class ModalPresenterTests
 	}
 
 	[TestMethod]
+	[DataRow(ModalPresentationMode.Window)]
+	[DataRow(ModalPresentationMode.Overlay)]
+	public void ASessionThatEndsOnAnotherThread_ClosesTheModalOnTheThreadOfTheOwner(ModalPresentationMode mode)
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<string> result = ModalTestHelpers.Present(owner, mode, out TestModalPanel panel, out ModalSession<string> session);
+
+			Window? window = ModalTestHelpers.WindowOf(panel);
+
+			Task<bool> worker = Task.Run(() => session.TryComplete("from a worker"));
+
+			Assert.IsTrue(worker.Wait(TimeSpan.FromSeconds(5.0)), "The worker did not return.");
+			Assert.IsTrue(worker.Result, "The call of the worker threw.");
+
+			ModalTestHelpers.Pump(owner);
+
+			Assert.AreEqual("from a worker", ModalTestHelpers.Await(result));
+
+			if (window is not null)
+				Assert.IsFalse(window.IsVisible);
+			else
+				Assert.IsEmpty(ModalTestHelpers.OverlaysIn(owner));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AnOverlay_DismissesItsSession_WhenItsOwnerCloses()
+	{
+		Window owner = ModalTestHelpers.ShowOwner();
+
+		Task<string> result = ModalTestHelpers.Present(
+			owner,
+			ModalPresentationMode.Overlay,
+			out _,
+			out ModalSession<string> session,
+			dismissedResult: "owner closed"
+		);
+
+		owner.Close();
+
+		Assert.AreEqual("owner closed", ModalTestHelpers.Await(result));
+		Assert.AreEqual(ModalOutcome.Dismissed, session.Outcome);
+	}
+
+	[TestMethod]
 	public void TheOverlayPresentation_ShowsTheContentInTheOwnerAndRemovesItselfWhenTheSessionEnds()
 	{
 		Window owner = ModalTestHelpers.ShowOwner();

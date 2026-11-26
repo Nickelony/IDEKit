@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Nickelony.Toolkit.Modal.Wpf;
 
@@ -33,19 +34,45 @@ public static partial class ModalPresenter
 	)
 	{
 		var window = new ModalWindow(content, caption, options);
+		Action<Action> post = CaptureUiThread();
+		bool isClosed = false;
 
-		// The window closes when the content answers, and a window that the user closes first dismisses the session.
-		EventHandler close = (_, _) => window.Close();
+		// The window closes when the content answers, on the thread of the window whichever thread answered, and a window
+		// that the user closes first dismisses the session.
+		EventHandler close = (_, _) =>
+			post(() =>
+			{
+				if (!isClosed)
+					window.Close();
+			});
 
 		session.Ended += close;
 
 		window.Closed += (_, _) =>
 		{
+			isClosed = true;
 			session.Ended -= close;
 			_ = session.TryDismiss();
 		};
 
 		window.ShowWindow(owner);
+	}
+
+	/// <summary>
+	/// Returns a call that runs an action on the thread that shows the modal: at once when the caller is that thread, and
+	/// later on it otherwise.
+	/// </summary>
+	private static Action<Action> CaptureUiThread()
+	{
+		Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+
+		return action =>
+		{
+			if (dispatcher.CheckAccess())
+				action();
+			else
+				_ = dispatcher.BeginInvoke(DispatcherPriority.Normal, action);
+		};
 	}
 
 	// A native owner is a window of another toolkit, so it names no WPF window to search for.
@@ -97,11 +124,21 @@ public static partial class ModalPresenter
 
 		scope.Count++;
 
-		EventHandler? close = null;
+		Action<Action> post = CaptureUiThread();
+		bool isClosed = false;
+		EventHandler? ended = null;
+		EventHandler? ownerClosed = null;
 
-		close = (_, _) =>
+		// Runs on the thread of the owner.
+		void Close()
 		{
-			session.Ended -= close;
+			if (isClosed)
+				return;
+
+			isClosed = true;
+
+			session.Ended -= ended;
+			owner.Closed -= ownerClosed;
 
 			layer.Remove(adorner);
 			adorner.Detach();
@@ -117,9 +154,15 @@ public static partial class ModalPresenter
 			// The element that had the focus before the modal gets it back, unless it left the window meanwhile.
 			if (previouslyFocused is UIElement { IsVisible: true } element)
 				_ = element.Focus();
-		};
+		}
 
-		session.Ended += close;
+		ended = (_, _) => post(Close);
+
+		// A window that closes under an overlay ends the modal, because nothing else could answer it.
+		ownerClosed = (_, _) => _ = session.TryDismiss();
+
+		session.Ended += ended;
+		owner.Closed += ownerClosed;
 
 		layer.Add(adorner);
 		adorner.UpdateLayout();

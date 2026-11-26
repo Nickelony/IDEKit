@@ -50,7 +50,10 @@ raises `Ended` and wins over every later call.
 - **The host dismisses the session.** `TryDismiss` ends it with the `dismissedResult` that the session was created
   with, which is the answer of a window closed by its close button before the content answered.
 - **`Ended` closes the surface.** `ModalPresenter` closes the window or removes the layer when the event is raised, so
-  a button that completes the session needs no reference to the surface.
+  a button that completes the session needs no reference to the surface. It does the work on the UI thread, so the
+  content may complete the session from any thread, such as the continuation of a background task.
+- **An owner that closes dismisses an overlay.** The overlay lives in its owner window, so the session of an overlay
+  ends as dismissed when the owner closes, and the task of `ShowAsync` completes instead of waiting forever.
 - **`Outcome` tells an answer from a close.** `ModalOutcome.Completed` means the content answered, and
   `ModalOutcome.Dismissed` means the surface closed first. The value is `ModalOutcome.Unknown` while the session is open.
 - **A session that has ended shows nothing.** `ShowAsync` returns the result of such a session without opening a surface.

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Nickelony.Toolkit.Modal.Avalonia;
@@ -43,20 +44,42 @@ public static partial class ModalPresenter
 	)
 	{
 		var window = new ModalWindow(content, caption, options);
+		Action<Action> post = CaptureUiThread();
+		bool isClosed = false;
 
-		// The window closes when the content answers, and a window that the user closes first dismisses the session.
-		EventHandler close = (_, _) => window.Close();
+		// The window closes when the content answers, on the thread of the window whichever thread answered, and a window
+		// that the user closes first dismisses the session.
+		EventHandler close = (_, _) =>
+			post(() =>
+			{
+				if (!isClosed)
+					window.Close();
+			});
 
 		session.Ended += close;
 
 		window.Closed += (_, _) =>
 		{
+			isClosed = true;
 			session.Ended -= close;
 			_ = session.TryDismiss();
 		};
 
 		window.ShowWindow(owner);
 	}
+
+	/// <summary>
+	/// Returns a call that runs an action on the UI thread: at once when the caller is that thread, and later on it
+	/// otherwise.
+	/// </summary>
+	private static Action<Action> CaptureUiThread() =>
+		action =>
+		{
+			if (Dispatcher.UIThread.CheckAccess())
+				action();
+			else
+				Dispatcher.UIThread.Post(action);
+		};
 
 	// A top level that is no window cannot own a dialog, and an application whose lifetime has a single view, such as one on mobile or in a browser,
 	// can open no window, so any presentation shows an overlay there.
@@ -125,11 +148,21 @@ public static partial class ModalPresenter
 			scope.Count++;
 		}
 
-		EventHandler? close = null;
+		Action<Action> post = CaptureUiThread();
+		bool isClosed = false;
+		EventHandler? ended = null;
+		EventHandler? ownerClosed = null;
 
-		close = (_, _) =>
+		// Runs on the UI thread.
+		void Close()
 		{
-			session.Ended -= close;
+			if (isClosed)
+				return;
+
+			isClosed = true;
+
+			session.Ended -= ended;
+			topLevel.Closed -= ownerClosed;
 
 			layer.SizeChanged -= follow;
 			layer.Children.Remove(overlay);
@@ -146,9 +179,15 @@ public static partial class ModalPresenter
 			}
 
 			(previouslyFocused as IInputElement)?.Focus();
-		};
+		}
 
-		session.Ended += close;
+		ended = (_, _) => post(Close);
+
+		// A top level that closes under an overlay ends the modal, because nothing else could answer it.
+		ownerClosed = (_, _) => _ = session.TryDismiss();
+
+		session.Ended += ended;
+		topLevel.Closed += ownerClosed;
 
 		layer.Children.Add(overlay);
 
