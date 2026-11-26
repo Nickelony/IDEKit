@@ -21,10 +21,15 @@ namespace Nickelony.Toolkit.Dialogs.Wpf;
 /// <see cref="ModalOptions.Opened"/> of each dialog from the call and its view model, so <see cref="Modal"/> holds the other
 /// settings, such as the startup location, the taskbar button and the style of the window.
 /// </para>
+/// <para>
+/// A call that passes no <see cref="DialogOptions"/> shows its dialog with <see cref="Dialog"/>, and a call that passes options
+/// uses them whole, so <see cref="Dialog"/> never mixes with the options of a call.
+/// </para>
 /// </remarks>
 public sealed record DialogServiceOptions
 {
 	private ModalOptions _modal = ModalOptions.Default;
+	private DialogOptions _dialog = DialogOptions.Default;
 	private DialogLabels _labels = DialogLabels.Default;
 
 	/// <summary>The options with the default of every option.</summary>
@@ -38,6 +43,17 @@ public sealed record DialogServiceOptions
 	{
 		get => _modal;
 		init => _modal = value ?? throw new ArgumentNullException(nameof(Modal));
+	}
+
+	/// <summary>
+	/// The options of a dialog whose call passes none, such as the presentation that a host shows every dialog in; defaults to
+	/// <see cref="DialogOptions.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public DialogOptions Dialog
+	{
+		get => _dialog;
+		init => _dialog = value ?? throw new ArgumentNullException(nameof(Dialog));
 	}
 
 	/// <summary>

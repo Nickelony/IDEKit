@@ -29,6 +29,8 @@ Nickelony.Toolkit.Dialogs.Avalonia.DialogService.ShowAsync<TResult>(System.Compo
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.ShowDialogAsync<TResult>(System.ComponentModel.INotifyPropertyChanged? owner, Nickelony.Toolkit.Dialogs.IDialogViewModel<TResult>! dialog, Nickelony.Toolkit.Dialogs.DialogOptions? options = null) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions
 Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.<Clone>$() -> Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Dialog.get -> Nickelony.Toolkit.Dialogs.DialogOptions!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Dialog.init -> void
 Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.DialogServiceOptions() -> void
 Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Equals(Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions? other) -> bool
 Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Labels.get -> Nickelony.Toolkit.Dialogs.DialogLabels!

@@ -23,7 +23,10 @@ public interface IDialogService
 	/// <typeparam name="TResult">The type of the result of the dialog.</typeparam>
 	/// <param name="owner">The view model that opens the dialog, or <see langword="null"/> for the active window.</param>
 	/// <param name="dialog">The view model of the dialog, which the located view shows.</param>
-	/// <param name="options">How the dialog shows, or <see langword="null"/> for <see cref="DialogOptions.Default"/>.</param>
+	/// <param name="options">
+	/// How the dialog shows, or <see langword="null"/> for the options of the service, which are
+	/// <see cref="DialogOptions.Default"/> unless the host chose others.
+	/// </param>
 	/// <returns>
 	/// The result that <paramref name="dialog"/> asked to close with, or its
 	/// <see cref="IDialogViewModel{TResult}.DismissedResult"/> when the dialog ended another way.
@@ -44,7 +47,10 @@ public interface IDialogService
 	/// <typeparam name="TResult">The type of the result of the window.</typeparam>
 	/// <param name="owner">The view model that opens the window, or <see langword="null"/> for the active window.</param>
 	/// <param name="dialog">The view model of the window, which the located view shows.</param>
-	/// <param name="options">How the window shows, or <see langword="null"/> for <see cref="DialogOptions.Default"/>.</param>
+	/// <param name="options">
+	/// How the window shows, or <see langword="null"/> for the options of the service, which are
+	/// <see cref="DialogOptions.Default"/> unless the host chose others.
+	/// </param>
 	/// <returns>The result of the window, as <see cref="ShowDialogAsync{TResult}"/> gives it.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="dialog"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The view model has a dialog open already, or no view is registered for it.</exception>

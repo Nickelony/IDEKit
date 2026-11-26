@@ -700,6 +700,74 @@ public sealed class DialogServiceTests
 		}
 	}
 
+	[TestMethod]
+	public void ACallThatPassesNoOptions_ShowsTheDialogWithTheDefaultOptionsOfTheService()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogServiceOptions options = DialogServiceOptions.Default with { Dialog = s_overlay };
+			DialogService service = DialogTestHelpers.CreateService(Locator(), owner, options);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> result = service.ShowDialogAsync(new TestDialogViewModel(), dialog);
+
+			Assert.HasCount(1, DialogTestHelpers.FramesIn(owner), "The overlay is the default presentation of this service.");
+
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheOptionsOfACall_ReplaceTheDefaultOptionsOfTheServiceWhole()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			DialogServiceOptions options = DialogServiceOptions.Default with
+			{
+				Dialog = DialogOptions.Default with { Presentation = ModalPresentationMode.Overlay, MinWidth = 300.0 },
+			};
+
+			TestDialogView? view = null;
+
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => view = new TestDialogView());
+			DialogService service = DialogTestHelpers.CreateService(locator, owner, options);
+			var first = new TestDialogViewModel();
+			var second = new TestDialogViewModel();
+
+			Task<string> shownWithTheDefault = service.ShowAsync(new TestDialogViewModel(), first);
+
+			Assert.AreEqual(300.0, DialogTestHelpers.WindowOfView(view!).MinWidth, "A tool window takes the size of the default options.");
+
+			Task<string> shownWithItsOwn = service.ShowAsync(new TestDialogViewModel(), second, DialogOptions.Default with { MinWidth = 120.0 });
+
+			Assert.AreEqual(120.0, DialogTestHelpers.WindowOfView(view!).MinWidth, "The options of the call replace the default options.");
+
+			Assert.IsTrue(service.Close(first));
+			Assert.IsTrue(service.Close(second));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(shownWithTheDefault));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(shownWithItsOwn));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheDefaultOptionsOfTheService_RefuseNull()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => DialogServiceOptions.Default with { Dialog = null! });
+	}
+
 	private static Exception ShowThatFails(DialogService service, TestDialogViewModel dialog, DialogOptions options, Window owner)
 	{
 		try

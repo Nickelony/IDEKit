@@ -157,7 +157,7 @@ public sealed partial class DialogService : IDialogService
 		if (_shown.ContainsKey(dialog))
 			throw new InvalidOperationException("The view model has a dialog open already.");
 
-		DialogOptions shown = options ?? DialogOptions.Default;
+		DialogOptions shown = options ?? _options.Dialog;
 
 		(object view, bool isFramed) = _locator.LocateCore(dialog);
 

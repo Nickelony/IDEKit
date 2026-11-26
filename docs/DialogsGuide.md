@@ -129,6 +129,9 @@ uses the active window. A host whose views live in a place the standard resolver
 `ModalPresentationMode` says), `CanResize`, `MinWidth` and `MinHeight`. The sizes apply to a window only, and an overlay
 sizes itself to its content.
 
+A host that shows every dialog the same way sets `DialogServiceOptions.Dialog` once, such as a window for every dialog. A call
+that passes no options uses it, and a call that passes options uses those whole, so they replace it and never mix with it.
+
 ## Showing dialogs in WPF and Avalonia
 
 `Nickelony.Toolkit.Dialogs.Wpf` and `Nickelony.Toolkit.Dialogs.Avalonia` implement `IDialogService` from one shared source, so
