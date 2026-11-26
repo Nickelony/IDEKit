@@ -22,13 +22,21 @@ namespace Nickelony.Toolkit.Dialogs.Avalonia;
 /// </remarks>
 public sealed class DialogOwnerResolver : IDialogOwnerResolver<TopLevel>
 {
+	private readonly Func<IEnumerable<TopLevel>> _topLevels;
+
+	/// <summary>Creates a resolver that searches the windows or the top level of the application.</summary>
+	public DialogOwnerResolver()
+		: this(TopLevels) { }
+
+	internal DialogOwnerResolver(Func<IEnumerable<TopLevel>> topLevels) => _topLevels = topLevels;
+
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
 	public TopLevel? Find(INotifyPropertyChanged viewModel)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 
-		return Find(TopLevels(), viewModel);
+		return Find(_topLevels(), viewModel);
 	}
 
 	/// <summary>Finds the first of the top levels that holds the view model as the data context of one of its elements.</summary>

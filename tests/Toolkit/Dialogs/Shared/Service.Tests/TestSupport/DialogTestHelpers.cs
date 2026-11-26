@@ -1,6 +1,7 @@
 #if AVALONIA
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -15,6 +16,7 @@ namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Wpf;
@@ -181,6 +183,34 @@ internal static class DialogTestHelpers
 
 		if (button.Command is { } command && command.CanExecute(button.CommandParameter))
 			command.Execute(button.CommandParameter);
+	}
+
+	/// <summary>
+	/// Presses a key at an element the way the keyboard does, so the window or the overlay answers it as it answers a user.
+	/// In WPF the element takes the focus first and the key goes through the input manager to the focused element, which
+	/// reaches the default and cancel buttons of a window, and Avalonia raises the key at the element.
+	/// </summary>
+	internal static void PressKey(Element element, Key key)
+	{
+#if AVALONIA
+		element.RaiseEvent(
+			new KeyEventArgs
+			{
+				RoutedEvent = InputElement.KeyDownEvent,
+				Key = key,
+				Source = element,
+			}
+		);
+#else
+		_ = element.Focus();
+
+		var args = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(element)!, timestamp: 0, key)
+		{
+			RoutedEvent = Keyboard.PreviewKeyDownEvent,
+		};
+
+		InputManager.Current.ProcessInput(args);
+#endif // AVALONIA
 	}
 
 	/// <summary>Reads the data context of a view.</summary>

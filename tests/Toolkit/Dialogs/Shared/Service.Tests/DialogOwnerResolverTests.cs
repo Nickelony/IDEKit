@@ -1,7 +1,6 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Nickelony.Toolkit.Modal;
-using DialogOwner = Avalonia.Controls.TopLevel;
 
 namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
 
@@ -9,7 +8,6 @@ namespace Nickelony.Toolkit.Dialogs.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using Nickelony.Toolkit.Modal;
-using DialogOwner = System.Windows.Window;
 
 namespace Nickelony.Toolkit.Dialogs.Wpf.Tests;
 
@@ -92,13 +90,14 @@ public sealed class DialogOwnerResolverTests
 			owner.DataContext = ownerViewModel;
 
 			var locator = new DialogViewLocator().Register<StubDialogViewModel>(() => new TestDialogView());
-			var service = new DialogService(locator, new FixedWindows(owner));
+			var resolver = new DialogOwnerResolver(() => [owner]);
+			var service = new DialogService(locator, resolver);
 			var dialog = new StubDialogViewModel();
 
 			Task<int> result = service.ShowDialogAsync(ownerViewModel, dialog, DialogOptions.Default with { Presentation = ModalPresentationMode.Overlay });
 
 			Assert.HasCount(1, DialogTestHelpers.FramesIn(owner), "The dialog shows in the window that holds its owner.");
-			Assert.AreSame(owner, DialogOwnerResolver.Find([owner], dialog), "A dialog that another dialog opens finds the window of the first.");
+			Assert.AreSame(owner, resolver.Find(dialog), "A dialog that another dialog opens finds the window of the first.");
 
 			dialog.Finish(1);
 
@@ -111,10 +110,36 @@ public sealed class DialogOwnerResolverTests
 	}
 
 	[TestMethod]
-	public void TheResolver_RejectsNull() => Assert.ThrowsExactly<ArgumentNullException>(() => new DialogOwnerResolver().Find(null!));
-
-	private sealed class FixedWindows(Window window) : IDialogOwnerResolver<DialogOwner>
+	public void AServiceWithNoResolver_UsesTheResolverOfTheApplication_WhichFindsNoWindowWhereTheApplicationHasNone()
 	{
-		public DialogOwner? Find(System.ComponentModel.INotifyPropertyChanged viewModel) => DialogOwnerResolver.Find([window], viewModel);
+		Window window = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var viewModel = new TestDialogViewModel();
+
+			window.DataContext = viewModel;
+
+			Assert.IsNull(new DialogOwnerResolver().Find(viewModel), "The test application has no windows of its own for the resolver to search.");
+
+			TestDialogView? view = null;
+
+			var locator = new DialogViewLocator().Register<TestDialogViewModel>(() => view = new TestDialogView());
+			var service = new DialogService(locator);
+			var dialog = new TestDialogViewModel();
+
+			Task<string> result = service.ShowAsync(viewModel, dialog);
+
+			Assert.IsEmpty(DialogTestHelpers.FramesIn(window), "A tool window is a window of its own.");
+			Assert.IsTrue(service.Close(dialog));
+			Assert.AreEqual(TestDialogViewModel.DismissedText, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			window.Close();
+		}
 	}
+
+	[TestMethod]
+	public void TheResolver_RejectsNull() => Assert.ThrowsExactly<ArgumentNullException>(() => new DialogOwnerResolver().Find(null!));
 }

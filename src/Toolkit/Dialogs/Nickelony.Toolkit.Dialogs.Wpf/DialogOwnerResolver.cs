@@ -21,18 +21,28 @@ namespace Nickelony.Toolkit.Dialogs.Wpf;
 /// </remarks>
 public sealed class DialogOwnerResolver : IDialogOwnerResolver<Window>
 {
+	private readonly Func<IEnumerable<Window>> _windows;
+
+	/// <summary>Creates a resolver that searches the windows of the application.</summary>
+	public DialogOwnerResolver()
+		: this(ApplicationWindows) { }
+
+	internal DialogOwnerResolver(Func<IEnumerable<Window>> windows) => _windows = windows;
+
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
 	public Window? Find(INotifyPropertyChanged viewModel)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 
-		return Application.Current is { } application ? Find(application.Windows.Cast<Window>(), viewModel) : null;
+		return Find(_windows(), viewModel);
 	}
 
 	/// <summary>Finds the first of the windows that holds the view model as the data context of one of its elements.</summary>
 	internal static Window? Find(IEnumerable<Window> windows, INotifyPropertyChanged viewModel) =>
 		windows.FirstOrDefault(window => Holds(window, viewModel));
+
+	private static IEnumerable<Window> ApplicationWindows() => Application.Current is { } application ? application.Windows.Cast<Window>() : [];
 
 	private static bool Holds(DependencyObject element, INotifyPropertyChanged viewModel)
 	{
