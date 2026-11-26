@@ -2541,3 +2541,60 @@ blocking.**
   dialog and a window with no owner. Not changed: the focus search. Each engine needs its own tree walk, and
   the Modal and MessageBox packages cannot share one body, because a package reads no other package's internals
   and a public helper would add surface that nothing else asks for; each engine of each package keeps its half.
+
+## 2026-11-26: e146294da..06307381f
+
+- **F1**, blocker. The quick-pick input read three new keys that the theme variants filled with fixed colors, so a host
+  that maps only the keys of the box colored the frame and left the input with the stock colors. Fixed in `e5763bf0a`:
+  the variants define none of `QuickPickBoxInputBackground`, `QuickPickBoxInputBorderBrush` and
+  `QuickPickBoxInputForeground`, which stay as keys that a host may define, the default style still sets the input
+  properties from them, and a null property gives the input the background, border and foreground of the box (a trigger
+  of the WPF template, internal actual brushes in Avalonia). The Repository guard lists the three keys as keys that no
+  theme defines, the guide and the key summaries say so, the consumer import map names the corner radius of the frame,
+  which is `0`, and the shared suite pins a host that maps only the box keys and a property that is set and cleared.
+- **F2**, blocker. A worker that set a property or ended a busy scope raised `PropertyChanged`, `ErrorsChanged` and
+  `CanExecuteChanged` on its own thread, and a WPF button threw there. Fixed in `6a1cf6a0a`: the base remembers the
+  thread and the `SynchronizationContext` of its creation and posts the three notifications there from another thread,
+  so the remark of the dialog synchronizer holds. A test posts through a context without a UI, and the shared suite
+  changes the view model and ends a busy scope from `Task.Run` on both engines. The notification stays on the calling
+  thread for a view model that no context served.
+- **F3**, should-fix. Busy work kept running when the dialog ended from outside, and a derived `CanClose` that never
+  called the base lost the cancel of the work. Fixed in `6a1cf6a0a`: `Cancel` and the veto of the service answer the
+  busy state before they ask the overridable `CanClose`, and `OnClosed` of the base is an explicit member that cancels
+  the busy token before the new `OnClosedCore` hook runs. Tests close through `Close` of the service and through the
+  owner, and override `CanClose` without the base.
+- **F4**, should-fix. A modal window that failed to open from the dispatcher faulted the task, and the view model was
+  still told that its dialog closed. Fixed in `1512f7928`: the service tells the view model only when the dialog ended.
+  The synchronous failure already left the service clean. A view factory that returns `null` now fails with
+  `InvalidOperationException`. Tests cover a throwing `OnOpened` in an overlay and in a window, and a view that cannot
+  show.
+- **F5**, should-fix. The title never followed a change of `Title`. Fixed in `1512f7928`: `DialogSynchronizer`, which
+  replaces the frame synchronizer, sets the window title or the overlay caption, for a framed and an unframed view,
+  and leaves the title of the owner window alone. Tests pin both presentations in both engines.
+- **F6**, should-fix. `FilePickerFilter.Parse` dropped a malformed filter without a word. Fixed in `2737a0df8`: `Parse`
+  throws `ArgumentException` for an odd number of segments, a trailing separator, a blank name or a pair with no pattern,
+  and the constructor refuses a name or a pattern that the native filter string cannot carry. The record keeps a copy of
+  its patterns and is no longer positional.
+- **F7**, should-fix. The in-house callers need four decisions. (a) A registered view that is a window. Fixed in
+  `c2a2f2dcb`: the locator refuses it with a message that names the view model and the rule that a view is content.
+  (b) A native owner for one dialog. Fixed in `e91548631`: `DialogOptions.OwnerHandle` reaches `ModalOptions.OwnerHandle`
+  of the WPF modal, and the handle of the service applies when the call names none. Avalonia has no such owner and
+  ignores it, as the documentation says. (c) A call site that cannot await. Fixed in `28261cae4`: the WPF
+  `DialogService.ShowDialog` blocks through `ModalPresenter.Show`, shows a window only, and throws for the overlay; the
+  documentation prefers `ShowDialogAsync`. (d) `Close` of a dialog that the service did not show. Not changed: it keeps
+  returning `false`, which `c2a2f2dcb` documents on `Activate` and `Close`, and the callers migrate to the service.
+- **F8**, nit. The dialog tests only clicked buttons, the real owner resolver stood in none, and the modal key suite
+  lacked three cases. Fixed in `22d9ca0a4`: a shared suite presses Enter and Escape at the dialog in an overlay and
+  in a window (WPF through the input manager, which reaches the buttons of a window), including `OnAccepting`, the
+  veto, a validation error and a busy view model; the modal key suite adds Enter with a command, a command that
+  cannot execute and a routed command; and the service tests use the real `DialogOwnerResolver` over an internal
+  supplier of windows. Not changed: a test that lets the resolver search the windows of an application, because the
+  test processes have no `Application` and one cannot be shut down and created again in a process.
+- **S1**, suggestion. A default `DialogOptions` for the whole service. Done in `6066727f0`: `DialogServiceOptions.Dialog`
+  is what a call that passes no options uses, and the options of a call replace it whole, because a record cannot tell
+  a value left alone from one that equals the default.
+- **S2**, suggestion. `CloseAll(owner)` for the teardown of a session. Done in `e9d3cbb6b`: it ends the dialogs of
+  the owner, the dialogs that those opened and the tool windows of the owner, asks no veto, and the base cancels the busy
+  work of each.
+- **S3**, suggestion. The text of an editable combo box does not reach the view model when Enter accepts a WPF dialog,
+  and a page of the dialogs is missing from the samples. Filed in `973373c18` as DIALOGS-1 and DIALOGS-2 in `BACKLOG.md`.
