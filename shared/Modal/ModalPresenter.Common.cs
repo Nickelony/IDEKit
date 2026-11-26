@@ -148,7 +148,8 @@ public static partial class ModalPresenter
 			isAborted = true;
 			Detach();
 
-			if (window.IsVisible)
+			// A window that never became visible still holds its owner, so it closes too.
+			if (!isClosed)
 				window.Close();
 		}
 
