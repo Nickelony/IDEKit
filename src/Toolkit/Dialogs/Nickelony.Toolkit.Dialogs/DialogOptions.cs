@@ -64,6 +64,16 @@ public sealed record DialogOptions
 		init => _minHeight = ValidateSize(value, nameof(MinHeight));
 	}
 
+	/// <summary>
+	/// The handle of a native window, such as a WinForms form, that owns the window of this dialog when no WPF window owns it;
+	/// defaults to <c>0</c>, which names none, and then the handle of the modal options of the service applies.
+	/// </summary>
+	/// <remarks>
+	/// The handle applies to WPF and to the window presentation only: a WPF owner wins over it, and a dialog that a handle owns
+	/// shows in a window because an overlay lives in a WPF window. Avalonia has no native owner of this kind and ignores it.
+	/// </remarks>
+	public nint OwnerHandle { get; init; }
+
 	private static double ValidateSize(double value, string name)
 	{
 		if (!double.IsFinite(value) || value < 0.0)

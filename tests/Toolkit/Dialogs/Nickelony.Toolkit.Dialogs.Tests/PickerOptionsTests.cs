@@ -101,6 +101,13 @@ public sealed class PickerOptionsTests
 	}
 
 	[TestMethod]
+	public void TheOwnerHandle_NamesNoNativeWindowByDefault_AndFollowsTheOptionThatSetsIt()
+	{
+		Assert.AreEqual((nint)0, DialogOptions.Default.OwnerHandle);
+		Assert.AreEqual((nint)1234, (DialogOptions.Default with { OwnerHandle = 1234 }).OwnerHandle);
+	}
+
+	[TestMethod]
 	public void TheDialogPresentation_RejectsAnUndefinedMode() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = DialogOptions.Default with { Presentation = (ModalPresentationMode)99 });
 
