@@ -52,7 +52,9 @@ public sealed class ArchiveExtractor
 	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
 	/// <returns>What was written.</returns>
-	/// <exception cref="InvalidDataException">An entry would be written outside the folder, or a file entry would replace the folder.</exception>
+	/// <exception cref="InvalidDataException">
+	/// An entry would be written outside the folder, a file entry would replace the folder, or the data of an entry is damaged.
+	/// </exception>
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
 	/// <exception cref="IOException">A file could not be written.</exception>
 	/// <exception cref="UnauthorizedAccessException">The system refused to write a file.</exception>

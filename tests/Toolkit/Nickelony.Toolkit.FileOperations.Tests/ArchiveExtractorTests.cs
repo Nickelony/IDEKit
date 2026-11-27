@@ -240,6 +240,26 @@ public sealed class ArchiveExtractorTests
 	}
 
 	[TestMethod]
+	public async Task ExtractAsync_ADamagedEntry_ThrowsAndKeepsTheFileThatWasThere()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+		Directory.CreateDirectory(target);
+		await File.WriteAllTextAsync(Path.Combine(target, "a.txt"), "old", Token);
+
+		byte[] zip = Zip(("a.txt", new string('x', 4096))).ToArray();
+
+		// The first byte of the deflated data names block type 3, which deflate reserves, so the entry cannot be read.
+		int data = 30 + BitConverter.ToUInt16(zip, 26) + BitConverter.ToUInt16(zip, 28);
+		zip[data] = 0x07;
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => ExtractAsync(new MemoryStream(zip), target));
+
+		Assert.AreEqual("old", await File.ReadAllTextAsync(Path.Combine(target, "a.txt"), Token));
+		Assert.AreSequenceEqual(["a.txt"], Directory.GetFiles(target).Select(Path.GetFileName).ToArray(), "No staged file is left.");
+	}
+
+	[TestMethod]
 	public void ConfinedPath_Resolve_OfASiblingThatSharesTheNamePrefix_IsOutside()
 	{
 		using var temp = new TemporaryFolder();
