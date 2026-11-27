@@ -77,7 +77,7 @@ public static class ExecutableIconWriter
 
 		IconResources.Replace(resources, icon, options);
 
-		return pe.WithResources(resources);
+		return ResourceSectionWriter.Write(pe, resources);
 	}
 
 	/// <summary>Replaces the application icon of the executable at a path.</summary>
