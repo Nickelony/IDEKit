@@ -2598,3 +2598,115 @@ blocking.**
   work of each.
 - **S3**, suggestion. The text of an editable combo box does not reach the view model when Enter accepts a WPF dialog,
   and a page of the dialogs is missing from the samples. Filed in `973373c18` as DIALOGS-1 and DIALOGS-2 in `BACKLOG.md`.
+
+## 2026-11-27: fb4504c09..08240ae2a and e8e8b4d42..3d1a84136
+
+The last records end at the verification of preview.79 (`fb4504c09`) and at the dialog review, whose fixes end at
+`e8e8b4d42`. The record `08240ae2a..1e5fefdab` excludes `08240ae2a`, so the find widget batches of preview.80 and
+preview.81 (`fb4504c09..08240ae2a`, 16 commits, `08240ae2a` included) had no review, and neither had the Toolkit batch
+after the dialog fixes (`e8e8b4d42..3d1a84136`, 13 commits: the staged publish and `ExclusiveFileLock`, the window
+placement and `WindowCloseGate`, the quick-pick row list, hover and recent store, `TypeNameSuffixes`,
+`ImmediateProgress`, `KeyedTurnGate` and `CrossProcessGate`, `ShellRecycleBin`, `ArchiveExtractor`, KEYS-39 and the
+NativeIcons writer). Read the full diff of each range, with parallel readers for the find widget and for the
+windowing, quick-pick and localization packages, and checked each claim against the code before acting on it.
+
+- **F1**, blocker. `ExclusiveFileLock` excluded nobody on Linux and macOS: .NET takes a shared advisory lock for every
+  share mode but `None`, and shared locks do not exclude each other. Fixed in `411839c4e`: the lock opens without
+  sharing outside Windows, the contender there reads no holder information, which the remarks and the guide say, and a
+  test pins that a refused contender leaves the file to its holder. Not verified locally: this machine has no Linux;
+  the Linux and macOS jobs run the test.
+- **F2**, blocker. The NativeIcons writer moved or dropped the data behind the sections of an executable, such as the
+  payload of an installer or a self-extractor, when it moved or grew the resource section. Fixed in `7976af03e`: any
+  nonzero byte behind the last section that is no COFF symbol table, string table or debug data is an overlay, a group
+  that fits the old raw size is written in place with that raw size kept, and every other strategy refuses the
+  executable with `UnrewritableExecutableException`, whose message says the data behind its sections would move. Zeros
+  there are padding that the rewrite may move. A mutation that skipped the check failed the 4 payload tests.
+- **F3**, should-fix. A `CrossProcessGate` turn disposed on another thread released a named mutex that thread did not
+  own, which throws, and the turn was marked released anyway. Fixed in `12d9c3563` and `32bfadd78`: the turn records
+  its owner thread, a dispose on another thread throws `InvalidOperationException` and keeps the turn, and a
+  Windows-only test takes the abandoned turn of a holder that ended without releasing.
+- **F4**, should-fix. The find bar called the host again while a step, a Find All or a replacement past the document
+  still ran (C16), and the input handlers discarded the task, so a fault of the host vanished. Fixed in `7f6b79534`:
+  the bar runs one host call at a time, a call that would reach the host meanwhile returns `false`, zero or at once,
+  and a key, a button or a menu item hands the fault to the dispatcher. `IFindHost` and the guide say so. A test holds
+  a step of the host open and checks that each member returns at once without a call; with the guard removed it fails.
+- **F5**, should-fix. A shared `FindHistory`, which a host keeps for its whole run, held every bar through its
+  `Changed` subscription, so each closed editor stayed alive. Fixed in `25ea8e36a` and named by the vocabulary in
+  `5836f49cc`: a forwarder holds the bar weakly and leaves the event once the bar is gone. The test pumps the
+  dispatcher before it collects, because a new editor queues work that holds it; with a strong reference it fails.
+- **F6**, should-fix. WPF closes its windows at the end of a session without honoring a canceled close, so the WPF
+  close gate let a window with unsaved work close without its question and its stop, and its `SessionEnding` handler
+  kept every closed window alive through the application. Fixed in `6b44fb2e5`: the adapter decides on
+  `Application.SessionEnding`, letting the session end when nothing is unsaved and canceling it while the gate asks
+  otherwise, and the window leaves the event once it is closed. The doc of `WindowCloseReason.SessionEnding` said a
+  gate answers without a question, which holds only when nothing is unsaved. Tests drive the decision with a
+  `CancelEventArgs`, because a test process has no `Application` to raise the event.
+- **F7**, should-fix. A stream callback that threw an `IOException` with the code of an unmoved replacement, beside a
+  free destination, matched the recovery of a failed replace, so its partial content was moved into place and the
+  write reported as done. Fixed in `7880872b9`: the recovery applies to the publish only. The test fails without it.
+- **F8**, should-fix. A type name dropped only the first listed suffix, once, so with `View`, `Window` and `ViewModel`
+  listed `MainWindow` scoped as `Main` and `MainWindowViewModel` as `MainWindow`. Fixed in `4e7399efb`: a name drops a
+  suffix again while another is left at its end and something of the name remains. The test that pinned the single
+  drop pins the stacked one, and the options remarks, the scope docs, the guide and the readme say so.
+- **F9**, should-fix. The recycle bin tests had no platform condition and failed on the Linux and macOS jobs. Fixed in
+  `5da378edc`, which also pins that a file on a share, where the shell would delete it for good, is refused and kept.
+- **F10**, nit. Docs that did not match the code. Fixed: the disabled controls, the `HandlesEditorKeys` members and the
+  placeholder of the find bar (`e38ef0609`), the damaged entry of `ArchiveExtractor` (`aab3d8736`), the recent store
+  of a quick pick, which a controller reads once (`aec601a63`), the order of `ImmediateProgress` across threads
+  (`02afd0a68`), and a missing blank line in `AtomicWrite` (`88f718a62`). `FindBarLabels.PreviousTooltip` and
+  `FindAllTooltip` named tooltips of buttons the bar does not have and are removed in `67f1a36d2`.
+- **Not reproduced**, two suspected findings. Escape in an open Avalonia menu of the find bar was thought to reach the
+  bar first; a raised Escape closes the menu and leaves the bar open in each engine, with or without a guard, so no
+  code changed and `7072bfadb` pins it. The wheel over the WPF completion tooltip was thought to miss a
+  `FlowDocumentScrollViewer`; the viewer scrolls the forwarded wheel itself, so `db1e23de1` pins it and the code stays.
+
+### NativeIcons
+
+The writer stays a managed PE rewriter on every platform, with no fallback to the resource update of Windows.
+
+1. Overlay data: F2. Each strategy keeps the overlay at its offset or refuses the executable with the reason.
+2. A smaller group: `Replace_TheIconsOfTheOldGroup_AreRemovedFromTheResources` and the options tests pin that the
+   orphaned `RT_ICON` entries go and the other resources stay. The parity test checks it again on real executables.
+3. PNG frames stay PNG: the writer stores the bytes of each frame as given, and the parity test asserts that the 256
+   frame keeps its bytes. The TombIDE launcher grew from 39,936 to 282,112 bytes because of the icon it was given:
+   `WindowsIconOperations.Prepare` keeps the 256 frame as PNG and makes bitmaps of the small frames (16: 1,128, 32:
+   4,264, 48: 9,640 bytes). The growth is at most 242,176 bytes, and a 256 bitmap with the small frames would be
+   285,408, so the 256 frame is a large PNG of content that deflate cannot shrink, not an expansion by the writer.
+4. Parity with Windows: `c86347ab5` adds a Windows-only integration test that applies the same edit through
+   `BeginUpdateResource`, `UpdateResource` and `EndUpdateResource` as an oracle on copies of real executables, compares
+   the resources byte for byte in directory order, and checks that each copy loads. It compares `dotnet.exe`,
+   `git-bash.exe` and `notepad.exe`; Windows refuses executables with an MUI part with `ERROR_NOT_SUPPORTED`, which
+   the test skips with a note.
+5. The split: `ce2735b28` moves the placement of the resource section into `ResourceSectionWriter`, a collaborator
+   rather than a partial class by operation (C10), and leaves `PeImage` the reading of the image. The 504 tests
+   passed before and after.
+
+### Decisions
+
+- A lock file on Linux and macOS gives no holder information, because an exclusive advisory lock also refuses the
+  read.
+- A NativeIcons write that would move an overlay is refused instead of rebasing it, because an overlay is read by
+  offset and the writer cannot know who reads it.
+- A dispose of a cross-process turn on another thread throws and keeps the turn, because the mutex belongs to its
+  thread.
+- The find bar drops a call that would reach a running host call instead of queueing it, so a repeating key does not
+  replay.
+- The WPF close gate cancels the end of the session while it asks; the user ends the session again, which is what
+  Windows offers an application that holds work.
+- Stacked type name suffixes all drop, so a view and its view model share one scope.
+
+### Filed
+
+`ca1feaf63` files FILES-2 (a link in the target folder of an extraction and a bound on its size), EDITOR-294 (a sample
+host of the find bar), WINDOW-4 (a gate that agreed without a stop, and `IsStopped` at the end of a session),
+QUICKPICK-4 (a high-contrast hover pair and the row list parity), EDITOR-295 (one scope route and one step check),
+WINDOW-5 (the threads of the gate options and the delays of its tests), LOC-2 (one meaning of a missing suffix list)
+and FILES-3 (the recycle bin tests and the bin of the user). Not filed: the line widths of KEYS-39, which match the
+rest of the backlog, and the guard rows that landed a commit after their types, which the tree holds.
+
+### Runs
+
+`dotnet build .\Nickelony.slnx` ends with 0 errors. Passed, with skips in parentheses: AtomicFiles 124 (16), FileOperations
+369, AsyncCoordination 259, NativeIcons 510 (5), Windowing 66, Windowing.Wpf 20, Windowing.Avalonia 14, Localization 146,
+Localization.Wpf 6, Localization.Avalonia 6, QuickPick 353, CodeKit.Editor 1,849, Editor.Wpf 1,429, Editor.Avalonia 1,418,
+LanguageFeatures.Wpf 1,142 and the Repository guards 293. Formatting was not run, as AGENTS.md asks.
