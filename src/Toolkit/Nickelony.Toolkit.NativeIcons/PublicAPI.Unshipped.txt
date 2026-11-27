@@ -55,6 +55,8 @@ Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.FirstImageId.get -> int
 Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.FirstImageId.init -> void
 Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.GroupId.get -> int?
 Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.GroupId.init -> void
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.RemoveSignature.get -> bool
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.RemoveSignature.init -> void
 Nickelony.Toolkit.NativeIcons.ExecutableIconWriter
 Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
 Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.Failed = 6 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
@@ -175,6 +177,7 @@ Nickelony.Toolkit.NativeIcons.IconTargetOutcome.NoResourceSection = 6 -> Nickelo
 Nickelony.Toolkit.NativeIcons.IconTargetOutcome.NotAnExecutable = 5 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
 Nickelony.Toolkit.NativeIcons.IconTargetOutcome.TargetNotFound = 4 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
 Nickelony.Toolkit.NativeIcons.IconTargetOutcome.Unknown = 0 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.UnsupportedExecutable = 12 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
 Nickelony.Toolkit.NativeIcons.IconTargetOutcome.UnsupportedPropertyList = 9 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
 Nickelony.Toolkit.NativeIcons.IconTargetOutcome.Written = 1 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
 Nickelony.Toolkit.NativeIcons.IconTargetOutcome.WrittenWithMissingSizes = 2 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome

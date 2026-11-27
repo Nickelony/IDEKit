@@ -13,26 +13,48 @@ internal static class PeImageTestHelpers
 
 	internal const byte RelocFill = 0xAB;
 
-	private const int PeOffset = 0x80;
-	private const int OptionalHeaderLength = 240;
-	private const int SectionTable = PeOffset + 4 + 20 + OptionalHeaderLength;
+	internal const int FlatAlignment = 0x200;
+
+	private const int DebugOffset = 0x100;
 
 	/// <summary>Builds an image whose sections are .text, .rsrc and, after the resources, an optional .reloc.</summary>
+	/// <remarks>
+	/// The image runs: its entry point returns zero. The default layout leaves room in the headers for more section
+	/// headers, and <see cref="StubPeLayout.FullHeaders"/> and <see cref="StubPeLayout.Flat"/> leave none.
+	/// </remarks>
 	internal static byte[] Build(ResourceDirectory? resources, StubPeLayout? layout = null)
 	{
 		layout ??= new StubPeLayout();
 
-		byte[] rsrc = resources?.Serialize(0x2000) ?? [];
 		bool hasResources = resources is not null;
+		bool hasReloc = layout.RelocVirtualAddress != 0;
+		int sectionCount = 1 + (hasResources ? 1 : 0) + (hasReloc ? 1 : 0);
 
-		int rsrcRaw = hasResources ? Align(rsrc.Length, FileAlignment) : 0;
-		int sectionCount = 1 + (hasResources ? 1 : 0) + (layout.RelocVirtualAddress > 0 ? 1 : 0);
+		int optionalLength = layout.Pe32 ? 224 : 240;
+		int sectionAlignment = layout.Flat ? FlatAlignment : SectionAlignment;
+		int sizeOfHeaders = layout.FullHeaders || layout.Flat ? FlatAlignment : 0x400;
+		int peOffset = layout.FullHeaders || layout.Flat ? sizeOfHeaders - (4 + 20 + optionalLength + (sectionCount * 40)) : 0x80;
+		int sectionTable = peOffset + 4 + 20 + optionalLength;
 
-		int textRaw = 0x400;
+		int textRaw = sizeOfHeaders;
+		int textAddress = layout.Flat ? textRaw : layout.FirstSectionAddress;
 		int rsrcStart = textRaw + 0x200;
+		int rsrcAddress = layout.Flat ? rsrcStart : 0x2000;
+
+		byte[] rsrc = resources?.Serialize((uint)rsrcAddress) ?? [];
+		int rsrcRaw = hasResources ? Align(rsrc.Length, FileAlignment) : 0;
+
 		int relocStart = rsrcStart + rsrcRaw;
-		int relocLength = layout.RelocVirtualAddress > 0 ? 0x200 : 0;
-		int total = relocStart + relocLength + (layout.Overlay?.Length ?? 0);
+		int relocLength = hasReloc ? 0x200 : 0;
+		int relocAddress = layout.RelocVirtualAddress == StubPeLayout.DirectlyAfterResources
+			? (layout.Flat ? relocStart : rsrcAddress + Align(rsrc.Length, SectionAlignment))
+			: layout.RelocVirtualAddress;
+
+		int overlayStart = relocStart + relocLength;
+		int certificateStart = overlayStart + (layout.Overlay?.Length ?? 0);
+		int total = certificateStart + (layout.Certificate?.Length ?? 0);
+
+		int imageEnd = hasReloc ? relocAddress + relocLength : hasResources ? rsrcAddress + rsrc.Length : rsrcAddress;
 
 		byte[] bytes = new byte[total];
 		Span<byte> span = bytes;
@@ -40,64 +62,92 @@ internal static class PeImageTestHelpers
 		span[0] = (byte)'M';
 		span[1] = (byte)'Z';
 
-		BinaryPrimitives.WriteInt32LittleEndian(span[0x3C..], PeOffset);
+		BinaryPrimitives.WriteInt32LittleEndian(span[0x3C..], peOffset);
 
-		span[PeOffset] = (byte)'P';
-		span[PeOffset + 1] = (byte)'E';
+		span[peOffset] = (byte)'P';
+		span[peOffset + 1] = (byte)'E';
 
-		Span<byte> coff = span[(PeOffset + 4)..];
+		Span<byte> coff = span[(peOffset + 4)..];
 
-		BinaryPrimitives.WriteUInt16LittleEndian(coff, 0x8664);
+		BinaryPrimitives.WriteUInt16LittleEndian(coff, (ushort)(layout.Pe32 ? 0x14C : 0x8664));
 		BinaryPrimitives.WriteUInt16LittleEndian(coff[2..], (ushort)sectionCount);
-		BinaryPrimitives.WriteUInt16LittleEndian(coff[16..], OptionalHeaderLength);
-		BinaryPrimitives.WriteUInt16LittleEndian(coff[18..], 0x22);
+		BinaryPrimitives.WriteUInt16LittleEndian(coff[16..], (ushort)optionalLength);
+		BinaryPrimitives.WriteUInt16LittleEndian(coff[18..], (ushort)(layout.Pe32 ? 0x102 : 0x22));
 
-		Span<byte> optional = span[(PeOffset + 24)..];
-		BinaryPrimitives.WriteUInt16LittleEndian(optional, 0x20B);
+		if (layout.Overlay is not null)
+			BinaryPrimitives.WriteInt32LittleEndian(coff[8..], overlayStart);
+
+		Span<byte> optional = span[(peOffset + 24)..];
+
+		BinaryPrimitives.WriteUInt16LittleEndian(optional, (ushort)(layout.Pe32 ? 0x10B : 0x20B));
 
 		BinaryPrimitives.WriteUInt32LittleEndian(optional[4..], 0x200);
 		BinaryPrimitives.WriteUInt32LittleEndian(optional[8..], (uint)(rsrcRaw + relocLength));
-		BinaryPrimitives.WriteUInt32LittleEndian(optional[16..], 0x1000);
-		BinaryPrimitives.WriteUInt32LittleEndian(optional[20..], 0x1000);
+		BinaryPrimitives.WriteInt32LittleEndian(optional[16..], textAddress);
+		BinaryPrimitives.WriteInt32LittleEndian(optional[20..], textAddress);
 
-		BinaryPrimitives.WriteUInt64LittleEndian(optional[24..], 0x140000000);
+		if (layout.Pe32)
+			BinaryPrimitives.WriteUInt32LittleEndian(optional[28..], 0x400000);
+		else
+			BinaryPrimitives.WriteUInt64LittleEndian(optional[24..], 0x140000000);
 
-		BinaryPrimitives.WriteInt32LittleEndian(optional[32..], SectionAlignment);
+		BinaryPrimitives.WriteInt32LittleEndian(optional[32..], sectionAlignment);
 		BinaryPrimitives.WriteInt32LittleEndian(optional[36..], FileAlignment);
 
 		BinaryPrimitives.WriteUInt16LittleEndian(optional[40..], 6);
 		BinaryPrimitives.WriteUInt16LittleEndian(optional[48..], 6);
 
-		BinaryPrimitives.WriteInt32LittleEndian(optional[56..], Align(ImageEnd(layout, rsrc.Length, hasResources), SectionAlignment));
-		BinaryPrimitives.WriteInt32LittleEndian(optional[60..], 0x400);
+		BinaryPrimitives.WriteInt32LittleEndian(optional[56..], Align(imageEnd, sectionAlignment));
+		BinaryPrimitives.WriteInt32LittleEndian(optional[60..], sizeOfHeaders);
 
 		BinaryPrimitives.WriteUInt16LittleEndian(optional[68..], 3);
-		BinaryPrimitives.WriteInt32LittleEndian(optional[108..], 16);
 
-		Span<byte> directories = optional[112..];
+		Span<byte> directories;
+
+		if (layout.Pe32)
+		{
+			BinaryPrimitives.WriteUInt32LittleEndian(optional[72..], 0x100000);
+			BinaryPrimitives.WriteUInt32LittleEndian(optional[76..], 0x1000);
+			BinaryPrimitives.WriteUInt32LittleEndian(optional[80..], 0x100000);
+			BinaryPrimitives.WriteUInt32LittleEndian(optional[84..], 0x1000);
+			BinaryPrimitives.WriteInt32LittleEndian(optional[92..], 16);
+			directories = optional[96..];
+		}
+		else
+		{
+			BinaryPrimitives.WriteUInt64LittleEndian(optional[72..], 0x100000);
+			BinaryPrimitives.WriteUInt64LittleEndian(optional[80..], 0x1000);
+			BinaryPrimitives.WriteUInt64LittleEndian(optional[88..], 0x100000);
+			BinaryPrimitives.WriteUInt64LittleEndian(optional[96..], 0x1000);
+			BinaryPrimitives.WriteInt32LittleEndian(optional[108..], 16);
+			directories = optional[112..];
+		}
 
 		if (hasResources)
 		{
-			BinaryPrimitives.WriteInt32LittleEndian(directories[16..], 0x2000);
+			BinaryPrimitives.WriteInt32LittleEndian(directories[16..], rsrcAddress);
 			BinaryPrimitives.WriteInt32LittleEndian(directories[20..], rsrc.Length);
 		}
 
 		if (layout.Overlay is { } overlay)
-		{
-			overlay.CopyTo(span[(relocStart + relocLength)..]);
+			overlay.CopyTo(span[overlayStart..]);
 
-			BinaryPrimitives.WriteInt32LittleEndian(directories[32..], relocStart + relocLength);
-			BinaryPrimitives.WriteInt32LittleEndian(directories[36..], overlay.Length);
+		if (layout.Certificate is { } certificate)
+		{
+			certificate.CopyTo(span[certificateStart..]);
+
+			BinaryPrimitives.WriteInt32LittleEndian(directories[32..], certificateStart);
+			BinaryPrimitives.WriteInt32LittleEndian(directories[36..], certificate.Length);
 		}
 
 		int section = 0;
 
 		WriteSection(
-			span,
+			span.Slice(sectionTable, sectionCount * 40),
 			index: section++,
 			name: ".text",
 			virtualSize: 0x200,
-			virtualAddress: 0x1000,
+			virtualAddress: textAddress,
 			rawSize: 0x200,
 			rawStart: textRaw,
 			characteristics: 0x60000020
@@ -105,14 +155,19 @@ internal static class PeImageTestHelpers
 
 		span.Slice(textRaw, 0x200).Fill(0xCC);
 
+		// The entry point of the image: xor eax, eax and ret, which ends the process with exit code 0.
+		span[textRaw] = 0x31;
+		span[textRaw + 1] = 0xC0;
+		span[textRaw + 2] = 0xC3;
+
 		if (hasResources)
 		{
 			WriteSection(
-				span,
+				span.Slice(sectionTable, sectionCount * 40),
 				index: section++,
 				name: ".rsrc",
 				virtualSize: rsrc.Length,
-				virtualAddress: 0x2000,
+				virtualAddress: rsrcAddress,
 				rawSize: rsrcRaw,
 				rawStart: rsrcStart,
 				characteristics: 0x40000040
@@ -121,14 +176,14 @@ internal static class PeImageTestHelpers
 			rsrc.CopyTo(span[rsrcStart..]);
 		}
 
-		if (layout.RelocVirtualAddress > 0)
+		if (hasReloc)
 		{
 			WriteSection(
-				span,
+				span.Slice(sectionTable, sectionCount * 40),
 				index: section,
 				name: ".reloc",
 				virtualSize: relocLength,
-				virtualAddress: layout.RelocVirtualAddress,
+				virtualAddress: relocAddress,
 				rawSize: relocLength,
 				rawStart: relocStart,
 				characteristics: 0x42000040
@@ -136,13 +191,35 @@ internal static class PeImageTestHelpers
 
 			span.Slice(relocStart, relocLength).Fill(RelocFill);
 
-			BinaryPrimitives.WriteInt32LittleEndian(directories[48..], layout.RelocVirtualAddress);
-			BinaryPrimitives.WriteInt32LittleEndian(directories[52..], 28);
+			if (layout.BaseRelocations)
+			{
+				// One block for the page of the code, with two padding entries.
+				BinaryPrimitives.WriteInt32LittleEndian(span[relocStart..], textAddress);
+				BinaryPrimitives.WriteInt32LittleEndian(span[(relocStart + 4)..], 12);
+				BinaryPrimitives.WriteInt32LittleEndian(span[(relocStart + 8)..], 0);
 
-			Span<byte> debug = span[relocStart..];
+				BinaryPrimitives.WriteInt32LittleEndian(directories[40..], relocAddress);
+				BinaryPrimitives.WriteInt32LittleEndian(directories[44..], 12);
 
-			BinaryPrimitives.WriteInt32LittleEndian(debug[20..], layout.RelocVirtualAddress + 28);
-			BinaryPrimitives.WriteInt32LittleEndian(debug[24..], relocStart + 28);
+				// The debug directory lies in the code section, where nothing moves it, and its data follows it.
+				BinaryPrimitives.WriteInt32LittleEndian(directories[48..], textAddress + DebugOffset);
+				BinaryPrimitives.WriteInt32LittleEndian(directories[52..], 28);
+
+				Span<byte> debug = span[(textRaw + DebugOffset)..];
+
+				BinaryPrimitives.WriteInt32LittleEndian(debug[20..], textAddress + DebugOffset + 28);
+				BinaryPrimitives.WriteInt32LittleEndian(debug[24..], textRaw + DebugOffset + 28);
+			}
+			else
+			{
+				BinaryPrimitives.WriteInt32LittleEndian(directories[48..], relocAddress);
+				BinaryPrimitives.WriteInt32LittleEndian(directories[52..], 28);
+
+				Span<byte> debug = span[relocStart..];
+
+				BinaryPrimitives.WriteInt32LittleEndian(debug[20..], relocAddress + 28);
+				BinaryPrimitives.WriteInt32LittleEndian(debug[24..], relocStart + 28);
+			}
 		}
 
 		if (layout.Checksum)
@@ -174,7 +251,7 @@ internal static class PeImageTestHelpers
 	/// <summary>Computes the PE checksum with the 32-bit carry algorithm of the Windows loader.</summary>
 	internal static uint ComputeChecksum(byte[] image)
 	{
-		int checksumOffset = PeOffset + 24 + 64;
+		int checksumOffset = BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(0x3C)) + 24 + 64;
 		uint sum = 0;
 
 		for (int i = 0; i < image.Length; i += 2)
@@ -193,7 +270,8 @@ internal static class PeImageTestHelpers
 		return (uint)(ushort)sum + (uint)image.Length;
 	}
 
-	internal static uint StoredChecksum(byte[] image) => BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(PeOffset + 24 + 64));
+	internal static uint StoredChecksum(byte[] image) =>
+		BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(0x3C)) + 24 + 64));
 
 	/// <summary>
 	/// Builds a resource tree with one icon group of the given images, and a version resource that a rewrite must keep.
@@ -251,16 +329,8 @@ internal static class PeImageTestHelpers
 		return languages;
 	}
 
-	private static int ImageEnd(StubPeLayout layout, int rsrcLength, bool hasResources)
-	{
-		if (layout.RelocVirtualAddress > 0)
-			return layout.RelocVirtualAddress + 0x200;
-
-		return hasResources ? 0x2000 + rsrcLength : 0x2000;
-	}
-
 	private static void WriteSection(
-		Span<byte> span,
+		Span<byte> table,
 		int index,
 		string name,
 		int virtualSize,
@@ -270,7 +340,7 @@ internal static class PeImageTestHelpers
 		uint characteristics
 	)
 	{
-		Span<byte> entry = span.Slice(SectionTable + (index * 40), 40);
+		Span<byte> entry = table.Slice(index * 40, 40);
 
 		for (int i = 0; i < name.Length; i++)
 			entry[i] = (byte)name[i];

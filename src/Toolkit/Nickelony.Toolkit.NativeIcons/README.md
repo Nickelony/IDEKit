@@ -46,7 +46,7 @@ if (icon.Outcome is FileIconOutcome.Found)
 
 - **A size the source cannot give is reported, not invented.** `IconTargetResult.MissingSizes` lists it, and `AllowUpscaling` enlarges the largest image when a build asks for it.
 - **Each target keeps its own rules.** The executable gets bitmaps below 256 pixels and a PNG at 256, the bundle gets an `.icns` file and a `CFBundleIconFile` key edited in place in the XML `Info.plist`, and the Linux tree gets one PNG for each size below `share/icons/hicolor`.
-- **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature.
+- **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature, so the executable writer refuses a signed file unless `ExecutableIconWriteOptions.RemoveSignature` removes the signature, and it grows a full section table or moves the base relocation section when the new resources do not fit in place.
 - **The lookup answers with image bytes.** `FileIconService` reads the system image lists on Windows, `NSWorkspace` on macOS, and the MIME type and the icon theme on Linux, and a host turns the bytes into `System.Drawing.Icon`, a WPF `BitmapSource` or an Avalonia `WindowIcon`.
 
 The [shell integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md) owns the per-platform behavior, the rewrite rules and the move from `IconUtilities`.

@@ -6,28 +6,48 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <summary>A PE image held in memory, whose resource section can be read and rewritten.</summary>
 /// <remarks>
 /// <para>
-/// A rewrite keeps the virtual address of every other section, so nothing that refers
-/// to an address is touched. The new resource section stays in place when it is the last section or still fits
-/// before the next one. Otherwise, it moves behind the last section, the old range stays as an empty section,
-/// and the file offsets of what follows the old section move up.
+/// A rewrite keeps the virtual address of every section that holds code or data, so nothing that refers
+/// to an address is touched. It chooses the first of these places for the new resource section that its image allows:
 /// </para>
+/// <list type="number">
+/// <item>
+/// <description>
+/// In place, when the section is the last one or the new section still fits before the next one. The file offsets
+/// of what follows the old section move up.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Behind the last section, when the section table has a free slot. The old range stays as an empty section,
+/// because the loader maps sections without a gap, and the file offsets of what follows the old section move up.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Behind the last section after <see cref="PeHeaderExpander"/> made the slot, when the headers of the image are full
+/// and have room to grow. Every file offset of the image moves back with the data of the sections.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// In place with the sections behind it moved up, when only the base relocation section follows and the image
+/// cannot grow its headers. The base relocation directory, the size of the image and the file offsets follow it.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
-/// Every file offset that points behind the old section is mapped to its new place: the section table,
-/// the security directory, and the debug directory entries.
+/// Every file offset that points behind the old section is mapped to its new place: the section table, the
+/// pointer to the COFF symbol table and the debug directory entries. An image with a certificate table is no
+/// input of a rewrite, because its digest covers what changes: the caller removes the signature first.
 /// </para>
 /// </remarks>
 internal sealed class PeImage
 {
-	private const int SectionHeaderLength = 40;
-	private const int DebugEntryLength = 28;
 	private const int ResourceDirectoryIndex = 2;
 	private const int SecurityDirectoryIndex = 4;
+	private const int BaseRelocationDirectoryIndex = 5;
 	private const int DebugDirectoryIndex = 6;
-	private const int ChecksumOffset = 64;
-
-	// The specification caps the file alignment at 64 KiB; the cap on the section alignment keeps every aligned address inside an int.
-	private const int MaxFileAlignment = 0x10000;
-	private const int MaxSectionAlignment = 0x10000000;
+	private const int DebugEntryLength = 28;
 
 	private const uint GapSectionCharacteristics = 0x40000080;
 
@@ -45,6 +65,15 @@ internal sealed class PeImage
 		_peHeader = peHeader;
 		_resourceSection = resourceSection;
 	}
+
+	/// <summary>Whether the image carries a certificate table, which a rewrite invalidates.</summary>
+	internal bool IsSigned => _peHeader.CertificateTableDirectory.Size != 0;
+
+	private int OptionalHeader => _headers.PEHeaderStartOffset;
+
+	private int DirectoryTable => OptionalHeader + (_peHeader.Magic == PEMagic.PE32Plus ? 112 : 96);
+
+	private int SectionTable => OptionalHeader + _headers.CoffHeader.SizeOfOptionalHeader;
 
 	/// <summary>Opens the image.</summary>
 	/// <exception cref="InvalidDataException">
@@ -71,7 +100,9 @@ internal sealed class PeImage
 
 		// The section table follows the optional header, whose size the file states, so a forged size can send the table past the end of the file.
 		if (
-			(long)headers.PEHeaderStartOffset + headers.CoffHeader.SizeOfOptionalHeader + ((long)headers.SectionHeaders.Length * SectionHeaderLength)
+			(long)headers.PEHeaderStartOffset
+				+ headers.CoffHeader.SizeOfOptionalHeader
+				+ ((long)headers.SectionHeaders.Length * PeImageOperations.SectionHeaderLength)
 			> bytes.Length
 		)
 		{
@@ -103,16 +134,52 @@ internal sealed class PeImage
 		return ResourceDirectory.Parse(_bytes.AsSpan(start, length), (uint)section.VirtualAddress, treeOffset);
 	}
 
+	/// <summary>Writes the image without its certificate table.</summary>
+	/// <returns>
+	/// The bytes of the image with an empty security directory; the certificate is cut off when it ends the file,
+	/// and the checksum is recomputed when the image had one.
+	/// </returns>
+	internal byte[] WithoutSignature()
+	{
+		DirectoryEntry certificate = _peHeader.CertificateTableDirectory;
+
+		// The address field of the security directory is a file offset and not an address.
+		long start = certificate.RelativeVirtualAddress;
+		long end = start + certificate.Size;
+		long sectionsEnd = 0;
+
+		foreach (SectionHeader section in _headers.SectionHeaders)
+		{
+			if (section.SizeOfRawData > 0)
+				sectionsEnd = Math.Max(sectionsEnd, (long)section.PointerToRawData + section.SizeOfRawData);
+		}
+
+		int length = start >= sectionsEnd && start <= _bytes.Length && end >= _bytes.Length ? (int)start : _bytes.Length;
+		byte[] result = _bytes.AsSpan(0, length).ToArray();
+
+		int entry = DirectoryTable + (SecurityDirectoryIndex * 8);
+
+		if (ReadDirectoryCount() > SecurityDirectoryIndex && entry + 8 <= Math.Min(SectionTable, result.Length))
+			result.AsSpan(entry, 8).Clear();
+
+		PeImageOperations.RefreshChecksum(result, OptionalHeader, _peHeader.CheckSum);
+
+		return result;
+	}
+
 	/// <summary>Writes the image with another resource tree.</summary>
 	/// <param name="resources">The tree that takes the place of the resource section.</param>
 	/// <returns>
-	/// The bytes of the new image; the checksum is recomputed when the image had one, and a signature stops
-	/// being valid.
+	/// The bytes of the new image; the checksum is recomputed when the image had one. The image must carry
+	/// no certificate table, since the rewrite moves what the digest covers.
 	/// </returns>
 	/// <exception cref="NotSupportedException">
-	/// The image has no resource section, or its resource directory is not the whole section.
+	/// The image has no resource section, its resource directory is not the whole section, or no placement of the
+	/// new section applies; the message names the constraint of each placement.
 	/// </exception>
-	internal byte[] WithResources(ResourceDirectory resources)
+	internal byte[] WithResources(ResourceDirectory resources) => WithResources(resources, canGrowHeaders: true);
+
+	private byte[] WithResources(ResourceDirectory resources, bool canGrowHeaders)
 	{
 		if (_resourceSection < 0)
 			throw new NotSupportedException("The executable has no resource section to rewrite.");
@@ -128,11 +195,46 @@ internal sealed class PeImage
 		if (oldStart <= 0 || section.SizeOfRawData < 0 || oldStart > _bytes.Length - section.SizeOfRawData)
 			throw new InvalidDataException("The resource section lies outside the file.");
 
-		int oldEnd = oldStart + section.SizeOfRawData;
-
-		if (!IsAlignment(peHeader.FileAlignment, MaxFileAlignment) || !IsAlignment(peHeader.SectionAlignment, MaxSectionAlignment))
+		if (
+			!PeImageOperations.IsAlignment(peHeader.FileAlignment, PeImageOperations.MaxFileAlignment)
+			|| !PeImageOperations.IsAlignment(peHeader.SectionAlignment, PeImageOperations.MaxSectionAlignment)
+		)
+		{
 			throw new InvalidDataException("The headers of the executable state an alignment that is no power of two within the range of a loader.");
+		}
 
+		ImagePlacement extents = Measure(section, oldEnd: oldStart + section.SizeOfRawData);
+		byte[] tree = resources.Serialize((uint)section.VirtualAddress);
+
+		bool isLast = extents.NextAddress == int.MaxValue;
+		bool fits = isLast || section.VirtualAddress + (long)PeImageOperations.Align(tree.Length, peHeader.SectionAlignment) <= extents.NextAddress;
+
+		if (fits)
+			return WriteInPlace(section, extents, tree, followerShift: 0, isLast);
+
+		string? noSlot = FindSlotProblem();
+
+		if (noSlot is null)
+			return WriteBehindLast(section, extents, resources);
+
+		string? noGrowth = null;
+
+		if (canGrowHeaders)
+		{
+			if (PeHeaderExpander.TryGrow(_bytes, _headers, peHeader, out byte[]? grown, out noGrowth))
+				return Open(grown).WithResources(resources, canGrowHeaders: false);
+		}
+
+		if (TryPlanFollowerShift(section, extents, tree.Length, out int shift, out string? noMove))
+			return WriteInPlace(section, extents, tree, shift, isLast: false);
+
+		throw new UnrewritableExecutableException(
+			$"The new resources do not fit before the next section, and no other placement applies. {noSlot} {noGrowth} {noMove}"
+		);
+	}
+
+	private ImagePlacement Measure(SectionHeader section, int oldEnd)
+	{
 		int nextAddress = int.MaxValue;
 
 		long imageEndSpan = 0;
@@ -149,76 +251,199 @@ internal sealed class PeImage
 				nextAddress = Math.Min(nextAddress, other.VirtualAddress);
 		}
 
-		if (imageEndSpan > int.MaxValue - MaxSectionAlignment)
+		if (imageEndSpan > int.MaxValue - PeImageOperations.MaxSectionAlignment)
 			throw new InvalidDataException("The sections of the executable reach beyond the 2 GiB that an image holds.");
 
 		// A section whose raw data is declared past the end of the file keeps the bytes the file has.
-		int imageEnd = (int)imageEndSpan;
-		int rawEnd = (int)Math.Min(rawEndSpan, _bytes.Length);
+		return new ImagePlacement(
+			OldStart: section.PointerToRawData,
+			OldEnd: oldEnd,
+			RawEnd: (int)Math.Min(rawEndSpan, _bytes.Length),
+			ImageEnd: (int)imageEndSpan,
+			NextAddress: nextAddress
+		);
+	}
 
-		bool isLast = nextAddress == int.MaxValue;
-		byte[] tree = resources.Serialize((uint)section.VirtualAddress);
-		bool fits = isLast || section.VirtualAddress + (long)Align(tree.Length, peHeader.SectionAlignment) <= nextAddress;
-		int newAddress = section.VirtualAddress;
+	/// <summary>Finds why the section table cannot take another section header, or reports <see langword="null"/>.</summary>
+	private string? FindSlotProblem()
+	{
+		int count = _headers.SectionHeaders.Length;
+		int tableEnd = SectionTable + ((count + 1) * PeImageOperations.SectionHeaderLength);
 
-		if (!fits)
+		int firstData = _peHeader.SizeOfHeaders;
+
+		foreach (SectionHeader other in _headers.SectionHeaders)
 		{
-			int tableEnd =
-				_headers.PEHeaderStartOffset
-				+ _headers.CoffHeader.SizeOfOptionalHeader
-				+ ((_headers.SectionHeaders.Length + 1) * SectionHeaderLength);
+			if (other.SizeOfRawData > 0)
+				firstData = Math.Min(firstData, other.PointerToRawData);
+		}
 
-			int firstData = peHeader.SizeOfHeaders;
+		if (tableEnd > firstData)
+			return "The headers of the executable have no room for another section header.";
 
-			foreach (SectionHeader other in _headers.SectionHeaders)
+		// The area behind the section table can hold data of its own, such as the bound import table.
+		if (tableEnd > _bytes.Length || _bytes.AsSpan(tableEnd - PeImageOperations.SectionHeaderLength, PeImageOperations.SectionHeaderLength).ContainsAnyExcept((byte)0))
+			return "The area behind the section table holds data that a new section header would overwrite.";
+
+		return null;
+	}
+
+	/// <summary>
+	/// Plans to grow the resource section in place and move the sections behind it up, which only a section that the base
+	/// relocation directory alone refers to can do.
+	/// </summary>
+	private bool TryPlanFollowerShift(SectionHeader resource, ImagePlacement extents, int treeLength, out int shift, out string? problem)
+	{
+		shift = 0;
+
+		foreach (SectionHeader follower in _headers.SectionHeaders)
+		{
+			if (follower.VirtualAddress > resource.VirtualAddress && !IsOnlyRelocations(follower))
 			{
-				if (other.SizeOfRawData > 0)
-					firstData = Math.Min(firstData, other.PointerToRawData);
+				problem = $"The section {follower.Name} follows the resources, and something other than the base relocation table refers to it by address.";
+				return false;
 			}
-
-			if (tableEnd > firstData)
-				throw new NotSupportedException("The headers of the executable have no room for another section.");
-
-			newAddress = Align(imageEnd, peHeader.SectionAlignment);
-			tree = resources.Serialize((uint)newAddress);
 		}
 
-		int newRawSize = Align(tree.Length, peHeader.FileAlignment);
+		long moved = (long)resource.VirtualAddress + PeImageOperations.Align(treeLength, _peHeader.SectionAlignment) - extents.NextAddress;
+
+		if (moved + _peHeader.SizeOfImage > int.MaxValue - PeImageOperations.MaxSectionAlignment)
+		{
+			problem = "Moving the sections behind the resources would pass the 2 GiB that an image holds.";
+			return false;
+		}
+
+		shift = (int)moved;
+		problem = null;
+
+		return true;
+	}
+
+	/// <summary>Whether the base relocation table is all that refers to the section, so that the table can follow a move.</summary>
+	private bool IsOnlyRelocations(SectionHeader section)
+	{
+		DirectoryEntry relocations = _peHeader.BaseRelocationTableDirectory;
+
+		if (relocations.Size == 0 || !Contains(section, relocations.RelativeVirtualAddress))
+			return false;
+
+		int directoryCount = ReadDirectoryCount();
+
+		for (int index = 0; index < directoryCount; index++)
+		{
+			if (index is SecurityDirectoryIndex or BaseRelocationDirectoryIndex)
+				continue;
+
+			if (ReadDirectory(index) is { Size: > 0 } directory && Contains(section, directory.RelativeVirtualAddress))
+				return false;
+		}
+
+		return !DebugDataIsIn(section);
+	}
+
+	private bool DebugDataIsIn(SectionHeader section)
+	{
+		DirectoryEntry debug = _peHeader.DebugTableDirectory;
+
+		if (debug.Size == 0 || !_headers.TryGetDirectoryOffset(debug, out int offset))
+			return false;
+
+		for (int i = 0; i < debug.Size / DebugEntryLength; i++)
+		{
+			int entry = offset + (i * DebugEntryLength);
+
+			if (entry < 0 || entry > _bytes.Length - DebugEntryLength)
+				break;
+
+			// The address of the raw data of an entry is a relative virtual address, and its file offset follows it.
+			if (Contains(section, BinaryPrimitives.ReadInt32LittleEndian(_bytes.AsSpan(entry + 20))))
+				return true;
+		}
+
+		return false;
+	}
+
+	private static bool Contains(SectionHeader section, int address) =>
+		address >= section.VirtualAddress && address < (long)section.VirtualAddress + Math.Max(section.VirtualSize, section.SizeOfRawData);
+
+	private int ReadDirectoryCount()
+	{
+		int field = DirectoryTable - 4;
+
+		return field < 0 || field + 4 > _bytes.Length ? 0 : (int)Math.Min(BinaryPrimitives.ReadUInt32LittleEndian(_bytes.AsSpan(field)), 16u);
+	}
+
+	private DirectoryEntry ReadDirectory(int index)
+	{
+		int offset = DirectoryTable + (index * 8);
+
+		return offset < 0 || offset + 8 > Math.Min(SectionTable, _bytes.Length)
+			? default
+			: new DirectoryEntry(
+				BinaryPrimitives.ReadInt32LittleEndian(_bytes.AsSpan(offset)),
+				BinaryPrimitives.ReadInt32LittleEndian(_bytes.AsSpan(offset + 4))
+			);
+	}
+
+	/// <summary>
+	/// Writes the resource section at its address, and moves the sections behind it up by <paramref name="followerShift"/>
+	/// addresses when the section outgrew the space in front of them.
+	/// </summary>
+	private byte[] WriteInPlace(SectionHeader section, ImagePlacement extents, byte[] tree, int followerShift, bool isLast)
+	{
+		int newRawSize = PeImageOperations.Align(tree.Length, _peHeader.FileAlignment);
+		int delta = newRawSize - section.SizeOfRawData;
+
+		byte[] result = new byte[_bytes.Length + delta];
+
+		_bytes.AsSpan(0, extents.OldStart).CopyTo(result);
+		tree.CopyTo(result, extents.OldStart);
+		_bytes.AsSpan(extents.OldEnd).CopyTo(result.AsSpan(extents.OldStart + newRawSize));
+
+		int resourceEnd = section.VirtualAddress + PeImageOperations.Align(tree.Length, _peHeader.SectionAlignment);
+
+		// The loader needs the next section to start where the aligned size of this one ends, so a section that shrank keeps its range.
+		int virtualSize = isLast || followerShift != 0 ? tree.Length : Math.Max(tree.Length, extents.NextAddress - section.VirtualAddress);
+
+		PatchHeaders(
+			result,
+			old: section,
+
+			placement: new ResourcePlacement(
+				VirtualSize: virtualSize,
+				DirectorySize: tree.Length,
+				RawSize: newRawSize,
+				Address: section.VirtualAddress,
+				RawStart: extents.OldStart,
+				ImageSize: followerShift > 0 ? _peHeader.SizeOfImage + followerShift : isLast ? resourceEnd : 0,
+				followerShift
+			),
+
+			map: offset => offset >= extents.OldEnd ? offset + delta : offset
+		);
+
+		return result;
+	}
+
+	/// <summary>
+	/// Writes the resource section behind the last section, and leaves its old address range as an empty section.
+	/// </summary>
+	private byte[] WriteBehindLast(SectionHeader section, ImagePlacement extents, ResourceDirectory resources)
+	{
+		int newAddress = PeImageOperations.Align(extents.ImageEnd, _peHeader.SectionAlignment);
+		byte[] tree = resources.Serialize((uint)newAddress);
+
+		int newRawSize = PeImageOperations.Align(tree.Length, _peHeader.FileAlignment);
 		int oldRawSize = section.SizeOfRawData;
+		int newStart = extents.OldStart + (extents.RawEnd - extents.OldEnd);
 
-		Func<int, int> map;
-		byte[] result;
+		byte[] result = new byte[_bytes.Length - oldRawSize + newRawSize];
 
-		if (fits)
-		{
-			int delta = newRawSize - oldRawSize;
+		_bytes.AsSpan(0, extents.OldStart).CopyTo(result);
+		_bytes.AsSpan(extents.OldEnd, extents.RawEnd - extents.OldEnd).CopyTo(result.AsSpan(extents.OldStart));
 
-			result = new byte[_bytes.Length + delta];
-			_bytes.AsSpan(0, oldStart).CopyTo(result);
-			tree.CopyTo(result, oldStart);
-			_bytes.AsSpan(oldEnd).CopyTo(result.AsSpan(oldStart + newRawSize));
-			map = offset => offset >= oldEnd ? offset + delta : offset;
-		}
-		else
-		{
-			int newStart = oldStart + (rawEnd - oldEnd);
-
-			result = new byte[_bytes.Length - oldRawSize + newRawSize];
-
-			_bytes.AsSpan(0, oldStart).CopyTo(result);
-			_bytes.AsSpan(oldEnd, rawEnd - oldEnd).CopyTo(result.AsSpan(oldStart));
-
-			tree.CopyTo(result, newStart);
-			_bytes.AsSpan(rawEnd).CopyTo(result.AsSpan(newStart + newRawSize));
-
-			map = offset =>
-				offset < oldEnd ? offset
-				: offset < rawEnd ? offset - oldRawSize
-				: offset - oldRawSize + newRawSize;
-		}
-
-		int rawStart = fits ? oldStart : oldStart + (rawEnd - oldEnd);
-		int resourceEnd = newAddress + Align(tree.Length, peHeader.SectionAlignment);
+		tree.CopyTo(result, newStart);
+		_bytes.AsSpan(extents.RawEnd).CopyTo(result.AsSpan(newStart + newRawSize));
 
 		PatchHeaders(
 			result,
@@ -226,13 +451,18 @@ internal sealed class PeImage
 
 			placement: new ResourcePlacement(
 				VirtualSize: tree.Length,
+				DirectorySize: tree.Length,
 				RawSize: newRawSize,
 				Address: newAddress,
-				rawStart,
-				ImageSize: isLast || !fits ? resourceEnd : 0
+				newStart,
+				ImageSize: newAddress + PeImageOperations.Align(tree.Length, _peHeader.SectionAlignment),
+				FollowerShift: 0
 			),
 
-			map
+			map: offset =>
+				offset < extents.OldEnd ? offset
+				: offset < extents.RawEnd ? offset - oldRawSize
+				: offset - oldRawSize + newRawSize
 		);
 
 		return result;
@@ -241,15 +471,14 @@ internal sealed class PeImage
 	private void PatchHeaders(byte[] result, SectionHeader old, ResourcePlacement placement, Func<int, int> map)
 	{
 		PEHeader peHeader = _peHeader;
-		bool isPlus = peHeader.Magic == PEMagic.PE32Plus;
 
-		int optional = _headers.PEHeaderStartOffset;
-		int directories = optional + (isPlus ? 112 : 96);
-		int sectionTable = optional + _headers.CoffHeader.SizeOfOptionalHeader;
+		int optional = OptionalHeader;
+		int directories = DirectoryTable;
+		int sectionTable = SectionTable;
 		int count = _headers.SectionHeaders.Length;
 
 		// The rewritten image can end before a section table that a forged size of the optional header points at.
-		if (directories > result.Length || sectionTable < directories || sectionTable + ((long)count * SectionHeaderLength) > result.Length)
+		if (directories > result.Length || sectionTable < directories || sectionTable + ((long)count * PeImageOperations.SectionHeaderLength) > result.Length)
 			throw new InvalidDataException("The section table lies outside the file.");
 
 		int directoryCount = BinaryPrimitives.ReadInt32LittleEndian(result.AsSpan(directories - 4));
@@ -258,13 +487,16 @@ internal sealed class PeImage
 
 		for (int i = 0; i < count; i++)
 		{
-			byte[] entry = result.AsSpan(sectionTable + (i * SectionHeaderLength), SectionHeaderLength).ToArray();
+			byte[] entry = result.AsSpan(sectionTable + (i * PeImageOperations.SectionHeaderLength), PeImageOperations.SectionHeaderLength).ToArray();
 
 			if (i != _resourceSection)
 			{
-				MapField(entry.AsSpan(20), map);
-				MapField(entry.AsSpan(24), map);
-				MapField(entry.AsSpan(28), map);
+				PeImageOperations.MapField(entry.AsSpan(20), map);
+				PeImageOperations.MapField(entry.AsSpan(24), map);
+				PeImageOperations.MapField(entry.AsSpan(28), map);
+
+				if (placement.FollowerShift != 0 && _headers.SectionHeaders[i].VirtualAddress > old.VirtualAddress)
+					BinaryPrimitives.WriteInt32LittleEndian(entry.AsSpan(12), _headers.SectionHeaders[i].VirtualAddress + placement.FollowerShift);
 			}
 
 			entries.Add(entry);
@@ -296,7 +528,7 @@ internal sealed class PeImage
 		BinaryPrimitives.WriteInt32LittleEndian(resource.AsSpan(20), placement.RawStart);
 
 		for (int i = 0; i < entries.Count; i++)
-			entries[i].CopyTo(result, sectionTable + (i * SectionHeaderLength));
+			entries[i].CopyTo(result, sectionTable + (i * PeImageOperations.SectionHeaderLength));
 
 		if (moved)
 		{
@@ -304,7 +536,7 @@ internal sealed class PeImage
 
 			BinaryPrimitives.WriteUInt32LittleEndian(
 				uninitialized,
-				BinaryPrimitives.ReadUInt32LittleEndian(uninitialized) + (uint)Align(old.VirtualSize, peHeader.SectionAlignment)
+				BinaryPrimitives.ReadUInt32LittleEndian(uninitialized) + (uint)PeImageOperations.Align(old.VirtualSize, peHeader.SectionAlignment)
 			);
 		}
 
@@ -319,87 +551,53 @@ internal sealed class PeImage
 		if (placement.ImageSize != 0)
 			BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(optional + 56), placement.ImageSize);
 
+		if (placement.FollowerShift != 0)
+			ShiftDirectories(result, directories, Math.Min(directoryCount, 16), old, placement.FollowerShift);
+
 		Span<byte> resourceDirectory = result.AsSpan(directories + (ResourceDirectoryIndex * 8));
 
 		BinaryPrimitives.WriteInt32LittleEndian(resourceDirectory, placement.Address);
-		BinaryPrimitives.WriteInt32LittleEndian(resourceDirectory[4..], placement.VirtualSize);
+		BinaryPrimitives.WriteInt32LittleEndian(resourceDirectory[4..], placement.DirectorySize);
 
-		if (directoryCount > SecurityDirectoryIndex)
-			MapField(result.AsSpan(directories + (SecurityDirectoryIndex * 8)), map);
+		PeImageOperations.MapField(result.AsSpan(_headers.CoffHeaderStartOffset + 8), map);
 
 		if (directoryCount > DebugDirectoryIndex)
-			MapDebugEntries(result, peHeader.DebugTableDirectory, map);
+			PeImageOperations.MapDebugEntries(result, _headers, peHeader.DebugTableDirectory, map);
 
-		if (peHeader.CheckSum != 0)
-		{
-			BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(optional + ChecksumOffset), 0);
-			BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(optional + ChecksumOffset), ComputeChecksum(result, optional + ChecksumOffset));
-		}
+		PeImageOperations.RefreshChecksum(result, optional, peHeader.CheckSum);
 	}
 
-	private void MapDebugEntries(byte[] result, DirectoryEntry debug, Func<int, int> map)
+	/// <summary>Moves the address of each directory that lies in a section that moved up with the shift of that section.</summary>
+	private void ShiftDirectories(byte[] result, int directories, int count, SectionHeader resource, int shift)
 	{
-		if (debug.Size == 0 || !_headers.TryGetDirectoryOffset(debug, out int oldOffset))
-			return;
-
-		int newOffset = map(oldOffset);
-
-		for (int i = 0; i < debug.Size / DebugEntryLength; i++)
+		for (int index = 0; index < count; index++)
 		{
-			int entry = newOffset + (i * DebugEntryLength);
+			int offset = directories + (index * 8);
 
-			if (entry < 0 || entry > result.Length - DebugEntryLength)
-				return;
-
-			MapField(result.AsSpan(entry + 24), map);
-		}
-	}
-
-	private static void MapField(Span<byte> field, Func<int, int> map)
-	{
-		uint value = BinaryPrimitives.ReadUInt32LittleEndian(field);
-
-		if (value is not 0 and <= int.MaxValue)
-			BinaryPrimitives.WriteUInt32LittleEndian(field, (uint)map((int)value));
-	}
-
-	private static uint ComputeChecksum(byte[] bytes, int checksumOffset)
-	{
-		ulong sum = 0;
-
-		for (int i = 0; i + 1 < bytes.Length; i += 2)
-		{
-			if (i == checksumOffset || i == checksumOffset + 2)
+			if (index == SecurityDirectoryIndex || offset + 8 > result.Length)
 				continue;
 
-			sum += BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(i));
+			int address = BinaryPrimitives.ReadInt32LittleEndian(result.AsSpan(offset));
+
+			if (address != 0 && _headers.SectionHeaders.Any(section => section.VirtualAddress > resource.VirtualAddress && Contains(section, address)))
+				BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(offset), address + shift);
 		}
-
-		if (bytes.Length % 2 != 0)
-			sum += bytes[^1];
-
-		while ((sum >> 16) != 0)
-			sum = (sum & 0xFFFF) + (sum >> 16);
-
-		return (uint)(sum + (ulong)bytes.Length);
 	}
 
-	private static bool IsAlignment(int alignment, int max) => alignment >= 0 && alignment <= max && (alignment & (alignment - 1)) == 0;
-
-	private static int Align(int value, int alignment)
-	{
-		if (alignment <= 1)
-			return value;
-
-		long aligned = ((long)value + alignment - 1) / alignment * alignment;
-
-		return aligned > int.MaxValue
-			? throw new InvalidDataException("The layout of the executable passes the 2 GiB that an image holds.")
-			: (int)aligned;
-	}
+	/// <summary>The offsets and addresses that the section sizes of the old image give, which a placement needs.</summary>
+	private readonly record struct ImagePlacement(int OldStart, int OldEnd, int RawEnd, int ImageEnd, int NextAddress);
 
 	/// <summary>
-	/// Where the rewritten resource section lies in the new image, and the new size of the image or 0 where it stays.
+	/// Where the rewritten resource section lies in the new image, the size of the resource directory in it, the new size
+	/// of the image or 0 where it stays, and the number of addresses that the sections behind it moved up.
 	/// </summary>
-	private readonly record struct ResourcePlacement(int VirtualSize, int RawSize, int Address, int RawStart, int ImageSize);
+	private readonly record struct ResourcePlacement(
+		int VirtualSize,
+		int DirectorySize,
+		int RawSize,
+		int Address,
+		int RawStart,
+		int ImageSize,
+		int FollowerShift
+	);
 }

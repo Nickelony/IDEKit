@@ -144,8 +144,8 @@ writer produces every size from the 1024 pixel image and the tables below tell w
   of a target to fill it. A smaller source gives the sizes it can, ends the target as `WrittenWithMissingSizes` and
   lists the rest in `MissingSizes`. `AllowUpscaling = true` enlarges the largest image instead and lists the sizes in
   `UpscaledSizes`.
-- **One failure stops one target.** A binary property list, an executable with no resource section, an unwritable
-  folder or a source image with damaged data is the outcome of its target, and the other targets are still written.
+- **One failure stops one target.** A binary property list, an executable with no resource section or with a signature
+  or layout that the writer cannot rewrite, an unwritable folder or a source image with damaged data is the outcome of its target, and the other targets are still written.
 - **A bad request writes nothing.** The writer checks the paths and the icon name of every target before it writes the
   first, so the `ArgumentException` for a blank path or an invalid icon name leaves every target as it was.
 - **Every file is written atomically.** A reader sees the old file or the complete new one.
@@ -172,19 +172,41 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
   number, so a lower `GroupId` than the existing ones makes the new icon the application icon. A number cannot sort
   before a named group, so when the first group is named and no group has the `GroupId`, the writer replaces the named
   group and keeps its name. An image id that another group of the file uses throws `ArgumentException`. A new group
-  takes the language of the first group of the file, and a replaced group keeps its own.
+  takes the language of the first group of the file, and a replaced group keeps its own. `RemoveSignature` lets the
+  writer rewrite a signed executable by removing its signature, as the warning below says.
 - **The writer rebuilds the resource section.** It keeps every other resource, such as the manifest and the version,
   and recomputes the checksum when the file had one.
-- **Every other section keeps its address.** The new resource section stays in place when it is the last section or
-  still fits before the next one. Otherwise, it moves behind the last section, and its old range stays as an empty
-  section named `.gap`, because the loader maps sections without a gap in the address space. The file offsets of
-  what follows the old section, the security directory and the debug directory move with the bytes.
+- **Every section that holds code or data keeps its address.** The writer takes the first placement of the new resource
+  section that the layout of the file allows:
+  1. **In place**, when the resource section is the last section or the new section still fits before the next one.
+  2. **Behind the last section**, when the section table has a free slot, which is a slot whose bytes are all zero.
+     The old range stays as an empty section named `.gap`, because the loader maps sections without a gap in the
+     address space.
+  3. **Behind the last section after the headers grow**, when the section table is full. The header area grows by one
+     file alignment block when the first section starts far enough behind it, which is the case for a 0x200 byte header
+     area and a first section at 0x1000 or more. The data of every section moves back by the block, and the writer
+     updates every file offset the file carries: the section table, the pointer to the COFF symbol table and the debug
+     directory entries. A file whose sections are aligned below a page cannot move its data, so it cannot grow.
+  4. **In place with the section behind it moved up**, when the headers cannot grow and only the base relocation section
+     follows the resources. The section moves by the added address space, and the base relocation directory, the size
+     of the image and the file offsets follow it.
+
+  The file offsets of what follows the old section move with the bytes in every placement, and the checksum is
+  recomputed when the file had one. An executable that stores a file offset of its own bytes in its code or data, such
+  as the host of a .NET single-file bundle, loses what the offset points at when the data behind the resources moves,
+  so a build writes the icon before it bundles.
 
 > [!WARNING]
-> A rewrite invalidates an Authenticode signature, so sign the executable after the replacement.
+> A rewrite invalidates an Authenticode signature, so the writer refuses a signed executable with a
+> `NotSupportedException`, and `IconTargetOutcome.UnsupportedExecutable` reports it for a target.
+> `ExecutableIconWriteOptions.RemoveSignature = true` removes the signature instead: the writer cuts the certificate off
+> the file and empties the security directory. Sign the executable after the replacement.
 
 - **An executable with no resource section throws `NotSupportedException`.** The writer does not add a section to a
-  file that has none, and a headers area with no room for the empty section throws the same exception.
+  file that has none.
+- **A layout with no placement throws `NotSupportedException` too.** The message names the constraint that blocks each
+  placement: a full section table, a header area that cannot grow, and a section behind the resources that something
+  other than the base relocation table refers to.
 - **`ReplaceAsync` publishes atomically.** The file holds its old content or the new one, and a running process that
   holds it open fails the call with an `IOException`.
 
@@ -297,6 +319,7 @@ and `UpscaledSizes` list the sizes the source could not give and the sizes it ga
 | `TargetNotFound` | The executable, the bundle or the folder does not exist. |
 | `NotAnExecutable` | The file is no PE image, or its headers or resources are malformed. |
 | `NoResourceSection` | The executable has no resource section, and the writer adds none. |
+| `UnsupportedExecutable` | The executable is signed and the options keep the signature, or its layout allows no placement of the new resource section. `Detail` names the constraint. |
 | `InfoPlistMissing` | The bundle has no `Contents/Info.plist`. |
 | `BinaryPropertyList` | The `Info.plist` is a binary list, which the writer does not edit. |
 | `UnsupportedPropertyList` | The `Info.plist` is no XML list with a dictionary at its root, or it is not UTF-8. |
@@ -432,6 +455,6 @@ var windowIcon = new WindowIcon(new MemoryStream(png));
 | `InjectIcon(exe, ico)` | `ExecutableIconWriter.ReplaceAsync(exe, IconFileCodec.Decode(bytes))` | Yes for the images, which read back byte for byte. The default replaces the first group icon of the file under its own id, where `InjectIcon` writes group 1. |
 | `InjectIcon(exe, ico, groupId, baseId)` | `ReplaceAsync(exe, icon, new ExecutableIconWriteOptions { GroupId = groupId, FirstImageId = baseId })` | Yes: the group and image ids are the same, and the executable runs. A new group takes the language of the first group of the file and not the neutral language. |
 | The shell notification at the end of `InjectIcon` | `IconInstaller.NotifyWindowsShell()` | A separate call: the writer does not touch the running machine. |
-| Windows only, over `BeginUpdateResource` | The same call on any host, over a managed rewrite of the resource section | A running executable fails the call with an `IOException`. `InjectIcon` ignored the result of its update calls, so it could fail without a sign. |
+| Windows only, over `BeginUpdateResource` | The same call on any host, over a managed rewrite of the resource section | A running executable fails the call with an `IOException`. `InjectIcon` ignored the result of its update calls, so it could fail without a sign. A signed executable throws `NotSupportedException` unless `RemoveSignature` is set, where `InjectIcon` left an invalid signature in the file. |
 | Icon of a file on macOS or Linux | `FileIconService` on those systems | New: `IconUtilities` had no lookup there. |
 | Icons of a macOS bundle or a Linux tree | `AppBundleIconWriter`, `IconThemeWriter`, `ApplicationIconWriter` | New. |

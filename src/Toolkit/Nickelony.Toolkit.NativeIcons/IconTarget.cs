@@ -75,6 +75,12 @@ public enum IconTargetOutcome
 
 	/// <summary>The token canceled the write.</summary>
 	Canceled = 11,
+
+	/// <summary>
+	/// The executable is signed and the options keep the signature, or its layout leaves no place for the
+	/// new resource section; <see cref="IconTargetResult.Detail"/> names the constraint.
+	/// </summary>
+	UnsupportedExecutable = 12,
 }
 
 /// <summary>What a writer did for one target: the files it wrote, and the sizes and notes it reports.</summary>

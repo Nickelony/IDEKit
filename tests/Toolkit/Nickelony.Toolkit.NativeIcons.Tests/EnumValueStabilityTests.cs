@@ -36,7 +36,8 @@ public sealed class EnumValueStabilityTests
 			(IconTargetOutcome.BinaryPropertyList, 8),
 			(IconTargetOutcome.UnsupportedPropertyList, 9),
 			(IconTargetOutcome.Failed, 10),
-			(IconTargetOutcome.Canceled, 11)
+			(IconTargetOutcome.Canceled, 11),
+			(IconTargetOutcome.UnsupportedExecutable, 12)
 		);
 	}
 

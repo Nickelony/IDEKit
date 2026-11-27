@@ -28,6 +28,12 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// </item>
 /// <item>
 /// <description>
+/// A new icon invalidates an Authenticode signature, so the writer refuses a signed executable unless
+/// <see cref="RemoveSignature"/> is set.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md#windows-executable-and-ico-file">shell integration guide</see>
 /// covers the ids.
@@ -68,6 +74,16 @@ public sealed record ExecutableIconWriteOptions
 		get => _firstImageId;
 		init => _firstImageId = Validate(value, nameof(FirstImageId));
 	}
+
+	/// <summary>
+	/// Whether the writer removes the Authenticode signature of a signed executable, which the new icon invalidates
+	/// anyway; the default is <see langword="false"/>, and the writer then refuses a signed executable.
+	/// </summary>
+	/// <remarks>
+	/// The writer cuts the certificate off the file and empties the security directory, so the host signs the executable
+	/// again afterwards.
+	/// </remarks>
+	public bool RemoveSignature { get; init; }
 
 	private static int? Validate(int? value, string parameterName)
 	{

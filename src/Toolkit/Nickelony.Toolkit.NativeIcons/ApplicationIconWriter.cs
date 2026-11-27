@@ -232,6 +232,10 @@ public static class ApplicationIconWriter
 		{
 			return IconTargetResult.Refused(kind, IconTargetOutcome.Canceled);
 		}
+		catch (UnrewritableExecutableException exception)
+		{
+			return IconTargetResult.Refused(kind, IconTargetOutcome.UnsupportedExecutable, exception.Message);
+		}
 		catch (NotSupportedException exception)
 		{
 			return IconTargetResult.Refused(kind, IconTargetOutcome.NoResourceSection, exception.Message);

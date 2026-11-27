@@ -84,7 +84,7 @@ public sealed class ExecutableIconWriterTests
 	}
 
 	[TestMethod]
-	public void Replace_AnOverlayAfterTheLastSection_MovesTheSecurityDirectoryWithIt()
+	public void Replace_AnOverlayAfterTheLastSection_MovesTheSymbolTablePointerWithIt()
 	{
 		byte[] overlay = [9, 8, 7, 6];
 		var layout = new StubPeLayout { RelocVirtualAddress = 0x4000, Overlay = overlay };
@@ -93,7 +93,7 @@ public sealed class ExecutableIconWriterTests
 		byte[] changed = ExecutableIconWriter.Replace(image, Icon(new IconImage(width: 256, height: 256, bitsPerPixel: 32, data: new byte[0x1800])));
 
 		PEHeaders headers = PeImageTestHelpers.Headers(changed);
-		int offset = headers.PEHeader!.CertificateTableDirectory.RelativeVirtualAddress;
+		int offset = headers.CoffHeader.PointerToSymbolTable;
 
 		Assert.AreEqual(changed.Length - overlay.Length, offset);
 		Assert.AreSequenceEqual(overlay, changed[offset..]);
@@ -127,7 +127,7 @@ public sealed class ExecutableIconWriterTests
 		Assert.IsTrue(PeImageTestHelpers.ReadSection(changed, ".reloc").AsSpan(28).ToArray().All(value => value == PeImageTestHelpers.RelocFill));
 		Assert.IsTrue(headers.TryGetDirectoryOffset(headers.PEHeader.DebugTableDirectory, out int debugOffset));
 		Assert.AreEqual(headers.SectionHeaders[2].PointerToRawData + 28, BitConverter.ToInt32(changed, debugOffset + 24));
-		Assert.AreEqual(changed.Length - 4, headers.PEHeader.CertificateTableDirectory.RelativeVirtualAddress);
+		Assert.AreEqual(changed.Length - 4, headers.CoffHeader.PointerToSymbolTable);
 		Assert.AreEqual(PeImageTestHelpers.ComputeChecksum(changed), PeImageTestHelpers.StoredChecksum(changed));
 		Assert.AreEqual(256, ExecutableIconReader.Read(changed)!.FindBestFit(256).Width);
 	}

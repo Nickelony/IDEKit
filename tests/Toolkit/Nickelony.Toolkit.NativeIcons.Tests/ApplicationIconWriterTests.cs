@@ -317,6 +317,57 @@ public sealed class ApplicationIconWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_ASignedExecutable_ReportsUnsupportedExecutableAndKeepsTheFile()
+	{
+		using var directory = new TemporaryFolder("icons-all-");
+		string executable = directory.GetFilePath("PLAY.exe");
+		byte[] signed = PeImageTestHelpers.Build(
+			PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])),
+			new StubPeLayout { Certificate = new byte[16] }
+		);
+
+		await File.WriteAllBytesAsync(executable, signed, TestContext.CancellationToken);
+
+		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(
+			new ApplicationIconRequest { Source = Source(256), ExecutablePath = executable },
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(IconTargetOutcome.UnsupportedExecutable, result.Targets.Single().Outcome);
+		Assert.Contains("RemoveSignature", result.Targets.Single().Detail!);
+		Assert.AreSequenceEqual(signed, await File.ReadAllBytesAsync(executable, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ASignedExecutableWithRemoveSignature_WritesTheIconAndDropsTheSignature()
+	{
+		using var directory = new TemporaryFolder("icons-all-");
+		string executable = directory.GetFilePath("PLAY.exe");
+
+		await File.WriteAllBytesAsync(
+			executable,
+			PeImageTestHelpers.Build(
+				PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])),
+				new StubPeLayout { Certificate = new byte[16] }
+			),
+			TestContext.CancellationToken
+		);
+
+		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(
+			new ApplicationIconRequest
+			{
+				Source = Source(256),
+				ExecutablePath = executable,
+				ExecutableOptions = new ExecutableIconWriteOptions { RemoveSignature = true },
+			},
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(IconTargetOutcome.Written, result.Targets.Single().Outcome, result.Targets.Single().Detail);
+		Assert.AreEqual(0, PeImageTestHelpers.Headers(await File.ReadAllBytesAsync(executable, TestContext.CancellationToken)).PEHeader!.CertificateTableDirectory.Size);
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_AFileThatIsNoExecutable_ReportsNotAnExecutableAndKeepsTheFile()
 	{
 		using var directory = new TemporaryFolder("icons-all-");

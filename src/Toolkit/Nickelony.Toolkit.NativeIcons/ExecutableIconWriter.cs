@@ -11,12 +11,22 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// of the file unless <see cref="ExecutableIconWriteOptions.GroupId"/> names another, and keeps the other resources,
 /// such as the manifest and the version. It keeps the virtual address of every other section,
 /// so the executable runs as before. The new resource section stays where it was when it still fits
-/// before the next section; otherwise, it moves behind the last section and leaves its old range as an empty
-/// section named <c>.gap</c>, because the loader maps sections without a gap. An executable with no resource section
-/// is refused with a <see cref="NotSupportedException"/>.
+/// before the next section. Otherwise, it moves behind the last section and leaves its old range as an empty
+/// section named <c>.gap</c>, because the loader maps sections without a gap. A section table with no free slot for that
+/// section grows its header area by one file alignment block when the first section leaves room for it, and the data of every section
+/// moves back with the file offsets that point at it. An executable that cannot grow its headers keeps the
+/// resource section in place and moves up the base relocation section behind it, when no other section follows.
+/// An executable with no resource section, or whose layout allows none of these, is refused with a
+/// <see cref="NotSupportedException"/> that names the constraint of each placement.
 /// </para>
 /// <para>
-/// A rewrite invalidates an Authenticode signature. The host signs the executable after it replaces the icon.
+/// A rewrite invalidates an Authenticode signature, so the writer refuses a signed executable, unless
+/// <see cref="ExecutableIconWriteOptions.RemoveSignature"/> asks it to remove the signature. The host signs the
+/// executable after it replaces the icon.
+/// </para>
+/// <para>
+/// An executable that stores a file offset of its own bytes, such as a .NET single-file bundle, whose host holds the offset of
+/// the bundle, loses what the offset points at when the data after the resource section moves.
 /// </para>
 /// </remarks>
 public static class ExecutableIconWriter
@@ -38,15 +48,34 @@ public static class ExecutableIconWriter
 	/// <exception cref="InvalidDataException">
 	/// The bytes are no PE image, or its headers or resources are malformed.
 	/// </exception>
-	/// <exception cref="NotSupportedException">The executable has no resource section.</exception>
+	/// <exception cref="NotSupportedException">
+	/// The executable has no resource section, it is signed and <see cref="ExecutableIconWriteOptions.RemoveSignature"/>
+	/// is <see langword="false"/>, or its layout allows no place for the new resource section; the message names
+	/// the constraint.
+	/// </exception>
 	public static byte[] Replace(ReadOnlySpan<byte> image, IconImageSet icon, ExecutableIconWriteOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(icon);
 
+		options ??= ExecutableIconWriteOptions.Default;
+
 		var pe = PeImage.Open(image.ToArray());
+
+		if (pe.IsSigned)
+		{
+			if (!options.RemoveSignature)
+			{
+				throw new UnrewritableExecutableException(
+					"The executable is signed, and a new icon invalidates its signature. Set RemoveSignature to remove the signature, and sign the executable afterwards."
+				);
+			}
+
+			pe = PeImage.Open(pe.WithoutSignature());
+		}
+
 		ResourceDirectory resources = pe.ReadResources();
 
-		IconResources.Replace(resources, icon, options ?? ExecutableIconWriteOptions.Default);
+		IconResources.Replace(resources, icon, options);
 
 		return pe.WithResources(resources);
 	}
@@ -71,7 +100,11 @@ public static class ExecutableIconWriter
 	/// <exception cref="InvalidDataException">
 	/// The file is no PE image, or its headers or resources are malformed.
 	/// </exception>
-	/// <exception cref="NotSupportedException">The executable has no resource section.</exception>
+	/// <exception cref="NotSupportedException">
+	/// The executable has no resource section, it is signed and <see cref="ExecutableIconWriteOptions.RemoveSignature"/>
+	/// is <see langword="false"/>, or its layout allows no place for the new resource section; the message names
+	/// the constraint.
+	/// </exception>
 	/// <exception cref="IOException">
 	/// The file cannot be read or replaced, such as when a running process holds it.
 	/// </exception>

@@ -65,6 +65,47 @@ public sealed class MalformedExecutableTests
 		AssertOnlyRefusals(image, replacement, extraStart: relocStart, extraLength: 0x40);
 	}
 
+	[TestMethod]
+	public void ReadAndReplace_HeadersThatMustGrow_ThrowsOnlyTheDocumentedExceptions()
+	{
+		var layout = new StubPeLayout
+		{
+			FullHeaders = true,
+			RelocVirtualAddress = StubPeLayout.DirectlyAfterResources,
+			Checksum = true,
+			Overlay = new byte[64],
+		};
+
+		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])), layout);
+		var replacement = new IconImageSet([new IconImage(width: 48, height: 48, bitsPerPixel: 32, data: new byte[6000])]);
+
+		int relocStart = image.Length - 0x200 - 64;
+
+		AssertOnlyRefusals(image, replacement, extraStart: ResourceStart - 0x200, extraLength: 0x100);
+		AssertOnlyRefusals(image, replacement, extraStart: relocStart, extraLength: 0x40);
+	}
+
+	[TestMethod]
+	public void ReadAndReplace_SectionsThatMustMoveUp_ThrowsOnlyTheDocumentedExceptions()
+	{
+		var layout = new StubPeLayout
+		{
+			Pe32 = true,
+			Flat = true,
+			BaseRelocations = true,
+			RelocVirtualAddress = StubPeLayout.DirectlyAfterResources,
+			Checksum = true,
+		};
+
+		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])), layout);
+		var replacement = new IconImageSet([new IconImage(width: 48, height: 48, bitsPerPixel: 32, data: new byte[6000])]);
+
+		int relocStart = image.Length - 0x200;
+
+		AssertOnlyRefusals(image, replacement, extraStart: ResourceStart - 0x200, extraLength: 0x100);
+		AssertOnlyRefusals(image, replacement, extraStart: relocStart, extraLength: 0x40);
+	}
+
 	private static void AssertOnlyRefusals(byte[] image, IconImageSet replacement, int extraStart, int extraLength)
 	{
 		List<string> failures = [];
