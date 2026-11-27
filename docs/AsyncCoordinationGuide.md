@@ -57,8 +57,9 @@ using IDisposable turn = await turns.EnterAsync(projectFilePath, cancellationTok
 `CrossProcessGate` is the turn between processes, by a named mutex. `CrossProcessGate.NameForPath` builds a name that is the
 same for every spelling of a folder, so two programs that work in one folder take turns. A process that is killed while it
 holds the turn gives it back, and the next caller takes it over. The mutex belongs to the thread that took it, so the same
-thread disposes the turn, and a section that awaits uses a `KeyedTurnGate<TKey>` inside the process and takes this gate
-on one thread for the part that touches the shared folder.
+thread disposes the turn; a dispose on another thread throws `InvalidOperationException` and keeps the turn. A section
+that awaits uses a `KeyedTurnGate<TKey>` inside the process and takes this gate on one thread for the part that touches
+the shared folder.
 
 ## Request coordination
 
