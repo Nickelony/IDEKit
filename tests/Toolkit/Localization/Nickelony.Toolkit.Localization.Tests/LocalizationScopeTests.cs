@@ -21,8 +21,19 @@ public sealed class LocalizationScopeTests
 		Assert.AreEqual("Nickelony.StubGeometryIOSettings", LocalizationScope.PrefixOf(typeof(StubGeometryIOSettingsWindow), ViewSuffixes));
 
 	[TestMethod]
-	public void PrefixOfTypeName_ANameThatEndsInTwoSuffixes_DropsTheFirstListedOnce() =>
-		Assert.AreEqual("Nickelony.StubDialog", LocalizationScope.PrefixOfTypeName("Nickelony.Views.StubDialogView", ["View", "Dialog"]));
+	public void PrefixOfTypeName_ANameThatEndsInTwoSuffixes_DropsBoth() =>
+		Assert.AreEqual("Nickelony.Stub", LocalizationScope.PrefixOfTypeName("Nickelony.Views.StubDialogView", ["View", "Dialog"]));
+
+	[TestMethod]
+	public void PrefixOfTypeName_AViewModelOfAWindow_SharesTheScopeOfTheWindow() =>
+		Assert.AreEqual(
+			LocalizationScope.PrefixOfTypeName("Nickelony.Views.MainWindow", ViewSuffixes),
+			LocalizationScope.PrefixOfTypeName("Nickelony.ViewModels.MainWindowViewModel", ViewSuffixes)
+		);
+
+	[TestMethod]
+	public void PrefixOfTypeName_SuffixesThatWouldLeaveNothing_KeepTheLastOne() =>
+		Assert.AreEqual("Nickelony.Window", LocalizationScope.PrefixOfTypeName("Nickelony.ViewModels.WindowViewModel", ViewSuffixes));
 
 	[TestMethod]
 	public void PrefixOfTypeName_ANameThatEndsInASecondSuffixOnly_DropsIt() =>

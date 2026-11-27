@@ -4,8 +4,8 @@ namespace Nickelony.Toolkit.Localization;
 /// <remarks>
 /// A scoped key is <c>{first namespace segment}.{type name}.{key}</c>, so a string
 /// of <c>TombEditor.ViewModels.SettingsViewModel</c> is <c>TombEditor.Settings.{key}</c>. The type name is used
-/// as written and drops only the first configured suffix it ends with. A key that starts with <c>~</c> is absolute: the tilde is dropped
-/// and no scope is added.
+/// as written and drops the configured suffixes it ends with, one after another. A key that starts with <c>~</c> is
+/// absolute: the tilde is dropped and no scope is added.
 /// </remarks>
 public static class LocalizationScope
 {
@@ -15,7 +15,7 @@ public static class LocalizationScope
 	/// <summary>Returns the key prefix that a type scopes.</summary>
 	/// <param name="type">The type that owns the strings.</param>
 	/// <param name="typeNameSuffixes">
-	/// The suffixes of which the type name drops the first that it ends with, or <see langword="null"/> or an empty list
+	/// The suffixes that the type name drops from its end, one after another, or <see langword="null"/> or an empty list
 	/// to keep the name.
 	/// </param>
 	/// <returns>The prefix, such as <c>TombEditor.Settings</c>.</returns>
@@ -33,7 +33,7 @@ public static class LocalizationScope
 	/// <summary>Returns the key prefix that a type name scopes.</summary>
 	/// <param name="fullTypeName">The type name with its namespace, such as the <c>x:Class</c> of a XAML file.</param>
 	/// <param name="typeNameSuffixes">
-	/// The suffixes of which the type name drops the first that it ends with, or <see langword="null"/> or an empty list
+	/// The suffixes that the type name drops from its end, one after another, or <see langword="null"/> or an empty list
 	/// to keep the name.
 	/// </param>
 	/// <returns>The prefix.</returns>
@@ -77,17 +77,30 @@ public static class LocalizationScope
 		return string.IsNullOrEmpty(root) ? component : root + "." + component;
 	}
 
+	// The suffixes stack, as in MainWindowViewModel, so the name drops one while another is left at its end: the view model of MainWindow and
+	// the window share the scope Main.
 	private static string DropSuffix(string typeName, IReadOnlyList<string>? typeNameSuffixes)
 	{
 		if (typeNameSuffixes is null)
 			return typeName;
 
+		string name = typeName;
+
+		while (FindSuffix(name, typeNameSuffixes) is { } suffix)
+			name = name[..^suffix.Length];
+
+		return name;
+	}
+
+	// The first suffix of the list that the name ends with and that leaves something of the name.
+	private static string? FindSuffix(string name, IReadOnlyList<string> typeNameSuffixes)
+	{
 		foreach (string suffix in typeNameSuffixes)
 		{
-			if (!string.IsNullOrEmpty(suffix) && typeName.Length > suffix.Length && typeName.EndsWith(suffix, StringComparison.Ordinal))
-				return typeName[..^suffix.Length];
+			if (!string.IsNullOrEmpty(suffix) && name.Length > suffix.Length && name.EndsWith(suffix, StringComparison.Ordinal))
+				return suffix;
 		}
 
-		return typeName;
+		return null;
 	}
 }

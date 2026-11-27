@@ -38,15 +38,16 @@ the file are the rest, so `TombEditor.MainWindow.Title` is the `Title` of `MainW
   that keeps the files in resources or in memory implements `ILocalizationFileSource`.
 
 A key that starts with `~` is absolute and drops the tilde. `LocalizerOptions` holds what a host decides: the
-preloaded files, the fallback language and the suffix a type name drops.
+preloaded files, the fallback language and the suffixes a type name drops.
 
 ## Scope by type
 
 `localizer.For<T>()` returns a `ScopedLocalizer` whose keys start with the scope of the type: the first segment of
 its namespace and its name as written, so `TombEditor.ViewModels.SettingsViewModel` scopes the keys of
-`TombEditor.Settings`. Only the first suffix of `LocalizerOptions.TypeNameSuffixes` that the name ends with is dropped,
-once, and the default list is `ViewModel`; a host whose views end in `View`, `Window`, `Page` or `Dialog` lists them
-too, so a view and its view model share one scope. A scoped localizer holds no state beyond its prefix, so
+`TombEditor.Settings`. The name drops the first suffix of `LocalizerOptions.TypeNameSuffixes` that it ends with, and
+again while another is left at its end, and the default list is `ViewModel`; a host whose views end in `View`,
+`Window`, `Page` or `Dialog` lists them too, so a view and its view model share one scope, as `MainWindow` and
+`MainWindowViewModel` share `Main`. A scoped localizer holds no state beyond its prefix, so
 one instance serves any thread. The markup extensions build the same key from the root object of the XAML file,
 without dropping a suffix unless the name has one.
 

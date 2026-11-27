@@ -43,7 +43,7 @@ ScopedLocalizer own = localizer.For<SettingsViewModel>();      // TombEditor.Set
 
 - **A defect is reported once and never thrown.** A missing key, a missing or broken file, a missing language, a language with no plural rule and an unfilled placeholder raise `IssueReported`, and the string shows the last segment of its key.
 - **A key check fails the test, not the screen.** `LocalizationKeyCheck` compares the keys that `FindKeysInXaml` finds with the files of the loaded language.
-- **The type scopes the key.** `For<T>()` drops the first suffix of `LocalizerOptions.TypeNameSuffixes` that a type name ends with (`ViewModel` by default), and a key that starts with `~` is absolute.
+- **The type scopes the key.** `For<T>()` drops the suffixes of `LocalizerOptions.TypeNameSuffixes` that a type name ends with, one after another (`ViewModel` by default), and a key that starts with `~` is absolute.
 
 The [localization guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalizationGuide.md) owns the file layout, the fallback, the plural rules and the key check.
 

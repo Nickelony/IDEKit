@@ -31,10 +31,12 @@ public sealed record LocalizerOptions
 	/// otherwise used as written.
 	/// </para>
 	/// <para>
-	/// A name drops the first suffix of the list that it ends with, once, and only when something is left of the name,
-	/// so a host whose view types end in <c>View</c>, <c>Window</c>, <c>Page</c> or <c>Dialog</c> lists them all and
-	/// the strings of <c>SettingsDialog</c> and of <c>SettingsViewModel</c> share the scope <c>Settings</c>. The
-	/// match is ordinal and case sensitive. An empty list keeps every name as written.
+	/// A name drops the first suffix of the list that it ends with, and again while another suffix is left at its end,
+	/// as long as something is left of the name. A host whose view types end in <c>View</c>, <c>Window</c>,
+	/// <c>Page</c> or <c>Dialog</c> lists them all, so the strings of <c>SettingsDialog</c> and of
+	/// <c>SettingsViewModel</c> share the scope <c>Settings</c>, and those of <c>MainWindow</c> and of
+	/// <c>MainWindowViewModel</c> share the scope <c>Main</c>. The match is ordinal and case sensitive. An empty list
+	/// keeps every name as written.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<string> TypeNameSuffixes { get; init; } = ["ViewModel"];
