@@ -46,6 +46,11 @@ Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.IsRunning(TKey key) -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.KeyedSingleFlightGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer = null) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.RunAsync(TKey key, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! work, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.ActiveKeyCount.get -> int
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.EnterAsync(TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IDisposable!>!
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.KeyedTurnGate() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.KeyedTurnGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.Begin() -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CanPublish(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle request) -> bool
@@ -84,6 +89,9 @@ Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.IsStopping.get
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.StopGate(object! syncRoot) -> void
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.TryStop(System.Func<System.Collections.Generic.IReadOnlyList<TOperation!>!, System.Threading.Tasks.Task!>! createStopTask, out System.Threading.Tasks.Task! stopTask) -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate
+Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate.CrossProcessGate(string! name) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate.Enter(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.CheckAccess() -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.DedicatedThreadDispatcher(string? threadName = null, System.TimeProvider? timeProvider = null) -> void
@@ -142,5 +150,6 @@ static Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver.ObserveAs
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.None.get -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.operator !=(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle left, Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle right) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.operator ==(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle left, Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle right) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate.NameForPath(string! prefix, string! path) -> string!
 ~override Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.ToString() -> string

@@ -74,6 +74,8 @@ public sealed class PublicArgumentGuardTests
 	private static readonly AllowList s_unguardedArguments = new(
 		"unguarded public arguments",
 
+		("src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedTurnGate.cs: KeyedTurnGate.EnterAsync(key)", "The key is a TKey that the notnull constraint excludes null from, as for the other keyed gates, and the dictionary rejects a null reference key as well."),
+
 		(
 			"src/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextRange(span)",
 			"A Roslyn span is a value type, so it has no null to reject."

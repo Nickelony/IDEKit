@@ -65,6 +65,8 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
   work queued before the call runs.
 - **`ImmediateProgress<T>` reports on the calling thread.** `Progress<T>` posts each report, so reports can reorder and
   arrive after the operation ends; this type calls its handler before `Report` returns, in order.
+- **`KeyedTurnGate<TKey>` serializes work on one key.** A read-modify-write of one file takes a turn on its path, in the order the callers arrived, while other paths run side by side.
+- **`CrossProcessGate` is the turn between processes.** A named mutex, with a name built from a folder path, that a killed holder gives back.
 - **A WPF or Avalonia host takes its dispatcher from an adapter package.** It takes `UiDispatcher` from
   `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, and any other host
   implements `IUiDispatcher` over its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.

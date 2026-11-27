@@ -7,6 +7,16 @@ public sealed partial class PublicSurfaceGuardTests
 	private static readonly AllowList s_unconsumedTypes = new(
 		"unconsumed public types",
 
+		("Toolkit.AtomicFiles: ExclusiveFileLockResult", "scenario: A host reads who holds a project folder from the result of the lock attempt (AtomicFilesGuide)."),
+
+		("Toolkit.AsyncCoordination: KeyedTurnGate", "scenario: A host serializes the read-modify-write of one file per path inside its process (AsyncCoordinationGuide)."),
+
+		("Toolkit.AsyncCoordination: CrossProcessGate", "scenario: Two programs that work in one folder take turns through a named mutex keyed by the folder (AsyncCoordinationGuide)."),
+
+		("Toolkit.AtomicFiles: ExclusiveFileLock", "scenario: A host refuses to open a project folder that another process holds and names who holds it (AtomicFilesGuide)."),
+
+		("Toolkit.AtomicFiles: ExclusiveFileLockOutcome", "scenario: A host branches on whether it holds the lock, another process does, or no lock could be made (AtomicFilesGuide)."),
+
 		("Toolkit.Windowing.Wpf: WindowCloseGateExtensions", "scenario: A WPF host holds its main window open for a review of unsaved work through AttachCloseGate (WindowingGuide)."),
 
 		("Toolkit.QuickPick: InMemoryQuickPickRecentStore", "scenario: Several quick pick controllers of one host share their recent items for the life of the process through one instance (QuickPickGuide)."),

@@ -82,6 +82,27 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.get -> string?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.ThrowIfNotWritten(string? destinationPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.Dispose() -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.Path.get -> string!
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.Acquired = 1 -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.HeldByOther = 2 -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.Unavailable = 3 -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.Unknown = 0 -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult!
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Deconstruct(out Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome Outcome, out Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock? Lock, out System.ReadOnlyMemory<byte>? HolderInformation, out System.Exception? Exception) -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Equals(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? other) -> bool
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Exception.init -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.ExclusiveFileLockResult(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome Outcome, Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock? Lock = null, System.ReadOnlyMemory<byte>? HolderInformation = null, System.Exception? Exception = null) -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.HolderInformation.get -> System.ReadOnlyMemory<byte>?
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.HolderInformation.init -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Lock.get -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock?
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Lock.init -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Outcome.get -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Outcome.init -> void
 Nickelony.Toolkit.AtomicFiles.FileHolder
 Nickelony.Toolkit.AtomicFiles.FileHolder.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.FileHolder!
 Nickelony.Toolkit.AtomicFiles.FileHolder.Deconstruct(out int ProcessId, out string! Name) -> void
@@ -109,6 +130,9 @@ override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.ToString() -> string!
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.GetHashCode() -> int
 override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.ToString() -> string!
+override Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.GetHashCode() -> int
+override Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.ToString() -> string!
 override Nickelony.Toolkit.AtomicFiles.FileHolder.Equals(object? obj) -> bool
 override Nickelony.Toolkit.AtomicFiles.FileHolder.GetHashCode() -> int
 override Nickelony.Toolkit.AtomicFiles.FileHolder.ToString() -> string!
@@ -125,6 +149,9 @@ static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator !=(Nickelony.To
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.Acquire(string! path, System.ReadOnlySpan<byte> holder = default(System.ReadOnlySpan<byte>)) -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult!
+static Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.operator !=(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? left, Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.operator ==(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? left, Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.FileHolder.operator !=(Nickelony.Toolkit.AtomicFiles.FileHolder? left, Nickelony.Toolkit.AtomicFiles.FileHolder? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.FileHolder.operator ==(Nickelony.Toolkit.AtomicFiles.FileHolder? left, Nickelony.Toolkit.AtomicFiles.FileHolder? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.FileHolderLocator.Find(string! path) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.AtomicFiles.FileHolder!>!

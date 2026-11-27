@@ -37,6 +37,29 @@ ends the thread and the process, as on a UI thread; an `Invoke` callback's excep
 after the operation has ended; use `ImmediateProgress<T>` where the order or the timing of the handler matters, and
 marshal to the UI thread inside the handler.
 
+## Turns on a key and across processes
+
+`KeyedTurnGate<TKey>` lets one caller at a time work on a key, in the order the callers arrived, so a read-modify-write of
+one file never interleaves with another in the same process, and a write to another file does not wait.
+
+```csharp
+var turns = new KeyedTurnGate<string>(StringComparer.OrdinalIgnoreCase);
+
+using IDisposable turn = await turns.EnterAsync(projectFilePath, cancellationToken);
+// read the file, change it, write it
+```
+
+- **A canceled wait never holds a turn.** The caller leaves the line, and the next caller in it takes the turn.
+- **An idle key keeps no entry.** `ActiveKeyCount` is the number of keys with a holder or a waiter, so a long-lived gate does not
+  grow with the paths it has seen.
+- **A turn is not reentrant.** A caller that asks again for a key it holds waits for itself.
+
+`CrossProcessGate` is the turn between processes, by a named mutex. `CrossProcessGate.NameForPath` builds a name that is the
+same for every spelling of a folder, so two programs that work in one folder take turns. A process that is killed while it
+holds the turn gives it back, and the next caller takes it over. The mutex belongs to the thread that took it, so the same
+thread disposes the turn, and a section that awaits uses a `KeyedTurnGate<TKey>` inside the process and takes this gate
+on one thread for the part that touches the shared folder.
+
 ## Request coordination
 
 `LatestRequestGate` publishes a result only while its request is still the newest and no `Invalidate`

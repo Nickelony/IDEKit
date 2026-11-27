@@ -22,6 +22,8 @@ public sealed class VocabularyGuardTests
 		"concept nouns",
 
 		[
+			.. Nouns("A lock file or a lock that a process holds on a folder, named as the system names it, which no table word names.", "Lock"),
+
 			.. Nouns("The recycle bin of Windows, named as the system names it, which no table word names.", "Bin"),
 
 			.. Nouns(

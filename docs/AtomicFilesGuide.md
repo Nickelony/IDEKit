@@ -86,6 +86,32 @@ result. `Canceled` throws `OperationCanceledException`, and a `Failed` result th
 `UnauthorizedAccessException` rethrows that exception. Every other outcome throws an `IOException` that names the
 outcome and wraps the result's exception; `PublishStateUnknown` also names `StagedFilePath` when the writer kept it.
 
+## A lock file for a folder
+
+`ExclusiveFileLock.Acquire` takes a lock that one process at a time can hold, as a file that stays open without sharing
+for writing and is deleted when its handle closes. A process that crashes or is killed therefore leaves no lock behind.
+
+```csharp
+ExclusiveFileLockResult result = ExclusiveFileLock.Acquire(
+    Path.Combine(projectFolder, ".state", "project.lock"), holderJson);
+
+switch (result.Outcome)
+{
+    case ExclusiveFileLockOutcome.Acquired:
+        using (result.Lock!) { /* work on the folder */ }
+        break;
+    case ExclusiveFileLockOutcome.HeldByOther:
+        ShowHolder(result.HolderInformation);   // the bytes the holder wrote, or null if it has not written yet
+        break;
+}
+```
+
+- **The holder writes what a contender reads.** The bytes of `holder` are the contract of the host, such as a JSON document with
+  a process id and a user name.
+- **A failure is a result.** A folder that refuses the file ends as `Unavailable` with the exception, and the call throws only for a
+  blank path.
+- **The lock guards among the processes that use it.** A process that ignores the lock file is not stopped.
+
 ## Outcomes
 
 A failure is a result and not an exception. `WriteAsync` throws `ArgumentException` for a blank path, and it
