@@ -112,8 +112,11 @@ included, is refused.
 
 `DeleteAsync` hands each item to the `IFileTrash` that the service was given, and `DeletePermanentlyAsync` deletes for
 good. `FolderFileTrash` keeps the items in a folder, one subfolder for each delete, which should lie outside any folder
-a file tree shows. The recycle bin of a system needs native code for each system to restore an item, so the package
-leaves it to a host that implements `IFileTrash` over it. A participant sees a trashed delete as a `Delete` step with
+a file tree shows. Restoring an item from the recycle bin of a system needs native code for each system, so the package
+leaves that to a host that implements `IFileTrash` over it. On Windows, `ShellRecycleBin.Recycle` sends a file or a folder
+to the recycle bin with no dialog and never deletes permanently: a volume that has no bin, such as a network share, or an
+item that the bin cannot take, ends as an `IOException` and the item stays where it was. `CanRecycle` predicts the answer
+from the drive type, and `RecycleAsync` runs the call off the calling thread. A participant sees a trashed delete as a `Delete` step with
 `ToTrash` set, and its undo as a `Restore` step.
 
 ## Undo
