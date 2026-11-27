@@ -7,6 +7,7 @@ namespace Nickelony.Toolkit.FileOperations.Tests;
 /// prediction of the drive type names a share and a relative path as not recyclable.
 /// </summary>
 [TestClass]
+[OSCondition(OperatingSystems.Windows)]
 [SupportedOSPlatform("windows")]
 public sealed class ShellRecycleBinTests
 {
@@ -73,6 +74,32 @@ public sealed class ShellRecycleBinTests
 		var exception = Assert.ThrowsExactly<FileNotFoundException>(() => ShellRecycleBin.Recycle(missing));
 
 		Assert.AreEqual(missing, exception.FileName);
+	}
+
+	// A share has no recycle bin, so the shell would delete the file for good: the recycle bin refuses and the file stays.
+	[TestMethod]
+	public void Recycle_OfAFileOnAShare_RefusesAndKeepsTheFile()
+	{
+		string folder = NewTemporaryFolder();
+
+		try
+		{
+			string file = Path.Combine(folder, "kept.txt");
+			File.WriteAllText(file, "x");
+
+			string root = Path.GetPathRoot(file)!;
+			string share = $@"\\localhost\{root[0]}$\{file[root.Length..]}";
+
+			if (!File.Exists(share))
+				Assert.Inconclusive($"The administrative share {share} is not reachable from this session.");
+
+			Assert.ThrowsExactly<IOException>(() => ShellRecycleBin.Recycle(share));
+			Assert.IsTrue(File.Exists(file), "Nothing is deleted permanently.");
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
 	}
 
 	[TestMethod]
