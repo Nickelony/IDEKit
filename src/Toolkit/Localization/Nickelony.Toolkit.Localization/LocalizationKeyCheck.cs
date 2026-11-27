@@ -52,20 +52,21 @@ public static partial class LocalizationKeyCheck
 
 	/// <summary>Finds the absolute keys a XAML file uses through the <c>Localize</c> markup extension.</summary>
 	/// <param name="xaml">The text of the XAML file.</param>
-	/// <param name="typeNameSuffix">
-	/// The suffix that a type name drops; it has to be the one the localizer was built with.
+	/// <param name="typeNameSuffixes">
+	/// The suffixes that a type name drops; they have to be those the localizer was built with, and
+	/// <see langword="null"/> stands for the default of <see cref="LocalizerOptions.TypeNameSuffixes"/>.
 	/// </param>
 	/// <returns>
 	/// The keys, in the order of the file. A key without <c>~</c> gets the scope of the <c>x:Class</c> of the file,
 	/// and a file without a class contributes only its absolute keys.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="xaml"/> is <see langword="null"/>.</exception>
-	public static IReadOnlyList<string> FindKeysInXaml(string xaml, string? typeNameSuffix = "ViewModel")
+	public static IReadOnlyList<string> FindKeysInXaml(string xaml, IReadOnlyList<string>? typeNameSuffixes = null)
 	{
 		ArgumentNullException.ThrowIfNull(xaml);
 
 		Match classMatch = ClassAttribute().Match(xaml);
-		string? prefix = classMatch.Success ? LocalizationScope.PrefixOfTypeName(classMatch.Groups["class"].Value, typeNameSuffix) : null;
+		string? prefix = classMatch.Success ? LocalizationScope.PrefixOfTypeName(classMatch.Groups["class"].Value, typeNameSuffixes ?? LocalizerOptions.Default.TypeNameSuffixes) : null;
 
 		List<string> keys = [];
 

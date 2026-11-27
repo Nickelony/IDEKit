@@ -4,32 +4,52 @@ namespace Nickelony.Toolkit.Localization.Tests;
 [TestClass]
 public sealed class LocalizationScopeTests
 {
+	private static readonly string[] ViewModelSuffix = ["ViewModel"];
+
+	private static readonly string[] ViewSuffixes = ["View", "Window", "Page", "Dialog", "ViewModel"];
+
 	[TestMethod]
 	public void PrefixOf_AViewModel_DropsOnlyTheSuffix() =>
-		Assert.AreEqual("Nickelony.StubSettings", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), "ViewModel"));
+		Assert.AreEqual("Nickelony.StubSettings", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), ViewModelSuffix));
 
 	[TestMethod]
 	public void PrefixOf_AViewWithAWindowName_KeepsTheNameAsWritten() =>
-		Assert.AreEqual("Nickelony.StubGeometryIOSettingsWindow", LocalizationScope.PrefixOf(typeof(StubGeometryIOSettingsWindow), "ViewModel"));
+		Assert.AreEqual("Nickelony.StubGeometryIOSettingsWindow", LocalizationScope.PrefixOf(typeof(StubGeometryIOSettingsWindow), ViewModelSuffix));
+
+	[TestMethod]
+	public void PrefixOf_SeveralSuffixes_DropsTheOneTheNameEndsWith() =>
+		Assert.AreEqual("Nickelony.StubGeometryIOSettings", LocalizationScope.PrefixOf(typeof(StubGeometryIOSettingsWindow), ViewSuffixes));
+
+	[TestMethod]
+	public void PrefixOfTypeName_ANameThatEndsInTwoSuffixes_DropsTheFirstListedOnce() =>
+		Assert.AreEqual("Nickelony.StubDialog", LocalizationScope.PrefixOfTypeName("Nickelony.Views.StubDialogView", ["View", "Dialog"]));
+
+	[TestMethod]
+	public void PrefixOfTypeName_ANameThatEndsInASecondSuffixOnly_DropsIt() =>
+		Assert.AreEqual("Nickelony.Stub", LocalizationScope.PrefixOfTypeName("Nickelony.Views.StubPage", ViewSuffixes));
+
+	[TestMethod]
+	public void PrefixOf_AnEmptyList_KeepsTheName() =>
+		Assert.AreEqual("Nickelony.StubSettingsViewModel", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), []));
 
 	[TestMethod]
 	public void PrefixOfTypeName_ANameThatIsOnlyTheSuffix_KeepsTheName() =>
-		Assert.AreEqual("Nickelony.ViewModel", LocalizationScope.PrefixOfTypeName("Nickelony.Views.ViewModel", "ViewModel"));
+		Assert.AreEqual("Nickelony.ViewModel", LocalizationScope.PrefixOfTypeName("Nickelony.Views.ViewModel", ViewModelSuffix));
 
 	[TestMethod]
 	public void PrefixOf_AGenericType_DropsTheArityAndTheSuffix() =>
-		Assert.AreEqual("Nickelony.StubList", LocalizationScope.PrefixOf(typeof(StubListViewModel<int>), "ViewModel"));
+		Assert.AreEqual("Nickelony.StubList", LocalizationScope.PrefixOf(typeof(StubListViewModel<int>), ViewModelSuffix));
 
 	[TestMethod]
 	public void PrefixOf_ANullSuffix_KeepsTheName() =>
-		Assert.AreEqual("Nickelony.StubSettingsViewModel", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), typeNameSuffix: null));
+		Assert.AreEqual("Nickelony.StubSettingsViewModel", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), typeNameSuffixes: null));
 
 	[TestMethod]
 	public void PrefixOfTypeName_ASpelledOutName_MatchesTheType()
 	{
 		Assert.AreEqual(
-			LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), "ViewModel"),
-			LocalizationScope.PrefixOfTypeName("Nickelony.Toolkit.Localization.Tests.StubSettingsViewModel", "ViewModel")
+			LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), ViewModelSuffix),
+			LocalizationScope.PrefixOfTypeName("Nickelony.Toolkit.Localization.Tests.StubSettingsViewModel", ViewModelSuffix)
 		);
 	}
 
@@ -64,6 +84,27 @@ public sealed class LocalizationScopeTests
 		Assert.AreEqual("3 options", scoped.GetPlural("Count", 3));
 		Assert.AreEqual("Nickelony.StubSettings.Title", localizer.KeyOf(typeof(StubSettingsViewModel), "Title"));
 	}
+
+	[TestMethod]
+	public void For_AViewTypeUnderTheOptionOfSeveralSuffixes_ScopesTheStringsOfItsViewModel()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource().With(
+			"en",
+			"Nickelony",
+			"""{ "StubGeometryIOSettings": { "Title": "Geometry" } }"""
+		);
+
+		var localizer = new Localizer(source, new LocalizerOptions { TypeNameSuffixes = ViewSuffixes });
+
+		localizer.LoadLanguage("en");
+
+		Assert.AreEqual("Geometry", localizer.For<StubGeometryIOSettingsWindow>()["Title"]);
+		Assert.AreEqual("Nickelony.StubGeometryIOSettings.Title", localizer.KeyOf(typeof(StubGeometryIOSettingsWindow), "Title"));
+	}
+
+	[TestMethod]
+	public void TypeNameSuffixes_ByDefault_IsViewModelOnly() =>
+		Assert.AreSequenceEqual(["ViewModel"], LocalizerOptions.Default.TypeNameSuffixes);
 
 	[TestMethod]
 	public void For_TwoScopesOfOneLocalizer_DoNotChangeEachOther()

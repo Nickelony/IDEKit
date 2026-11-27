@@ -44,7 +44,9 @@ preloaded files, the fallback language and the suffix a type name drops.
 
 `localizer.For<T>()` returns a `ScopedLocalizer` whose keys start with the scope of the type: the first segment of
 its namespace and its name as written, so `TombEditor.ViewModels.SettingsViewModel` scopes the keys of
-`TombEditor.Settings`. Only the `ViewModel` suffix is dropped. A scoped localizer holds no state beyond its prefix, so
+`TombEditor.Settings`. Only the first suffix of `LocalizerOptions.TypeNameSuffixes` that the name ends with is dropped,
+once, and the default list is `ViewModel`; a host whose views end in `View`, `Window`, `Page` or `Dialog` lists them
+too, so a view and its view model share one scope. A scoped localizer holds no state beyond its prefix, so
 one instance serves any thread. The markup extensions build the same key from the root object of the XAML file,
 without dropping a suffix unless the name has one.
 

@@ -1,12 +1,5 @@
 #nullable enable
 Nickelony.Toolkit.Localization.CompositeFormatValidation
-static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, int argumentCount) -> string!
-static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, byte argumentCount) -> string!
-static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, char argumentCount) -> string!
-static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, sbyte argumentCount) -> string!
-static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, short argumentCount) -> string!
-static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, ushort argumentCount) -> string!
-static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequireWithSamples(string! value, string! parameterName, params object?[]! samples) -> string!
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource.FolderLocalizationFileSource(string! rootFolderPath, string! fileExtension = ".json") -> void
 Nickelony.Toolkit.Localization.FolderLocalizationFileSource.HasLanguage(string! languageTag) -> bool
@@ -14,6 +7,9 @@ Nickelony.Toolkit.Localization.FolderLocalizationFileSource.ReadFile(string! lan
 Nickelony.Toolkit.Localization.ILocalizationFileSource
 Nickelony.Toolkit.Localization.ILocalizationFileSource.HasLanguage(string! languageTag) -> bool
 Nickelony.Toolkit.Localization.ILocalizationFileSource.ReadFile(string! languageTag, string! fileName) -> string?
+Nickelony.Toolkit.Localization.IssueReportedEventArgs
+Nickelony.Toolkit.Localization.IssueReportedEventArgs.Issue.get -> Nickelony.Toolkit.Localization.LocalizationIssue!
+Nickelony.Toolkit.Localization.IssueReportedEventArgs.IssueReportedEventArgs(Nickelony.Toolkit.Localization.LocalizationIssue! issue) -> void
 Nickelony.Toolkit.Localization.KeyCheckReport
 Nickelony.Toolkit.Localization.KeyCheckReport.<Clone>$() -> Nickelony.Toolkit.Localization.KeyCheckReport!
 Nickelony.Toolkit.Localization.KeyCheckReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Unresolved, out System.Collections.Generic.IReadOnlyList<string!>! Unused) -> void
@@ -24,7 +20,6 @@ Nickelony.Toolkit.Localization.KeyCheckReport.Unresolved.get -> System.Collectio
 Nickelony.Toolkit.Localization.KeyCheckReport.Unresolved.init -> void
 Nickelony.Toolkit.Localization.KeyCheckReport.Unused.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Localization.KeyCheckReport.Unused.init -> void
-Nickelony.Toolkit.Localization.LocalizationKeyCheck
 Nickelony.Toolkit.Localization.LocalizationIssue
 Nickelony.Toolkit.Localization.LocalizationIssue.<Clone>$() -> Nickelony.Toolkit.Localization.LocalizationIssue!
 Nickelony.Toolkit.Localization.LocalizationIssue.Deconstruct(out Nickelony.Toolkit.Localization.LocalizationIssueKind Kind, out string! Message, out string? Key, out string? Language, out string? FileName, out System.Exception? Exception) -> void
@@ -49,6 +44,7 @@ Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingFile = 2 -> Nickelon
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingKey = 1 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingLanguage = 5 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingPluralRule = 6 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
+Nickelony.Toolkit.Localization.LocalizationKeyCheck
 Nickelony.Toolkit.Localization.LocalizationScope
 Nickelony.Toolkit.Localization.Localizer
 Nickelony.Toolkit.Localization.Localizer.For(System.Type! type) -> Nickelony.Toolkit.Localization.ScopedLocalizer!
@@ -58,11 +54,11 @@ Nickelony.Toolkit.Localization.Localizer.Format(string! key, params object?[]! a
 Nickelony.Toolkit.Localization.Localizer.GetLoadedKeys() -> System.Collections.Generic.IReadOnlySet<string!>!
 Nickelony.Toolkit.Localization.Localizer.GetPlural(string! key, long count, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? arguments = null) -> string!
 Nickelony.Toolkit.Localization.Localizer.IsLanguageLoaded.get -> bool
+Nickelony.Toolkit.Localization.Localizer.IssueReported -> System.EventHandler<Nickelony.Toolkit.Localization.IssueReportedEventArgs!>?
 Nickelony.Toolkit.Localization.Localizer.KeyOf(System.Type! type, string! key) -> string!
 Nickelony.Toolkit.Localization.Localizer.Language.get -> string?
 Nickelony.Toolkit.Localization.Localizer.LoadLanguage(string! languageTag) -> bool
 Nickelony.Toolkit.Localization.Localizer.Localizer(Nickelony.Toolkit.Localization.ILocalizationFileSource! source, Nickelony.Toolkit.Localization.LocalizerOptions? options = null) -> void
-Nickelony.Toolkit.Localization.Localizer.IssueReported -> System.EventHandler<Nickelony.Toolkit.Localization.IssueReportedEventArgs!>?
 Nickelony.Toolkit.Localization.Localizer.TryGetValue(string! key, out string? value) -> bool
 Nickelony.Toolkit.Localization.Localizer.this[string! key].get -> string!
 Nickelony.Toolkit.Localization.LocalizerOptions
@@ -73,11 +69,8 @@ Nickelony.Toolkit.Localization.LocalizerOptions.FallbackLanguage.init -> void
 Nickelony.Toolkit.Localization.LocalizerOptions.LocalizerOptions() -> void
 Nickelony.Toolkit.Localization.LocalizerOptions.PreloadedFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Localization.LocalizerOptions.PreloadedFiles.init -> void
-Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffix.get -> string!
-Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffix.init -> void
-Nickelony.Toolkit.Localization.IssueReportedEventArgs
-Nickelony.Toolkit.Localization.IssueReportedEventArgs.Issue.get -> Nickelony.Toolkit.Localization.LocalizationIssue!
-Nickelony.Toolkit.Localization.IssueReportedEventArgs.IssueReportedEventArgs(Nickelony.Toolkit.Localization.LocalizationIssue! issue) -> void
+Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffixes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffixes.init -> void
 Nickelony.Toolkit.Localization.PseudoLocalizer
 Nickelony.Toolkit.Localization.ScopedLocalizer
 Nickelony.Toolkit.Localization.ScopedLocalizer.Format(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! arguments) -> string!
@@ -94,16 +87,23 @@ override Nickelony.Toolkit.Localization.LocalizationIssue.ToString() -> string!
 override Nickelony.Toolkit.Localization.LocalizerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Localization.LocalizerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Localization.LocalizerOptions.ToString() -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, byte argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, char argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, int argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, sbyte argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, short argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, ushort argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequireWithSamples(string! value, string! parameterName, params object?[]! samples) -> string!
 static Nickelony.Toolkit.Localization.KeyCheckReport.operator !=(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
 static Nickelony.Toolkit.Localization.KeyCheckReport.operator ==(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
-static Nickelony.Toolkit.Localization.LocalizationKeyCheck.Check(Nickelony.Toolkit.Localization.Localizer! localizer, System.Collections.Generic.IEnumerable<string!>! keysInUse) -> Nickelony.Toolkit.Localization.KeyCheckReport!
-static Nickelony.Toolkit.Localization.LocalizationKeyCheck.FindKeysInXaml(string! xaml, string? typeNameSuffix = "ViewModel") -> System.Collections.Generic.IReadOnlyList<string!>!
 static Nickelony.Toolkit.Localization.LocalizationIssue.operator !=(Nickelony.Toolkit.Localization.LocalizationIssue? left, Nickelony.Toolkit.Localization.LocalizationIssue? right) -> bool
 static Nickelony.Toolkit.Localization.LocalizationIssue.operator ==(Nickelony.Toolkit.Localization.LocalizationIssue? left, Nickelony.Toolkit.Localization.LocalizationIssue? right) -> bool
+static Nickelony.Toolkit.Localization.LocalizationKeyCheck.Check(Nickelony.Toolkit.Localization.Localizer! localizer, System.Collections.Generic.IEnumerable<string!>! keysInUse) -> Nickelony.Toolkit.Localization.KeyCheckReport!
+static Nickelony.Toolkit.Localization.LocalizationKeyCheck.FindKeysInXaml(string! xaml, System.Collections.Generic.IReadOnlyList<string!>? typeNameSuffixes = null) -> System.Collections.Generic.IReadOnlyList<string!>!
 static Nickelony.Toolkit.Localization.LocalizationScope.AbsoluteKeyMarker.get -> char
 static Nickelony.Toolkit.Localization.LocalizationScope.Compose(string! prefix, string! key) -> string!
-static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOf(System.Type! type, string? typeNameSuffix) -> string!
-static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOfTypeName(string! fullTypeName, string? typeNameSuffix) -> string!
+static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOf(System.Type! type, System.Collections.Generic.IReadOnlyList<string!>? typeNameSuffixes) -> string!
+static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOfTypeName(string! fullTypeName, System.Collections.Generic.IReadOnlyList<string!>? typeNameSuffixes) -> string!
 static Nickelony.Toolkit.Localization.Localizer.Default.get -> Nickelony.Toolkit.Localization.Localizer?
 static Nickelony.Toolkit.Localization.Localizer.Default.set -> void
 static Nickelony.Toolkit.Localization.LocalizerOptions.Default.get -> Nickelony.Toolkit.Localization.LocalizerOptions!

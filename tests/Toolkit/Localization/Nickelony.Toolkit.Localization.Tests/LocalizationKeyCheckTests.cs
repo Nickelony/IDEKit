@@ -69,7 +69,7 @@ public sealed class LocalizationKeyCheckTests
 
 		Assert.AreSequenceEqual(
 			["TombEditor.MainWindow.Title", "Common.Close", "TombEditor.MainWindow.Hint"],
-			LocalizationKeyCheck.FindKeysInXaml(xaml, "ViewModel")
+			LocalizationKeyCheck.FindKeysInXaml(xaml)
 		);
 	}
 
@@ -79,7 +79,7 @@ public sealed class LocalizationKeyCheckTests
 		const string xaml =
 			"<ResourceDictionary><TextBlock Text=\"{loc:Localize Title}\" /><TextBlock Text=\"{loc:Localize ~Common.Close}\" /></ResourceDictionary>";
 
-		Assert.AreSequenceEqual(["Common.Close"], LocalizationKeyCheck.FindKeysInXaml(xaml, "ViewModel"));
+		Assert.AreSequenceEqual(["Common.Close"], LocalizationKeyCheck.FindKeysInXaml(xaml));
 	}
 
 	[TestMethod]
@@ -87,7 +87,7 @@ public sealed class LocalizationKeyCheckTests
 	{
 		const string xaml = "<Window x:Class=\"TombEditor.MainWindow\"><TextBlock Text=\"{loc:Localize Titel}\" /></Window>";
 
-		KeyCheckReport report = LocalizationKeyCheck.Check(Load(), LocalizationKeyCheck.FindKeysInXaml(xaml, "ViewModel"));
+		KeyCheckReport report = LocalizationKeyCheck.Check(Load(), LocalizationKeyCheck.FindKeysInXaml(xaml));
 
 		Assert.AreSequenceEqual(["TombEditor.MainWindow.Titel"], report.Unresolved);
 	}

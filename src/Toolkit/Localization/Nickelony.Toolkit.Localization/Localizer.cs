@@ -256,7 +256,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	public ScopedLocalizer For(Type type)
 	{
 		ArgumentNullException.ThrowIfNull(type);
-		return new ScopedLocalizer(this, LocalizationScope.PrefixOf(type, _options.TypeNameSuffix));
+		return new ScopedLocalizer(this, LocalizationScope.PrefixOf(type, _options.TypeNameSuffixes));
 	}
 
 	/// <summary>Returns the key of a string that a type owns, as a lookup resolves it.</summary>
@@ -271,7 +271,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		ArgumentNullException.ThrowIfNull(type);
 		ArgumentNullException.ThrowIfNull(key);
 
-		return LocalizationScope.Compose(LocalizationScope.PrefixOf(type, _options.TypeNameSuffix), key);
+		return LocalizationScope.Compose(LocalizationScope.PrefixOf(type, _options.TypeNameSuffixes), key);
 	}
 
 	/// <summary>
@@ -285,7 +285,6 @@ public sealed class Localizer : INotifyPropertyChanged
 		return state is null ? [] : state.GetOwnKeys();
 	}
 
-	internal string TypeNameSuffix => _options.TypeNameSuffix;
 
 	private bool TryGetValue(string key, [NotNullWhen(true)] out string? value, bool reportMissing)
 	{
