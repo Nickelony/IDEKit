@@ -960,6 +960,94 @@ a dialog that opens another, `CloseAll` for the session, and the three pickers, 
 Done when both samples open each dialog from their page, the agent bridge drives a dialog to accept and to cancel, and the
 guide links the page.
 
+### FILES-2 - Refuse a link in the target folder of an archive extraction and bound its size
+**Value 45 · S · feature · Nickelony.Toolkit.FileOperations**
+
+`ArchiveExtractor` confines every entry name to the target folder, and it checks the name only. A symbolic link or a
+junction that already sits in the target folder is followed, because the atomic writer publishes onto the target of
+the link, so an archive can write outside the folder through a link that the folder holds. An archive that expands
+to far more than its own size fills the disk, because nothing bounds the bytes an extraction writes. The trimming
+of a sub-path also reads a name with backslashes through `Path.GetFileName`, which splits on backslashes on Windows
+only.
+
+Done when an extraction refuses an entry whose folder or file in the target is a link, an option bounds the total
+bytes and the entry count with a clear refusal, a name with backslashes trims the same on each platform, and a test
+pins each.
+
+### EDITOR-294 - A sample host of the find bar
+**Value 40 · M · feature · samples**
+
+No sample implements `IFindHost`, so the scopes past the document, Find All and the replacement across documents
+are seen only through the tests. A host in each sample head lists the open documents and the project, steps into
+the next document that has a match, lists the results of Find All in a panel and asks before it replaces across
+documents, over the source that the samples share.
+
+Done when each sample head finds, steps and replaces across its open documents and its project, and the guide links
+the sample host.
+
+### WINDOW-4 - Close a window whose gate agreed without a stop
+**Value 40 · S · fix · Nickelony.Toolkit.Windowing**
+
+A host that calls `ConfirmAsync`, gets `true` and then calls neither `StopAsync` nor `Finish` leaves the gate busy, so
+each later close of the window is canceled and the window never closes. The end of a session with nothing unsaved
+marks the gate as stopped without running the stop, so `IsStopped` reads `true` for a stop that did not run.
+
+Done when a close after an agreed question without a stop asks again or closes, `IsStopped` is `true` only after
+the stop ran or the documents say what it means at the end of a session, and a test pins each.
+
+### QUICKPICK-4 - A high-contrast pair for the hover of a quick pick row
+**Value 35 · S · fix · Nickelony.Toolkit.QuickPick.Wpf, Nickelony.Toolkit.QuickPick.Avalonia**
+
+The Classic WPF theme paints a hovered row with `ControlLightColor` under the `WindowTextColor` of the row, and
+Windows pairs no such colors under high contrast, so a theme can show the text of a hovered row without contrast.
+The other packages pair a hover background with a hover foreground, such as `HighlightColor` and
+`HighlightTextColor`. The row list also differs between the engines in its style, and the test of the hover key
+of the host passes without the mapping.
+
+Done when a hover foreground key pairs the hover background under the Classic theme in each engine, the row list
+styles match, and the hover test fails without the mapping.
+
+### EDITOR-295 - One scope route and one step check in the find widget
+**Value 30 · S · design · Nickelony.CodeKit.Editor.Wpf, Nickelony.CodeKit.Editor.Avalonia**
+
+`LimitsToSelection` and `Scope` reach the selection scope by two routes, and `HasNext` and `HasPrevious` repeat one
+check in the two directions. The docs of `FindMatches` do not say what a match limit or a timeout reports. Some
+comments of the find widget name Visual Studio where they mean Visual Studio Code, the doc of the breadcrumb geometry
+names no unit, and `FindScopeKindTests` checks the order of the enum members only.
+
+Done when one route sets the selection scope, one helper answers a step in either direction, the docs name the
+limit and the timeout, and the scope kind tests check what each kind lists.
+
+### WINDOW-5 - Name the threads of the close gate options and drop the fixed delays of its tests
+**Value 25 · S · test · Nickelony.Toolkit.Windowing**
+
+The delegates of `WindowCloseGateOptions` do not say on which thread they run
+([C18](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)). `WindowCloseGateTests` waits with
+`Task.Delay(20)` and polls with literal counts, against T6, and the test of the bounds of a maximized owner passes
+whatever the bounds are. The doc of `Window.Owner` in the placement members does not say what a hidden owner gives.
+
+Done when each delegate names its thread, the tests wait on a signal, the maximized owner test fails on wrong
+bounds, and the owner doc names the hidden case.
+
+### LOC-2 - One meaning of a missing suffix list
+**Value 20 · S · design · Nickelony.Toolkit.Localization**
+
+`LocalizationKeyCheck.FindKeysInXaml` reads a `null` suffix list as the default of
+`LocalizerOptions.TypeNameSuffixes`, and `LocalizationScope.PrefixOf` reads it as a list that keeps every name, so
+the same argument scopes a key differently in the check and in the localizer.
+
+Done when the members read a missing list the same way, or an additive overload names the default, and the docs and
+a test pin the rule.
+
+### FILES-3 - Keep the recycle bin tests out of the recycle bin of the user
+**Value 20 · S · test · Nickelony.Toolkit.FileOperations**
+
+The tests of `ShellRecycleBin` recycle real files, which stay in the recycle bin of the user who runs them. A test
+that empties only the items it recycled, or a recycle bin seam that the tests observe, keeps the bin of the user as
+it was.
+
+Done when a run of the tests leaves the recycle bin of the user as it found it.
+
 ## Plan for 1.2
 
 Rich editor surfaces: the inline widget host, the preview of a workspace edit, folding, snippets and the
