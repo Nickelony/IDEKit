@@ -98,8 +98,10 @@ The facts that the layout does not show:
 - **Alt+Down and F4 open the list of the control that has the focus.** A box opens its recent texts, the find next
   button opens the menu of the split button, and the list of scopes opens as a combo box does. A choice from the recent
   texts goes into the box as the user's own edit.
-- **A WPF template binds the placeholder of a box** through the attached property `FindBar.Placeholder`, which is also
-  the help text of the box for assistive technology; an Avalonia template binds `Watermark`.
+- **The placeholder of a box comes from the labels.** The default WPF template binds `Labels.FindBoxPlaceholder` and
+  `Labels.ReplaceBoxPlaceholder`, and the bar also sets the same text as the attached property `FindBar.Placeholder` of
+  each box, which a host template may bind, and as its help text for assistive technology; an Avalonia template binds
+  `Watermark`.
 - **Tab walks the controls in the order of the widget:** the query box, the find next button, the close button, the
   replace box, Replace, Replace All, the four switches, the list of scopes, and the chevron. The clear button, the
   recent-text buttons and the arrow of the split button are no stops, because the keys above reach them. A disabled or

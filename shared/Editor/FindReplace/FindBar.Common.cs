@@ -139,10 +139,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// <description>
 /// The counter reads <c>No results</c> while no match exists, <c>3 of 12</c> with the position of the current match,
 /// and <c>?</c> while a search runs or no match is current. It is red for a query that finds nothing, and its live
-/// region announces the results of the query only, never an empty query or the <c>?</c> of a running search. The previous
-/// and next buttons are disabled while no match exists, and keep their state while a search runs, the replace buttons while
-/// the query is empty, and the selection scope switch while nothing is selected and the scope is off, as in the find
-/// widget of Visual Studio Code.
+/// region announces the results of the query only, never an empty query or the <c>?</c> of a running search. The find next
+/// button is disabled while no match exists and no scope spans documents, and keeps its state while a search runs; the
+/// replace buttons are disabled while the query is empty or the replace row is hidden, the clear button while the query box
+/// is empty, and the Find All item of the menu while the bar has no query or no host.
 /// </description>
 /// </item>
 /// <item>
@@ -200,8 +200,9 @@ public partial class FindBar
 	private IFindHost? _host;
 	private List<FindScopeItem> _scopeItems = [];
 
-	// The scope other than the selection, which a switch holds: a block or a scope past the document, or the document.
 	private double _requestedWidth = double.NaN;
+
+	// The scope other than the selection, which a switch holds: a block or a scope past the document, or the document.
 	private FindScopeKind _scopeKind = FindScopeKind.CurrentDocument;
 	private string _blockName = string.Empty;
 	private bool _isSyncingScope;
@@ -265,7 +266,8 @@ public partial class FindBar
 	/// <remarks>
 	/// A host that routes those strokes itself, for example through a key binding
 	/// service that lets the user rebind them, sets this to <see langword="false"/> and calls <see cref="Open"/>,
-	/// <see cref="FindNext"/> and <see cref="FindPrevious"/>. Esc still closes the open bar.
+	/// <see cref="FindNextAsync"/> and <see cref="FindPreviousAsync"/>, which go on in another document as F3 does when the
+	/// scope spans documents. Esc still closes the open bar.
 	/// </remarks>
 	public bool HandlesEditorKeys { get; set; } = true;
 
@@ -686,8 +688,8 @@ public partial class FindBar
 	// the change of the name of the peer.
 	partial void RaiseSummaryChanged(bool announce);
 
-	// Disables a control that has nothing to act on, by the rules of the find widget of Visual Studio Code: the steps need a match, the replace
-	// buttons need a query, and the selection scope switch needs a selection to limit to or a scope to take off.
+	// Disables a control that has nothing to act on: the find next button needs a match or a scope that spans documents, the replace buttons
+	// need a query, the clear button needs text, and a history button needs a held text.
 	private void UpdateStates()
 	{
 		bool hasQuery = Controller.Query.Text.Length > 0;
