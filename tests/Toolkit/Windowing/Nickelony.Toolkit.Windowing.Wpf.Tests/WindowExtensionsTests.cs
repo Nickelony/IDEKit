@@ -241,4 +241,106 @@ public sealed class WindowExtensionsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CenterOnCursorScreen());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).SetOwner(default));
 	}
+
+	[TestMethod]
+	public void AttachCloseGate_CancelsTheFirstCloseAndClosesWindowOnceTheQuestionWasAgreed()
+	{
+		Window window = NewWindow();
+		var answer = new TaskCompletionSource<bool>();
+		int questions = 0;
+
+		try
+		{
+			window.Show();
+			WindowCloseGate gate = window.AttachCloseGate(() =>
+			{
+				questions++;
+
+				return answer.Task;
+			});
+
+			bool closed = false;
+			window.Closed += (_, _) => closed = true;
+
+			window.Close();
+
+			Assert.IsFalse(closed, "The first close is canceled.");
+			Assert.AreEqual(1, questions);
+			Assert.IsTrue(gate.IsClosing);
+
+			answer.SetResult(true);
+			PumpUntil(() => closed);
+
+			Assert.IsTrue(closed);
+			Assert.IsTrue(gate.IsStopped);
+		}
+		catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+		{
+			Assert.Inconclusive($"The session has no interactive window station: {exception.Message}");
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AttachCloseGate_WhenTheQuestionIsRefused_KeepsTheWindowOpen()
+	{
+		Window window = NewWindow();
+		bool allowClose = false;
+
+		try
+		{
+			window.Show();
+			WindowCloseGate gate = window.AttachCloseGate(() => Task.FromResult(allowClose));
+
+			bool closed = false;
+			window.Closed += (_, _) => closed = true;
+
+			window.Close();
+			PumpUntil(() => !gate.IsClosing);
+
+			Assert.IsFalse(closed);
+			Assert.IsTrue(window.IsVisible);
+		}
+		catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+		{
+			Assert.Inconclusive($"The session has no interactive window station: {exception.Message}");
+		}
+		finally
+		{
+			allowClose = true;
+			window.Close();
+			PumpUntil(() => !window.IsVisible);
+		}
+	}
+
+	[TestMethod]
+	public void AttachCloseGate_OfNoWindowOrNoQuestion_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).AttachCloseGate(() => Task.FromResult(true)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NewWindow().AttachCloseGate(null!));
+	}
+
+	private static void PumpUntil(Func<bool> done)
+	{
+		var frame = new System.Windows.Threading.DispatcherFrame();
+		var timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background)
+		{
+			Interval = TimeSpan.FromMilliseconds(10),
+		};
+
+		int ticks = 0;
+
+		timer.Tick += (_, _) =>
+		{
+			if (done() || ++ticks > 300)
+				frame.Continue = false;
+		};
+
+		timer.Start();
+		System.Windows.Threading.Dispatcher.PushFrame(frame);
+		timer.Stop();
+	}
 }

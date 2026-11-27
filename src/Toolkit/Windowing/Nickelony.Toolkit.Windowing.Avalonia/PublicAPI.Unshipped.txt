@@ -1,5 +1,7 @@
 #nullable enable
+Nickelony.Toolkit.Windowing.Avalonia.WindowCloseGateExtensions
 Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions
+static Nickelony.Toolkit.Windowing.Avalonia.WindowCloseGateExtensions.AttachCloseGate(this Avalonia.Controls.Window! window, System.Func<System.Threading.Tasks.Task<bool>!>! confirmAsync, System.Func<System.Threading.Tasks.Task!>? stopAsync = null, System.Func<bool>? hasUnsavedWork = null, System.Action<System.Exception!>? reportFault = null) -> Nickelony.Toolkit.Windowing.WindowCloseGate!
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.CenterOverOwner(this Avalonia.Controls.Window! window) -> bool
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.CreateTaskbarProgress(this Avalonia.Controls.Window! window) -> Nickelony.Toolkit.Windowing.TaskbarProgressHandle!
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.FitToScreens(this Avalonia.Controls.Window! window, Nickelony.Toolkit.Windowing.WindowBounds wanted, Nickelony.Toolkit.Windowing.WindowBounds? centerOver = null) -> Nickelony.Toolkit.Windowing.WindowFitPlan!

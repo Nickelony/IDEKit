@@ -267,4 +267,53 @@ public sealed class WindowExtensionsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetOwnerBounds());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CenterOverOwner());
 	}
+
+	[TestMethod]
+	public void AttachCloseGate_OfNoWindowOrNoQuestion_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).AttachCloseGate(() => Task.FromResult(true)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NewWindow().AttachCloseGate(null!));
+	}
+
+	[TestMethod]
+	public void AttachCloseGate_CancelsTheFirstCloseAndAsksTheQuestion()
+	{
+		Window window = NewWindow();
+		var answer = new TaskCompletionSource<bool>();
+		bool allowClose = false;
+		int questions = 0;
+
+		window.Show();
+
+		try
+		{
+			WindowCloseGate gate = window.AttachCloseGate(() =>
+			{
+				questions++;
+
+				return allowClose ? Task.FromResult(true) : answer.Task;
+			});
+
+			bool closed = false;
+			window.Closed += (_, _) => closed = true;
+
+			window.Close();
+
+			Assert.IsFalse(closed, "The first close is canceled.");
+			Assert.AreEqual(1, questions);
+			Assert.IsTrue(gate.IsClosing);
+
+			answer.SetResult(false);
+			Dispatcher.UIThread.RunJobs();
+
+			Assert.IsFalse(gate.IsClosing);
+			Assert.IsTrue(window.IsVisible);
+		}
+		finally
+		{
+			allowClose = true;
+			window.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
 }

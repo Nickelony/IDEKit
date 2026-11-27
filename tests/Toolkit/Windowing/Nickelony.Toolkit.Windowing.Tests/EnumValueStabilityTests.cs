@@ -26,4 +26,12 @@ public sealed class EnumValueStabilityTests
 
 	[TestMethod]
 	public void TaskbarProgressState_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<TaskbarProgressState>());
+
+	[TestMethod]
+	[DataRow(WindowCloseReason.Normal, 0)]
+	[DataRow(WindowCloseReason.SessionEnding, 1)]
+	public void WindowCloseReason_Member_KeepsItsValue(WindowCloseReason reason, int value) => Assert.AreEqual(value, (int)reason);
+
+	[TestMethod]
+	public void WindowCloseReason_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(2, Enum.GetValues<WindowCloseReason>());
 }

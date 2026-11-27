@@ -90,6 +90,32 @@ working area of a screen, which leaves out the taskbar and the menu bar.
   full screen, `GetBounds` returns what it followed, and a window that is first read maximized returns its
   current frame.
 
+## Holding a window open for a question
+
+`WindowCloseGate` lets a window close only after an asynchronous question and an asynchronous stop, such as a review of
+unsaved documents followed by the end of the sessions the window hosts. `AttachCloseGate` of each adapter hooks it to the
+closing event of a window.
+
+```csharp
+WindowCloseGate gate = window.AttachCloseGate(
+    confirmAsync: ReviewUnsavedWorkAsync,   // false keeps the window open
+    stopAsync: StopSessionsAsync,
+    hasUnsavedWork: () => documents.Any(document => document.IsDirty));
+```
+
+- **The first close is canceled.** The gate awaits the question without a nested message pump, runs the stop when the
+  question was agreed, and closes the window again from a posted action, because a close that starts inside the first
+  close is undone by its cancellation.
+- **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
+- **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
+  asynchronous question, so `hasUnsavedWork` returning `false` lets the window close at once; with unsaved work, or
+  without a `hasUnsavedWork`, the gate still asks.
+- **A fault is a refusal or a finished stop.** A question that throws keeps the window open and a stop that throws counts as
+  done, and both go to `reportFault`.
+- **A close that the application starts uses the gate directly.** A restart calls `ConfirmAsync`, `StopAsync` and then
+  `Finish`, which closes the window without asking again.
+- **Call it from the UI thread.** The gate holds no lock.
+
 ## Asking for attention
 
 `WindowAttentionHandle.Request` marks a window as one that wants the attention of the user, each way the desktop has,
