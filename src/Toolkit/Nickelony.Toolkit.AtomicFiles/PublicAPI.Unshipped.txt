@@ -15,6 +15,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicFileWriter
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter() -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives! primitives) -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.WriteAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.WriteStreamAsync(string! destinationPath, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! writeContent, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!>!
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Canceled = 3 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Failed = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
@@ -56,6 +57,8 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions!
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.AtomicWriteOptions() -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Equals(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? other) -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.LastWriteTimeUtc.get -> System.DateTime?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.LastWriteTimeUtc.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Mode.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Mode.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Precondition.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
@@ -78,6 +81,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.get -> Nickelony.Toolkit
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.get -> string?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.ThrowIfNotWritten(string? destinationPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 Nickelony.Toolkit.AtomicFiles.FileHolder
 Nickelony.Toolkit.AtomicFiles.FileHolder.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.FileHolder!
 Nickelony.Toolkit.AtomicFiles.FileHolder.Deconstruct(out int ProcessId, out string! Name) -> void

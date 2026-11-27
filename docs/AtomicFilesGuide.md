@@ -57,6 +57,35 @@ reported success.
 The guarantee has one exception on Windows: a replace that fails after it moved the old file away, described in
 [A replace that leaves the destination free](#a-replace-that-leaves-the-destination-free).
 
+## Streaming content
+
+`WriteStreamAsync` stages what a callback writes, so a source too large for a byte array, such as a zip entry or a
+copy of another file, is published the same way as bytes.
+
+```csharp
+AtomicWriteResult result = await writer.WriteStreamAsync(
+    destination,
+    async (staged, token) =>
+    {
+        await using FileStream source = File.OpenRead(sourcePath);
+        await source.CopyToAsync(staged, token);
+    },
+    new AtomicWriteOptions { LastWriteTimeUtc = File.GetLastWriteTimeUtc(sourcePath) },
+    cancellationToken);
+```
+
+- **The writer flushes and disposes the staged stream**, so the callback does neither.
+- **An `IOException` or an `UnauthorizedAccessException` from the callback ends the write as `Failed`**, with the
+  destination untouched and the staged file removed. Any other exception propagates after the staged file is removed.
+- **`LastWriteTimeUtc` stamps the staged file**, so the destination never shows the time of the staging.
+
+## Throwing instead of branching
+
+A caller that treats every outcome but `Written` as an error calls `ThrowIfNotWritten(path, cancellationToken)` on the
+result. `Canceled` throws `OperationCanceledException`, and a `Failed` result that carries an `IOException` or an
+`UnauthorizedAccessException` rethrows that exception. Every other outcome throws an `IOException` that names the
+outcome and wraps the result's exception; `PublishStateUnknown` also names `StagedFilePath` when the writer kept it.
+
 ## Outcomes
 
 A failure is a result and not an exception. `WriteAsync` throws `ArgumentException` for a blank path, and it

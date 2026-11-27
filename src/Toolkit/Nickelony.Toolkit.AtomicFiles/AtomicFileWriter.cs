@@ -99,14 +99,63 @@ public sealed class AtomicFileWriter
 	/// after it started does not undo it. A cancellation that the caller's token does not account for propagates,
 	/// and the staged file is removed.
 	/// </remarks>
-	public async Task<AtomicWriteResult> WriteAsync(
+	public Task<AtomicWriteResult> WriteAsync(
 		string destinationPath,
 		ReadOnlyMemory<byte> content,
 		AtomicWriteOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{
+		return WriteStreamAsync(
+			destinationPath,
+			writeContent: (stream, token) => stream.WriteAsync(content, token).AsTask(),
+			options,
+			cancellationToken
+		);
+	}
+
+	/// <summary>
+	/// Writes the content that a callback streams to the destination so that the destination is never left partial.
+	/// </summary>
+	/// <param name="destinationPath">The path of the file to write.</param>
+	/// <param name="writeContent">
+	/// Writes the complete new content to the staged stream, which is positioned at the start and writable.
+	/// </param>
+	/// <param name="options">
+	/// What to expect at the destination, or <see langword="null"/> for <see cref="AtomicWriteOptions.Default"/>.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the write.</param>
+	/// <returns>
+	/// The outcome of the write; an I/O or authorization error is reported through it and not thrown.
+	/// </returns>
+	/// <exception cref="ArgumentException"><paramref name="destinationPath"/> is blank.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="writeContent"/> is <see langword="null"/>.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The precondition or <paramref name="writeContent"/> throws one while <paramref name="cancellationToken"/> is not canceled.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The writer owns the staged stream: it flushes it to the physical device and disposes it after the callback returns,
+	/// so the callback neither flushes nor disposes it. The stream is a seekable <see cref="FileStream"/> that the
+	/// callback may also read back, and the callback may stream a source of any size without holding it in memory.
+	/// </para>
+	/// <para>
+	/// An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> that the callback throws, such as a failed
+	/// read of its source, ends the write as <see cref="AtomicWriteOutcome.Failed"/> with the destination untouched.
+	/// A cancellation that <paramref name="cancellationToken"/> accounts for ends it as
+	/// <see cref="AtomicWriteOutcome.Canceled"/>, and any other exception propagates after the staged file is removed.
+	/// The remarks of <see cref="WriteAsync"/> state the guarantees that hold for both methods.
+	/// </para>
+	/// </remarks>
+	public async Task<AtomicWriteResult> WriteStreamAsync(
+		string destinationPath,
+		Func<Stream, CancellationToken, Task> writeContent,
+		AtomicWriteOptions? options = null,
+		CancellationToken cancellationToken = default
+	)
+	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
+		ArgumentNullException.ThrowIfNull(writeContent);
 
 		options ??= AtomicWriteOptions.Default;
 
@@ -163,7 +212,15 @@ public sealed class AtomicFileWriter
 				destinationExists: options.Mode != AtomicWriteMode.CreateNew
 			);
 
-			await StageAsync(stagedPath, content, destinationMode, destinationSecurity, cancellationToken).ConfigureAwait(false);
+			await StageAsync(
+					stagedPath,
+					writeContent,
+					lastWriteTimeUtc: options.LastWriteTimeUtc,
+					destinationMode,
+					destinationSecurity,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
 
 			cancellationToken.ThrowIfCancellationRequested();
 
@@ -470,14 +527,15 @@ public sealed class AtomicFileWriter
 		}
 	}
 
-	// Stages the bytes in the chosen path and flushes them to the physical device. Without the flush a power loss can leave a zero-length
+	// Stages the content in the chosen path and flushes it to the physical device. Without the flush a power loss can leave a zero-length
 	// destination behind a write that already reported success.
 	//
 	// On a Unix-like system the file is created with the permission bits of the destination; the special bits stay out of the creation mode
 	// because the publish restores them with the rest. On Windows the file is created with the access control list of the destination.
 	private static async Task StageAsync(
 		string stagedPath,
-		ReadOnlyMemory<byte> content,
+		Func<Stream, CancellationToken, Task> writeContent,
+		DateTime? lastWriteTimeUtc,
 		UnixFileMode? destinationMode,
 		FileSecurity? destinationSecurity,
 		CancellationToken cancellationToken
@@ -500,10 +558,15 @@ public sealed class AtomicFileWriter
 				? CreateWithAccessControl(stagedPath, streamOptions, destinationSecurity)
 				: new FileStream(stagedPath, streamOptions);
 
-		await using ConfiguredAsyncDisposable streamDisposal = stream.ConfigureAwait(false);
+		await using (stream.ConfigureAwait(false))
+		{
+			await writeContent(stream, cancellationToken).ConfigureAwait(false);
+			stream.Flush(flushToDisk: true);
+		}
 
-		await stream.WriteAsync(content, cancellationToken).ConfigureAwait(false);
-		stream.Flush(flushToDisk: true);
+		// The stamp goes on the staged file, so the publish carries it and the destination never shows the time of the staging.
+		if (lastWriteTimeUtc is { } stamp)
+			File.SetLastWriteTimeUtc(stagedPath, stamp);
 	}
 
 	// Returns the destination file mode when it can be preserved across a replacement: only an existing file on a Unix-like system has one,

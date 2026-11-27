@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+
 namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>Selects what <see cref="AtomicFileWriter"/> expects to find at the destination.</summary>
@@ -31,7 +33,9 @@ public enum AtomicWriteMode
 	CreateNew,
 }
 
-/// <summary>Configures one <see cref="AtomicFileWriter.WriteAsync"/> call.</summary>
+/// <summary>
+/// Configures one <see cref="AtomicFileWriter.WriteAsync"/> or <see cref="AtomicFileWriter.WriteStreamAsync"/> call.
+/// </summary>
 public sealed record AtomicWriteOptions
 {
 	private readonly AtomicWriteMode _mode;
@@ -65,6 +69,16 @@ public sealed record AtomicWriteOptions
 	/// after the staged file is removed.
 	/// </remarks>
 	public Func<CancellationToken, Task<bool>>? Precondition { get; init; }
+
+	/// <summary>
+	/// The modification time, in UTC, that the published file carries, or <see langword="null"/> for the time of the write.
+	/// </summary>
+	/// <remarks>
+	/// The writer stamps the staged file before the publish, so the destination never shows the time of the staging.
+	/// A copy or an extraction that keeps the time of its source sets it. The creation time of a replaced file is kept
+	/// by the replace on Windows and is not affected.
+	/// </remarks>
+	public DateTime? LastWriteTimeUtc { get; init; }
 }
 
 /// <summary>Classifies how an atomic write ended.</summary>
@@ -105,4 +119,50 @@ public enum AtomicWriteOutcome
 /// The path of the staged file that holds the only copy of the new content, when the writer kept it because the replace
 /// removed the old file and the move into place failed; otherwise, <see langword="null"/>.
 /// </param>
-public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Exception = null, string? StagedFilePath = null);
+public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Exception = null, string? StagedFilePath = null)
+{
+	/// <summary>Throws the exception that matches the outcome, unless the destination holds the complete new content.</summary>
+	/// <param name="destinationPath">
+	/// The path to name in the message, or <see langword="null"/> to leave it out.
+	/// </param>
+	/// <param name="cancellationToken">The token to carry on the cancellation that a canceled write throws.</param>
+	/// <exception cref="OperationCanceledException">The outcome is <see cref="AtomicWriteOutcome.Canceled"/>.</exception>
+	/// <exception cref="IOException">The write did not take effect, or whether it did is not known.</exception>
+	/// <exception cref="UnauthorizedAccessException">The write failed because the system refused access.</exception>
+	/// <remarks>
+	/// <para>
+	/// A <see cref="AtomicWriteOutcome.Failed"/> write whose <see cref="Exception"/> is an <see cref="IOException"/> or an
+	/// <see cref="UnauthorizedAccessException"/> rethrows that exception with its original stack trace, so its type and
+	/// <see cref="Exception.HResult"/> reach the caller unchanged.
+	/// </para>
+	/// <para>
+	/// Every other outcome throws an <see cref="IOException"/> whose message names the outcome and whose inner exception
+	/// is <see cref="Exception"/>. A <see cref="AtomicWriteOutcome.PublishStateUnknown"/> message tells the caller
+	/// to read the destination, and names <see cref="StagedFilePath"/> when the writer kept it.
+	/// </para>
+	/// </remarks>
+	public void ThrowIfNotWritten(string? destinationPath = null, CancellationToken cancellationToken = default)
+	{
+		if (Outcome == AtomicWriteOutcome.Written)
+			return;
+
+		if (Outcome == AtomicWriteOutcome.Canceled)
+			throw new OperationCanceledException(cancellationToken);
+
+		if (Outcome == AtomicWriteOutcome.Failed && Exception is IOException or UnauthorizedAccessException)
+			ExceptionDispatchInfo.Capture(Exception).Throw();
+
+		string target = destinationPath is null ? "The file" : $"The file '{destinationPath}'";
+
+		string message = Outcome switch
+		{
+			AtomicWriteOutcome.Rejected => $"{target} was not written because its precondition declined the write.",
+			AtomicWriteOutcome.PublishStateUnknown => $"{target} may or may not hold the new content; {Remedy()}",
+			_ => $"{target} was not written ({Outcome}).",
+		};
+
+		throw new IOException(message, Exception);
+	}
+	private string Remedy() =>
+		StagedFilePath is null ? "read it to learn what it holds." : $"the only copy of the new content is '{StagedFilePath}'.";
+}
