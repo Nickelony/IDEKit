@@ -35,7 +35,6 @@ public sealed class FindBarCustomLabelsTests
 		ReplaceToggleName = "Ersetzen zeigen",
 		ReplaceToggleTooltip = "Ersetzen zeigen",
 		PreviousName = "Vorheriger Treffer",
-		PreviousTooltip = "Vorheriger Treffer",
 		ReplaceAllName = "Alle ersetzen",
 		ReplaceAllTooltip = "Alle ersetzen",
 		ClearName = "Leeren",

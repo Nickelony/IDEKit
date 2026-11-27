@@ -1845,8 +1845,6 @@ Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreserveCaseTooltip.get -> st
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreserveCaseTooltip.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousName.init -> void
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousTooltip.get -> string!
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.PreviousTooltip.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllName.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.ReplaceAllTooltip.get -> string!
@@ -1893,8 +1891,6 @@ Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllKeyText.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllKeyText.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllName.init -> void
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllTooltip.get -> string!
-Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindAllTooltip.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindHistoryName.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindHistoryName.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.FindHistoryTooltip.get -> string!

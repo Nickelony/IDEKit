@@ -29,7 +29,6 @@ public sealed record FindBarLabels
 	private string _replaceToggleName = "Toggle Replace";
 	private string _replaceToggleTooltip = "Toggle Replace";
 	private string _previousName = "Find Previous";
-	private string _previousTooltip = "Find Previous";
 	private string _nextName = "Find Next";
 	private string _nextTooltip = "Find Next";
 	private string _closeName = "Close";
@@ -60,7 +59,6 @@ public sealed record FindBarLabels
 	private string _moreMatchesSuffix = "+";
 	private string _findNextMenuName = "Find Next options";
 	private string _findAllName = "Find All";
-	private string _findAllTooltip = "Find All";
 	private string _findAllKeyText = "";
 	private string _clearName = "Clear";
 	private string _clearTooltip = "Clear";
@@ -244,24 +242,14 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The name that assistive technology reads for the previous match button; defaults to <c>Find Previous</c>.
+	/// The text of the find previous command of the split button menu, which assistive technology reads; defaults to
+	/// <c>Find Previous</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousName
 	{
 		get => _previousName;
 		init => _previousName = value ?? throw new ArgumentNullException(nameof(PreviousName));
-	}
-
-	/// <summary>
-	/// The tooltip of the previous match button, to which the bar appends its key, as in "Find Previous (Shift+F3)";
-	/// defaults to <c>Find Previous</c>.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string PreviousTooltip
-	{
-		get => _previousTooltip;
-		init => _previousTooltip = value ?? throw new ArgumentNullException(nameof(PreviousTooltip));
 	}
 
 	/// <summary>
@@ -481,7 +469,7 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The key text that the tooltip of the previous match button names; defaults to <c>Shift+F3</c>.
+	/// The key text that the find previous command of the split button menu shows beside its name; defaults to <c>Shift+F3</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousKeyText
@@ -561,15 +549,10 @@ public sealed record FindBarLabels
 		init => _findAllName = value ?? throw new ArgumentNullException(nameof(FindAllName));
 	}
 
-	/// <summary>The tooltip of the find all command of the split button menu; defaults to <c>Find All</c>.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string FindAllTooltip
-	{
-		get => _findAllTooltip;
-		init => _findAllTooltip = value ?? throw new ArgumentNullException(nameof(FindAllTooltip));
-	}
-
-	/// <summary>The key text that the tooltip of the find all command names; empty for a command that has no key; defaults to an empty text.</summary>
+	/// <summary>
+	/// The key text that the find all command of the split button menu shows beside its name; empty for a command that has no
+	/// key; defaults to an empty text.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string FindAllKeyText
 	{
