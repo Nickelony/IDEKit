@@ -3,8 +3,13 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <summary>Keeps the recent items of a quick pick in memory for the life of the process, for a host that has no file to keep them in.</summary>
 /// <remarks>
 /// <para>
-/// A store that starts empty and forgets everything when the process ends. It keeps a copy of each saved document, so a
+/// The store starts empty and forgets everything when the process ends. It keeps a copy of each saved document, so a
 /// document that the caller changes afterwards does not change what the next load returns.
+/// </para>
+/// <para>
+/// A controller loads the store once, when it is created, so a controller created later starts with what the earlier
+/// ones saved. Two controllers that live at the same time each keep their own list, and the later save replaces the
+/// earlier one.
 /// </para>
 /// <para>
 /// A host that keeps the items between runs implements <see cref="IQuickPickRecentStore"/> over its own storage.
