@@ -163,6 +163,7 @@ public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Ex
 
 		throw new IOException(message, Exception);
 	}
+
 	private string Remedy() =>
 		StagedFilePath is null ? "read it to learn what it holds." : $"the only copy of the new content is '{StagedFilePath}'.";
 }
