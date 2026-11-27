@@ -192,9 +192,11 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
      of the image and the file offsets follow it.
 
   The file offsets of what follows the old section move with the bytes in every placement, and the checksum is
-  recomputed when the file had one. An executable that stores a file offset of its own bytes in its code or data, such
-  as the host of a .NET single-file bundle, loses what the offset points at when the data behind the resources moves,
-  so a build writes the icon before it bundles.
+  recomputed when the file had one. Data appended behind the sections that no header points at, such as the payload of
+  an installer or a .NET single-file bundle, is found by its own file offset, so no placement moves it. The writer
+  keeps the raw size of the resource section, padded with zeros, when the new resources fit in it, and otherwise it
+  refuses the file, so a build writes the icon before it appends the data. An executable that stores a file offset of
+  its own sections in its code or data still loses what the offset points at when a section moves.
 
 > [!WARNING]
 > A rewrite invalidates an Authenticode signature, so the writer refuses a signed executable with a
@@ -205,8 +207,8 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 - **An executable with no resource section throws `NotSupportedException`.** The writer does not add a section to a
   file that has none.
 - **A layout with no placement throws `NotSupportedException` too.** The message names the constraint that blocks each
-  placement: a full section table, a header area that cannot grow, and a section behind the resources that something
-  other than the base relocation table refers to.
+  placement: a full section table, a header area that cannot grow, a section behind the resources that something
+  other than the base relocation table refers to, and data behind the sections that the new resources would move.
 - **`ReplaceAsync` publishes atomically.** The file holds its old content or the new one, and a running process that
   holds it open fails the call with an `IOException`.
 

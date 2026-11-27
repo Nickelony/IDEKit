@@ -39,6 +39,12 @@ internal sealed class StubPeLayout
 	/// <summary>Bytes appended after the last section, which the pointer to the COFF symbol table points at.</summary>
 	internal byte[]? Overlay { get; init; }
 
-	/// <summary>An Authenticode certificate table appended after the overlay, which the security directory names.</summary>
+	/// <summary>
+	/// Bytes appended after the overlay that no header points at, as an installer appends its payload and finds it by its file
+	/// offset.
+	/// </summary>
+	internal byte[]? Payload { get; init; }
+
+	/// <summary>An Authenticode certificate table appended after the payload, which the security directory names.</summary>
 	internal byte[]? Certificate { get; init; }
 }

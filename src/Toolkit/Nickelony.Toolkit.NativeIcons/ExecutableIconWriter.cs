@@ -25,8 +25,9 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// executable after it replaces the icon.
 /// </para>
 /// <para>
-/// An executable that stores a file offset of its own bytes, such as a .NET single-file bundle, whose host holds the offset of
-/// the bundle, loses what the offset points at when the data after the resource section moves.
+/// Data appended behind the sections, such as the payload of an installer or a .NET single-file bundle, is found by its file
+/// offset, so the writer never moves it: it keeps the raw size of the resource section when the new resources fit in it,
+/// and otherwise refuses the executable with a <see cref="NotSupportedException"/>.
 /// </para>
 /// </remarks>
 public static class ExecutableIconWriter

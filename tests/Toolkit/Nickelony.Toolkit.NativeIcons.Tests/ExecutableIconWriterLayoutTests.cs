@@ -390,4 +390,54 @@ public sealed class ExecutableIconWriterLayoutTests
 			ExecutableIconWriter.Replace(image, icon, new ExecutableIconWriteOptions { RemoveSignature = true })
 		);
 	}
+
+	// The payload of an installer, which no header points at and which the installer finds by its file offset.
+	private static byte[] Payload() => [.. Enumerable.Range(0, 0x300).Select(i => (byte)(1 + (i % 251)))];
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(StubPeLayout.DirectlyAfterResources)]
+	public async Task Replace_APayloadBehindTheSectionsAndAnIconThatFits_KeepsThePayloadAtItsOffset(int relocAddress)
+	{
+		byte[] payload = Payload();
+		var layout = new StubPeLayout { RelocVirtualAddress = relocAddress, Payload = payload, Checksum = true };
+
+		// The old icon is the larger one, so the new icon fits in the raw size of the old resource section.
+		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(AlphaIcon(16, 32, 48, 64)), layout);
+		IconImageSet icon = AlphaIcon(16, 32);
+
+		byte[] changed = ExecutableIconWriter.Replace(image, icon);
+
+		Assert.HasCount(image.Length, changed, "The file keeps its length, so nothing behind the resources moves.");
+		Assert.AreSequenceEqual(payload, changed[^payload.Length..]);
+		Assert.AreEqual(PeImageTestHelpers.ComputeChecksum(changed), PeImageTestHelpers.StoredChecksum(changed));
+
+		AssertSectionTable(changed);
+		AssertReadsBack(changed, icon);
+		await AssertLoaderReadsAsync(changed);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void Replace_APayloadBehindTheSectionsAndAnIconThatNeedsMoreRoom_RefusesTheExecutable(bool fullHeaders)
+	{
+		byte[] image = Build(new StubPeLayout { FullHeaders = fullHeaders, RelocVirtualAddress = StubPeLayout.DirectlyAfterResources, Payload = Payload() });
+
+		var exception = Assert.Throws<NotSupportedException>(() => ExecutableIconWriter.Replace(image, AlphaIcon()));
+
+		Assert.Contains("behind its sections", exception.Message);
+	}
+
+	[TestMethod]
+	public void Replace_ZerosBehindTheSections_ArePaddingThatTheRewriteMayMove()
+	{
+		byte[] image = Build(new StubPeLayout { Payload = new byte[0x200] });
+		IconImageSet icon = AlphaIcon();
+
+		byte[] changed = ExecutableIconWriter.Replace(image, icon);
+
+		AssertSectionTable(changed);
+		AssertReadsBack(changed, icon);
+	}
 }

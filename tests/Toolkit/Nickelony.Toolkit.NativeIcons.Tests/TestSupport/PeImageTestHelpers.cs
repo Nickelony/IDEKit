@@ -51,7 +51,8 @@ internal static class PeImageTestHelpers
 			: layout.RelocVirtualAddress;
 
 		int overlayStart = relocStart + relocLength;
-		int certificateStart = overlayStart + (layout.Overlay?.Length ?? 0);
+		int payloadStart = overlayStart + (layout.Overlay?.Length ?? 0);
+		int certificateStart = payloadStart + (layout.Payload?.Length ?? 0);
 		int total = certificateStart + (layout.Certificate?.Length ?? 0);
 
 		int imageEnd = hasReloc ? relocAddress + relocLength : hasResources ? rsrcAddress + rsrc.Length : rsrcAddress;
@@ -131,6 +132,8 @@ internal static class PeImageTestHelpers
 
 		if (layout.Overlay is { } overlay)
 			overlay.CopyTo(span[overlayStart..]);
+
+		layout.Payload?.CopyTo(span[payloadStart..]);
 
 		if (layout.Certificate is { } certificate)
 		{

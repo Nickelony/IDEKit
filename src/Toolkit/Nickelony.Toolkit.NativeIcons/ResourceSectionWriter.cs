@@ -39,6 +39,11 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// Every file offset that points behind the old section is mapped to its new place: the section table, the
 /// pointer to the COFF symbol table and the debug directory entries.
 /// </para>
+/// <para>
+/// Data behind the sections that no header points at, such as the payload of an installer, is found by its own file offset,
+/// so no placement moves it: an image that carries such data is written in place with the old raw size of the section, and
+/// one whose new resources need more room is refused.
+/// </para>
 /// </remarks>
 internal static class ResourceSectionWriter
 {
@@ -90,6 +95,19 @@ internal static class ResourceSectionWriter
 
 		bool isLast = extents.NextAddress == int.MaxValue;
 		bool fits = isLast || section.VirtualAddress + (long)PeImageOperations.Align(tree.Length, peHeader.SectionAlignment) <= extents.NextAddress;
+
+		// Every placement that changes the raw size of the section moves what lies behind the sections, and data there that no header
+		// points at, such as the payload of an installer or a single-file bundle, is found by its own file offset. So such data
+		// allows only the placement in place that keeps the raw size.
+		if (FindOverlay(image, extents.RawEnd) is { } overlay)
+		{
+			if (fits && PeImageOperations.Align(tree.Length, peHeader.FileAlignment) <= section.SizeOfRawData)
+				return WriteInPlace(image, section, extents, tree, followerShift: 0, isLast, keepsRawSize: true);
+
+			throw new UnrewritableExecutableException(
+				$"The executable carries {overlay.Length} bytes of data behind its sections at file offset 0x{overlay.Start:X}, such as the payload of an installer or a single-file bundle, which is found by its offset. The new resources need more room in the file than the old ones, and every placement of them would move that data. Write the icon before the data is appended."
+			);
+		}
 
 		if (fits)
 			return WriteInPlace(image, section, extents, tree, followerShift: 0, isLast);
@@ -144,6 +162,71 @@ internal static class ResourceSectionWriter
 			ImageEnd: (int)imageEndSpan,
 			NextAddress: nextAddress
 		);
+	}
+
+	/// <summary>
+	/// Finds the data behind the sections that no header points at, as an installer or a single-file bundle appends it, or
+	/// reports <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// The COFF symbol table with its string table and the raw data of the debug directory entries lie there too, but the
+	/// rewrite maps their pointers, so they may move. Zero bytes are padding and may move as well.
+	/// </remarks>
+	private static (int Start, int Length)? FindOverlay(PeImage image, int rawEnd)
+	{
+		byte[] bytes = image.Bytes;
+
+		if (rawEnd >= bytes.Length)
+			return null;
+
+		var known = new List<(long Start, long End)>();
+
+		CoffHeader coff = image.Headers.CoffHeader;
+		long symbols = coff.PointerToSymbolTable;
+
+		if (symbols >= rawEnd && symbols < bytes.Length)
+		{
+			// The string table follows the symbols, and its first four bytes hold its length, those four bytes included.
+			long end = symbols + ((long)coff.NumberOfSymbols * 18);
+
+			if (end >= 0 && end + 4 <= bytes.Length)
+				end += Math.Max(4u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan((int)end)));
+
+			known.Add((symbols, end));
+		}
+
+		DirectoryEntry debug = image.PeHeader.DebugTableDirectory;
+
+		if (debug.Size > 0 && image.Headers.TryGetDirectoryOffset(debug, out int directory))
+		{
+			for (int i = 0; i < debug.Size / DebugEntryLength; i++)
+			{
+				int entry = directory + (i * DebugEntryLength);
+
+				if (entry < 0 || entry > bytes.Length - DebugEntryLength)
+					break;
+
+				uint size = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(entry + 16));
+				uint pointer = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(entry + 24));
+
+				if (pointer >= rawEnd)
+					known.Add((pointer, (long)pointer + size));
+			}
+		}
+
+		known.Sort();
+
+		long position = rawEnd;
+
+		foreach ((long start, long end) in known)
+		{
+			if (start > position && bytes.AsSpan((int)position, (int)(Math.Min(start, bytes.Length) - position)).ContainsAnyExcept((byte)0))
+				return (rawEnd, bytes.Length - rawEnd);
+
+			position = Math.Max(position, Math.Min(end, bytes.Length));
+		}
+
+		return position < bytes.Length && bytes.AsSpan((int)position).ContainsAnyExcept((byte)0) ? (rawEnd, bytes.Length - rawEnd) : null;
 	}
 
 	/// <summary>Finds why the section table cannot take another section header, or reports <see langword="null"/>.</summary>
@@ -264,12 +347,23 @@ internal static class ResourceSectionWriter
 	/// Writes the resource section at its address, and moves the sections behind it up by <paramref name="followerShift"/>
 	/// addresses when the section outgrew the space in front of them.
 	/// </summary>
-	private static byte[] WriteInPlace(PeImage image, SectionHeader section, ImagePlacement extents, byte[] tree, int followerShift, bool isLast)
+	/// <param name="keepsRawSize">
+	/// Whether the section keeps its raw size, padded with zeros, so that no byte behind it moves; the tree must fit in it.
+	/// </param>
+	private static byte[] WriteInPlace(
+		PeImage image,
+		SectionHeader section,
+		ImagePlacement extents,
+		byte[] tree,
+		int followerShift,
+		bool isLast,
+		bool keepsRawSize = false
+	)
 	{
 		byte[] bytes = image.Bytes;
 		PEHeader peHeader = image.PeHeader;
 
-		int newRawSize = PeImageOperations.Align(tree.Length, peHeader.FileAlignment);
+		int newRawSize = keepsRawSize ? section.SizeOfRawData : PeImageOperations.Align(tree.Length, peHeader.FileAlignment);
 		int delta = newRawSize - section.SizeOfRawData;
 
 		byte[] result = new byte[bytes.Length + delta];
@@ -278,10 +372,14 @@ internal static class ResourceSectionWriter
 		tree.CopyTo(result, extents.OldStart);
 		bytes.AsSpan(extents.OldEnd).CopyTo(result.AsSpan(extents.OldStart + newRawSize));
 
-		int resourceEnd = section.VirtualAddress + PeImageOperations.Align(tree.Length, peHeader.SectionAlignment);
-
 		// The loader needs the next section to start where the aligned size of this one ends, so a section that shrank keeps its range.
 		int virtualSize = isLast || followerShift != 0 ? tree.Length : Math.Max(tree.Length, extents.NextAddress - section.VirtualAddress);
+
+		// A section that keeps its raw size keeps at least its old range, which the loader mapped that raw data into before.
+		if (keepsRawSize)
+			virtualSize = Math.Max(virtualSize, section.VirtualSize);
+
+		int resourceEnd = section.VirtualAddress + PeImageOperations.Align(virtualSize, peHeader.SectionAlignment);
 
 		PatchHeaders(
 			image,
