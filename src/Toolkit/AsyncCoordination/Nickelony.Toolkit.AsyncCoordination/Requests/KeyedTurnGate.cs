@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// <para>
 /// The gate keeps an entry for a key only while a caller holds or awaits a turn on it, so a long-lived gate does not grow with
 /// the number of keys it has seen. It coordinates the callers of one gate instance and nothing outside the process; a gate that
-/// guards a resource that several processes use needs <see cref="CrossProcessGate"/> or a lock file as well.
+/// guards a resource that several processes use needs <see cref="Threading.CrossProcessGate"/> or a lock file as well.
 /// </para>
 /// </remarks>
 public sealed class KeyedTurnGate<TKey>
