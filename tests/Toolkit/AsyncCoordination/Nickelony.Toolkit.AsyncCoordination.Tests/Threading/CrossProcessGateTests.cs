@@ -110,6 +110,71 @@ public sealed class CrossProcessGateTests
 	}
 
 	[TestMethod]
+	public void Dispose_OnAnotherThread_ThrowsAndKeepsTheTurnForTheOwner()
+	{
+		var gate = new CrossProcessGate(UniqueName());
+		IDisposable turn = gate.Enter(Token);
+		Exception? foreign = null;
+
+		// The test stays on one thread without an await, because the owner thread has to dispose the turn.
+		var other = new Thread(() =>
+		{
+			try
+			{
+				turn.Dispose();
+			}
+			catch (Exception exception)
+			{
+				foreign = exception;
+			}
+		});
+
+		other.Start();
+		other.Join();
+
+		Assert.IsInstanceOfType<InvalidOperationException>(foreign);
+
+		turn.Dispose();
+
+		bool entered = false;
+		var contender = new Thread(() =>
+		{
+			using IDisposable again = gate.Enter(Token);
+
+			entered = true;
+		});
+
+		contender.Start();
+		contender.Join();
+
+		Assert.IsTrue(entered, "The dispose on the owner thread released the turn.");
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task Enter_AfterTheHolderEndedWithoutReleasing_TakesTheAbandonedTurn()
+	{
+		var gate = new CrossProcessGate(UniqueName());
+
+		var holder = new Thread(() => _ = gate.Enter(Token));
+
+		holder.Start();
+		holder.Join();
+
+		bool entered = await Task.Run(
+			() =>
+			{
+				using IDisposable turn = gate.Enter(Token);
+
+				return true;
+			},
+			Token
+		);
+
+		Assert.IsTrue(entered);
+	}
+
+	[TestMethod]
 	public void NameForPath_IsTheSameForEverySpellingOfThePath()
 	{
 		string root = Path.GetTempPath();

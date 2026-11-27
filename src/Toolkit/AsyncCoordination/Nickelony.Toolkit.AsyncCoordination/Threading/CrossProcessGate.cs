@@ -53,7 +53,10 @@ public sealed class CrossProcessGate
 
 	/// <summary>Waits for the turn, which may be held by this process or by another one.</summary>
 	/// <param name="cancellationToken">A token that can cancel the wait.</param>
-	/// <returns>The turn, which the thread that took it disposes when the section is done; disposing it again does nothing.</returns>
+	/// <returns>
+	/// The turn, which the thread that took it disposes when the section is done; disposing it again does nothing, and a
+	/// dispose on another thread throws <see cref="InvalidOperationException"/> and keeps the turn.
+	/// </returns>
 	/// <exception cref="OperationCanceledException">The token was canceled before the turn came.</exception>
 	public IDisposable Enter(CancellationToken cancellationToken = default)
 	{
@@ -92,10 +95,20 @@ public sealed class CrossProcessGate
 
 	private sealed class TurnHandle(Mutex mutex) : IDisposable
 	{
+		private readonly int _ownerThreadId = Environment.CurrentManagedThreadId;
+
 		private int _isReleased;
 
+		// Only the owner thread can release the mutex, so a dispose on another thread throws and leaves the turn to a dispose on the owner
+		// thread; marking it released first would keep the turn until the owner thread ends.
 		public void Dispose()
 		{
+			if (Volatile.Read(ref _isReleased) != 0)
+				return;
+
+			if (Environment.CurrentManagedThreadId != _ownerThreadId)
+				throw new InvalidOperationException("The turn of a cross-process gate is released by the thread that entered it.");
+
 			if (Interlocked.Exchange(ref _isReleased, 1) != 0)
 				return;
 
