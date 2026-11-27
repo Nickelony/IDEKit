@@ -10,8 +10,12 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// </para>
 /// <para>
 /// The lock does not stop a process that ignores the lock file, and it guards a folder only among processes that agree to look.
-/// On a file system whose share modes the system only advises, such as a Unix-like one, the same rule holds among the processes
-/// that use this type.
+/// </para>
+/// <para>
+/// On a Unix-like system the lock is the advisory exclusive lock that .NET takes for a file opened without sharing, so it holds
+/// among the processes that use this type. That lock also refuses the read of a contender, so a contender there learns that
+/// the lock is held and gets no holder information. A process that crashes leaves the file behind there, without its lock, and
+/// the next caller takes it.
 /// </para>
 /// </remarks>
 public sealed class ExclusiveFileLock : IDisposable
@@ -50,7 +54,10 @@ public sealed class ExclusiveFileLock : IDisposable
 			if (System.IO.Path.GetDirectoryName(full) is { Length: > 0 } folder)
 				_ = Directory.CreateDirectory(folder);
 
-			var stream = new FileStream(full, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read, bufferSize: 1, FileOptions.DeleteOnClose);
+			// Windows enforces the share mode, so a contender may still read the holder. A Unix-like system takes a shared advisory lock for any
+			// share mode but None, and two shared locks do not exclude each other, so only None makes the lock exclusive there.
+			FileShare share = OperatingSystem.IsWindows() ? FileShare.Read : FileShare.None;
+			var stream = new FileStream(full, FileMode.OpenOrCreate, FileAccess.ReadWrite, share, bufferSize: 1, FileOptions.DeleteOnClose);
 
 			try
 			{
@@ -120,7 +127,7 @@ public enum ExclusiveFileLockOutcome
 /// <param name="Lock">The lock for <see cref="ExclusiveFileLockOutcome.Acquired"/>, which the caller disposes; otherwise, <see langword="null"/>.</param>
 /// <param name="HolderInformation">
 /// The bytes that the holder wrote into the file for <see cref="ExclusiveFileLockOutcome.HeldByOther"/>, or <see langword="null"/>
-/// when the holder has not written them yet.
+/// when the holder has not written them yet or the lock refuses the read, as it does on a Unix-like system.
 /// </param>
 /// <param name="Exception">The error for <see cref="ExclusiveFileLockOutcome.Unavailable"/>; otherwise, <see langword="null"/>.</param>
 public sealed record ExclusiveFileLockResult(

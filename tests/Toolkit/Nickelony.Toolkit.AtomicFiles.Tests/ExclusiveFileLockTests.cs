@@ -33,7 +33,27 @@ public sealed class ExclusiveFileLockTests
 
 		Assert.AreEqual(ExclusiveFileLockOutcome.HeldByOther, second.Outcome);
 		Assert.IsNull(second.Lock);
-		Assert.AreEqual("holder-one", Encoding.UTF8.GetString(second.HolderInformation!.Value.Span));
+
+		// The exclusive advisory lock of a Unix-like system refuses the read of the contender as well.
+		if (OperatingSystem.IsWindows())
+			Assert.AreEqual("holder-one", Encoding.UTF8.GetString(second.HolderInformation!.Value.Span));
+		else
+			Assert.IsNull(second.HolderInformation);
+	}
+
+	[TestMethod]
+	public void Acquire_WhileHeld_LeavesTheLockFileToItsHolder()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("project.lock");
+
+		using ExclusiveFileLock held = ExclusiveFileLock.Acquire(path, "holder-one"u8).Lock!;
+
+		_ = ExclusiveFileLock.Acquire(path, "holder-two"u8);
+		ExclusiveFileLockResult third = ExclusiveFileLock.Acquire(path, "holder-three"u8);
+
+		Assert.AreEqual(ExclusiveFileLockOutcome.HeldByOther, third.Outcome, "A refused contender neither deletes nor takes the lock file.");
+		Assert.IsTrue(File.Exists(path));
 	}
 
 	[TestMethod]

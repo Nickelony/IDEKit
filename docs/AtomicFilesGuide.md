@@ -111,6 +111,8 @@ switch (result.Outcome)
 - **A failure is a result.** A folder that refuses the file ends as `Unavailable` with the exception, and the call throws only for a
   blank path.
 - **The lock guards among the processes that use it.** A process that ignores the lock file is not stopped.
+- **A contender on Linux or macOS reads no holder.** The lock there is the exclusive advisory lock of the file, which also
+  refuses the read, so `HolderInformation` is `null`.
 
 ## Outcomes
 

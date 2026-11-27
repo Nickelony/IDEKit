@@ -44,7 +44,7 @@ if (result.Outcome != AtomicWriteOutcome.Written)
 - **`WriteStreamAsync` takes a callback instead of bytes.** The callback streams a source of any size into the staged
   file, and `AtomicWriteResult.ThrowIfNotWritten` turns a result into an exception for a caller that does not branch on
   outcomes.
-- **`ExclusiveFileLock` is a lock file for a folder.** One process holds it, a contender reads who holds it, and the file goes away with the handle, so a killed process leaves no lock.
+- **`ExclusiveFileLock` is a lock file for a folder.** One process holds it, a contender on Windows reads who holds it, and the file goes away with the handle, so a killed process leaves no lock.
 - **The folder must exist.** The writer stages a `.{guid}.tmp` file beside the destination and does not create
   the folder.
 - **`AtomicFolderReplacer` swaps a folder.** The caller stages the new folder beside the destination; the replacer moves the old one aside, moves the staged one in and deletes the old one, and a failed swap puts the old folder back.
