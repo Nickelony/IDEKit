@@ -294,7 +294,7 @@ public sealed partial class QuickPickBox : TemplatedControl
 			input: e.NameScope.Find<TextBox>(InputPartName),
 			placeholder: e.NameScope.Find<TextBlock>(PlaceholderPartName),
 			busyBar: e.NameScope.Find<ProgressBar>(BusyBarPartName),
-			list: e.NameScope.Find<ListBox>(ListPartName)
+			list: e.NameScope.Find<QuickPickRowList>(ListPartName)
 		);
 	}
 

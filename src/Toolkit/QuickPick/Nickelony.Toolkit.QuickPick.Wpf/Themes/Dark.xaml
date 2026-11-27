@@ -8,6 +8,7 @@
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBackground}" Color="#252526" />
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxForeground}" Color="#D4D4D4" />
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundHover}" Color="#2A2D2E" />
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected}" Color="#094F8B" />
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundSelected}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBusyBarForeground}" Color="#007FD4" />

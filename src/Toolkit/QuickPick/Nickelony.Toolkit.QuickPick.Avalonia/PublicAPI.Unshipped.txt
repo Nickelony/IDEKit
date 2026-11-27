@@ -39,6 +39,8 @@ Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ReportFault.init ->
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ResolveIcon.get -> System.Func<string!, Avalonia.Media.IImage?>?
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ResolveIcon.init -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowList
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowList.QuickPickRowList() -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.AccessibleName.get -> string!
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel.Description.get -> string?
@@ -63,6 +65,7 @@ static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxIn
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxInputBorderBrush.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxInputForeground.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity.get -> string!
+static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowBackgroundHover.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowForegroundSelected.get -> string!
 static Nickelony.Toolkit.QuickPick.Avalonia.QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed.get -> string!

@@ -41,6 +41,8 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ReportFault.init -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.get -> System.Func<string!, System.Windows.Media.ImageSource?>?
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.init -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowList
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowList.QuickPickRowList() -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.AccessibleName.get -> string!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Description.get -> string?
@@ -68,6 +70,7 @@ static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxInputBa
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxInputBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxInputForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxPlaceholderOpacity.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowBackgroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowForegroundSelected.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxRowOpacityDimmed.get -> System.Windows.ComponentResourceKey!

@@ -89,6 +89,7 @@ public sealed class QuickPickBoxTests
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(box.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), ColorOf(box.BorderBrush));
 		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected)));
+		Assert.AreEqual(Color.FromRgb(0xE8, 0xE8, 0xE8), ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundHover)));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowForegroundSelected)));
 	}
 
@@ -99,6 +100,7 @@ public sealed class QuickPickBoxTests
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxForeground, Color.FromRgb(0xD4, 0xD4, 0xD4));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxBorderBrush, Color.FromRgb(0x55, 0x55, 0x55));
 		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected, Color.FromRgb(0x09, 0x4F, 0x8B));
+		AssertDarkValue(QuickPickResourceKeys.QuickPickBoxRowBackgroundHover, Color.FromRgb(0x2A, 0x2D, 0x2E));
 	}
 
 	[TestMethod]
@@ -414,6 +416,73 @@ public sealed class QuickPickBoxTests
 
 		Assert.AreEqual(-1, box.List.SelectedIndex);
 	}
+
+	[TestMethod]
+	public void TheRows_AreAsWideAsTheInput_WithNoPaddingBetweenTheListAndTheBox()
+	{
+		var box = new QuickPickBox { Rows = [Model(QuickPickRow.ForItem(new QuickPickItem("save", "Save File")))] };
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		TestQuickPickInput.LayOut(box);
+
+		var row = (Element)TestQuickPickInput.ContainerOf(box.List!, 0);
+
+#if AVALONIA
+		double rowWidth = row.Bounds.Width;
+		double inputWidth = box.Input!.Bounds.Width;
+#else
+		double rowWidth = row.ActualWidth;
+		double inputWidth = box.Input!.ActualWidth;
+#endif // AVALONIA
+
+		Assert.IsGreaterThan(0.0, inputWidth);
+		Assert.AreEqual(inputWidth, rowWidth, 0.01, "The list neither pads nor frames the rows.");
+	}
+
+	[TestMethod]
+	public void TheHoverKey_IsABrushThatDiffersFromTheSelectedKey_InTheLightTheme()
+	{
+		var box = new QuickPickBox();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Brush hover = (Brush)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundHover)!;
+		Brush selected = (Brush)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected)!;
+
+		Assert.AreNotEqual(ColorOf(selected), ColorOf(hover));
+	}
+
+	[TestMethod]
+	public void AKeyOfTheHost_MapsTheHoverBrush()
+	{
+		var box = new QuickPickBox();
+
+		box.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundHover] = new SolidColorBrush(Colors.Magenta);
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.AreEqual(Colors.Magenta, ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundHover)));
+	}
+
+#if !AVALONIA
+	[TestMethod]
+	public void TheRowList_HasAStyleOfItsOwn_SoTheImplicitListBoxStyleOfAHostDoesNotReachIt()
+	{
+		var box = new QuickPickBox();
+		var hostStyle = new Style(typeof(ListBox));
+
+		hostStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(20)));
+		hostStyle.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(5)));
+		box.Resources[typeof(ListBox)] = hostStyle;
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.IsInstanceOfType<QuickPickRowList>(box.List);
+		Assert.AreEqual(new Thickness(0), box.List!.Padding);
+		Assert.AreEqual(new Thickness(0), box.List.BorderThickness);
+	}
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void Rows_OfEveryKind_AreDrawnByTheTemplateOfTheirKind()

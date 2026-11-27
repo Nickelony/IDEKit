@@ -43,6 +43,7 @@ controller.Dispose();
 
 ## Remarks
 
+- **The row list has a style of its own.** `QuickPickRowList` is a type of the package, so the `ListBox` style of a host theme does not reach it. The rows are as wide as the input, the row under the pointer takes `QuickPickBoxRowBackgroundHover` unless it is selected, and a host that wants another look writes a style for `QuickPickRowList`.
 - **The popup follows the session.** It opens when the controller opens a session and closes when it ends, and disposing the presenter closes the popup without ending the session.
 - **A lost focus ends the session.** The session also ends when the host window deactivates, and the focus returns to the element that held it.
 - **The controller needs the dispatcher context.** A WPF thread has it once its dispatcher runs, so a host that builds the controller earlier first installs `new DispatcherSynchronizationContext()` with `SynchronizationContext.SetSynchronizationContext`.

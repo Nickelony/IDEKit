@@ -44,6 +44,12 @@ public static class QuickPickResourceKeys
 	/// <summary>The background of the selected row, which is the row the controller calls active.</summary>
 	public static ResourceKey QuickPickBoxRowBackgroundSelected { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowBackgroundSelected));
 
+	/// <summary>
+	/// The background of the row under the pointer, which is not drawn over the selected row and which a heading, a message and
+	/// a disabled item do not take.
+	/// </summary>
+	public static ResourceKey QuickPickBoxRowBackgroundHover { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowBackgroundHover));
+
 	/// <summary>The text color of the selected row.</summary>
 	public static ResourceKey QuickPickBoxRowForegroundSelected { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowForegroundSelected));
 

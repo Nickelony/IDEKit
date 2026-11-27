@@ -11,6 +11,7 @@
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
+	<SolidColorBrush x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundHover}" Color="{x:Static SystemColors.ControlLightColor}" />
 	<SolidColorBrush
 		x:Key="{x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected}"
 		Color="{x:Static SystemColors.HighlightColor}"
