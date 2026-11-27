@@ -1,7 +1,9 @@
 #nullable enable
 Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions
+static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.CenterOverOwner(this Avalonia.Controls.Window! window) -> bool
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.CreateTaskbarProgress(this Avalonia.Controls.Window! window) -> Nickelony.Toolkit.Windowing.TaskbarProgressHandle!
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.FitToScreens(this Avalonia.Controls.Window! window, Nickelony.Toolkit.Windowing.WindowBounds wanted, Nickelony.Toolkit.Windowing.WindowBounds? centerOver = null) -> Nickelony.Toolkit.Windowing.WindowFitPlan!
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.GetBounds(this Avalonia.Controls.Window! window) -> Nickelony.Toolkit.Windowing.WindowBounds
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.GetNativeWindow(this Avalonia.Controls.Window! window) -> Nickelony.Toolkit.Windowing.NativeWindow?
+static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.GetOwnerBounds(this Avalonia.Controls.Window! window) -> Nickelony.Toolkit.Windowing.WindowBounds?
 static Nickelony.Toolkit.Windowing.Avalonia.WindowExtensions.RequestAttention(this Avalonia.Controls.Window! window) -> Nickelony.Toolkit.Windowing.WindowAttentionHandle!

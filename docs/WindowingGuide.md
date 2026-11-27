@@ -68,11 +68,18 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | `GetBounds` | The rectangle of the window in pixels; the bounds a maximized or minimized window returns to | The position and the frame in pixels, multiplied by the desktop scaling; a window that is not in the normal state returns the bounds the adapter remembers |
 | `FitToScreens` | Lists the monitors, fits, and sets the pixels of the window | Lists the screens, fits, and sets the position and the size in device-independent units |
 | `GetNativeWindow` | The `HWND`, created without showing the window | The handle the platform gives, in the window system of its descriptor |
+| `GetOwnerBounds` | The real bounds of a visible, unminimized owner that is a WPF or a native window | The frame of an owner that is a visible, unminimized `Window` |
+| `CenterOverOwner` | Fits the window centered over those bounds | The same |
+| `CenterOnCursorScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
 | Minimum size | The `MinWidth` and `MinHeight` of the window | The same |
 
 - **A WPF host declares per-monitor DPI awareness** in its application manifest, and then the pixels match the
   monitors. A process that is not per-monitor DPI aware gets the scaled coordinates of Windows, which stay
   consistent, so the window still stays on a monitor.
+- **`CenterOverOwner` centers with the final size of the window.** `CenterOwner` of the start location centers with the
+  size the window has before it is shown, and a window that learns its size on screen calls `CenterOverOwner` once it
+  has it. The bounds of a maximized owner are those of its screen, and a minimized or hidden owner gives none, so the
+  call returns `false` and the window stays where it is.
 - **A fit before `Show` needs a manual start location.** The adapters set the position and the size without showing
   the window, and a start location other than `Manual` would center the window afterwards.
 - **An Avalonia window that is not shown has no frame yet.** The size it gets is the size of the client area, and the

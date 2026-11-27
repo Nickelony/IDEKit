@@ -12,6 +12,8 @@ internal static class WindowsInterop
 	private const uint NoZOrder = 0x0004;
 	private const uint NoActivate = 0x0010;
 
+	private const uint MonitorDefaultToNearest = 2;
+
 	private delegate bool MonitorEnumProc(nint monitor, nint context, ref NativeBounds area, nint data);
 
 	internal static WindowBounds GetWindowBounds(nint window)
@@ -20,6 +22,34 @@ internal static class WindowsInterop
 			throw new InvalidOperationException("Windows did not report the bounds of the window.");
 
 		return new WindowBounds(X: rect._left, Y: rect._top, Width: rect._right - rect._left, Height: rect._bottom - rect._top);
+	}
+
+	// Reports the bounds of a window that is visible and not minimized, which is what a dialog centers over; a maximized window reports the
+	// bounds of the screen it fills.
+	internal static WindowBounds? GetVisibleWindowBounds(nint window)
+	{
+		if (window == 0 || !IsWindowVisible(window) || IsIconic(window) || !GetWindowRect(window, out NativeBounds rect))
+			return null;
+
+		return new WindowBounds(X: rect._left, Y: rect._top, Width: rect._right - rect._left, Height: rect._bottom - rect._top);
+	}
+
+	internal static bool IsVisible(nint window) => window != 0 && IsWindowVisible(window);
+
+	internal static WindowBounds? GetCursorScreenWorkArea()
+	{
+		if (!GetCursorPos(out NativePoint cursor))
+			return null;
+
+		nint monitor = MonitorFromPoint(cursor, MonitorDefaultToNearest);
+		var info = new MonitorInfo { _size = (uint)Marshal.SizeOf<MonitorInfo>() };
+
+		if (monitor == 0 || !GetMonitorInfo(monitor, ref info))
+			return null;
+
+		NativeBounds work = info._work;
+
+		return new WindowBounds(X: work._left, Y: work._top, Width: work._right - work._left, Height: work._bottom - work._top);
 	}
 
 	internal static void SetWindowBounds(nint window, WindowBounds bounds)
@@ -71,6 +101,13 @@ internal static class WindowsInterop
 	}
 
 	[StructLayout(LayoutKind.Sequential)]
+	private struct NativePoint
+	{
+		internal int _x;
+		internal int _y;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
 	private struct MonitorInfo
 	{
 		internal uint _size;
@@ -96,4 +133,19 @@ internal static class WindowsInterop
 	[DllImport("user32.dll")]
 	[return: MarshalAs(UnmanagedType.Bool)]
 	private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool IsIconic(nint window);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool IsWindowVisible(nint window);
+
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool GetCursorPos(out NativePoint point);
+
+	[DllImport("user32.dll")]
+	private static extern nint MonitorFromPoint(NativePoint point, uint flags);
 }

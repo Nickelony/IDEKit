@@ -1,7 +1,13 @@
 #nullable enable
 Nickelony.Toolkit.Windowing.Wpf.WindowExtensions
+static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.CenterOnCursorScreen(this System.Windows.Window! window) -> bool
+static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.CenterOverOwner(this System.Windows.Window! window) -> bool
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.CreateTaskbarProgress(this System.Windows.Window! window) -> Nickelony.Toolkit.Windowing.TaskbarProgressHandle!
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.FitToScreens(this System.Windows.Window! window, Nickelony.Toolkit.Windowing.WindowBounds wanted, Nickelony.Toolkit.Windowing.WindowBounds? centerOver = null) -> Nickelony.Toolkit.Windowing.WindowFitPlan!
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.GetBounds(this System.Windows.Window! window) -> Nickelony.Toolkit.Windowing.WindowBounds
+static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.GetCursorScreenWorkArea() -> Nickelony.Toolkit.Windowing.WindowBounds?
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.GetNativeWindow(this System.Windows.Window! window) -> Nickelony.Toolkit.Windowing.NativeWindow
+static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.GetOwnerBounds(this System.Windows.Window! window) -> Nickelony.Toolkit.Windowing.WindowBounds?
+static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.GetVisibleOwner(this System.Windows.Window! window) -> Nickelony.Toolkit.Windowing.NativeWindow?
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.RequestAttention(this System.Windows.Window! window) -> Nickelony.Toolkit.Windowing.WindowAttentionHandle!
+static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.SetOwner(this System.Windows.Window! window, Nickelony.Toolkit.Windowing.NativeWindow owner) -> void

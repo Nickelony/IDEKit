@@ -124,11 +124,121 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
+	public void GetVisibleOwner_OfAWindowWithAWpfOwner_ReturnsItsHandle()
+	{
+		RunOnWindow(owner =>
+		{
+			Window dialog = NewWindow();
+			dialog.Owner = owner;
+
+			Assert.AreEqual(owner.GetNativeWindow(), dialog.GetVisibleOwner());
+		});
+	}
+
+	[TestMethod]
+	public void GetVisibleOwner_OfAWindowWithANativeOwner_ReturnsIt()
+	{
+		RunOnWindow(owner =>
+		{
+			Window dialog = NewWindow();
+			dialog.SetOwner(owner.GetNativeWindow());
+
+			Assert.AreEqual(owner.GetNativeWindow(), dialog.GetVisibleOwner());
+		});
+	}
+
+	[TestMethod]
+	public void GetVisibleOwner_OfAWindowWithoutAnOwner_ReturnsNull()
+	{
+		Window dialog = NewWindow();
+
+		Assert.IsNull(dialog.GetVisibleOwner());
+		Assert.IsNull(dialog.GetOwnerBounds());
+		Assert.IsFalse(dialog.CenterOverOwner());
+	}
+
+	[TestMethod]
+	public void SetOwner_OfANonWin32Owner_Throws()
+	{
+		Window dialog = NewWindow();
+
+		Assert.ThrowsExactly<ArgumentException>(() => dialog.SetOwner(new NativeWindow(Handle: 1, NativeWindowKind.X11)));
+		Assert.ThrowsExactly<ArgumentException>(() => dialog.SetOwner(new NativeWindow(Handle: 0, NativeWindowKind.Win32)));
+	}
+
+	[TestMethod]
+	public void CenterOverOwner_CentersTheWindowOnTheBoundsOfTheOwner()
+	{
+		RunOnWindow(owner =>
+		{
+			owner.FitToScreens(new WindowBounds(X: 100, Y: 100, Width: 800, Height: 600));
+			Window dialog = NewWindow();
+			dialog.Owner = owner;
+			dialog.Show();
+
+			try
+			{
+				Assert.IsTrue(dialog.CenterOverOwner());
+
+				WindowBounds ownerBounds = owner.GetBounds();
+				WindowBounds dialogBounds = dialog.GetBounds();
+
+				Assert.AreEqual(ownerBounds.X + (ownerBounds.Width / 2), dialogBounds.X + (dialogBounds.Width / 2), 2);
+				Assert.AreEqual(ownerBounds.Y + (ownerBounds.Height / 2), dialogBounds.Y + (dialogBounds.Height / 2), 2);
+			}
+			finally
+			{
+				dialog.Close();
+			}
+		});
+	}
+
+	[TestMethod]
+	public void GetOwnerBounds_OfAMaximizedOwner_ReturnsTheBoundsOfItsScreen()
+	{
+		RunOnWindow(owner =>
+		{
+			owner.WindowStyle = WindowStyle.SingleBorderWindow;
+			owner.WindowState = WindowState.Maximized;
+			Window dialog = NewWindow();
+			dialog.Owner = owner;
+
+			WindowBounds? bounds = dialog.GetOwnerBounds();
+
+			Assert.IsNotNull(bounds);
+			Assert.IsTrue(bounds.Value.Width >= owner.GetBounds().Width);
+		});
+	}
+
+	[TestMethod]
+	public void CenterOnCursorScreen_KeepsTheWindowInsideTheWorkAreaUnderTheCursor()
+	{
+		RunOnWindow(window =>
+		{
+			WindowBounds? area = WindowExtensions.GetCursorScreenWorkArea();
+
+			Assert.IsNotNull(area);
+			Assert.IsTrue(window.CenterOnCursorScreen());
+
+			WindowBounds bounds = window.GetBounds();
+
+			Assert.IsTrue(bounds.X >= area.Value.X && bounds.Y >= area.Value.Y);
+			Assert.IsTrue(bounds.X + bounds.Width <= area.Value.X + area.Value.Width);
+			Assert.IsTrue(bounds.Y + bounds.Height <= area.Value.Y + area.Value.Height);
+		});
+	}
+
+	[TestMethod]
 	public void Extensions_OfNoWindow_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CreateTaskbarProgress());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetNativeWindow());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetBounds());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).FitToScreens(default));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetVisibleOwner());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetOwnerBounds());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CenterOverOwner());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CenterOnCursorScreen());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).SetOwner(default));
 	}
 }

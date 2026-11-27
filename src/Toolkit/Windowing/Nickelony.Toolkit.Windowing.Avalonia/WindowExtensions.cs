@@ -175,6 +175,44 @@ public static class WindowExtensions
 		return plan;
 	}
 
+	/// <summary>Reads the real bounds of the owner of a window in the pixels of the virtual desktop.</summary>
+	/// <param name="window">The window.</param>
+	/// <returns>
+	/// The frame of the owner as it is on screen, which is that of its screen for a maximized owner, or
+	/// <see langword="null"/> when the window has no owner that is a visible, unminimized <see cref="Window"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	public static WindowBounds? GetOwnerBounds(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+
+		return window.Owner is Window { IsVisible: true, WindowState: not WindowState.Minimized } owner ? Measure(owner) : null;
+	}
+
+	/// <summary>Centers the window over its owner, kept on the screens that exist now.</summary>
+	/// <param name="window">The window, whose size is final.</param>
+	/// <returns>
+	/// <see langword="true"/> when the window was centered; <see langword="false"/> when it has no usable owner, and then it
+	/// stays where it is.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The platform lists no screen.</exception>
+	/// <remarks>
+	/// <see cref="WindowStartupLocation.CenterOwner"/> centers with the size the window has before it is shown. A window
+	/// that learns its size once it is on screen calls this again then.
+	/// </remarks>
+	public static bool CenterOverOwner(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+
+		if (window.GetOwnerBounds() is not { } owner)
+			return false;
+
+		window.FitToScreens(window.GetBounds(), owner);
+
+		return true;
+	}
+
 	private static NormalBounds GetNormalBounds(Window window) => s_normalBounds.GetValue(window, static created => new NormalBounds(created));
 
 	private static WindowBounds Measure(Window window)
