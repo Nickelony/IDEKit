@@ -133,7 +133,8 @@ reach the host. `FindNext` and `ReplaceAll` stay inside the document.
 
 `SearchHistory` and `ReplaceHistory` are `FindHistory` objects, newest first and bounded to a count. A host that keeps
 the recent texts between sessions fills one with `Load`, saves `Items` when `Changed` is raised, and assigns the same
-history to every bar, so the bars of all documents share it. A text enters the history when a search or a
+history to every bar, so the bars of all documents share it. A bar listens to a shared history through a weak
+reference, so the history does not keep a closed editor alive. A text enters the history when a search or a
 replacement uses it.
 
 The bar is `MinBarWidth` wide until the user drags the grip, which sets `RequestedWidth` between `MinBarWidth` and

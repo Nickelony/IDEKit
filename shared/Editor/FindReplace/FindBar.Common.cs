@@ -197,6 +197,7 @@ public partial class FindBar
 
 	private FindHistory _searchHistory = new();
 	private FindHistory _replaceHistory = new();
+	private readonly HistoryListener _historyListener;
 	private IFindHost? _host;
 	private List<FindScopeItem> _scopeItems = [];
 
@@ -245,8 +246,9 @@ public partial class FindBar
 
 		ShowBar(false);
 
-		_searchHistory.Changed += HandleHistoryChanged;
-		_replaceHistory.Changed += HandleHistoryChanged;
+		_historyListener = new HistoryListener(this);
+		_searchHistory.Changed += _historyListener.Handle;
+		_replaceHistory.Changed += _historyListener.Handle;
 
 		Controller.Changed += (_, _) => HandleControllerChanged();
 
@@ -722,14 +724,27 @@ public partial class FindBar
 
 	private void ChangeHistory(ref FindHistory field, FindHistory value)
 	{
-		field.Changed -= HandleHistoryChanged;
+		field.Changed -= _historyListener.Handle;
 		field = value;
-		field.Changed += HandleHistoryChanged;
+		field.Changed += _historyListener.Handle;
 
 		UpdateStates();
 	}
 
-	private void HandleHistoryChanged(object? sender, EventArgs e) => UpdateStates();
+	// A host shares one history among the bars of its editors and keeps it, so the history holds its listeners for as long as the host runs. The
+	// listener refers to its bar weakly, so a closed editor and its bar are not kept alive by the history, and it leaves the event once the bar is gone.
+	private sealed class HistoryListener(FindBar bar)
+	{
+		private readonly WeakReference<FindBar> _bar = new(bar);
+
+		internal void Handle(object? sender, EventArgs e)
+		{
+			if (_bar.TryGetTarget(out FindBar? target))
+				target.UpdateStates();
+			else if (sender is FindHistory history)
+				history.Changed -= Handle;
+		}
+	}
 
 	private static void SetEnabled(Control? part, bool isEnabled)
 	{

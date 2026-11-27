@@ -1,6 +1,8 @@
+using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Text;
 #if AVALONIA
+using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
@@ -8,6 +10,7 @@ using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
@@ -618,6 +621,23 @@ public sealed class FindBarHostTests
 	}
 
 	[TestMethod]
+	public void History_SharedWithTheBarOfAClosedEditor_LetsTheBarGo()
+	{
+		var search = new FindHistory();
+		var replace = new FindHistory();
+
+		WeakReference bar = CreateBarThatShares(search, replace);
+
+		CollectGarbage();
+
+		// The host keeps its histories for as long as it runs, so a listener that held its bar would keep every closed editor alive.
+		Assert.IsFalse(bar.IsAlive);
+
+		Assert.IsTrue(search.Add("foo"), "A change after the bar is gone leaves the listener of the bar without a fault.");
+		Assert.IsTrue(replace.Add("bar"));
+	}
+
+	[TestMethod]
 	public void History_AssignedNull_IsRejected()
 	{
 		var bar = new FindBar(TestHost.CreateEditor(Sections));
@@ -680,5 +700,31 @@ public sealed class FindBarHostTests
 			Assert.AreEqual(FindScopeKind.CurrentDocument, bar.Scope);
 			Assert.AreSequenceEqual([FindScopeKind.CurrentDocument], bar.ScopeItems.Select(static option => option.Kind));
 		}
+	}
+
+	// The bar and its editor are created in a frame of their own, so no local of the calling test keeps the bar reachable.
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference CreateBarThatShares(FindHistory search, FindHistory replace)
+	{
+		var bar = new FindBar(TestHost.CreateEditor(Sections)) { SearchHistory = search, ReplaceHistory = replace };
+
+		return new WeakReference(bar);
+	}
+
+	private static void CollectGarbage()
+	{
+		// The dispatcher holds the work that a new editor queued until it runs.
+		for (int round = 0; round < 6; round++)
+		{
+#if AVALONIA
+			TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+			TestHost.PumpDispatcher(Dispatcher.CurrentDispatcher, DispatcherPriority.Background);
+#endif
+		}
+
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
+		GC.Collect();
 	}
 }
