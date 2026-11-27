@@ -1,0 +1,36 @@
+namespace Nickelony.Toolkit.QuickPick;
+
+/// <summary>Keeps the recent items of a quick pick in memory for the life of the process, for a host that has no file to keep them in.</summary>
+/// <remarks>
+/// <para>
+/// A store that starts empty and forgets everything when the process ends. It keeps a copy of each saved document, so a
+/// document that the caller changes afterwards does not change what the next load returns.
+/// </para>
+/// <para>
+/// A host that keeps the items between runs implements <see cref="IQuickPickRecentStore"/> over its own storage.
+/// </para>
+/// </remarks>
+public sealed class InMemoryQuickPickRecentStore : IQuickPickRecentStore
+{
+	private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> s_empty = new Dictionary<string, IReadOnlyList<string>>();
+
+	private IReadOnlyDictionary<string, IReadOnlyList<string>> _keysByPrefix = s_empty;
+
+	/// <inheritdoc/>
+	public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
+		Task.FromResult(Volatile.Read(ref _keysByPrefix));
+
+	/// <inheritdoc/>
+	/// <exception cref="ArgumentNullException"><paramref name="keysByPrefix"/> is <see langword="null"/>.</exception>
+	public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
+	{
+		ArgumentNullException.ThrowIfNull(keysByPrefix);
+
+		Volatile.Write(
+			ref _keysByPrefix,
+			keysByPrefix.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)[.. pair.Value], StringComparer.Ordinal)
+		);
+
+		return Task.FromResult(true);
+	}
+}
