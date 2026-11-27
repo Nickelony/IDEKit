@@ -456,6 +456,40 @@ public sealed class FindBarWidgetLayoutTests
 	}
 
 	[TestMethod]
+	public void Escape_InAnOpenMenuOfTheBar_LeavesTheBarOpen()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.SearchHistory.Add("older");
+			Settle();
+
+			var box = (TextBox)PartOf(bar, FindBar.FindInputPartName);
+
+			box.Focus();
+			Settle();
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.F4));
+
+			ContextMenu menu = OpenMenuOf(bar);
+
+			Settle();
+
+			_ = TestKeyEvents.RaiseKeyDown(menu.Items.OfType<MenuItem>().First(), Key.Escape);
+			Settle();
+
+			Assert.IsTrue(bar.IsOpen, "Escape belongs to the open menu first.");
+#if AVALONIA
+			// A WPF menu closes on the Escape of the input manager, which a raised event does not reach.
+			Assert.IsFalse(menu.IsOpen);
+#endif // AVALONIA
+
+			CloseMenu(menu);
+		}
+	}
+
+	[TestMethod]
 	public void F4_InTheReplaceBoxWithNoHistory_OpensNothing()
 	{
 		(FindBar bar, _, _, HostWindow window) = Show();
