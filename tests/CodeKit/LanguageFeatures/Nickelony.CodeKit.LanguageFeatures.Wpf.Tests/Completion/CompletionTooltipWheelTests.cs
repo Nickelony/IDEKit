@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -108,6 +109,34 @@ public sealed class CompletionTooltipWheelTests
 
 			Assert.IsTrue(TurnTheWheel(shown, 120));
 			Assert.IsLessThan(offset, documentation.VerticalOffset, "The documentation scrolls back up.");
+		}
+	}
+
+	[TestMethod]
+	public void TheWheelOverTheTooltip_ScrollsADocumentationThatScrollsThroughItsTemplate()
+	{
+		ShownPopup shown = Show();
+
+		var paragraphs = new FlowDocument();
+
+		for (int i = 0; i < 100; i++)
+			paragraphs.Blocks.Add(new Paragraph(new Run("Line " + i)));
+
+		var documentation = new FlowDocumentScrollViewer { Width = 200, Height = 100, Document = paragraphs };
+
+		using (shown)
+		{
+			shown.Popup.Tooltip.Content = documentation;
+			shown.Popup.IsTooltipOpen = true;
+			WpfTestHost.PumpDispatcher(shown.Editor.Dispatcher, DispatcherPriority.Background);
+
+			// The viewer scrolls through the scroll viewer of its template, which a wheel raised on the viewer does not reach.
+			var inner = (ScrollViewer)documentation.Template.FindName("PART_ContentHost", documentation);
+
+			PlacePointerOver(shown.Popup.Tooltip);
+
+			Assert.IsTrue(TurnTheWheel(shown, -240));
+			Assert.IsGreaterThan(0.0, inner.VerticalOffset, "The documentation scrolls down.");
 		}
 	}
 
