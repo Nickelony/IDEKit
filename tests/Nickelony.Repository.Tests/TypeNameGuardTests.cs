@@ -78,6 +78,8 @@ public sealed class TypeNameGuardTests
 	private static readonly AllowList s_roleTypes = new(
 		"role-suffix types",
 
+		("WindowCloseGate", "Holds a window open for an asynchronous question and stop, and closes it again once they ran."),
+
 		(
 			"EditorContextService",
 			"The host-facing facade of the editor context: it captures the snapshot of the open documents and announces when it changed."
@@ -352,6 +354,8 @@ public sealed class TypeNameGuardTests
 	// A non-flags enum whose last word is none of the classifying words, keyed by the enum name.
 	private static readonly AllowList s_enumNames = new(
 		"enum names",
+
+		("WindowCloseReason", "Names the property the value sets: why a window is asked to close."),
 
 		(
 			"ChatMessageState",

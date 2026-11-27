@@ -26,7 +26,14 @@ public sealed class OptionsShapeGuardTests
 	private static readonly AllowList s_mutableMembers = new("options members that a host can assign after construction");
 
 	// An options record that declares no static Default, keyed "{path}: {type}".
-	private static readonly AllowList s_withoutDefault = new("options records without a Default");
+	private static readonly AllowList s_withoutDefault = new(
+		"options records without a Default",
+
+		(
+			"src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/WindowCloseGateOptions.cs: WindowCloseGateOptions",
+			"Its three required members are the delegates of one window, so there is no value that fits every consumer."
+		)
+	);
 
 	[TestMethod]
 	public void AnOptionsTypeIsASealedRecord()

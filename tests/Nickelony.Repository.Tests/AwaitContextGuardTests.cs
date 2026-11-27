@@ -113,6 +113,12 @@ public sealed partial class AwaitContextGuardTests
 	private static readonly AllowList s_capturingLibraryAwaits = new(
 		"library awaits that resume on the captured context",
 
+		("src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/WindowCloseGate.cs: WindowCloseGate.CloseAsync", "The gate runs the host stop and the final close on the UI thread of the window, which a continuation that left the context could not do."),
+
+		("src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/WindowCloseGate.cs: WindowCloseGate.ConfirmAsync", "The question of the host shows prompts of the window, and the gate then clears its state on the thread that owns it."),
+
+		("src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/WindowCloseGate.cs: WindowCloseGate.StopAsync", "The stop of the host touches what the window hosts, so it resumes on the UI thread of the window."),
+
 		(
 			"shared/Editor.Documents.Views/ChangeReviewPanel.Common.cs: ChangeReviewPanel.RunAsync",
 			"The panel is a control of the editor bindings, which a shared home compiles, and it shows the result of each action in its own controls after the await."

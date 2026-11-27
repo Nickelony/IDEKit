@@ -1,0 +1,266 @@
+using System.IO.Compression;
+using System.Text;
+
+namespace Nickelony.Toolkit.FileOperations.Tests;
+
+/// <summary>
+/// Covers the confined extraction: every entry stays below the target folder, an archive with an escaping entry writes
+/// nothing, a file is published whole or not at all, and the options, the progress and the cancellation behave.
+/// </summary>
+[TestClass]
+public sealed class ArchiveExtractorTests
+{
+	public required TestContext TestContext { get; set; }
+
+	private CancellationToken Token => TestContext.CancellationToken;
+
+	private static MemoryStream Zip(params (string Name, string Content)[] entries)
+	{
+		var stream = new MemoryStream();
+
+		using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+		{
+			foreach ((string name, string content) in entries)
+			{
+				ZipArchiveEntry entry = archive.CreateEntry(name);
+				entry.LastWriteTime = new DateTimeOffset(2021, 3, 4, 5, 6, 8, TimeSpan.Zero);
+
+				if (!name.EndsWith('/'))
+				{
+					using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+					writer.Write(content);
+				}
+			}
+		}
+
+		stream.Position = 0;
+
+		return stream;
+	}
+
+	private async Task<ArchiveExtractionResult> ExtractAsync(
+		MemoryStream zip,
+		string target,
+		ArchiveExtractionOptions? options = null,
+		IProgress<ArchiveExtractionProgress>? progress = null,
+		CancellationToken? token = null
+	)
+	{
+		using var archive = new ZipArchive(zip, ZipArchiveMode.Read);
+
+		return await new ArchiveExtractor().ExtractAsync(archive.Entries, target, options, progress, token ?? Token);
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_WritesFilesAndFolders_AndReportsWhatItWrote()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		ArchiveExtractionResult result = await ExtractAsync(Zip(("dir/", ""), ("dir/a.txt", "alpha"), ("b.txt", "beta")), target);
+
+		Assert.AreEqual(new ArchiveExtractionResult(FilesWritten: 2, FilesSkipped: 0, FoldersCreated: 1), result);
+		Assert.AreEqual("alpha", await File.ReadAllTextAsync(Path.Combine(target, "dir", "a.txt"), Token));
+		Assert.AreEqual("beta", await File.ReadAllTextAsync(Path.Combine(target, "b.txt"), Token));
+		Assert.IsEmpty(Directory.GetFiles(target, "*.tmp", SearchOption.AllDirectories));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_KeepsTheModificationTimeOfTheEntry()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		await ExtractAsync(Zip(("a.txt", "alpha")), target);
+
+		Assert.AreEqual(new DateTime(2021, 3, 4, 5, 6, 8, DateTimeKind.Utc), File.GetLastWriteTimeUtc(Path.Combine(target, "a.txt")));
+	}
+
+	[TestMethod]
+	[DataRow("../escape.txt")]
+	[DataRow("dir/../../escape.txt")]
+	[DataRow("/rooted.txt")]
+	[DataRow("C:rel.txt")]
+	[DataRow("C:/abs.txt")]
+	[DataRow("file.txt:stream")]
+	public async Task ExtractAsync_OfAnEscapingEntry_ThrowsAndWritesNothing(string name)
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => ExtractAsync(Zip(("good.txt", "x"), (name, "evil")), target));
+
+		Assert.IsFalse(Directory.Exists(target), "Not even the target folder is created for an archive with an escaping entry.");
+		Assert.IsFalse(File.Exists(temp.GetFilePath("escape.txt")));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_OfAFileEntryThatWouldReplaceTheTargetFolder_Throws()
+	{
+		using var temp = new TemporaryFolder();
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => ExtractAsync(Zip(("./", ""), (".", "x")), temp.GetFilePath("out")));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_WithoutOverwrite_KeepsAFileThatIsThere_AndCountsItAsSkipped()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+		Directory.CreateDirectory(target);
+		await File.WriteAllTextAsync(Path.Combine(target, "a.txt"), "old", Token);
+
+		ArchiveExtractionResult result = await ExtractAsync(Zip(("a.txt", "new"), ("b.txt", "b")), target, new ArchiveExtractionOptions { Overwrite = false });
+
+		Assert.AreEqual(1, result.FilesSkipped);
+		Assert.AreEqual("old", await File.ReadAllTextAsync(Path.Combine(target, "a.txt"), Token));
+		Assert.AreEqual("b", await File.ReadAllTextAsync(Path.Combine(target, "b.txt"), Token));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_ByDefault_ReplacesAFileThatIsThere()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+		Directory.CreateDirectory(target);
+		await File.WriteAllTextAsync(Path.Combine(target, "a.txt"), "old", Token);
+
+		await ExtractAsync(Zip(("a.txt", "new")), target);
+
+		Assert.AreEqual("new", await File.ReadAllTextAsync(Path.Combine(target, "a.txt"), Token));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_WithASubPathToTrim_RemovesThePrefixAndKeepsOnlyTheNameOfAnEntryOutsideIt()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		await ExtractAsync(Zip(("Engine/Bin/x64/game.exe", "exe"), ("Readme.txt", "r")), target, new ArchiveExtractionOptions { SubPathToTrim = "Engine/Bin/" });
+
+		Assert.IsTrue(File.Exists(Path.Combine(target, "x64", "game.exe")));
+		Assert.IsTrue(File.Exists(Path.Combine(target, "Readme.txt")));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_WithAFilter_SkipsTheEntriesItRefusesWithoutCheckingTheirPath()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		ArchiveExtractionResult result = await ExtractAsync(
+			Zip(("keep.txt", "k"), ("../skipped-and-unchecked.txt", "s")),
+			target,
+			new ArchiveExtractionOptions { ShouldExtract = path => path == "keep.txt" }
+		);
+
+		Assert.AreEqual(1, result.FilesWritten);
+		Assert.IsTrue(File.Exists(Path.Combine(target, "keep.txt")));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_ReportsOneProgressPerEntry_IncludingTheOnesNotExtracted()
+	{
+		using var temp = new TemporaryFolder();
+		var reports = new List<ArchiveExtractionProgress>();
+
+		await ExtractAsync(
+			Zip(("a.txt", "a"), ("b.txt", "b")),
+			temp.GetFilePath("out"),
+			new ArchiveExtractionOptions { ShouldExtract = path => path == "a.txt" },
+			new SynchronousProgress(reports.Add)
+		);
+
+		Assert.AreEqual(new ArchiveExtractionProgress(1, 2, "a.txt"), reports[0]);
+		Assert.AreEqual(new ArchiveExtractionProgress(2, 2, "b.txt"), reports[1]);
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_WhenCanceledBeforeItStarts_WritesNothing()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+		using var canceled = new CancellationTokenSource();
+		await canceled.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => ExtractAsync(Zip(("a.txt", "a")), target, token: canceled.Token));
+
+		Assert.IsFalse(Directory.Exists(target));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_WhenCanceledBetweenEntries_KeepsTheFilesDoneAndNoPartialFile()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Token);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			ExtractAsync(
+				Zip(("a.txt", "a"), ("b.txt", "b")),
+				target,
+				progress: new SynchronousProgress(_ => cancellation.Cancel()),
+				token: cancellation.Token
+			)
+		);
+
+		Assert.IsTrue(File.Exists(Path.Combine(target, "a.txt")));
+		Assert.IsFalse(File.Exists(Path.Combine(target, "b.txt")));
+		Assert.IsEmpty(Directory.GetFiles(target, "*.tmp", SearchOption.AllDirectories));
+	}
+
+	[TestMethod]
+	public async Task ExtractArchivesAsync_ExtractsEveryArchiveInOrder_SoALaterEntryReplacesAnEarlierOne()
+	{
+		using var temp = new TemporaryFolder();
+		string first = temp.GetFilePath("one.zip");
+		string second = temp.GetFilePath("two.zip");
+		await File.WriteAllBytesAsync(first, Zip(("a.txt", "first"), ("only-one.txt", "1")).ToArray(), Token);
+		await File.WriteAllBytesAsync(second, Zip(("a.txt", "second")).ToArray(), Token);
+		string target = temp.GetFilePath("out");
+
+		ArchiveExtractionResult result = await new ArchiveExtractor().ExtractArchivesAsync([first, second], target, cancellationToken: Token);
+
+		Assert.AreEqual(3, result.FilesWritten);
+		Assert.AreEqual("second", await File.ReadAllTextAsync(Path.Combine(target, "a.txt"), Token));
+	}
+
+	[TestMethod]
+	public async Task ExtractArchivesAsync_OfAFileThatIsNoZip_ThrowsNamingIt()
+	{
+		using var temp = new TemporaryFolder();
+		string notZip = temp.GetFilePath("broken.zip");
+		await File.WriteAllTextAsync(notZip, "this is not a zip file", Token);
+
+		var exception = await Assert.ThrowsExactlyAsync<InvalidDataException>(() =>
+			new ArchiveExtractor().ExtractArchivesAsync([notZip], temp.GetFilePath("out"), cancellationToken: Token)
+		);
+
+		StringAssert.Contains(exception.Message, "broken.zip");
+	}
+
+	[TestMethod]
+	public void ConfinedPath_Resolve_OfASiblingThatSharesTheNamePrefix_IsOutside()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(target, "../out-sibling/file.txt"));
+	}
+
+	[TestMethod]
+	public void ConfinedPath_Resolve_OfANestedPath_ReturnsTheFullPathBelowTheFolder()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		string resolved = ConfinedPath.Resolve(target, "a/b/../c.txt");
+
+		Assert.AreEqual(Path.Combine(target, "a", "c.txt"), resolved);
+	}
+
+	private sealed class SynchronousProgress(Action<ArchiveExtractionProgress> handler) : IProgress<ArchiveExtractionProgress>
+	{
+		public void Report(ArchiveExtractionProgress value) => handler(value);
+	}
+}

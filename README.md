@@ -366,7 +366,7 @@ Toolkit packages:
   Toolkit.Commands.Mcp                  -> Toolkit.Commands, Toolkit.UserPipes, ModelContextProtocol.Core
   Toolkit.Commands.Mcp.Lua              -> Toolkit.Commands, Toolkit.Commands.Mcp, LuaCSharp
   Toolkit.FileEnumeration               -> Toolkit.LocalPaths
-  Toolkit.FileOperations                -> Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.Undo
+  Toolkit.FileOperations                -> Toolkit.AtomicFiles, Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.Undo
   Toolkit.FileSearch                    -> Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.TextFiles, Toolkit.TextSearch
   Toolkit.FileWatching                  -> Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.LocalPaths, Logging
   Toolkit.Operations                    -> Toolkit.AsyncCoordination

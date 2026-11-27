@@ -7,6 +7,30 @@ public sealed partial class PublicSurfaceGuardTests
 	private static readonly AllowList s_unconsumedTypes = new(
 		"unconsumed public types",
 
+		("Toolkit.Windowing.Wpf: WindowCloseGateExtensions", "scenario: A WPF host holds its main window open for a review of unsaved work through AttachCloseGate (WindowingGuide)."),
+
+		("Toolkit.QuickPick: InMemoryQuickPickRecentStore", "scenario: Several quick pick controllers of one host share their recent items for the life of the process through one instance (QuickPickGuide)."),
+
+		("Toolkit.Windowing.Avalonia: WindowCloseGateExtensions", "scenario: An Avalonia host holds its main window open for a review of unsaved work through AttachCloseGate (WindowingGuide)."),
+
+		("Toolkit.QuickPick.Wpf: QuickPickRowList", "scenario: A host restyles the rows and the list of a quick pick box with a style or a control theme for this type (QuickPickGuide)."),
+
+		("Toolkit.QuickPick.Avalonia: QuickPickRowList", "scenario: A host restyles the rows and the list of a quick pick box with a style or a control theme for this type (QuickPickGuide)."),
+
+		("Toolkit.AsyncCoordination: ImmediateProgress", "scenario: A host that wants the reports of an operation in order, on the reporting thread, passes it where Progress would post them (AsyncCoordinationGuide)."),
+
+		("Toolkit.FileOperations: ArchiveExtractionOptions", "scenario: A host that unpacks a downloaded engine or a plugin trims a prefix and filters the entries through this record (FileOperationsGuide)."),
+
+		("Toolkit.FileOperations: ArchiveExtractionProgress", "scenario: A host shows the progress of an extraction from the reports it passes to the extractor (FileOperationsGuide)."),
+
+		("Toolkit.FileOperations: ArchiveExtractionResult", "scenario: A host reads how many files an extraction wrote and skipped from the result of the extractor (FileOperationsGuide)."),
+
+		("Toolkit.FileOperations: ArchiveExtractor", "scenario: A host unpacks a zip archive into a folder without letting an entry escape it (FileOperationsGuide)."),
+
+		("Toolkit.FileOperations: ConfinedPath", "scenario: A host that unpacks another format resolves the entry paths with the same confinement rule (FileOperationsGuide)."),
+
+		("Toolkit.FileOperations: ShellRecycleBin", "scenario: A Windows host sends a deleted file or folder to the recycle bin and never deletes permanently (FileOperationsGuide)."),
+
 		(
 			"Toolkit.TreeList: ITreeListDecorationSource",
 			"scenario: A host with a version control status or the problems of a file decorates the rows of a file tree by path, with a color kind, a badge and a tooltip that repaint with no reload (TreeListGuide)."

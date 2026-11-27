@@ -1,0 +1,246 @@
+using System.IO.Compression;
+using Nickelony.Toolkit.AtomicFiles;
+
+namespace Nickelony.Toolkit.FileOperations;
+
+/// <summary>
+/// Extracts zip entries into a folder, confined to that folder, asynchronously, with progress and cancellation.
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Every target path is resolved by <see cref="ConfinedPath.Resolve"/> before anything is written, so an archive with an entry
+/// that escapes the folder extracts nothing at all, and not even the folder is created for it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Each file is staged beside its target and published by <see cref="AtomicFileWriter"/>, so a cancellation or a failure
+/// (a damaged entry, a full disk) leaves the file that was there, or no file, and never a half-written one. The entry keeps
+/// its modification time.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A file entry that would replace the target folder itself is refused with the rest, before anything is written.
+/// </description>
+/// </item>
+/// </list>
+/// </remarks>
+public sealed class ArchiveExtractor
+{
+	private readonly AtomicFileWriter _writer;
+
+	/// <summary>Creates an extractor that publishes through an atomic writer on the local file system.</summary>
+	public ArchiveExtractor()
+		: this(new AtomicFileWriter()) { }
+
+	/// <summary>Creates an extractor that publishes through the given writer.</summary>
+	/// <param name="writer">The writer that stages and publishes each file.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+	public ArchiveExtractor(AtomicFileWriter writer)
+	{
+		ArgumentNullException.ThrowIfNull(writer);
+		_writer = writer;
+	}
+
+	/// <summary>Extracts the entries of already opened archives into a folder.</summary>
+	/// <param name="entries">The entries, which stay valid until the call returns; the caller disposes their archive.</param>
+	/// <param name="targetDirectory">The folder to extract into, which is created when it is absent.</param>
+	/// <param name="options">How to write the entries, or <see langword="null"/> for <see cref="ArchiveExtractionOptions.Default"/>.</param>
+	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
+	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
+	/// <returns>What was written.</returns>
+	/// <exception cref="InvalidDataException">An entry would be written outside the folder, or a file entry would replace the folder.</exception>
+	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
+	/// <exception cref="IOException">A file could not be written.</exception>
+	/// <exception cref="UnauthorizedAccessException">The system refused to write a file.</exception>
+	/// <remarks>
+	/// A cancellation or a failure keeps the files that were extracted before it; the file in progress is not left partial.
+	/// </remarks>
+	public async Task<ArchiveExtractionResult> ExtractAsync(
+		IEnumerable<ZipArchiveEntry> entries,
+		string targetDirectory,
+		ArchiveExtractionOptions? options = null,
+		IProgress<ArchiveExtractionProgress>? progress = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(entries);
+		ArgumentException.ThrowIfNullOrWhiteSpace(targetDirectory);
+
+		options ??= ArchiveExtractionOptions.Default;
+
+		List<PlannedEntry> plan = Plan(entries, targetDirectory, options);
+
+		cancellationToken.ThrowIfCancellationRequested();
+
+		_ = Directory.CreateDirectory(targetDirectory);
+
+		int written = 0;
+		int skipped = 0;
+		int folders = 0;
+		int processed = 0;
+
+		foreach (PlannedEntry planned in plan)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			if (planned.TargetPath is not null)
+			{
+				if (planned.IsDirectory)
+				{
+					_ = Directory.CreateDirectory(planned.TargetPath);
+					folders++;
+				}
+				else if (await ExtractFileAsync(planned.Entry, planned.TargetPath, options.Overwrite, cancellationToken).ConfigureAwait(false))
+				{
+					written++;
+				}
+				else
+				{
+					skipped++;
+				}
+			}
+
+			processed++;
+			progress?.Report(new ArchiveExtractionProgress(processed, plan.Count, planned.Entry.FullName));
+		}
+
+		return new ArchiveExtractionResult(written, skipped, folders);
+	}
+
+	/// <summary>Opens zip files, extracts all their entries into a folder, and disposes them.</summary>
+	/// <param name="archivePaths">The zip files, extracted in order, so an entry of a later file replaces one of an earlier file.</param>
+	/// <param name="targetDirectory">The folder to extract into, which is created when it is absent.</param>
+	/// <param name="options">How to write the entries, or <see langword="null"/> for <see cref="ArchiveExtractionOptions.Default"/>.</param>
+	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
+	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
+	/// <returns>What was written.</returns>
+	/// <exception cref="InvalidDataException">A file is not a valid zip file, or an entry is refused as <see cref="ExtractAsync"/> says.</exception>
+	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
+	public async Task<ArchiveExtractionResult> ExtractArchivesAsync(
+		IReadOnlyList<string> archivePaths,
+		string targetDirectory,
+		ArchiveExtractionOptions? options = null,
+		IProgress<ArchiveExtractionProgress>? progress = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(archivePaths);
+		ArgumentException.ThrowIfNullOrWhiteSpace(targetDirectory);
+
+		var archives = new List<ZipArchive>();
+
+		try
+		{
+			foreach (string path in archivePaths)
+				archives.Add(OpenArchive(path));
+
+			return await ExtractAsync(
+					archives.SelectMany(static archive => archive.Entries),
+					targetDirectory,
+					options,
+					progress,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+		}
+		finally
+		{
+			foreach (ZipArchive archive in archives)
+				archive.Dispose();
+		}
+	}
+
+	private static ZipArchive OpenArchive(string path)
+	{
+		var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+		try
+		{
+			return new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
+		}
+		catch (InvalidDataException exception)
+		{
+			stream.Dispose();
+
+			throw new InvalidDataException($"The archive '{Path.GetFileName(path)}' is not a valid zip file: {exception.Message}", exception);
+		}
+	}
+
+	private static List<PlannedEntry> Plan(IEnumerable<ZipArchiveEntry> entries, string targetDirectory, ArchiveExtractionOptions options)
+	{
+		var plan = new List<PlannedEntry>();
+
+		foreach (ZipArchiveEntry entry in entries)
+		{
+			string relativePath = TrimSubPath(entry.FullName, options.SubPathToTrim);
+			bool isExtracted = !string.IsNullOrEmpty(relativePath) && (options.ShouldExtract?.Invoke(relativePath) ?? true);
+			string? targetPath = isExtracted ? PlanTarget(entry, targetDirectory, relativePath) : null;
+
+			plan.Add(new PlannedEntry(entry, targetPath, IsDirectory(entry)));
+		}
+
+		return plan;
+	}
+
+	// A folder entry can be the target folder itself ("./"); a file entry cannot, because it would replace the folder.
+	private static string PlanTarget(ZipArchiveEntry entry, string targetDirectory, string relativePath)
+	{
+		string fullPath = ConfinedPath.Resolve(targetDirectory, relativePath);
+		string target = LocalPath.Normalize(targetDirectory);
+
+		if (!IsDirectory(entry) && string.Equals(fullPath, target, LocalPathComparisonPolicy.ForCurrentPlatform.Comparison))
+			throw new InvalidDataException($"The archive entry '{relativePath}' is a file that would replace the target folder '{target}'.");
+
+		return fullPath;
+	}
+
+	private static bool IsDirectory(ZipArchiveEntry entry) => entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\');
+
+	private static string TrimSubPath(string fullPath, string? subPathToTrim)
+	{
+		if (string.IsNullOrEmpty(subPathToTrim))
+			return fullPath;
+
+		if (fullPath.StartsWith(subPathToTrim, StringComparison.OrdinalIgnoreCase))
+			return fullPath[subPathToTrim.Length..];
+
+		// The entry is outside of the prefix, so only its file name is kept.
+		return Path.GetFileName(fullPath);
+	}
+
+	// Returns false when the file was left alone.
+	private async Task<bool> ExtractFileAsync(ZipArchiveEntry entry, string targetPath, bool overwrite, CancellationToken cancellationToken)
+	{
+		if (!overwrite && File.Exists(targetPath))
+			return false;
+
+		if (Path.GetDirectoryName(targetPath) is { Length: > 0 } folder)
+			_ = Directory.CreateDirectory(folder);
+
+		AtomicWriteResult result = await _writer
+			.WriteStreamAsync(
+				targetPath,
+				async (staged, token) =>
+				{
+					Stream source = entry.Open();
+					await using (source.ConfigureAwait(false))
+					{
+						await source.CopyToAsync(staged, token).ConfigureAwait(false);
+					}
+				},
+				new AtomicWriteOptions { LastWriteTimeUtc = entry.LastWriteTime.UtcDateTime },
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		result.ThrowIfNotWritten(targetPath, cancellationToken);
+
+		return true;
+	}
+
+	private sealed record PlannedEntry(ZipArchiveEntry Entry, string? TargetPath, bool IsDirectory);
+}

@@ -23,12 +23,12 @@ internal static class ShellRecycleBinInterop
 	internal static void MoveToRecycleBin(string path)
 	{
 		var operation = (IFileOperation)new FileOperation();
-		var sink = new RecycleOnlySink();
+		var observer = new RecycleOnlyObserver();
 
 		try
 		{
 			operation.SetOperationFlags(OperationFlags);
-			operation.Advise(sink, out uint cookie);
+			operation.Advise(observer, out uint cookie);
 
 			Guid shellItemId = typeof(IShellItem).GUID;
 
@@ -36,17 +36,17 @@ internal static class ShellRecycleBinInterop
 
 			try
 			{
-				operation.DeleteItem(item, sink: null);
+				operation.DeleteItem(item, observer: null);
 
 				int result = operation.PerformOperations();
 				bool aborted = operation.GetAnyOperationsAborted();
 
 				operation.Unadvise(cookie);
 
-				if (sink.WouldDeletePermanently)
+				if (observer.WouldDeletePermanently)
 					throw new IOException($"The item '{path}' cannot be moved into the recycle bin of its drive, so it was left as it is.");
 
-				int error = Math.Min(result, sink.DeleteResult);
+				int error = Math.Min(result, observer.DeleteResult);
 
 				if (error < 0 || aborted)
 				{
@@ -75,11 +75,11 @@ internal static class ShellRecycleBinInterop
 
 	// Stops the operation before the shell deletes an item that it cannot recycle, and keeps the error of a delete that failed.
 	[ComVisible(true)]
-	private sealed class RecycleOnlySink : IFileOperationProgressSink
+	private sealed class RecycleOnlyObserver : IFileOperationProgressObserver
 	{
-		public bool WouldDeletePermanently { get; private set; }
+		internal bool WouldDeletePermanently { get; private set; }
 
-		public int DeleteResult { get; private set; }
+		internal int DeleteResult { get; private set; }
 
 		public int PreDeleteItem(uint flags, nint item)
 		{
@@ -143,7 +143,7 @@ internal static class ShellRecycleBinInterop
 	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 	private interface IFileOperation
 	{
-		void Advise(IFileOperationProgressSink sink, out uint cookie);
+		void Advise(IFileOperationProgressObserver observer, out uint cookie);
 
 		void Unadvise(uint cookie);
 
@@ -161,19 +161,19 @@ internal static class ShellRecycleBinInterop
 
 		void ApplyPropertiesToItems([MarshalAs(UnmanagedType.IUnknown)] object items);
 
-		void RenameItem(IShellItem item, [MarshalAs(UnmanagedType.LPWStr)] string newName, IFileOperationProgressSink? sink);
+		void RenameItem(IShellItem item, [MarshalAs(UnmanagedType.LPWStr)] string newName, IFileOperationProgressObserver? observer);
 
 		void RenameItems([MarshalAs(UnmanagedType.IUnknown)] object items, [MarshalAs(UnmanagedType.LPWStr)] string newName);
 
-		void MoveItem(IShellItem item, IShellItem destination, [MarshalAs(UnmanagedType.LPWStr)] string? newName, IFileOperationProgressSink? sink);
+		void MoveItem(IShellItem item, IShellItem destination, [MarshalAs(UnmanagedType.LPWStr)] string? newName, IFileOperationProgressObserver? observer);
 
 		void MoveItems([MarshalAs(UnmanagedType.IUnknown)] object items, IShellItem destination);
 
-		void CopyItem(IShellItem item, IShellItem destination, [MarshalAs(UnmanagedType.LPWStr)] string? copyName, IFileOperationProgressSink? sink);
+		void CopyItem(IShellItem item, IShellItem destination, [MarshalAs(UnmanagedType.LPWStr)] string? copyName, IFileOperationProgressObserver? observer);
 
 		void CopyItems([MarshalAs(UnmanagedType.IUnknown)] object items, IShellItem destination);
 
-		void DeleteItem(IShellItem item, IFileOperationProgressSink? sink);
+		void DeleteItem(IShellItem item, IFileOperationProgressObserver? observer);
 
 		void DeleteItems([MarshalAs(UnmanagedType.IUnknown)] object items);
 
@@ -182,7 +182,7 @@ internal static class ShellRecycleBinInterop
 			uint attributes,
 			[MarshalAs(UnmanagedType.LPWStr)] string name,
 			[MarshalAs(UnmanagedType.LPWStr)] string? templateName,
-			IFileOperationProgressSink? sink
+			IFileOperationProgressObserver? observer
 		);
 
 		[PreserveSig]
@@ -195,7 +195,7 @@ internal static class ShellRecycleBinInterop
 	[ComImport]
 	[Guid("04b0f1a7-9490-44bc-96e1-4296a31252e2")]
 	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-	private interface IFileOperationProgressSink
+	private interface IFileOperationProgressObserver
 	{
 		[PreserveSig]
 		int StartOperations();

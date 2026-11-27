@@ -465,6 +465,16 @@ public sealed class QuickPickBoxTests
 		Assert.AreEqual(Colors.Magenta, ColorOf((Brush?)Lookup(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundHover)));
 	}
 
+	[TestMethod]
+	public void TheList_OfTheDefaultTemplate_IsTheRowListOfThePackage()
+	{
+		var box = new QuickPickBox();
+
+		using IDisposable scope = TestHost.Realize(box);
+
+		Assert.IsInstanceOfType<QuickPickRowList>(box.List);
+	}
+
 #if !AVALONIA
 	[TestMethod]
 	public void TheRowList_HasAStyleOfItsOwn_SoTheImplicitListBoxStyleOfAHostDoesNotReachIt()

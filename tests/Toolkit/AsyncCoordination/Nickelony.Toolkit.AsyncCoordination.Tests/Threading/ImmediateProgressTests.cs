@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.AsyncCoordination.Tests.Threading;
+namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>Covers the progress that reports on the calling thread: no hop, no reordering, no swallowed fault.</summary>
 [TestClass]

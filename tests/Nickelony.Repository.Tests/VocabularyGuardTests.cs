@@ -22,6 +22,8 @@ public sealed class VocabularyGuardTests
 		"concept nouns",
 
 		[
+			.. Nouns("The recycle bin of Windows, named as the system names it, which no table word names.", "Bin"),
+
 			.. Nouns(
 				"The specification's own name for the structure or value that the type models (N4).",
 				"Annotation",

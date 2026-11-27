@@ -119,6 +119,34 @@ item that the bin cannot take, ends as an `IOException` and the item stays where
 from the drive type, and `RecycleAsync` runs the call off the calling thread. A participant sees a trashed delete as a `Delete` step with
 `ToTrash` set, and its undo as a `Restore` step.
 
+## Extracting a zip archive
+
+`ArchiveExtractor` writes the entries of zip archives into a folder and never outside it.
+
+```csharp
+var extractor = new ArchiveExtractor();
+
+ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
+    [@"C:\Downloads\engine.zip"],
+    @"C:\Engines\Current",
+    new ArchiveExtractionOptions { SubPathToTrim = "Engine/Bin/" },
+    progress,
+    cancellationToken);
+```
+
+- **Every path is resolved before anything is written.** `ConfinedPath.Resolve` refuses a rooted path, a drive-relative
+  path such as `C:rel`, a colon (an alternate data stream) and a path that climbs out of the folder, with an
+  `InvalidDataException`; then an archive with one bad entry extracts nothing, and the folder is not even created.
+- **A file is published whole or not at all.** Each entry is staged beside its target and published by
+  `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the
+  file that was there, or none. Files extracted before the failure stay.
+- **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `SubPathToTrim` and
+  `ShouldExtract` pick and rename entries before the path check.
+- **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
+  the entry, skipped entries included, and `ArchiveExtractionResult` counts the files written and skipped and the folders created.
+- **Later archives win.** `ExtractArchivesAsync` extracts in the order given, so an entry of a later file replaces one of an
+  earlier file.
+
 ## Undo
 
 `FileOperationService.History` is an `UndoHistory` of [`Nickelony.Toolkit.Undo`](UndoGuide.md), the one history type of

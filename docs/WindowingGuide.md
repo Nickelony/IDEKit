@@ -94,7 +94,8 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 
 `WindowCloseGate` lets a window close only after an asynchronous question and an asynchronous stop, such as a review of
 unsaved documents followed by the end of the sessions the window hosts. `AttachCloseGate` of each adapter hooks it to the
-closing event of a window.
+closing event of a window, as an extension of `WindowCloseGateExtensions`. A `WindowCloseReason` tells the gate a close of the
+user from the end of the system session.
 
 ```csharp
 WindowCloseGate gate = window.AttachCloseGate(
@@ -106,6 +107,9 @@ WindowCloseGate gate = window.AttachCloseGate(
 - **The first close is canceled.** The gate awaits the question without a nested message pump, runs the stop when the
   question was agreed, and closes the window again from a posted action, because a close that starts inside the first
   close is undone by its cancellation.
+- **`WindowCloseGateOptions` holds the delegates of one window.** The adapters fill it from the arguments of `AttachCloseGate`; a
+  host with another UI framework builds it with its own `Post` and `Close` and calls `WindowCloseGate.Intercept` from its
+  closing handler.
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
 - **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
   asynchronous question, so `hasUnsavedWork` returning `false` lets the window close at once; with unsaved work, or
