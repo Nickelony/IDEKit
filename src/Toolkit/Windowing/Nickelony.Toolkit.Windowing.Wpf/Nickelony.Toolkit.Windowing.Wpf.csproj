@@ -11,4 +11,8 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Windowing.Wpf.Tests" />
+	</ItemGroup>
 </Project>

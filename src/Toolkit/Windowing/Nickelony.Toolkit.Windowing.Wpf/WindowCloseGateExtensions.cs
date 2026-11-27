@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 
 namespace Nickelony.Toolkit.Windowing.Wpf;
@@ -23,7 +24,9 @@ public static class WindowCloseGateExtensions
 	/// </exception>
 	/// <remarks>
 	/// The gate listens to <see cref="Window.Closing"/> and to <see cref="Application.SessionEnding"/>, and
-	/// posts the final close to the dispatcher of the window.
+	/// posts the final close to the dispatcher of the window. WPF closes its windows at the end of the session whether or
+	/// not a close is canceled, so the gate cancels the end of the session instead while it asks, and the user starts the
+	/// end of the session again once the window closed.
 	/// </remarks>
 	public static WindowCloseGate AttachCloseGate(
 		this Window window,
@@ -48,22 +51,33 @@ public static class WindowCloseGateExtensions
 			}
 		);
 
-		bool isSessionEnding = false;
-
 		window.Closing += (_, e) =>
 		{
-			WindowCloseReason reason = isSessionEnding ? WindowCloseReason.SessionEnding : WindowCloseReason.Normal;
-
-			if (!gate.Intercept(reason))
+			if (!gate.Intercept(WindowCloseReason.Normal))
 				e.Cancel = true;
 		};
 
 		if (Application.Current is { } application)
 		{
-			application.SessionEnding += (_, e) => isSessionEnding = !e.Cancel;
-			window.Closed += (_, _) => isSessionEnding = false;
+			void HandleSessionEnding(object sender, SessionEndingCancelEventArgs e) => DecideSessionEnd(gate, e);
+
+			// The application outlives the window, so the window leaves the event once it is closed.
+			application.SessionEnding += HandleSessionEnding;
+			window.Closed += (_, _) => application.SessionEnding -= HandleSessionEnding;
 		}
 
 		return gate;
+	}
+
+	// WPF closes its windows at the end of the session without honoring a canceled close, so the gate decides on the end of the session
+	// itself: with nothing unsaved the session ends and the window closes, and otherwise the end of the session is canceled while the
+	// question runs.
+	internal static void DecideSessionEnd(WindowCloseGate gate, CancelEventArgs e)
+	{
+		if (e.Cancel)
+			return;
+
+		if (!gate.Intercept(WindowCloseReason.SessionEnding))
+			e.Cancel = true;
 	}
 }

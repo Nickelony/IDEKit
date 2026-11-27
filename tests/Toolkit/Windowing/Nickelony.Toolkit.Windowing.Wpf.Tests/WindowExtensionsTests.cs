@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -321,6 +322,88 @@ public sealed class WindowExtensionsTests
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).AttachCloseGate(() => Task.FromResult(true)));
 		Assert.ThrowsExactly<ArgumentNullException>(() => NewWindow().AttachCloseGate(null!));
+	}
+
+	[TestMethod]
+	public void DecideSessionEnd_WithUnsavedWork_CancelsTheEndOfTheSessionWhileItAsks()
+	{
+		Window window = NewWindow();
+		var answer = new TaskCompletionSource<bool>();
+		int questions = 0;
+		bool closed = false;
+
+		window.Closed += (_, _) => closed = true;
+
+		WindowCloseGate gate = window.AttachCloseGate(
+			() =>
+			{
+				questions++;
+
+				return answer.Task;
+			},
+			hasUnsavedWork: static () => true
+		);
+
+		var sessionEnd = new CancelEventArgs();
+
+		WindowCloseGateExtensions.DecideSessionEnd(gate, sessionEnd);
+
+		// WPF would close the window without honoring a canceled close, so the end of the session is what waits for the answer.
+		Assert.IsTrue(sessionEnd.Cancel);
+		Assert.AreEqual(1, questions);
+		Assert.IsTrue(gate.IsClosing);
+
+		answer.SetResult(true);
+		PumpUntil(() => closed);
+
+		Assert.IsTrue(closed, "The window closes once the question was agreed.");
+	}
+
+	[TestMethod]
+	public void DecideSessionEnd_WithNothingUnsaved_LetsTheSessionEndWithoutAQuestion()
+	{
+		Window window = NewWindow();
+		int questions = 0;
+
+		WindowCloseGate gate = window.AttachCloseGate(
+			() =>
+			{
+				questions++;
+
+				return Task.FromResult(true);
+			},
+			hasUnsavedWork: static () => false
+		);
+
+		var sessionEnd = new CancelEventArgs();
+
+		WindowCloseGateExtensions.DecideSessionEnd(gate, sessionEnd);
+
+		Assert.IsFalse(sessionEnd.Cancel);
+		Assert.AreEqual(0, questions);
+		Assert.IsTrue(gate.IsStopped, "The close that ends the session goes through.");
+	}
+
+	[TestMethod]
+	public void DecideSessionEnd_ThatAnotherHandlerCanceled_AsksNothing()
+	{
+		Window window = NewWindow();
+		int questions = 0;
+
+		WindowCloseGate gate = window.AttachCloseGate(() =>
+		{
+			questions++;
+
+			return Task.FromResult(true);
+		});
+
+		var sessionEnd = new CancelEventArgs(cancel: true);
+
+		WindowCloseGateExtensions.DecideSessionEnd(gate, sessionEnd);
+
+		Assert.IsTrue(sessionEnd.Cancel);
+		Assert.AreEqual(0, questions);
+		Assert.IsFalse(gate.IsClosing);
 	}
 
 	private static void PumpUntil(Func<bool> done)

@@ -11,7 +11,8 @@ public enum WindowCloseReason
 
 	/// <summary>
 	/// The operating system ends the session, such as a logoff or a shutdown. The system does not wait for an
-	/// asynchronous question, so a gate answers it without one.
+	/// asynchronous question, so a gate lets the window close at once when nothing is unsaved; otherwise it asks, and the
+	/// window holds up the end of the session until the user answers.
 	/// </summary>
 	SessionEnding = 1,
 }
