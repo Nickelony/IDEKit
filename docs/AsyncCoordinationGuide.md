@@ -32,6 +32,11 @@ ends the thread and the process, as on a UI thread; an `Invoke` callback's excep
 `SynchronizationContextDispatcher` and `DedicatedThreadDispatcher` follow the shutdown rule of
 [`IUiDispatcher`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Threading/IUiDispatcher.cs).
 
+`ImmediateProgress<T>` is the `IProgress<T>` that calls its handler on the thread that reports, before `Report` returns.
+`Progress<T>` posts each report to a synchronization context or the thread pool, so reports can arrive out of order and
+after the operation has ended; use `ImmediateProgress<T>` where the order or the timing of the handler matters, and
+marshal to the UI thread inside the handler.
+
 ## Request coordination
 
 `LatestRequestGate` publishes a result only while its request is still the newest and no `Invalidate`

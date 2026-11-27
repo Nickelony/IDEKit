@@ -109,6 +109,9 @@ Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.InvokeAsync(System.A
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.VerifyAccess() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.ImmediateProgress<T>
+Nickelony.Toolkit.AsyncCoordination.Threading.ImmediateProgress<T>.ImmediateProgress(System.Action<T>! handler) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.ImmediateProgress<T>.Report(T value) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.CheckAccess() -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Invoke(System.Action! callback) -> void

@@ -63,6 +63,8 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 - **`DedicatedThreadDispatcher` owns a thread for a host that has none to marshal to.** A console host or a test
   creates it, passes it to the component that wants an `IUiDispatcher`, and disposes it to stop the thread after the
   work queued before the call runs.
+- **`ImmediateProgress<T>` reports on the calling thread.** `Progress<T>` posts each report, so reports can reorder and
+  arrive after the operation ends; this type calls its handler before `Report` returns, in order.
 - **A WPF or Avalonia host takes its dispatcher from an adapter package.** It takes `UiDispatcher` from
   `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, and any other host
   implements `IUiDispatcher` over its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.
