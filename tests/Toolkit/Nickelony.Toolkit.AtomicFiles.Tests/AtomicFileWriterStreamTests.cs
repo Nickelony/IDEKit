@@ -82,6 +82,32 @@ public sealed class AtomicFileWriterStreamTests
 	}
 
 	[TestMethod]
+	public async Task WriteStreamAsync_ACallbackFaultWithTheCodeOfAnUnmovedReplacement_PublishesNothing()
+	{
+		const int UnableToMoveReplacement = unchecked((int)0x80070498);
+
+		using var temp = new TemporaryFolder();
+		string destination = temp.GetFilePath("created.txt");
+
+		// The code is the one that a replace reports when it left the staged file unmoved, and a free destination with a staged file
+		// beside it looks the same, but the content is partial, so the write fails instead of moving the staged file into place.
+		AtomicWriteResult result = await new AtomicFileWriter().WriteStreamAsync(
+			destination,
+			async (stream, token) =>
+			{
+				await stream.WriteAsync("partial"u8.ToArray(), token);
+				throw new IOException("The source broke.", UnableToMoveReplacement);
+			},
+			cancellationToken: Token
+		);
+
+		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
+		Assert.AreEqual("The source broke.", result.Exception?.Message);
+		Assert.IsFalse(File.Exists(destination));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
 	public async Task WriteStreamAsync_WhenTheCallbackThrowsAnotherException_PropagatesItAndRemovesTheStagedFile()
 	{
 		using var temp = new TemporaryFolder();

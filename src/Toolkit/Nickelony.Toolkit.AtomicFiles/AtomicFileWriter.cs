@@ -263,7 +263,7 @@ public sealed class AtomicFileWriter
 			// A move onto a destination that another writer created meanwhile published nothing and left that writer's file intact.
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception.InnerException);
 		}
-		catch (IOException exception) when (LeftTheReplacementUnmoved(exception, publishPath, stagedPath))
+		catch (IOException exception) when (publishStarted && LeftTheReplacementUnmoved(exception, publishPath, stagedPath))
 		{
 			(AtomicWriteResult result, keepsStagedFile, keepsBackupFile) = await PublishUnmovedReplacementAsync(
 					stagedPath,
