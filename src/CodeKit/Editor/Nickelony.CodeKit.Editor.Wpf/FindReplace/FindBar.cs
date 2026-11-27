@@ -275,9 +275,9 @@ public partial class FindBar : Control
 		FindBarLabels labels = Labels;
 		var menu = new ContextMenu { PlacementTarget = anchor, Placement = PlacementMode.Bottom };
 
-		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, CanStep, () => _ = FindNextAsync()));
-		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, CanStep, () => _ = FindPreviousAsync()));
-		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, CanFindAll, () => _ = FindAllAsync()));
+		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, CanStep, () => RunFromInput(FindNextAsync())));
+		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, CanStep, () => RunFromInput(FindPreviousAsync())));
+		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, CanFindAll, () => RunFromInput(FindAllAsync())));
 
 		OpenMenu(menu);
 	}

@@ -35,6 +35,9 @@ public sealed class FindBarHostTests
 
 		public bool StepResult { get; set; }
 
+		// A step that has not ended yet, as a host that is still opening the next document has.
+		public Task<bool>? PendingStep { get; set; }
+
 		public int ReplaceResult { get; set; } = 7;
 
 		public List<(FindScopeKind Kind, FindBarState State, bool Forward)> Steps { get; } = [];
@@ -51,7 +54,7 @@ public sealed class FindBarHostTests
 		{
 			Steps.Add((kind, state, forward));
 
-			return Task.FromResult(StepResult);
+			return PendingStep ?? Task.FromResult(StepResult);
 		}
 
 		public Task FindAllAsync(FindScopeKind kind, FindBarState state, TextRange? range)
@@ -342,6 +345,58 @@ public sealed class FindBarHostTests
 			Assert.IsTrue(forward);
 			Assert.AreEqual(new FindQuery("foo"), state.Query);
 			Assert.AreEqual(last, editor.SelectionStart, "The selection stays where the host takes over.");
+		}
+	}
+
+	[TestMethod]
+	public async Task FindNextAsync_WhileTheHostStillOpensTheNextDocument_LeavesTheHostAndTheSelectionAlone()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var pending = new TaskCompletionSource<bool>();
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { PendingStep = pending.Task };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "x";
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			int last = Sections.LastIndexOf("foo", StringComparison.Ordinal);
+
+			editor.Select(last, 3);
+
+			Task<bool> running = bar.FindNextAsync();
+
+			Task<bool> next = bar.FindNextAsync();
+			Task<bool> previous = bar.FindPreviousAsync();
+			Task<bool> replaceCurrent = bar.ReplaceCurrentAsync();
+			Task<int> replaceAll = bar.ReplaceAllAsync();
+			Task findAll = bar.FindAllAsync();
+
+			Assert.IsFalse(running.IsCompleted);
+			Assert.IsTrue(
+				next.IsCompleted && previous.IsCompleted && replaceCurrent.IsCompleted && replaceAll.IsCompleted && findAll.IsCompleted,
+				"A call while the host runs returns at once."
+			);
+
+			Assert.IsFalse(await next);
+			Assert.IsFalse(await previous);
+			Assert.IsFalse(await replaceCurrent);
+			Assert.AreEqual(0, await replaceAll);
+
+			Assert.HasCount(1, host.Steps);
+			Assert.IsEmpty(host.FindAlls);
+			Assert.IsEmpty(host.ReplaceAlls);
+			Assert.AreEqual(last, editor.SelectionStart, "A step while the host runs leaves the selection of the document that the user is leaving.");
+			Assert.AreEqual(Sections, editor.Document.Text, "A replacement while the host runs replaces nothing.");
+
+			pending.SetResult(true);
+
+			Assert.IsTrue(await running);
+			Assert.IsTrue(await bar.FindNextAsync(), "The bar calls the host again once its call ended.");
+			Assert.HasCount(2, host.Steps);
 		}
 	}
 

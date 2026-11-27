@@ -22,6 +22,18 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </description>
 /// </item>
 /// <item><description>The members run on the thread of the editor.</description></item>
+/// <item>
+/// <description>
+/// A bar calls one member that returns a task at a time, and drops a key or a click that would call the host while one runs,
+/// so no member is called again before its task completes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A fault of a call that a key, a button or a menu item started reaches the unhandled-exception path of the dispatcher, and
+/// a fault of a call that a member of the bar started reaches the caller of that member.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public interface IFindHost

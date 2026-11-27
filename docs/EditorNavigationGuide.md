@@ -127,7 +127,10 @@ implements:
   matches where it lists results, and asks the user first.
 
 `FindNextAsync`, `FindPreviousAsync`, `FindAllAsync`, `ReplaceCurrentAsync` and `ReplaceAllAsync` are the members that
-reach the host. `FindNext` and `ReplaceAll` stay inside the document.
+reach the host. `FindNext` and `ReplaceAll` stay inside the document. The bar runs one call of the host at a time: a
+key, a click or a call that would reach the host while one runs does nothing, and a member that returns a result returns
+`false` or zero then. A fault of a call that a key or a click started reaches the unhandled-exception path of the
+dispatcher.
 
 ### History and width
 

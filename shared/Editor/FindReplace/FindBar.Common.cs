@@ -198,6 +198,7 @@ public partial class FindBar
 	private FindHistory _searchHistory = new();
 	private FindHistory _replaceHistory = new();
 	private readonly HistoryListener _historyListener;
+	private bool _isHostCallRunning;
 	private IFindHost? _host;
 	private List<FindScopeItem> _scopeItems = [];
 
@@ -926,21 +927,30 @@ public partial class FindBar
 	/// Selects the next match after the selection; when the scope spans documents and no match follows in this document,
 	/// the host opens the next document that has one, and when no other document has one the search wraps in this document.
 	/// </summary>
-	/// <returns><see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>, also
+	/// while a call of the host runs, which leaves the selection alone.
+	/// </returns>
 	public Task<bool> FindNextAsync() => StepAsync(forward: true);
 
 	/// <summary>
 	/// Selects the previous match before the selection, and moves to the previous document that has one as
 	/// <see cref="FindNextAsync"/> moves to the next.
 	/// </summary>
-	/// <returns><see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>, also
+	/// while a call of the host runs, which leaves the selection alone.
+	/// </returns>
 	public Task<bool> FindPreviousAsync() => StepAsync(forward: false);
 
 	/// <summary>Lists every match of the scope where the <see cref="Host"/> lists results.</summary>
-	/// <returns>A task that completes when the host listed them; it completes at once while the bar has no host or no query.</returns>
+	/// <returns>
+	/// A task that completes when the host listed them; it completes at once while the bar has no host or no query, or while a
+	/// call of the host runs.
+	/// </returns>
 	public async Task FindAllAsync()
 	{
-		if (Host is not { } host)
+		if (Host is not { } host || _isHostCallRunning)
 			return;
 
 		if (!IsOpen)
@@ -954,8 +964,34 @@ public partial class FindBar
 
 		TextRange? range = Scope is FindScopeKind.CurrentBlock or FindScopeKind.Selection ? ReadScope() : null;
 
-		await host.FindAllAsync(Scope, State, range).ConfigureAwait(true);
+		_ = await CallHostAsync(async () =>
+			{
+				await host.FindAllAsync(Scope, State, range).ConfigureAwait(true);
+
+				return true;
+			})
+			.ConfigureAwait(true);
 	}
+
+	// A call of the host can open a document or ask the user, and a key can come again meanwhile, so the bar runs one call of the host at a time
+	// and drops a stroke that arrives while one runs; the members that would call the host again return at once then.
+	private async Task<T> CallHostAsync<T>(Func<Task<T>> call)
+	{
+		_isHostCallRunning = true;
+
+		try
+		{
+			return await call().ConfigureAwait(true);
+		}
+		finally
+		{
+			_isHostCallRunning = false;
+		}
+	}
+
+	// A key, a button or a menu item has no caller to take the fault of a call of the host, so the fault reaches the unhandled-exception path of the
+	// dispatcher, as the fault of an event handler does, instead of vanishing with a discarded task.
+	private static async void RunFromInput(Task operation) => await operation.ConfigureAwait(true);
 
 	/// <summary>The query, the replacement, the preserve-case switch and the scope, which a host hands to the bar of another document.</summary>
 	public FindBarState State => new(ReadQuery(), ReplaceInput, PreserveCaseOn, Scope, IsReplaceVisible);
@@ -1020,6 +1056,10 @@ public partial class FindBar
 
 	private async Task<bool> StepAsync(bool forward)
 	{
+		// A step while the host still opens the next document would move the selection of a document that the user is leaving.
+		if (_isHostCallRunning)
+			return false;
+
 		if (!IsOpen)
 			ShowAndSeed(showReplace: false);
 
@@ -1031,8 +1071,13 @@ public partial class FindBar
 		{
 			TextRange selection = ReadSelection();
 
-			if (!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection)) && await host.StepAsync(Scope, State, forward).ConfigureAwait(true))
+			if (
+				!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection))
+				&& await CallHostAsync(() => host.StepAsync(Scope, State, forward)).ConfigureAwait(true)
+			)
+			{
 				return true;
+			}
 		}
 
 		return Step(forward);
@@ -1052,11 +1097,17 @@ public partial class FindBar
 	/// Replaces the current match as <see cref="ReplaceCurrent"/> does, and then goes on to the next match as
 	/// <see cref="FindNextAsync"/> does, so a scope that spans documents moves on to the next document.
 	/// </summary>
-	/// <returns><see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>, also while a call of the host runs,
+	/// which replaces nothing.
+	/// </returns>
 	public async Task<bool> ReplaceCurrentAsync()
 	{
 		if (!ScopeSpansDocuments)
 			return ReplaceCurrent();
+
+		if (_isHostCallRunning)
+			return false;
 
 		bool replaced = ReplaceCurrentCore(advance: false);
 
@@ -1126,7 +1177,7 @@ public partial class FindBar
 	/// Replaces every match of the scope: as <see cref="ReplaceAll"/> does inside one document, and through the <see cref="Host"/> when the scope
 	/// spans documents, which asks the user first.
 	/// </summary>
-	/// <returns>The number of matches that were replaced.</returns>
+	/// <returns>The number of matches that were replaced; zero while a call of the host runs, which replaces nothing.</returns>
 	public async Task<int> ReplaceAllAsync()
 	{
 		if (!IsOpen)
@@ -1135,10 +1186,13 @@ public partial class FindBar
 		if (!ScopeSpansDocuments || Host is not { } host)
 			return ReplaceAll();
 
+		if (_isHostCallRunning)
+			return 0;
+
 		RecordSearch();
 		RecordReplace();
 
-		return await host.ReplaceAllAsync(Scope, State).ConfigureAwait(true);
+		return await CallHostAsync(() => host.ReplaceAllAsync(Scope, State)).ConfigureAwait(true);
 	}
 
 	private bool Step(bool forward)
@@ -1427,16 +1481,16 @@ public partial class FindBar
 
 	private void HandleStepClicked(bool forward)
 	{
-		_ = StepAsync(forward);
+		RunFromInput(StepAsync(forward));
 		FocusQueryBox(selectAll: false);
 	}
 
 	private void HandleReplaceClicked(bool all)
 	{
 		if (all)
-			_ = ReplaceAllAsync();
+			RunFromInput(ReplaceAllAsync());
 		else
-			_ = ReplaceCurrentAsync();
+			RunFromInput(ReplaceCurrentAsync());
 
 		FocusQueryBox(selectAll: false);
 	}
@@ -1623,7 +1677,7 @@ public partial class FindBar
 
 		if (key == Key.F3 && !control && !alt)
 		{
-			_ = StepAsync(forward: !shift);
+			RunFromInput(StepAsync(forward: !shift));
 			return true;
 		}
 
@@ -1662,7 +1716,7 @@ public partial class FindBar
 
 		if (key == Key.Enter && control && alt)
 		{
-			_ = ReplaceAllAsync();
+			RunFromInput(ReplaceAllAsync());
 			return true;
 		}
 
@@ -1673,9 +1727,9 @@ public partial class FindBar
 				return false;
 
 			if (source == KeySourceKind.ReplaceBox)
-				_ = ReplaceCurrentAsync();
+				RunFromInput(ReplaceCurrentAsync());
 			else
-				_ = StepAsync(forward: !shift);
+				RunFromInput(StepAsync(forward: !shift));
 
 			return true;
 		}
