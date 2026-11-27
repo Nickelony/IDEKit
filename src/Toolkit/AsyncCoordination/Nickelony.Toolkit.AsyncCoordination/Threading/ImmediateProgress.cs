@@ -11,7 +11,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// </para>
 /// <para>
 /// The handler runs on the reporting thread, so a handler that touches a UI element marshals itself, and an exception
-/// that it throws reaches the code that reports.
+/// that it throws reaches the code that reports. The order holds for the reports of one thread: reports from several
+/// threads reach the handler at the same time, so a handler that several threads report to synchronizes itself.
 /// </para>
 /// </remarks>
 public sealed class ImmediateProgress<T> : IProgress<T>
