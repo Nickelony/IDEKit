@@ -145,6 +145,39 @@ The risks are what a group of format packages invites:
 - **Parity with Pfim.** A TGA file that Tomb Editor loads through Pfim today must load the same, so the TGA files
   of the games are the test corpus.
 
+### Prior art
+
+Other ecosystems already split image formats this way:
+
+- **Java:** TwelveMonkeys ImageIO ships one artifact per format. It reads PSD fully but writes it only in part,
+  and it reads PCX without writing it.
+- **Go:** `image/png` and `x/image/bmp` register with a shared `image.Decode`.
+- **Rust:** one crate per format, which the `image` crate combines behind feature flags.
+
+In .NET, SharpAstro.Codecs and Sdcb.SimdCodecs have started publishing one package per format with a facade that
+detects the format. Their listings target net10.0, neither lists PCX or PSD, and their maintenance and licences
+are unverified (comparison of 2026-11-29). The SharpAstro facade detects a TGA only by the version 2 footer,
+which is why the core here tries the codecs that the host lists instead of guessing.
+
+The same comparison found that for PNG alone a well-tested codec beats a hand-written one, so `.Png` lands with
+round-trip tests against images from other encoders.
+
+### A filter choice for `RasterImage.Resize`, later
+
+`Resize` picks its filter itself: an area filter when it shrinks and bilinear when it enlarges, in linear light on
+premultiplied alpha.
+
+An additive option could name the filter, with Area as the default, then Bilinear, Mitchell and Lanczos3. It would
+use the separable form, which fits the two passes of tap tables that `Resize` already builds. A radial filter
+(EWA, a windowed jinc) earns its cost only if rotation or perspective transforms ever join, and the scope rule
+keeps them out.
+
+Lanczos needs its results clamped in linear light on premultiplied alpha. Area or Mitchell stays the better
+choice for small icons, where Lanczos rings.
+
+The option is about 100 to 150 lines and its tests, and it waits for a host that enlarges images or shrinks them
+by less than two, where the gain over Area shows.
+
 ### A faster profile for the PNG writer
 Value 35 · S · `Nickelony.Toolkit.Imaging.Png`, or `Nickelony.Toolkit.NativeIcons` until the `Imaging` group
 lands
