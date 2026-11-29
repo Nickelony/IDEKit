@@ -12,8 +12,92 @@ because it then lands before publication or waits for a major version.
 
 ## Leaning yes
 
+### A neutral image file package around RasterImage
+Value 55 · M · `Nickelony.Toolkit.ImageFiles` (a new package)
+
+Source: `Nickelony.Toolkit.NativeIcons` (`RasterImage`, `PngCodec` and the internal PNG and DIB code),
+`TombIDE/TombIDE.Core/Game/ImageDecoder.cs`, `PcxDecoder.cs` and `TgaDecoder.cs`,
+`TombLib/TombLib/Utils/ImageC.cs` (`FromStream`, `IsTga` and `SaveToFile`).
+
+A package with no package reference would read and write image files as a `RasterImage`, in managed code on
+every platform. It takes `RasterImage`, its `Resize` and `PngCodec` out of NativeIcons unchanged, turns the
+internal DIB decoder and writer into a public BMP codec, and adds readers for TGA and PCX. Each decoder reads the
+header first and refuses an image above a pixel bound before it allocates, as `PngCodec.Decode` does. A detector
+names the format from the first bytes and tests TGA last, because TGA has no signature; both hosts write that
+test today.
+
+| Format | Read | Write | Comes from |
+| --- | --- | --- | --- |
+| PNG | Every color type and depth, the palette, `tRNS` and Adam7 | 8-bit RGB for an opaque image, RGBA otherwise | NativeIcons |
+| BMP, and a DIB with no file header | 1 to 32 bits with bit fields; RLE4, RLE8 and the 12-byte OS/2 header are new, because no icon holds them | 24-bit for an opaque image, 32-bit otherwise | The internal DIB code of NativeIcons |
+| TGA | Image types 1, 2, 3, 9, 10 and 11 at 8 to 32 bits, every origin, and the version 2 footer | None | New; TombIDE wraps Pfim today |
+| PCX | 8-bit with the palette at the end, and 24-bit in three planes, run-length coded | None | TombIDE's `PcxDecoder` |
+| PSD, flattened | A later stage: [Read layered image documents as one flattened image](IDEAS.md#read-layered-image-documents-as-one-flattened-image) | None | bzPSD in TombLib today |
+
+JPEG and WEBP stay out. Their decoders are large, they parse untrusted files where a defect is a security bug,
+and SkiaSharp decodes both, which an Avalonia host carries already as its renderer. GIF, and the WMF and EMF
+metafiles that `ImageC` reads through System.Drawing, stay out until a host asks. DDS stays out too: its pixels
+are the block-compressed formats of a GPU, and Pfim, which reads DDS in TombLib today, is managed and runs on
+every platform, so DDS does not hold Tomb Editor to Windows. TombLib keeps Pfim for DDS alone.
+
+NativeIcons keeps the ICO and ICNS codecs, `IconImage`, `IconImageSet`, the executable, bundle and theme writers,
+and the host lookup. It references the new package, because `IconImage.FromPng`, `IconImage.FromBitmap` and
+`IconImage.Decode` name `RasterImage`, so a host of NativeIcons gets it too. An icon bitmap stores its color rows
+and an AND mask under one doubled height; NativeIcons keeps that rule and hands the color rows to the public DIB
+entry. That entry has to be public, because an `InternalsVisibleTo` grant names only a test assembly, and it has
+a second use: the Windows clipboard format `CF_DIB` holds the same bitmap with no file header.
+
+The split of the icon formats, set aside below, named its package `IconFormats` and kept it narrow because the
+PNG code served icons. With PNG and BMP in a package of their own, ICO and ICNS are what that split would move.
+`ImageFiles` pairs with `Nickelony.Toolkit.TextFiles` and names the scope: files in and out, and no image
+processing, which a name such as `Imaging` would invite.
+
+The entry departs from the stance, stated in the set-aside note on `ImageQuantizer`, that the library plans no
+imaging package, and draws the line at codecs instead. Two hosts ask for codecs: TombIDE Core writes TGA and PCX
+decoders of its own and calls SkiaSharp for BMP, and Tomb Editor loads its textures through System.Drawing, which
+runs on Windows only and so blocks an Avalonia port of Tomb Editor. Image processing still has no host that needs
+it from the library, so the quantizer, the filters of `ImageC` and any resampler besides `RasterImage.Resize` stay
+out.
+
+The hosts gain unequally:
+
+- **TombIDE Core gains little.** Its PCX reader and TGA wrapper move out, Pfim leaves Core, the BMP read leaves
+  SkiaSharp with the header check that tells a 32-bit bitmap with alpha, and the 24-bit bitmap writer of
+  `ImageEncoder` becomes a call. SkiaSharp stays for JPEG and WEBP.
+- **TombLib's `ImageC` gains most.** PNG, BMP and TGA, and PSD at the later stage, decode with no System.Drawing,
+  and PNG and BMP save with none. JPEG, GIF and the metafiles are what remain, and an Avalonia port reads JPEG and
+  GIF through its SkiaSharp. `ImageC` holds BGRA and `RasterImage` holds RGBA, so each load and save swaps two
+  channels.
+- **A sample host gains a preview.** A sample that previews an image file from its explorer would give each
+  public codec the consumer that rule C11 of [CONVENTIONS.md](CONVENTIONS.md) asks for; until one does, TombIDE
+  is the adopter row.
+
+The faster profile for the PNG writer, below, joins this package. It adds an option to `PngCodec.Encode`, which
+is additive and so may follow publication. Its BGRA swizzle is what keeps the saves of `ImageC` fast, because
+`ImageC` holds BGRA; a BGRA entry of the writer would spare it the swap.
+
+The move of `RasterImage` and `PngCodec` to another package and namespace breaks a compiled host, so it lands
+before publication or waits for a major version. A type forward cannot soften it, because the type would keep
+the `NativeIcons` namespace. The TGA and PCX readers are new surface and could follow in a minor release; the
+move, the BMP codec and its DIB entry come first, because NativeIcons depends on their shape.
+
+The risks are what a codec package invites:
+
+- **Scope creep.** A format joins only when a host asks and its reader is small. Filters, drawing, color
+  management, animation and metadata stay out, and the readme says so.
+- **Parsers of untrusted files.** A texture or a downloaded level is untrusted input. Each decoder checks every
+  length against the bytes left and fails with `InvalidDataException`, and each format gets the truncated and
+  malformed cases that `MalformedImageTests` holds for PNG and ICO. The repository has no fuzzing harness, so a
+  coverage-guided run over each decoder is new tooling.
+- **The size bound.** `RasterImage.MaxSize` is 8192 pixels per side, which suits icons, while TombIDE accepts a
+  square of 16384. Textures want the side bound raised and the pixel bound of each decode call to do the
+  limiting, and the value is public, so it is settled before publication.
+- **Parity with Pfim.** A TGA file that Tomb Editor loads through Pfim today must load the same, so the TGA files
+  of the games are the test corpus.
+
 ### A faster profile for the PNG writer
-Value 35 · S · `Nickelony.Toolkit.NativeIcons`
+Value 35 · S · `Nickelony.Toolkit.ImageFiles`, or `Nickelony.Toolkit.NativeIcons` until the image file package
+lands
 
 Source: `TombLib/TombLib/Utils/PngWriter.cs`.
 
@@ -97,17 +181,6 @@ the tick spacing that adapts to the zoom, scrubbing, and a marker drag past a th
 bar of WadTool draws a second timeline with the same needs, so an engine-free viewport model with tests could
 serve both before it serves a host outside Tomb Editor. A full timeline control waits for such a host.
 
-### Split the icon formats out of NativeIcons
-Value 30 · M · `Nickelony.Toolkit.IconFormats` (a new package)
-
-Source: `Nickelony.Toolkit.NativeIcons` itself.
-
-`PngCodec`, `RasterImage`, `IconFileCodec`, `IcnsCodec`, `IconImage` and `IconImageSet`, with their internal
-PNG, DIB and resize code, stand apart from the executable resources, the bundle and theme writers and the host
-lookup, so a host that reads and writes ICO, ICNS and PNG could take them alone. The name stays narrow because
-the PNG code serves icons and is no general imaging library. The split moves public types to another package,
-which breaks a compiled host, so it lands before publication or waits for a major version.
-
 ### A vector icon registry for WPF
 Value 45 · S · `Nickelony.Toolkit.Icons.Wpf` (a new package)
 
@@ -160,8 +233,10 @@ only if the library serves 3D tools.
   (`Directory.Build.targets`) and checks packed dependencies in `PackedDependencyGuardTests`, so it adds a check
   of the built output that no rule here needs.
 - **`RectPacker` and `RectPackerTree`** pack rectangles into a texture atlas, which only an atlas tool needs.
-- **`ImageQuantizer`** reduces an image to a palette and belongs with an imaging package the library does not
-  plan.
+- **`ImageQuantizer`** reduces an image to a palette, which is image processing, and the library plans none; the
+  image file package under Leaning yes holds codecs only.
+- **A split of the icon formats out of NativeIcons** (`IconFormats`) would move ICO and ICNS alone once the image
+  file package takes `RasterImage`, PNG and BMP, and no host reads those two formats without the icon writers.
 - **`CatmullRomSpline`** and the other curve math serve the level geometry.
 - **`Cache<K,V>`** overlaps `MemoryCache`.
 - **`Levenshtein`** in TombLib and DarkUI.WPF is replaced by `Nickelony.Toolkit.FuzzyMatching`.

@@ -158,7 +158,9 @@ Value 60
 Tomb Editor imports a `.psd` file as a texture map and reloads it when the file is saved, through `bzPSD`, a
 `System.Drawing` decoder. A reader of its own would return the flattened pixels of a layered document as a raster
 image, such as the `RasterImage` of `Nickelony.Toolkit.NativeIcons`, so a host imports the working file of a
-paint program with no export step. The formats differ in cost:
+paint program with no export step. A flattened PSD reader is the later stage of the image file package that
+[EXTRACTIONS.md](EXTRACTIONS.md#a-neutral-image-file-package-around-rasterimage) proposes. The formats differ in
+cost:
 
 | Format | What the file holds | Cost |
 | --- | --- | --- |
