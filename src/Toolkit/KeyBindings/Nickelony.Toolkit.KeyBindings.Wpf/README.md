@@ -71,7 +71,7 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
   culture, so it writes WPF's text until it is given names: `new KeyGestureDisplayTextFormatter().WithNames(KeyNameProfile.ForCulture(culture))`
   renders `Strg+Entf` for a German culture. `KeyChord.TryParse(text, names, out var chord)` reads the typed words, but
   WPF's own key text (`OemQuestion`, `Next`, `Return`) is no input grammar; a host that needs text that reads back uses
-  a `DesktopKeyDisplayTextFormatter` and `profile.CreateParser()`. `KeyLayoutSource.ReadKeyNames()` reads the names of
+  a `DesktopKeyDisplayTextFormatter` and `profile.CreateParser()`. `source.ReadKeyNames()` of a `KeyLayoutSource` reads the names of
   the keyboard layout instead.
 - **Unsupported gestures.** WPF rejects a letter or main-row digit without Ctrl, Alt, or Windows, such as
   `Shift+S`, as a gesture, so the formatter renders the modifier-and-key text instead of throwing.

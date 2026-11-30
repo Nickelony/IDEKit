@@ -187,8 +187,9 @@ KeyTextParser parser = profile.CreateParser();   // reads Strg+Umschalt+Entf, an
   it is `Control`, `Ctrl`, `Shift`, `Alt`, `Meta`, `Win` or `Super`. The two word lists are part of the contract:
   adding a word changes the text of a host. A host that keeps a neutral word sets a label override, which always wins.
 - **The built-in names are Windows words.** The macOS preset keeps its glyphs and its own words (`⌘`, `Delete`), and
-  takes a name only for a key whose text is a neutral word or that it does not spell, so a macOS host that wants a
-  consistent text writes its own `KeyNameProfile`.
+  takes a name only for a key whose text is a neutral word or that it does not spell. Its text for Backspace,
+  `Delete`, is no neutral word of that key, so a macOS host that wants a consistent text writes its own
+  `KeyNameProfile` and also gives Backspace a `KeyTextOverrides` entry or a `KeyLabelOverride`.
 - **Only a name that Windows uses in the language is listed.** The tables leave out the arrow keys in every
   language, `Esc` (French Windows writes `Échap`), the page keys and `Home` in French, `Enter` and `Space` in Spanish,
   the page keys, `Space` and `Backspace` in Italian, `Print Screen` in every language but German, the Windows key,
@@ -222,10 +223,11 @@ KeyDisplayProfile profile = KeyDisplayProfile.Windows with { Names = names };
   German layout gives `STRG`, `UMSCHALT`, `ENTF` and `BILD-NACH-OBEN`, a French one gives `MAJ` and `SUPPR`, and a US
   one gives `Ctrl` and `Delete`. The profile keeps them verbatim, and the parser matches without regard to case.
 - **It is a snapshot of one thread.** Windows names a key for the layout of the calling thread, so the call answers
-  on the thread that created the source and gives the neutral profile on another. Read it again after the `Changed`
-  event, on that thread, and build a new profile.
+  on the thread that created the source and throws `InvalidOperationException` on another, so a layout that names
+  nothing is never mistaken for a wrong thread. `Changed` can fire on another thread, so a handler moves to the UI
+  thread first, reads the names again and builds a new profile.
 - **It degrades to the display profile.** Where the source reads no layout of the system, such as Avalonia off
-  Windows, and when the system names no key, the result is `KeyNameProfile.Neutral`. A key that the layout leaves
+  Windows, and when the system names no key, the result is `KeyNameProfile.Neutral`, and that source throws on no thread. A key that the layout leaves
   unnamed, or names with the text of another key, keeps the text of the profile.
 - **The WPF formatter takes names too.** `new KeyGestureDisplayTextFormatter().WithNames(names)` writes them over
   WPF's text, in WPF's order of modifiers (Ctrl, Alt, Windows, Shift).
