@@ -49,6 +49,82 @@ public sealed class IconImageTests
 	}
 
 	[TestMethod]
+	public void Decode_A32BitBitmapWhoseAlphaBytesAreAll255_KeepsItOpaqueWhateverTheMaskSays()
+	{
+		byte[] data = DibTestHelpers.Build(
+			width: Size,
+			height: Size,
+			depth: 32,
+			pixel: (x, y) => 0xFF000000u | ColorOf(x, y),
+			leftOut: (x, y) => x == y
+		);
+
+		RasterImage image = Dib(data).Decode();
+
+		Assert.AreSequenceEqual(Rgba(ColorOf(2, 2), 255), Pixel(image, 2, 2));
+		Assert.AreSequenceEqual(Rgba(ColorOf(1, 2), 255), Pixel(image, 1, 2));
+	}
+
+	[TestMethod]
+	[DataRow(56, DisplayName = "a header with the alpha mask inside it")]
+	[DataRow(124, DisplayName = "a version 5 header")]
+	[DataRow(40, DisplayName = "an info header with four masks after it")]
+	public void Decode_A32BitBitFieldBitmapWhoseAlphaBytesAreAllZero_TakesTheTransparencyFromTheMask(int headerLength)
+	{
+		byte[] data = DibTestHelpers.Build(
+			width: Size,
+			height: Size,
+			depth: 32,
+			pixel: ColorOf,
+			leftOut: (x, y) => x == y,
+			masks: [0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000],
+			headerLength: headerLength
+		);
+
+		RasterImage image = Dib(data).Decode();
+
+		Assert.AreSequenceEqual(Rgba(ColorOf(2, 2), 0), Pixel(image, 2, 2));
+		Assert.AreSequenceEqual(Rgba(ColorOf(1, 2), 255), Pixel(image, 1, 2));
+	}
+
+	[TestMethod]
+	public void Decode_A32BitBitFieldBitmapWhoseMasksLeaveTheTopByteUnused_TakesTheTransparencyFromTheMask()
+	{
+		byte[] data = DibTestHelpers.Build(
+			width: Size,
+			height: Size,
+			depth: 32,
+			pixel: (x, y) => 0x7F000000u | ColorOf(x, y),
+			leftOut: (x, y) => x == y,
+			masks: [0x00FF0000, 0x0000FF00, 0x000000FF]
+		);
+
+		RasterImage image = Dib(data).Decode();
+
+		Assert.AreSequenceEqual(Rgba(ColorOf(2, 2), 0), Pixel(image, 2, 2));
+		Assert.AreSequenceEqual(Rgba(ColorOf(1, 2), 255), Pixel(image, 1, 2));
+	}
+
+	[TestMethod]
+	public void Decode_A16BitBitmapWithAnAlphaMask_KeepsTheAlphaOfItsPixels()
+	{
+		byte[] data = DibTestHelpers.Build(
+			width: Size,
+			height: Size,
+			depth: 16,
+			pixel: (x, _) => x == 0 ? 0x001Fu : 0x801Fu,
+			leftOut: (_, _) => true,
+			masks: [0x7C00, 0x03E0, 0x001F, 0x8000],
+			headerLength: 56
+		);
+
+		RasterImage image = Dib(data).Decode();
+
+		Assert.AreSequenceEqual(Rgba(0x0000FF, 0), Pixel(image, 0, 0));
+		Assert.AreSequenceEqual(Rgba(0x0000FF, 255), Pixel(image, 3, 0));
+	}
+
+	[TestMethod]
 	public void Decode_A32BitBitmapWithoutAlpha_TakesTheTransparencyFromTheMask()
 	{
 		byte[] data = DibTestHelpers.Build(width: Size, height: Size, depth: 32, pixel: ColorOf, leftOut: (x, y) => x == y);

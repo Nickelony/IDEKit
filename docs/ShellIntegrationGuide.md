@@ -233,9 +233,11 @@ RasterImage pixels = stored.Decode();          // reads a PNG or a bitmap of any
 
 - **The imaging guide owns the readers.** It states what `PngCodec` and `BmpCodec` read, the pixel bounds of a decode
   and how `RasterImage.Resize` averages.
-- **`IconImage.Decode` reads both stored forms.** A bitmap of 1, 4, 8, 16, 24 or 32 bits is read with its AND mask, and a
-  bitmap with no alpha channel, such as a 32-bit one whose alpha bytes are all zero, takes its transparency from the mask.
-  A run-length bitmap throws `InvalidDataException`.
+- **`IconImage.Decode` reads both stored forms.** A bitmap of 1, 4, 8, 16, 24 or 32 bits is read with its AND mask. A 32-bit
+  bitmap keeps its alpha when any stored alpha byte is above zero, so its mask is ignored even when every alpha byte is
+  255, and it takes its transparency from the mask when every alpha byte is zero, as Windows draws it. A 16-bit bitmap keeps
+  the alpha of its masks where it has an alpha mask, and every other depth takes its transparency from the mask. A
+  run-length bitmap throws `InvalidDataException`.
 - **`IconImage.FromBitmap` suits the small sizes.** Windows versions before Vista read only the bitmap form of an
   image in an ICO file, so keep PNG for the 256 pixel image.
 
