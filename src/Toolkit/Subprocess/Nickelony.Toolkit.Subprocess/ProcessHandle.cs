@@ -22,6 +22,9 @@ internal sealed class ProcessHandle : IProcessHandle
 
 	private readonly Process _process;
 	private readonly int _processId;
+
+	// The descendants at the moment of the stop request on Linux and macOS, where an orphan leaves the tree of its parent when the parent exits.
+	private IReadOnlyList<PosixProcessTree.Member> _descendantsAtStop = [];
 	private readonly CancellationTokenSource _drainCancellation = new();
 	private readonly DisposalGate _gate = new();
 
@@ -127,7 +130,7 @@ internal sealed class ProcessHandle : IProcessHandle
 
 	public void Kill() => _gate.Execute(this, _process.Kill);
 
-	public void KillEntireProcessTree() => _gate.Execute(this, () => _process.Kill(entireProcessTree: true));
+	public void KillEntireProcessTree() => _gate.Execute(this, KillTree);
 
 	public void Dispose()
 	{
@@ -158,7 +161,27 @@ internal sealed class ProcessHandle : IProcessHandle
 
 	private bool SendStopRequest()
 	{
-		return OperatingSystem.IsWindows() ? WindowsStopInterop.TrySend(_process) : PosixStopInterop.TrySend(_process);
+		if (OperatingSystem.IsWindows())
+			return WindowsStopInterop.TrySend(_process);
+
+		// The descendants are listed before the signal, because they have another parent once the process exits.
+		_descendantsAtStop = PosixProcessTree.SnapshotDescendants(_processId);
+
+		return PosixStopInterop.TrySend(_process);
+	}
+
+	// The process API ends the tree of a running process, and on Linux and macOS the snapshot ends the descendants that a process left
+	// behind when it ended itself; on Windows the API still finds them by their parent after the process exited.
+	private void KillTree()
+	{
+		try
+		{
+			_process.Kill(entireProcessTree: true);
+		}
+		finally
+		{
+			PosixProcessTree.End(_descendantsAtStop);
+		}
 	}
 
 	// Reads the redirected stream into a string until the writer closes it or the handle cancels the drain. The

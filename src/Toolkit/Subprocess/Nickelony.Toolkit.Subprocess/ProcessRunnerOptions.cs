@@ -21,11 +21,12 @@ namespace Nickelony.Toolkit.Subprocess;
 public sealed record ProcessRunnerOptions
 {
 	private readonly TimeSpan _stopGracePeriod = TimeSpan.FromSeconds(2);
-	private readonly TimeSpan _terminationGracePeriod = TimeSpan.FromSeconds(5);
+	private readonly TimeSpan _terminationConfirmationGracePeriod = TimeSpan.FromSeconds(5);
 	private readonly TimeSpan _outputDrainGracePeriod = TimeSpan.FromSeconds(5);
 
 	/// <summary>
-	/// The time a canceled process gets to exit on its own after the stop request, before the runner terminates it.
+	/// The time a canceled or timed-out process gets to exit on its own after the stop request, before the runner
+	/// terminates it.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
@@ -37,7 +38,7 @@ public sealed record ProcessRunnerOptions
 	/// tool ignores the request. A host with a slower shutdown raises it.
 	/// </para>
 	/// <para>
-	/// Zero sends no request and terminates the process at once. A timeout never sends a request, and only
+	/// Zero sends no request and terminates the process at once. Cancellation and a timeout take the same path, and only
 	/// <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/> apply the period.
 	/// </para>
 	/// </remarks>
@@ -47,7 +48,9 @@ public sealed record ProcessRunnerOptions
 		init => _stopGracePeriod = ValidateGracePeriod(value, nameof(StopGracePeriod));
 	}
 
-	/// <summary>The time to wait for a terminated process to exit before the exit is reported as unobserved.</summary>
+	/// <summary>
+	/// The time to wait, after the runner terminated a process, for it to exit before the exit is reported as unobserved.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
 	/// </exception>
@@ -56,10 +59,10 @@ public sealed record ProcessRunnerOptions
 	/// Zero confirms only an exit that is already observable, so a timeout or cancellation reports no exit code
 	/// unless the process exited on its own.
 	/// </remarks>
-	public TimeSpan TerminationGracePeriod
+	public TimeSpan TerminationConfirmationGracePeriod
 	{
-		get => _terminationGracePeriod;
-		init => _terminationGracePeriod = ValidateGracePeriod(value, nameof(TerminationGracePeriod));
+		get => _terminationConfirmationGracePeriod;
+		init => _terminationConfirmationGracePeriod = ValidateGracePeriod(value, nameof(TerminationConfirmationGracePeriod));
 	}
 
 	/// <summary>The time to wait for the redirected pipes to close after the exit was observed.</summary>

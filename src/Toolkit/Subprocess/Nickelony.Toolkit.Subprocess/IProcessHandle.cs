@@ -167,7 +167,7 @@ public interface IProcessHandle : IDisposable
 	/// </remarks>
 	Task<string> ReadStandardErrorAsync(CancellationToken cancellationToken = default);
 
-	/// <summary>Asks the process to end by itself, as a user does with Ctrl+C or by closing its window.</summary>
+	/// <summary>Asks the process to end by itself, as a service manager asks a service to stop.</summary>
 	/// <returns>
 	/// <see langword="true"/> when the request reached the process, which may still ignore it; otherwise,
 	/// <see langword="false"/>, such as when the process has exited or the platform and the host cannot deliver it.
@@ -175,10 +175,23 @@ public interface IProcessHandle : IDisposable
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	/// <remarks>
 	/// <para>
-	/// The request reaches the launched process and not its descendants. A windowed process on Windows gets
-	/// <c>WM_CLOSE</c>, and a console process gets a Ctrl+C event on its own console, which only a host without a console
-	/// of its own can send safely. Linux and macOS send <c>SIGTERM</c>.
+	/// What the request reaches depends on the platform:
 	/// </para>
+	/// <list type="bullet">
+	/// <item><description>A windowed process on Windows gets <c>WM_CLOSE</c> at its main window, and only there.</description></item>
+	/// <item>
+	/// <description>
+	/// A console process on Windows gets a Ctrl+C event on its console, which reaches every process on that console, its
+	/// descendants among them. Only a host without a console of its own can send it safely.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Linux and macOS send <c>SIGTERM</c> to the launched process alone, which a tool may treat differently from the
+	/// Ctrl+C of a terminal.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// <para>
 	/// The method neither waits for the exit nor ends the process, so a caller that needs the process gone waits
 	/// for it and then calls <see cref="Kill"/> or <see cref="KillEntireProcessTree"/>.

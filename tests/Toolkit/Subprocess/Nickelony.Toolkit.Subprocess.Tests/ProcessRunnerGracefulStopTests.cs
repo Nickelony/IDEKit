@@ -30,17 +30,46 @@ public sealed class ProcessRunnerGracefulStopTests
 
 	[TestMethod]
 	[Timeout(120_000, CooperativeCancellation = true)]
+	public async Task RunAsync_ASecondCancellationInTheSameHost_StopsTheChildGracefullyToo()
+	{
+		StopHostTestHelpers.Report report = await StopHostTestHelpers.RunAsync(
+			"exit",
+			s_generousPeriod,
+			hostHasConsole: false,
+			TestContext.CancellationToken,
+			twice: true
+		);
+
+		Assert.IsTrue(report.StoppedGracefully);
+		Assert.AreEqual(42, report.ExitCode);
+	}
+
+	[TestMethod]
+	[Timeout(120_000, CooperativeCancellation = true)]
 	public async Task RunAsync_CanceledChildThatIgnoresTheRequest_IsTerminatedAfterThePeriod()
 	{
-		// The request reaches the child within a moment, and the child answers it with a line; the period only has to be longer than
-		// that moment, so a loaded machine cannot make the kill come first.
-		StopHostTestHelpers.Report report = await StopHostTestHelpers.RunAsync("ignore", TimeSpan.FromSeconds(3), hostHasConsole: false, TestContext.CancellationToken);
+		// The request reaches the child within a moment, and the child answers it with a line; the period is the liveness timeout of the
+		// tests, so a loaded machine cannot make the kill come first.
+		StopHostTestHelpers.Report report = await StopHostTestHelpers.RunAsync("ignore", s_generousPeriod, hostHasConsole: false, TestContext.CancellationToken);
 
 		Assert.AreEqual("Canceled", report.Outcome);
 		Assert.IsFalse(report.StoppedGracefully, "The child ignored the request, so the runner terminated it.");
 		Assert.IsNotNull(report.ExitCode);
 		Assert.AreNotEqual(42, report.ExitCode);
 		CollectionAssert.Contains(report.Output.ToArray(), "ignored", "The request reached the child, which answered it and kept running.");
+	}
+
+	[TestMethod]
+	[Timeout(120_000, CooperativeCancellation = true)]
+	public async Task RunAsync_CanceledChildThatEndsAndLeavesADescendant_EndsTheDescendantAndKeepsTheOutput()
+	{
+		// The descendant shares the pipe of the child, so a run that left it alive would report no output after the drain period.
+		StopHostTestHelpers.Report report = await StopHostTestHelpers.RunAsync("leave", s_generousPeriod, hostHasConsole: false, TestContext.CancellationToken);
+
+		Assert.IsTrue(report.StoppedGracefully);
+		Assert.AreEqual(42, report.ExitCode);
+		Assert.AreEqual("ended", report.Descendant, "The run ends the descendants of a process that ended itself.");
+		CollectionAssert.Contains(report.Output.ToArray(), "stopping", "The capture survived the descendant that held the pipe.");
 	}
 
 	[TestMethod]

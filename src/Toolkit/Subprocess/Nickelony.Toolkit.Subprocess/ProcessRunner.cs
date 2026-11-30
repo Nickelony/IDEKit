@@ -99,14 +99,31 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		{
 			outcome = await WaitForExitOutcomeAsync(process, request.Timeout, cancellationToken).ConfigureAwait(false);
 
-			// Only a cancellation asks the process to stop first: a timeout means the host already judged the run overdue.
-			if (outcome == ProcessRunOutcome.Canceled)
+			if (outcome == ProcessRunOutcome.Exited)
+			{
+				exitObserved = true;
+			}
+			else
+			{
+				// A cancellation and a timeout take the same path: the process is asked to stop first, so it can clean up.
 				stoppedGracefully = await StopGracefullyAsync(process, request.StopGracePeriod ?? _options.StopGracePeriod).ConfigureAwait(false);
 
-			exitObserved =
-				outcome == ProcessRunOutcome.Exited
-				|| stoppedGracefully
-				|| await TerminateProcessTreeAsync(process, request.TerminationGracePeriod ?? _options.TerminationGracePeriod).ConfigureAwait(false);
+				if (stoppedGracefully)
+				{
+					// The process ended itself, and the descendants it left behind end now, so the run still ends the tree and an orphan
+					// that holds the redirected pipes cannot make the capture unavailable.
+					TerminateBestEffort(process);
+					exitObserved = true;
+				}
+				else
+				{
+					exitObserved = await TerminateProcessTreeAsync(
+							process,
+							request.TerminationConfirmationGracePeriod ?? _options.TerminationConfirmationGracePeriod
+						)
+						.ConfigureAwait(false);
+				}
+			}
 		}
 		catch
 		{
@@ -320,16 +337,16 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		}
 	}
 
-	// Terminates the process tree best-effort and observes the exit within the termination grace period. A
+	// Terminates the process tree best-effort and observes the exit within the termination-confirmation grace period. A
 	// terminated child can outlive the kill call, so the exit is observed for at most the period instead of
 	// assumed; a failed kill must not turn into an unbounded wait.
-	private static async Task<bool> TerminateProcessTreeAsync(IProcessHandle process, TimeSpan terminationGracePeriod)
+	private static async Task<bool> TerminateProcessTreeAsync(IProcessHandle process, TimeSpan terminationConfirmationGracePeriod)
 	{
 		TerminateBestEffort(process);
 
 		try
 		{
-			using var graceSource = new CancellationTokenSource(terminationGracePeriod);
+			using var graceSource = new CancellationTokenSource(terminationConfirmationGracePeriod);
 			await process.WaitForExitAsync(graceSource.Token).ConfigureAwait(false);
 
 			return true;

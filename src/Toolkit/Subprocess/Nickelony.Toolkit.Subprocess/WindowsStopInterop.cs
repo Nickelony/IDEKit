@@ -17,18 +17,34 @@ namespace Nickelony.Toolkit.Subprocess;
 /// application or a test host started from a terminal, shares it with the shell or the tool that started it, and the event
 /// would end them too, so the call sends nothing and the caller falls back to terminating the child.
 /// </para>
+/// <para>
+/// The host is on the console of the child while it generates the event, so the event reaches the host as well. A handler
+/// that the host registers after the attach answers it while the count of the events the host generated is above zero, and
+/// the call waits until it did, because an event that arrives after the host detached finds the default handler, which ends
+/// the host. The handler is the one of the process, never removed, and the attach registers it again where the attach
+/// dropped it.
+/// </para>
 /// </remarks>
 [SupportedOSPlatform("windows")]
 internal static class WindowsStopInterop
 {
 	private const uint CtrlCEvent = 0;
 
-	// The host receives the event it generates, because it is attached to the console of the child while it does. The wait only bounds a
-	// delivery that never comes; the event arrives within microseconds.
-	private static readonly TimeSpan s_hostDeliveryWait = TimeSpan.FromMilliseconds(500);
+	private const int StandardInputHandle = -10;
+	private const int StandardOutputHandle = -11;
+	private const int StandardErrorHandle = -12;
 
-	// Attaching and detaching change the console of the whole host process, so two stop requests take turns.
+	// The longest the call waits for the host to receive its own event, which a host with Ctrl+C disabled never does.
+	private static readonly TimeSpan s_ownEventWait = TimeSpan.FromSeconds(1);
+
+	// The handler lives as long as the process, and this field keeps the delegate alive, because the native side holds only its address.
+	private static readonly ConsoleCtrlHandler s_answerOwnEvent = AnswerOwnEvent;
+
+	// Attaching and detaching change the console and the standard handles of the whole host process, so two stop requests take turns.
 	private static readonly object s_consoleLock = new();
+
+	// The events that this host generated and the handler has not answered yet.
+	private static int s_unansweredEvents;
 
 	private delegate bool ConsoleCtrlHandler(uint controlType);
 
@@ -52,52 +68,76 @@ internal static class WindowsStopInterop
 	{
 		lock (s_consoleLock)
 		{
+			// Attaching gives the host the standard handles of the console of the child, and detaching leaves them stale.
+			IntPtr input = GetStdHandle(StandardInputHandle);
+			IntPtr output = GetStdHandle(StandardOutputHandle);
+			IntPtr error = GetStdHandle(StandardErrorHandle);
+
 			if (!AttachConsole(processId))
 				return false;
 
 			try
 			{
-				return GenerateEventWhileAnswering();
+				// A handler registered before an attach, or at an earlier one, does not answer the events of a later attach, so it is registered after each one, and a handler that
+				// survived is removed first, which keeps the list from growing.
+				_ = SetConsoleCtrlHandler(s_answerOwnEvent, add: false);
+
+				if (!SetConsoleCtrlHandler(s_answerOwnEvent, add: true))
+					return false;
+
+				_ = Interlocked.Increment(ref s_unansweredEvents);
+
+				if (GenerateConsoleCtrlEvent(CtrlCEvent, 0))
+				{
+					WaitForOwnEvent();
+					return true;
+				}
+
+				_ = Interlocked.Decrement(ref s_unansweredEvents);
+
+				return false;
 			}
 			finally
 			{
 				_ = FreeConsole();
+
+				_ = SetStdHandle(StandardInputHandle, input);
+				_ = SetStdHandle(StandardOutputHandle, output);
+				_ = SetStdHandle(StandardErrorHandle, error);
 			}
 		}
 	}
 
-	// The host joined the console of the child, so the event reaches the host too. The handler answers it, so the host is not ended, and
-	// it stays registered until the answer, because the event can arrive after the call that generated it returned.
-	private static bool GenerateEventWhileAnswering()
+	// The event is answered only while the host is attached, because an event that reaches it after FreeConsole finds the default handler and
+	// ends the host. The wait ends as soon as the handler answered, which takes microseconds; it runs out only for a host that has Ctrl+C
+	// disabled, which never receives the event.
+	private static void WaitForOwnEvent()
 	{
-		// Nothing disposes the event: it holds no kernel object until a wait handle is asked for, and a late delivery must not meet a disposed one.
-		var hostReceived = new ManualResetEventSlim();
+		var watch = Stopwatch.StartNew();
 
-		ConsoleCtrlHandler handler = controlType =>
-		{
-			if (controlType != CtrlCEvent)
-				return false;
+		while (Volatile.Read(ref s_unansweredEvents) > 0 && watch.Elapsed < s_ownEventWait)
+			Thread.Sleep(1);
+	}
 
-			hostReceived.Set();
-			return true;
-		};
-
-		if (!SetConsoleCtrlHandler(handler, add: true))
+	// A Ctrl+C that the host did not generate goes on to the handlers registered before this one, which is what happened without it.
+	private static bool AnswerOwnEvent(uint controlType)
+	{
+		if (controlType != CtrlCEvent)
 			return false;
 
-		try
-		{
-			if (!GenerateConsoleCtrlEvent(CtrlCEvent, 0))
-				return false;
+		int unanswered = Volatile.Read(ref s_unansweredEvents);
 
-			_ = hostReceived.Wait(s_hostDeliveryWait);
-
-			return true;
-		}
-		finally
+		while (unanswered > 0)
 		{
-			_ = SetConsoleCtrlHandler(handler, add: false);
+			int seen = Interlocked.CompareExchange(ref s_unansweredEvents, unanswered - 1, unanswered);
+
+			if (seen == unanswered)
+				return true;
+
+			unanswered = seen;
 		}
+
+		return false;
 	}
 
 	[DllImport("kernel32.dll", SetLastError = true)]
@@ -115,4 +155,11 @@ internal static class WindowsStopInterop
 	[DllImport("kernel32.dll", SetLastError = true)]
 	[return: MarshalAs(UnmanagedType.Bool)]
 	private static extern bool SetConsoleCtrlHandler(ConsoleCtrlHandler handler, [MarshalAs(UnmanagedType.Bool)] bool add);
+
+	[DllImport("kernel32.dll", SetLastError = true)]
+	private static extern IntPtr GetStdHandle(int standardHandle);
+
+	[DllImport("kernel32.dll", SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool SetStdHandle(int standardHandle, IntPtr handle);
 }

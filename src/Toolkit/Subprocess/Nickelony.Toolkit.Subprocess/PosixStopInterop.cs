@@ -3,31 +3,47 @@ using System.Runtime.InteropServices;
 
 namespace Nickelony.Toolkit.Subprocess;
 
-/// <summary>Asks a Linux or macOS process to end by itself by sending it <c>SIGTERM</c>.</summary>
+/// <summary>Sends a signal to a Linux or macOS process: <c>SIGTERM</c> to ask it to end by itself, <c>SIGKILL</c> to end it.</summary>
 /// <remarks>
-/// The signal goes to the process alone and never to its process group, because the child shares the group of the host
+/// The signal goes to one process and never to its process group, because the child shares the group of the host
 /// unless it made its own, and a signal to that group would end the host.
 /// </remarks>
 internal static class PosixStopInterop
 {
-	// SIGTERM is 15 on Linux and macOS.
+	// The numbers of SIGKILL and SIGTERM are the same on Linux and macOS.
+	private const int Sigkill = 9;
 	private const int Sigterm = 15;
 
 	/// <summary>Sends <c>SIGTERM</c> to the process.</summary>
 	/// <returns><see langword="true"/> when the signal was delivered; otherwise, <see langword="false"/>.</returns>
 	internal static bool TrySend(Process process)
 	{
+		try
+		{
+			return !process.HasExited && TrySignal(process.Id, Sigterm);
+		}
+		catch (InvalidOperationException exception) when (exception is not ObjectDisposedException)
+		{
+			// The process ended, so nothing was delivered.
+			return false;
+		}
+	}
+
+	/// <summary>Sends <c>SIGKILL</c> to a process that the caller identified before it was orphaned.</summary>
+	internal static bool TryEnd(int processId) => TrySignal(processId, Sigkill);
+
+	private static bool TrySignal(int processId, int signal)
+	{
 		if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
 			return false;
 
 		try
 		{
-			return !process.HasExited && Kill(process.Id, Sigterm) == 0;
+			return Kill(processId, signal) == 0;
 		}
-		catch (Exception exception)
-			when (exception is (InvalidOperationException and not ObjectDisposedException) or DllNotFoundException or EntryPointNotFoundException)
+		catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
 		{
-			// The process ended, or the system has no libc to ask, so nothing was delivered.
+			// The system has no libc to ask, so nothing was delivered.
 			return false;
 		}
 	}

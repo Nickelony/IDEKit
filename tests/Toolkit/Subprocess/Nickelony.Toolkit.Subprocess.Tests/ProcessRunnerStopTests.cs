@@ -12,7 +12,7 @@ public sealed class ProcessRunnerStopTests
 	private static readonly ProcessRunnerOptions s_options = new()
 	{
 		StopGracePeriod = s_period,
-		TerminationGracePeriod = TimeSpan.FromMilliseconds(250),
+		TerminationConfirmationGracePeriod = TimeSpan.FromMilliseconds(250),
 		OutputDrainGracePeriod = TimeSpan.FromMilliseconds(250),
 	};
 
@@ -39,7 +39,7 @@ public sealed class ProcessRunnerStopTests
 		Assert.AreEqual(42, result.ExitCode);
 		Assert.AreEqual(1, handle.StopRequestCalls);
 		Assert.AreEqual(0, handle.KillCalls);
-		Assert.AreEqual(0, handle.KillEntireProcessTreeCalls);
+		Assert.AreEqual(1, handle.KillEntireProcessTreeCalls, "The descendants that a process leaves are ended after it exited.");
 		Assert.IsTrue(handle.Disposed);
 	}
 
@@ -54,7 +54,7 @@ public sealed class ProcessRunnerStopTests
 
 		Assert.AreEqual(ProcessRunOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(result.StoppedGracefully);
-		Assert.AreEqual(0, handle.KillEntireProcessTreeCalls);
+		Assert.AreEqual(1, handle.KillEntireProcessTreeCalls);
 	}
 
 	[TestMethod]
@@ -113,7 +113,7 @@ public sealed class ProcessRunnerStopTests
 		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { StopGracePeriod = TimeSpan.FromMinutes(10) }, cancellation.Token);
 
 		Assert.IsTrue(result.StoppedGracefully);
-		Assert.AreEqual(0, handle.KillEntireProcessTreeCalls);
+		Assert.AreEqual(1, handle.KillEntireProcessTreeCalls);
 	}
 
 	[TestMethod]
@@ -133,10 +133,40 @@ public sealed class ProcessRunnerStopTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_TimedOut_NeverAsksTheProcessToStop()
+	public async Task RunAsync_TimedOutAndTheProcessEndsOnTheRequest_ReportsAGracefulStopWithTheCodeOfTheProcess()
+	{
+		var handle = new FakeProcessHandle { ExitsImmediately = false, ExitCodeValue = 42, AcceptsStopRequest = true, ExitsOnStopRequest = true };
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle), s_options);
+
+		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { Timeout = TimeSpan.FromMilliseconds(50) }, TestContext.CancellationToken);
+
+		Assert.AreEqual(ProcessRunOutcome.TimedOut, result.Outcome);
+		Assert.IsTrue(result.StoppedGracefully);
+		Assert.AreEqual(42, result.ExitCode);
+		Assert.AreEqual(1, handle.StopRequestCalls);
+		Assert.AreEqual(0, handle.KillCalls);
+		Assert.AreEqual(1, handle.KillEntireProcessTreeCalls, "The descendants that a process leaves are ended after it exited.");
+	}
+
+	[TestMethod]
+	public async Task RunAsync_TimedOutAndTheProcessIgnoresTheRequest_TerminatesTheTreeAfterThePeriod()
+	{
+		var handle = new FakeProcessHandle { ExitsImmediately = false, AcceptsStopRequest = true };
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle), s_options);
+
+		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { Timeout = TimeSpan.FromMilliseconds(50) }, TestContext.CancellationToken);
+
+		Assert.AreEqual(ProcessRunOutcome.TimedOut, result.Outcome);
+		Assert.IsFalse(result.StoppedGracefully);
+		Assert.AreEqual(1, handle.StopRequestCalls);
+		Assert.AreEqual(1, handle.KillEntireProcessTreeCalls);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_TimedOutWithAZeroPeriod_TerminatesAtOnceWithoutAskingTheProcess()
 	{
 		var handle = new FakeProcessHandle { ExitsImmediately = false, AcceptsStopRequest = true, ExitsOnStopRequest = true };
-		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle), s_options);
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle), s_options with { StopGracePeriod = TimeSpan.Zero });
 
 		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { Timeout = TimeSpan.FromMilliseconds(50) }, TestContext.CancellationToken);
 
@@ -145,6 +175,7 @@ public sealed class ProcessRunnerStopTests
 		Assert.AreEqual(0, handle.StopRequestCalls);
 		Assert.AreEqual(1, handle.KillEntireProcessTreeCalls);
 	}
+
 
 	[TestMethod]
 	public async Task RunAsync_ProcessExitsOnItsOwn_ReportsNoGracefulStop()

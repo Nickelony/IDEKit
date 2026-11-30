@@ -24,7 +24,14 @@ internal static class StopHostTestHelpers
 	/// <param name="stopGracePeriod">The stop grace period of the run.</param>
 	/// <param name="hostHasConsole">Whether the host owns a console, as a console application does.</param>
 	/// <param name="cancellationToken">A token that can cancel the test.</param>
-	public static async Task<Report> RunAsync(string childMode, TimeSpan stopGracePeriod, bool hostHasConsole, CancellationToken cancellationToken)
+	/// <param name="twice">Whether the host runs the child a second time and reports that run.</param>
+	public static async Task<Report> RunAsync(
+		string childMode,
+		TimeSpan stopGracePeriod,
+		bool hostHasConsole,
+		CancellationToken cancellationToken,
+		bool twice = false
+	)
 	{
 		string hostAssemblyPath = AssemblyPath("FakeHostAssemblyPath");
 		string childAssemblyPath = AssemblyPath("FakeChildAssemblyPath");
@@ -45,6 +52,9 @@ internal static class StopHostTestHelpers
 		start.ArgumentList.Add(childAssemblyPath);
 		start.ArgumentList.Add(childMode);
 		start.ArgumentList.Add(stopGracePeriod.TotalMilliseconds.ToString(CultureInfo.InvariantCulture));
+
+		if (twice)
+			start.ArgumentList.Add("--twice");
 
 		if (hostHasConsole)
 			start.ArgumentList.Add("--console");
@@ -82,6 +92,7 @@ internal static class StopHostTestHelpers
 			words["outcome"],
 			bool.Parse(words["stopped"]),
 			words["exit"] == "none" ? null : int.Parse(words["exit"], CultureInfo.InvariantCulture),
+			words["descendant"],
 			words["output"].Split('|', StringSplitOptions.RemoveEmptyEntries)
 		);
 	}
@@ -102,6 +113,7 @@ internal static class StopHostTestHelpers
 	/// <param name="Outcome">The name of the <see cref="ProcessRunOutcome"/>.</param>
 	/// <param name="StoppedGracefully">The <see cref="ProcessRunResult.StoppedGracefully"/> of the result.</param>
 	/// <param name="ExitCode">The exit code of the child, or <see langword="null"/> when the exit was not observed.</param>
+	/// <param name="Descendant">What became of the descendant that the child left behind: <c>none</c>, <c>ended</c> or <c>running</c>.</param>
 	/// <param name="Output">The lines the child wrote.</param>
-	internal sealed record Report(string Outcome, bool StoppedGracefully, int? ExitCode, IReadOnlyList<string> Output);
+	internal sealed record Report(string Outcome, bool StoppedGracefully, int? ExitCode, string Descendant, IReadOnlyList<string> Output);
 }

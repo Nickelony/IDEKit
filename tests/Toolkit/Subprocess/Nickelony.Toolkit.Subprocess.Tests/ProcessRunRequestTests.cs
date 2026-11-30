@@ -47,7 +47,7 @@ public sealed class ProcessRunRequestTests
 		Assert.IsNull(request.StandardOutputLineReceived);
 		Assert.IsNull(request.StandardErrorLineReceived);
 		Assert.IsNull(request.StopGracePeriod);
-		Assert.IsNull(request.TerminationGracePeriod);
+		Assert.IsNull(request.TerminationConfirmationGracePeriod);
 		Assert.IsNull(request.OutputDrainGracePeriod);
 	}
 
@@ -59,7 +59,7 @@ public sealed class ProcessRunRequestTests
 		var period = TimeSpan.FromMilliseconds(milliseconds);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunRequest { FileName = "tool.exe", StopGracePeriod = period });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunRequest { FileName = "tool.exe", TerminationGracePeriod = period });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunRequest { FileName = "tool.exe", TerminationConfirmationGracePeriod = period });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunRequest { FileName = "tool.exe", OutputDrainGracePeriod = period });
 	}
 
@@ -75,12 +75,12 @@ public sealed class ProcessRunRequestTests
 		{
 			FileName = "tool.exe",
 			StopGracePeriod = period,
-			TerminationGracePeriod = period,
+			TerminationConfirmationGracePeriod = period,
 			OutputDrainGracePeriod = period,
 		};
 
 		Assert.AreEqual(period, request.StopGracePeriod);
-		Assert.AreEqual(period, request.TerminationGracePeriod);
+		Assert.AreEqual(period, request.TerminationConfirmationGracePeriod);
 		Assert.AreEqual(period, request.OutputDrainGracePeriod);
 	}
 
@@ -97,7 +97,7 @@ public sealed class ProcessRunRequestTests
 			StandardOutputLineReceived = callback,
 			StandardErrorLineReceived = callback,
 			StopGracePeriod = TimeSpan.FromSeconds(4),
-			TerminationGracePeriod = TimeSpan.FromSeconds(1),
+			TerminationConfirmationGracePeriod = TimeSpan.FromSeconds(1),
 			OutputDrainGracePeriod = TimeSpan.FromSeconds(2),
 		};
 
@@ -109,7 +109,7 @@ public sealed class ProcessRunRequestTests
 		Assert.AreNotEqual(baseline, baseline with { StandardOutputLineReceived = null });
 		Assert.AreNotEqual(baseline, baseline with { StandardErrorLineReceived = null });
 		Assert.AreNotEqual(baseline, baseline with { StopGracePeriod = TimeSpan.FromSeconds(3) });
-		Assert.AreNotEqual(baseline, baseline with { TerminationGracePeriod = TimeSpan.FromSeconds(3) });
+		Assert.AreNotEqual(baseline, baseline with { TerminationConfirmationGracePeriod = TimeSpan.FromSeconds(3) });
 		Assert.AreNotEqual(baseline, baseline with { OutputDrainGracePeriod = TimeSpan.FromSeconds(3) });
 	}
 
