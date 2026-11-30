@@ -8,7 +8,15 @@ namespace Nickelony.Toolkit.NumericUpDown.Wpf.Tests;
 [STATestClass]
 public sealed class NumericUpDownThemeTests
 {
-	private static readonly Uri s_classic = new("pack://application:,,,/Nickelony.Toolkit.NumericUpDown.Wpf;component/Themes/Classic.xaml");
+	private static readonly Uri s_classic;
+
+	static NumericUpDownThemeTests()
+	{
+		// A pack address loads only after the Application type registered its scheme, which a host does by starting one and a test does by touching the type.
+		_ = System.Windows.Application.Current;
+
+		s_classic = new Uri("pack://application:,,,/Nickelony.Toolkit.NumericUpDown.Wpf;component/Themes/Classic.xaml");
+	}
 
 	[TestMethod]
 	public void EveryVariant_DefinesEveryKeyOfTheHolderAsABrush()
