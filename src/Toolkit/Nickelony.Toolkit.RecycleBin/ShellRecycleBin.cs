@@ -2,7 +2,7 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace Nickelony.Toolkit.FileOperations;
+namespace Nickelony.Toolkit.RecycleBin;
 
 /// <summary>
 /// Sends a file or a folder to the recycle bin of Windows, with no user interface, and refuses instead of deleting

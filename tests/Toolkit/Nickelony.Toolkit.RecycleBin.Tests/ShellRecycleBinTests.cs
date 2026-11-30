@@ -1,6 +1,6 @@
 using System.Runtime.Versioning;
 
-namespace Nickelony.Toolkit.FileOperations.Tests;
+namespace Nickelony.Toolkit.RecycleBin.Tests;
 
 /// <summary>
 /// Covers the recycle bin of Windows: an item leaves its place for the bin, a missing item is refused, and the

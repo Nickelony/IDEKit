@@ -1,10 +1,11 @@
 using System.IO.Compression;
 using Nickelony.Toolkit.AtomicFiles;
+using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.Toolkit.FileOperations;
+namespace Nickelony.Toolkit.ArchiveExtraction;
 
 /// <summary>
-/// Extracts zip entries into a folder, confined to that folder, asynchronously, with progress and cancellation.
+/// Reads zip archives and extracts their entries into a folder, confined to that folder, asynchronously, with progress and cancellation.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">

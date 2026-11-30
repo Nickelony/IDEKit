@@ -1,4 +1,6 @@
-namespace Nickelony.Toolkit.FileOperations;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.Toolkit.ArchiveExtraction;
 
 /// <summary>Resolves the path of an archive entry inside a target folder and refuses every path that would leave it.</summary>
 /// <remarks>

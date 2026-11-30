@@ -1,12 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>UI-framework-neutral file operations with undo for any application: create, rename, move, copy and delete plans with name validation, conflict resolution, file nesting and a trash, carried out through a writable file-system seam, a send to the Windows recycle bin that never deletes permanently, and a zip extraction confined to its target folder.</Description>
+		<Description>UI-framework-neutral file operations with undo for any application: create, rename, move, copy and delete plans with name validation, conflict resolution, file nesting and a trash, carried out through a writable file-system seam.</Description>
 		<PackageTags>file-operations;file-system;rename;move;copy;delete;undo;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Nickelony.Toolkit.AtomicFiles\Nickelony.Toolkit.AtomicFiles.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\Localization\Nickelony.Toolkit.Localization\Nickelony.Toolkit.Localization.csproj" />

@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 
-namespace Nickelony.Toolkit.FileOperations.Tests;
+namespace Nickelony.Toolkit.ArchiveExtraction.Tests;
 
 /// <summary>
 /// Covers the confined extraction: every entry stays below the target folder, an archive with an escaping entry writes

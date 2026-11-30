@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace Nickelony.Toolkit.FileOperations;
+namespace Nickelony.Toolkit.RecycleBin;
 
 /// <summary>Runs one delete through the <c>IFileOperation</c> object of the Windows shell, allowing undo and no user interface.</summary>
 [SupportedOSPlatform("windows")]

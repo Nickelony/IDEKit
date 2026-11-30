@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral archive extraction for any application: it reads zip archives and writes their entries into a folder and never outside it, each file is published whole or not at all, and the extraction reports its progress, honors cancellation and can trim a prefix off the entry paths or pick the entries to write.</Description>
+		<PackageTags>zip;archive;extraction;zip-slip;path-confinement;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.AtomicFiles\Nickelony.Toolkit.AtomicFiles.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.ArchiveExtraction.Tests" />
+	</ItemGroup>
+</Project>

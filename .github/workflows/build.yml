@@ -68,11 +68,13 @@ jobs:
           dotnet build tests/Lsp/Nickelony.Lsp.Protocol.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.ArchiveExtraction.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.TextDiff.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.TextSearch.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileOperations.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.RecycleBin.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileSearch.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests
           dotnet build tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests
@@ -146,6 +148,10 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests --no-build --filter "$TEST_FILTER"
 
+      - name: Test ArchiveExtraction
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.ArchiveExtraction.Tests --no-build --filter "$TEST_FILTER"
+
       - name: Test TextFiles
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests --no-build --filter "$TEST_FILTER"
@@ -165,6 +171,10 @@ jobs:
       - name: Test FileOperations
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.FileOperations.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test RecycleBin
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.RecycleBin.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test FileSearch
         if: success() || failure()

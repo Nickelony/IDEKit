@@ -1,0 +1,56 @@
+#nullable enable
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.<Clone>$() -> Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions!
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.ArchiveExtractionOptions() -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.Equals(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions? other) -> bool
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.Overwrite.get -> bool
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.Overwrite.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.ShouldExtract.get -> System.Func<string!, bool>?
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.ShouldExtract.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.SubPathToTrim.get -> string?
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.SubPathToTrim.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.<Clone>$() -> Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress!
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.ArchiveExtractionProgress(int Processed, int Total, string! CurrentEntry) -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.CurrentEntry.get -> string!
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.CurrentEntry.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.Deconstruct(out int Processed, out int Total, out string! CurrentEntry) -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.Equals(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress? other) -> bool
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.Processed.get -> int
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.Processed.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.Total.get -> int
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.Total.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.<Clone>$() -> Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult!
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.ArchiveExtractionResult(int FilesWritten, int FilesSkipped, int FoldersCreated) -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.Deconstruct(out int FilesWritten, out int FilesSkipped, out int FoldersCreated) -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.Equals(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult? other) -> bool
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.FilesSkipped.get -> int
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.FilesSkipped.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.FilesWritten.get -> int
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.FilesWritten.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.FoldersCreated.get -> int
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.FoldersCreated.init -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractor
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractor.ArchiveExtractor() -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractor.ArchiveExtractor(Nickelony.Toolkit.AtomicFiles.AtomicFileWriter! writer) -> void
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractor.ExtractArchivesAsync(System.Collections.Generic.IReadOnlyList<string!>! archivePaths, string! targetDirectory, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions? options = null, System.IProgress<Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress!>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult!>!
+Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractor.ExtractAsync(System.Collections.Generic.IEnumerable<System.IO.Compression.ZipArchiveEntry!>! entries, string! targetDirectory, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions? options = null, System.IProgress<Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress!>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult!>!
+Nickelony.Toolkit.ArchiveExtraction.ConfinedPath
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.GetHashCode() -> int
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.ToString() -> string!
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.Equals(object? obj) -> bool
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.GetHashCode() -> int
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.ToString() -> string!
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.GetHashCode() -> int
+override Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.ToString() -> string!
+static Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.Default.get -> Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions!
+static Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.operator !=(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions? left, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions? right) -> bool
+static Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions.operator ==(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions? left, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionOptions? right) -> bool
+static Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.operator !=(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress? left, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress? right) -> bool
+static Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress.operator ==(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress? left, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionProgress? right) -> bool
+static Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.operator !=(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult? left, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult? right) -> bool
+static Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult.operator ==(Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult? left, Nickelony.Toolkit.ArchiveExtraction.ArchiveExtractionResult? right) -> bool
+static Nickelony.Toolkit.ArchiveExtraction.ConfinedPath.Resolve(string! targetDirectory, string! relativePath, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? comparison = null) -> string!

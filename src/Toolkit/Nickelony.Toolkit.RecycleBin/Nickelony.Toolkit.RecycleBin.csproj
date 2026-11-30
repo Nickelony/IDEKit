@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>A send to the Windows recycle bin for any application, with no user interface: a file or a folder goes to the bin or the call refuses, and nothing is ever deleted permanently.</Description>
+		<PackageTags>recycle-bin;trash;delete;windows;shell;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.RecycleBin.Tests" />
+	</ItemGroup>
+</Project>
