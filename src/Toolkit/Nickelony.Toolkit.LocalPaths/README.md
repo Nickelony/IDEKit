@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.LocalPaths
 
-**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, find its casing on disk, convert it to a `file:` URI and back, and name a document that is not a file by URI.
+**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, find its casing on disk, find where it finally leads through links, convert it to a `file:` URI and back, and name a document that is not a file by URI.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.LocalPaths.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.LocalPaths)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -42,6 +42,7 @@ string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");                
 - **Identity.** What counts as the same file, and why a path must be fully qualified, is in the [identity rule](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-identity-rule).
 - **Comparison.** Compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`; the [case policy](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-case-policy) says why every component shares one.
 - **Links.** `FileSystemLinkProbe` tells a symbolic link or a junction from a cloud-sync placeholder, which carries the same reparse-point attribute and has no link target; the [link test](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#links) has the example.
+- **Final targets.** `LocalPath.TryGetFinalPath` finds where a path finally leads through symbolic links, junctions and mount points, and `IsFolderOrDescendantThroughLinks` tests a path against a folder by those final targets, so a link inside a folder that leads out of it fails the test; a path whose links cannot be followed is outside. The [final targets section](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#final-targets) has the example.
 - **URIs.** Which `file:` URIs convert to a local path is in the [file URI rules](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#file-uris).
 - **Documents.** A `DocumentUri` names a file, an unsaved buffer or any other document, and a `DocumentIdentityPolicy` decides which spellings are one document and which volumes are case-sensitive; the [document identity rules](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#document-identity) have the example.
 

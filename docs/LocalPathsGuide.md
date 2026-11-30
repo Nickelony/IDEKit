@@ -3,9 +3,10 @@
 `Nickelony.Toolkit.LocalPaths` gives a local file-system path one spelling and one identity, so every part of an
 application agrees on which paths are the same file. It normalizes a path, compares two paths by a case rule the host
 chooses, tests whether a path lies below a folder, finds the casing of a path on disk, and converts a path to a `file:`
-URI and back. It tells a link from the other entries of a folder, and it names a document that is not a file by URI.
-This guide owns the case policy, the identity rule, the link test, the URI rules and the document identity. The package
-references nothing, so a host with no editor can use it as it is.
+URI and back. It tells a link from the other entries of a folder, finds where a path finally leads through links, and
+names a document that is not a file by URI. This guide owns the case policy, the identity rule, the link test, the final
+target of a path, the URI rules and the document identity. The package references nothing, so a host with no editor can
+use it as it is.
 
 ## Example
 
@@ -120,6 +121,46 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
 - **A link target that cannot be read counts as a link.** A walk skips what it cannot show to be an ordinary entry.
 - **A path form uses the attributes the caller read.** `IsLink(path, attributes)` serves a caller that read them to
   tell a folder from a file, so the probe reads none again.
+
+## Final targets
+
+`IsFolderOrDescendant` compares text, so a path inside a folder reaches whatever a symbolic link, a junction or a mount
+point inside the folder points to, even outside it. `LocalPath.TryGetFinalPath` finds where a path finally leads, and
+`IsFolderOrDescendantThroughLinks` compares the final target of a path with the final target of a folder. Here `folder`
+is a folder that may hold links, and `requested` is a path that a caller supplied:
+
+```csharp
+LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.ForCurrentPlatform;
+
+bool inside = LocalPath.IsFolderOrDescendantThroughLinks(requested, folder, policy);   // false for a link that leads out
+
+if (LocalPath.TryGetFinalPath(requested, out string finalPath))
+{
+    // finalPath is where the path leads now; a part that does not exist yet is appended to the part that does.
+}
+```
+
+- **The nearest existing part is resolved and the rest is appended.** So a file about to be created has a final path, and
+  nothing below a missing part is read as a link.
+- **Whatever cannot be resolved has no final path.** A dangling link, a loop of links, a part that the process may not
+  open, a missing drive and a relative path return `false`, and the confinement test counts them as outside. They are
+  never read as "no link".
+- **A folder that is itself a link still holds its files.** The test resolves both sides, so
+  a link `work` to `D:\Projects\Work` holds `work\a.map`, and `work\out` that leads to `C:\Windows` is outside.
+- **Windows asks the file system.** One open of the existing part reads the final path of the handle, so a symbolic link,
+  a junction, a mount point and a junction whose reparse data the process cannot read are all followed, and the
+  extended-length (`\\?\`) and UNC spellings come back as the standard path. A volume with no drive letter, mounted at
+  a folder, comes back as `\\?\Volume{...}`. An existing part is spelled as the disk spells it, so compare with a policy.
+- **Linux and macOS follow every link of the path.** The walk reads each segment with the framework, as `realpath` does,
+  so a link in the middle of the path counts and not only the last segment. A link target is read from the folder that
+  holds the link, and a loop of more than 40 links is unresolved. On macOS a temporary folder resolves below `/private`.
+- **The answer is one moment.** The check stops the links that arrive with content, such as a project in an archive. A
+  process that swaps a link between the check and the open of the file is outside what it claims; a host that must
+  resist one opens the file without following links.
+- **`DocumentUriComparer` has the same test.** Its `IsFolderOrDescendantThroughLinks(path, folder)` reads the case rule of
+  the volume that holds each part, and the agent tools of the editor use it for their workspace folders.
+- **`SymbolicLinkResolver` of `AtomicFiles` answers another question.** It names the file that a write through a link lands
+  on, and it follows the last segment only, which is not a confinement test.
 
 ## File URIs
 

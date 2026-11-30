@@ -163,6 +163,69 @@ public static class LocalPath
 			|| normalizedPath[normalizedFolder.Length] == Path.DirectorySeparatorChar;
 	}
 
+	/// <summary>Finds the path that a path finally leads to, once every link on the way is followed.</summary>
+	/// <param name="path">The fully qualified path, which need not exist.</param>
+	/// <param name="finalPath">
+	/// The normalized final path when the method returns <see langword="true"/>; otherwise, an empty string.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the final path could be read; <see langword="false"/> for a <see langword="null"/>, blank,
+	/// relative or unnormalizable path, and for a path whose links cannot be followed to an end.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// A symbolic link, a junction or a mount point anywhere on the way changes where a path leads, so the text of a path
+	/// says nothing about the file it reaches. The nearest existing part of the path is resolved by the operating system,
+	/// and the parts that do not exist yet are appended to the result, so a file about to be created has a final path too.
+	/// On Windows the file system answers for every kind of link, an extended-length or UNC path included, and a folder on
+	/// a volume that has no drive letter answers with the <c>\\?\Volume{...}</c> form of that volume. On other platforms
+	/// every link of the path is followed segment by segment, as <c>realpath</c> does.
+	/// </para>
+	/// <para>
+	/// Whatever cannot be resolved has no final path, and a caller that guards a folder treats it as outside: a dangling link,
+	/// a loop of links, a part that the process may not open, and a missing drive or share. The result is the answer of one
+	/// moment, so a link that another process swaps between this call and the open of the file is outside what it claims.
+	/// An existing part is spelled as the disk spells it on Windows, so compare final paths with a
+	/// <see cref="LocalPathComparisonPolicy"/> and never with <c>==</c>.
+	/// </para>
+	/// </remarks>
+	public static bool TryGetFinalPath(string? path, out string finalPath)
+	{
+		finalPath = string.Empty;
+
+		return TryNormalize(path, out string normalizedPath) && FinalPathResolver.TryResolve(normalizedPath, out finalPath);
+	}
+
+	/// <summary>
+	/// Determines whether the final target of a path is the final target of a folder or lies beneath it.
+	/// </summary>
+	/// <param name="path">The fully qualified path to test, which need not exist.</param>
+	/// <param name="folder">The fully qualified folder.</param>
+	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <returns>
+	/// <see langword="true"/> when the final target of the path equals the final target of the folder or continues
+	/// it past a directory separator; <see langword="false"/> when it leads elsewhere, and when either final target
+	/// cannot be read.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="folder"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <see cref="IsFolderOrDescendant"/> compares text, so a path inside a folder reaches whatever a link inside the folder
+	/// points to. This test resolves both with <see cref="TryGetFinalPath"/> first, so a link inside the folder that leads out
+	/// of it fails the test, and a folder that is itself a link still holds its files. A path or a folder that is relative or
+	/// cannot be normalized is outside, as one whose links cannot be followed is. The test stops the links that arrive with
+	/// the content of a folder, such as those of a project in an archive; a process that swaps a link between the test and the
+	/// open of the file is outside what it claims.
+	/// </remarks>
+	public static bool IsFolderOrDescendantThroughLinks(string path, string folder, LocalPathComparisonPolicy comparison)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		ArgumentNullException.ThrowIfNull(folder);
+
+		return TryGetFinalPath(path, out string finalPath)
+			&& TryGetFinalPath(folder, out string finalFolder)
+			&& IsFolderOrDescendant(finalPath, finalFolder, comparison);
+	}
+
 	/// <summary>
 	/// Returns the part of a normalized path below a normalized folder, written with the separators of the platform.
 	/// </summary>

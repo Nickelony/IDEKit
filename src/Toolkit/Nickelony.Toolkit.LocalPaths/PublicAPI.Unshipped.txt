@@ -18,6 +18,7 @@ Nickelony.Toolkit.LocalPaths.DocumentUriComparer.Compare(Nickelony.Toolkit.Local
 Nickelony.Toolkit.LocalPaths.DocumentUriComparer.Equals(Nickelony.Toolkit.LocalPaths.DocumentUri? x, Nickelony.Toolkit.LocalPaths.DocumentUri? y) -> bool
 Nickelony.Toolkit.LocalPaths.DocumentUriComparer.GetHashCode(Nickelony.Toolkit.LocalPaths.DocumentUri! obj) -> int
 Nickelony.Toolkit.LocalPaths.DocumentUriComparer.IsFolderOrDescendant(string! normalizedPath, string! normalizedFolder) -> bool
+Nickelony.Toolkit.LocalPaths.DocumentUriComparer.IsFolderOrDescendantThroughLinks(string! path, string! folder) -> bool
 Nickelony.Toolkit.LocalPaths.DocumentUriComparer.TryGetRelativePath(string! normalizedPath, string! normalizedFolder, out string! relativePath) -> bool
 Nickelony.Toolkit.LocalPaths.FileSystemLinkProbe
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
@@ -60,9 +61,11 @@ static Nickelony.Toolkit.LocalPaths.FileUriConversion.TryGetPath(string? uriText
 static Nickelony.Toolkit.LocalPaths.LocalPath.DescribeFolder(System.Collections.Generic.IReadOnlyList<string!>! normalizedRoots, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.DocumentUriComparer! comparer) -> string?
 static Nickelony.Toolkit.LocalPaths.LocalPath.DescribeFolder(System.Collections.Generic.IReadOnlyList<string!>! normalizedRoots, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> string?
 static Nickelony.Toolkit.LocalPaths.LocalPath.IsFolderOrDescendant(string! normalizedPath, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> bool
+static Nickelony.Toolkit.LocalPaths.LocalPath.IsFolderOrDescendantThroughLinks(string! path, string! folder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.Normalize(string! path) -> string!
 static Nickelony.Toolkit.LocalPaths.LocalPath.NormalizeRoots(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, string? rootPathsExpression = null) -> System.Collections.Generic.IReadOnlyList<string!>!
 static Nickelony.Toolkit.LocalPaths.LocalPath.Rebase(string! normalizedPath, string! normalizedSourceFolder, string! destinationFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> string!
+static Nickelony.Toolkit.LocalPaths.LocalPath.TryGetFinalPath(string? path, out string! finalPath) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.TryGetRelativePath(string! normalizedPath, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison, out string! relativePath) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.TryGetRelativePathWithSlashes(string! normalizedPath, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison, out string! relativePath) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.TryNormalize(string? path, out string! normalizedPath) -> bool

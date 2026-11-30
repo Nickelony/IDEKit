@@ -120,6 +120,33 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	}
 
 	/// <summary>
+	/// Determines whether the final target of a path is the final target of a folder or lies beneath it, by the case rule
+	/// of the volume that holds each part.
+	/// </summary>
+	/// <param name="path">The fully qualified path to test, which need not exist.</param>
+	/// <param name="folder">The fully qualified folder.</param>
+	/// <returns>
+	/// <see langword="true"/> when the final target of the path equals the final target of the folder or continues
+	/// it past a directory separator; <see langword="false"/> when it leads elsewhere, and when either final target
+	/// cannot be read.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="folder"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The same test as <see cref="LocalPath.IsFolderOrDescendantThroughLinks"/>, with the case rule read from the volume of each part
+	/// instead of one policy. A path or a folder that is relative or cannot be normalized is outside, as one whose links cannot be
+	/// followed is.
+	/// </remarks>
+	public bool IsFolderOrDescendantThroughLinks(string path, string folder)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		ArgumentNullException.ThrowIfNull(folder);
+
+		return LocalPath.TryGetFinalPath(path, out string finalPath)
+			&& LocalPath.TryGetFinalPath(folder, out string finalFolder)
+			&& IsFolderOrDescendant(finalPath, finalFolder);
+	}
+
+	/// <summary>
 	/// Returns the part of a local path below a folder, under the case rule of the volume that holds each part.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>

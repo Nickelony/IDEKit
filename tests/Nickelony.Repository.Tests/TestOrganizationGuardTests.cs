@@ -124,6 +124,11 @@ public sealed class TestOrganizationGuardTests
 		("tests/TestSupport/TemporaryFolder.cs: TemporaryFolder", "A disposable scratch folder, named for the resource it owns."),
 
 		(
+			"tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/TestSupport/LinkedFolder.cs: LinkedFolder",
+			"A disposable scratch folder that builds links and removes each one before it goes, named for the resource it owns."
+		),
+
+		(
 			"tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tga.Tests/TestSupport/TgaKind.cs: TgaKind",
 			"One pixel layout of a TGA file, named for the format term that the specification calls the image kind; the public tests take it as a data row."
 		),
