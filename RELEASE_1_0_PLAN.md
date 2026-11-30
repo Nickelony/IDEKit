@@ -71,6 +71,7 @@ and the executor writes the design into the guide that owns the topic.
 | D26 | The gaps that the lanes and drives of 2026-11-15 found in published controls and the samples land in phase 9 before its review: TREELIST-16, TREELIST-17, TREELIST-18, KEYS-49, COLOR-4, INTEL-57, REPO-45, REPO-47 and UNDO-11, with EDITOR-235, which the owner added the same day; REPO-46 stays in 1.3 (owner decision of 2026-11-15). | A keyboard trap and an unnamed channel are accessibility failures of controls about to be published; a thread promise that no code keeps and a duplicate diagnostics shape are contracts that cost a break after publication; a hang of a UI Automation search can hang a screen reader; and the samples and the gate run many times in phases 9 and 10, so a stale layout message, an undo that ignores focus and a flaky budget test cost more than their fixes. REPO-46 is the theme of AvalonDock in a sample, which the docking guide documents. |
 | D27 | The review of 9.1 and 9.4 runs in two rounds: the cross-cutting structure and names reviewers and the public surface reviewer of each family first, and the regional reviewers of 9.1, the bug hunts of D25 among them, after the renames and moves of the first round land (owner decision of 2026-11-15). | A rename or a move touches many files, so a regional finding written before it cites names and lines that it changes, and its fix lane collides with the rename lane. Settling the vocabulary and the placement first lets the regional reviewers read the names that ship, enforce the updated vocabulary guard and `CONVENTIONS.md`, and leave the names to the first round. |
 | D28 | The extractions that review round 1 put to the owner land in phase 9 before round 2: `Nickelony.Toolkit.FileOperations` from TreeList.Files, a neutral `Nickelony.Toolkit.ColorPicker`, a `Nickelony.Toolkit.TextSearch` leaf for the find-pattern rule, the will-save contract in `CodeKit.LanguageFeatures.Synchronization`, and V2-2, the line terminators and `TextFileFormat` in `Toolkit.TextFiles` (owner decision of 2026-11-16). | Each one gives a concept one home or lets a host take a feature without a package it does not need, and each is breaking after publication, so it lands while nothing has shipped. |
+| D29 | The comparison of every Toolkit and CodeKit package with the public .NET packages that do the same job (2026-11-29) adds 9.32 to 9.34 as new items, which land before 10.3. Its additive findings go to the backlog: PROC-10, DIFF-1, COLOR-5, EDITOR-296, DRAGDROP-2, ASYNC-1, LOC-3, and REPO-61 for after publication. The screen eyedropper is already COLOR-3. The features are adopted from the documented behaviour of those packages, never from their code (owner decision of 2026-11-29). | A default or a behaviour that 1.0 publishes costs a major version to change. Subprocess cancel kills where CliWrap stops gracefully first. The `.editorconfig` reader has never been run against the official test cases. The plural format must leave room for ordinals and select. Everything else adds public surface without a break, so a minor release carries it. The research reports are outside this repository, in `tomb-gate4-work\research`. |
 
 ## 4. Phases
 
@@ -1076,6 +1077,28 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.30 (INTEL-57)** One shape of a diagnostics set. Status: 28cddef8e, 713ee3af1 (gate m86).
 - [x] **9.31 (EDITOR-235)** A code lens draws at a scale of the editor font, 0.9 by default, and sits centered
   in its row in every binding. Status: c07e7fcb0 (gate m86).
+- [ ] **9.32 new (D29)** A cancelled `Subprocess` run stops the process gracefully before it kills it. The
+  graceful stop is Ctrl+C on Windows (a console control event for a console child, `WM_CLOSE` for a windowed
+  one) and SIGTERM on Linux and macOS. The kill follows after a grace period that the request sets, with a
+  short default. A zero grace period keeps today's immediate kill. The job-object and watchdog guards still end
+  the tree when the host dies. Done when:
+  - the default is chosen and documented in the Subprocess guide;
+  - the result tells a graceful exit from a kill;
+  - tests cover a child that exits on the signal, one that ignores it, and a zero grace period;
+  - `PublicAPI.Unshipped.txt` lists the new members.
+
+  Streaming output and piping are additive and wait in PROC-10.
+- [ ] **9.33 new (D29)** Run the official editorconfig-core test cases against the `.editorconfig` reader of
+  `Nickelony.Toolkit.TextFiles`, and fix every difference. Check the licence of the test suite first. Vendor its
+  cases as test data with their notice, or write equivalent cases from its documented behaviour. Done when:
+  - every case passes, or is listed in the guide as a deliberate difference with its reason;
+  - the reader still depends on no file-system abstraction.
+- [ ] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
+  variant) will take in the language files of `Nickelony.Toolkit.Localization`. Today a plural is an object
+  keyed by the CLDR cardinal forms. The design must let the reader tell a plural object from an ordinal one
+  and from a select one without breaking a file written for 1.0. Done when the localization guide states the
+  shape, and the reader rejects or ignores the reserved markers today in the way the design says. Building the
+  forms waits in LOC-3, and the design also settles the record question of LOC-1.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
@@ -1161,6 +1184,7 @@ renamed or moved public member joins the break list of 10.4.
 | D3 | The DAP family, as the headline of 1.1. |
 | V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |
 | EDITOR-162 | Waits for a host whose review rows outgrow the viewport; the inline widget host of 6.30 and EDITOR-208 is its natural fix. |
+| PROC-10, DIFF-1, COLOR-5, EDITOR-296, DRAGDROP-2, ASYNC-1, LOC-3, REPO-61 | The additive findings of the comparison with public packages (D29). |
 | IDEAS.md | The far-future possibilities. `BACKLOG.md` holds only work that is planned, of high value, or that a current host benefits from (owner rule of 2026-11-13); every other worthwhile entry is an idea there. |
 
 ## 6. Execution estimate

@@ -241,6 +241,34 @@ the reuse of the Lsp transport and the views over the tree list.
 Done when a sample starts a session against a real debug adapter in each sample head, stops at a breakpoint set in
 the margin, shows the call stack and the variables of the stopped frame, steps, and ends the session cleanly.
 
+### PROC-10 - Stream the output of a run and pipe one process into another
+**Value 60 · M · feature · Nickelony.Toolkit.Subprocess**
+
+A run hands back its output only when the process ends. A host that shows a build log or a task live, or that
+feeds one tool into another, writes its own loop around `Process` today. CliWrap offers both, and a host that
+picks CliWrap for them loses the job-object and watchdog guards.
+
+Done when:
+- a run raises its output lines while the process runs, as events and as an `IAsyncEnumerable` of lines, with
+  stdout and stderr kept apart;
+- one run's output can be piped into the input of another, under the same guards;
+- the Subprocess guide shows both;
+- cancelling a streamed or piped run stops it as 9.32 decides.
+
+### DIFF-1 - Write and apply a unified diff, and diff by character
+**Value 55 · M · feature · Nickelony.Toolkit.TextDiff**
+
+The differ finds moved blocks within a time budget and stages hunks, which DiffPlex does not. But it cannot
+write the unified format that people paste and share, read a patch, or apply one. Nor can it compare two lines
+character by character.
+
+Done when:
+- a diff writes as unified text that `git apply` accepts;
+- a unified patch reads back into hunks and applies to a text, with a result that names the hunks that did not
+  apply;
+- a character mode sits beside the line and word modes;
+- tests compare the written output with git's for the same inputs.
+
 ### COLOR-3 - A hue ring, a screen eyedropper and a dialog for the color picker
 **Value 50 · M · feature · Nickelony.Toolkit.ColorPicker**
 
@@ -311,6 +339,55 @@ same map and the token theme, and a host that builds no map takes the default on
 Done when a theme with only `tokenColors` colors a function, a type and a parameter token in both sample heads, and a test
 pins the map and the order of the scopes.
 
+### COLOR-5 - Perceptual colour spaces and the contrast ratio
+**Value 50 · S · feature · Nickelony.Toolkit.ColorSpaces**
+
+`ColorSpaces` converts between RGB, HSV and HSL. Hover and pressed shades made in HSL do not look evenly
+spaced, and nothing can tell whether a text colour is readable on its background. Colourful covers full
+colorimetry. A UI kit needs less: OKLab and OKLCH, and the WCAG contrast ratio.
+
+Done when:
+- OKLab and OKLCH convert both ways with alpha;
+- a lightness step in OKLCH gives the hover and pressed shades;
+- the WCAG 2 contrast ratio of two colours is one call;
+- the high-contrast tests of Theming check their pairs with it.
+
+### EDITOR-296 - Bundled grammars, a one-line install and TextMateSharp 3 for the TextMate bindings
+**Value 45 · M · feature · Nickelony.CodeKit.TextMate.Wpf/Avalonia**
+
+AvaloniaEdit.TextMate installs with one call and brings grammars and themes. Our bindings make the host
+supply both, so a host starts more slowly with ours on Avalonia. TextMateSharp 3.0 replaces the native
+Oniguruma wrapper with a managed regex. The range `[2.0.4, 3.0.0)` keeps us on 2.x, and no TextMateSharp type
+appears in our public API, so the move is internal.
+
+Done when:
+- each binding has a one-call install that takes an optional grammar and theme set;
+- an opt-in package carries the common grammars and themes;
+- the bindings run on TextMateSharp 3 once it is stable, with the native wrapper gone from the package graph.
+
+### REPO-61 - Validate each package against its published 1.0
+**Value 45 · S · process · Repository**
+
+Depends on: publication of 1.0.
+
+The public API analyzer catches a changed signature, but not a dropped target framework, a changed
+dependency, or an assembly that left a package.
+
+Done when every package builds with `EnablePackageValidation` and `PackageValidationBaselineVersion` set to the
+published 1.0.0, a deliberate break fails the build in a test branch, and the release guide names the setting.
+
+### DRAGDROP-2 - Enable a drag from XAML alone with default list reordering
+**Value 40 · M · feature · Nickelony.Toolkit.DragAndDrop**
+
+gong-wpf-dragdrop is quick to adopt: an attached property such as `IsDragSource="True"` gives default reordering
+of a list with no code behind. Ours spans trees, windows, the operating system and both engines, but every
+adoption starts in code.
+
+Done when:
+- attached properties in each engine make an items control a drag source and a drop target;
+- the defaults reorder within one list and move or copy between lists through the existing policies;
+- a sample list uses them with no code behind.
+
 ### EDITOR-238 - Show the target of a hyperlink on hover in rendered Markdown
 **Value 35 · S · feature · Nickelony.CodeKit.Markdown**
 
@@ -320,6 +397,32 @@ and the host can turn it off.
 
 Done when hovering a link in a hover popup and in a chat answer shows its target in both sample heads, and a test pins that
 a link with no openable target shows none.
+
+### ASYNC-1 - An async lock with cancellation, and throttle beside the debouncer
+**Value 35 · S · feature · Nickelony.Toolkit.AsyncCoordination**
+
+Hosts reach for Nito.AsyncEx for an async lock and for Rx for throttle, which runs an action at most once per
+interval while calls keep coming; the debouncer waits for calls to stop.
+
+Done when:
+- an async lock takes a cancellation token and releases through `IDisposable`;
+- a throttle on the UI dispatcher contract runs the first call and then at most one call per interval;
+- tests cover cancellation while waiting, and a burst against the interval.
+
+### LOC-3 - Ordinal plurals and a select form in the language files
+**Value 35 · M · feature · Nickelony.Toolkit.Localization**
+
+Depends on: the design of 9.34.
+
+The localizer selects the CLDR cardinal form for a count. A language file cannot word "1st, 2nd, 3rd", and a
+text whose wording depends on gender or another variant needs one key per variant in the host's code. Project
+Fluent and SmartFormat offer both.
+
+Done when:
+- the reader takes the shapes that 9.34 designed;
+- an ordinal call selects the CLDR ordinal form of the language;
+- a select call picks a variant by a named value, with `other` as the fallback;
+- the localization guide shows both, with a Polish and an English example.
 
 ### THEMING-10 - Read `tokenColors` given as the path of a theme file
 **Value 30 · S · feature · Nickelony.CodeKit.Themes**
