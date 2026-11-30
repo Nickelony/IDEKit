@@ -38,10 +38,16 @@ JsonDocumentLoadResult<AppSettings> load = store.Load();
 if (load.Outcome is JsonDocumentLoadOutcome.Rejected)
     statusLine.Show($"settings.json is ignored until it is fixed: {load.RejectionReason}");
 
-AppSettings settings = store.Current;
-settings.Theme = "Dark";
-store.Save(settings);
+store.Update(settings =>
+{
+    settings.Theme = "Dark";
+    return settings;
+});
 ```
+
+`Update` and `UpdateAsync` run the function on a copy of the current document and save what it returns, without losing a
+change that another caller of the same store saved meanwhile. [Why update and not load then
+save](#why-update-and-not-load-then-save) says why.
 
 A host that trims or compiles ahead of time passes the `JsonTypeInfo<T>` of a source-generated context instead of the
 reflection metadata above.
@@ -107,9 +113,56 @@ loss for a file that a program writes can skip comments; a host whose users anno
 An edit made in the moment between that comparison and the replace is not detected, because nothing locks the file
 against other programs.
 
-A load and a save never run at the same time, and the store is safe to use from several threads. The synchronous
-members wait for the file operation without capturing the calling context, so they are safe to call from a UI
-thread.
+A load, a save and an update never run at the same time, and the store is safe to use from several threads. The
+synchronous members wait for the file operation without capturing the calling context, so they are safe to call from
+a UI thread.
+
+## Why update and not load then save
+
+A caller that reads `Current`, changes it and calls `Save` builds its document before another caller's save lands. The
+file then still matches the bytes the store last wrote, so the second save raises no `Conflict` and replaces the file
+with a document that lacks the first change, and the outcome is `Saved`. Nothing reports the loss. A sequence that is
+safe on one thread is not safe once a settings page, a background task and a window-close handler all change settings.
+
+`Update` and `UpdateAsync` close the gap. They take the gate of the store, load first when the store has not loaded,
+run the function on the current document, and write the result before they release the gate, so the next update starts
+from the document that this one saved:
+
+```csharp
+JsonDocumentSaveResult saved = await store.UpdateAsync(settings =>
+{
+    settings.FontSize += 1;
+    return settings;
+}, cancellationToken);
+```
+
+- **The function receives a copy.** The serializer makes it, so the function may change it and return it. Its changes
+  reach `Current` only when the write lands: a throw or a failed write keeps `Current`, and a conflict replaces it with
+  the reloaded file.
+- **A member that the serializer skips is reset.** A member marked `[JsonIgnore]`, a non-public member without
+  `[JsonInclude]`, a read-only member, or a field while `IncludeFields` is off holds its constructor value in the copy,
+  not the value it has in `Current`. After an update that ends as `Saved`, `Current` holds that constructor value unless
+  the function sets the member. After `Merged`, `Current` is read back from the merged JSON, so the member holds its
+  constructor value either way, and a save that ends as `Merged` does the same. A save that ends as `Saved` keeps the
+  instance of the caller.
+- **The function runs once, inside the gate.** It runs on the calling thread or a thread-pool thread, so it must not
+  touch the UI, and it should be quick. It must not load, reload, save or update through the same store, because those
+  wait for the gate that the update holds and never return; reading `Current` or `RejectionReason` is fine.
+- **A throw writes nothing.** The exception propagates, and so does an exception of the serializer while it copies the
+  document or serializes the result. The gate is released and the next call runs normally. A token canceled before
+  the write is published also writes nothing, and ends the call as `Canceled`.
+- **The outcomes are those of `Save`.** A rejected file ends the call as `Rejected` without running the function. A
+  file that another program changed ends it as `Conflict`: the store reloaded the file and raised `Changed`, unless
+  the token canceled the reload, in which case `Current` stays as it was and nothing is raised. The caller calls again
+  so the function runs on the reloaded document. Under the `Merge` policy the call ends as `Merged`: the update was
+  written merged with the other writer's change, so the caller must not call again, and `Current` holds the merged
+  document. A call that ends as `Saved` raises no `Changed`.
+- **The guarantee covers one store instance.** Every caller must go through the same `JsonDocumentStore<T>` object,
+  which a host shares. Another process or a second store over the same file is not held by this gate, and the file is
+  never locked. Under `Merge`, a change built from a stale document wins property by property, so a value computed from
+  the old one, such as an increment or a list append, can still drop another process's change. The gate is the
+  guarantee; the conflict policy only detects or merges. A caller that needs a document that depends on nothing in the
+  current one, such as "reset to the defaults", can still call `Save`.
 
 ## Normalize
 
@@ -204,7 +257,7 @@ being saved.
 
 `Reload` and `ReloadAsync` load the file again and raise `Changed` with the load, whatever the file held: the
 `ChangedEventArgs<T>` of the event carries the same `JsonDocumentLoadResult<T>` that the reload returns. A save that
-succeeds does not raise it, because the caller of a save holds the document. A save that ends as `Conflict` or
+succeeds, or an update that ends as `Saved`, does not raise it, because the caller holds the document. A save that ends as `Conflict` or
 `Merged` does, because it replaced the current document with the content of the file. A host that reloads from a file
 watcher passes its `IUiDispatcher` in `JsonDocumentStoreOptions`, so a handler runs on the UI thread. When the options
 name a dispatcher, the event is posted, so a handler that throws reaches the unhandled-exception path of the

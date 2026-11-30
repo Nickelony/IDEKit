@@ -47,8 +47,19 @@ namespace Nickelony.Toolkit.Settings;
 /// </item>
 /// <item>
 /// <description>
-/// A load and a save never run at the same time. The store is safe from several threads, and its members that wait
-/// for a file operation do not capture the calling context, so the synchronous members are safe from a UI thread.
+/// <see cref="UpdateAsync"/> builds the new document from the current one inside the same gate as a save, so two
+/// updates that start at once both land. That holds within one store instance only: nothing locks the file against
+/// another process or another store, and under <see cref="JsonDocumentConflictPolicy.Merge"/> a change built from a
+/// stale document wins property by property, so a value computed from the old one, such as an increment or a list
+/// append, can still drop the other writer's change. The gate is the guarantee; the conflict policy only detects or
+/// merges.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A load, a save and an update never run at the same time. The store is safe from several threads, and its members
+/// that wait for a file operation do not capture the calling context, so the synchronous members are safe from a UI
+/// thread.
 /// </description>
 /// </item>
 /// </list>
@@ -116,8 +127,9 @@ public sealed class JsonDocumentStore<T>
 	/// The store applies <paramref name="normalize"/> to the defaults, to every document
 	/// it reads and to every document it saves. The function runs once per document and may return its argument.
 	/// It runs on the calling thread when the store is created or saves a document, and on a thread-pool thread
-	/// when a load reads a document or builds the defaults, so it does not depend on a thread. An exception it throws
-	/// propagates to the caller.
+	/// when a load reads a document or builds the defaults, so it does not depend on a thread. During an update it
+	/// runs inside the gate, on the calling thread or a thread-pool thread. An exception it throws propagates to the
+	/// caller.
 	/// </remarks>
 	public JsonDocumentStore(
 		string filePath,
@@ -163,9 +175,9 @@ public sealed class JsonDocumentStore<T>
 	/// or <see cref="JsonDocumentSaveOutcome.Merged"/> replaced it.
 	/// </summary>
 	/// <remarks>
-	/// A save that writes the document the caller passed does not raise it, because the caller
-	/// already holds that document. The store has released its operation gate when the event is raised, so a handler
-	/// may load or save.
+	/// A save or an update that ends as <see cref="JsonDocumentSaveOutcome.Saved"/> raises no
+	/// <see cref="Changed"/>, because the caller already holds that document. The store has released its operation
+	/// gate when the event is raised, so a handler may load, save or update.
 	/// </remarks>
 	public event EventHandler<ChangedEventArgs<T>>? Changed;
 
@@ -263,7 +275,9 @@ public sealed class JsonDocumentStore<T>
 	/// to another writer, which also ends the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>. On a conflict,
 	/// the store reloads the file, raises <see cref="Changed"/>, and rejects the file when it cannot be read
 	/// as the document. A save writes the form of the document, not an edit of the file, so a comment that the file
-	/// held is lost when the serializer skips comments, and so is the layout of a hand edit.
+	/// held is lost when the serializer skips comments, and so is the layout of a hand edit. A document built from
+	/// <see cref="Current"/> can overwrite a change that another caller of this store saved meanwhile, without
+	/// a conflict, so a caller that changes the current document uses <see cref="UpdateAsync"/> instead.
 	/// </remarks>
 	public async Task<JsonDocumentSaveResult> SaveAsync(T document, CancellationToken cancellationToken = default)
 	{
@@ -272,10 +286,7 @@ public sealed class JsonDocumentStore<T>
 		T normalized = Normalize(document);
 
 		// The caller may change the document once this call returns, so the call serializes it before it waits for the gate.
-		SavePayload payload =
-			_options.ConflictPolicy is JsonDocumentConflictPolicy.Merge
-				? new SavePayload(Object: _codec.ToObject(normalized))
-				: new SavePayload(Content: _codec.Encode(normalized));
+		SavePayload payload = CreatePayload(normalized);
 
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
 			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
@@ -285,6 +296,130 @@ public sealed class JsonDocumentStore<T>
 		try
 		{
 			saveResult = await SaveCoreAsync(normalized, payload, cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			_operationGate.Release();
+		}
+
+		if (saveResult.Reload is { } reload)
+			RaiseChanged(reload);
+
+		return saveResult.Result;
+	}
+
+	/// <summary>
+	/// Builds a document from the current one and replaces the file with it, without losing a change that another
+	/// caller of this store saved meanwhile.
+	/// </summary>
+	/// <param name="update">
+	/// Receives a copy of the current document and returns the document to save; it may change the copy and return
+	/// it. It runs once inside the gate, on the calling thread or a thread-pool thread, so it must not touch the UI.
+	/// </param>
+	/// <returns>How the save ended, as <see cref="SaveAsync"/> reports it.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="update"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="update"/> returns <see langword="null"/>, or the document serializes to the JSON value
+	/// <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="System.Text.Json.JsonException">
+	/// The serializer failed while it copied the current document or serialized the result.
+	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// The serializer failed while it copied the current document or serialized the result.
+	/// </exception>
+	/// <remarks>
+	/// It waits for the gate of the store, so calling it from the update function of the same store waits forever.
+	/// See <see cref="UpdateAsync"/> for the rules of the update function.
+	/// </remarks>
+	public JsonDocumentSaveResult Update(Func<T, T> update) => UpdateAsync(update, CancellationToken.None).GetAwaiter().GetResult();
+
+	/// <summary>
+	/// Builds a document from the current one and replaces the file with it, without losing a change that another
+	/// caller of this store saved meanwhile.
+	/// </summary>
+	/// <param name="update">
+	/// Receives a copy of the current document and returns the document to save; it may change the copy and return
+	/// it. It runs once inside the gate, on the calling thread or a thread-pool thread, so it must not touch the UI.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the update.</param>
+	/// <returns>
+	/// How the save ended, as <see cref="SaveAsync"/> reports it. A token canceled before the write is published
+	/// ends it as <see cref="JsonDocumentSaveOutcome.Canceled"/> and writes nothing.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="update"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="update"/> returns <see langword="null"/>, or the document serializes to the JSON value
+	/// <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="System.Text.Json.JsonException">
+	/// The serializer failed while it copied the current document or serialized the result.
+	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// The serializer failed while it copied the current document or serialized the result.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// A caller that reads <see cref="Current"/>, changes it and calls <see cref="SaveAsync"/> builds its document
+	/// before the save of another caller lands, and the file then still matches what the store last wrote, so the save
+	/// succeeds and drops the other change without a conflict. This method closes that gap: it takes the gate, loads
+	/// first when the store has not loaded, runs <paramref name="update"/> on the current document, and writes the
+	/// result before it releases the gate. Use it for every change that depends on the document as it is now.
+	/// </para>
+	/// <para>
+	/// The guarantee covers the callers of one store instance, and no more. It is not a lock on the file. Another
+	/// process, or another store over the same file, ends the call as <see cref="JsonDocumentSaveOutcome.Conflict"/>
+	/// or <see cref="JsonDocumentSaveOutcome.Merged"/>. A <see cref="JsonDocumentSaveOutcome.Conflict"/> means the
+	/// store reloaded the file and raised <see cref="Changed"/>, unless the token canceled the reload, in which case
+	/// <see cref="Current"/> stays as it was and nothing is raised; the caller calls again, so the function runs on
+	/// the reloaded document. A <see cref="JsonDocumentSaveOutcome.Merged"/> means the update was written merged with
+	/// the other writer's change; the caller must not call again, and <see cref="Current"/> holds the merged
+	/// document. Under <see cref="JsonDocumentConflictPolicy.Merge"/> a property that the update changed wins over
+	/// the other writer's value, so a value computed from the document the store held, such as an increment or a
+	/// list append, can still drop the other writer's change. The gate is the guarantee; the policy only detects or
+	/// merges.
+	/// </para>
+	/// <para>
+	/// <paramref name="update"/> runs once inside the gate, on the calling thread or a thread-pool thread, so it does
+	/// not depend on a thread and must not touch the UI. It must be quick. It must not load, reload, save or update
+	/// through this store, because those wait for the gate forever; reading <see cref="Current"/> or
+	/// <see cref="RejectionReason"/> is fine.
+	/// </para>
+	/// <para>
+	/// The function receives a copy that the serializer makes, and its changes reach <see cref="Current"/> only when
+	/// the write lands: a throw or a failed write keeps <see cref="Current"/>, and a conflict replaces it with the
+	/// reloaded file. A member that the serializer skips, such as one marked <c>[JsonIgnore]</c>, a non-public member
+	/// without <c>[JsonInclude]</c>, a read-only member, or a field while <c>IncludeFields</c> is off, holds its
+	/// constructor value in the copy, not the value it has in <see cref="Current"/>. After an update that ends as
+	/// <see cref="JsonDocumentSaveOutcome.Saved"/>, <see cref="Current"/> holds that constructor value unless the
+	/// function sets the member. After <see cref="JsonDocumentSaveOutcome.Merged"/>, <see cref="Current"/> is read
+	/// back from the merged JSON, so the member holds its constructor value either way, and a save that ends as
+	/// <see cref="JsonDocumentSaveOutcome.Merged"/> does the same. A save that ends as
+	/// <see cref="JsonDocumentSaveOutcome.Saved"/> keeps the caller's instance.
+	/// </para>
+	/// <para>
+	/// An exception that <paramref name="update"/> throws propagates and nothing is written, and so does an exception
+	/// of the serializer while it copies the current document or serializes the result, and the
+	/// <see cref="InvalidOperationException"/> for a document that serializes to the JSON value
+	/// <see langword="null"/>. The store applies the normalize function to the result, and a result that is
+	/// <see langword="null"/> throws <see cref="InvalidOperationException"/>. A token canceled before the write is
+	/// published writes nothing. A rejected file ends the call as <see cref="JsonDocumentSaveOutcome.Rejected"/>
+	/// without running <paramref name="update"/>. An update that ends as <see cref="JsonDocumentSaveOutcome.Saved"/>
+	/// raises no <see cref="Changed"/>.
+	/// </para>
+	/// </remarks>
+	public async Task<JsonDocumentSaveResult> UpdateAsync(Func<T, T> update, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(update);
+
+		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
+			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
+
+		SaveCoreResult saveResult;
+
+		try
+		{
+			saveResult = await UpdateCoreAsync(update, cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -326,6 +461,29 @@ public sealed class JsonDocumentStore<T>
 
 	private async Task<SaveCoreResult> SaveCoreAsync(T normalized, SavePayload payload, CancellationToken cancellationToken)
 	{
+		if (await PrepareSaveAsync(cancellationToken).ConfigureAwait(false) is { } stop)
+			return stop;
+
+		return await PublishAsync(normalized, payload, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<SaveCoreResult> UpdateCoreAsync(Func<T, T> update, CancellationToken cancellationToken)
+	{
+		if (await PrepareSaveAsync(cancellationToken).ConfigureAwait(false) is { } stop)
+			return stop;
+
+		if (cancellationToken.IsCancellationRequested)
+			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled));
+
+		T working = _codec.Clone(Current);
+		T normalized = Normalize(update(working) ?? throw new InvalidOperationException("The update function returned null."));
+
+		return await PublishAsync(normalized, CreatePayload(normalized), cancellationToken).ConfigureAwait(false);
+	}
+
+	// Loads the file when the store has not, and returns the end of the save when that was canceled or the file is rejected.
+	private async Task<SaveCoreResult?> PrepareSaveAsync(CancellationToken cancellationToken)
+	{
 		if (!IsLoaded)
 		{
 			JsonDocumentLoadResult<T> load = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
@@ -337,6 +495,16 @@ public sealed class JsonDocumentStore<T>
 		if (RejectionReason is { } reason)
 			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Rejected, reason));
 
+		return null;
+	}
+
+	private SavePayload CreatePayload(T normalized) =>
+		_options.ConflictPolicy is JsonDocumentConflictPolicy.Merge
+			? new SavePayload(Object: _codec.ToObject(normalized))
+			: new SavePayload(Content: _codec.Encode(normalized));
+
+	private async Task<SaveCoreResult> PublishAsync(T normalized, SavePayload payload, CancellationToken cancellationToken)
+	{
 		if (CreateFolder() is { } failure)
 			return failure;
 

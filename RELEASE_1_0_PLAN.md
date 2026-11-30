@@ -1228,6 +1228,23 @@ renamed or moved public member joins the break list of 10.4.
   2026-11-30, from the API review of 9.43).
   The owner chose `IsDirty` on 2026-11-30: the word that eight types already use and that code-editor APIs use;
   the summaries say "unsaved changes" in plain words, and user-visible text keeps "unsaved".
+- [x] **9.47 new (SETTINGS-3, owner decision of 2026-11-30)** An update of a stored document under the gate of
+  `JsonDocumentStore<T>`: `Update` and `UpdateAsync` run a function on a copy of the current document and save the
+  result, so a read-modify-write does not lose a change that another caller of the store saved meanwhile, and the first
+  snippet of `docs/SettingsGuide.md` uses it. Status: the guarantee covers one store instance and the guide says so,
+  because nothing locks the file against another process; under `Merge` a change built from a stale document still wins
+  property by property. An update that throws writes nothing, and a token canceled before the write is published writes
+  nothing. The key-binding override store and the quick-pick recent store take a finished snapshot from their caller, so
+  neither read-modify-writes and neither changed. tomb-gate4 moves `JsonSettingsStore.SetValuesAsync` of
+  `TombLib.Workbench` onto `UpdateAsync`. Decisions:
+  - the function runs once, and a `Conflict` returns instead of retrying inside the gate: under `Refuse` a conflict is
+    the user's hand edit, which the host may surface, and a retry would need a bound and a reported state (C33); adding
+    a retry later is a breaking behavior change;
+  - an update that ends as `Saved` raises no `Changed`, as `Save` does not;
+  - the return type stays the non-generic `JsonDocumentSaveResult`, as `Save` has it, and `Current` serves the
+    committed document;
+  - no async-function or `Action<T>` overload for 1.0: both can be added later without ambiguity, and C11 wants a
+    consumer first.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio

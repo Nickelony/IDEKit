@@ -100,6 +100,11 @@ internal sealed class JsonDocumentCodec<T>
 			?? throw new InvalidOperationException("A document that carries a version or merges on a conflict serializes to a JSON object.");
 	}
 
+	// A copy that goes through the serializer, so it holds what a save would write and shares nothing with the document.
+	internal T Clone(T document) =>
+		JsonSerializer.Deserialize(JsonSerializer.SerializeToUtf8Bytes(document, _typeInfo), _typeInfo)
+		?? throw new InvalidOperationException("A document serialized to the JSON value null.");
+
 	internal byte[] Encode(T document) =>
 		UsesObjectForm ? Encode(ToObject(document), Version) : JsonSerializer.SerializeToUtf8Bytes(document, _typeInfo);
 
