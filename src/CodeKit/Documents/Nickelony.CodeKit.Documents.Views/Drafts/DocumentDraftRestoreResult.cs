@@ -15,7 +15,7 @@ public enum DocumentDraftRestoreOutcome
 	FileChanged = 2,
 
 	/// <summary>The document holds unsaved changes already, so nothing changed.</summary>
-	DocumentHasChanges = 3,
+	UnsavedChanges = 3,
 
 	/// <summary>The document already holds the text and format of the draft, so there is nothing to restore.</summary>
 	AlreadySaved = 4,

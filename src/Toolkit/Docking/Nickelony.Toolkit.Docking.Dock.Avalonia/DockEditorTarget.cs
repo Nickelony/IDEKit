@@ -314,7 +314,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	private void ShowState(Document document, EditorTab tab)
 	{
 		document.Title = hooks.TitleOf(tab);
-		document.IsModified = hooks.IsModifiedOf?.Invoke(tab) ?? false;
+		document.IsModified = hooks.IsDirtyOf?.Invoke(tab) ?? false;
 	}
 
 	private void SetChildren(IDock parent, IDockable? child)

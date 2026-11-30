@@ -136,7 +136,7 @@ internal sealed class SampleWindow : Window
 			{
 				TitleOf = TitleOf,
 				ContentOf = CreateTabContent,
-				IsModifiedOf = IsModified,
+				IsDirtyOf = IsDirty,
 				ContextMenuOf = CreateTabMenu,
 				AttachWindow = AttachKeyBindings,
 			}
@@ -885,7 +885,7 @@ internal sealed class SampleWindow : Window
 		};
 	}
 
-	private static bool IsModified(EditorTab editorTab) => editorTab.Tag is SamplePane pane && pane.View.IsDirty;
+	private static bool IsDirty(EditorTab editorTab) => editorTab.Tag is SamplePane pane && pane.View.IsDirty;
 
 	private void SelectActiveTab()
 	{

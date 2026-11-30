@@ -28,10 +28,10 @@ public sealed class EditorAvalonDockPresenterHooks
 	public required Func<EditorTab, UIElement> ContentOf { get; init; }
 
 	/// <summary>
-	/// Tells whether the document of a tab has unsaved changes, which the tab header marks;
+	/// Answers whether the document of a tab has unsaved changes, which the tab header marks;
 	/// <see langword="null"/> marks none.
 	/// </summary>
-	public Func<EditorTab, bool>? IsModifiedOf { get; init; }
+	public Func<EditorTab, bool>? IsDirtyOf { get; init; }
 
 	/// <summary>
 	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock.

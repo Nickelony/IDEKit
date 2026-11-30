@@ -32,18 +32,18 @@ internal static class DocumentTabHeader
 		defaultMetadata: new PropertyMetadata(false)
 	);
 
-	internal static readonly DependencyProperty IsModifiedProperty = DependencyProperty.RegisterAttached(
-		name: "IsModified",
+	internal static readonly DependencyProperty IsDirtyProperty = DependencyProperty.RegisterAttached(
+		name: "IsDirty",
 		propertyType: typeof(bool),
 		ownerType: typeof(DocumentTabHeader),
 		defaultMetadata: new PropertyMetadata(false)
 	);
 
-	internal static void Set(LayoutDocument document, bool isPinned, bool isPreview, bool isModified)
+	internal static void Set(LayoutDocument document, bool isPinned, bool isPreview, bool isDirty)
 	{
 		document.SetValue(IsPinnedProperty, isPinned);
 		document.SetValue(IsPreviewProperty, isPreview);
-		document.SetValue(IsModifiedProperty, isModified);
+		document.SetValue(IsDirtyProperty, isDirty);
 	}
 
 	// A template made in code, because the properties are internal and a binding in markup resolves an attached property through a public type.
@@ -94,7 +94,7 @@ internal static class DocumentTabHeader
 		);
 
 		template.Triggers.Add(
-			CreateTrigger(source: IsModifiedProperty, targetName: "Marker", target: UIElement.VisibilityProperty, value: Visibility.Visible)
+			CreateTrigger(source: IsDirtyProperty, targetName: "Marker", target: UIElement.VisibilityProperty, value: Visibility.Visible)
 		);
 
 		template.Triggers.Add(

@@ -135,7 +135,7 @@ window.Content = dock.Root;
 The Avalonia host takes `Nickelony.Toolkit.Docking.Dock.Avalonia` and
 `Nickelony.Toolkit.AsyncCoordination.Avalonia` and writes `EditorDockPresenter` with
 `EditorDockPresenterHooks` in the same shape. A host that also keeps documents in a store passes
-`coordinator.HasUnsavedChanges` of `Nickelony.CodeKit.Documents.Views.Coordination` as the second argument
+`coordinator.IsDocumentDirty` of `Nickelony.CodeKit.Documents.Views.Coordination` as the second argument
 instead.
 
 ## The Dock adapter
@@ -227,7 +227,7 @@ window.Content = dock.Root;
   changes and no other.
 - **A tab header shows what the library lacks.** A pin in front of the title of a pinned tab, the title of a
   preview tab in italics, and a marker behind the title of a tab with unsaved text show state that AvalonDock
-  does not hold. The layout supplies the pinned and preview state, and `IsModifiedOf` supplies the unsaved
+  does not hold. The layout supplies the pinned and preview state, and `IsDirtyOf` supplies the unsaved
   marker. Each tab item uses the title as its automation name.
 - **A close goes through the closer.** The presenter cancels each close of a document and runs it through the
   `EditorTabCloser`. The close command of a floating window closes its documents one at a time in one turn, so

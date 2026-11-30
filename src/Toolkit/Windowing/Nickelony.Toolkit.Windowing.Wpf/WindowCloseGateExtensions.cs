@@ -13,9 +13,9 @@ public static class WindowCloseGateExtensions
 	/// <param name="window">The window.</param>
 	/// <param name="confirmAsync">Asks whether the window may close; <see langword="false"/> keeps it open.</param>
 	/// <param name="stopAsync">Stops what the window hosts once the question was agreed, or <see langword="null"/> for nothing.</param>
-	/// <param name="hasUnsavedWork">
-	/// Tells whether closing would lose work, so that the end of the Windows session skips the question when nothing is
-	/// unsaved; <see langword="null"/> counts as <see langword="true"/>.
+	/// <param name="isDirty">
+	/// Answers whether the window has unsaved changes, so that the end of the Windows session skips the question
+	/// when it has none; <see langword="null"/> counts as <see langword="true"/>.
 	/// </param>
 	/// <param name="reportFault">Receives a failure of the question or of the stop, or <see langword="null"/> to ignore it.</param>
 	/// <returns>The gate, for a host that closes the window itself through <see cref="WindowCloseGate.Finish"/>.</returns>
@@ -32,7 +32,7 @@ public static class WindowCloseGateExtensions
 		this Window window,
 		Func<Task<bool>> confirmAsync,
 		Func<Task>? stopAsync = null,
-		Func<bool>? hasUnsavedWork = null,
+		Func<bool>? isDirty = null,
 		Action<Exception>? reportFault = null
 	)
 	{
@@ -44,7 +44,7 @@ public static class WindowCloseGateExtensions
 			{
 				ConfirmAsync = confirmAsync,
 				StopAsync = stopAsync,
-				HasUnsavedWork = hasUnsavedWork,
+				IsDirty = isDirty,
 				ReportFault = reportFault,
 				Post = action => window.Dispatcher.BeginInvoke(action),
 				Close = window.Close,

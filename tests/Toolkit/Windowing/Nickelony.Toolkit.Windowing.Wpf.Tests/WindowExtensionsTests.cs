@@ -341,7 +341,7 @@ public sealed class WindowExtensionsTests
 
 				return answer.Task;
 			},
-			hasUnsavedWork: static () => true
+			isDirty: static () => true
 		);
 
 		var sessionEnd = new CancelEventArgs();
@@ -372,7 +372,7 @@ public sealed class WindowExtensionsTests
 
 				return Task.FromResult(true);
 			},
-			hasUnsavedWork: static () => false
+			isDirty: static () => false
 		);
 
 		var sessionEnd = new CancelEventArgs();

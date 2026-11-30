@@ -317,10 +317,10 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 			openByPath.TryGetValue(path, out OpenTabDescriptor? tab);
 
-			bool isUnsaved = tab?.IsUnsaved == true;
+			bool isDirty = tab?.IsDirty == true;
 
-			string? unsavedText = isUnsaved ? _options.UnsavedText : null;
-			string? iconKey = isUnsaved ? OpenTabDescriptor.UnsavedIconKey : null;
+			string? unsavedText = isDirty ? _options.UnsavedText : null;
+			string? iconKey = isDirty ? OpenTabDescriptor.UnsavedIconKey : null;
 
 			if (snapshot.IndexByPath.TryGetValue(path, out int index))
 			{

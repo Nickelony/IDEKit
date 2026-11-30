@@ -170,7 +170,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <summary>The URI of the document the view shows, or <see langword="null"/> while the view is detached.</summary>
 	public DocumentUri? DocumentUri => _synchronized?.DocumentUri;
 
-	/// <summary>Whether the editor text differs from the file, typed or published.</summary>
+	/// <summary>
+	/// Whether the document has unsaved changes: the editor text differs from the file, as typed or as published.
+	/// </summary>
 	public bool IsDirty => HasPendingEdits || _synchronized?.IsDirty == true;
 
 	/// <summary>The text of the last snapshot the view acknowledged.</summary>

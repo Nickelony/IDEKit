@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// </param>
 /// <param name="Language">The language of the document, or <see langword="null"/> when the host names none.</param>
 /// <param name="IsActive">Whether the document is the one the user works in.</param>
-/// <param name="IsDirty">Whether the document has changes that are not saved to its file.</param>
+/// <param name="IsDirty">Whether the document has unsaved changes.</param>
 /// <param name="DiagnosticCount">
 /// The number of diagnostics of the document; <paramref name="Diagnostics"/> may hold fewer.
 /// </param>

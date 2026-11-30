@@ -42,8 +42,8 @@ Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.AttachWindow.in
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.ContentOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, Avalonia.Controls.Control!>!
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.ContentOf.init -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.EditorDockPresenterHooks() -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.IsModifiedOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, bool>?
-Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.IsModifiedOf.init -> void
+Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.IsDirtyOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, bool>?
+Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.IsDirtyOf.init -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.TitleOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, string!>!
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.TitleOf.init -> void
 override Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.Equals(object? obj) -> bool

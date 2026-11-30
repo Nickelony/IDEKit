@@ -57,8 +57,8 @@ Nickelony.Toolkit.QuickPick.OpenTabDescriptor
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.<Clone>$() -> Nickelony.Toolkit.QuickPick.OpenTabDescriptor!
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Equals(Nickelony.Toolkit.QuickPick.OpenTabDescriptor? other) -> bool
-Nickelony.Toolkit.QuickPick.OpenTabDescriptor.IsUnsaved.get -> bool
-Nickelony.Toolkit.QuickPick.OpenTabDescriptor.OpenTabDescriptor(string! title, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, bool isUnsaved) -> void
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.IsDirty.get -> bool
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.OpenTabDescriptor(string! title, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, bool isDirty) -> void
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Tag.get -> object?
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Tag.init -> void
 Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Title.get -> string!

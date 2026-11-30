@@ -106,7 +106,9 @@ public sealed class UndoHistory
 		}
 	}
 
-	/// <summary>Whether the history is anywhere but at the state that <see cref="MarkSaved"/> recorded.</summary>
+	/// <summary>
+	/// Whether the history has unsaved changes: it is anywhere but at the state that <see cref="MarkSaved"/> recorded.
+	/// </summary>
 	/// <remarks>
 	/// An undo back to the saved entry reports
 	/// no unsaved changes, and a redo past it reports some. A barrier loses the point, and so does a change that leaves

@@ -142,7 +142,7 @@ internal sealed class SampleWindow : Window
 			{
 				TitleOf = TitleOf,
 				ContentOf = CreateTabContent,
-				IsModifiedOf = IsModified,
+				IsDirtyOf = IsDirty,
 				AttachWindow = AttachKeyBindings,
 			},
 
@@ -786,7 +786,7 @@ internal sealed class SampleWindow : Window
 		return (editorTab.IsPinned ? "\U0001F4CC " : string.Empty) + title + (editorTab.IsPreview ? " (preview)" : string.Empty);
 	}
 
-	private static bool IsModified(EditorTab editorTab) => editorTab.Tag is SamplePane pane && pane.View.IsDirty;
+	private static bool IsDirty(EditorTab editorTab) => editorTab.Tag is SamplePane pane && pane.View.IsDirty;
 
 	private void SelectActiveTab()
 	{

@@ -28,10 +28,10 @@ public sealed class EditorDockPresenterHooks
 	public required Func<EditorTab, Control> ContentOf { get; init; }
 
 	/// <summary>
-	/// Tells whether the document of a tab has unsaved changes, which the dock marks in the tab;
+	/// Answers whether the document of a tab has unsaved changes, which the dock marks in the tab;
 	/// <see langword="null"/> marks none.
 	/// </summary>
-	public Func<EditorTab, bool>? IsModifiedOf { get; init; }
+	public Func<EditorTab, bool>? IsDirtyOf { get; init; }
 
 	/// <summary>
 	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens.

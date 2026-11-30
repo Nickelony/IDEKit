@@ -13,26 +13,26 @@ public sealed class OpenTabDescriptorTests
 	[TestMethod]
 	public void Constructor_KeepsTheTitleTheDocumentUriAndTheUnsavedFlag()
 	{
-		var tab = new OpenTabDescriptor("main.ext", s_main, isUnsaved: true);
+		var tab = new OpenTabDescriptor("main.ext", s_main, isDirty: true);
 
 		Assert.AreEqual("main.ext", tab.Title);
 		Assert.AreSame(s_main, tab.DocumentUri);
-		Assert.IsTrue(tab.IsUnsaved);
+		Assert.IsTrue(tab.IsDirty);
 	}
 
 	[TestMethod]
 	public void Constructor_ANullTitle_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor(null!, s_main, isUnsaved: false));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor(null!, s_main, isDirty: false));
 
 	[TestMethod]
 	public void Constructor_ANullDocumentUri_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor("main.ext", null!, isUnsaved: false));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor("main.ext", null!, isDirty: false));
 
 	[TestMethod]
 	public void Constructor_AnEmptyTitle_IsAccepted_AndADocumentWithoutAFileKeepsItsUri()
 	{
 		var untitled = DocumentUri.Untitled("Untitled-1");
-		var tab = new OpenTabDescriptor(string.Empty, untitled, isUnsaved: false);
+		var tab = new OpenTabDescriptor(string.Empty, untitled, isDirty: false);
 
 		Assert.AreEqual(string.Empty, tab.Title);
 		Assert.AreSame(untitled, tab.DocumentUri);
@@ -44,15 +44,15 @@ public sealed class OpenTabDescriptorTests
 	{
 		object host = new();
 
-		Assert.IsNull(new OpenTabDescriptor("main.ext", s_main, isUnsaved: false).Tag);
-		Assert.AreSame(host, new OpenTabDescriptor("main.ext", s_main, isUnsaved: false) { Tag = host }.Tag);
+		Assert.IsNull(new OpenTabDescriptor("main.ext", s_main, isDirty: false).Tag);
+		Assert.AreSame(host, new OpenTabDescriptor("main.ext", s_main, isDirty: false) { Tag = host }.Tag);
 	}
 
 	[TestMethod]
 	public void TwoTabsOfOneDocument_ShareTheDocumentUri_AndDifferInTheTag()
 	{
-		var first = new OpenTabDescriptor("main.ext", s_main, isUnsaved: false) { Tag = "left" };
-		var second = new OpenTabDescriptor("main.ext", s_main, isUnsaved: false) { Tag = "right" };
+		var first = new OpenTabDescriptor("main.ext", s_main, isDirty: false) { Tag = "left" };
+		var second = new OpenTabDescriptor("main.ext", s_main, isDirty: false) { Tag = "right" };
 
 		Assert.AreSame(first.DocumentUri, second.DocumentUri);
 		Assert.AreNotEqual(first, second);

@@ -30,7 +30,7 @@ internal sealed class DockTestHost : IAsyncDisposable
 
 		Closer = new EditorTabCloser(
 			Layout,
-			hasUnsavedChanges: static _ => false,
+			isDirty: static _ => false,
 			confirmCloseAsync: (_, _) => Task.FromResult(EditorTabCloseDecision.Close),
 			dispatcher
 		);
@@ -50,7 +50,7 @@ internal sealed class DockTestHost : IAsyncDisposable
 					return new TextBlock { Text = (string)tab.Tag! };
 				},
 
-				IsModifiedOf = tab => Modified.Contains(tab),
+				IsDirtyOf = tab => Dirty.Contains(tab),
 
 				AttachWindow = window =>
 				{
@@ -84,7 +84,7 @@ internal sealed class DockTestHost : IAsyncDisposable
 	public List<EditorTab> Created { get; } = [];
 
 	/// <summary>The tabs that the dock marks as unsaved.</summary>
-	public HashSet<EditorTab> Modified { get; } = [];
+	public HashSet<EditorTab> Dirty { get; } = [];
 
 	/// <summary>The floating windows that the host was asked to attach to, in the order they opened.</summary>
 	public List<Window> Attached { get; } = [];

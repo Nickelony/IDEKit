@@ -21,7 +21,7 @@ public interface IEditorContextDocument : IChangeNotificationSource
 	/// <summary>Whether the document is the one the user works in; at most one open document is.</summary>
 	bool IsActive { get; }
 
-	/// <summary>Whether the document has changes that are not saved to its file.</summary>
+	/// <summary>Whether the document has unsaved changes.</summary>
 	bool IsDirty { get; }
 
 	/// <summary>Reads the text, the caret, the selection and the visible lines now.</summary>

@@ -31,7 +31,7 @@ layout.Split(tab, EditorSplitKind.Right, tag: otherView);
 
 // The closer asks the host before the last tab of an unsaved document goes. The first argument after
 // the layout says which documents are unsaved: a host with a document store passes
-// coordinator.HasUnsavedChanges of Nickelony.CodeKit.Documents.Views.Coordination.
+// coordinator.IsDocumentDirty of Nickelony.CodeKit.Documents.Views.Coordination.
 using var closer = new EditorTabCloser(layout, documentUri => unsaved.Contains(documentUri), ConfirmCloseAsync, dispatcher);
 
 await closer.CloseOthersAsync(tab);

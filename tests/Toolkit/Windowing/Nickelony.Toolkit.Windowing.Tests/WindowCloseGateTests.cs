@@ -22,7 +22,7 @@ public sealed class WindowCloseGateTests
 
 		public TaskCompletionSource<bool> Answer { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		public bool Unsaved { get; set; } = true;
+		public bool Dirty { get; set; } = true;
 
 		public Func<Task>? Stop { get; set; }
 
@@ -44,7 +44,7 @@ public sealed class WindowCloseGateTests
 
 							return Task.CompletedTask;
 						}),
-					HasUnsavedWork = () => Unsaved,
+					IsDirty = () => Dirty,
 					ReportFault = Faults.Add,
 					Post = Posted.Add,
 					Close = () => Closes++,
@@ -147,7 +147,7 @@ public sealed class WindowCloseGateTests
 	[TestMethod]
 	public void Intercept_OfTheEndOfTheSession_WithNothingUnsaved_ClosesAtOnceWithoutAQuestion()
 	{
-		var harness = new Harness { Unsaved = false };
+		var harness = new Harness { Dirty = false };
 		WindowCloseGate gate = harness.CreateGate();
 
 		Assert.IsTrue(gate.Intercept(WindowCloseReason.SessionEnding));
@@ -156,9 +156,9 @@ public sealed class WindowCloseGateTests
 	}
 
 	[TestMethod]
-	public void Intercept_OfTheEndOfTheSession_WithUnsavedWork_AsksTheQuestion()
+	public void Intercept_OfTheEndOfTheSession_WithUnsavedChanges_AsksTheQuestion()
 	{
-		var harness = new Harness { Unsaved = true };
+		var harness = new Harness { Dirty = true };
 		WindowCloseGate gate = harness.CreateGate();
 
 		Assert.IsFalse(gate.Intercept(WindowCloseReason.SessionEnding));

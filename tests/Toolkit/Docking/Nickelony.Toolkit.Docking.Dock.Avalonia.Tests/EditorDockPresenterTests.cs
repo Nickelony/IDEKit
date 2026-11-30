@@ -93,7 +93,7 @@ public sealed class EditorDockPresenterTests
 
 			Assert.IsFalse(scene.DocumentOf("a").IsModified);
 
-			_ = scene.Modified.Add(a);
+			_ = scene.Dirty.Add(a);
 
 			scene.Layout.SetTag(a, "renamed");
 			scene.Presenter.Refresh();

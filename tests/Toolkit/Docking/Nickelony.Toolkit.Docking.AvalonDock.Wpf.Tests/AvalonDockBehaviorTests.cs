@@ -44,9 +44,9 @@ public sealed class AvalonDockBehaviorTests
 
 		AvalonDockTestHost.Settle();
 
-		Assert.IsFalse((bool)scene.DocumentOf("a").GetValue(DocumentTabHeader.IsModifiedProperty));
+		Assert.IsFalse((bool)scene.DocumentOf("a").GetValue(DocumentTabHeader.IsDirtyProperty));
 
-		_ = scene.Modified.Add(a);
+		_ = scene.Dirty.Add(a);
 
 		scene.Layout.SetTag(a, "renamed");
 		scene.Layout.Pin(a);
@@ -54,7 +54,7 @@ public sealed class AvalonDockBehaviorTests
 
 		LayoutDocument document = scene.DocumentOf("renamed");
 
-		Assert.IsTrue((bool)document.GetValue(DocumentTabHeader.IsModifiedProperty));
+		Assert.IsTrue((bool)document.GetValue(DocumentTabHeader.IsDirtyProperty));
 		Assert.IsTrue((bool)document.GetValue(DocumentTabHeader.IsPinnedProperty));
 		Assert.IsFalse((bool)document.GetValue(DocumentTabHeader.IsPreviewProperty));
 	}

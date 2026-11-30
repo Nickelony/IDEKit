@@ -35,7 +35,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 		Closer = new EditorTabCloser(
 			Layout,
-			hasUnsavedChanges: static _ => false,
+			isDirty: static _ => false,
 			confirmCloseAsync: (_, _) => Task.FromResult(EditorTabCloseDecision.Close),
 			dispatcher
 		);
@@ -63,7 +63,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 					};
 				},
 
-				IsModifiedOf = tab => Modified.Contains(tab),
+				IsDirtyOf = tab => Dirty.Contains(tab),
 				FocusTargetOf = tab => FocusTargets.GetValueOrDefault(tab),
 
 				ContextMenuOf = tab =>
@@ -136,7 +136,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	public List<EditorTab> MenuTabs { get; } = [];
 
 	/// <summary>The tabs that the library marks as unsaved.</summary>
-	public HashSet<EditorTab> Modified { get; } = [];
+	public HashSet<EditorTab> Dirty { get; } = [];
 
 	/// <summary>The element that the host answers as the focus target of a tab, which a tab without an entry leaves to the presenter.</summary>
 	public Dictionary<EditorTab, IInputElement> FocusTargets { get; } = [];

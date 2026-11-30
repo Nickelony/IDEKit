@@ -1200,14 +1200,14 @@ renamed or moved public member joins the break list of 10.4.
   projects, the folders `src/Toolkit/Nickelony.Toolkit.EditorGroups` and `src/Toolkit/Docking`, the namespaces, the
   PublicAPI baselines by their prefix, the pack URIs of the AvalonDock adapter, the guards, the catalog, the diagram,
   the guides, and `EditorGroupsGuide.md` in the place of `DocumentViewsTabsGuide.md`). The package references
-  `LocalPaths`, `Windowing` and `AsyncCoordination` only. The one tie to the document stack, `EditorTabCloser` asking the coordinator whether a document is unsaved, became a
-  `hasUnsavedChanges` hook (`Func<DocumentUri, bool>`) in the place of the coordinator parameter, as the
+  `LocalPaths`, `Windowing` and `AsyncCoordination` only. The one tie to the document stack, `EditorTabCloser` asking the coordinator whether a document is unsaved, became an
+  `isDirty` hook (`Func<DocumentUri, bool>`) in the place of the coordinator parameter, as the
   `confirmCloseAsync` hook is, so the layout names no store and `Documents.Views` does not reference the layout;
-  `DocumentViewCoordinatorExtensions.HasUnsavedChanges` answers the hook for a coordinator. `Documents.Views`
+  `DocumentViewCoordinatorExtensions.IsDocumentDirty` answers the hook for a coordinator. `Documents.Views`
   dropped its `Windowing` reference. The adapter test projects no longer build a store. The fixes of its two
   reviews and their follow-up are in `6220b4ce0` and the merge: the guides name the right references, the adapter
-  readmes and the docking guide show a host that docks panes and keeps no documents, and the word for "unsaved"
-  waits for 9.46.
+  readmes and the docking guide show a host that docks panes and keeps no documents, and 9.46 chose the word for
+  "unsaved changes".
 - [x] **9.44 new (D31)** The `Host` half of `Nickelony.Toolkit.NativeIcons` becomes
   `Nickelony.Toolkit.NativeIcons.Host`, with the namespace unchanged, after 9.36. Status: dropped by the owner on
   2026-11-30 before it started, and set aside in EXTRACTIONS.md: the host half needs the icon decoding of the
@@ -1220,7 +1220,7 @@ renamed or moved public member joins the break list of 10.4.
   (`a85fbab43`..`b1c96073e`): the mutators of `StreamedMarkdown` are internal, the enums that the agent features
   grow say they can grow, the chat theme includes the Markdown theme so a host adds one theme, and the public
   contract of `MarkdownThemeResources` is documented.
-- [ ] **9.46 new (D23)** One word for "has unsaved changes" across the public surface, chosen by the owner and
+- [x] **9.46 new (D23)** One word for "has unsaved changes" across the public surface, chosen by the owner and
   applied in one lane before 10.3: today `IsDirty` (eight types), `IsModifiedOf` (the docking presenter hooks),
   `IsUnsaved` (`OpenTabDescriptor`), `HasUnsavedWork` (`WindowCloseGateOptions`) and `HasUnsavedChanges` (the
   document view coordinator extension of 9.43) name one concept, which D23 counts as an objective rename, and
@@ -1228,6 +1228,17 @@ renamed or moved public member joins the break list of 10.4.
   2026-11-30, from the API review of 9.43).
   The owner chose `IsDirty` on 2026-11-30: the word that eight types already use and that code-editor APIs use;
   the summaries say "unsaved changes" in plain words, and user-visible text keeps "unsaved".
+  Status: `2623c7175` and the fix round after it. `IsModifiedOf` became `IsDirtyOf` (the AvalonDock and Dock presenter
+  hooks), `OpenTabDescriptor.IsUnsaved` and its `isUnsaved` parameter became `IsDirty` and `isDirty`,
+  `WindowCloseGateOptions.HasUnsavedWork` and the `hasUnsavedWork` parameter of both `AttachCloseGate` extensions became
+  `IsDirty` and `isDirty`, `DocumentViewCoordinatorExtensions.HasUnsavedChanges` became `IsDocumentDirty` (the
+  extension names its object, as `IsViewAttached` does), the `hasUnsavedChanges` parameter of `EditorTabCloser` became
+  `isDirty`, and `DocumentDraftRestoreOutcome.DocumentHasChanges` became `UnsavedChanges`, the word of the release and
+  reload outcomes. `IsDirty` of the other types is unchanged, and each summary says "unsaved changes". Kept as
+  different concepts, which W18 of CONVENTIONS.md lists: `HasPendingEdits` (edits a view has not published to the
+  store), `UnsavedChangesTracker`, `UnsavedText`, `FromUnsavedText`, `UnsavedIconKey`, `MarkSaved` with `MarkUnsaved`,
+  the diff side `Modified` and `HasChanges`, `TakeDirtyRows` (pixel rows to repaint) and the
+  `UnsavedChanges` outcome members of release, reload and draft restore.
 - [x] **9.47 new (SETTINGS-3, owner decision of 2026-11-30)** An update of a stored document under the gate of
   `JsonDocumentStore<T>`: `Update` and `UpdateAsync` run a function on a copy of the current document and save the
   result, so a read-modify-write does not lose a change that another caller of the store saved meanwhile, and the first

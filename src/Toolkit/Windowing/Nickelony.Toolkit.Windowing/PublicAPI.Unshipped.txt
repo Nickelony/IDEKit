@@ -65,8 +65,8 @@ Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Close.init -> void
 Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ConfirmAsync.get -> System.Func<System.Threading.Tasks.Task<bool>!>!
 Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ConfirmAsync.init -> void
 Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Equals(Nickelony.Toolkit.Windowing.WindowCloseGateOptions? other) -> bool
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.HasUnsavedWork.get -> System.Func<bool>?
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.HasUnsavedWork.init -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateOptions.IsDirty.get -> System.Func<bool>?
+Nickelony.Toolkit.Windowing.WindowCloseGateOptions.IsDirty.init -> void
 Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Post.get -> System.Action<System.Action!>!
 Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Post.init -> void
 Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ReportFault.get -> System.Action<System.Exception!>?
