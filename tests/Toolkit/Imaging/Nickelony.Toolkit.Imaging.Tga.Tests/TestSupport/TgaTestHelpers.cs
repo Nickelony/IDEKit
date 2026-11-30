@@ -17,9 +17,9 @@ internal static class TgaTestHelpers
 	internal static readonly byte[][] Palette =
 	[
 		[10, 20, 30, 255],
-		[200, 100, 50, 255],
+		[200, 100, 50, 128],
 		[0, 255, 0, 255],
-		[255, 0, 255, 255],
+		[255, 0, 255, 0],
 		[1, 2, 3, 255],
 		[250, 240, 230, 255],
 	];
@@ -38,7 +38,10 @@ internal static class TgaTestHelpers
 		{
 			byte[] color = Palette[((x * 2) + y) % Palette.Length];
 
-			return kind.MapBits == 16 ? [Expand5(color[0] >> 3), Expand5(color[1] >> 3), Expand5(color[2] >> 3), 255] : color;
+			if (kind.MapBits is 15 or 16)
+				return [Expand5(color[0] >> 3), Expand5(color[1] >> 3), Expand5(color[2] >> 3), 255];
+
+			return [color[0], color[1], color[2], kind.MapBits == 32 && kind.AlphaBits > 0 ? color[3] : (byte)255];
 		}
 
 		if (kind.Gray)
@@ -79,6 +82,37 @@ internal static class TgaTestHelpers
 		file = [.. file, .. data];
 
 		return footer ? [.. file, .. new byte[8], .. FooterSignature] : file;
+	}
+
+	/// <summary>
+	/// Builds a 32-bit true-color file of one row from pixels stored as blue, green, red, alpha, with the given alpha bits in the
+	/// descriptor and, when <paramref name="attributesType"/> is not negative, the footer and an extension area that carries it.
+	/// </summary>
+	internal static byte[] BuildRow(byte[] bgra, int alphaBits, int attributesType = -1, int extensionLength = 495, int extensionOffsetShift = 0)
+	{
+		byte[] header = new byte[18];
+
+		header[2] = 2;
+		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(12), (ushort)(bgra.Length / 4));
+		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(14), 1);
+		header[16] = 32;
+		header[17] = (byte)(alphaBits | 0x20);
+
+		byte[] file = [.. header, .. bgra];
+
+		if (attributesType < 0)
+			return file;
+
+		byte[] extension = new byte[495];
+
+		BinaryPrimitives.WriteUInt16LittleEndian(extension, (ushort)extensionLength);
+		extension[494] = (byte)attributesType;
+
+		byte[] footer = new byte[8];
+
+		BinaryPrimitives.WriteUInt32LittleEndian(footer, (uint)(file.Length + extensionOffsetShift));
+
+		return [.. file, .. extension, .. footer, .. FooterSignature];
 	}
 
 	/// <summary>The offset of the first byte after the pixel data of a file built with <see cref="Build"/>, without its footer.</summary>

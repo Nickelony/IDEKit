@@ -26,6 +26,8 @@ public sealed record TgaKind(string Name, int Depth, bool ColorMapped = false, b
 		new("gray at 8 bits", 8, Gray: true),
 		new("gray at 16 bits with alpha", 16, Gray: true, AlphaBits: 8),
 		new("gray at 16 bits without alpha bits", 16, Gray: true),
+		new("indexed with a 15-bit map", 8, ColorMapped: true, MapBits: 15),
+		new("indexed with a 32-bit map and no alpha bits", 8, ColorMapped: true, MapBits: 32),
 	];
 
 	public override string ToString() => Name;

@@ -236,6 +236,116 @@ public sealed class TgaDecodeTests
 		Assert.AreEqual(ImageDecodeOutcome.Unsupported, TgaCodec.Decode(file).Outcome);
 	}
 
+	// Two pixels as blue, green, red, alpha: one with alpha 128 and one with alpha 0.
+	private static readonly byte[] s_halfAndNone = [30, 20, 10, 128, 60, 50, 40, 0];
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(1)]
+	[DataRow(2)]
+	public void Decode_AnUndefinedAttributesTypeWithADescriptorOfNoAlphaBits_ReadsTheAlphaThatThePixelsHold(int type)
+	{
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(s_halfAndNone, alphaBits: 0, attributesType: type)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 128, 40, 50, 60, 0 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(1)]
+	[DataRow(2)]
+	public void Decode_AnUndefinedAttributesTypeWithAlphaBytesThatAreAllZero_MakesTheImageOpaque(int type)
+	{
+		byte[] bgra = [30, 20, 10, 0, 60, 50, 40, 0];
+
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 0, attributesType: type)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255, 40, 50, 60, 255 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AnUndefinedAttributesTypeWithADescriptorThatStatesAlphaBits_TrustsTheDescriptor()
+	{
+		byte[] bgra = [30, 20, 10, 0, 60, 50, 40, 0];
+
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 8, attributesType: 0)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 0, 40, 50, 60, 0 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AttributesTypeThree_ReadsStraightAlphaWhateverTheDescriptorSays()
+	{
+		byte[] bgra = [30, 20, 10, 0, 60, 50, 40, 200];
+
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 0, attributesType: 3)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 0, 40, 50, 60, 200 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AttributesTypeFour_UnpremultipliesTheColors()
+	{
+		// A color of 100, 50, 0 at an alpha of 128 is stored as 50, 25, 0, and a pixel with no alpha has no color.
+		byte[] bgra = [0, 25, 50, 128, 9, 9, 9, 0, 0, 255, 255, 255];
+
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 8, attributesType: 4)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 100, 50, 0, 128, 0, 0, 0, 0, 255, 255, 0, 255 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AFileWithNoExtensionAreaAndNoAlphaBits_IgnoresTheFourthByte()
+	{
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(s_halfAndNone, alphaBits: 0)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255, 40, 50, 60, 255 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AnExtensionOffsetThatPointsOutsideTheFile_FallsBackToTheDescriptor()
+	{
+		byte[] file = TgaTestHelpers.BuildRow(s_halfAndNone, alphaBits: 0, attributesType: 3, extensionOffsetShift: 100000);
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255, 40, 50, 60, 255 }, TgaCodec.Decode(file).GetImage().Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AnExtensionAreaOfTheWrongLength_FallsBackToTheDescriptor()
+	{
+		byte[] file = TgaTestHelpers.BuildRow(s_halfAndNone, alphaBits: 0, attributesType: 3, extensionLength: 400);
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255, 40, 50, 60, 255 }, TgaCodec.Decode(file).GetImage().Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void CanDecode_AColorMapThatStartsAtALaterEntry_ReturnsTrueByTheHeader()
+	{
+		byte[] file = TgaTestHelpers.Build(TgaKind.All[0], top: true, right: false, runLength: false, footer: false, firstEntry: 20);
+
+		Assert.IsTrue(TgaCodec.CanDecode(file.AsSpan(0, 18)));
+	}
+
+	[TestMethod]
+	public void CanDecode_ATrueColorHeaderWithAnEmptyColorMap_ReturnsTrueByTheHeader()
+	{
+		byte[] header = TgaTestHelpers.Build(TgaKind.All[6], top: true, right: false, runLength: false, footer: false)[..18];
+
+		header[1] = 1;
+
+		Assert.IsTrue(TgaCodec.CanDecode(header));
+	}
+
+	[TestMethod]
+	public void CanDecode_AColorMappedHeaderWithAnEmptyColorMap_ReturnsFalse()
+	{
+		byte[] header = TgaTestHelpers.Build(TgaKind.All[0], top: true, right: false, runLength: false, footer: false)[..18];
+
+		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(5), 0);
+
+		Assert.IsFalse(TgaCodec.CanDecode(header));
+	}
+
 	[TestMethod]
 	public void Decode_AFileWithTheFooterButAnImageTypeOfNone_ReturnsUnsupported()
 	{

@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace Nickelony.Toolkit.Imaging.Tga;
 
 /// <summary>Decodes a TGA file to 8-bit RGBA pixels.</summary>
@@ -6,7 +8,13 @@ namespace Nickelony.Toolkit.Imaging.Tga;
 /// The image types 1, 2, 3, 9, 10 and 11 are read: color-mapped images with 8-bit indexes, true-color images at 15, 16, 24 and
 /// 32 bits and grayscale images at 8 and 16 bits, each uncompressed or run-length coded, from any of the four origins.
 /// A pixel is opaque unless the alpha bits of the descriptor say that the file has alpha, because writers leave the fourth byte
-/// of an opaque 32-bit pixel as zero.
+/// of an opaque 32-bit pixel as zero. A file that ends with the footer of the second version and points at an extension area
+/// refines that by its attributes type: 3 is straight alpha and 4 is premultiplied alpha, which the decoder undoes, and 0, 1 and
+/// 2 read the alpha when the descriptor says so and otherwise only when some pixel has an alpha byte above zero, because old
+/// tools write 0 in the descriptor and valid alpha in the pixels.
+/// </para>
+/// <para>
+/// The interleave bits of the descriptor, which the first version of the format defined and no program writes, are ignored.
 /// </para>
 /// <para>
 /// A packet of a run-length coded image may run across the end of a row, as the first version of the format allows, and a
@@ -49,6 +57,17 @@ internal static class TgaDecoder
 		if (unsupported is not null)
 			return ImageDecodeResult.Declined(ImageDecodeOutcome.Unsupported, unsupported, header.Width, header.Height);
 
+		AttributesKind attributes = ReadAttributesKind(data);
+
+		// A descriptor that states alpha bits is trusted whatever the attributes type says about an undefined alpha.
+		if (attributes is AttributesKind.Guess && header.AlphaBits != 0)
+			attributes = AttributesKind.FromDescriptor;
+
+		// An attributes type that states alpha, or leaves it to a guess, makes the decoder read the alpha even when the descriptor says
+		// that there is none.
+		if (attributes is not AttributesKind.FromDescriptor && header.AlphaBits == 0)
+			header = header with { Descriptor = header.Descriptor | 8 };
+
 		long position = TgaHeader.Length + header.IdLength;
 		byte[] colors = [];
 
@@ -89,7 +108,89 @@ internal static class TgaDecoder
 			ConvertPixels(header, coded, pixelCount, colors, stored);
 		}
 
+		ApplyAttributes(attributes, stored);
+
 		return ImageDecodeResult.FromImage(new RasterImage(header.Width, header.Height, Orient(header, stored)));
+	}
+
+	/// <summary>How the alpha of the pixels is to be read.</summary>
+	private enum AttributesKind
+	{
+		/// <summary>No extension area, so the descriptor decides.</summary>
+		FromDescriptor,
+
+		/// <summary>The extension area says nothing useful about alpha, so it is read only if some pixel has any.</summary>
+		Guess,
+
+		/// <summary>Straight alpha.</summary>
+		Straight,
+
+		/// <summary>Premultiplied alpha.</summary>
+		Premultiplied,
+	}
+
+	/// <summary>
+	/// Reads the attributes type of the extension area, which the footer of the second version points at, when the data is a whole
+	/// file that ends with the footer and the area has the length that the format gives it.
+	/// </summary>
+	private static AttributesKind ReadAttributesKind(ReadOnlySpan<byte> data)
+	{
+		const int FooterLength = 26;
+		const int ExtensionLength = 495;
+		const int AttributesTypeOffset = 494;
+
+		if (data.Length < TgaHeader.Length + FooterLength || !data[^TgaWriter.FooterSignature.Length..].SequenceEqual(TgaWriter.FooterSignature))
+			return AttributesKind.FromDescriptor;
+
+		uint offset = BinaryPrimitives.ReadUInt32LittleEndian(data[^FooterLength..]);
+
+		if (offset < TgaHeader.Length || offset > (long)data.Length - FooterLength - ExtensionLength)
+			return AttributesKind.FromDescriptor;
+
+		if (BinaryPrimitives.ReadUInt16LittleEndian(data[(int)offset..]) != ExtensionLength)
+			return AttributesKind.FromDescriptor;
+
+		return data[(int)offset + AttributesTypeOffset] switch
+		{
+			3 => AttributesKind.Straight,
+			4 => AttributesKind.Premultiplied,
+			_ => AttributesKind.Guess,
+		};
+	}
+
+	/// <summary>Settles the alpha of the decoded pixels by the attributes type: a guess drops an alpha that is zero everywhere, and premultiplied colors are divided by alpha.</summary>
+	private static void ApplyAttributes(AttributesKind attributes, byte[] stored)
+	{
+		switch (attributes)
+		{
+			case AttributesKind.Guess:
+				if (!HasAlpha(stored))
+					MakeOpaque(stored);
+
+				break;
+
+			case AttributesKind.Premultiplied:
+				for (int i = 0; i < stored.Length; i += 4)
+				{
+					int alpha = stored[i + 3];
+
+					for (int channel = 0; channel < 3; channel++)
+						stored[i + channel] = alpha == 0 ? (byte)0 : (byte)Math.Min(255, ((stored[i + channel] * 255) + (alpha / 2)) / alpha);
+				}
+
+				break;
+		}
+	}
+
+	private static bool HasAlpha(ReadOnlySpan<byte> rgba)
+	{
+		for (int i = 3; i < rgba.Length; i += 4)
+		{
+			if (rgba[i] != 0)
+				return true;
+		}
+
+		return false;
 	}
 
 	/// <summary>Names what the decoder does not read in a header that is otherwise legal, or gives <see langword="null"/>.</summary>

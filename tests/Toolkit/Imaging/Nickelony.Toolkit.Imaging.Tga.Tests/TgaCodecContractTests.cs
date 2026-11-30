@@ -73,16 +73,6 @@ public sealed class TgaCodecContractTests
 	}
 
 	[TestMethod]
-	public void CanDecode_AColorMapWhoseFirstEntryIsNotBelowItsLength_ReturnsFalse()
-	{
-		byte[] header = TgaTestHelpers.Build(TgaKind.All[0], top: true, right: false, runLength: false, footer: false)[..18];
-
-		header[3] = 6;
-
-		Assert.IsFalse(TgaCodec.CanDecode(header));
-	}
-
-	[TestMethod]
 	public void CanDecode_AnotherFormat_ReturnsFalse() =>
 		Assert.IsFalse(TgaCodec.CanDecode([0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R', 0, 0]));
 

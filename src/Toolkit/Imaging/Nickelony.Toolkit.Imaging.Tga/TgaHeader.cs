@@ -74,10 +74,12 @@ internal readonly record struct TgaHeader(
 		if (ColorMapType > 1 || ImageType is not (1 or 2 or 3 or 9 or 10 or 11))
 			return false;
 
-		if (ColorMapType == 1 && (ColorMapFirst >= ColorMapLength || ColorMapEntryBits is 0 or > 32))
+		// A map that the file stores may start at any entry, and a true-color file may state a map of no entry, so only a map that
+		// an image reads is asked to hold entries of a width a color can have.
+		if (ColorMapType == 1 && ColorMapLength > 0 && ColorMapEntryBits is 0 or > 32)
 			return false;
 
-		if (IsColorMapped && ColorMapType != 1)
+		if (IsColorMapped && (ColorMapType != 1 || ColorMapLength == 0))
 			return false;
 
 		return Width != 0 && Height != 0 && PixelDepth is 8 or 15 or 16 or 24 or 32;
