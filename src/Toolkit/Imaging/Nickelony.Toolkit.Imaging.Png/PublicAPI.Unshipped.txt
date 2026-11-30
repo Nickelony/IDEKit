@@ -2,7 +2,7 @@
 Nickelony.Toolkit.Imaging.Png.PngCodec
 Nickelony.Toolkit.Imaging.Png.PngEncodeMode
 Nickelony.Toolkit.Imaging.Png.PngEncodeMode.Fast = 1 -> Nickelony.Toolkit.Imaging.Png.PngEncodeMode
-Nickelony.Toolkit.Imaging.Png.PngEncodeMode.Smallest = 0 -> Nickelony.Toolkit.Imaging.Png.PngEncodeMode
+Nickelony.Toolkit.Imaging.Png.PngEncodeMode.Optimal = 0 -> Nickelony.Toolkit.Imaging.Png.PngEncodeMode
 Nickelony.Toolkit.Imaging.Png.PngEncodeOptions
 Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.<Clone>$() -> Nickelony.Toolkit.Imaging.Png.PngEncodeOptions!
 Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.Equals(Nickelony.Toolkit.Imaging.Png.PngEncodeOptions? other) -> bool

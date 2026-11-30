@@ -54,8 +54,13 @@ public sealed class PngCodecContractTests
 	public void ReadSize_BytesThatAreNoPng_ThrowsInvalidData() => Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.ReadSize(new byte[64]));
 
 	[TestMethod]
-	public void ReadSize_AHeaderOfAnImageAboveTheBound_ThrowsInvalidData() =>
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.ReadSize(PngTestHelpers.HeaderOnly((uint)RasterImage.MaxSize + 1, 1)));
+	public void ReadSize_AHeaderOfAnImageAboveTheBound_ReturnsItsSizeAndLeavesTheRefusalToTheDecode()
+	{
+		byte[] header = PngTestHelpers.HeaderOnly((uint)RasterImage.MaxSize + 1, 20000);
+
+		Assert.AreEqual((RasterImage.MaxSize + 1, 20000), PngCodec.ReadSize(header));
+		Assert.AreEqual(ImageDecodeOutcome.TooLarge, PngCodec.Decode(header).Outcome);
+	}
 
 	[TestMethod]
 	public void ReadSize_AHeaderOfTheLargestImage_ReturnsItsSize() =>

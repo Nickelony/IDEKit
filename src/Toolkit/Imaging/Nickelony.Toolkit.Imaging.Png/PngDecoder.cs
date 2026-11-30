@@ -25,16 +25,11 @@ internal static class PngDecoder
 	/// <summary>
 	/// Reads the width and height that the IHDR chunk of a PNG file states, without reading the image data.
 	/// </summary>
-	/// <exception cref="InvalidDataException">
-	/// The bytes are no PNG file, or the header is damaged or states a side that is longer than an image can be.
-	/// </exception>
+	/// <exception cref="InvalidDataException">The bytes are no PNG file, or the header is damaged.</exception>
 	internal static (int Width, int Height) ReadSize(ReadOnlySpan<byte> data)
 	{
 		int position = 0;
 		PngLayout header = ReadFileHeader(data, ref position);
-
-		if (header.Width > RasterImage.MaxSize || header.Height > RasterImage.MaxSize)
-			throw new InvalidDataException($"The PNG image is {header.Width} by {header.Height} pixels, and an image has sides of at most {RasterImage.MaxSize}.");
 
 		return (header.Width, header.Height);
 	}

@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.Imaging.Png;
 
 /// <summary>Writes pixels as a PNG file with eight bits per channel.</summary>
 /// <remarks>
-/// Pixels with no transparent pixel are written as RGB and any other as RGBA. In <see cref="PngEncodeMode.Smallest"/> each
+/// Pixels with no transparent pixel are written as RGB and any other as RGBA. In <see cref="PngEncodeMode.Optimal"/> each
 /// scanline takes the filter that leaves the smallest sum of absolute residuals, which is the heuristic the PNG specification
 /// recommends, and the image data is deflated at the optimal level. In <see cref="PngEncodeMode.Fast"/> each scanline takes
 /// the Sub filter and the data is deflated at the fastest level.

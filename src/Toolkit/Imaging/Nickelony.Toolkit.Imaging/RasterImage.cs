@@ -5,7 +5,8 @@ namespace Nickelony.Toolkit.Imaging;
 /// </summary>
 /// <remarks>
 /// The pixels run row by row from the top, four bytes each in the order red, green, blue, alpha. A color value
-/// is a gamma-encoded sRGB value, as PNG and ICO files hold it, and <see cref="Resize"/> averages in linear light.
+/// is a gamma-encoded sRGB value, as PNG and ICO files hold it, and <see cref="Resize"/> averages in linear light. The layout is
+/// fixed at 8-bit RGBA, and another pixel format or depth would be a type of its own.
 /// </remarks>
 public sealed class RasterImage
 {

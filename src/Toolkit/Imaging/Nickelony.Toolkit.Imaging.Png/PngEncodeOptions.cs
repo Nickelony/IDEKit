@@ -8,7 +8,7 @@ public sealed record PngEncodeOptions
 	/// <summary>The options that an encode uses unless the caller gives its own.</summary>
 	public static PngEncodeOptions Default { get; } = new();
 
-	/// <summary>The trade between the size of the file and the time it takes; defaults to <see cref="PngEncodeMode.Smallest"/>.</summary>
+	/// <summary>The trade between the size of the file and the time it takes; defaults to <see cref="PngEncodeMode.Optimal"/>.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is no member of <see cref="PngEncodeMode"/>.</exception>
 	public PngEncodeMode Mode
 	{

@@ -62,7 +62,7 @@ public sealed class PngEncodeOptionsTests
 	}
 
 	[TestMethod]
-	public void Default_Mode_IsSmallest() => Assert.AreEqual(PngEncodeMode.Smallest, PngEncodeOptions.Default.Mode);
+	public void Default_Mode_IsOptimal() => Assert.AreEqual(PngEncodeMode.Optimal, PngEncodeOptions.Default.Mode);
 
 	[TestMethod]
 	public void Mode_ANumberThatIsNoMember_ThrowsArgumentOutOfRangeException() =>
@@ -99,7 +99,7 @@ public sealed class PngEncodeOptionsTests
 	}
 
 	[TestMethod]
-	public void Encode_SmallestMode_MixesFiltersAcrossRowsOfAVariedImage()
+	public void Encode_OptimalMode_MixesFiltersAcrossRowsOfAVariedImage()
 	{
 		var random = new Random(5);
 		byte[] pixels = new byte[32 * 64 * 4];
@@ -125,14 +125,14 @@ public sealed class PngEncodeOptionsTests
 	}
 
 	[TestMethod]
-	public void Encode_ASmoothImage_SmallestIsNoLargerThanFast()
+	public void Encode_ASmoothImage_OptimalIsNoLargerThanFast()
 	{
 		RasterImage image = Gradient(128, 128, false);
 
-		int smallest = PngCodec.Encode(image, new PngEncodeOptions { Mode = PngEncodeMode.Smallest }).Length;
+		int optimal = PngCodec.Encode(image, new PngEncodeOptions { Mode = PngEncodeMode.Optimal }).Length;
 		int fast = PngCodec.Encode(image, new PngEncodeOptions { Mode = PngEncodeMode.Fast }).Length;
 
-		Assert.IsLessThanOrEqualTo(fast, smallest);
+		Assert.IsLessThanOrEqualTo(fast, optimal);
 	}
 
 	[TestMethod]

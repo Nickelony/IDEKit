@@ -36,10 +36,13 @@ public sealed class PngCodec : IImageCodec
 
 	/// <summary>Reads the width and height of a PNG file from its header chunk, without reading the image data.</summary>
 	/// <param name="data">The start of the file, which needs the first 33 bytes, or its complete content.</param>
-	/// <returns>The width and the height in pixels.</returns>
+	/// <returns>
+	/// The width and the height in pixels, which may be larger than <see cref="RasterImage.MaxSize"/>: the size of a legal file that
+	/// a decode would refuse is what a host wants to show.
+	/// </returns>
 	/// <exception cref="InvalidDataException">
 	/// The bytes are no PNG file, the header chunk is truncated or fails its checksum, or the header states a layout that
-	/// this decoder does not read or a side longer than <see cref="RasterImage.MaxSize"/>.
+	/// this decoder does not read.
 	/// </exception>
 	public static (int Width, int Height) ReadSize(ReadOnlySpan<byte> data) => PngDecoder.ReadSize(data);
 
