@@ -1237,7 +1237,7 @@ renamed or moved public member joins the break list of 10.4.
   reload outcomes. `IsDirty` of the other types is unchanged, and each summary says "unsaved changes". Kept as
   different concepts, which W18 of CONVENTIONS.md lists: `HasPendingEdits` (edits a view has not published to the
   store), `UnsavedChangesTracker`, `UnsavedText`, `FromUnsavedText`, `UnsavedIconKey`, `MarkSaved` with `MarkUnsaved`,
-  `DirtyChanged`, the diff side `Modified` and `HasChanges`, `TakeDirtyRows` (pixel rows to repaint) and the
+  the diff side `Modified` and `HasChanges`, `TakeDirtyRows` (pixel rows to repaint) and the
   `UnsavedChanges` outcome members of release, reload and draft restore.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each

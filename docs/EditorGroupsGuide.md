@@ -162,8 +162,8 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
     await SaveOrAskAsync(tab, cancellationToken) ? EditorTabCloseDecision.Close : EditorTabCloseDecision.Keep;
 ```
 
-- **Only the last tab of an unsaved document asks.** `IsDocumentDirty` reports that a document has unsaved changes when its
-  snapshot is dirty or an attached view holds pending edits, and a host with no coordinator passes a check of its
+- **Only the last tab of an unsaved document asks.** `IsDocumentDirty` reports that a document has unsaved changes when
+  its snapshot is dirty or an attached view holds pending edits, and a host with no coordinator passes a check of its
   own. The closer calls the check on the thread of the dispatcher and expects an answer without a wait. A tab whose
   document another tab still shows closes without a question.
 - **`Keep` stops the close at that tab.** The tabs closed before it stay closed, the ones after it stay open,
