@@ -47,7 +47,7 @@ public sealed class NumericUpDown : Control
 			defaultValue: 0.0,
 			flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
 			propertyChangedCallback: (sender, e) => ((NumericUpDown)sender).HandleValueChanged((double)e.OldValue, (double)e.NewValue),
-			coerceValueCallback: (sender, value) => ((NumericUpDown)sender).CoerceToRange((double)value)
+			coerceValueCallback: (sender, value) => ((NumericUpDown)sender).Normalize((double)value)
 		),
 
 		validateValueCallback: IsFinite
@@ -553,14 +553,14 @@ public sealed class NumericUpDown : Control
 				return true;
 
 			// Plain Home and End keep moving the caret of the text box.
-			case Key.Home when modifiers.HasFlag(ModifierKeys.Control):
+			case Key.Home when modifiers == ModifierKeys.Control:
 				CommitText();
-				SetCurrentValue(ValueProperty, Minimum);
+				SetCurrentValue(ValueProperty, Normalize(Minimum));
 				return true;
 
-			case Key.End when modifiers.HasFlag(ModifierKeys.Control):
+			case Key.End when modifiers == ModifierKeys.Control:
 				CommitText();
-				SetCurrentValue(ValueProperty, Maximum);
+				SetCurrentValue(ValueProperty, Normalize(Maximum));
 				return true;
 
 			default:
@@ -644,7 +644,7 @@ public sealed class NumericUpDown : Control
 		return false;
 	}
 
-	internal void SetAutomationValue(double value) => SetCurrentValue(ValueProperty, value);
+	internal void SetAutomationValue(double value) => SetCurrentValue(ValueProperty, Normalize(value));
 
 	private static bool IsFinite(object value) => value is double number && double.IsFinite(number);
 
@@ -665,7 +665,9 @@ public sealed class NumericUpDown : Control
 		return false;
 	}
 
-	private double CoerceToRange(double value) => NumericRules.Normalize(value, Minimum, Maximum, DecimalPlaces);
+	// The value that the field holds for a number the user or a client wrote: a binding receives the number that is written, before the coercion that only
+	// changes the field, so every such write is rounded and kept between the limits first.
+	private double Normalize(double value) => NumericRules.Normalize(value, Minimum, Maximum, DecimalPlaces);
 
 	private string FormatValue(double value) => NumericText.Format(value, FormatString, DecimalPlaces, CurrentCulture);
 
@@ -737,7 +739,7 @@ public sealed class NumericUpDown : Control
 			return;
 
 		if (_input.Text != FormatValue(Value) && NumericText.TryParse(_input.Text, CurrentCulture, out double parsed))
-			SetCurrentValue(ValueProperty, parsed);
+			SetCurrentValue(ValueProperty, Normalize(parsed));
 
 		UpdateText();
 	}

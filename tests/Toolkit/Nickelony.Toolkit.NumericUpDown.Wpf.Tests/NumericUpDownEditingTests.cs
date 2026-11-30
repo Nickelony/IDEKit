@@ -132,6 +132,72 @@ public sealed class NumericUpDownEditingTests
 		Assert.AreEqual(2.3, field.Value);
 	}
 
+
+	[TestMethod]
+	public void Enter_WritesTheNumberTheFieldHoldsToABoundSource()
+	{
+		var source = new ValueSource { Number = 1.0 };
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture, Minimum = 0.0, Maximum = 10.0, DecimalPlaces = 1 };
+
+		BindingOperations.SetBinding(field, NumericUpDown.ValueProperty, new Binding(nameof(ValueSource.Number)) { Source = source });
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = "50";
+		_ = field.HandleKey(Key.Enter, ModifierKeys.None);
+
+		Assert.AreEqual(10.0, field.Value);
+		Assert.AreEqual(10.0, source.Number);
+
+		field.InputPart.Text = "2.26";
+		_ = field.HandleKey(Key.Enter, ModifierKeys.None);
+
+		Assert.AreEqual(2.3, field.Value);
+		Assert.AreEqual(2.3, source.Number);
+	}
+
+	[TestMethod]
+	public void Enter_WritesTheLimitToABoundSourceThatAlreadyHoldsIt()
+	{
+		var source = new ValueSource { Number = 10.0 };
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture, Minimum = 0.0, Maximum = 10.0 };
+
+		BindingOperations.SetBinding(field, NumericUpDown.ValueProperty, new Binding(nameof(ValueSource.Number)) { Source = source });
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = "50";
+		_ = field.HandleKey(Key.Enter, ModifierKeys.None);
+
+		Assert.AreEqual(10.0, source.Number);
+	}
+
+	[TestMethod]
+	public void TheLimitKeys_WriteTheLimitToABoundSource()
+	{
+		var source = new ValueSource();
+		var field = new NumericUpDown { Minimum = 0.0, Maximum = 10.0, DecimalPlaces = 1 };
+
+		BindingOperations.SetBinding(field, NumericUpDown.ValueProperty, new Binding(nameof(ValueSource.Number)) { Source = source });
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsTrue(field.HandleKey(Key.End, ModifierKeys.Control));
+		Assert.AreEqual(10.0, source.Number);
+	}
+
+	[TestMethod]
+	public void ASetValueOfAClient_WritesTheNumberTheFieldHoldsToABoundSource()
+	{
+		var source = new ValueSource();
+		var field = new NumericUpDown { Minimum = 0.0, Maximum = 10.0, DecimalPlaces = 0 };
+
+		BindingOperations.SetBinding(field, NumericUpDown.ValueProperty, new Binding(nameof(ValueSource.Number)) { Source = source });
+
+		field.SetAutomationValue(7.4);
+
+		Assert.AreEqual(7.0, source.Number);
+	}
 	[TestMethod]
 	public void LeavingTheField_ReadsTheTypedNumberToo()
 	{
@@ -210,6 +276,8 @@ public sealed class NumericUpDownEditingTests
 		Assert.AreEqual(-5.0, field.Value);
 
 		Assert.IsFalse(field.HandleKey(Key.Home, ModifierKeys.None));
+		Assert.IsFalse(field.HandleKey(Key.Home, ModifierKeys.Control | ModifierKeys.Shift));
+		Assert.IsFalse(field.HandleKey(Key.End, ModifierKeys.Control | ModifierKeys.Shift));
 		Assert.IsFalse(field.HandleKey(Key.End, ModifierKeys.None));
 		Assert.IsFalse(field.HandleKey(Key.A, ModifierKeys.None));
 	}
