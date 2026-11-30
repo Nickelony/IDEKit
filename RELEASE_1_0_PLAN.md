@@ -1228,6 +1228,21 @@ renamed or moved public member joins the break list of 10.4.
   2026-11-30, from the API review of 9.43).
   The owner chose `IsDirty` on 2026-11-30: the word that eight types already use and that code-editor APIs use;
   the summaries say "unsaved changes" in plain words, and user-visible text keeps "unsaved".
+- [x] **9.47 new (PATH-3, owner decision of 2026-11-30)** The final target of a path in `Nickelony.Toolkit.LocalPaths`,
+  and the folder check of the agent tools through links. The owner chose that `EditorCommandOptions.WorkspaceRoots`
+  resolves links by default, so the guide never states "follows no link": the check compares the final target of the
+  path with the final target of each folder, and a path whose final target cannot be read counts as outside.
+  Status: `788a725de` and `4801921e4`. `LocalPath.TryGetFinalPath` and `LocalPath.IsFolderOrDescendantThroughLinks`
+  (with the mirror on `DocumentUriComparer`) are the whole new public surface. Windows opens the nearest existing part
+  with no access and reads the final path of the handle, so a symbolic link, a junction, a mount point and a junction
+  with unreadable reparse data are followed, and the `\\?\` and UNC spellings come back standard. Linux and macOS walk
+  the segments and read each link with the framework, as `realpath` does, with a limit of 40 links. A part that does
+  not exist yet is appended; a dangling link and a loop have no final path. `SymbolicLinkResolver` is unchanged, as it
+  answers where a write lands. The Windows tests ran (junctions, chains, a broken junction, a path over 260
+  characters, an extended-length path, an administrative share, a missing drive); the tests that need a symbolic link
+  are inconclusive in a session that may not create one, and the walk of Linux and macOS is tested over a table of
+  links that needs no privilege, so it was not run on Linux or macOS itself. TombIDE's `LinkGuard` can be replaced by
+  `IsFolderOrDescendantThroughLinks`.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
