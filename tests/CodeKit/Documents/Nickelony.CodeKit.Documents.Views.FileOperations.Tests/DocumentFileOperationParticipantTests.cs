@@ -33,7 +33,7 @@ public sealed class DocumentFileOperationParticipantTests
 		DocumentFileOperationMessages messages = DocumentFileOperationMessages.Default with
 		{
 			UnsavedFormat = "\"{0}\" ist nicht gespeichert.",
-			UnsavedManyFormat = new PluralText("\"{1}\" und {0} weitere sind nicht gespeichert."),
+			UnsavedManyFormat = new PluralText("de", "\"{1}\" und {0} weitere sind nicht gespeichert."),
 		};
 
 		await using DocumentFileTestHost host = new(messages: messages);
@@ -111,11 +111,10 @@ public sealed class DocumentFileOperationParticipantTests
 	{
 		DocumentFileOperationMessages messages = DocumentFileOperationMessages.Default with
 		{
-			UnsavedManyFormat = new PluralText("\"{1}\" i {0} innych dokumentow ma niezapisane zmiany.")
+			UnsavedManyFormat = new PluralText("pl", "\"{1}\" i {0} innych dokumentow ma niezapisane zmiany.")
 			{
 				One = "\"{1}\" i {0} inny dokument ma niezapisane zmiany.",
 				Few = "\"{1}\" i {0} inne dokumenty maja niezapisane zmiany.",
-				Language = "pl",
 			},
 		};
 

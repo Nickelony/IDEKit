@@ -73,8 +73,8 @@ public sealed class ChangeReviewLabelsTests
 	public void Formats_ThatAreNoCompositeFormat_AreRejected()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingStatusFormat = "{0} of {5}" });
-		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = new PluralText("{0} Aenderungen") { Few = "{1}" } });
-		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = new PluralText("in {0 Dateien") });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = new PluralText("de", "{0} Aenderungen") { Few = "{1}" } });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = new PluralText("de", "in {0 Dateien") });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { RebasedStatusFormat = "{0" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "{name}" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "Fehler {1}" });

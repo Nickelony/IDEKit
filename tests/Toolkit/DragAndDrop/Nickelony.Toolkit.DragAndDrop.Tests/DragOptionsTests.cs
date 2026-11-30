@@ -17,12 +17,22 @@ public sealed class DragOptionsTests
 	}
 
 	[TestMethod]
+	public void ItemCountFormat_Default_IsEnglishWhateverTheCultureOfTheHostIs()
+	{
+		PluralText forms = DragOptions.Default.ItemCountFormat;
+
+		Assert.AreEqual("en", forms.Language);
+		Assert.AreEqual("21 items", forms.Format(21, CultureInfo.GetCultureInfo("ru-RU")));
+		Assert.AreEqual("2 items", forms.Format(2, CultureInfo.GetCultureInfo("fil-PH")));
+	}
+
+	[TestMethod]
 	public void ItemCountFormat_WithTheNameOfTheCount_IsKept() =>
-		Assert.AreEqual("{0} Dateien", (DragOptions.Default with { ItemCountFormat = new PluralText("{0} Dateien") }).ItemCountFormat.Other);
+		Assert.AreEqual("{0} Dateien", (DragOptions.Default with { ItemCountFormat = new PluralText("de", "{0} Dateien") }).ItemCountFormat.Other);
 
 	[TestMethod]
 	public void ItemCountFormat_WithNoCountAtAll_IsKept() =>
-		Assert.AreEqual("Mehrere Dateien", (DragOptions.Default with { ItemCountFormat = new PluralText("Mehrere Dateien") }).ItemCountFormat.Other);
+		Assert.AreEqual("Mehrere Dateien", (DragOptions.Default with { ItemCountFormat = new PluralText("de", "Mehrere Dateien") }).ItemCountFormat.Other);
 
 	[TestMethod]
 	public void ItemCountFormat_NamingAnArgumentTheCallDoesNotSupply_IsRefused()
@@ -30,7 +40,7 @@ public sealed class DragOptionsTests
 		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() =>
 			DragOptions.Default with
 			{
-				ItemCountFormat = new PluralText("{1} Dateien"),
+				ItemCountFormat = new PluralText("de", "{1} Dateien"),
 			}
 		);
 
@@ -43,7 +53,7 @@ public sealed class DragOptionsTests
 		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() =>
 			DragOptions.Default with
 			{
-				ItemCountFormat = new PluralText("{0} Dateien") { Few = "{0 Dateien" },
+				ItemCountFormat = new PluralText("de", "{0} Dateien") { Few = "{0 Dateien" },
 			}
 		);
 
@@ -52,7 +62,7 @@ public sealed class DragOptionsTests
 
 	[TestMethod]
 	public void ItemCountFormat_ThatIsNoCompositeFormat_IsRefused() =>
-		Assert.ThrowsExactly<ArgumentException>(() => DragOptions.Default with { ItemCountFormat = new PluralText("{0 Dateien") });
+		Assert.ThrowsExactly<ArgumentException>(() => DragOptions.Default with { ItemCountFormat = new PluralText("de", "{0 Dateien") });
 
 	[TestMethod]
 	public void ItemCountFormat_AssignedNull_IsRefused() =>

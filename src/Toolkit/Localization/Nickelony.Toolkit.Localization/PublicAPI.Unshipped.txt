@@ -78,8 +78,8 @@ Nickelony.Toolkit.Localization.PluralText.<Clone>$() -> Nickelony.Toolkit.Locali
 Nickelony.Toolkit.Localization.PluralText.Equals(Nickelony.Toolkit.Localization.PluralText? other) -> bool
 Nickelony.Toolkit.Localization.PluralText.Few.get -> string?
 Nickelony.Toolkit.Localization.PluralText.Few.init -> void
-Nickelony.Toolkit.Localization.PluralText.Format(long count, System.Globalization.CultureInfo! culture, params object?[]! arguments) -> string!
-Nickelony.Toolkit.Localization.PluralText.Language.get -> string?
+Nickelony.Toolkit.Localization.PluralText.Format(long count, System.IFormatProvider? provider, params object?[]! arguments) -> string!
+Nickelony.Toolkit.Localization.PluralText.Language.get -> string!
 Nickelony.Toolkit.Localization.PluralText.Language.init -> void
 Nickelony.Toolkit.Localization.PluralText.Many.get -> string?
 Nickelony.Toolkit.Localization.PluralText.Many.init -> void
@@ -87,7 +87,7 @@ Nickelony.Toolkit.Localization.PluralText.One.get -> string?
 Nickelony.Toolkit.Localization.PluralText.One.init -> void
 Nickelony.Toolkit.Localization.PluralText.Other.get -> string!
 Nickelony.Toolkit.Localization.PluralText.Other.init -> void
-Nickelony.Toolkit.Localization.PluralText.PluralText(string! other) -> void
+Nickelony.Toolkit.Localization.PluralText.PluralText(string! language, string! other) -> void
 Nickelony.Toolkit.Localization.PluralText.Two.get -> string?
 Nickelony.Toolkit.Localization.PluralText.Two.init -> void
 Nickelony.Toolkit.Localization.PluralText.Zero.get -> string?

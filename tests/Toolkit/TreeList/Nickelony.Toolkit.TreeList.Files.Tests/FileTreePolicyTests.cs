@@ -299,7 +299,7 @@ public sealed class FileTreePolicyTests
 		FileOperationMessages messages = FileOperationMessages.Default with
 		{
 			CopyHintFormat = "{0} nach {1} kopieren",
-			ItemCountFormat = new PluralText("{0} Elemente"),
+			ItemCountFormat = new PluralText("de", "{0} Elemente"),
 		};
 
 		foreach ((string[] paths, string hint) in new (string[], string)[]
@@ -334,12 +334,11 @@ public sealed class FileTreePolicyTests
 		FileOperationMessages messages = FileOperationMessages.Default with
 		{
 			CopyHintFormat = "{0} nach {1} kopieren",
-			ItemCountFormat = new PluralText("{0} elementu")
+			ItemCountFormat = new PluralText("pl", "{0} elementu")
 			{
 				One = "{0} element",
 				Few = "{0} elementy",
 				Many = "{0} elementow",
-				Language = "pl",
 			},
 		};
 

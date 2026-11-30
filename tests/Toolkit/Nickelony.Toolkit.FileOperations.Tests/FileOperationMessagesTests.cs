@@ -112,6 +112,21 @@ public sealed class FileOperationMessagesTests
 	}
 
 	[TestMethod]
+	public void Default_FormsOfEveryCountText_AreEnglishWhateverTheCultureOfTheHostIs()
+	{
+		foreach (PropertyInfo property in s_pluralTexts)
+		{
+			var text = (PluralText)property.GetValue(FileOperationMessages.Default)!;
+
+			Assert.AreEqual("en", text.Language, property.Name);
+			Assert.AreEqual(text.Format(21, CultureInfo.InvariantCulture), text.Format(21, CultureInfo.GetCultureInfo("ru-RU")), property.Name);
+			Assert.AreEqual(text.Format(2, CultureInfo.InvariantCulture), text.Format(2, CultureInfo.GetCultureInfo("fil-PH")), property.Name);
+			Assert.EndsWith("items", text.Format(21, CultureInfo.GetCultureInfo("ru-RU")), property.Name);
+			Assert.EndsWith("items", text.Format(2, CultureInfo.GetCultureInfo("fil-PH")), property.Name);
+		}
+	}
+
+	[TestMethod]
 	public void PluralTexts_AssignedNull_AreRejected()
 	{
 		foreach (PropertyInfo text in s_pluralTexts)
@@ -127,12 +142,12 @@ public sealed class FileOperationMessagesTests
 	{
 		foreach (PropertyInfo text in s_pluralTexts)
 		{
-			Exception? failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(CreateInstance(), new PluralText("{0"))).InnerException;
+			Exception? failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(CreateInstance(), new PluralText("de", "{0"))).InnerException;
 
 			Assert.IsInstanceOfType<ArgumentException>(failure, text.Name);
 			Assert.IsNotInstanceOfType<ArgumentNullException>(failure, text.Name);
 
-			failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(CreateInstance(), new PluralText("{0}") { Many = "{1}" })).InnerException;
+			failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(CreateInstance(), new PluralText("de", "{0}") { Many = "{1}" })).InnerException;
 
 			Assert.IsInstanceOfType<ArgumentException>(failure, text.Name);
 		}
@@ -192,7 +207,7 @@ public sealed class FileOperationMessagesTests
 	[TestMethod]
 	public void With_ReplacesOnlyTheTextsItNames()
 	{
-		FileOperationMessages messages = FileOperationMessages.Default with { BlankName = "Leer", MoveItemsLabelFormat = new PluralText("{0} Elemente verschieben") };
+		FileOperationMessages messages = FileOperationMessages.Default with { BlankName = "Leer", MoveItemsLabelFormat = new PluralText("de", "{0} Elemente verschieben") };
 
 		Assert.AreEqual("Leer", messages.BlankName);
 		Assert.AreEqual("{0} Elemente verschieben", messages.MoveItemsLabelFormat.Other);

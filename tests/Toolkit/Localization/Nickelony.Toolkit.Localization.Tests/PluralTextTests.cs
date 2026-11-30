@@ -11,7 +11,7 @@ public sealed class PluralTextTests
 {
 	private static readonly CultureInfo s_polish = CultureInfo.GetCultureInfo("pl-PL");
 
-	private static readonly PluralText s_polishItems = new("{0} elementu")
+	private static readonly PluralText s_polishItems = new("pl", "{0} elementu")
 	{
 		One = "{0} element",
 		Few = "{0} elementy",
@@ -54,7 +54,7 @@ public sealed class PluralTextTests
 	[DataRow(21, "21 items")]
 	public void Format_WithTheEnglishRule_PicksOneOrOther(int count, string expected)
 	{
-		PluralText items = new("{0} items") { One = "{0} item" };
+		PluralText items = new("en", "{0} items") { One = "{0} item" };
 
 		Assert.AreEqual(expected, items.Format(count, CultureInfo.GetCultureInfo("en-US")));
 	}
@@ -62,7 +62,7 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void Format_AFormThatIsNotSet_TakesOther()
 	{
-		PluralText items = new("{0} others") { One = "{0} one" };
+		PluralText items = new("en", "{0} others") { One = "{0} one" };
 
 		Assert.AreEqual("3 others", items.Format(3, CultureInfo.GetCultureInfo("en-US")));
 		Assert.AreEqual("0 others", items.Format(0, CultureInfo.GetCultureInfo("en-US")));
@@ -71,20 +71,40 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void Format_TheFormsOfTwoAndZero_AreUsedWhereALanguageSelectsThem()
 	{
-		PluralText items = new("{0} other") { Zero = "{0} zero", Two = "{0} two" };
+		PluralText welsh = new("cy", "{0} other") { Zero = "{0} zero", Two = "{0} two" };
 
-		Assert.AreEqual("0 zero", items.Format(0, CultureInfo.GetCultureInfo("cy")));
-		Assert.AreEqual("2 two", items.Format(2, CultureInfo.GetCultureInfo("cy")));
-		Assert.AreEqual("0 other", items.Format(0, CultureInfo.GetCultureInfo("en-US")), "English has no zero form.");
+		Assert.AreEqual("0 zero", welsh.Format(0, CultureInfo.InvariantCulture));
+		Assert.AreEqual("2 two", welsh.Format(2, CultureInfo.InvariantCulture));
+		Assert.AreEqual("0 other", (welsh with { Language = "en" }).Format(0, CultureInfo.InvariantCulture), "English has no zero form.");
 	}
 
 	[TestMethod]
-	public void Format_ALanguageOfTheText_PicksTheFormWhateverTheCultureIs()
+	public void Format_APolishText_PicksThePolishFormsWhateverTheProviderIs()
 	{
-		PluralText items = s_polishItems with { Language = "pl" };
+		foreach (IFormatProvider? provider in new IFormatProvider?[] { CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("ru-RU"), null })
+		{
+			Assert.AreEqual("5 elementow", s_polishItems.Format(5, provider));
+			Assert.AreEqual("3 elementy", s_polishItems.Format(3, provider));
+			Assert.AreEqual("1 element", s_polishItems.Format(1, provider));
+		}
+	}
 
-		Assert.AreEqual("5 elementow", items.Format(5, CultureInfo.InvariantCulture));
-		Assert.AreEqual("3 elementy", items.Format(3, CultureInfo.GetCultureInfo("en-US")));
+	[TestMethod]
+	[DataRow("ru-RU", 21)]
+	[DataRow("uk-UA", 21)]
+	[DataRow("hr-HR", 21)]
+	[DataRow("lt-LT", 21)]
+	[DataRow("is-IS", 21)]
+	[DataRow("fil-PH", 2)]
+	[DataRow("fr-FR", 0)]
+	[DataRow("ja-JP", 1)]
+	public void Format_AnEnglishText_IsNeverPickedByTheRuleOfTheProvider(string culture, int count)
+	{
+		PluralText items = new("en", "{0} items") { One = "{0} item" };
+
+		string expected = count == 1 ? "1 item" : count + " items";
+
+		Assert.AreEqual(expected, items.Format(count, CultureInfo.GetCultureInfo(culture)));
 	}
 
 	[TestMethod]
@@ -94,25 +114,24 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void Format_ALanguageWithNoRule_TakesTheEnglishRule()
 	{
-		PluralText items = new("{0} items") { One = "{0} item", Language = "xx" };
+		PluralText items = new("xx", "{0} items") { One = "{0} item" };
 
 		Assert.AreEqual("1 item", items.Format(1, CultureInfo.InvariantCulture));
 		Assert.AreEqual("3 items", items.Format(3, CultureInfo.InvariantCulture));
 	}
 
 	[TestMethod]
-	public void Format_TheInvariantCulture_TakesTheEnglishRule()
+	public void Format_ANullProvider_FormatsTheNumbersWithTheCurrentCulture()
 	{
-		PluralText items = new("{0} items") { One = "{0} item" };
+		PluralText text = new("en", "{0:N0} items");
 
-		Assert.AreEqual("1 item", items.Format(1, CultureInfo.InvariantCulture));
-		Assert.AreEqual("2 items", items.Format(2, CultureInfo.InvariantCulture));
+		Assert.AreEqual(1_234_567.ToString("N0", CultureInfo.CurrentCulture) + " items", text.Format(1_234_567, null));
 	}
 
 	[TestMethod]
 	public void Format_TheArgumentsAfterTheCount_FillTheIndexesFromOne()
 	{
-		PluralText text = new("\"{1}\" and {0} more files") { One = "\"{1}\" and {0} more file" };
+		PluralText text = new("en", "\"{1}\" and {0} more files") { One = "\"{1}\" and {0} more file" };
 
 		Assert.AreEqual("\"a.txt\" and 1 more file", text.Format(1, CultureInfo.InvariantCulture, "a.txt"));
 		Assert.AreEqual("\"a.txt\" and 4 more files", text.Format(4, CultureInfo.InvariantCulture, "a.txt"));
@@ -121,7 +140,7 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void Format_TheCount_IsFormattedWithTheCulture()
 	{
-		PluralText text = new("{0:N0} elementow");
+		PluralText text = new("en", "{0:N0} elementow");
 
 		Assert.AreEqual("1 234 567 elementow", text.Format(1_234_567, s_polish).Replace(' ', ' '));
 		Assert.AreEqual("1,234,567 elementow", text.Format(1_234_567, CultureInfo.GetCultureInfo("en-US")));
@@ -135,30 +154,31 @@ public sealed class PluralTextTests
 	}
 
 	[TestMethod]
-	public void Format_ANullCultureOrNullArguments_AreRejected()
+	public void Format_NullArguments_AreRejected()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => s_polishItems.Format(1, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => s_polishItems.Format(1, CultureInfo.InvariantCulture, null!));
 	}
 
 	[TestMethod]
 	public void Other_AssignedNull_IsRejected()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new PluralText(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new PluralText("en", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new PluralText(null!, "{0}"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => s_polishItems with { Language = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => s_polishItems with { Other = null! });
 	}
 
 	[TestMethod]
 	public void Equality_TwoTextsWithTheSameForms_AreEqual()
 	{
-		Assert.AreEqual(new PluralText("{0} x") { One = "{0} y" }, new PluralText("{0} x") { One = "{0} y" });
-		Assert.AreNotEqual(new PluralText("{0} x") { One = "{0} y" }, new PluralText("{0} x") { Few = "{0} y" });
+		Assert.AreEqual(new PluralText("de", "{0} x") { One = "{0} y" }, new PluralText("de", "{0} x") { One = "{0} y" });
+		Assert.AreNotEqual(new PluralText("de", "{0} x") { One = "{0} y" }, new PluralText("de", "{0} x") { Few = "{0} y" });
 	}
 
 	[TestMethod]
 	public void Require_FormsThatTheCallSiteCanFill_AreReturnedUnchanged()
 	{
-		PluralText text = new("{1} und {0}") { One = "{0}", Few = "{0:N0} {1}" };
+		PluralText text = new("en", "{1} und {0}") { One = "{0}", Few = "{0:N0} {1}" };
 
 		Assert.AreSame(text, CompositeFormatValidation.RequirePlural(text, "UnsavedMany", 2));
 	}
@@ -167,7 +187,7 @@ public sealed class PluralTextTests
 	public void Require_AFormThatIsNoCompositeFormat_IsRefusedAndNamesTheForm()
 	{
 		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() =>
-			CompositeFormatValidation.RequirePlural(new PluralText("{0}") { Many = "{0" }, "Items", 1)
+			CompositeFormatValidation.RequirePlural(new PluralText("de", "{0}") { Many = "{0" }, "Items", 1)
 		);
 
 		Assert.AreEqual("Items", refusal.ParamName);
@@ -177,9 +197,9 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void Require_AFormThatNamesAnIndexThePast_IsRefused()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("{0}") { Zero = "{2}" }, "Items", 2));
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("{0} {1}"), "Items", 1));
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("{count} items"), "Items", 1));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("de", "{0}") { Zero = "{2}" }, "Items", 2));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("de", "{0} {1}"), "Items", 1));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("de", "{count} items"), "Items", 1));
 	}
 
 	[TestMethod]

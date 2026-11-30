@@ -21,7 +21,7 @@ public sealed record DragOptions
 	private readonly string _checkFailedText = "This drop could not be checked.";
 	private readonly string _otherHubText = "The source belongs to another drag hub";
 	private readonly string _orderedViewText = "A sorted or grouped list cannot be reordered by dragging";
-	private readonly PluralText _itemCountFormat = new("{0} items") { One = "{0} item" };
+	private readonly PluralText _itemCountFormat = new("en", "{0} items") { One = "{0} item" };
 
 	/// <summary>
 	/// The default options: a 500-millisecond auto-expand delay, Control to copy and Control with Shift to link,

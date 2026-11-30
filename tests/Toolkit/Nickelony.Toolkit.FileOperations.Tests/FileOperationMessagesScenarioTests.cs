@@ -42,10 +42,10 @@ public sealed class FileOperationMessagesScenarioTests
 		RenameToLabelFormat = "{0} in {1} umbenennen",
 		CopyItemLabelFormat = "{0} kopieren",
 		MoveItemLabelFormat = "{0} verschieben",
-		CopyItemsLabelFormat = new PluralText("{0} Elemente kopieren"),
-		MoveItemsLabelFormat = new PluralText("{0} Elemente verschieben"),
+		CopyItemsLabelFormat = new PluralText("de", "{0} Elemente kopieren"),
+		MoveItemsLabelFormat = new PluralText("de", "{0} Elemente verschieben"),
 		DeleteItemLabelFormat = "{0} loeschen",
-		DeleteItemsLabelFormat = new PluralText("{0} Elemente loeschen"),
+		DeleteItemsLabelFormat = new PluralText("pl", "{0} Elemente loeschen"),
 		UndoLabelFormat = "{0} zuruecknehmen",
 		ItemGoneFormat = "\"{0}\" ist weg.",
 		AlreadyExistsFormat = "\"{0}\" ist schon da.",
@@ -68,12 +68,11 @@ public sealed class FileOperationMessagesScenarioTests
 		new(fileSystem: _tree, namePolicy: FileNamePolicy.Windows, conflictResolver: resolver, messages: s_german);
 
 	private static PluralText PolishItems(string verb) =>
-		new(verb + " {0} elementu")
+		new("pl", verb + " {0} elementu")
 		{
 			One = verb + " {0} element",
 			Few = verb + " {0} elementy",
 			Many = verb + " {0} elementow",
-			Language = "pl",
 		};
 
 	[TestMethod]

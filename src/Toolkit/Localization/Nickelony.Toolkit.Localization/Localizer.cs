@@ -261,14 +261,13 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		string? Find(string form) => TryGetValue(absoluteKey + "." + form, out string? value, reportMissing: false) ? value : null;
 
-		return new PluralText(Find("other") ?? this[absoluteKey])
+		return new PluralText(pluralLanguage, Find("other") ?? this[absoluteKey])
 		{
 			Zero = Find("zero"),
 			One = Find("one"),
 			Two = Find("two"),
 			Few = Find("few"),
 			Many = Find("many"),
-			Language = pluralLanguage,
 		};
 	}
 

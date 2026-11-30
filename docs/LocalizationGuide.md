@@ -63,8 +63,10 @@ A plural string is an object of forms in the file, named as the CLDR names them 
 `other`):
 
 ```json
-{ "Rooms": { "one": "{count} room", "other": "{count} rooms" } }
+{ "Rooms": { "one": "{0} room", "other": "{0} rooms" } }
 ```
+
+`{0}` is the count. `GetPlural` fills `{count}` too, but a record text takes `{0}` only, so `{0}` lets one file serve both calls.
 
 `GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package carries
 the CLDR cardinal rules for whole counts, one rule per family of languages, such as the Slavic, Celtic,
@@ -198,21 +200,24 @@ says.
 
 A text that holds a count cannot be one composite format string, because a language such as Polish words 1, 2 and 5
 items in three forms. A record holds a `PluralText` for it: one composite format string per CLDR cardinal form, where
-`{0}` is the count and `Other` is required. `Format(count, culture)` picks the form by the plural rule of the culture,
-or of `PluralText.Language` when it is set, and a form that is not set takes `Other`:
+`{0}` is the count and `Other` is required. The text carries the language its forms are written in, and
+`Format(count, provider)` picks the form by the plural rule of that language, never by the culture of the host,
+because the regional format of a machine rarely names the language of a text. The provider formats the numbers only,
+and `null` means the current culture. A form that is not set takes `Other`:
 
 ```csharp
 var messages = FileOperationMessages.Default with
 {
-    CopyItemsLabelFormat = new PluralText("Kopiuj {0} elementu")
+    CopyItemsLabelFormat = new PluralText("pl", "Kopiuj {0} elementu")
     {
         One = "Kopiuj {0} element",
         Few = "Kopiuj {0} elementy",
         Many = "Kopiuj {0} elementow",
-        Language = "pl",
     },
 };
 ```
+
+A library default is written in English, so it reads "21 items" on a machine with a Russian regional format.
 
 `Localizer.GetPluralText` builds the same value from a plural object of the language file, and sets `Language` to the
 loaded language, so the forms of a language are never picked by the rule of another one:

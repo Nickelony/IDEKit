@@ -57,10 +57,10 @@ public sealed record FileOperationMessages
 	private string _renameToLabelFormat = "Rename {0} to {1}";
 	private string _copyItemLabelFormat = "Copy {0}";
 	private string _moveItemLabelFormat = "Move {0}";
-	private PluralText _copyItemsLabelFormat = new("Copy {0} items") { One = "Copy {0} item" };
-	private PluralText _moveItemsLabelFormat = new("Move {0} items") { One = "Move {0} item" };
+	private PluralText _copyItemsLabelFormat = new("en", "Copy {0} items") { One = "Copy {0} item" };
+	private PluralText _moveItemsLabelFormat = new("en", "Move {0} items") { One = "Move {0} item" };
 	private string _deleteItemLabelFormat = "Delete {0}";
-	private PluralText _deleteItemsLabelFormat = new("Delete {0} items") { One = "Delete {0} item" };
+	private PluralText _deleteItemsLabelFormat = new("en", "Delete {0} items") { One = "Delete {0} item" };
 	private string _undoLabelFormat = "Undo {0}";
 	private string _itemGoneFormat = "\"{0}\" is gone.";
 	private string _alreadyExistsFormat = "\"{0}\" already exists.";
@@ -78,7 +78,7 @@ public sealed record FileOperationMessages
 	private string _dropIntoSameFolder = "The items are in this folder already.";
 	private string _copyHintFormat = "Copy {0} to {1}";
 	private string _moveHintFormat = "Move {0} to {1}";
-	private PluralText _itemCountFormat = new("{0} items") { One = "{0} item" };
+	private PluralText _itemCountFormat = new("en", "{0} items") { One = "{0} item" };
 	private string _operationIncomplete = "The operation did not complete.";
 	private string _transferPartial = "Some items were not transferred.";
 

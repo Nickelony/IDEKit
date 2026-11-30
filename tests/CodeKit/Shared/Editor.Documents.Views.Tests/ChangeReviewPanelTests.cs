@@ -56,8 +56,8 @@ public sealed class ChangeReviewPanelTests
 		PreviousChangeCaption = "_Vorherige",
 		NextChangeCaption = "_Naechste",
 		NoChangeStatus = "Nichts mehr zu pruefen.",
-		PendingChangesFormat = new PluralText("{0} Aenderungen") { One = "{0} Aenderung" },
-		PendingFilesFormat = new PluralText("in {0} Dateien") { One = "in {0} Datei" },
+		PendingChangesFormat = new PluralText("de", "{0} Aenderungen") { One = "{0} Aenderung" },
+		PendingFilesFormat = new PluralText("de", "in {0} Dateien") { One = "in {0} Datei" },
 		RebasedStatusFormat = "Eine Datei hat sich geaendert. {0}",
 		DocumentClosedStatusFormat = "Eine Datei wurde geschlossen. {0}",
 		FailureFormat = "Pruefung fehlgeschlagen: {0}",
@@ -474,19 +474,17 @@ public sealed class ChangeReviewPanelTests
 
 		ChangeReviewLabels polish = ChangeReviewLabels.Default with
 		{
-			PendingChangesFormat = new PluralText("{0} zmiany do przejrzenia (inna liczba)")
+			PendingChangesFormat = new PluralText("pl", "{0} zmiany do przejrzenia (inna liczba)")
 			{
 				One = "{0} zmiana do przejrzenia",
 				Few = "{0} zmiany do przejrzenia",
 				Many = "{0} zmian do przejrzenia",
-				Language = "pl",
 			},
-			PendingFilesFormat = new PluralText("w {0} plikach (inna liczba)")
+			PendingFilesFormat = new PluralText("pl", "w {0} plikach (inna liczba)")
 			{
 				One = "w {0} pliku",
 				Few = "w {0} plikach",
 				Many = "w {0} plikow",
-				Language = "pl",
 			},
 		};
 

@@ -3,8 +3,8 @@ using System.Globalization;
 namespace Nickelony.Toolkit.Localization;
 
 /// <summary>
-/// The CLDR cardinal forms of one text that holds a count, written as composite format strings, and the rule that
-/// picks the form of a count.
+/// The CLDR cardinal forms of one text that holds a count, written as composite format strings in one language, and
+/// the rule that picks the form of a count.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -13,22 +13,43 @@ namespace Nickelony.Toolkit.Localization;
 /// required, and a form that is not set takes it.
 /// </para>
 /// <para>
-/// In a form, <c>{0}</c> is the count and <c>{1}</c> and the indexes after it are the arguments that
-/// <see cref="Format"/> receives. <see cref="Localizer.GetPluralText"/> builds a value from the plural object of a
-/// language file, so a host words each count in its language and assigns the result to the record.
+/// The text carries the language its forms are written in, and the plural rule of that language picks the form, so a
+/// host whose regional format differs from its display language still gets the right form. In a form, <c>{0}</c> is
+/// the count and <c>{1}</c> and the indexes after it are the arguments that <see cref="Format"/> receives.
+/// <see cref="Localizer.GetPluralText"/> builds a value from the plural object of a language file.
 /// </para>
 /// </remarks>
 public sealed record PluralText
 {
+	private readonly string _language;
 	private readonly string _other;
 
 	/// <summary>Creates a text that has the form <see cref="Other"/> only, which every count takes.</summary>
+	/// <param name="language">
+	/// The language tag the forms are written in, such as <c>en</c> or <c>pl</c>; its plural rule picks the form.
+	/// </param>
 	/// <param name="other">The composite format of the form that no other form covers.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="other"/> is <see langword="null"/>.</exception>
-	public PluralText(string other)
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="language"/> or <paramref name="other"/> is <see langword="null"/>.
+	/// </exception>
+	public PluralText(string language, string other)
 	{
+		ArgumentNullException.ThrowIfNull(language);
 		ArgumentNullException.ThrowIfNull(other);
+
+		_language = language;
 		_other = other;
+	}
+
+	/// <summary>
+	/// The language tag the forms are written in, such as <c>pl-PL</c>; the plural rule of its language picks the form,
+	/// and a language with no rule takes the English rule, whose forms are <c>one</c> and <c>other</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Language
+	{
+		get => _language;
+		init => _language = value ?? throw new ArgumentNullException(nameof(Language));
 	}
 
 	/// <summary>
@@ -71,34 +92,21 @@ public sealed record PluralText
 	/// </summary>
 	public string? Many { get; init; }
 
-	/// <summary>
-	/// The language tag whose plural rule picks the form, such as <c>pl</c>, or <see langword="null"/> to pick by the
-	/// culture that <see cref="Format"/> receives; defaults to <see langword="null"/>.
-	/// </summary>
-	/// <remarks>
-	/// <see cref="Localizer.GetPluralText"/> sets it to the loaded language, so the forms of a language are never picked
-	/// by the rule of another one. A language with no rule takes the English rule, whose forms are <c>one</c> and
-	/// <c>other</c>.
-	/// </remarks>
-	public string? Language { get; init; }
-
-	/// <summary>Picks the form of a count and fills it.</summary>
+	/// <summary>Picks the form of a count by the plural rule of <see cref="Language"/> and fills it.</summary>
 	/// <param name="count">The whole count, which fills <c>{0}</c>.</param>
-	/// <param name="culture">
-	/// The culture that formats the numbers, and that picks the form when <see cref="Language"/> is unset.
+	/// <param name="provider">
+	/// The provider that formats the numbers, such as a culture, or <see langword="null"/> for the current culture; it
+	/// never picks the form.
 	/// </param>
 	/// <param name="arguments">The values of <c>{1}</c> and the indexes after it.</param>
 	/// <returns>The form that the plural rule selects for the count, formatted with the count and the arguments.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="culture"/> or <paramref name="arguments"/> is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="arguments"/> is <see langword="null"/>.</exception>
 	/// <exception cref="FormatException">
 	/// The selected form is no composite format string, or it names an argument that the call does not supply. A record of
 	/// texts refuses such a form when it is assigned.
 	/// </exception>
-	public string Format(long count, CultureInfo culture, params object?[] arguments)
+	public string Format(long count, IFormatProvider? provider, params object?[] arguments)
 	{
-		ArgumentNullException.ThrowIfNull(culture);
 		ArgumentNullException.ThrowIfNull(arguments);
 
 		object?[] formatted = new object?[arguments.Length + 1];
@@ -106,7 +114,7 @@ public sealed record PluralText
 		formatted[0] = count;
 		arguments.CopyTo(formatted, 1);
 
-		return string.Format(culture, FormOf(count, culture), formatted);
+		return string.Format(provider ?? CultureInfo.CurrentCulture, GetForm(PluralRules.Select(Language, count)) ?? Other, formatted);
 	}
 
 	internal IEnumerable<(string Form, string Text)> GetForms()
@@ -117,8 +125,6 @@ public sealed record PluralText
 				yield return (form, text);
 		}
 	}
-
-	private string FormOf(long count, CultureInfo culture) => GetForm(PluralRules.Select(Language ?? culture.Name, count)) ?? Other;
 
 	private string? GetForm(string form)
 	{

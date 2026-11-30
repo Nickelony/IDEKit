@@ -51,7 +51,7 @@ public sealed class DragSourceCoordinatorTests
 
 			options: DragOptions.Default with
 			{
-				ItemCountFormat = new PluralText("{0} Dateien"),
+				ItemCountFormat = new PluralText("de", "{0} Dateien"),
 			}
 		);
 
@@ -72,12 +72,11 @@ public sealed class DragSourceCoordinatorTests
 
 			options: DragOptions.Default with
 			{
-				ItemCountFormat = new PluralText("{0} elementu")
+				ItemCountFormat = new PluralText("pl", "{0} elementu")
 				{
 					One = "{0} element",
 					Few = "{0} elementy",
 					Many = "{0} elementow",
-					Language = "pl",
 				},
 			}
 		);

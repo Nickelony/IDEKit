@@ -19,8 +19,8 @@ public sealed record ChangeReviewLabels
 	private string _previousChangeCaption = "_Previous change";
 	private string _nextChangeCaption = "_Next change";
 	private string _noChangeStatus = "No change is left to review.";
-	private PluralText _pendingChangesFormat = new("{0} change(s) to review");
-	private PluralText _pendingFilesFormat = new("in {0} file(s)");
+	private PluralText _pendingChangesFormat = new("en", "{0} change(s) to review");
+	private PluralText _pendingFilesFormat = new("en", "in {0} file(s)");
 	private string _pendingStatusFormat = "{0} {1}.";
 	private string _rebasedStatusFormat = "A file changed, so the review was recomputed. {0}";
 	private string _blockedStatusFormat = "A file has edits that are not published yet, so nothing changed. {0}";

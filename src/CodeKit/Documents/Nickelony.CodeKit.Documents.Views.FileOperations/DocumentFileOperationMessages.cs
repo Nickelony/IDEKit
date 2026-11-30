@@ -23,7 +23,7 @@ public sealed record DocumentFileOperationMessages
 	private string _deleteFolderUnpublishedFormat = "\"{0}\" was not deleted: a view below it holds edits that it has not published.";
 	private string _fileNotEmptyFormat = "The file \"{0}\" is not empty.";
 	private string _unsavedFormat = "\"{0}\" has unsaved changes.";
-	private PluralText _unsavedManyFormat = new("\"{1}\" and {0} more documents have unsaved changes.")
+	private PluralText _unsavedManyFormat = new("en", "\"{1}\" and {0} more documents have unsaved changes.")
 	{
 		One = "\"{1}\" and {0} more document has unsaved changes.",
 	};

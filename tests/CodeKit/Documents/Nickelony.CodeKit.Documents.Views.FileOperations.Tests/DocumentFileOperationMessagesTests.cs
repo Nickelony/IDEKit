@@ -47,9 +47,19 @@ public sealed class DocumentFileOperationMessagesTests
 	}
 
 	[TestMethod]
+	public void UnsavedManyFormat_Default_IsEnglishWhateverTheCultureOfTheHostIs()
+	{
+		PluralText forms = DocumentFileOperationMessages.Default.UnsavedManyFormat;
+
+		Assert.AreEqual("en", forms.Language);
+		Assert.AreEqual("\"a.txt\" and 21 more documents have unsaved changes.", forms.Format(21, CultureInfo.GetCultureInfo("ru-RU"), "a.txt"));
+		Assert.AreEqual("\"a.txt\" and 2 more documents have unsaved changes.", forms.Format(2, CultureInfo.GetCultureInfo("fil-PH"), "a.txt"));
+	}
+
+	[TestMethod]
 	public void UnsavedManyFormat_AFormThatNamesAnIndexTheCallDoesNotSupply_IsRejected()
 	{
-		PluralText forms = new("{0} und {1}") { One = "{0} und {2}" };
+		PluralText forms = new("en", "{0} und {1}") { One = "{0} und {2}" };
 
 		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedManyFormat = forms });
 
