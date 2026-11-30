@@ -97,18 +97,18 @@ public sealed class ProjectReferenceGuardTests
 				"Toolkit.TextDiff",
 				"Toolkit.TextFiles",
 				"Toolkit.Undo",
-				"Toolkit.Windowing",
 			]
 		),
 
-		("CodeKit.Documents.Views.Docking", ["CodeKit.Documents.Views", "Toolkit.AsyncCoordination", "Toolkit.Windowing"]),
+		("CodeKit.Documents.Views.Layout", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.Windowing"]),
+		("CodeKit.Documents.Views.Docking", ["CodeKit.Documents.Views.Layout", "Toolkit.AsyncCoordination", "Toolkit.Windowing"]),
 
 		(
 			"CodeKit.Documents.Views.Docking.Dock.Avalonia",
 
 			[
-				"CodeKit.Documents.Views",
 				"CodeKit.Documents.Views.Docking",
+				"CodeKit.Documents.Views.Layout",
 				"Toolkit.AsyncCoordination",
 				"Toolkit.Windowing",
 				"Toolkit.Windowing.Avalonia",
@@ -117,7 +117,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.Documents.Views.Docking.AvalonDock.Wpf",
-			["CodeKit.Documents.Views", "CodeKit.Documents.Views.Docking", "Toolkit.AsyncCoordination", "Toolkit.Windowing", "Toolkit.Windowing.Wpf"]
+			["CodeKit.Documents.Views.Docking", "CodeKit.Documents.Views.Layout", "Toolkit.AsyncCoordination", "Toolkit.Windowing", "Toolkit.Windowing.Wpf"]
 		),
 
 		(

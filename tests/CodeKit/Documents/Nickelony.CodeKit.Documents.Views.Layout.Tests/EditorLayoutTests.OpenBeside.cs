@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Views.Layout;
 
-namespace Nickelony.CodeKit.Documents.Views.Tests;
+namespace Nickelony.CodeKit.Documents.Views.Layout.Tests;
 
 public sealed partial class EditorLayoutTests
 {

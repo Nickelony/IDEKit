@@ -1,9 +1,6 @@
-using Nickelony.CodeKit.Documents;
-using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Tests;
+namespace Nickelony.CodeKit.Documents.Views.Layout.Tests;
 
 [TestClass]
 public sealed class EditorTabCloserTests
@@ -13,9 +10,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ACleanTab_ClosesWithoutAskingTheHost()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
+		EditorTab a = scene.Open("a");
 
 		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
 
@@ -30,9 +27,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_APinnedTab_ClosesIt()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
+		EditorTab a = scene.Open("a");
 
 		scene.Layout.Pin(a);
 
@@ -45,9 +42,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ATabThatIsClosedAlready_ReportsNothingClosed()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
+		EditorTab a = scene.Open("a");
 
 		scene.Layout.Remove(a);
 
@@ -60,9 +57,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_TheLastTabOfAnUnsavedDocument_AsksTheHostAndClosesOnClose()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
+		EditorTab a = scene.Open("a", isDirty: true);
 
 		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
 
@@ -74,9 +71,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_TheLastTabOfAnUnsavedDocument_StaysOpenOnKeep()
 	{
-		await using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+		using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
+		EditorTab a = scene.Open("a", isDirty: true);
 
 		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
 
@@ -88,31 +85,29 @@ public sealed class EditorTabCloserTests
 	}
 
 	[TestMethod]
-	public async Task CloseAsync_ADocumentWithUnsavedChangesInTheStore_AsksTheHost()
+	public async Task CloseAsync_AsksTheHookAboutTheDocumentOfTheTab()
 	{
-		await using var host = new CoordinatorTestHost();
-		await using var scene = new Scene(host);
+		using var scene = new Scene();
 
-		DocumentSnapshot snapshot = await host.OpenViewAsync();
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b", isDirty: true);
 
-		await host.Coordinator.ReplaceAsync(
-			new DocumentReplaceRequest(snapshot.Identity, "typed", snapshot.FileFormat),
-			TestContext.CancellationToken
-		);
+		await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
 
-		EditorTab tab = scene.Layout.Open(snapshot.DocumentUri, tag: "file");
+		Assert.AreEqual(a.DocumentUri, Assert.ContainsSingle(scene.Probed));
+		Assert.IsEmpty(scene.Asked);
 
-		await scene.Closer.CloseAsync(tab, TestContext.CancellationToken);
+		await scene.Closer.CloseAsync(b, TestContext.CancellationToken);
 
-		Assert.AreSame(tab, Assert.ContainsSingle(scene.Asked));
+		Assert.AreSame(b, Assert.ContainsSingle(scene.Asked));
 	}
 
 	[TestMethod]
 	public async Task CloseAsync_ATabWhoseDocumentAnotherTabStillShows_ClosesWithoutAsking()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab first = await scene.OpenAsync("a", isDirty: true);
+		EditorTab first = scene.Open("a", isDirty: true);
 		EditorTab beside = scene.Layout.Split(first, EditorSplitKind.Right, tag: "a2");
 
 		EditorTabCloseResult closeFirst = await scene.Closer.CloseAsync(first, TestContext.CancellationToken);
@@ -128,12 +123,12 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseOthersAsync_ClosesTheUnpinnedTabsOfTheGroupAndKeepsTheRest()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab p = await scene.OpenAsync("p");
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
-		EditorTab c = await scene.OpenAsync("c");
+		EditorTab p = scene.Open("p");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+		EditorTab c = scene.Open("c");
 
 		scene.Layout.Pin(p);
 
@@ -148,10 +143,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseOthersAsync_LeavesTheTabsOfOtherGroupsAlone()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
 		EditorTab beside = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseOthersAsync(a, TestContext.CancellationToken);
@@ -163,13 +158,13 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseToTheRightAsync_ClosesTheUnpinnedTabsAfterTheTab()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab p = await scene.OpenAsync("p");
-		EditorTab q = await scene.OpenAsync("q");
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
-		EditorTab c = await scene.OpenAsync("c");
+		EditorTab p = scene.Open("p");
+		EditorTab q = scene.Open("q");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+		EditorTab c = scene.Open("c");
 
 		scene.Layout.Pin(p);
 		scene.Layout.Pin(q);
@@ -187,11 +182,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseSavedAsync_ClosesTheTabsWithNoUnsavedChanges()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab p = await scene.OpenAsync("p");
-		EditorTab dirty = await scene.OpenAsync("dirty", isDirty: true);
-		EditorTab clean = await scene.OpenAsync("clean");
+		EditorTab p = scene.Open("p");
+		EditorTab dirty = scene.Open("dirty", isDirty: true);
+		EditorTab clean = scene.Open("clean");
 
 		scene.Layout.Pin(p);
 
@@ -207,10 +202,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseSavedAsync_WithAGroup_LeavesTheOtherGroupsAlone()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
 		EditorTab beside = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseSavedAsync(a.Group, TestContext.CancellationToken);
@@ -223,11 +218,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAllAsync_ClosesTheUnpinnedTabsOfTheGroup()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab p = await scene.OpenAsync("p");
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab p = scene.Open("p");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
 
 		scene.Layout.Pin(p);
 
@@ -240,9 +235,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAllAsync_WithIncludePinned_ClosesThePinnedTabsToo()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab p = await scene.OpenAsync("p");
+		EditorTab p = scene.Open("p");
 
 		scene.Layout.Pin(p);
 
@@ -255,9 +250,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAllAsync_WithNoGroup_ClosesEveryGroupAndLeavesOneEmptyGroup()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
+		EditorTab a = scene.Open("a");
 		EditorTab beside = scene.Layout.Split(a, EditorSplitKind.Down, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
@@ -270,11 +265,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ARefusal_StopsTheCloseAtThatTab_AndKeepsTheTabsAfterIt()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab dirty = await scene.OpenAsync("dirty", isDirty: true);
-		EditorTab c = await scene.OpenAsync("c");
+		EditorTab a = scene.Open("a");
+		EditorTab dirty = scene.Open("dirty", isDirty: true);
+		EditorTab c = scene.Open("c");
 
 		scene.Decision = EditorTabCloseDecision.Keep;
 
@@ -290,9 +285,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task TheHost_IsAskedOnceForTheLastTabOfADocumentThatSeveralGroupsShow()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
+		EditorTab a = scene.Open("a", isDirty: true);
 
 		scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
 		scene.Layout.Split(a, EditorSplitKind.Down, tag: "a3");
@@ -307,9 +302,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task TheHost_IsCalledOnTheDispatcher_AndAnAwaitedAnswerNeverBlocksIt()
 	{
-		await using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
+		EditorTab a = scene.Open("a", isDirty: true);
 
 		Task<EditorTabCloseResult> closing = scene.Closer.CloseAsync(a, TestContext.CancellationToken);
 
@@ -325,10 +320,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task Operations_RunOneAfterAnother_SoTheHostIsNeverAskedTwiceAtOnce()
 	{
-		await using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
-		EditorTab b = await scene.OpenAsync("b", isDirty: true);
+		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab b = scene.Open("b", isDirty: true);
 
 		Task<EditorTabCloseResult> first = scene.Closer.CloseAsync(a, TestContext.CancellationToken);
 		Task<EditorTabCloseResult> second = scene.Closer.CloseAsync(b, TestContext.CancellationToken);
@@ -345,10 +340,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ATabThatClosedWhileTheOperationWaited_IsSkipped()
 	{
-		await using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab b = scene.Open("b");
 
 		Task<EditorTabCloseResult> closing = scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
 
@@ -363,9 +358,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ACanceledToken_ReportsCanceledAndClosesNothing()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
+		EditorTab a = scene.Open("a");
 
 		using var cancellation = new CancellationTokenSource();
 
@@ -381,10 +376,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ATokenCanceledWhileTheHostIsAsked_ReportsCanceledAndKeepsTheTab()
 	{
-		await using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab clean = await scene.OpenAsync("clean");
-		EditorTab dirty = await scene.OpenAsync("dirty", isDirty: true);
+		EditorTab clean = scene.Open("clean");
+		EditorTab dirty = scene.Open("dirty", isDirty: true);
 
 		using var cancellation = new CancellationTokenSource();
 
@@ -404,10 +399,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ACloseThatWaitsBehindAnother_ReportsCanceledWhenItsTokenIsCanceled()
 	{
-		await using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab b = scene.Open("b");
 
 		using var cancellation = new CancellationTokenSource();
 
@@ -427,10 +422,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task Dispose_EndsTheRunningOperationAsCanceled_AndRefusesTheNext()
 	{
-		await using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab b = scene.Open("b");
 
 		Task<EditorTabCloseResult> closing = scene.Closer.CloseAsync(a, TestContext.CancellationToken);
 		Task<EditorTabCloseResult> waiting = scene.Closer.CloseAsync(b, TestContext.CancellationToken);
@@ -449,10 +444,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task AFaultOfTheHost_ReachesTheCaller_AndTheNextOperationRuns()
 	{
-		await using var scene = new Scene { Fault = new InvalidOperationException("The question failed.") };
+		using var scene = new Scene { Fault = new InvalidOperationException("The question failed.") };
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab b = scene.Open("b");
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => scene.Closer.CloseAsync(a, TestContext.CancellationToken));
 
@@ -463,9 +458,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task NullArguments_Throw()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
+		EditorTab a = scene.Open("a");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAsync((EditorTab)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAsync((IReadOnlyList<EditorTab>)null!));
@@ -475,19 +470,19 @@ public sealed class EditorTabCloserTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseToTheRightAsync(null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: null!, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: null!, hasUnsavedChanges: scene.HasUnsavedChanges, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, coordinator: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: scene.Layout, hasUnsavedChanges: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: null!, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: scene.Layout, hasUnsavedChanges: scene.HasUnsavedChanges, confirmCloseAsync: null!, dispatcher: scene.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!)
+			new EditorTabCloser(layout: scene.Layout, hasUnsavedChanges: scene.HasUnsavedChanges, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!)
 		);
 
 		Assert.IsTrue(a.IsOpen);
@@ -496,11 +491,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ASetOfTabs_AsksOncePerUnsavedDocumentInTheOrderGiven()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a", isDirty: true);
-		EditorTab b = await scene.OpenAsync("b", isDirty: true);
-		EditorTab clean = await scene.OpenAsync("clean");
+		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab b = scene.Open("b", isDirty: true);
+		EditorTab clean = scene.Open("clean");
 		EditorTab a2 = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseAsync([b, a, clean, a2], TestContext.CancellationToken);
@@ -515,11 +510,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ASetOfTabs_StopsAtTheTabThatTheHostKeeps()
 	{
-		await using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+		using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b", isDirty: true);
-		EditorTab c = await scene.OpenAsync("c", isDirty: true);
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b", isDirty: true);
+		EditorTab c = scene.Open("c", isDirty: true);
 
 		EditorTabCloseResult result = await scene.Closer.CloseAsync([a, b, c], TestContext.CancellationToken);
 
@@ -534,9 +529,9 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_AnEmptySetOrClosedTabs_ClosesNothing()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
+		EditorTab a = scene.Open("a");
 
 		scene.Layout.Remove(a);
 
@@ -551,11 +546,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_ClosesEveryTabOfAFloatingAreaAndTheAreaLeaves()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b", isDirty: true);
-		EditorTab c = await scene.OpenAsync("c", isDirty: true);
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b", isDirty: true);
+		EditorTab c = scene.Open("c", isDirty: true);
 
 		EditorArea area = scene.Layout.Float(b);
 
@@ -577,10 +572,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_AnAreaThatLeftTheLayout_ClosesNothingInTheAreaItsGroupMovedTo()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
 
 		scene.Layout.Pin(b);
 
@@ -603,10 +598,10 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_AnAreaOfAnotherLayout_ClosesNothing()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
 
 		var other = new EditorLayout();
 
@@ -625,11 +620,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_KeepsThePinnedTabsUnlessAskedToCloseThem()
 	{
-		await using var scene = new Scene();
+		using var scene = new Scene();
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b");
-		EditorTab c = await scene.OpenAsync("c");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+		EditorTab c = scene.Open("c");
 
 		scene.Layout.Pin(c);
 
@@ -654,11 +649,11 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_StopsWhenTheHostKeepsAnUnsavedDocument()
 	{
-		await using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+		using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
 
-		EditorTab a = await scene.OpenAsync("a");
-		EditorTab b = await scene.OpenAsync("b", isDirty: true);
-		EditorTab c = await scene.OpenAsync("c");
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b", isDirty: true);
+		EditorTab c = scene.Open("c");
 
 		EditorArea area = scene.Layout.Float(b);
 
@@ -674,22 +669,18 @@ public sealed class EditorTabCloserTests
 		Assert.IsTrue(a.IsOpen);
 	}
 
-	// A layout over a coordinator with untitled documents that stand in for open files; a document is unsaved while its view holds pending edits.
-	private sealed class Scene : IAsyncDisposable
+	// A layout over documents that stand in for open files; a document is unsaved while the scene lists it.
+	private sealed class Scene : IDisposable
 	{
-		private readonly CoordinatorTestHost? _ownedHost;
-		private readonly CoordinatorTestHost _host;
+		private readonly HashSet<DocumentUri> _unsaved = [];
 
-		private int _viewCount;
+		private int _documentCount;
 
-		public Scene(CoordinatorTestHost? host = null)
+		public Scene()
 		{
-			_ownedHost = host is null ? new CoordinatorTestHost() : null;
-			_host = host ?? _ownedHost!;
-
 			Layout = new EditorLayout();
 			Dispatcher = new FakeUiDispatcher();
-			Closer = new EditorTabCloser(Layout, coordinator: _host.Coordinator, confirmCloseAsync: AskAsync, Dispatcher);
+			Closer = new EditorTabCloser(Layout, hasUnsavedChanges: HasUnsavedChanges, confirmCloseAsync: AskAsync, Dispatcher);
 		}
 
 		public EditorLayout Layout { get; }
@@ -698,9 +689,9 @@ public sealed class EditorTabCloserTests
 
 		public FakeUiDispatcher Dispatcher { get; }
 
-		public IDocumentViewCoordinator Coordinator => _host.Coordinator;
-
 		public List<EditorTab> Asked { get; } = [];
+
+		public List<DocumentUri> Probed { get; } = [];
 
 		public EditorTabCloseDecision Decision { get; set; } = EditorTabCloseDecision.Close;
 
@@ -711,29 +702,26 @@ public sealed class EditorTabCloserTests
 		public static Task<EditorTabCloseDecision> NeverAsked(EditorTab tab, CancellationToken cancellationToken) =>
 			throw new InvalidOperationException("The host was asked.");
 
-		public async Task<EditorTab> OpenAsync(string name, bool isDirty = false)
+		public bool HasUnsavedChanges(DocumentUri documentUri)
 		{
-			var view = new FakeDocumentView($"view-{++_viewCount}");
+			Probed.Add(documentUri);
 
-			DocumentViewCoordinatorOpenResult created = await _host.Coordinator.CreateUntitledWithViewAsync(string.Empty, options: null, view);
+			return _unsaved.Contains(documentUri);
+		}
 
-			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, created.Outcome);
+		public EditorTab Open(string name, bool isDirty = false)
+		{
+			DocumentUri documentUri = TestDocumentUris.Of($"document-{++_documentCount}");
 
-			// A view that holds pending edits cannot attach, so the edits come after the attach.
-			view.HasPendingEdits = isDirty;
+			if (isDirty)
+				_ = _unsaved.Add(documentUri);
 
-			return Layout.Open(created.Snapshot!.DocumentUri, tag: name);
+			return Layout.Open(documentUri, tag: name);
 		}
 
 		public static string Names(EditorGroup group) => string.Join(' ', group.Tabs.Select(tab => (string)tab.Tag!));
 
-		public async ValueTask DisposeAsync()
-		{
-			Closer.Dispose();
-
-			if (_ownedHost is not null)
-				await _ownedHost.DisposeAsync();
-		}
+		public void Dispose() => Closer.Dispose();
 
 		private Task<EditorTabCloseDecision> AskAsync(EditorTab tab, CancellationToken cancellationToken)
 		{

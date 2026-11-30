@@ -1240,22 +1240,27 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: DocumentViewCoordinatorExtensions",
+			"extension: A host that closes tabs through the EditorTabCloser passes coordinator.HasUnsavedChanges as its unsaved check (DocumentViewsTabsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: DocumentViewOperationFailureCodes",
 			"adopter: tomb-gate4 EditorDocumentController reports ViewRefreshFailed with it."
 		),
 
 		(
-			"CodeKit.Documents.Views: EditorTabRestoreDecision",
+			"CodeKit.Documents.Views.Layout: EditorTabRestoreDecision",
 			"scenario: The restorer of a host answers with it for each saved tab (DocumentViewsTabsGuide)."
 		),
 
 		(
-			"CodeKit.Documents.Views: EditorGroupState",
+			"CodeKit.Documents.Views.Layout: EditorGroupState",
 			"scenario: A host reads the groups of a saved layout state, or writes a state for Arrange without a capture (DocumentViewsTabsGuide)."
 		),
 
 		(
-			"CodeKit.Documents.Views: EditorTabState",
+			"CodeKit.Documents.Views.Layout: EditorTabState",
 			"scenario: The restorer of a host reads the saved tab that it answers for (DocumentViewsTabsGuide)."
 		),
 

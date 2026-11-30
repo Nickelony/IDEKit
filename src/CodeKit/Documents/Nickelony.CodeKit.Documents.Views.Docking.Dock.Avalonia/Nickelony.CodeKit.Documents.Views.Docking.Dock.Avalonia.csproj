@@ -19,7 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
+		<ProjectReference Include="..\Nickelony.CodeKit.Documents.Views.Layout\Nickelony.CodeKit.Documents.Views.Layout.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.Documents.Views.Docking\Nickelony.CodeKit.Documents.Views.Docking.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Windowing\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />

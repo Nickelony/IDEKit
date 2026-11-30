@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -20,7 +19,7 @@ namespace Nickelony.CodeKit.Documents.Views.Layout;
 /// <item>
 /// <description>
 /// A tab needs an answer from the host when no other tab shows its document and the document has unsaved changes,
-/// which the coordinator reports as a dirty snapshot or a view with pending edits. A tab whose document another tab
+/// which the host reports through the hook that the constructor takes. A tab whose document another tab
 /// still shows closes without a question, so closing one of two views of an unsaved document never asks.
 /// </description>
 /// </item>
@@ -51,7 +50,7 @@ public sealed class EditorTabCloser : IDisposable
 		"The overload takes a list where the other takes one tab, so a call with a tab or a list never binds to the wrong one.";
 
 	private readonly EditorLayout _layout;
-	private readonly IDocumentViewCoordinator _coordinator;
+	private readonly Func<DocumentUri, bool> _hasUnsavedChanges;
 	private readonly Func<EditorTab, CancellationToken, Task<EditorTabCloseDecision>> _confirmCloseAsync;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly SemaphoreSlim _gate = new(1, 1);
@@ -60,7 +59,11 @@ public sealed class EditorTabCloser : IDisposable
 	private volatile bool _isDisposed;
 
 	/// <param name="layout">The layout whose tabs the closer closes.</param>
-	/// <param name="coordinator">The coordinator that says which documents have unsaved changes.</param>
+	/// <param name="hasUnsavedChanges">
+	/// Says whether the document of a URI has unsaved changes. The closer calls it on the dispatcher thread, and it must
+	/// answer without waiting. A host that keeps its documents in a <c>DocumentViewCoordinator</c> passes the
+	/// <c>HasUnsavedChanges</c> extension method of its coordinator.
+	/// </param>
 	/// <param name="confirmCloseAsync">
 	/// Asks the host what to do with the unsaved changes of a tab's document that is about to close:
 	/// save them or drop them. The closer calls it on the dispatcher thread before the first await,
@@ -71,23 +74,23 @@ public sealed class EditorTabCloser : IDisposable
 	/// The dispatcher of the thread that owns the layout, on which every layout change and every call of the hook runs.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="layout"/>, <paramref name="coordinator"/>,
+	/// <paramref name="layout"/>, <paramref name="hasUnsavedChanges"/>,
 	/// <paramref name="confirmCloseAsync"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
 	public EditorTabCloser(
 		EditorLayout layout,
-		IDocumentViewCoordinator coordinator,
+		Func<DocumentUri, bool> hasUnsavedChanges,
 		Func<EditorTab, CancellationToken, Task<EditorTabCloseDecision>> confirmCloseAsync,
 		IUiDispatcher dispatcher
 	)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
-		ArgumentNullException.ThrowIfNull(coordinator);
+		ArgumentNullException.ThrowIfNull(hasUnsavedChanges);
 		ArgumentNullException.ThrowIfNull(confirmCloseAsync);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 
 		_layout = layout;
-		_coordinator = coordinator;
+		_hasUnsavedChanges = hasUnsavedChanges;
 		_confirmCloseAsync = confirmCloseAsync;
 		_dispatcher = dispatcher;
 	}
@@ -189,7 +192,7 @@ public sealed class EditorTabCloser : IDisposable
 	/// <returns>How the close ended.</returns>
 	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
 	public Task<EditorTabCloseResult> CloseSavedAsync(EditorGroup? group = null, CancellationToken cancellationToken = default) =>
-		RunAsync(() => ChooseTabs(TabsOf(group).Where(tab => !HasUnsavedChanges(tab.DocumentUri)), includePinned: false), cancellationToken);
+		RunAsync(() => ChooseTabs(TabsOf(group).Where(tab => !_hasUnsavedChanges(tab.DocumentUri)), includePinned: false), cancellationToken);
 
 	/// <summary>Closes every tab of a group, or of every group.</summary>
 	/// <param name="group">The group whose tabs close, or <see langword="null"/> for every group.</param>
@@ -233,15 +236,9 @@ public sealed class EditorTabCloser : IDisposable
 
 	private IEnumerable<EditorTab> TabsOf(EditorGroup? group) => (group is null ? _layout.Groups : [group]).SelectMany(each => each.Tabs);
 
-	private bool HasUnsavedChanges(DocumentUri documentUri)
-	{
-		return (_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) && snapshot.IsDirty)
-			|| _coordinator.GetAttachedViews(documentUri).Any(static view => view.HasPendingEdits);
-	}
-
 	// The tab that goes last is the one that carries the document away, so it is the one the host is asked about.
 	private bool NeedsAnswer(EditorTab tab) =>
-		tab.IsOpen && HasUnsavedChanges(tab.DocumentUri) && !_layout.FindTabs(tab.DocumentUri).Any(other => other != tab);
+		tab.IsOpen && _hasUnsavedChanges(tab.DocumentUri) && !_layout.FindTabs(tab.DocumentUri).Any(other => other != tab);
 
 	private async Task<EditorTabCloseResult> RunAsync(Func<IReadOnlyList<EditorTab>> choose, CancellationToken cancellationToken)
 	{

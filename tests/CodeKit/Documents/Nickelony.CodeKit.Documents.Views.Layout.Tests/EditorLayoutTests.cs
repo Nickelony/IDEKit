@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Tests;
+namespace Nickelony.CodeKit.Documents.Views.Layout.Tests;
 
 [TestClass]
 public sealed partial class EditorLayoutTests

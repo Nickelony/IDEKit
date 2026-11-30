@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Navigation;
@@ -114,7 +115,7 @@ internal sealed class SampleTabs : IDisposable
 
 		Closer = new EditorTabCloser(
 			Layout,
-			coordinator: documents.Coordinator,
+			hasUnsavedChanges: documents.Coordinator.HasUnsavedChanges,
 			confirmCloseAsync: (tab, cancellationToken) => ConfirmCloseAsync(tab, cancellationToken),
 			dispatcher
 		);

@@ -5,8 +5,6 @@ using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Documents.FileSystem;
-using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -21,8 +19,6 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
 /// </remarks>
 internal sealed class DockTestHost : IAsyncDisposable
 {
-	private readonly DocumentStore _store = new(new LocalDocumentFileSystem());
-	private readonly DocumentViewCoordinator _coordinator;
 	private readonly Window _window;
 
 	/// <param name="logger">The logger of the presenter, or <see langword="null"/> to log nothing.</param>
@@ -30,13 +26,11 @@ internal sealed class DockTestHost : IAsyncDisposable
 	{
 		var dispatcher = UiDispatcher.FromCurrent();
 
-		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
-
 		Layout = new EditorLayout();
 
 		Closer = new EditorTabCloser(
 			Layout,
-			coordinator: _coordinator,
+			hasUnsavedChanges: static _ => false,
 			confirmCloseAsync: (_, _) => Task.FromResult(EditorTabCloseDecision.Close),
 			dispatcher
 		);
@@ -139,15 +133,14 @@ internal sealed class DockTestHost : IAsyncDisposable
 	public string ShowGroups() =>
 		string.Join(' ', Layout.Groups.Select(group => "[" + string.Join(' ', group.Tabs.Select(tab => (string)tab.Tag!)) + "]"));
 
-	public async ValueTask DisposeAsync()
+	public ValueTask DisposeAsync()
 	{
 		Presenter.Dispose();
 		Closer.Dispose();
 
 		_window.Close();
 
-		await _coordinator.DisposeAsync();
-		await _store.DisposeAsync();
+		return ValueTask.CompletedTask;
 	}
 
 	private sealed class Attachment(DockTestHost scene) : IDisposable

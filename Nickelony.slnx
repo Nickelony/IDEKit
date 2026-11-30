@@ -7,6 +7,7 @@
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking/Nickelony.CodeKit.Documents.Views.Docking.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations/Nickelony.CodeKit.Documents.Views.FileOperations.csproj" />
+		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Layout/Nickelony.CodeKit.Documents.Views.Layout.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Wpf/Nickelony.CodeKit.Documents.Views.Wpf.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Nickelony.CodeKit.Documents.Views.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents/Nickelony.CodeKit.Documents.csproj" />
@@ -201,6 +202,7 @@
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Tests/Nickelony.CodeKit.Documents.Views.Docking.Tests.csproj" />
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests/Nickelony.CodeKit.Documents.Views.Tests.csproj" />
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations.Tests/Nickelony.CodeKit.Documents.Views.FileOperations.Tests.csproj" />
+		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Layout.Tests/Nickelony.CodeKit.Documents.Views.Layout.Tests.csproj" />
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Wpf.Tests/Nickelony.CodeKit.Documents.Views.Wpf.Tests.csproj" />
 	</Folder>
 

@@ -17,7 +17,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf\Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.csproj" />
-		<ProjectReference Include="..\..\..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />
 		<ProjectReference Include="..\..\..\..\src\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Wpf\Nickelony.Toolkit.AsyncCoordination.Wpf.csproj" />
 	</ItemGroup>
 
