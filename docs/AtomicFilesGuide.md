@@ -245,7 +245,9 @@ The publish replaces the directory entry, and the writer does not clear attribut
   (`ReplaceExisting` fails as for a missing file), and a link loop ends the write as `Failed` with an `IOException`.
   `SymbolicLinkResolver.Resolve` is that resolution, so a read of the path names the same file. It returns the path
   itself for a non-link and the full path of the missing file for a dangling link, and it throws an `IOException` for
-  a loop.
+  a loop. It follows the last segment only and is no confinement test: a link in a folder on the way is not followed.
+  `LocalPath.TryGetFinalPath` in `Nickelony.Toolkit.LocalPaths` follows every segment, and it returns `false` for a
+  dangling link where the resolver returns the missing target.
 - **A hard link to the destination** is broken: the publish gives the destination name a new file, so every other
   name of the old file keeps the old content.
 - **A read-only destination** ends as `Failed` with an `UnauthorizedAccessException` on Windows, because

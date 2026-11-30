@@ -2,13 +2,22 @@ using System.Runtime.CompilerServices;
 
 namespace Nickelony.Toolkit.LocalPaths;
 
-/// <summary>Normalizes local file-system paths into the one spelling used as its identity.</summary>
+/// <summary>
+/// Normalizes local file-system paths into the one spelling used as its identity, compares them, and finds where a path
+/// finally leads through links.
+/// </summary>
 /// <remarks>
+/// <para>
 /// A path is normalized for identity, so it must be fully qualified: a relative path
 /// would resolve against the process's current directory and bind the path's identity to ambient process state.
 /// A normalized path is a full path with unified separators and no trailing separator. It preserves the input
 /// casing and is not Unicode-normalized, so it is a display and protocol value rather than a case-insensitive key:
 /// compare normalized paths with the <see cref="LocalPathComparisonPolicy"/> of the host.
+/// </para>
+/// <para>
+/// Only <see cref="TryGetFinalPath"/> and the two <c>IsFolderOrDescendantThroughLinks</c> members read the disk; every
+/// other member works on text.
+/// </para>
 /// </remarks>
 public static class LocalPath
 {
@@ -161,6 +170,138 @@ public static class LocalPath
 		return normalizedPath.Length == normalizedFolder.Length
 			|| Path.EndsInDirectorySeparator(normalizedFolder)
 			|| normalizedPath[normalizedFolder.Length] == Path.DirectorySeparatorChar;
+	}
+
+	/// <summary>Finds the path that a path finally leads to, once every link on the way is followed.</summary>
+	/// <param name="path">The fully qualified path, which need not exist.</param>
+	/// <param name="finalPath">
+	/// The final path when the method returns <see langword="true"/>; otherwise, an empty string.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the final path could be read; <see langword="false"/> for a <see langword="null"/>,
+	/// blank, relative or unnormalizable path, for a Windows path that is no file (a pipe, the IPC share, a WebDAV
+	/// host), and for a path whose links cannot be followed to an end.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// A symbolic link, a junction or a mount point anywhere on the way changes where a path leads, so the text of a
+	/// path says nothing about the file it reaches. The nearest existing part of the path is resolved by the operating
+	/// system, and the parts that do not exist yet are appended to the result, so a file about to be created has a
+	/// final path too. On Windows the file system answers for every kind of link, an extended-length or UNC path
+	/// included. On Linux and macOS every link of the path is followed segment by segment, as <c>realpath</c> does,
+	/// and a <c>..</c> after a link leaves the place the link leads to.
+	/// </para>
+	/// <para>
+	/// The method opens the path, so a path on another machine makes the process connect to it, and on Windows that
+	/// connection can authenticate with the credentials of the user. It blocks on the file system, takes no
+	/// cancellation token and can wait for the timeout of the network on a share that is offline. It keeps no state
+	/// and may be called from any thread. A caller that checks a path it does not trust should use
+	/// <see cref="IsFolderOrDescendantThroughLinks(string, string, LocalPathComparisonPolicy)"/>, which on Windows never
+	/// opens a path that is spelled on another volume, server or share than the folder's. A symbolic link on the volume
+	/// of the folder that points to a share is followed by the open, so the call can contact that server too; creating
+	/// such a link needs the right to create symbolic links.
+	/// </para>
+	/// <para>
+	/// Whatever cannot be resolved has no final path, and a caller that guards a folder treats it as outside: a dangling
+	/// link, a loop of links, a part that the process may not open, and a missing drive or share. The result is the
+	/// answer of one moment, so a link that another process swaps between this call and the open of the file is outside
+	/// what it claims, and so are a hard link and a bind mount of Linux, which are no links that the call can see.
+	/// A caller that opens the file opens <paramref name="finalPath"/>, and not its own text of the path. On Windows the
+	/// normalized path names the same file; on Linux and macOS it does not when a <c>..</c> follows a link.
+	/// </para>
+	/// <para>
+	/// The final path is normalized, except that a volume with no drive letter, such as one that is mounted at a folder,
+	/// keeps the <c>\\?\Volume{...}</c> form, which <see cref="Normalize(string)"/> refuses, and that a mapped or
+	/// <c>subst</c> drive comes back as the share or the folder it stands for. An existing part is spelled as the disk
+	/// spells it on Windows, so compare final paths with a <see cref="LocalPathComparisonPolicy"/> and never with
+	/// <c>==</c>.
+	/// </para>
+	/// </remarks>
+	public static bool TryGetFinalPath(string? path, out string finalPath)
+	{
+		finalPath = string.Empty;
+
+		return FinalPathResolver.TryPrepare(path, out string preparedPath) && FinalPathResolver.TryResolve(preparedPath, out finalPath);
+	}
+
+	/// <summary>
+	/// Determines whether the final path of a path is the final path of a folder or lies beneath it.
+	/// </summary>
+	/// <param name="path">The fully qualified path to test, which need not exist.</param>
+	/// <param name="folder">The fully qualified folder.</param>
+	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <returns>
+	/// <see langword="true"/> when the final path of the path equals the final path of the folder or continues it past a
+	/// directory separator; <see langword="false"/> when it leads elsewhere, when either final path cannot be read, and
+	/// when the path or the folder is relative or blank.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="folder"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// <see cref="IsFolderOrDescendant"/> compares text, so a path inside a folder reaches whatever a link inside the
+	/// folder points to. This test resolves both with <see cref="TryGetFinalPath"/>, so a link inside the folder that
+	/// leads out of it fails the test, and a folder that is itself a link still holds its files. The test stops the links
+	/// that arrive with the content of a folder, such as those of a project in an archive. A process that swaps a link
+	/// between the test and the open of the file, a hard link and a bind mount of Linux are outside what it claims, and a
+	/// volume that is mounted at a folder below the root counts as outside, because its final path names the volume.
+	/// A caller that opens the file opens the final path that <see cref="TryGetFinalPath"/> returns, and not its own
+	/// text of the path. On Windows the normalized path names the same file; on Linux and macOS it does not when a
+	/// <c>..</c> follows a link, because the test reads the path as written.
+	/// </para>
+	/// <para>
+	/// On Windows the folder is resolved first, and the path is opened only when it is spelled on the volume that the
+	/// folder is written on or leads to: the same drive, or the same server and share. A path spelled on another volume
+	/// is outside without a call, so a path such as <c>\\attacker\share\x</c> is never opened, and a path that reaches
+	/// the folder through a junction on another drive counts as outside. A pipe, the IPC share and a WebDAV host are
+	/// always outside, as is a path with an empty server or share. A symbolic link on the volume of the folder that
+	/// points to a share is followed by the open, so the test can contact that server; creating such a link needs the
+	/// right to create symbolic links. Other platforms have one root, so nothing is refused by volume: on macOS
+	/// <c>/net/host</c> and on Linux an autofs mount contact a host when they are opened, and the test does not refuse
+	/// them.
+	/// </para>
+	/// <para>
+	/// The method blocks on the file system, takes no cancellation token and can wait for the timeout of the network on a
+	/// folder that is on an offline share. It keeps no state and may be called from any thread. Each call resolves the
+	/// folder again, so a caller that tests many paths against one folder resolves the folder once with
+	/// <see cref="TryGetFinalPath"/> and calls <see cref="IsFolderOrDescendant"/> on the final paths.
+	/// </para>
+	/// </remarks>
+	public static bool IsFolderOrDescendantThroughLinks(string path, string folder, LocalPathComparisonPolicy comparison)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		ArgumentNullException.ThrowIfNull(folder);
+
+		return IsInsideThroughLinks(path, folder, (finalPath, finalFolder) => IsFolderOrDescendant(finalPath, finalFolder, comparison));
+	}
+
+	/// <summary>
+	/// Determines whether the final path of a path is the final path of a folder or lies beneath it, by the case rule of
+	/// the volume that holds each part.
+	/// </summary>
+	/// <param name="path">The fully qualified path to test, which need not exist.</param>
+	/// <param name="folder">The fully qualified folder.</param>
+	/// <param name="comparer">The comparer that decides whether the final path lies beneath the folder.</param>
+	/// <returns>
+	/// <see langword="true"/> when the final path of the path equals the final path of the folder or continues it past a
+	/// directory separator; <see langword="false"/> when it leads elsewhere, when either final path cannot be read, and
+	/// when the path or the folder is relative or blank.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="path"/>, <paramref name="folder"/> or <paramref name="comparer"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// The same test as <see cref="IsFolderOrDescendantThroughLinks(string, string, LocalPathComparisonPolicy)"/>, with the
+	/// case rule read from the volume of each part. The comparer reads the spelling of the final paths, so a volume that
+	/// the policy declares by the spelling of a link or of a <c>subst</c> drive does not apply to a path that is reached
+	/// through it, and a host declares the volume by the spelling of its target.
+	/// </remarks>
+	public static bool IsFolderOrDescendantThroughLinks(string path, string folder, DocumentUriComparer comparer)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		ArgumentNullException.ThrowIfNull(folder);
+		ArgumentNullException.ThrowIfNull(comparer);
+
+		return IsInsideThroughLinks(path, folder, comparer.IsFolderOrDescendant);
 	}
 
 	/// <summary>
@@ -340,6 +481,24 @@ public static class LocalPath
 		}
 
 		return normalizedFolder;
+	}
+
+	// Resolves the folder first and opens the path only when it is on the volume of the folder, so a path on another machine is outside
+	// without a connection to it. A final path that cannot be read, on either side, is outside.
+	private static bool IsInsideThroughLinks(string path, string folder, Func<string, string, bool> isBeneath)
+	{
+		if (
+			!FinalPathResolver.TryPrepare(folder, out string preparedFolder)
+			|| !FinalPathResolver.TryResolve(preparedFolder, out string finalFolder)
+			|| !FinalPathResolver.TryPrepare(path, out string preparedPath)
+			|| !FinalPathResolver.MayResolve(preparedPath, preparedFolder, finalFolder)
+			|| !FinalPathResolver.TryResolve(preparedPath, out string finalPath)
+		)
+		{
+			return false;
+		}
+
+		return isBeneath(finalPath, finalFolder);
 	}
 
 	// The description of a folder that a root holds: the name of the root leads when there are several roots, and the root itself has none

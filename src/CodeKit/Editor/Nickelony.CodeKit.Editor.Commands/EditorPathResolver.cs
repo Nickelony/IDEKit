@@ -67,7 +67,7 @@ internal sealed class EditorPathResolver
 		if (!IsReachable(uri))
 		{
 			throw new CommandInvalidArgumentsException(
-				$"{uri.LocalPath} is outside the workspace folders. Pass a path inside {string.Join(", ", _roots ?? [])}."
+				$"{uri.LocalPath} is outside the workspace folders or leads out of them through a link. Pass a path inside {string.Join(", ", _roots ?? [])}."
 			);
 		}
 
@@ -76,11 +76,40 @@ internal sealed class EditorPathResolver
 
 	/// <summary>Tells whether a document may be reached.</summary>
 	/// <remarks>
-	/// A file may be reached when it lies inside a folder, or at any place when no folder bounds the commands.
-	/// A document that is no file may be reached when its scheme is one the options list.
+	/// A file may be reached when its final path lies inside the final path of a folder, or at any place when no folder
+	/// bounds the commands. A link inside a folder that leads out of it does not count, and neither does a path whose
+	/// links cannot be followed. On Windows a path that is spelled on a volume the folder does not name is not opened
+	/// at all. A document that is no file may be reached when its scheme is one the options list.
 	/// </remarks>
-	internal bool IsReachable(DocumentUri uri) =>
-		uri.IsFile ? _roots is null || _roots.Any(root => DocumentComparer.IsFolderOrDescendant(uri.LocalPath, root)) : IsServedScheme(uri);
+	internal bool IsReachable(DocumentUri uri)
+	{
+		if (!uri.IsFile)
+			return IsServedScheme(uri);
+
+		return _roots is null || _roots.Any(root => LocalPath.IsFolderOrDescendantThroughLinks(uri.LocalPath, root, DocumentComparer));
+	}
+
+	/// <summary>Keeps the items whose document may be reached, asking the disk once for each document.</summary>
+	/// <param name="items">The items to filter, which may name one document many times.</param>
+	/// <param name="documentOf">Gets the document of an item.</param>
+	/// <returns>The items whose document may be reached, in their order.</returns>
+	/// <remarks>
+	/// A command that lists symbols or diagnostics meets one document once per entry, and resolving a path reads the disk, so the
+	/// answer is kept for the call only, because a link may change between two commands.
+	/// </remarks>
+	internal List<T> WhereReachable<T>(IEnumerable<T> items, Func<T, DocumentUri> documentOf)
+	{
+		var answers = new Dictionary<DocumentUri, bool>(DocumentComparer);
+		List<T> reachable = [];
+
+		foreach (T item in items)
+		{
+			if (IsReachable(documentOf(item), answers))
+				reachable.Add(item);
+		}
+
+		return reachable;
+	}
 
 	/// <summary>Captures the editor context without the documents that the commands refuse to reach.</summary>
 	/// <returns>
@@ -89,11 +118,23 @@ internal sealed class EditorPathResolver
 	internal EditorContextSnapshot CaptureReachable()
 	{
 		EditorContextSnapshot snapshot = _context.Capture();
+		var answers = new Dictionary<DocumentUri, bool>(DocumentComparer);
 
 		return new EditorContextSnapshot(
-			snapshot.Active is { } active && IsReachable(active.DocumentUri) ? active : null,
-			[.. snapshot.OpenDocuments.Where(document => IsReachable(document.DocumentUri))]
+			snapshot.Active is { } active && IsReachable(active.DocumentUri, answers) ? active : null,
+			[.. snapshot.OpenDocuments.Where(document => IsReachable(document.DocumentUri, answers))]
 		);
+	}
+
+	private bool IsReachable(DocumentUri uri, Dictionary<DocumentUri, bool> answers)
+	{
+		if (!answers.TryGetValue(uri, out bool reachable))
+		{
+			reachable = IsReachable(uri);
+			answers[uri] = reachable;
+		}
+
+		return reachable;
 	}
 
 	private bool IsServedScheme(DocumentUri uri) => _schemes.Contains(uri.Scheme, StringComparer.Ordinal);

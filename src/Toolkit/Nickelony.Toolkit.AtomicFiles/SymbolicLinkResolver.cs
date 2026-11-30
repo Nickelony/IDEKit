@@ -2,8 +2,16 @@ namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>Finds the file that a symbolic link finally points at.</summary>
 /// <remarks>
+/// <para>
 /// The resolver is the one place that decides which file a link names, so a write through a link and a read
 /// of that link agree.
+/// </para>
+/// <para>
+/// It follows the last segment of a path only, names where a write lands, and is no confinement test. A link in a folder
+/// on the way is not followed, and a dangling link returns the missing target. To find where a path leads through every
+/// segment, use LocalPath.TryGetFinalPath in Nickelony.Toolkit.LocalPaths, which returns <see langword="false"/> for a
+/// dangling link.
+/// </para>
 /// </remarks>
 public static class SymbolicLinkResolver
 {

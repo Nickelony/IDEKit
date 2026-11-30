@@ -230,7 +230,7 @@ of the samples does, and take an optional version so an edit fails when the docu
 - **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers
   accept, and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the
   host's to restrict, because the agent supplies the argument. The workspace folders of the editor commands compare
-  the text of paths and follow no link.
+  the place a path finally leads to, so a link out of a folder is refused.
 - **What a failure tells it.** A run that fails answers with the message of the exception, and so does a catalog or a
   rule that throws. The agent reads that message and never a stack trace, so a handler keeps a path, a connection
   string and other private data out of the message of an exception it throws.
