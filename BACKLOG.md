@@ -1220,7 +1220,7 @@ The numeric up-down covers the keyboard, the wheel and a drag to scrub, and five
 
 Done when a scrub canceled by Escape leaves the value it began with and raises a cancel, a de-DE field with a period on
 its numpad accepts `1,5`, an `N2` field accepts an edit of its own text, a pause drops the half notch, and a test reads the
-three property-changed events of the peer.
+three property-changed events of the peer and the RangeValue property-changed event of the value.
 
 ### EDITOR-209 - Preview a workspace edit before it applies
 **Value 68 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**

@@ -40,7 +40,7 @@ decimal arithmetic converts at the binding.
 | `Minimum`, `Maximum` | The limits, which default to the whole range of a `double`. A `Maximum` below the `Minimum` is held at the `Minimum`. |
 | `Value` | Rounded to `DecimalPlaces`, then kept between the limits. The value that was assigned is kept, so a later change of the limits can give it back. |
 | `DecimalPlaces` | From `0` to `15`; `-1` rounds nothing. Halves round away from zero. |
-| `Increment` | The small step, above `0`; it defaults to `1`. |
+| `Increment` | The small step, at least `1e-15`; it defaults to `1`. A step is never finer than the grid of `DecimalPlaces`: `0.05` with one place steps by `0.1`, in the keys, the wheel, the spinner buttons and a scrub alike. |
 | `LargeIncrement` | The large step; `0` means ten times `Increment`, and it defaults to `0`. |
 | `WrapAround` | A step past a limit lands on the other limit. A range of one value never wraps. |
 
@@ -78,8 +78,8 @@ and pasted text that is no number is refused.
 The wheel steps once for each notch, and a wheel that reports less than a notch at a time adds up to one. `AllowMouseWheel`
 turns the wheel off, and `RequireFocusForMouseWheel` leaves a wheel over an unfocused field to the page that scrolls. A held
 spinner button repeats after `RepeatDelay` and then every `RepeatInterval`; both are a `TimeSpan`, so XAML writes
-`RepeatDelay="0:0:0.4"`. The field gives its focus to
-its text box, so a label with an access key can target it and Tab visits it once.
+`RepeatDelay="0:0:0.4"`, and `RepeatInterval` is at least one millisecond. The field gives its focus to its text box, so a label
+with an access key can target it and Tab visits it once.
 
 ## Drag to scrub
 
@@ -92,7 +92,7 @@ A press on a field that is not focused, then a drag to either side, changes the 
    A fine scrub of an integer field needs ten pixels for one unit.
 3. Each step is a step of a key. The value stops at a limit, and a scrub that overshoots a limit answers a reverse at once.
    With `WrapAround`, a step past a limit lands on the other limit, so 0 to 359 goes from 359 to 0, and a `Shift` scrub stays
-   on multiples of the large step after a wrap.
+   on multiples of the large step after an upward wrap. A downward wrap lands on the maximum, which need not be one.
 4. `ScrubCompleted` is raised when the button is released or the field loses the pointer.
 
 A press without a drag focuses the field and selects its number, and a press on a focused field selects text as in any
