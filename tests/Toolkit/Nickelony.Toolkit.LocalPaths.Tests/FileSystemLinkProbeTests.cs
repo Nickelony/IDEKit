@@ -97,6 +97,44 @@ public sealed class FileSystemLinkProbeTests
 	}
 
 	[TestMethod]
+	public void IsLink_ForAJunctionWhoseReparseDataCannotBeRead_IsTrue()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows has a junction.");
+
+		using var folder = new LinkedFolder();
+
+		string target = folder.CreateFolder("target");
+		string junction = folder.CreateJunction(folder.PathOf("junction"), target);
+
+		if (!TestLinks.TryDenyAccess(junction))
+			Assert.Inconclusive("The session may not deny access to a junction with icacls.");
+
+		try
+		{
+			// The framework reports such a junction with no link target, so only the reparse tag shows that it is one.
+			Assert.IsTrue(FileSystemLinkProbe.IsLink(junction, File.GetAttributes(junction)));
+			Assert.IsTrue(ListLinks(folder.Root).Contains("junction"));
+			Assert.IsFalse(FileSystemLinkProbe.IsLink(target, File.GetAttributes(target)));
+		}
+		finally
+		{
+			// The deny entry denies the delete too, so it goes before the folder removes the junction.
+			TestLinks.RestoreAccess(junction);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(0xA0000003u, true, DisplayName = "mount point (junction)")]
+	[DataRow(0xA000000Cu, true, DisplayName = "symbolic link")]
+	[DataRow(0xA000001Du, true, DisplayName = "WSL symbolic link")]
+	[DataRow(0x9000001Au, false, DisplayName = "cloud files placeholder")]
+	[DataRow(0x80000013u, false, DisplayName = "deduplication")]
+	[DataRow(0x00000000u, false, DisplayName = "no tag")]
+	public void IsNameSurrogateTag_ClassifiesTheTagByItsSurrogateBit(uint tag, bool expected) =>
+		Assert.AreEqual(expected, FileSystemLinkProbe.IsNameSurrogateTag(tag));
+
+	[TestMethod]
 	public void IsLink_WithANullPath_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => FileSystemLinkProbe.IsLink(null!, FileAttributes.ReparsePoint));
 }

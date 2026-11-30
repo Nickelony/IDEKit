@@ -100,7 +100,7 @@ A walk over a folder skips a symbolic link or a junction, because a link can loo
 cannot test the reparse-point attribute alone. Windows sets that attribute on entries that read as ordinary files and
 folders and have no link target, such as a placeholder of a cloud-sync provider (OneDrive files on demand) and a
 deduplicated file, and a process in the expose mode of the placeholder compatibility setting sees every file and
-folder of a synced folder with it. `FileSystemLinkProbe` reads the link target of an entry that carries the attribute
+folder of a synced folder with it. `FileSystemLinkProbe` reads the reparse tag of an entry that carries the attribute
 and nothing else, so a walk skips the links and lists the placeholders. Here `folder` is the folder to walk:
 
 ```csharp
@@ -117,8 +117,14 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
 ```
 
 - **An entry without the attribute costs no call.** The probe answers `false` from the attributes of the entry.
-- **Reading a link target never reads content.** It opens the entry itself, so a placeholder stays online only.
-- **A link target that cannot be read counts as a link.** A walk skips what it cannot show to be an ordinary entry.
+- **A name-surrogate tag makes a link.** A symbolic link and a junction carry one, and a placeholder and a deduplicated
+  file carry another kind, so they are listed.
+- **Reading the tag never reads content.** It comes from the listing of the folder that holds the entry, so a
+  placeholder stays online only, and the process needs no right on the entry itself.
+- **An entry whose tag cannot be read counts as a link.** A walk skips what it cannot show to be an ordinary entry. The
+  framework reports a junction whose reparse data the process may not read with no link target, as it does a folder,
+  so the probe does not rely on the link target on Windows. A Unix-like system has symbolic links only, and there an
+  entry with the attribute and no readable link target counts as a link too.
 - **A path form uses the attributes the caller read.** `IsLink(path, attributes)` serves a caller that read them to
   tell a folder from a file, so the probe reads none again.
 

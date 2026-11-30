@@ -477,6 +477,39 @@ public sealed class WorkspaceStateStoreFileTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_WhenTheStateFolderIsAJunctionWhoseReparseDataCannotBeRead_FailsAndWritesNothingBehindTheLink()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows has a junction.");
+
+		using var temp = new TemporaryFolder();
+
+		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
+		WorkspaceStateStore store = Create(temp);
+
+		if (!TestLinks.TryCreateJunction(store.StateFolderPath, elsewhere))
+			Assert.Inconclusive("The session may not create a junction.");
+
+		if (!TestLinks.TryDenyAccess(store.StateFolderPath))
+			Assert.Inconclusive("The session may not deny access to a junction with icacls.");
+
+		try
+		{
+			// The framework reports such a junction with no link target, as it does a folder, so only the reparse tag shows it.
+			WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
+
+			Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
+			Assert.IsInstanceOfType<IOException>(written.Exception);
+			Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+		}
+		finally
+		{
+			// The deny entry denies the delete too, so it goes before the folder removes the junction.
+			TestLinks.RestoreAccess(store.StateFolderPath);
+		}
+	}
+
+	[TestMethod]
 	public async Task AMember_WithNullArguments_Throws()
 	{
 		using var temp = new TemporaryFolder();

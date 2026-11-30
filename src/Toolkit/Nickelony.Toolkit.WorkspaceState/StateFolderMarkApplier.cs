@@ -95,7 +95,7 @@ internal sealed class StateFolderMarkApplier
 	{
 		try
 		{
-			if (new DirectoryInfo(_folderPath).LinkTarget is not null)
+			if (StateLinkCheck.IsLink(_folderPath))
 				return new IOException($"The folder '{_folderPath}' is a symbolic link or a junction, so nothing is written through it.");
 
 			// The folder is hidden first, so a failure of either step leaves a new state folder empty, and the writer removes an empty folder to mark it again with the next write.

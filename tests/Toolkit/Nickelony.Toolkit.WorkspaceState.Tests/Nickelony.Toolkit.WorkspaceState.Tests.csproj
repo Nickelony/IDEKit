@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
+		<Compile Include="..\..\TestSupport\TestLinks.cs" Link="TestSupport\TestLinks.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

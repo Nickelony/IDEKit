@@ -1,4 +1,7 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.Versioning;
+using System.Security.Principal;
 
 namespace Nickelony.Testing;
 
@@ -82,6 +85,22 @@ internal static class TestLinks
 		}
 	}
 
+	/// <summary>Denies the current user every right on a link itself, so that the reparse data of a junction cannot be read.</summary>
+	/// <param name="link">The path of the link, which must exist.</param>
+	/// <returns><see langword="true"/> when the deny entry is in place; <see langword="false"/> when the session cannot set it.</returns>
+	/// <remarks>
+	/// A caller restores the access with <see cref="RestoreAccess"/> before it removes the link, because the deny entry denies the delete too.
+	/// </remarks>
+	public static bool TryDenyAccess(string link) => OperatingSystem.IsWindows() && RunIcacls(link, "/deny", "(F)");
+
+	/// <summary>Removes the deny entry that <see cref="TryDenyAccess"/> set, and does nothing when there is none.</summary>
+	/// <param name="link">The path of the link.</param>
+	public static void RestoreAccess(string link)
+	{
+		if (OperatingSystem.IsWindows())
+			RunIcacls(link, "/remove:d", null);
+	}
+
 	/// <summary>Removes a link of either kind and leaves its target alone.</summary>
 	/// <param name="link">The path of the link, which may be missing or dangling.</param>
 	/// <remarks>
@@ -109,5 +128,43 @@ internal static class TestLinks
 			Directory.Delete(link);
 		else
 			File.Delete(link);
+	}
+
+	[SupportedOSPlatform("windows")]
+	private static bool RunIcacls(string link, string verb, string? rights)
+	{
+		string? sid = WindowsIdentity.GetCurrent().User?.Value;
+
+		if (sid is null)
+			return false;
+
+		var startInfo = new ProcessStartInfo("icacls.exe")
+		{
+			CreateNoWindow = true,
+			UseShellExecute = false,
+			RedirectStandardOutput = true,
+		};
+
+		startInfo.ArgumentList.Add(link);
+		startInfo.ArgumentList.Add(verb);
+		startInfo.ArgumentList.Add(rights is null ? $"*{sid}" : $"*{sid}:{rights}");
+		startInfo.ArgumentList.Add("/L");
+
+		try
+		{
+			using var process = Process.Start(startInfo);
+
+			if (process is null)
+				return false;
+
+			_ = process.StandardOutput.ReadToEnd();
+			process.WaitForExit();
+
+			return process.ExitCode == 0;
+		}
+		catch (Win32Exception)
+		{
+			return false;
+		}
 	}
 }

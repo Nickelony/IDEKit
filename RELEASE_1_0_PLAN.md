@@ -1290,6 +1290,19 @@ renamed or moved public member joins the break list of 10.4.
   contacted). The tests that need a symbolic link are inconclusive in a session that may not create one, and the walk of
   Linux and macOS is tested over a table of links that needs no privilege, so it was not run on Linux or macOS itself.
   TombIDE's `LinkGuard` can be replaced by `LocalPath.IsFolderOrDescendantThroughLinks`.
+- [x] **9.49 new** A link that this process may not read counts as a link. `FileSystemLinkProbe` decided by
+  `FileSystemInfo.LinkTarget` and relied on it to throw for reparse data that cannot be read, but .NET 8 answers `null`
+  for a denied read, so a junction with a deny entry on it was reported as no link: a write through it landed outside
+  the folder and a host's "inside without links" check accepted it. Status: source is the TombIDE rewire review of
+  2026-11-30. On Windows the probe now reads the reparse tag from the directory listing of the entry
+  (`FindFirstFileExW`, no handle to the entry, so no right on it and no download of a placeholder), and a name-surrogate
+  tag (bit `0x20000000`: junction `0xA0000003`, symbolic link `0xA000000C`) makes a link, while any other tag, such as a
+  cloud-sync placeholder (`0x9000xxxx`) or a deduplicated file, does not, as WS-67 decided. A tag that cannot be read
+  counts as a link. Other platforms keep the link target, and an entry with the attribute and no readable target counts
+  as a link there too, because the framework answers `null` for every error. The state folder, state file and recovery
+  file checks of `Nickelony.Toolkit.WorkspaceState` went through `LinkTarget` too, and now use the probe. The tests
+  deny the current user access to a junction with `icacls` and are inconclusive where that fails; a placeholder tag
+  cannot be created, so the classification is tested over a table of tags.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
