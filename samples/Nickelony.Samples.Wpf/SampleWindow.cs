@@ -33,6 +33,7 @@ using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Wpf;
+using Nickelony.Toolkit.NumericUpDown.Wpf;
 using Nickelony.Toolkit.QuickPick.Wpf;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
@@ -516,6 +517,7 @@ internal sealed class SampleWindow : Window
 		ApplyVariant(application, DocumentViewsResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Wpf"));
 		ApplyVariant(application, EditorAvalonDockResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf"));
 		ApplyVariant(application, ColorPickerResourceKeys.DarkThemeUri, ClassicUri("Nickelony.Toolkit.ColorPicker.Wpf"));
+		ApplyVariant(application, NumericUpDownResourceKeys.DarkThemeUri, ClassicUri("Nickelony.Toolkit.NumericUpDown.Wpf"));
 
 		// The tab strip and the tabs follow the keys above. The title bars of the panels, the drop overlays, the frames of the floating windows and the
 		// glyph of the close button of a tab are AvalonDock's own chrome, which follows the theme of the manager.
@@ -1832,6 +1834,10 @@ internal sealed class SampleWindow : Window
 
 			case SampleDialogKind.ColorPicker:
 				new SampleColorPickerWindow { Owner = this }.Show();
+				break;
+
+			case SampleDialogKind.NumericUpDown:
+				new SampleNumericUpDownWindow { Owner = this }.Show();
 				break;
 
 			case SampleDialogKind.MessageBoxInWindow:
