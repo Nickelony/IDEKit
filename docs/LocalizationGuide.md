@@ -117,6 +117,9 @@ nothing. It ignores every other marker. Each skipped object and each ignored mar
 with the key of the object, so a translator who writes an ordinal object for a host that cannot read it sees the
 report and never a wrong form.
 
+A later kind of selection arrives as a new value of `$plural` or a new use of `$select`, and a new marker name may only
+annotate, because a reader that does not know a value skips the object while it ignores a marker name it does not know.
+
 ## Reports
 
 A defect raises `IssueReported` once, on the thread that met it, with an `IssueReportedEventArgs` that carries a
@@ -175,7 +178,8 @@ A host record of its own validates a format with `CompositeFormatValidation.Requ
 arguments the call supplies. A call that formats a date, a floating-point number or an enum uses
 `CompositeFormatValidation.RequireWithSamples` with one sample of each kind of argument, so a specifier is judged by
 that kind. A single `char`, `byte`, `sbyte`, `short` or `ushort` never binds to the count form, because it is a sample
-far more often than a count: that call does not compile, and a count of such a type is cast to `int`.
+far more often than a count: that call does not compile, and a count of such a type is cast to `int`. `RequirePlural`
+follows the same rule.
 
 ```csharp
 public sealed record AppLabels

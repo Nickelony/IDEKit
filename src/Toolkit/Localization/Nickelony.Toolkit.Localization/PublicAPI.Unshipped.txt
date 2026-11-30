@@ -118,7 +118,12 @@ static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! 
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, sbyte argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, short argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, ushort argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, byte argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, char argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, int argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, sbyte argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, short argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, ushort argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequireWithSamples(string! value, string! parameterName, params object?[]! samples) -> string!
 static Nickelony.Toolkit.Localization.KeyCheckReport.operator !=(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
 static Nickelony.Toolkit.Localization.KeyCheckReport.operator ==(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
