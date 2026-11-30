@@ -15,9 +15,11 @@ internal static class RasterOperations
 
 		byte[] output = new byte[width * height * 4];
 
-		// A row of the source is scaled across once, and the rows that a target row needs stay until the next target row starts below them.
+		// A row of the source is scaled across once. Only a row that a later target row also needs stays cached, so a shrink
+		// to a strip holds a few rows and not every source row.
 		float[]?[] scaledRows = new float[]?[source.Height];
 		float[] accumulator = new float[width * 4];
+		float[] transient = new float[width * 4];
 
 		for (int y = 0; y < height; y++)
 		{
@@ -28,7 +30,19 @@ internal static class RasterOperations
 			for (int k = 0; k < rowTaps.Weights.Length; k++)
 			{
 				int sourceRow = rowTaps.First + k;
-				float[] scaled = scaledRows[sourceRow] ??= ScaleRow(pixels.Slice(sourceRow * source.Width * 4, source.Width * 4), columns);
+				bool neededLater = y + 1 < height && sourceRow >= rows[y + 1].First;
+
+				float[]? cached = scaledRows[sourceRow];
+				float[] scaled = cached ?? (neededLater ? new float[width * 4] : transient);
+
+				if (cached is null)
+				{
+					ScaleRow(pixels.Slice(sourceRow * source.Width * 4, source.Width * 4), columns, scaled);
+
+					if (neededLater)
+						scaledRows[sourceRow] = scaled;
+				}
+
 				float weight = rowTaps.Weights[k];
 
 				for (int i = 0; i < accumulator.Length; i++)
@@ -47,10 +61,8 @@ internal static class RasterOperations
 		return output;
 	}
 
-	private static float[] ScaleRow(ReadOnlySpan<byte> row, (int First, float[] Weights)[] columns)
+	private static void ScaleRow(ReadOnlySpan<byte> row, (int First, float[] Weights)[] columns, float[] scaled)
 	{
-		float[] scaled = new float[columns.Length * 4];
-
 		for (int x = 0; x < columns.Length; x++)
 		{
 			(int First, float[] Weights) taps = columns[x];
@@ -76,8 +88,6 @@ internal static class RasterOperations
 			scaled[(x * 4) + 2] = blue;
 			scaled[(x * 4) + 3] = alpha;
 		}
-
-		return scaled;
 	}
 
 	private static void WriteRow(float[] accumulator, Span<byte> destination)

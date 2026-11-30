@@ -155,6 +155,47 @@ public sealed class RasterImageTests
 	}
 
 	[TestMethod]
+	public void Resize_AShrinkToAStrip_AveragesEveryRowOfTheSource()
+	{
+		byte[] pixels = new byte[3 * 6 * 4];
+
+		for (int y = 0; y < 6; y++)
+		{
+			for (int x = 0; x < 3; x++)
+			{
+				int at = ((y * 3) + x) * 4;
+
+				pixels[at] = pixels[at + 1] = pixels[at + 2] = (byte)(y * 50);
+				pixels[at + 3] = 255;
+			}
+		}
+
+		RasterImage resized = new RasterImage(3, 6, pixels).Resize(3, 1);
+
+		// The gray levels 0, 50, ... 250 average in linear light, along the sRGB curve.
+		double expectedLinear = Enumerable.Range(0, 6).Average(y => y == 0 ? 0 : Math.Pow(((y * 50 / 255.0) + 0.055) / 1.055, 2.4));
+
+		Assert.AreEqual(SrgbOfLinear(expectedLinear), Pixel(resized, 1, 0)[0]);
+	}
+
+	[TestMethod]
+	public void Resize_AShrinkToAStrip_DoesNotHoldEverySourceRow()
+	{
+		RasterImage image = Flat(width: 1024, height: 1024, red: 10, green: 20, blue: 30, alpha: 255);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		RasterImage resized = image.Resize(1024, 1);
+
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255 }, Pixel(resized, 500, 0));
+
+		// Caching every source row would hold 1024 rows of 1024 pixels in floats, which is 64 MiB.
+		Assert.IsLessThan(2L << 20, allocated, $"The resize allocated {allocated:N0} bytes.");
+	}
+
+	[TestMethod]
 	public void Resize_ToTheSameSize_ReturnsTheSameImage()
 	{
 		RasterImage image = Flat(width: 4, height: 4, red: 1, green: 2, blue: 3, alpha: 255);
