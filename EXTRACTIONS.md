@@ -155,7 +155,7 @@ Other ecosystems already split image formats this way:
 - **Rust:** one crate per format, which the `image` crate combines behind feature flags.
 
 In .NET, SharpAstro.Codecs and Sdcb.SimdCodecs have started publishing one package per format with a facade that
-detects the format. Their listings target net10.0, neither lists PCX or PSD, and their maintenance and licences
+detects the format. Their listings target net10.0, neither lists PCX or PSD, and their maintenance and licenses
 are unverified (comparison of 2026-11-29). The SharpAstro facade detects a TGA only by the version 2 footer,
 which is why the core here tries the codecs that the host lists instead of guessing.
 

@@ -253,7 +253,7 @@ Done when:
   stdout and stderr kept apart;
 - one run's output can be piped into the input of another, under the same guards;
 - the Subprocess guide shows both;
-- cancelling a streamed or piped run stops it as 9.32 decides.
+- canceling a streamed or piped run stops it as 9.32 decides.
 
 ### DIFF-1 - Write and apply a unified diff, and diff by character
 **Value 55 · M · feature · Nickelony.Toolkit.TextDiff**
@@ -339,17 +339,17 @@ same map and the token theme, and a host that builds no map takes the default on
 Done when a theme with only `tokenColors` colors a function, a type and a parameter token in both sample heads, and a test
 pins the map and the order of the scopes.
 
-### COLOR-5 - Perceptual colour spaces and the contrast ratio
+### COLOR-5 - Perceptual color spaces and the contrast ratio
 **Value 50 · S · feature · Nickelony.Toolkit.ColorSpaces**
 
 `ColorSpaces` converts between RGB, HSV and HSL. Hover and pressed shades made in HSL do not look evenly
-spaced, and nothing can tell whether a text colour is readable on its background. Colourful covers full
+spaced, and nothing can tell whether a text color is readable on its background. Colorful covers full
 colorimetry. A UI kit needs less: OKLab and OKLCH, and the WCAG contrast ratio.
 
 Done when:
 - OKLab and OKLCH convert both ways with alpha;
 - a lightness step in OKLCH gives the hover and pressed shades;
-- the WCAG 2 contrast ratio of two colours is one call;
+- the WCAG 2 contrast ratio of two colors is one call;
 - the high-contrast tests of Theming check their pairs with it.
 
 ### EDITOR-296 - Bundled grammars, a one-line install and TextMateSharp 3 for the TextMate bindings
@@ -380,7 +380,7 @@ published 1.0.0, a deliberate break fails the build in a test branch, and the re
 **Value 40 · M · feature · Nickelony.Toolkit.DragAndDrop**
 
 gong-wpf-dragdrop is quick to adopt: an attached property such as `IsDragSource="True"` gives default reordering
-of a list with no code behind. Ours spans trees, windows, the operating system and both engines, but every
+of a list with no code behind. Ours spans trees, windows, the operating system and each UI engine, but every
 adoption starts in code.
 
 Done when:
