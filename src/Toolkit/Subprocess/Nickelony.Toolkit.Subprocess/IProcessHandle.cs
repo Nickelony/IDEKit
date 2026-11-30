@@ -197,6 +197,15 @@ public interface IProcessHandle : IDisposable
 	/// for it and then calls <see cref="Kill"/> or <see cref="KillEntireProcessTree"/>.
 	/// <see cref="ProcessRunRequest.StopGracePeriod"/> is that wait for a run.
 	/// </para>
+	/// <para>
+	/// On Windows the call returns <see langword="false"/> for a console process that has a visible console window, which is the
+	/// default of a request that does not set <see cref="ProcessRunRequest.CreateNoWindow"/>, so a graceful stop needs
+	/// <see langword="true"/> there. It returns <see langword="false"/> under a debugger too. The call can block: it holds the
+	/// console of the process for about a tenth of a second, and for up to one second in a host whose Ctrl+C is disabled. The
+	/// first call that sends Ctrl+C replaces the console control handlers that the host registered, such as
+	/// <c>Console.CancelKeyPress</c>, for the rest of the process, and the Windows code is observed behavior that the system
+	/// does not document.
+	/// </para>
 	/// </remarks>
 	bool TryRequestStop();
 

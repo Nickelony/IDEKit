@@ -283,8 +283,8 @@ launching anything. A token canceled while the runner waits yields `Canceled`, a
 `TimedOut`. Both end the same way, as [Stopping a run](#stopping-a-run) says. After either, the stop request, the
 termination confirmation and the output capture can add their grace periods before the call returns, so a call lasts at
 most the timeout plus the stop, termination-confirmation and output-drain grace periods and the time of the stop request
-itself. That is up to one second for each request ahead of it in a Windows host whose Ctrl+C is disabled, and the listing
-of the processes on macOS.
+itself. That is about a tenth of a second on Windows for each request ahead of it, up to one second in a host whose Ctrl+C
+is disabled, and the listings of the processes on macOS.
 
 ## Stopping a run
 
@@ -301,8 +301,8 @@ only when it does not take it:
 `ProcessRunResult.StoppedGracefully` is `true` when step 2 ended the run: the process exited on its own and its
 `ExitCode` is the one it chose. For a terminated process it is `false`, and the exit code is the platform's code of a
 terminated process. A host that shows "stopped" for the first and "terminated" for the second reads that one flag. The
-run ends the tree either way, so an orphan that holds the redirected pipes cannot make the captured output unavailable.
-On Linux and macOS that end is untested.
+run ends the tree either way on Windows, so an orphan that holds the redirected pipes cannot make the captured output unavailable.
+On Linux and macOS it ends the descendants that existed at the stop request, and that is untested.
 
 ```csharp
 var request = new ProcessRunRequest
@@ -353,26 +353,42 @@ host that can send it.
 
 While the host is attached, the event reaches the child and the processes that share its console, such as a batch file
 that waits at "Terminate batch job", and it reaches the host too. A handler that the host registers after the attach
-answers every control type, whatever its count, while the host is attached and for thirty seconds after it detached. A
-host with no console has no event of its own in that time, and an event that a process on the console forwards, such as a
-Ctrl+Break, or one that the console dispatched while the host was attached and delivers later, would end the host if no
-handler answered it. The call waits until the handler answered the event of this call, without a bound under a debugger,
-and for up to one second otherwise.
+answers every control type, whatever its count, while the host is attached, and a host with no console has no event of its
+own in that time. The call stays attached until the handler answered the event of this call and then until no event has
+reached the handler for about 100 ms, so an event that a process on the console forwards, such as a Ctrl+Break, or one that
+the console dispatched late, lands while the host is attached. The wait is bounded at one second in total.
 
-- A child that the host started with `CreateNoWindow` has a console of its own, and so does a console child of a host
-  without a console, so the event reaches that child and its descendants only.
-- A request that leaves `CreateNoWindow` off gives the child a visible console window, and the close of that window ends
-  the host whatever a handler answers, so the runner sends no Ctrl+C to such a child and terminates it after it tried the
-  window of the process.
-- The attach drops the console handlers that the host registered before, such as `Console.CancelKeyPress` and the console
-  lifetime of a generic host, and the first stop leaves them gone for the rest of the process. A host without a console
-  has little to lose, and a Ctrl+C that it gets in the thirty seconds after a stop on a console that it allocates is
-  swallowed.
+What this rests on is observed behavior that the operating system does not document, seen with the fake host of the tests:
+
+- A handler that was registered before an attach, or at an earlier one, did not answer the events of a later attach, so the
+  runner registers it again after every attach. That also takes away the console handlers the host had, such as
+  `Console.CancelKeyPress` and the console lifetime of a generic host, and the first stop leaves them gone for the rest of
+  the process. A host without a console has little to lose.
+- A host that detached as soon as it had its own event ended in some runs, which the wait removed.
+- The handler also answers every event for thirty seconds after the detach. That window assumes that a handler that stays
+  registered answers an event that arrives after the detach, which the observation above says it did not. It is not
+  verified to protect anything, and a Ctrl+C that a console the host allocates in that time sends is swallowed.
+
+The risk that remains is suspected and was not reproduced. An event that the console dispatches to the host later than the
+wait would find the default handler after the detach and end the host, with its unsaved documents. It is narrow, because
+the console dispatches the events of one generation within microseconds, and only a thread that waits on the loader lock,
+or a debugger, could hold one back. A helper process that attaches and sends, so that the host never attaches, would remove
+it.
+
+- **Set `CreateNoWindow = true` for a graceful stop.** A console child with a visible console window gets no Ctrl+C, because
+  closing that window ends the host whatever a handler answers, and the runner terminates it after it tried the window of
+  the process. The check sees an ordinary console window. It may not see a tab of a terminal application, and the guide
+  does not try to detect one.
+- A child that the host started with `CreateNoWindow` has a console of its own with no window, so the event reaches that
+  child and its descendants only.
+- Under a debugger the runner sends nothing, because a debugger intercepts a control event before the handlers of the
+  process, and it terminates the child as it does with a zero period.
 - A host whose Ctrl+C is disabled, whether it disabled it itself or inherited that from the process that started it,
   passes the state to the children it starts, and a child ignores the event. The host never receives its own event
-  either, so each stop of such a host waits up to one second before the run ends by termination after the period.
-- A process that the runner starts while a stop has the host attached waits for the stop, so it does not join the console
-  of the other child. A process that the host starts outside the runner is exposed to that.
+  either, so each stop of such a host stays attached for the whole second before the run ends by termination after the
+  period.
+- A process that the runner starts while a stop has the host attached waits for the stop, except a shell launch, which
+  gives a console target a console of its own. A process that the host starts outside the runner is exposed to that.
 - A console application sets `StopGracePeriod` to zero, or accepts that its runs end by termination.
 
 ### Linux and macOS
@@ -383,7 +399,11 @@ its `finally` blocks on the interrupt and not on an unhandled terminate. The run
 A process that ends itself leaves its children to another parent, and no tree walk finds them then. The runner therefore
 lists the descendants of the process, by identifier and start time, before it sends the signal, and after the exit it
 ends them the way the process API of .NET ends a tree: it stops each entry that is still the same process, parents first,
-lists the descendants again for the children that appeared in the meantime, and then kills them all. On Linux the list
-comes from `/proc`, and on macOS from one call of `ps`.
+lists the descendants again for the children that appeared in the meantime, and then kills them all. A listing that fails
+ends the rounds, and every process that was stopped is killed. On Linux the list comes from `/proc`. On macOS it comes from
+one call of `ps` per listing, which is one for the stop request and up to four for the end, with `LC_ALL=C` and
+`TZ=UTC`; whether `ps` honors `TZ` for the start time is unverified.
 
-This path has not run on Linux or macOS yet, so the end of the descendants there is untested.
+The listing is taken once, when the stop is requested, so a child that the process forks later during the grace period
+and leaves behind is not seen. This path has not run on Linux or macOS yet, so the end of the descendants there is
+untested.

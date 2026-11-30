@@ -64,11 +64,12 @@ void HandleStopRequest()
 		return;
 	}
 
-	WriteLine("stopping");
-
-	// The forwarded event reaches this process too, so it forwards once.
+	// The event is forwarded before anything else, so it is generated while the host is still attached. It reaches this process too,
+	// so it forwards once.
 	if (mode.StartsWith("forward", StringComparison.Ordinal) && OperatingSystem.IsWindows() && Interlocked.Exchange(ref forwarded, 1) == 0)
 		_ = GenerateConsoleCtrlEvent(mode == "forward-break" ? 1u : 0u, 0);
+
+	WriteLine("stopping");
 
 	stopRequested.Set();
 }

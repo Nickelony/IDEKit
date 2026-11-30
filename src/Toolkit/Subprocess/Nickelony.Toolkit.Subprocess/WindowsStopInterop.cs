@@ -20,17 +20,27 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <para>
 /// The host is on the console of the child while it generates the event, so the event reaches the host as well, and so can
 /// any event that a process on that console forwards. A host that has no console of its own gets no event that is meant for
-/// it. A handler that the host registers after the attach therefore answers every control type, whatever the count, while
-/// the host is attached and for a generous time after it detached, because an event that the console dispatched while the
-/// host was attached can reach it later. The call waits until the handler answered the event of this call, without a
-/// bound under a debugger, because an event that arrives after the detach and finds no answer ends the host.
+/// it, so a handler that the host registers after the attach answers every control type, whatever the count, while the host
+/// is attached. The call waits until the handler answered the event of this call and then until no event has reached the
+/// handler for a quiet period, and only then detaches, so an event that the console dispatched late still lands while the
+/// host is attached. The wait is bounded, and a host whose Ctrl+C is disabled, which never receives its own event, pays the
+/// whole bound. A debugger intercepts the event, so under a debugger the call sends nothing and the caller terminates the
+/// child.
 /// </para>
 /// <para>
-/// The model rests on what the fake host of the tests showed on Windows. A handler registered before an attach, or at an
-/// earlier one, did not answer the events of a later attach, and the host ended with code <c>0xC000013A</c>. A handler
-/// that stayed registered did not save the host from an event that reached it after the detach, in one run of three
-/// without the wait. Both are observed behavior that the operating system does not document, and the tests of a stop in a
-/// host with no console, of a second stop in the same host and of a child that forwards the event pin them.
+/// The model is observed behavior that the operating system does not document, seen with the fake host of the tests. A
+/// handler registered before an attach, or at an earlier one, did not answer the events of a later attach, and the host ended
+/// with code <c>0xC000013A</c>. In runs that detached as soon as the own event was answered, the host ended in some runs
+/// of a stop, which the wait removed. The handler also answers every event for thirty seconds after the detach. That window
+/// rests on the assumption that a handler that stays registered answers an event that arrives after the detach, and the
+/// observation above says that it did not in those runs, so the window is not verified to protect anything; only the
+/// attached time is.
+/// </para>
+/// <para>
+/// The risk that remains is suspected and was not reproduced: an event that the console dispatches to the host later than the
+/// bound or the quiet period, such as from a thread that waits on the loader lock while a native library loads, would find the
+/// default handler after the detach and end the host. It is narrow, because the console dispatches the events of one
+/// generation within microseconds. A helper process that attaches and sends, so that the host never attaches, would remove it.
 /// </para>
 /// <para>
 /// A close of the console window, <c>CTRL_CLOSE_EVENT</c>, ends the process once the handler returns, whatever the handler
@@ -47,9 +57,12 @@ internal static class WindowsStopInterop
 	private const int StandardOutputHandle = -11;
 	private const int StandardErrorHandle = -12;
 
-	// The longest the call waits for the host to receive its own event when no debugger is attached, which a host with Ctrl+C
-	// disabled never does.
+	// The longest the call stays attached for the event of its own request and the quiet period together, which a host with Ctrl+C
+	// disabled, and so with no event of its own, uses up.
 	private static readonly TimeSpan s_ownEventWait = TimeSpan.FromSeconds(1);
+
+	// How long the host stays attached with no event reaching the handler.
+	private static readonly TimeSpan s_quietPeriod = TimeSpan.FromMilliseconds(100);
 
 	// How long after the last detach the handler still answers every event.
 	private static readonly long s_answerAfterDetachTicks = 30 * Stopwatch.Frequency;
@@ -62,6 +75,9 @@ internal static class WindowsStopInterop
 
 	// The events that this host generated and the handler has not answered yet.
 	private static int s_unansweredEvents;
+
+	// The Stopwatch timestamp of the last event that reached the handler.
+	private static long s_lastEventTicks;
 
 	// The Stopwatch timestamp until which the handler answers every event: unbounded while the host is attached, zero before the first
 	// stop.
@@ -93,6 +109,11 @@ internal static class WindowsStopInterop
 	// AttachConsole fails with access denied for a host that has a console of its own, which is the case that must send nothing.
 	private static bool TrySendCtrlC(uint processId)
 	{
+		// A debugger intercepts a control event before the handlers of the process, so the event may never reach the handler that the
+		// host waits for, and nothing is sent.
+		if (IsDebuggerPresent())
+			return false;
+
 		lock (ConsoleLock)
 		{
 			// Attaching gives the host the standard handles of the console of the child, and detaching leaves them stale.
@@ -110,6 +131,8 @@ internal static class WindowsStopInterop
 				// The attach drops the handlers registered before it, so the host registers the handler again after every attach, and
 				// that takes away the console handlers the host had, such as Console.CancelKeyPress and the console lifetime of a
 				// generic host, for the rest of the process.
+				_ = SetConsoleCtrlHandler(s_answerEvent, add: false);
+
 				if (!SetConsoleCtrlHandler(s_answerEvent, add: true))
 					return false;
 
@@ -125,7 +148,7 @@ internal static class WindowsStopInterop
 					return false;
 				}
 
-				WaitForOwnEvent(target);
+				WaitUntilQuiet(target);
 
 				return true;
 			}
@@ -142,33 +165,37 @@ internal static class WindowsStopInterop
 		}
 	}
 
-	// The event is answered only while the host is attached or soon after, because an event that reaches it later finds the default
-	// handler and ends the host. The wait ends when the handler answered the event of this call, which takes microseconds, and a leftover
-	// count of an event that never came does not delay it. It runs out only for a host with Ctrl+C disabled, which never receives it,
-	// and it has no bound under a debugger, which can hold the event for as long as it likes.
-	private static void WaitForOwnEvent(int target)
+	// The host stays attached until the handler answered the event of this call, which takes microseconds, and then until no event has
+	// reached it for the quiet period, so an event that the console dispatched late, or one that a process on the console forwards,
+	// lands while the host is attached. A leftover count of an event that never came does not delay the first wait. The whole wait is
+	// bounded, and it runs out only for a host with Ctrl+C disabled, which never receives its own event.
+	private static void WaitUntilQuiet(int target)
 	{
-		bool unbounded = Debugger.IsAttached || IsDebuggerPresent();
 		long start = Stopwatch.GetTimestamp();
 
 		lock (s_answered)
 		{
 			while (Volatile.Read(ref s_unansweredEvents) > target)
 			{
-				int wait = Timeout.Infinite;
+				TimeSpan remaining = s_ownEventWait - Stopwatch.GetElapsedTime(start);
 
-				if (!unbounded)
-				{
-					TimeSpan remaining = s_ownEventWait - Stopwatch.GetElapsedTime(start);
+				if (remaining <= TimeSpan.Zero)
+					return;
 
-					if (remaining <= TimeSpan.Zero)
-						return;
-
-					wait = (int)Math.Ceiling(remaining.TotalMilliseconds);
-				}
-
-				_ = Monitor.Wait(s_answered, wait);
+				_ = Monitor.Wait(s_answered, (int)Math.Ceiling(remaining.TotalMilliseconds));
 			}
+		}
+
+		long quietStart = Stopwatch.GetTimestamp();
+
+		while (Stopwatch.GetElapsedTime(start) < s_ownEventWait)
+		{
+			long lastEvent = Math.Max(Volatile.Read(ref s_lastEventTicks), quietStart);
+
+			if (Stopwatch.GetElapsedTime(lastEvent) >= s_quietPeriod)
+				return;
+
+			Thread.Sleep(10);
 		}
 	}
 
@@ -178,6 +205,8 @@ internal static class WindowsStopInterop
 
 		if (until == 0 || (until != long.MaxValue && Stopwatch.GetTimestamp() > until))
 			return false;
+
+		Volatile.Write(ref s_lastEventTicks, Stopwatch.GetTimestamp());
 
 		if (controlType == CtrlCEvent)
 		{

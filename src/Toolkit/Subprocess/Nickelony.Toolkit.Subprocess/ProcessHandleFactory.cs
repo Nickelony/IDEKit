@@ -75,7 +75,8 @@ internal sealed class ProcessHandleFactory : IProcessHandleFactory
 	// console, and with it the Ctrl+C that is meant for the other child, so the start waits for the request.
 	private static Process? StartProcess(ProcessStartInfo startInfo)
 	{
-		if (!OperatingSystem.IsWindows())
+		// A shell launch gives a console target a console of its own, so it never joins the console of a stop, and it can block on a prompt.
+		if (!OperatingSystem.IsWindows() || startInfo.UseShellExecute)
 			return Process.Start(startInfo);
 
 		lock (WindowsStopInterop.ConsoleLock)

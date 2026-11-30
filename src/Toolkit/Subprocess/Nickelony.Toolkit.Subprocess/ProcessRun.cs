@@ -155,7 +155,10 @@ public sealed record ProcessRunRequest
 	/// <summary>Whether the process is started without a console window when it is a console application.</summary>
 	/// <remarks>
 	/// The setting has no effect when <see cref="UseShellExecute"/> is <see langword="true"/>, and it is ignored
-	/// on platforms that do not create console windows.
+	/// on platforms that do not create console windows. On Windows it gates the graceful stop of a console process: a process with
+	/// a visible console window gets no Ctrl+C, because closing that window ends a host that has no console, so set it to
+	/// <see langword="true"/> when the host relies on <see cref="StopGracePeriod"/>. A console that a terminal application hosts may
+	/// not look visible to that check.
 	/// </remarks>
 	public bool CreateNoWindow { get; init; }
 
@@ -334,8 +337,9 @@ public sealed record ProcessRunRequest
 	/// a handle obtained from <see cref="IProcessLauncher.Start"/> is driven by the caller.
 	/// After the timeout elapsed the runner asks the process to stop and waits up to the stop grace period, terminates it if it
 	/// did not exit, and then confirms the exit and drains the output, so a call can last up to the timeout plus the stop,
-	/// termination-confirmation and output-drain grace periods and the time of the stop request itself, which is up to one
-	/// second for each request ahead of it in a Windows host whose Ctrl+C is disabled and the listing of the processes on macOS;
+	/// termination-confirmation and output-drain grace periods and the time of the stop request itself. That is about a tenth of a
+	/// second on Windows for each request ahead of it, up to one second in a host whose Ctrl+C is disabled, and the listings of the
+	/// processes on macOS;
 	/// see <see cref="ProcessRunnerOptions"/>.
 	/// </para>
 	/// <para>
@@ -512,8 +516,9 @@ public sealed record ProcessRunResult
 	/// ignored it until the period ended.
 	/// </para>
 	/// <para>
-	/// The runner ends the descendants that the process leaves behind, so the run ends the whole tree either way; that end is untested
-	/// on Linux and macOS.
+	/// The runner ends the descendants that the process leaves behind. On Windows that is the whole tree. On Linux and macOS it is
+	/// the descendants that existed when the stop was requested, so a child that the process forks later and leaves behind is
+	/// not seen, and that end is untested there.
 	/// A zero <see cref="ProcessRunnerOptions.StopGracePeriod"/> ends the tree at once instead.
 	/// </para>
 	/// </remarks>

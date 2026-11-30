@@ -33,6 +33,11 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/WindowsStopInterop.cs: WindowsStopInterop.s_lastEventTicks",
+			"The time of the last console event that reached the handler of the process, which only that native handler writes and no test sets."
+		),
+
+		(
 			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/RuleSetCache.cs: RuleSetCache.s_buildsInProgress",
 			"A thread-static re-entrancy guard of one cache, which no test sets."
 		),

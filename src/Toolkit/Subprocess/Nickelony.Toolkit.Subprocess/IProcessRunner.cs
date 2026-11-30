@@ -37,8 +37,8 @@ public interface IProcessRunner
 	/// without launching anything. A token canceled while the runner waits
 	/// is reported as <see cref="ProcessRunOutcome.Canceled"/>, and an elapsed timeout as <see cref="ProcessRunOutcome.TimedOut"/>.
 	/// Either way the runner asks the process to stop and waits up to <see cref="ProcessRunnerOptions.StopGracePeriod"/> for
-	/// it to exit, terminates a process that did not exit, and ends the descendants that are left, so the run ends the tree. The
-	/// end of the descendants of a process that exited on its own is untested on Linux and macOS.
+	/// it to exit, terminates a process that did not exit, and ends the descendants that are left, so the run ends the tree. On
+	/// Linux and macOS those are the descendants that existed when the stop was requested, and that end is untested there.
 	/// <see cref="ProcessRunResult.StoppedGracefully"/> tells whether the process ended itself.
 	/// </para>
 	/// <para>
