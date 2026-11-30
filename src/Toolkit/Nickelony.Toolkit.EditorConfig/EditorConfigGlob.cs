@@ -96,6 +96,9 @@ internal sealed partial class EditorConfigGlob
 		}
 	}
 
+	/// <summary>Whether the glob matches with the engine that does not backtrack, which only a glob too large for it does not.</summary>
+	internal bool UsesNonBacktrackingEngine => _regex is not null && (_regex.Options & RegexOptions.NonBacktracking) != 0;
+
 	/// <summary>Determines whether a path matches the glob.</summary>
 	/// <param name="relativePath">
 	/// The path of the file relative to the folder of the <c>.editorconfig</c> file, with <c>/</c> separators.

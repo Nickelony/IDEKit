@@ -131,6 +131,11 @@ public sealed class EditorConfigGlobConformanceTests
 	[DataRow("{-4..4}", "-5", false, DisplayName = "numeric range: below a negative first")]
 	[DataRow("{3..1}", "2", false, DisplayName = "numeric range: a reversed pair is no range")]
 	[DataRow("{3..1}", "{3..1}", true, DisplayName = "numeric range: a reversed pair is literal")]
+	[DataRow("x{1..5}*.c", "x10.c", false, DisplayName = "numeric range: the number takes its longest digits")]
+	[DataRow("x{1..5}*.c", "x1y.c", true, DisplayName = "numeric range: a number and then a star")]
+	[DataRow("{a{1..3},b{4..6}}.c", "b5.c", true, DisplayName = "numeric range: a group in another alternative did not take part")]
+	[DataRow("{a{1..3},b{4..6}}.c", "a2.c", true, DisplayName = "numeric range: the first alternative")]
+	[DataRow("{a{1..3},b{4..6}}.c", "a5.c", false, DisplayName = "numeric range: outside the range of the first alternative")]
 	[DataRow("{aardvark..antelope}", "{aardvark..antelope}", true, DisplayName = "alphabetic range: literal")]
 	[DataRow("{aardvark..antelope}", "agreement", false, DisplayName = "alphabetic range: no range")]
 	[DataRow("{aardvark..antelope}", "aardvark", false, DisplayName = "alphabetic range: no endpoint")]
@@ -171,12 +176,24 @@ public sealed class EditorConfigGlobConformanceTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
-	public void Glob_WithManyStars_MatchesWithoutBacktracking()
+	public void Glob_WithManyStars_MatchesWithTheEngineThatDoesNotBacktrack()
 	{
-		string name = new string('a', 200);
+		// A time limit would turn a slow match into a false result, so the engine is asserted and not the answer alone.
+		EditorConfigGlob glob = EditorConfigGlob.Parse("*a*a*a*a*a*a*a*b");
 
-		AssertMatch("*a*a*a*a*a*a*a*b", name, false);
-		AssertMatch("*a*a*a*a*a*a*a*b", name + "b", true);
+		Assert.IsTrue(glob.UsesNonBacktrackingEngine);
+		Assert.IsFalse(glob.IsMatch(new string('a', 200)));
+		Assert.IsTrue(glob.IsMatch(new string('a', 200) + "b"));
+	}
+
+	[TestMethod]
+	public void Glob_TooLargeForTheLinearEngine_MatchesWithTheBacktrackingFallback()
+	{
+		string name = new string('a', 1020) + ".txt";
+		EditorConfigGlob glob = EditorConfigGlob.Parse(name);
+
+		Assert.IsFalse(glob.UsesNonBacktrackingEngine);
+		Assert.IsTrue(glob.IsMatch(name));
 	}
 
 	private static void AssertMatch(string glob, string path, bool expected)
