@@ -1,0 +1,154 @@
+#nullable enable
+Nickelony.CodeKit.Chat.ChatCodeBlock
+Nickelony.CodeKit.Chat.ChatCodeBlock.<Clone>$() -> Nickelony.CodeKit.Chat.ChatCodeBlock!
+Nickelony.CodeKit.Chat.ChatCodeBlock.ChatCodeBlock(Nickelony.CodeKit.Chat.ChatMessage! Message, string? Language, string! Code) -> void
+Nickelony.CodeKit.Chat.ChatCodeBlock.Code.get -> string!
+Nickelony.CodeKit.Chat.ChatCodeBlock.Code.init -> void
+Nickelony.CodeKit.Chat.ChatCodeBlock.Deconstruct(out Nickelony.CodeKit.Chat.ChatMessage! Message, out string? Language, out string! Code) -> void
+Nickelony.CodeKit.Chat.ChatCodeBlock.Equals(Nickelony.CodeKit.Chat.ChatCodeBlock? other) -> bool
+Nickelony.CodeKit.Chat.ChatCodeBlock.Language.get -> string?
+Nickelony.CodeKit.Chat.ChatCodeBlock.Language.init -> void
+Nickelony.CodeKit.Chat.ChatCodeBlock.Message.get -> Nickelony.CodeKit.Chat.ChatMessage!
+Nickelony.CodeKit.Chat.ChatCodeBlock.Message.init -> void
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks.ChatCodeBlockHooks() -> void
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks.Copy.get -> System.Action<Nickelony.CodeKit.Chat.ChatCodeBlock!>?
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks.Copy.init -> void
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks.Insert.get -> System.Action<Nickelony.CodeKit.Chat.ChatCodeBlock!>?
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks.Insert.init -> void
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks.Propose.get -> System.Action<Nickelony.CodeKit.Chat.ChatCodeBlock!>?
+Nickelony.CodeKit.Chat.ChatCodeBlockHooks.Propose.init -> void
+Nickelony.CodeKit.Chat.ChatMessage
+Nickelony.CodeKit.Chat.ChatMessage.FailureReason.get -> string?
+Nickelony.CodeKit.Chat.ChatMessage.Markdown.get -> Nickelony.CodeKit.Chat.StreamedMarkdown!
+Nickelony.CodeKit.Chat.ChatMessage.Role.get -> Nickelony.CodeKit.Chat.ChatRole
+Nickelony.CodeKit.Chat.ChatMessage.State.get -> Nickelony.CodeKit.Chat.ChatMessageState
+Nickelony.CodeKit.Chat.ChatMessage.Text.get -> string!
+Nickelony.CodeKit.Chat.ChatMessage.ToolCalls.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Chat.ChatToolCall!>!
+Nickelony.CodeKit.Chat.ChatMessageState
+Nickelony.CodeKit.Chat.ChatMessageState.Canceled = 2 -> Nickelony.CodeKit.Chat.ChatMessageState
+Nickelony.CodeKit.Chat.ChatMessageState.Completed = 0 -> Nickelony.CodeKit.Chat.ChatMessageState
+Nickelony.CodeKit.Chat.ChatMessageState.Failed = 3 -> Nickelony.CodeKit.Chat.ChatMessageState
+Nickelony.CodeKit.Chat.ChatMessageState.Streaming = 1 -> Nickelony.CodeKit.Chat.ChatMessageState
+Nickelony.CodeKit.Chat.ChatRole
+Nickelony.CodeKit.Chat.ChatRole.Assistant = 1 -> Nickelony.CodeKit.Chat.ChatRole
+Nickelony.CodeKit.Chat.ChatRole.System = 2 -> Nickelony.CodeKit.Chat.ChatRole
+Nickelony.CodeKit.Chat.ChatRole.User = 0 -> Nickelony.CodeKit.Chat.ChatRole
+Nickelony.CodeKit.Chat.ChatToolCall
+Nickelony.CodeKit.Chat.ChatToolCall.Arguments.get -> string!
+Nickelony.CodeKit.Chat.ChatToolCall.Id.get -> string!
+Nickelony.CodeKit.Chat.ChatToolCall.Name.get -> string!
+Nickelony.CodeKit.Chat.ChatToolCall.Result.get -> string!
+Nickelony.CodeKit.Chat.ChatToolCall.State.get -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState.Approved = 1 -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState.AwaitingApproval = 0 -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState.Canceled = 6 -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState.Completed = 4 -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState.Denied = 2 -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState.Failed = 5 -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatToolCallState.Running = 3 -> Nickelony.CodeKit.Chat.ChatToolCallState
+Nickelony.CodeKit.Chat.ChatTranscript
+Nickelony.CodeKit.Chat.ChatTranscript.AddMessage(Nickelony.CodeKit.Chat.ChatRole role, string! text) -> Nickelony.CodeKit.Chat.ChatMessage!
+Nickelony.CodeKit.Chat.ChatTranscript.AddToolCall(Nickelony.CodeKit.Chat.ChatMessage! message, string! id, string! name, string! arguments, bool requiresApproval) -> Nickelony.CodeKit.Chat.ChatToolCall!
+Nickelony.CodeKit.Chat.ChatTranscript.Append(Nickelony.CodeKit.Chat.ChatMessage! message, string! chunk) -> void
+Nickelony.CodeKit.Chat.ChatTranscript.Approve(Nickelony.CodeKit.Chat.ChatToolCall! toolCall) -> void
+Nickelony.CodeKit.Chat.ChatTranscript.BeginAnswer() -> Nickelony.CodeKit.Chat.ChatMessage!
+Nickelony.CodeKit.Chat.ChatTranscript.Cancel(Nickelony.CodeKit.Chat.ChatMessage! message) -> void
+Nickelony.CodeKit.Chat.ChatTranscript.CancelRequested -> System.EventHandler?
+Nickelony.CodeKit.Chat.ChatTranscript.ChatTranscript() -> void
+Nickelony.CodeKit.Chat.ChatTranscript.Clear() -> void
+Nickelony.CodeKit.Chat.ChatTranscript.Complete(Nickelony.CodeKit.Chat.ChatMessage! message) -> void
+Nickelony.CodeKit.Chat.ChatTranscript.Deny(Nickelony.CodeKit.Chat.ChatToolCall! toolCall) -> void
+Nickelony.CodeKit.Chat.ChatTranscript.Fail(Nickelony.CodeKit.Chat.ChatMessage! message, string! reason) -> void
+Nickelony.CodeKit.Chat.ChatTranscript.Messages.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Chat.ChatMessage!>!
+Nickelony.CodeKit.Chat.ChatTranscript.RequestCancel() -> void
+Nickelony.CodeKit.Chat.ChatTranscript.SetToolCallState(Nickelony.CodeKit.Chat.ChatToolCall! toolCall, Nickelony.CodeKit.Chat.ChatToolCallState state, string? result = null) -> void
+Nickelony.CodeKit.Chat.ChatTranscript.StreamingMessage.get -> Nickelony.CodeKit.Chat.ChatMessage?
+Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.Cleared = 5 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.MessageAdded = 0 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.MessageStateChanged = 2 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.TextAppended = 1 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.ToolCallAdded = 3 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.ToolCallChanged = 4 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.StreamedMarkdown
+Nickelony.CodeKit.Chat.StreamedMarkdown.Append(string! chunk) -> void
+Nickelony.CodeKit.Chat.StreamedMarkdown.ClosedBlocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Chat.StreamedMarkdownBlock!>!
+Nickelony.CodeKit.Chat.StreamedMarkdown.Complete() -> void
+Nickelony.CodeKit.Chat.StreamedMarkdown.HasDefinitions.get -> bool
+Nickelony.CodeKit.Chat.StreamedMarkdown.IsComplete.get -> bool
+Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlock.get -> Nickelony.CodeKit.Chat.StreamedMarkdownBlock?
+Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlockKind.get -> Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind?
+Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlockLength.get -> int
+Nickelony.CodeKit.Chat.StreamedMarkdown.ReadOpenBlock(int start) -> string!
+Nickelony.CodeKit.Chat.StreamedMarkdown.StreamedMarkdown() -> void
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.<Clone>$() -> Nickelony.CodeKit.Chat.StreamedMarkdownBlock!
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Deconstruct(out Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind Kind, out string! Text, out string? Language) -> void
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Equals(Nickelony.CodeKit.Chat.StreamedMarkdownBlock? other) -> bool
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Kind.get -> Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Kind.init -> void
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Language.get -> string?
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Language.init -> void
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.StreamedMarkdownBlock(Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind Kind, string! Text, string? Language = null) -> void
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Text.get -> string!
+Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Text.init -> void
+Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind
+Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind.Code = 1 -> Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind
+Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind.Text = 0 -> Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind
+override Nickelony.CodeKit.Chat.ChatCodeBlock.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Chat.ChatCodeBlock.GetHashCode() -> int
+override Nickelony.CodeKit.Chat.ChatCodeBlock.ToString() -> string!
+override Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Chat.StreamedMarkdownBlock.GetHashCode() -> int
+override Nickelony.CodeKit.Chat.StreamedMarkdownBlock.ToString() -> string!
+static Nickelony.CodeKit.Chat.ChatCodeBlock.operator !=(Nickelony.CodeKit.Chat.ChatCodeBlock? left, Nickelony.CodeKit.Chat.ChatCodeBlock? right) -> bool
+static Nickelony.CodeKit.Chat.ChatCodeBlock.operator ==(Nickelony.CodeKit.Chat.ChatCodeBlock? left, Nickelony.CodeKit.Chat.ChatCodeBlock? right) -> bool
+static Nickelony.CodeKit.Chat.StreamedMarkdownBlock.operator !=(Nickelony.CodeKit.Chat.StreamedMarkdownBlock? left, Nickelony.CodeKit.Chat.StreamedMarkdownBlock? right) -> bool
+static Nickelony.CodeKit.Chat.StreamedMarkdownBlock.operator ==(Nickelony.CodeKit.Chat.StreamedMarkdownBlock? left, Nickelony.CodeKit.Chat.StreamedMarkdownBlock? right) -> bool
+Nickelony.CodeKit.Chat.ChatTranscriptLabels
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.<Clone>$() -> Nickelony.CodeKit.Chat.ChatTranscriptLabels!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Approve.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Approve.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Assistant.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Assistant.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Canceled.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Canceled.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.ChatTranscriptLabels() -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Copy.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Copy.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Deny.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Deny.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.DescribeToolCallState(Nickelony.CodeKit.Chat.ChatToolCallState state) -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Equals(Nickelony.CodeKit.Chat.ChatTranscriptLabels? other) -> bool
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Failed.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Failed.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Insert.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Insert.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Propose.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Propose.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Stop.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Stop.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Streaming.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.Streaming.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.System.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.System.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.ToolCallStates.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.CodeKit.Chat.ChatToolCallState, string!>!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.ToolCallStates.init -> void
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.User.get -> string!
+Nickelony.CodeKit.Chat.ChatTranscriptLabels.User.init -> void
+override Nickelony.CodeKit.Chat.ChatTranscriptLabels.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Chat.ChatTranscriptLabels.GetHashCode() -> int
+override Nickelony.CodeKit.Chat.ChatTranscriptLabels.ToString() -> string!
+static Nickelony.CodeKit.Chat.ChatTranscriptLabels.Default.get -> Nickelony.CodeKit.Chat.ChatTranscriptLabels!
+static Nickelony.CodeKit.Chat.ChatTranscriptLabels.operator !=(Nickelony.CodeKit.Chat.ChatTranscriptLabels? left, Nickelony.CodeKit.Chat.ChatTranscriptLabels? right) -> bool
+static Nickelony.CodeKit.Chat.ChatTranscriptLabels.operator ==(Nickelony.CodeKit.Chat.ChatTranscriptLabels? left, Nickelony.CodeKit.Chat.ChatTranscriptLabels? right) -> bool
+Nickelony.CodeKit.Chat.ChatTranscript.MessagesChanged -> System.EventHandler<Nickelony.CodeKit.Chat.MessagesChangedEventArgs!>?
+Nickelony.CodeKit.Chat.ChatTranscript.ToolCallDecided -> System.EventHandler<Nickelony.CodeKit.Chat.ToolCallDecidedEventArgs!>?
+Nickelony.CodeKit.Chat.MessagesChangedEventArgs
+Nickelony.CodeKit.Chat.MessagesChangedEventArgs.Kind.get -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
+Nickelony.CodeKit.Chat.MessagesChangedEventArgs.Message.get -> Nickelony.CodeKit.Chat.ChatMessage?
+Nickelony.CodeKit.Chat.MessagesChangedEventArgs.ToolCall.get -> Nickelony.CodeKit.Chat.ChatToolCall?
+Nickelony.CodeKit.Chat.ToolCallDecidedEventArgs
+Nickelony.CodeKit.Chat.ToolCallDecidedEventArgs.ToolCall.get -> Nickelony.CodeKit.Chat.ChatToolCall!

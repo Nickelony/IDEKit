@@ -1,0 +1,40 @@
+<!--
+	The control theme of the element of one chat message: a frame around the children that the transcript view builds from the message. The background
+	follows the role of the message through the pseudo-classes that the element sets. The keys of the frame belong to the view, so they sit in its file.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.Chat.Avalonia"
+>
+	<ControlTheme x:Key="{x:Type local:ChatMessageElement}" TargetType="local:ChatMessageElement">
+		<Setter Property="Margin" Value="8,4,8,4" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ChatTranscriptViewMessageBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource ChatTranscriptViewMessageBorderThickness}" />
+		<Setter Property="Padding" Value="{DynamicResource ChatTranscriptViewMessagePadding}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource ChatTranscriptViewMessageCornerRadius}" />
+
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					Name="Frame"
+					Background="Transparent"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+					CornerRadius="{TemplateBinding CornerRadius}"
+					Padding="{TemplateBinding Padding}"
+				>
+					<ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:user /template/ Border#Frame">
+			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewUserMessageBackground}" />
+		</Style>
+
+		<Style Selector="^:system /template/ Border#Frame">
+			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewSystemMessageBackground}" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

@@ -66,7 +66,7 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// </item>
 /// </list>
 /// </remarks>
-internal sealed class MarkdownThemeResources
+public sealed class MarkdownThemeResources
 {
 	private static readonly ConditionalWeakTable<MarkdownRenderTheme, MarkdownThemeResources> s_resources = [];
 
@@ -134,9 +134,10 @@ internal sealed class MarkdownThemeResources
 	internal MarkdownBrush MutedForeground { get; }
 
 	/// <summary>The body font family, or the binding's default UI font when the theme names none.</summary>
-	internal FontFamily BodyFontFamily { get; }
+	public FontFamily BodyFontFamily { get; }
 
-	internal FontFamily CodeFontFamily { get; }
+	/// <summary>The font family of code, or the default code font when the theme names none.</summary>
+	public FontFamily CodeFontFamily { get; }
 
 	/// <summary>The number of times <see cref="Resolve"/> returned this instance.</summary>
 	internal int ResolveCount => Volatile.Read(ref _resolveCount);
@@ -148,8 +149,11 @@ internal sealed class MarkdownThemeResources
 	/// The table is thread-safe, so two threads resolving the same new theme cannot race a lookup and an add
 	/// into a duplicate-key failure.
 	/// </remarks>
-	internal static MarkdownThemeResources Resolve(MarkdownRenderTheme theme)
+	/// <exception cref="ArgumentNullException"><paramref name="theme"/> is <see langword="null"/>.</exception>
+	public static MarkdownThemeResources Resolve(MarkdownRenderTheme theme)
 	{
+		ArgumentNullException.ThrowIfNull(theme);
+
 		MarkdownThemeResources resources = s_resources.GetValue(theme, static key => new MarkdownThemeResources(key));
 
 		Interlocked.Increment(ref resources._resolveCount);
@@ -205,10 +209,16 @@ internal sealed class MarkdownThemeResources
 	/// <param name="property">The brush property to set.</param>
 	/// <param name="kind">The kind of the color.</param>
 	/// <returns><paramref name="element"/>, so a call wraps the expression that creates it.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> or <paramref name="property"/> is <see langword="null"/>.</exception>
 #if AVALONIA
-	internal TElement Apply<TElement>(TElement element, AvaloniaProperty property, MarkdownColorKind kind)
+	public TElement Apply<TElement>(TElement element, AvaloniaProperty property, MarkdownColorKind kind)
 		where TElement : StyledElement
 	{
+		if (element is null)
+			throw new ArgumentNullException(nameof(element));
+
+		ArgumentNullException.ThrowIfNull(property);
+
 		if (IsThemed(kind))
 			element.Bind(property, element.GetResourceObservable(MarkdownResourceKeys.KeyOf(kind)));
 		else
@@ -217,9 +227,14 @@ internal sealed class MarkdownThemeResources
 		return element;
 	}
 #else
-	internal TElement Apply<TElement>(TElement element, DependencyProperty property, MarkdownColorKind kind)
+	public TElement Apply<TElement>(TElement element, DependencyProperty property, MarkdownColorKind kind)
 		where TElement : DependencyObject
 	{
+		if (element is null)
+			throw new ArgumentNullException(nameof(element));
+
+		ArgumentNullException.ThrowIfNull(property);
+
 		if (!IsThemed(kind))
 			element.SetValue(property, BrushOf(kind));
 		else if (element is FrameworkElement frameworkElement)

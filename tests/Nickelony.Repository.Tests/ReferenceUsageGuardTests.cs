@@ -35,6 +35,11 @@ public sealed class ReferenceUsageGuardTests
 		),
 
 		(
+			"CodeKit.Markdown.Avalonia references Toolkit.Theming.Avalonia",
+			"The theme file of the renderer keys its HighContrast variant by ThemeVariantResolver in XAML, which this C# reading does not see."
+		),
+
+		(
 			"CodeKit.Documents.Views.FileOperations names CodeKit.Documents",
 			"Only Documents.Views references the store, so the package reaches the requests and results of the documents through the coordinator that Documents.Views exposes."
 		)

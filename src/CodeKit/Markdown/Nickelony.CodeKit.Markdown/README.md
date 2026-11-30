@@ -9,7 +9,8 @@ bindings render with.
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 `Nickelony.CodeKit.Markdown.Wpf` and `Nickelony.CodeKit.Markdown.Avalonia` render the model into WPF and Avalonia
-content, and a host can render it into its own toolkit the same way.
+content, and a host can render it into its own toolkit the same way. The chat transcript that renders streamed answers is
+a package of its own, `Nickelony.CodeKit.Chat`.
 
 ## Getting started
 
@@ -54,9 +55,6 @@ foreach (MarkdownBlock block in model.Blocks)
 - `MarkdownRenderTheme` holds fonts, sizes, colors, and layout limits as plain values, and
   `MarkdownRenderOptions` holds the interaction switches, the hyperlink openers, and the logger. Neither
   names a toolkit type, so a host that targets every binding builds each once.
-- `ChatTranscript` models a conversation whose answer streams in chunks, and `StreamedMarkdown` splits the
-  streamed text into blocks so a view renders a closed block once and only the last block again, and renders a
-  completed message that defines a footnote or a link reference as one document.
 
 The [Markdown guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md) owns the
 rendering behavior.

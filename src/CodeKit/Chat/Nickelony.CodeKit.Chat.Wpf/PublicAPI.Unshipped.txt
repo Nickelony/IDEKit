@@ -1,0 +1,26 @@
+#nullable enable
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.ChatTranscriptView() -> void
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.CodeBlockHooks.get -> Nickelony.CodeKit.Chat.ChatCodeBlockHooks!
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.CodeBlockHooks.set -> void
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.IsFollowingTail.get -> bool
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Labels.get -> Nickelony.CodeKit.Chat.ChatTranscriptLabels!
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Labels.set -> void
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.RenderOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.RenderOptions.set -> void
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.ScrollToEnd() -> void
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Transcript.get -> Nickelony.CodeKit.Chat.ChatTranscript?
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Transcript.set -> void
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.MarkdownTheme.set -> void
+override Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.OnApplyTemplate() -> void
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.ChatTranscriptViewBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.ChatTranscriptViewSystemMessageBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.ChatTranscriptViewUserMessageBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.ChatTranscriptViewMessageBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.ChatTranscriptViewMessageBorderThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.ChatTranscriptViewMessageCornerRadius.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.ChatTranscriptViewMessagePadding.get -> System.Windows.ComponentResourceKey!
+Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Chat.Wpf.ChatResourceKeys.LightThemeUri.get -> System.Uri!

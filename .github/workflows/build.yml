@@ -91,6 +91,7 @@ jobs:
           dotnet build tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Tests
           dotnet build tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests
           dotnet build tests/CodeKit/Markdown/Nickelony.CodeKit.Markdown.Tests
+          dotnet build tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Tests
           dotnet build tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests
           dotnet build tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests
@@ -250,6 +251,10 @@ jobs:
       - name: Test Markdown
         if: success() || failure()
         run: dotnet test tests/CodeKit/Markdown/Nickelony.CodeKit.Markdown.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Chat
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test TextMate
         if: success() || failure()

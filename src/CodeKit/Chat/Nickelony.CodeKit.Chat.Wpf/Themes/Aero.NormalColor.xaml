@@ -1,0 +1,2 @@
+<!-- Empty on purpose: without it WPF falls back to Classic.xaml on a normal desktop, which is for high contrast only. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />

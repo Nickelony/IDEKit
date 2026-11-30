@@ -14,6 +14,7 @@ using AvalonDock.Themes;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using Microsoft.Win32;
+using Nickelony.CodeKit.Chat.Wpf;
 using Nickelony.CodeKit.Documents.Views.Docking;
 using Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 using Nickelony.CodeKit.Documents.Views.Layout;
@@ -513,6 +514,7 @@ internal sealed class SampleWindow : Window
 		ApplyVariant(application, EditorResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Editor.Wpf"));
 		ApplyVariant(application, LanguageFeaturesResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.LanguageFeatures.Wpf"));
 		ApplyVariant(application, MarkdownResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Markdown.Wpf"));
+		ApplyVariant(application, ChatResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Chat.Wpf"));
 		ApplyVariant(application, DocumentViewsResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Wpf"));
 		ApplyVariant(application, EditorAvalonDockResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf"));
 		ApplyVariant(application, ColorPickerResourceKeys.DarkThemeUri, ClassicUri("Nickelony.Toolkit.ColorPicker.Wpf"));

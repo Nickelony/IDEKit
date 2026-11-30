@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Engine-neutral chat transcript model: the messages of a conversation, their tool calls and states, and the streamed Markdown that splits an answer into blocks while it arrives, for Nickelony.CodeKit.Chat.Wpf and Nickelony.CodeKit.Chat.Avalonia.</Description>
+		<PackageTags>text-editor;editor;chat;transcript;streaming;agent;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Chat.Tests" />
+	</ItemGroup>
+</Project>

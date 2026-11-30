@@ -1,6 +1,12 @@
 <Solution>
 	<Folder Name="/src/" />
 
+	<Folder Name="/src/CodeKit/Chat/">
+		<Project Path="src/CodeKit/Chat/Nickelony.CodeKit.Chat.Avalonia/Nickelony.CodeKit.Chat.Avalonia.csproj" />
+		<Project Path="src/CodeKit/Chat/Nickelony.CodeKit.Chat.Wpf/Nickelony.CodeKit.Chat.Wpf.csproj" />
+		<Project Path="src/CodeKit/Chat/Nickelony.CodeKit.Chat/Nickelony.CodeKit.Chat.csproj" />
+	</Folder>
+
 	<Folder Name="/src/CodeKit/Documents/">
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.csproj" />
@@ -191,6 +197,12 @@
 
 	<Folder Name="/tests/">
 		<Project Path="tests/Nickelony.Repository.Tests/Nickelony.Repository.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/CodeKit/Chat/">
+		<Project Path="tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Avalonia.Tests/Nickelony.CodeKit.Chat.Avalonia.Tests.csproj" />
+		<Project Path="tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Tests/Nickelony.CodeKit.Chat.Tests.csproj" />
+		<Project Path="tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Wpf.Tests/Nickelony.CodeKit.Chat.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/CodeKit/Documents/">

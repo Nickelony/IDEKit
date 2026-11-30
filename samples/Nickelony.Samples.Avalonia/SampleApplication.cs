@@ -7,6 +7,7 @@ using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Dock.Avalonia.Themes.Fluent;
+using Nickelony.CodeKit.Chat.Avalonia;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia;
@@ -44,6 +45,10 @@ internal sealed class SampleApplication : Application
 
 		Uri markdownThemeUri = MarkdownResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(markdownThemeUri) { Source = markdownThemeUri });
+
+		// The chat transcript is a lookless control too.
+		Uri chatThemeUri = ChatResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(chatThemeUri) { Source = chatThemeUri });
 
 		// The change review panel is a lookless control, so the application adds its theme once.
 		Uri documentViewsThemeUri = DocumentViewsResourceKeys.ThemeUri;

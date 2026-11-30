@@ -63,9 +63,6 @@ activation into the host.
   theme variant of whatever shows it without a new render. An Avalonia host adds
   `MarkdownResourceKeys.ThemeUri` to the styles of its application once, and a color that the theme sets is an
   explicit override.
-- `ChatTranscriptView` is a lookless control whose messages refer to the same keys and to the keys that start
-  with `ChatTranscriptView`, so a switch of the variant restyles every message on show without a new render. A
-  transcript without the include draws no look and logs one warning that names the address to include.
 - Avalonia has no document model, so the neutral content model is emitted as native controls (the
   standalone `CreateContentTree` returns a block panel); rendering is passive by default, and
   `AllowContentInteraction` and `AllowCodeBlockSelection` opt in.
