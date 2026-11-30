@@ -11,8 +11,14 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <remarks>
 /// <para>
 /// A process is named by its identifier and its start time, so an identifier that the system gave to another process
-/// in between is left alone. On Linux the table of processes is read from <c>/proc</c>, and on macOS from one call of
-/// <c>ps</c>.
+/// in between is left alone. On Linux the table of processes is read from <c>/proc</c>, and on macOS from <c>ps</c>, which the
+/// stop calls once for its listing and the end calls up to four times. The call sets <c>LC_ALL</c> to <c>C</c> and <c>TZ</c> to
+/// <c>UTC</c>; whether <c>ps</c> honors <c>TZ</c> for the start time is unverified, so the order of two start times can still
+/// turn at the end of daylight saving time.
+/// </para>
+/// <para>
+/// The listing is taken once, when the stop is requested, so a child that the process forks later and leaves behind is not
+/// listed.
 /// </para>
 /// <para>
 /// The end follows the tree kill of the process API of .NET on Unix: it stops each process that is still the same,
@@ -56,34 +62,41 @@ internal static class PosixProcessTree
 		if (entries.Count == 0)
 			return;
 
+		// Every process that is stopped is ended in the finally, whatever fails after the first stop, because a stopped process that
+		// nothing ends stays stopped with its pipes, files and locks.
+		List<DescendantEntry> targets = [];
+
 		try
 		{
 			Dictionary<int, TableRow> table = ReadTable().ToDictionary(row => row.ProcessId);
-			List<DescendantEntry> live = [.. entries.Where(entry => table.TryGetValue(entry.ProcessId, out TableRow row) && row.StartToken == entry.StartToken)];
 
-			foreach (DescendantEntry entry in live)
+			targets.AddRange(entries.Where(entry => table.TryGetValue(entry.ProcessId, out TableRow row) && row.StartToken == entry.StartToken));
+
+			foreach (DescendantEntry entry in targets)
 				_ = PosixStopInterop.TryPause(entry.ProcessId);
 
 			for (int round = 0; round < MaxRelistRounds; round++)
 			{
-				HashSet<int> known = [.. live.Select(entry => entry.ProcessId)];
+				HashSet<int> known = [.. targets.Select(entry => entry.ProcessId)];
 				List<DescendantEntry> added = Descendants(ReadTable(), known, [.. known], minimumStart: null);
 
 				if (added.Count == 0)
 					break;
 
+				targets.AddRange(added);
+
 				foreach (DescendantEntry entry in added)
 					_ = PosixStopInterop.TryPause(entry.ProcessId);
-
-				live.AddRange(added);
 			}
-
-			for (int i = live.Count - 1; i >= 0; i--)
-				_ = PosixStopInterop.TryEnd(live[i].ProcessId);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or Win32Exception)
 		{
-			// The table cannot be read, so the descendants stay where the process API left them.
+			// A listing that fails ends the rounds, and the processes found so far are ended below.
+		}
+		finally
+		{
+			for (int i = targets.Count - 1; i >= 0; i--)
+				_ = PosixStopInterop.TryEnd(targets[i].ProcessId);
 		}
 	}
 
@@ -173,6 +186,11 @@ internal static class PosixProcessTree
 	private static List<TableRow> ReadPs()
 	{
 		var startInfo = new ProcessStartInfo("ps", "-axo pid=,ppid=,lstart=") { RedirectStandardOutput = true, UseShellExecute = false };
+
+		// The C locale prints the date in the form that StartOrder reads, and a UTC clock keeps the order of two times from turning at the
+		// end of daylight saving time, where ps honors TZ.
+		startInfo.Environment["LC_ALL"] = "C";
+		startInfo.Environment["TZ"] = "UTC";
 
 		using Process ps = Process.Start(startInfo) ?? throw new InvalidOperationException("ps did not start.");
 
