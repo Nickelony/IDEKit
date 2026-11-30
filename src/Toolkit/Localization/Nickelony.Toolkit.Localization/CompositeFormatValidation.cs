@@ -146,4 +146,51 @@ public static class CompositeFormatValidation
 
 		return value;
 	}
+
+	/// <summary>
+	/// Returns the text when every form of it is a composite format string that the call site can fill.
+	/// </summary>
+	/// <param name="value">The plural text to validate.</param>
+	/// <param name="parameterName">The parameter or property name reported by the exception.</param>
+	/// <param name="argumentCount">
+	/// The number of arguments the call site formats a form with, the count included, which is <c>{0}</c>; a form may use
+	/// fewer, and an index at or past this count is refused.
+	/// </param>
+	/// <returns><paramref name="value"/>, unchanged.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="value"/> or <paramref name="parameterName"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="argumentCount"/> is less than one.</exception>
+	/// <exception cref="ArgumentException">
+	/// A form is no composite format string, or it names an index that the call site does not supply; the message names
+	/// the form.
+	/// </exception>
+	/// <remarks>
+	/// Each form is checked as <see cref="Require(string, string, int)"/> checks a single text.
+	/// </remarks>
+	public static PluralText RequirePlural(PluralText value, string parameterName, int argumentCount)
+	{
+		ArgumentNullException.ThrowIfNull(value);
+		ArgumentNullException.ThrowIfNull(parameterName);
+
+		ArgumentOutOfRangeException.ThrowIfLessThan(argumentCount, 1);
+
+		foreach ((string form, string text) in value.GetForms())
+		{
+			try
+			{
+				_ = Require(text, parameterName, argumentCount);
+			}
+			catch (ArgumentException exception)
+			{
+				throw new ArgumentException(
+					$"The '{form}' form is no composite format string that its call site can fill with {argumentCount} argument(s).",
+					parameterName,
+					exception
+				);
+			}
+		}
+
+		return value;
+	}
 }

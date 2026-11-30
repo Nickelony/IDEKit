@@ -1741,21 +1741,6 @@ additive. The order of a plugin tier against the host's tiers needs one stated r
 Done when a tier added at run time takes a chord whose host tier cannot run, its removal restores the host's
 command, and the guide states the order rule.
 
-### LOC-1 - Word the count of an item in the plural forms of a language
-**Value 35 · M · feature · trigger-gated · Nickelony.Toolkit.Localization**
-
-Trigger: a host that translates into a language with more than one plural form, such as Polish.
-
-A text that holds a count is one composite format string, so it cannot follow a language whose plural form depends on
-the number. The texts are `CopyItemsLabelFormat`, `MoveItemsLabelFormat`, `DeleteItemsLabelFormat` and
-`ItemCountFormat` of `FileOperationMessages`, `ItemCountFormat` of `DragOptions`, `UnsavedManyFormat` of
-`DocumentFileOperationMessages`, and `PendingStatusFormat` of `ChangeReviewLabels`. `Nickelony.Toolkit.Localization`
-selects a CLDR plural form for a key, but a record cannot take one. A `Func<int, string>` beside each format doubles
-the members of every record, so one design settles the shape for all of them: a plural-forms value, or a hook that
-takes the count, with the plural rule of the host's language.
-
-Done when a host words each count in a language with three plural forms, and no text is wrong for some number.
-
 ### TEST-1 - Find the race of the refreshed code-action menu tests under a full run
 **Value 30 · S · test · trigger-gated · Nickelony.CodeKit.LanguageFeatures.Wpf.Tests**
 

@@ -202,9 +202,14 @@ and the restore button again while the panel is shown:
 panel.Labels = ChangeReviewLabels.Default with
 {
     AcceptAllCaption = localizer["Review.AcceptAll"],
-    PendingStatusFormat = localizer["Review.Pending"], // "{0} change(s) to review in {1} file(s)." in English
+    PendingChangesFormat = localizer.GetPluralText("Review.PendingChanges"), // "{0} change(s) to review" in English
+    PendingFilesFormat = localizer.GetPluralText("Review.PendingFiles"),     // "in {0} file(s)" in English
 };
 ```
+
+The status sentence of pending changes counts two things, so `PendingChangesFormat` and `PendingFilesFormat` are plural
+texts of their own, and `PendingStatusFormat` joins their results as `{0} {1}.`, so each count takes the form of its
+own number.
 
 `InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it,
 so the user decides in the text itself:

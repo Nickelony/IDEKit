@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Localization;
+
 namespace Nickelony.Toolkit.DragAndDrop.Tests;
 
 [TestClass]
@@ -31,7 +33,7 @@ public sealed class TransferEffectResolverTests
 	[TestMethod]
 	public void ANewOptionsRecord_CopiesWithTheKeyOfThePlatformWhateverItOverrides()
 	{
-		DragOptions overridden = new() { ItemCountFormat = "{0} things" };
+		DragOptions overridden = new() { ItemCountFormat = new PluralText("{0} things") };
 
 		Assert.AreEqual(DragOptions.GetCopyModifier(OperatingSystem.IsMacOS()), overridden.CopyModifier);
 		Assert.AreEqual(DragOptions.Default.CopyModifier, overridden.CopyModifier);

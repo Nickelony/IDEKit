@@ -58,7 +58,7 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.M
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.MoveReplacesDocumentFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedFormat.get -> string!
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedFormat.init -> void
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedManyFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedManyFormat.get -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedManyFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.DocumentFileOperationParticipant(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? hooks = null, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? messages = null) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DocumentWritableFileTreeFileSystem(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem? inner = null, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? messages = null) -> void

@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.Localization;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIA
@@ -55,7 +56,8 @@ public sealed class ChangeReviewPanelTests
 		PreviousChangeCaption = "_Vorherige",
 		NextChangeCaption = "_Naechste",
 		NoChangeStatus = "Nichts mehr zu pruefen.",
-		PendingStatusFormat = "{0} Aenderung(en) in {1} Datei(en).",
+		PendingChangesFormat = new PluralText("{0} Aenderungen") { One = "{0} Aenderung" },
+		PendingFilesFormat = new PluralText("in {0} Dateien") { One = "in {0} Datei" },
 		RebasedStatusFormat = "Eine Datei hat sich geaendert. {0}",
 		DocumentClosedStatusFormat = "Eine Datei wurde geschlossen. {0}",
 		FailureFormat = "Pruefung fehlgeschlagen: {0}",
@@ -455,13 +457,46 @@ public sealed class ChangeReviewPanelTests
 			panel.Session = host.Session;
 
 			Assert.AreEqual("_Angenommenes zuruecknehmen", panel.RestorePart!.Content);
-			Assert.AreEqual("3 Aenderung(en) in 2 Datei(en).", panel.StatusText);
+			Assert.AreEqual("3 Aenderungen in 2 Dateien.", panel.StatusText);
 
 			host.Type(host.First, "zero\n" + FirstText);
 
 			panel.RefreshAsync().GetAwaiter().GetResult();
 
 			Assert.StartsWith("Eine Datei hat sich geaendert. ", panel.StatusText);
+		}
+	}
+
+	[TestMethod]
+	public void Labels_WithPluralForms_WordTheCountsOfTheStatusInTheFormOfEachCount()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		ChangeReviewLabels polish = ChangeReviewLabels.Default with
+		{
+			PendingChangesFormat = new PluralText("{0} zmiany do przejrzenia (inna liczba)")
+			{
+				One = "{0} zmiana do przejrzenia",
+				Few = "{0} zmiany do przejrzenia",
+				Many = "{0} zmian do przejrzenia",
+				Language = "pl",
+			},
+			PendingFilesFormat = new PluralText("w {0} plikach (inna liczba)")
+			{
+				One = "w {0} pliku",
+				Few = "w {0} plikach",
+				Many = "w {0} plikow",
+				Language = "pl",
+			},
+		};
+
+		var panel = new ChangeReviewPanel { Labels = polish };
+
+		using (TestHost.Realize(panel))
+		{
+			panel.Session = host.Session;
+
+			Assert.AreEqual("3 zmiany do przejrzenia w 2 plikach.", panel.StatusText);
 		}
 	}
 

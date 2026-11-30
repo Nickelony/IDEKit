@@ -6,7 +6,8 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
 /// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no composite format
-/// or that names an argument past the ones its call supplies. A caption may mark an access key with an underscore.
+/// or that names an argument past the ones its call supplies. A text that holds a count is a
+/// <see cref="PluralText"/>, whose forms are checked the same way. A caption may mark an access key with an underscore.
 /// </remarks>
 public sealed record ChangeReviewLabels
 {
@@ -18,7 +19,9 @@ public sealed record ChangeReviewLabels
 	private string _previousChangeCaption = "_Previous change";
 	private string _nextChangeCaption = "_Next change";
 	private string _noChangeStatus = "No change is left to review.";
-	private string _pendingStatusFormat = "{0} change(s) to review in {1} file(s).";
+	private PluralText _pendingChangesFormat = new("{0} change(s) to review");
+	private PluralText _pendingFilesFormat = new("in {0} file(s)");
+	private string _pendingStatusFormat = "{0} {1}.";
 	private string _rebasedStatusFormat = "A file changed, so the review was recomputed. {0}";
 	private string _blockedStatusFormat = "A file has edits that are not published yet, so nothing changed. {0}";
 	private string _failedStatusFormat = "The store refused the change. {0}";
@@ -104,15 +107,47 @@ public sealed record ChangeReviewLabels
 	}
 
 	/// <summary>
-	/// The composite format of the status sentence of a review with pending changes; defaults to <c>{0} change(s) to
-	/// review in {1} file(s).</c>.
+	/// The plural forms of the part of the status sentence that counts the pending changes; defaults to <c>{0} change(s)
+	/// to review</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
+	/// </exception>
+	/// <remarks><c>{0}</c> is the number of pending hunks, which picks the form.</remarks>
+	public PluralText PendingChangesFormat
+	{
+		get => _pendingChangesFormat;
+		init => _pendingChangesFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(PendingChangesFormat)), nameof(PendingChangesFormat), 1);
+	}
+
+	/// <summary>
+	/// The plural forms of the part of the status sentence that counts the files with a pending change; defaults to
+	/// <c>in {0} file(s)</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
+	/// </exception>
+	/// <remarks><c>{0}</c> is the number of files that still have a pending change, which picks the form.</remarks>
+	public PluralText PendingFilesFormat
+	{
+		get => _pendingFilesFormat;
+		init => _pendingFilesFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(PendingFilesFormat)), nameof(PendingFilesFormat), 1);
+	}
+
+	/// <summary>
+	/// The composite format of the status sentence of a review with pending changes; defaults to <c>{0} {1}.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
 	/// </exception>
 	/// <remarks>
-	/// <c>{0}</c> is the number of pending hunks, and <c>{1}</c> is the number of files that still have one.
+	/// <c>{0}</c> is the text of <see cref="PendingChangesFormat"/>, and <c>{1}</c> is the text of
+	/// <see cref="PendingFilesFormat"/>, so a language words each count in its own plural form.
 	/// </remarks>
 	public string PendingStatusFormat
 	{

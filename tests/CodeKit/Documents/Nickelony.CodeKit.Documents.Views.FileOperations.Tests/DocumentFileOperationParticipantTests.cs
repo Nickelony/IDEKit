@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.FileOperations;
+using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
@@ -32,7 +33,7 @@ public sealed class DocumentFileOperationParticipantTests
 		DocumentFileOperationMessages messages = DocumentFileOperationMessages.Default with
 		{
 			UnsavedFormat = "\"{0}\" ist nicht gespeichert.",
-			UnsavedManyFormat = "\"{0}\" und {1} weitere sind nicht gespeichert.",
+			UnsavedManyFormat = new PluralText("\"{1}\" und {0} weitere sind nicht gespeichert."),
 		};
 
 		await using DocumentFileTestHost host = new(messages: messages);
@@ -102,7 +103,37 @@ public sealed class DocumentFileOperationParticipantTests
 
 		string? refusal = await host.Participant.PrepareAsync(Delete(Path.Combine(host.Folder, "lib")), CancellationToken.None);
 
-		Assert.AreEqual("\"a.txt\" and 1 more documents have unsaved changes.", refusal);
+		Assert.AreEqual("\"a.txt\" and 1 more document has unsaved changes.", refusal);
+	}
+
+	[TestMethod]
+	public async Task Prepare_OfSeveralUnsavedDocumentsInAPluralLanguage_PicksTheFormOfTheCountOfTheRest()
+	{
+		DocumentFileOperationMessages messages = DocumentFileOperationMessages.Default with
+		{
+			UnsavedManyFormat = new PluralText("\"{1}\" i {0} innych dokumentow ma niezapisane zmiany.")
+			{
+				One = "\"{1}\" i {0} inny dokument ma niezapisane zmiany.",
+				Few = "\"{1}\" i {0} inne dokumenty maja niezapisane zmiany.",
+				Language = "pl",
+			},
+		};
+
+		await using DocumentFileTestHost host = new(messages: messages);
+
+		string first = host.Write(Path.Combine("lib", "a.txt"), "a");
+		string second = host.Write(Path.Combine("lib", "b.txt"), "b");
+		string third = host.Write(Path.Combine("lib", "c.txt"), "c");
+
+		foreach (string path in new[] { first, second, third })
+		{
+			await host.OpenAsync(path);
+			await host.MakeUnsavedAsync(path, "changed");
+		}
+
+		string? refusal = await host.Participant.PrepareAsync(Delete(Path.Combine(host.Folder, "lib")), CancellationToken.None);
+
+		Assert.AreEqual("\"a.txt\" i 2 inne dokumenty maja niezapisane zmiany.", refusal);
 	}
 
 	[TestMethod]

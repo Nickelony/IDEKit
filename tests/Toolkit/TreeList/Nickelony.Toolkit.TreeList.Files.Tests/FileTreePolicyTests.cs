@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Localization;
+
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
 [TestClass]
@@ -297,7 +299,7 @@ public sealed class FileTreePolicyTests
 		FileOperationMessages messages = FileOperationMessages.Default with
 		{
 			CopyHintFormat = "{0} nach {1} kopieren",
-			ItemCountFormat = "{0} Elemente",
+			ItemCountFormat = new PluralText("{0} Elemente"),
 		};
 
 		foreach ((string[] paths, string hint) in new (string[], string)[]
@@ -321,6 +323,42 @@ public sealed class FileTreePolicyTests
 
 			Assert.AreEqual(hint, host.Coordinator.State.Hint);
 		}
+	}
+
+	[TestMethod]
+	[DataRow(2, "2 elementy nach target kopieren")]
+	[DataRow(5, "5 elementow nach target kopieren")]
+	[DataRow(22, "22 elementy nach target kopieren")]
+	public void Decide_WithPluralForms_WordsTheHintInTheFormOfTheCountOfItems(int count, string hint)
+	{
+		FileOperationMessages messages = FileOperationMessages.Default with
+		{
+			CopyHintFormat = "{0} nach {1} kopieren",
+			ItemCountFormat = new PluralText("{0} elementu")
+			{
+				One = "{0} element",
+				Few = "{0} elementy",
+				Many = "{0} elementow",
+				Language = "pl",
+			},
+		};
+
+		string[] paths = [.. Enumerable.Range(0, count).Select(index => "C:\\outside\\file" + index + ".txt")];
+
+		using FileTreeTestHost host = new(messages: messages);
+		_ = host.Tree.AddFolder("target");
+		host.Source.Refresh();
+
+		_ = host.Coordinator.HandleDragOver(
+			ExternalFiles(paths),
+			hit: Over(0),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy | TransferEffects.Move,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		Assert.AreEqual(hint, host.Coordinator.State.Hint);
 	}
 
 	[TestMethod]

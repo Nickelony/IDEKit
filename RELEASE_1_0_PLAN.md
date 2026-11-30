@@ -1103,8 +1103,9 @@ renamed or moved public member joins the break list of 10.4.
   name of the argument), stated in the localization guide; the reader skips an ordinal or select object whole,
   ignores `$comment` and the root `$schema`, ignores and reports any other marker, and reports each skipped
   object as `UnsupportedMarker`. The record question: a record text that holds a count takes cardinal forms only,
-  so LOC-1 adds a cardinal plural-text value and an ordinal or select text of a record would be a value type of
-  its own, additive later.
+  so LOC-1 added the cardinal `PluralText` (the count is `{0}`, `Other` is required, and `Localizer.GetPluralText`
+  builds one from a language file), and an ordinal or select text of a record would be a value type of its own,
+  additive later.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio

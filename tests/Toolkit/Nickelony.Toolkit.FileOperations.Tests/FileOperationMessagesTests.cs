@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.Toolkit.FileOperations.Tests;
 
@@ -9,6 +10,11 @@ public sealed class FileOperationMessagesTests
 	private static readonly PropertyInfo[] s_texts =
 	[
 		.. typeof(FileOperationMessages).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.PropertyType == typeof(string)),
+	];
+
+	private static readonly PropertyInfo[] s_pluralTexts =
+	[
+		.. typeof(FileOperationMessages).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.PropertyType == typeof(PluralText)),
 	];
 
 	[TestMethod]
@@ -55,10 +61,7 @@ public sealed class FileOperationMessagesTests
 			("RenameToLabelFormat", "Rename {0} to {1}"),
 			("CopyItemLabelFormat", "Copy {0}"),
 			("MoveItemLabelFormat", "Move {0}"),
-			("CopyItemsLabelFormat", "Copy {0} items"),
-			("MoveItemsLabelFormat", "Move {0} items"),
 			("DeleteItemLabelFormat", "Delete {0}"),
-			("DeleteItemsLabelFormat", "Delete {0} items"),
 			("UndoLabelFormat", "Undo {0}"),
 			("ItemGoneFormat", "\"{0}\" is gone."),
 			("AlreadyExistsFormat", "\"{0}\" already exists."),
@@ -76,7 +79,6 @@ public sealed class FileOperationMessagesTests
 			("DropIntoSameFolder", "The items are in this folder already."),
 			("CopyHintFormat", "Copy {0} to {1}"),
 			("MoveHintFormat", "Move {0} to {1}"),
-			("ItemCountFormat", "{0} items"),
 			("OperationIncomplete", "The operation did not complete."),
 			("TransferPartial", "Some items were not transferred."),
 		];
@@ -85,6 +87,55 @@ public sealed class FileOperationMessagesTests
 
 		foreach ((string name, string text) in expected)
 			Assert.AreEqual(text, (string?)typeof(FileOperationMessages).GetProperty(name)!.GetValue(FileOperationMessages.Default), name);
+	}
+
+	[TestMethod]
+	public void Default_HoldsTheEnglishFormsOfEveryTextThatCountsItems()
+	{
+		(string Name, string One, string Other)[] expected =
+		[
+			("CopyItemsLabelFormat", "Copy 1 item", "Copy 2 items"),
+			("MoveItemsLabelFormat", "Move 1 item", "Move 2 items"),
+			("DeleteItemsLabelFormat", "Delete 1 item", "Delete 2 items"),
+			("ItemCountFormat", "1 item", "2 items"),
+		];
+
+		Assert.HasCount(expected.Length, s_pluralTexts, "Every plural text of the record is pinned here, so a new one needs a row.");
+
+		foreach ((string name, string one, string other) in expected)
+		{
+			var text = (PluralText)typeof(FileOperationMessages).GetProperty(name)!.GetValue(FileOperationMessages.Default)!;
+
+			Assert.AreEqual(one, text.Format(1, CultureInfo.InvariantCulture), name);
+			Assert.AreEqual(other, text.Format(2, CultureInfo.InvariantCulture), name);
+		}
+	}
+
+	[TestMethod]
+	public void PluralTexts_AssignedNull_AreRejected()
+	{
+		foreach (PropertyInfo text in s_pluralTexts)
+		{
+			Exception? failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(CreateInstance(), null)).InnerException;
+
+			Assert.IsInstanceOfType<ArgumentNullException>(failure, text.Name);
+		}
+	}
+
+	[TestMethod]
+	public void PluralTexts_WithAFormThatIsNoCompositeFormat_AreRejected()
+	{
+		foreach (PropertyInfo text in s_pluralTexts)
+		{
+			Exception? failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(CreateInstance(), new PluralText("{0"))).InnerException;
+
+			Assert.IsInstanceOfType<ArgumentException>(failure, text.Name);
+			Assert.IsNotInstanceOfType<ArgumentNullException>(failure, text.Name);
+
+			failure = Assert.ThrowsExactly<TargetInvocationException>(() => text.SetValue(CreateInstance(), new PluralText("{0}") { Many = "{1}" })).InnerException;
+
+			Assert.IsInstanceOfType<ArgumentException>(failure, text.Name);
+		}
 	}
 
 	[TestMethod]
@@ -141,10 +192,10 @@ public sealed class FileOperationMessagesTests
 	[TestMethod]
 	public void With_ReplacesOnlyTheTextsItNames()
 	{
-		FileOperationMessages messages = FileOperationMessages.Default with { BlankName = "Leer", MoveItemsLabelFormat = "{0} Elemente verschieben" };
+		FileOperationMessages messages = FileOperationMessages.Default with { BlankName = "Leer", MoveItemsLabelFormat = new PluralText("{0} Elemente verschieben") };
 
 		Assert.AreEqual("Leer", messages.BlankName);
-		Assert.AreEqual("{0} Elemente verschieben", messages.MoveItemsLabelFormat);
+		Assert.AreEqual("{0} Elemente verschieben", messages.MoveItemsLabelFormat.Other);
 		Assert.AreEqual(FileOperationMessages.Default.NulCharacter, messages.NulCharacter);
 		Assert.AreEqual("A name must contain a character other than a space.", FileOperationMessages.Default.BlankName);
 	}

@@ -109,7 +109,7 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 		{
 			0 => null,
 			1 => string.Format(CultureInfo.CurrentCulture, _messages.UnsavedFormat, unsaved[0]),
-			_ => string.Format(CultureInfo.CurrentCulture, _messages.UnsavedManyFormat, unsaved[0], unsaved.Count - 1),
+			_ => _messages.UnsavedManyFormat.Format(unsaved.Count - 1, CultureInfo.CurrentCulture, unsaved[0]),
 		};
 	}
 }

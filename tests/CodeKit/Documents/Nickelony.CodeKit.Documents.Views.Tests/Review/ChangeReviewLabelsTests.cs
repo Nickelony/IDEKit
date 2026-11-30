@@ -1,4 +1,6 @@
+using System.Globalization;
 using Nickelony.CodeKit.Documents.Views.Review;
+using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -20,7 +22,9 @@ public sealed class ChangeReviewLabelsTests
 			("_Previous change", labels.PreviousChangeCaption),
 			("_Next change", labels.NextChangeCaption),
 			("No change is left to review.", labels.NoChangeStatus),
-			("{0} change(s) to review in {1} file(s).", labels.PendingStatusFormat),
+			("{0} change(s) to review", labels.PendingChangesFormat.Other),
+			("in {0} file(s)", labels.PendingFilesFormat.Other),
+			("{0} {1}.", labels.PendingStatusFormat),
 			("A file changed, so the review was recomputed. {0}", labels.RebasedStatusFormat),
 			("A file has edits that are not published yet, so nothing changed. {0}", labels.BlockedStatusFormat),
 			("The store refused the change. {0}", labels.FailedStatusFormat),
@@ -31,6 +35,17 @@ public sealed class ChangeReviewLabelsTests
 
 		foreach ((string expected, string actual) in texts)
 			Assert.AreEqual(expected, actual);
+	}
+
+	[TestMethod]
+	public void Default_PendingTexts_ComposeTheEnglishStatusSentence()
+	{
+		ChangeReviewLabels labels = ChangeReviewLabels.Default;
+
+		string changes = labels.PendingChangesFormat.Format(3, CultureInfo.InvariantCulture);
+		string files = labels.PendingFilesFormat.Format(2, CultureInfo.InvariantCulture);
+
+		Assert.AreEqual("3 change(s) to review in 2 file(s).", string.Format(CultureInfo.InvariantCulture, labels.PendingStatusFormat, changes, files));
 	}
 
 	[TestMethod]
@@ -49,6 +64,8 @@ public sealed class ChangeReviewLabelsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { AutomationName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { NoChangeStatus = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingStatusFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { FailureFormat = null! });
 	}
 
@@ -56,6 +73,8 @@ public sealed class ChangeReviewLabelsTests
 	public void Formats_ThatAreNoCompositeFormat_AreRejected()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingStatusFormat = "{0} of {5}" });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = new PluralText("{0} Aenderungen") { Few = "{1}" } });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = new PluralText("in {0 Dateien") });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { RebasedStatusFormat = "{0" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "{name}" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "Fehler {1}" });

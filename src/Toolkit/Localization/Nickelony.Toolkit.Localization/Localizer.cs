@@ -208,19 +208,8 @@ public sealed class Localizer : INotifyPropertyChanged
 		ArgumentNullException.ThrowIfNull(key);
 
 		string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
-		string pluralLanguage = Language ?? _options.FallbackLanguage ?? "en";
+		string pluralLanguage = GetPluralLanguage();
 		string form = PluralRules.Select(pluralLanguage, count);
-
-		if (!PluralRules.HasRule(pluralLanguage))
-		{
-			Report(
-				new LocalizationIssue(
-					LocalizationIssueKind.MissingPluralRule,
-					$"The language '{pluralLanguage}' has no plural rule, so its counts take the English rule.",
-					Language: pluralLanguage
-				)
-			);
-		}
 
 		string pattern;
 
@@ -242,6 +231,45 @@ public sealed class Localizer : INotifyPropertyChanged
 		named["count"] = count;
 
 		return Fill(key: absoluteKey, pattern, positional: [count], named);
+	}
+
+	/// <summary>Reads the plural forms of a string into a value that a record of texts takes.</summary>
+	/// <param name="key">
+	/// The absolute key of a JSON object whose members are plural forms, as <see cref="GetPlural"/> reads it; a plain
+	/// string becomes the <see cref="PluralText.Other"/> form.
+	/// </param>
+	/// <returns>
+	/// A text whose forms are the strings of the key and whose <see cref="PluralText.Language"/> is the loaded language.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// A form is found through the fallback chain as <see cref="GetPlural"/> finds it, and a form the file lacks takes
+	/// <see cref="PluralText.Other"/>. A key with no <c>other</c> form and no plain string reports a missing key, and
+	/// <see cref="PluralText.Other"/> is then the last segment of the key.
+	/// </para>
+	/// <para>
+	/// A form is a composite format string whose <c>{0}</c> is the count, which the record validates when it takes the
+	/// text. The text fills no named placeholder.
+	/// </para>
+	/// </remarks>
+	public PluralText GetPluralText(string key)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+
+		string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
+		string pluralLanguage = GetPluralLanguage();
+
+		string? Find(string form) => TryGetValue(absoluteKey + "." + form, out string? value, reportMissing: false) ? value : null;
+
+		return new PluralText(Find("other") ?? this[absoluteKey])
+		{
+			Zero = Find("zero"),
+			One = Find("one"),
+			Two = Find("two"),
+			Few = Find("few"),
+			Many = Find("many"),
+			Language = pluralLanguage,
+		};
 	}
 
 	/// <summary>Scopes the keys to a type, as <c>IStringLocalizer&lt;T&gt;</c> does.</summary>
@@ -402,6 +430,25 @@ public sealed class Localizer : INotifyPropertyChanged
 
 			return new Dictionary<string, string>();
 		}
+	}
+
+	// The language whose plural rule picks the forms, which is reported once when it has no rule.
+	private string GetPluralLanguage()
+	{
+		string pluralLanguage = Language ?? _options.FallbackLanguage ?? "en";
+
+		if (!PluralRules.HasRule(pluralLanguage))
+		{
+			Report(
+				new LocalizationIssue(
+					LocalizationIssueKind.MissingPluralRule,
+					$"The language '{pluralLanguage}' has no plural rule, so its counts take the English rule.",
+					Language: pluralLanguage
+				)
+			);
+		}
+
+		return pluralLanguage;
 	}
 
 	private string Fill(string key, string pattern, IReadOnlyList<object?> positional, IReadOnlyDictionary<string, object?>? named)

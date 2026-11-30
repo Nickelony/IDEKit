@@ -43,4 +43,9 @@ public sealed class ScopedLocalizer
 	/// <returns>The string of the form the count selects.</returns>
 	public string GetPlural(string key, long count, IReadOnlyDictionary<string, object?>? arguments = null) =>
 		_localizer.GetPlural(LocalizationScope.Compose(Prefix, key), count, arguments);
+
+	/// <summary>Reads the plural forms of a string into a value that a record of texts takes.</summary>
+	/// <param name="key">The key inside the scope, or an absolute key that starts with <c>~</c>.</param>
+	/// <returns>The text whose forms are the strings of the key.</returns>
+	public PluralText GetPluralText(string key) => _localizer.GetPluralText(LocalizationScope.Compose(Prefix, key));
 }

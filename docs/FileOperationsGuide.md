@@ -192,7 +192,7 @@ var messages = FileOperationMessages.Default with
 {
     BlankName = localizer["Files.BlankName"],
     AlreadyExistsInFolderFormat = localizer["Files.Exists"],       // "\"{0}\" already exists in this folder."
-    MoveItemsLabelFormat = localizer["Files.MoveItems"],           // "Move {0} items"
+    MoveItemsLabelFormat = localizer.GetPluralText("Files.MoveItems"), // the plural forms of "Move {0} items"
     UndoLabelFormat = localizer["Files.Undo"],                     // "Undo {0}"
 };
 
@@ -204,6 +204,10 @@ var service = new FileOperationService(disk, messages: messages);
   count or the message of another failure. A format that is no composite format string, or that names a
   placeholder past the arguments its call supplies, is refused when it is assigned, so a mistyped index never throws
   where the text is shown.
+- **A text that counts items is a `PluralText`.** `CopyItemsLabelFormat`, `MoveItemsLabelFormat`,
+  `DeleteItemsLabelFormat` and `ItemCountFormat` hold one composite format per plural form of the language, so a
+  language with three forms words 2, 5 and 22 items correctly. `{0}` is the count, and `Other` is required. The
+  [localization guide](LocalizationGuide.md#plural-texts-of-a-record) shows how `Localizer.GetPluralText` builds one.
 - **The service shares its record.** The planner, the runner and the undo entries of the service use it, and a
   `FileTreePolicy` over the service reads its hints and rejections from `FileOperationService.Messages`. A standalone
   `FileOperationPlanner` and `FileNamePolicy.Validate` take the record as an argument.
@@ -216,7 +220,8 @@ var service = new FileOperationService(disk, messages: messages);
   operation runs, so an entry keeps the language it was recorded in.
 - **The document adapter has its own record.** `DocumentFileOperationMessages` of
   `Nickelony.CodeKit.Documents.Views.FileOperations` holds the failures of `DocumentWritableFileTreeFileSystem` and
-  the refusals of `DocumentFileOperationParticipant`. The file system defaults its inner file system to the English
-  `LocalWritableFileTreeFileSystem.Instance`, so a host that translates passes
+  the refusals of `DocumentFileOperationParticipant`. Its `UnsavedManyFormat` is a `PluralText` as well, whose `{0}` is
+  the number of the other documents and whose `{1}` is the name of the first. The file system defaults its inner file
+  system to the English `LocalWritableFileTreeFileSystem.Instance`, so a host that translates passes
   `new LocalWritableFileTreeFileSystem(messages)` as the inner file system and its own `DocumentFileOperationMessages`.
 - **A refusal from a participant of the host keeps the host's words.** The result carries that message as it is.

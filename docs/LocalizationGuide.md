@@ -191,7 +191,44 @@ The guide of each control says which record it takes and where the host assigns 
 [find bar](EditorNavigationGuide.md#the-find-bar) and the
 [file operations](FileOperationsGuide.md#translating-the-texts). A host that changes the language assigns the records
 again, and a control that exposes them as a property applies the change while it is shown. A service takes its record at
-construction, so a host creates the service again.
+construction, so a host creates the service again. A text that holds a count is a `PluralText`, as the next section
+says.
+
+## Plural texts of a record
+
+A text that holds a count cannot be one composite format string, because a language such as Polish words 1, 2 and 5
+items in three forms. A record holds a `PluralText` for it: one composite format string per CLDR cardinal form, where
+`{0}` is the count and `Other` is required. `Format(count, culture)` picks the form by the plural rule of the culture,
+or of `PluralText.Language` when it is set, and a form that is not set takes `Other`:
+
+```csharp
+var messages = FileOperationMessages.Default with
+{
+    CopyItemsLabelFormat = new PluralText("Kopiuj {0} elementu")
+    {
+        One = "Kopiuj {0} element",
+        Few = "Kopiuj {0} elementy",
+        Many = "Kopiuj {0} elementow",
+        Language = "pl",
+    },
+};
+```
+
+`Localizer.GetPluralText` builds the same value from a plural object of the language file, and sets `Language` to the
+loaded language, so the forms of a language are never picked by the rule of another one:
+
+```json
+{ "Files": { "CopyItems": { "one": "Kopiuj {0} element", "few": "Kopiuj {0} elementy", "many": "Kopiuj {0} elementow", "other": "Kopiuj {0} elementu" } } }
+```
+
+- **A form writes `{0}` for the count.** `GetPlural` fills `{0}` too, so one file serves both calls. A form that names
+  `{count}` is no composite format of a record, and the record refuses it when it is assigned.
+- **A call may supply more values.** They follow the count from `{1}`, and the member that takes the text documents
+  them, such as the name of a document.
+- **The record validates every form.** `CompositeFormatValidation.RequirePlural` takes the number of arguments the call
+  supplies, the count included, and the refusal names the form.
+- **A text with two counts is two texts.** Each count takes the form of its own number, so a record that words two
+  numbers in one sentence holds one `PluralText` for each and a composite format that joins them.
 
 ## Pseudo-language
 

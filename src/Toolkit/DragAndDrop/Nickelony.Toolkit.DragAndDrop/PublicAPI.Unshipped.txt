@@ -148,7 +148,7 @@ Nickelony.Toolkit.DragAndDrop.DragOptions.DropIntoItselfText.get -> string!
 Nickelony.Toolkit.DragAndDrop.DragOptions.DropIntoItselfText.init -> void
 Nickelony.Toolkit.DragAndDrop.DragOptions.EffectNotAllowedText.get -> string!
 Nickelony.Toolkit.DragAndDrop.DragOptions.EffectNotAllowedText.init -> void
-Nickelony.Toolkit.DragAndDrop.DragOptions.ItemCountFormat.get -> string!
+Nickelony.Toolkit.DragAndDrop.DragOptions.ItemCountFormat.get -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.Toolkit.DragAndDrop.DragOptions.ItemCountFormat.init -> void
 Nickelony.Toolkit.DragAndDrop.DragOptions.NoDropsText.get -> string!
 Nickelony.Toolkit.DragAndDrop.DragOptions.NoDropsText.init -> void
