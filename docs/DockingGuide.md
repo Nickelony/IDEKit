@@ -1,7 +1,7 @@
 # Docking guide
 
-`Nickelony.CodeKit.Documents.Views.Docking` keeps the [editor
-layout](DocumentViewsTabsGuide.md#tabs-and-editor-groups) of `Nickelony.CodeKit.Documents.Views.Layout` and the layout
+`Nickelony.Toolkit.Docking` keeps the [editor
+layout](EditorGroupsGuide.md#tabs-and-editor-groups) of `Nickelony.Toolkit.EditorGroups` and the layout
 of a docking library in step. A host gets
 the floating windows, the drop overlays, and the tool panels of the library, and the layout keeps the pinned
 tabs, the preview tab, the order of use, and the question before unsaved text goes. The layout owns the editor
@@ -100,7 +100,7 @@ document, and a `Keep` answer stops the rest.
 
 ## The Dock adapter
 
-`Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` is the engine package over `Dock.Avalonia` and
+`Nickelony.Toolkit.Docking.Dock.Avalonia` is the engine package over `Dock.Avalonia` and
 `Dock.Model.Avalonia`. `EditorDockPresenter` wires the surface above, and its `Root` control goes into the
 window of the application. The host adds the `DockFluentTheme` of `Dock.Avalonia.Themes.Fluent` to its styles.
 
@@ -146,7 +146,7 @@ window.Content = dock.Root;
 
 ## The AvalonDock adapter
 
-`Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` is the engine package over `Dirkster.AvalonDock`
+`Nickelony.Toolkit.Docking.AvalonDock.Wpf` is the engine package over `Dirkster.AvalonDock`
 5.x. `EditorAvalonDockPresenter` wires the surface above, and its `Root`, the `DockingManager`, goes into the
 window of the application.
 

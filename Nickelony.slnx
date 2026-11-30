@@ -3,11 +3,7 @@
 
 	<Folder Name="/src/CodeKit/Documents/">
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia.csproj" />
-		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.csproj" />
-		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.csproj" />
-		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking/Nickelony.CodeKit.Documents.Views.Docking.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations/Nickelony.CodeKit.Documents.Views.FileOperations.csproj" />
-		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Layout/Nickelony.CodeKit.Documents.Views.Layout.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Wpf/Nickelony.CodeKit.Documents.Views.Wpf.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Nickelony.CodeKit.Documents.Views.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents/Nickelony.CodeKit.Documents.csproj" />
@@ -61,6 +57,7 @@
 	<Folder Name="/src/Toolkit/">
 		<Project Path="src/Toolkit/Nickelony.Toolkit.AtomicFiles/Nickelony.Toolkit.AtomicFiles.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.ColorSpaces/Nickelony.Toolkit.ColorSpaces.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.EditorGroups/Nickelony.Toolkit.EditorGroups.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileAssociation/Nickelony.Toolkit.FileAssociation.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileEnumeration/Nickelony.Toolkit.FileEnumeration.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileOperations/Nickelony.Toolkit.FileOperations.csproj" />
@@ -105,6 +102,12 @@
 		<Project Path="src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia/Nickelony.Toolkit.Dialogs.Avalonia.csproj" />
 		<Project Path="src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf/Nickelony.Toolkit.Dialogs.Wpf.csproj" />
 		<Project Path="src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs/Nickelony.Toolkit.Dialogs.csproj" />
+	</Folder>
+
+	<Folder Name="/src/Toolkit/Docking/">
+		<Project Path="src/Toolkit/Docking/Nickelony.Toolkit.Docking.AvalonDock.Wpf/Nickelony.Toolkit.Docking.AvalonDock.Wpf.csproj" />
+		<Project Path="src/Toolkit/Docking/Nickelony.Toolkit.Docking.Dock.Avalonia/Nickelony.Toolkit.Docking.Dock.Avalonia.csproj" />
+		<Project Path="src/Toolkit/Docking/Nickelony.Toolkit.Docking/Nickelony.Toolkit.Docking.csproj" />
 	</Folder>
 
 	<Folder Name="/src/Toolkit/DragAndDrop/">
@@ -197,12 +200,8 @@
 	<Folder Name="/tests/CodeKit/Documents/">
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Tests/Nickelony.CodeKit.Documents.Tests.csproj" />
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Avalonia.Tests/Nickelony.CodeKit.Documents.Views.Avalonia.Tests.csproj" />
-		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests.csproj" />
-		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests.csproj" />
-		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Tests/Nickelony.CodeKit.Documents.Views.Docking.Tests.csproj" />
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests/Nickelony.CodeKit.Documents.Views.Tests.csproj" />
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations.Tests/Nickelony.CodeKit.Documents.Views.FileOperations.Tests.csproj" />
-		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Layout.Tests/Nickelony.CodeKit.Documents.Views.Layout.Tests.csproj" />
 		<Project Path="tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Wpf.Tests/Nickelony.CodeKit.Documents.Views.Wpf.Tests.csproj" />
 	</Folder>
 
@@ -255,6 +254,7 @@
 	<Folder Name="/tests/Toolkit/">
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests/Nickelony.Toolkit.AtomicFiles.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests/Nickelony.Toolkit.ColorSpaces.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.EditorGroups.Tests/Nickelony.Toolkit.EditorGroups.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests/Nickelony.Toolkit.FileAssociation.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests/Nickelony.Toolkit.FileEnumeration.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileOperations.Tests/Nickelony.Toolkit.FileOperations.Tests.csproj" />
@@ -300,6 +300,12 @@
 		<Project Path="tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia.Tests/Nickelony.Toolkit.Dialogs.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Tests/Nickelony.Toolkit.Dialogs.Tests.csproj" />
 		<Project Path="tests/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf.Tests/Nickelony.Toolkit.Dialogs.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Docking/">
+		<Project Path="tests/Toolkit/Docking/Nickelony.Toolkit.Docking.AvalonDock.Wpf.Tests/Nickelony.Toolkit.Docking.AvalonDock.Wpf.Tests.csproj" />
+		<Project Path="tests/Toolkit/Docking/Nickelony.Toolkit.Docking.Dock.Avalonia.Tests/Nickelony.Toolkit.Docking.Dock.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/Docking/Nickelony.Toolkit.Docking.Tests/Nickelony.Toolkit.Docking.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/DragAndDrop/">

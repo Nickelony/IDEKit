@@ -133,7 +133,7 @@ public sealed partial class LooklessParityGuardTests
 		"WPF-only packages",
 
 		(
-			"Nickelony.CodeKit.Documents.Views.Docking.AvalonDock",
+			"Nickelony.Toolkit.Docking.AvalonDock",
 			"AvalonDock is a WPF library, and the Avalonia dock adapter takes its theme from Dock.Avalonia, so the package has no Avalonia half; its key holder stands in the project and every key is a WPF key."
 		)
 	);

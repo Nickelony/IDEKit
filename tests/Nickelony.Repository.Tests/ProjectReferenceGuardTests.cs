@@ -100,15 +100,15 @@ public sealed class ProjectReferenceGuardTests
 			]
 		),
 
-		("CodeKit.Documents.Views.Layout", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.Windowing"]),
-		("CodeKit.Documents.Views.Docking", ["CodeKit.Documents.Views.Layout", "Toolkit.AsyncCoordination", "Toolkit.Windowing"]),
+		("Toolkit.EditorGroups", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.Windowing"]),
+		("Toolkit.Docking", ["Toolkit.EditorGroups", "Toolkit.AsyncCoordination", "Toolkit.Windowing"]),
 
 		(
-			"CodeKit.Documents.Views.Docking.Dock.Avalonia",
+			"Toolkit.Docking.Dock.Avalonia",
 
 			[
-				"CodeKit.Documents.Views.Docking",
-				"CodeKit.Documents.Views.Layout",
+				"Toolkit.Docking",
+				"Toolkit.EditorGroups",
 				"Toolkit.AsyncCoordination",
 				"Toolkit.Windowing",
 				"Toolkit.Windowing.Avalonia",
@@ -116,8 +116,8 @@ public sealed class ProjectReferenceGuardTests
 		),
 
 		(
-			"CodeKit.Documents.Views.Docking.AvalonDock.Wpf",
-			["CodeKit.Documents.Views.Docking", "CodeKit.Documents.Views.Layout", "Toolkit.AsyncCoordination", "Toolkit.Windowing", "Toolkit.Windowing.Wpf"]
+			"Toolkit.Docking.AvalonDock.Wpf",
+			["Toolkit.Docking", "Toolkit.EditorGroups", "Toolkit.AsyncCoordination", "Toolkit.Windowing", "Toolkit.Windowing.Wpf"]
 		),
 
 		(

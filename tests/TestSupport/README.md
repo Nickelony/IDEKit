@@ -100,10 +100,10 @@ The consequence is that **on such a session the hosted tests drop their coverage
 reports success. On a session with a desktop, they run and assert normally.
 
 The build workflow deselects the `InteractiveWindow` category, so the hosted tests run on a developer machine
-only. Every test of `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests` shows a real floating window
+only. Every test of `Nickelony.Toolkit.Docking.AvalonDock.Wpf.Tests` shows a real floating window
 through its host, so no test of that project is headless-safe and each of its classes carries the category. Run the
 project on a desktop session before a change to the adapter. The tests of the engine-free
-`Nickelony.CodeKit.Documents.Views.Docking.Tests` open no window, so the build workflow runs them.
+`Nickelony.Toolkit.Docking.Tests` open no window, so the build workflow runs them.
 
 A hosted window never holds the real foreground, so a test that needs it active calls
 `TestWindowActivation.Activate`. From then on Windows cannot change that state: a foreground change in another

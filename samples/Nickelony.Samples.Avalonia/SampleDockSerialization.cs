@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
+using Nickelony.Toolkit.Docking.Dock.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 

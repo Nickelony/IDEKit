@@ -14,9 +14,6 @@ using AvalonDock.Themes;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using Microsoft.Win32;
-using Nickelony.CodeKit.Documents.Views.Docking;
-using Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
-using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.CodeKit.Documents.Views.Wpf;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
@@ -26,8 +23,11 @@ using Nickelony.CodeKit.Markdown.Wpf;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using Nickelony.Toolkit.ColorPicker.Wpf;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
+using Nickelony.Toolkit.Docking;
+using Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.DragAndDrop.Wpf;
+using Nickelony.Toolkit.EditorGroups;
 using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
@@ -514,7 +514,7 @@ internal sealed class SampleWindow : Window
 		ApplyVariant(application, LanguageFeaturesResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.LanguageFeatures.Wpf"));
 		ApplyVariant(application, MarkdownResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Markdown.Wpf"));
 		ApplyVariant(application, DocumentViewsResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Wpf"));
-		ApplyVariant(application, EditorAvalonDockResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf"));
+		ApplyVariant(application, EditorAvalonDockResourceKeys.DarkThemeUri, ClassicUri("Nickelony.Toolkit.Docking.AvalonDock.Wpf"));
 		ApplyVariant(application, ColorPickerResourceKeys.DarkThemeUri, ClassicUri("Nickelony.Toolkit.ColorPicker.Wpf"));
 
 		// The tab strip and the tabs follow the keys above. The title bars of the panels, the drop overlays, the frames of the floating windows and the

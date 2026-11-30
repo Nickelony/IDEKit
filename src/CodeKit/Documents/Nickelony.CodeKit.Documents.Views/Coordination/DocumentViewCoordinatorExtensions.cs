@@ -15,7 +15,7 @@ public static class DocumentViewCoordinatorExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The method waits for nothing and reads no view member except <see cref="IDocumentView.HasPendingEdits"/>, so it is
-	/// the <c>hasUnsavedChanges</c> hook of the <c>EditorTabCloser</c> in <c>Nickelony.CodeKit.Documents.Views.Layout</c>:
+	/// the <c>hasUnsavedChanges</c> hook of the <c>EditorTabCloser</c> in <c>Nickelony.Toolkit.EditorGroups</c>:
 	/// <c>new EditorTabCloser(layout, coordinator.HasUnsavedChanges, confirmCloseAsync, dispatcher)</c>.
 	/// </remarks>
 	public static bool HasUnsavedChanges(this IDocumentViewCoordinator coordinator, DocumentUri documentUri)

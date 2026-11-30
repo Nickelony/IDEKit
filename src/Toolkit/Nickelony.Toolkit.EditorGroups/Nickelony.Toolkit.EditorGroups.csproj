@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral layout model of the editor area of an application: the groups of tabs, the splits that arrange them, the floating areas, the close rules that ask the host before unsaved text goes, and the saved state that restores a layout. It names no document store and no editor, so a host that docks panels and documents takes it without the document stack.</Description>
+		<PackageTags>editor-layout;tabs;splits;floating-windows;ui-framework-neutral;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.EditorGroups.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\Windowing\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
+		<ProjectReference Include="..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+	</ItemGroup>
+</Project>

@@ -1,8 +1,8 @@
 using System.IO;
-using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
+using Nickelony.Toolkit.EditorGroups;
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 

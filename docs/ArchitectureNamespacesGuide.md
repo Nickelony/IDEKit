@@ -29,7 +29,7 @@ import the others' types. `PublicTypeBoundGuardTests` counts the public types of
 | `Nickelony.CodeKit.Documents.Views.Editing` | the language-server workspace edit applier |
 | `Nickelony.CodeKit.Documents.Views.History` | the undo history of the documents |
 | `Nickelony.CodeKit.Documents.Views.Synchronization` | the mirror to a language server |
-| `Nickelony.CodeKit.Documents.Views.Layout` | the editor layout of areas, groups and tabs, in its own package |
+| `Nickelony.Toolkit.EditorGroups` | the editor layout of areas, groups and tabs, in its own package |
 | `Nickelony.CodeKit.Documents.Views.Review` | the review of a change |
 | `Nickelony.CodeKit.Markdown` | the host-facing options, theme and pipeline |
 | `Nickelony.CodeKit.Markdown.Model` | the content model |

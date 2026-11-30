@@ -24,7 +24,7 @@ reasons.
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
 | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion popup, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces that the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) lists | `LanguageFeaturesResourceKeys` |
 | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `ChatTranscriptView` and the colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |
-| `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` (WPF only) | The tab strip, the tabs and the menu button of a document pane | `EditorAvalonDockResourceKeys` |
+| `Nickelony.Toolkit.Docking.AvalonDock.Wpf` (WPF only) | The tab strip, the tabs and the menu button of a document pane | `EditorAvalonDockResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys`
 class. Its properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF

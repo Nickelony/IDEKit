@@ -41,10 +41,10 @@
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Files\Nickelony.Toolkit.QuickPick.Files.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.FileOperations\Nickelony.CodeKit.Documents.Views.FileOperations.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Layout\Nickelony.CodeKit.Documents.Views.Layout.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.EditorGroups\Nickelony.Toolkit.EditorGroups.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Wpf\Nickelony.CodeKit.Documents.Views.Wpf.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Docking\Nickelony.CodeKit.Documents.Views.Docking.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf\Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Docking\Nickelony.Toolkit.Docking\Nickelony.Toolkit.Docking.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Docking\Nickelony.Toolkit.Docking.AvalonDock.Wpf\Nickelony.Toolkit.Docking.AvalonDock.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Subprocess\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />

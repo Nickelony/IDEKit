@@ -834,7 +834,7 @@ Done when Ctrl+C copies the caption, the text and the button captions in the win
 WPF and Avalonia, and a focused input still copies its own selection.
 
 ### DOCKING-20 - Name the dock tabs, the auto-hide anchors and the tab close buttons for assistive technology
-**Value 40 · M · feature · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf, Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia**
+**Value 40 · M · feature · Nickelony.Toolkit.Docking.AvalonDock.Wpf, Nickelony.Toolkit.Docking.Dock.Avalonia**
 
 UI Automation reads the tool tabs of AvalonDock as `AvalonDock.Layout.LayoutAnchorable`, its auto-hide anchors as
 `AvalonDock.Controls.LayoutAnchorControl`, and the tab close buttons of Dock.Avalonia as
@@ -1817,7 +1817,7 @@ focus model in which those elements are reused as the list scrolls. Decide that 
 Done when moving the focus with the arrow keys in the Avalonia sample raises a UI Automation focus change that names the row.
 
 ### DOCKING-22 - Confirm the focus return of Dock.Avalonia after a floating window closes
-**Value 30 · S · test · trigger-gated · Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia**
+**Value 30 · S · test · trigger-gated · Nickelony.Toolkit.Docking.Dock.Avalonia**
 
 Trigger: a run of the Avalonia sample with a tool panel that floats into a window of its own.
 
@@ -1830,7 +1830,7 @@ Done when a run of the Avalonia sample shows where the keyboard focus stands aft
 presenter and a test return it to the editor if it is lost.
 
 ### DOCKING-21 - Clear the remembered activation of a floating window when its close is canceled
-**Value 25 · S · feature · trigger-gated · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf**
+**Value 25 · S · feature · trigger-gated · Nickelony.Toolkit.Docking.AvalonDock.Wpf**
 
 Trigger: a host that keeps a floating window open at the unsaved prompt and reports the focus moving.
 

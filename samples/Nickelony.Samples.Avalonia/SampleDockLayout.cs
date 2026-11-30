@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Documents.Views.Docking;
-using Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
-using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Toolkit.Docking;
+using Nickelony.Toolkit.Docking.Dock.Avalonia;
+using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Samples.Avalonia;
 

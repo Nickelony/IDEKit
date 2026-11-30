@@ -1,6 +1,6 @@
 using System.IO;
-using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.EditorGroups;
 using Nickelony.Toolkit.KeyBindings;
 #if AVALONIA
 using Avalonia.Media;
