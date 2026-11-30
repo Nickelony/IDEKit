@@ -199,14 +199,17 @@ public sealed class NumericUpDownEditingTests
 		Assert.AreEqual(7.0, source.Number);
 	}
 	[TestMethod]
-	public void LeavingTheField_ReadsTheTypedNumberToo()
+	public void LosingTheKeyboardFocus_ReadsTheTypedNumberToo()
 	{
 		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture };
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
 		field.InputPart!.Text = "8";
-		field.InputPart.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
+		// Keyboard focus leaves for another element while the logical focus of the text box stays, as it does for a toolbar button or a menu.
+		field.InputPart.RaiseEvent(
+			new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, timestamp: 0, field.InputPart, new Button()) { RoutedEvent = Keyboard.LostKeyboardFocusEvent }
+		);
 
 		Assert.AreEqual(8.0, field.Value);
 	}
@@ -330,6 +333,23 @@ public sealed class NumericUpDownEditingTests
 		Assert.IsTrue(BindingOperations.IsDataBound(field, NumericUpDown.ValueProperty));
 	}
 
+
+	[TestMethod]
+	public void TenStepsOfATenth_ReachExactlyOneWithNoDecimalPlaces()
+	{
+		var source = new ValueSource();
+		var field = new NumericUpDown { Increment = 0.1, Minimum = 0.0, Maximum = 1.0 };
+
+		BindingOperations.SetBinding(field, NumericUpDown.ValueProperty, new Binding(nameof(ValueSource.Number)) { Source = source });
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		for (int i = 0; i < 10; i++)
+			_ = field.HandleKey(Key.Up, ModifierKeys.None);
+
+		Assert.AreEqual(1.0, source.Number);
+		Assert.IsFalse(field.IncreasePart!.IsEnabled);
+	}
 	[TestMethod]
 	public void TheWheel_StepsOnceForEachNotchAndAddsUpASmoothWheel()
 	{

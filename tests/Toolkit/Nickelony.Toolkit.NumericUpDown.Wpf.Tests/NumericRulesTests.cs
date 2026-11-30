@@ -81,41 +81,74 @@ public sealed class NumericRulesTests
 	}
 
 	[TestMethod]
-	[DataRow(5.0, 5.0)]
-	[DataRow(10.0, 10.0)]
-	[DataRow(11.0, 1.0)]
-	[DataRow(-1.0, 9.0)]
-	[DataRow(25.0, 5.0)]
-	[DataRow(-12.0, 8.0)]
-	public void Wrap_CarriesTheOvershootInFromTheOppositeLimit(double value, double expected)
-	{
-		Assert.AreEqual(expected, NumericRules.Wrap(value, minimum: 0.0, maximum: 10.0), 1e-12);
-	}
-
-	[TestMethod]
-	public void Wrap_ClampsARangeWithNoSpan()
-	{
-		Assert.AreEqual(5.0, NumericRules.Wrap(9.0, minimum: 5.0, maximum: 5.0));
-	}
-
-	[TestMethod]
 	[DataRow(1.0, 0.0, 10.0)]
 	[DataRow(1.0, 5.0, 5.0)]
 	[DataRow(0.25, 0.0, 2.5)]
+	[DataRow(0.3, 0.0, 3.0)]
+	[DataRow(0.05, 0.0, 0.5)]
 	public void LargeStep_IsTheLargeIncrementOrTenIncrements(double increment, double largeIncrement, double expected)
 	{
 		Assert.AreEqual(expected, NumericRules.LargeStep(increment, largeIncrement));
 	}
 
 	[TestMethod]
-	public void ScrubStepPerPixel_FollowsTheModifiersAndTheSensitivity()
+	public void Step_WithNoDecimalPlacesRoundsToThePlacesOfTheStepSoFractionsDoNotDrift()
 	{
-		Assert.AreEqual(1.0, NumericRules.ScrubStepPerPixel(1.0, 0.0, coarse: false, fine: false, sensitivity: 1.0));
-		Assert.AreEqual(10.0, NumericRules.ScrubStepPerPixel(1.0, 0.0, coarse: true, fine: false, sensitivity: 1.0));
-		Assert.AreEqual(0.1, NumericRules.ScrubStepPerPixel(1.0, 0.0, coarse: false, fine: true, sensitivity: 1.0), 1e-12);
-		Assert.AreEqual(10.0, NumericRules.ScrubStepPerPixel(1.0, 0.0, coarse: true, fine: true, sensitivity: 1.0));
-		Assert.AreEqual(5.0, NumericRules.ScrubStepPerPixel(1.0, 5.0, coarse: true, fine: false, sensitivity: 1.0));
-		Assert.AreEqual(2.0, NumericRules.ScrubStepPerPixel(1.0, 0.0, coarse: false, fine: false, sensitivity: 2.0));
+		double up = 0.0;
+
+		for (int i = 0; i < 10; i++)
+			up = NumericRules.Step(up, 0.1, minimum: 0.0, maximum: 10.0, wrapAround: false, decimalPlaces: -1);
+
+		Assert.AreEqual(1.0, up);
+
+		double value = 0.0;
+
+		for (int i = 0; i < 3; i++)
+			value = NumericRules.Step(value, 0.1, minimum: -10.0, maximum: 10.0, wrapAround: false, decimalPlaces: -1);
+
+		for (int i = 0; i < 3; i++)
+			value = NumericRules.Step(value, -0.1, minimum: -10.0, maximum: 10.0, wrapAround: false, decimalPlaces: -1);
+
+		Assert.AreEqual(0.0, value);
+	}
+
+	[TestMethod]
+	public void Step_WithNoDecimalPlacesKeepsThePlacesOfAValueThatHasMoreThanTheStep()
+	{
+		Assert.AreEqual(0.223, NumericRules.Step(0.123, 0.1, minimum: 0.0, maximum: 1.0, wrapAround: false, decimalPlaces: -1));
+		Assert.AreEqual(0.4, NumericRules.Step(0.30000000000000004, 0.1, minimum: 0.0, maximum: 1.0, wrapAround: false, decimalPlaces: -1));
+	}
+
+	[TestMethod]
+	[DataRow(5.0, 0)]
+	[DataRow(0.1, 1)]
+	[DataRow(-0.25, 2)]
+	[DataRow(1.5e-5, 6)]
+	[DataRow(1e-05, 5)]
+	[DataRow(1.5e20, 0)]
+	[DataRow(0.30000000000000004, 15)]
+	[DataRow(2.7755575615628914e-17, 15)]
+	public void DecimalsOf_CountsThePlacesOfTheShortestTextCappedAtFifteen(double value, int expected)
+	{
+		Assert.AreEqual(expected, NumericRules.DecimalsOf(value));
+	}
+
+	[TestMethod]
+	public void FineStep_IsATenthOfTheIncrementWithoutBinaryNoise()
+	{
+		Assert.AreEqual(0.1, NumericRules.FineStep(1.0));
+		Assert.AreEqual(0.03, NumericRules.FineStep(0.3));
+		Assert.AreEqual(0.005, NumericRules.FineStep(0.05));
+	}
+
+	[TestMethod]
+	public void ScrubStep_FollowsTheModifiers()
+	{
+		Assert.AreEqual(1.0, NumericRules.ScrubStep(1.0, 0.0, coarse: false, fine: false));
+		Assert.AreEqual(10.0, NumericRules.ScrubStep(1.0, 0.0, coarse: true, fine: false));
+		Assert.AreEqual(0.1, NumericRules.ScrubStep(1.0, 0.0, coarse: false, fine: true));
+		Assert.AreEqual(10.0, NumericRules.ScrubStep(1.0, 0.0, coarse: true, fine: true));
+		Assert.AreEqual(5.0, NumericRules.ScrubStep(1.0, 5.0, coarse: true, fine: false));
 	}
 
 	[TestMethod]

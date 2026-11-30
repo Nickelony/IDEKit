@@ -294,7 +294,9 @@ public sealed class NumericUpDown : Control
 	/// the value defaults to <c>-1</c>.
 	/// </summary>
 	/// <remarks>
-	/// Halves round away from zero. While <see cref="FormatString"/> is <see langword="null"/>, the text shows this many places.
+	/// Halves round away from zero. While <see cref="FormatString"/> is <see langword="null"/>, the text shows this many places. With
+	/// <c>-1</c>, a typed number is kept as it is, and a step or a scrub rounds to the places of the step and of the value, so a step of
+	/// <c>0.1</c> ten times reaches <c>1</c>.
 	/// </remarks>
 	/// <exception cref="ArgumentException">The assigned value is below <c>-1</c> or above <c>15</c>.</exception>
 	public int DecimalPlaces
@@ -329,7 +331,7 @@ public sealed class NumericUpDown : Control
 	}
 
 	/// <summary>
-	/// Whether a step past a limit lands on the other limit instead of stopping, and a scrub carries on from the other limit;
+	/// Whether a step past a limit lands on the other limit instead of stopping, in a scrub as with a key;
 	/// defaults to <see langword="false"/>.
 	/// </summary>
 	public bool WrapAround
@@ -600,7 +602,7 @@ public sealed class NumericUpDown : Control
 		if (!_isPressed)
 			return;
 
-		if (_scrub is null)
+		if (_scrub is not { } scrub)
 		{
 			if (Math.Abs(point.X - _pressPoint.X) >= SystemParameters.MinimumHorizontalDragDistance)
 				StartScrub(point.X);
@@ -608,21 +610,24 @@ public sealed class NumericUpDown : Control
 			return;
 		}
 
-		double step = NumericRules.ScrubStepPerPixel(
+		double step = NumericRules.ScrubStep(
 			Increment,
 			LargeIncrement,
 			coarse: modifiers.HasFlag(ModifierKeys.Shift),
-			fine: modifiers.HasFlag(ModifierKeys.Control),
-			ScrubSensitivity
+			fine: modifiers.HasFlag(ModifierKeys.Control)
 		);
 
-		if (!_scrub.TryMove(point.X, ActualWidth, step))
+		if (!scrub.TryMove(point.X, ActualWidth, step, ScrubSensitivity))
 			return;
 
-		SetCurrentValue(ValueProperty, _scrub.Value);
+		SetCurrentValue(ValueProperty, Normalize(scrub.Value));
 
-		if (_scrub.WarpTarget is double target)
-			WarpCursor(new Point(target, Math.Clamp(point.Y, 0.0, Math.Max(0.0, ActualHeight - 1.0))));
+		// A handler of the value, or a binding, may have ended the drag by disabling the field or by showing a dialog that takes the capture.
+		if (!_isPressed || !ReferenceEquals(_scrub, scrub))
+			return;
+
+		if (scrub.WarpTarget is double target)
+			WarpCursor(scrub, new Point(target, Math.Clamp(point.Y, 0.0, Math.Max(0.0, ActualHeight - 1.0))));
 	}
 
 	// Ends a press and a drag; the result tells whether the press was a click, which moved the pointer less than the drag distance.
@@ -704,13 +709,13 @@ public sealed class NumericUpDown : Control
 		ScrubStarted?.Invoke(this, EventArgs.Empty);
 	}
 
-	private void WarpCursor(Point local)
+	private void WarpCursor(ScrubSession scrub, Point local)
 	{
-		if (_scrub is null || PresentationSource.FromVisual(this) is null)
+		if (PresentationSource.FromVisual(this) is null)
 			return;
 
 		if (_primitives.TrySetCursorPosition(PointToScreen(local)))
-			_scrub.ConfirmWarp();
+			scrub.ConfirmWarp();
 	}
 
 	private void FocusInput()
@@ -789,7 +794,7 @@ public sealed class NumericUpDown : Control
 		else
 		{
 			_input.PreviewTextInput += HandleInputTextInput;
-			_input.LostFocus += HandleInputLostFocus;
+			_input.LostKeyboardFocus += HandleInputLostKeyboardFocus;
 
 			DataObject.AddPastingHandler(_input, HandleInputPasting);
 			InputMethod.SetIsInputMethodEnabled(_input, false);
@@ -811,7 +816,7 @@ public sealed class NumericUpDown : Control
 		if (_input is not null)
 		{
 			_input.PreviewTextInput -= HandleInputTextInput;
-			_input.LostFocus -= HandleInputLostFocus;
+			_input.LostKeyboardFocus -= HandleInputLostKeyboardFocus;
 
 			DataObject.RemovePastingHandler(_input, HandleInputPasting);
 		}
@@ -827,7 +832,8 @@ public sealed class NumericUpDown : Control
 
 	private void HandleDecreaseClick(object sender, RoutedEventArgs e) => StepBy(-1, coarse: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
 
-	private void HandleInputLostFocus(object sender, RoutedEventArgs e) => CommitText();
+	// Keyboard focus leaves the text box for a toolbar, a menu, another window or another host without the logical focus leaving it, so the commit follows the keyboard.
+	private void HandleInputLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => CommitText();
 
 	private void HandleInputTextInput(object sender, TextCompositionEventArgs e)
 	{

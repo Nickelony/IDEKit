@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.NumericUpDown.Wpf;
 
 /// <summary>
@@ -32,15 +34,48 @@ internal static class NumericRules
 		Clamp(Round(value, decimalPlaces), minimum, maximum);
 
 	/// <summary>
-	/// The value after a discrete step, such as a key, a wheel notch or a spinner click.
+	/// The number of decimal places that the shortest text of a number needs, at most <see cref="MaxDecimalPlaces"/>.
 	/// </summary>
 	/// <remarks>
+	/// The text of a number that holds binary noise, such as <c>0.30000000000000004</c>, needs more places than the cap, so the
+	/// cap is what removes the noise.
+	/// </remarks>
+	internal static int DecimalsOf(double value)
+	{
+		string text = Math.Abs(value).ToString("R", CultureInfo.InvariantCulture);
+		int exponent = 0;
+		int exponentMark = text.IndexOf('E', StringComparison.Ordinal);
+
+		if (exponentMark >= 0)
+		{
+			exponent = int.Parse(text[(exponentMark + 1)..], CultureInfo.InvariantCulture);
+			text = text[..exponentMark];
+		}
+
+		int point = text.IndexOf('.', StringComparison.Ordinal);
+		int decimals = point < 0 ? 0 : text.Length - point - 1;
+
+		return Math.Clamp(decimals - exponent, 0, MaxDecimalPlaces);
+	}
+
+	/// <summary>
+	/// The value after a discrete step, such as a key, a wheel notch, a spinner click or one step of a scrub.
+	/// </summary>
+	/// <remarks>
+	/// <para>
 	/// Without a wrap-around the result stops at a limit. With one, a step past the maximum lands on the minimum and a
 	/// step past the minimum lands on the maximum, and a range that holds no more than one value never wraps.
+	/// </para>
+	/// <para>
+	/// While the decimal places are negative, the result is rounded to the places of the step and of the value, so a step of
+	/// <c>0.1</c> ten times reaches <c>1</c> and not <c>0.9999999999999999</c>, and a value that already has more places
+	/// keeps them.
+	/// </para>
 	/// </remarks>
 	internal static double Step(double value, double delta, double minimum, double maximum, bool wrapAround, int decimalPlaces)
 	{
-		double next = Round(value + delta, decimalPlaces);
+		int places = decimalPlaces >= 0 ? decimalPlaces : Math.Max(DecimalsOf(delta), DecimalsOf(value));
+		double next = Round(value + delta, places);
 
 		if (!wrapAround || maximum <= minimum)
 			return Clamp(next, minimum, maximum);
@@ -51,45 +86,22 @@ internal static class NumericRules
 		return next < minimum ? maximum : next;
 	}
 
-	/// <summary>
-	/// Carries a number that lies outside the limits back in from the opposite limit, as an angle does when it goes
-	/// past a full turn.
-	/// </summary>
-	/// <remarks>
-	/// A scrub moves in steps smaller than the range, so the overshoot past one limit continues from the other:
-	/// <c>11</c> in the range <c>0</c> to <c>10</c> becomes <c>1</c>. A range with no span, or one too wide to measure, clamps.
-	/// </remarks>
-	internal static double Wrap(double value, double minimum, double maximum)
-	{
-		double span = maximum - minimum;
-
-		if (!double.IsFinite(span) || span <= 0.0)
-			return Clamp(value, minimum, maximum);
-
-		if (value >= minimum && value <= maximum)
-			return value;
-
-		double offset = (value - minimum) % span;
-
-		return minimum + (offset < 0.0 ? offset + span : offset);
-	}
-
 	/// <summary>The size of a large step: the large increment, or ten small increments while it is not set.</summary>
-	internal static double LargeStep(double increment, double largeIncrement) => largeIncrement > 0.0 ? largeIncrement : increment * 10.0;
+	internal static double LargeStep(double increment, double largeIncrement) =>
+		largeIncrement > 0.0 ? largeIncrement : Round(increment * 10.0, Math.Max(0, DecimalsOf(increment) - 1));
+
+	/// <summary>The size of a fine step, which a scrub takes: a tenth of the increment.</summary>
+	internal static double FineStep(double increment) => Round(increment * 0.1, Math.Min(MaxDecimalPlaces, DecimalsOf(increment) + 1));
 
 	/// <summary>
-	/// The change of value for each device-independent pixel of a scrub: a coarse drag moves by the large step, a fine one by a
-	/// tenth of the increment, and the sensitivity scales either.
+	/// The size of the step that a scrub moves by: the large step for a coarse drag, the fine step for a fine one, and the increment
+	/// otherwise.
 	/// </summary>
 	/// <remarks>A drag that is both coarse and fine is coarse.</remarks>
-	internal static double ScrubStepPerPixel(double increment, double largeIncrement, bool coarse, bool fine, double sensitivity)
-	{
-		double step = coarse ? LargeStep(increment, largeIncrement)
-			: fine ? increment * 0.1
-			: increment;
-
-		return step * sensitivity;
-	}
+	internal static double ScrubStep(double increment, double largeIncrement, bool coarse, bool fine) =>
+		coarse ? LargeStep(increment, largeIncrement)
+		: fine ? FineStep(increment)
+		: increment;
 
 	/// <summary>
 	/// Adds the delta of a wheel event to what earlier events left over and takes the whole notches out.

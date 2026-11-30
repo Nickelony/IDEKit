@@ -31,8 +31,9 @@ while Windows runs a high-contrast theme.
 ## The value
 
 `Value` is a `double`, because `Slider`, UI Automation and the number properties of a view model use one, and a field that
-shows a `double` needs no converter in a binding. `DecimalPlaces` rounds after each step, so ten steps of `0.1` reach `1`
-and not `0.9999999999999999`. A host that needs exact decimal arithmetic converts at the binding.
+shows a `double` needs no converter in a binding. A step rounds to `DecimalPlaces`, and while that is `-1` to the decimal places of
+the step and of the value, so ten steps of `0.1` reach exactly `1` and not `0.9999999999999999`. A host that needs exact
+decimal arithmetic converts at the binding.
 
 | Property | Rule |
 | --- | --- |
@@ -69,10 +70,10 @@ and pasted text that is no number is refused.
 | `Up`, `Down` | Step by `Increment`. |
 | `PageUp`, `PageDown` | Step by the large step. |
 | `Shift` with `Up`, `Down`, the wheel or a spinner click | Step by the large step. |
-| `Ctrl+Home`, `Ctrl+End` | Go to `Minimum` or `Maximum`. |
+| `Ctrl+Home`, `Ctrl+End` | Go to `Minimum` or `Maximum`. Ctrl with another modifier, such as `Ctrl+Shift+Home`, stays with the text box. |
 | `Enter` | Commit the typed text. The key stays unhandled, so the default button of a dialog still runs. |
 | `Escape` | Put back the typed text. With nothing to put back, the key reaches the cancel button of a dialog. |
-| Leaving the field | Commit the typed text. |
+| Keyboard focus leaving the field | Commit the typed text, also when the focus goes to a toolbar, a menu or another window. |
 
 The wheel steps once for each notch, and a wheel that reports less than a notch at a time adds up to one. `AllowMouseWheel`
 turns the wheel off, and `RequireFocusForMouseWheel` leaves a wheel over an unfocused field to the page that scrolls. A held
@@ -84,10 +85,13 @@ its text box, so a label with an access key can target it and Tab visits it once
 A press on a field that is not focused, then a drag to either side, changes the value as it does in Blender and Unity.
 
 1. The drag starts once the pointer has moved by the drag distance of the system, and `ScrubStarted` is raised.
-2. The value changes by `Increment` for each pixel. `Shift` changes it by the large step, `Ctrl` by a tenth of `Increment`,
-   and `ScrubSensitivity` scales all three.
-3. The value is rounded and kept between the limits as always. A scrub that overshoots a limit answers a reverse at once.
-   With `WrapAround`, the value carries on from the other limit, as an angle does past a full turn.
+2. The value moves in whole steps of the step in use: `Increment` for each pixel, the large step with `Shift`, and a tenth of
+   `Increment` with `Ctrl`. `ScrubSensitivity` scales the travel. The part of a step that a move leaves is kept for the next
+   move, so a display scale of 125% or 150%, which makes a pixel a fraction of a unit, never leaves a fraction in the value.
+   A fine scrub of an integer field needs ten pixels for one unit.
+3. Each step is a step of a key. The value stops at a limit, and a scrub that overshoots a limit answers a reverse at once.
+   With `WrapAround`, a step past a limit lands on the other limit, so 0 to 359 goes from 359 to 0, and a `Shift` scrub stays
+   on multiples of the large step after a wrap.
 4. `ScrubCompleted` is raised when the button is released or the field loses the pointer.
 
 A press without a drag focuses the field and selects its number, and a press on a focused field selects text as in any

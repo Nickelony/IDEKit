@@ -97,7 +97,8 @@ public sealed class NumericUpDownScrubTests
 
 		Scrub(field, from: 10.0, to: 40.0, ModifierKeys.None);
 
-		double expected = Math.Round((30.0 - SystemParameters.MinimumHorizontalDragDistance) * 0.25, 1, MidpointRounding.AwayFromZero);
+		// A step of 0.25 on a grid of one decimal place is a step of 0.3, as the keys take it.
+		double expected = Math.Truncate((30.0 - SystemParameters.MinimumHorizontalDragDistance) * 0.25 / 0.3) * 0.3;
 
 		Assert.AreEqual(expected, field.Value, 1e-9);
 
@@ -112,9 +113,10 @@ public sealed class NumericUpDownScrubTests
 
 		Scrub(field, from: 10.0, to: 40.0, ModifierKeys.None);
 
-		double exact = 90.0 + (30.0 - SystemParameters.MinimumHorizontalDragDistance);
+		// Ten steps reach 100, the next one lands on 0 as a key does, and each step after it adds one.
+		double steps = 30.0 - SystemParameters.MinimumHorizontalDragDistance;
 
-		Assert.AreEqual(exact - 100.0, field.Value, 1e-9);
+		Assert.AreEqual(steps - 11.0, field.Value, 1e-9);
 	}
 
 	[TestMethod]
@@ -137,6 +139,139 @@ public sealed class NumericUpDownScrubTests
 		Assert.IsTrue(System.Windows.Data.BindingOperations.IsDataBound(field, NumericUpDown.ValueProperty));
 	}
 
+
+	[TestMethod]
+	public void AScrubOfAFieldWithNoDecimalPlaces_StaysOnWholeNumbersAtAFractionalPixel()
+	{
+		NumericUpDown field = Realized(new NumericUpDown { Value = 25.0 });
+
+		field.BeginPress(new Point(100.0, 10.0));
+		field.MoveTo(new Point(100.0 + SystemParameters.MinimumHorizontalDragDistance, 10.0), ModifierKeys.None);
+
+		// A screen at 125 percent reports a pixel as 0.8 of a unit.
+		for (int pixel = 1; pixel <= 20; pixel++)
+		{
+			field.MoveTo(new Point(100.0 + SystemParameters.MinimumHorizontalDragDistance + (pixel * 0.8), 10.0), ModifierKeys.None);
+
+			Assert.AreEqual(Math.Floor(field.Value), field.Value, $"pixel {pixel}");
+		}
+
+		_ = field.EndPress();
+	}
+
+	[TestMethod]
+	public void AFineScrubOutAndBack_ReturnsToExactlyTheStartValue()
+	{
+		NumericUpDown field = Realized(new NumericUpDown { Minimum = -10.0, Maximum = 10.0, Value = 0.0 });
+		double start = 100.0 + SystemParameters.MinimumHorizontalDragDistance;
+
+		field.BeginPress(new Point(100.0, 10.0));
+		field.MoveTo(new Point(start, 10.0), ModifierKeys.Control);
+		field.MoveTo(new Point(start + 3.0, 10.0), ModifierKeys.Control);
+
+		Assert.AreEqual(0.3, field.Value);
+
+		field.MoveTo(new Point(start, 10.0), ModifierKeys.Control);
+
+		Assert.AreEqual(0.0, field.Value);
+		Assert.AreEqual("0", field.InputPart!.Text);
+
+		_ = field.EndPress();
+	}
+
+	[TestMethod]
+	public void AScrubWithAWrapAround_LandsOnTheOtherLimitAsTheKeysDoAndAShiftScrubStaysOnItsMultiples()
+	{
+		NumericUpDown angle = Realized(new NumericUpDown { Minimum = 0.0, Maximum = 359.0, WrapAround = true, Value = 357.0 });
+		NumericUpDown coarse = Realized(
+			new NumericUpDown { Minimum = 0.0, Maximum = 359.0, WrapAround = true, Value = 345.0, LargeIncrement = 15.0 }
+		);
+
+		double start = 100.0 + SystemParameters.MinimumHorizontalDragDistance;
+
+		angle.BeginPress(new Point(100.0, 10.0));
+		angle.MoveTo(new Point(start, 10.0), ModifierKeys.None);
+		angle.MoveTo(new Point(start + 4.0, 10.0), ModifierKeys.None);
+
+		Assert.AreEqual(1.0, angle.Value);
+
+		coarse.BeginPress(new Point(100.0, 10.0));
+		coarse.MoveTo(new Point(start, 10.0), ModifierKeys.Shift);
+		coarse.MoveTo(new Point(start + 1.0, 10.0), ModifierKeys.Shift);
+
+		Assert.AreEqual(0.0, coarse.Value);
+
+		coarse.MoveTo(new Point(start + 3.0, 10.0), ModifierKeys.Shift);
+
+		Assert.AreEqual(30.0, coarse.Value);
+
+		_ = angle.EndPress();
+		_ = coarse.EndPress();
+	}
+
+	[TestMethod]
+	public void AHandlerThatDisablesTheFieldDuringAScrub_EndsTheScrubWithoutAnException()
+	{
+		NumericUpDown field = Realized(new NumericUpDown { Value = 50.0 });
+		int completed = 0;
+
+		field.ScrubCompleted += (_, _) => completed++;
+
+		Scrub(field, from: 100.0, to: 110.0, ModifierKeys.None, end: false);
+
+		field.ValueChanged += (_, _) => field.IsEnabled = false;
+
+		field.MoveTo(new Point(130.0, 10.0), ModifierKeys.None);
+
+		Assert.IsFalse(field.IsScrubbing);
+		Assert.AreEqual(1, completed);
+	}
+
+	[TestMethod]
+	public void ReleasingTheButtonAfterAClick_FocusesTheFieldAndSelectsItsNumber()
+	{
+		NumericUpDown field = Realized(new NumericUpDown { Value = 123.0 });
+
+		field.BeginPress(new Point(100.0, 10.0));
+		field.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, timestamp: 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent, Source = field });
+
+		Assert.AreEqual(3, field.InputPart!.SelectionLength);
+		Assert.IsFalse(field.IsScrubbing);
+	}
+
+	[TestMethod]
+	public void ReleasingTheButtonAfterADrag_EndsTheScrubAndSelectsNothing()
+	{
+		NumericUpDown field = Realized(new NumericUpDown { Value = 123.0 });
+		int completed = 0;
+
+		field.ScrubCompleted += (_, _) => completed++;
+
+		Scrub(field, from: 100.0, to: 120.0, ModifierKeys.None, end: false);
+		field.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, timestamp: 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent, Source = field });
+
+		Assert.IsFalse(field.IsScrubbing);
+		Assert.AreEqual(1, completed);
+		Assert.AreEqual(0, field.InputPart!.SelectionLength);
+	}
+
+	[TestMethod]
+	public void LosingTheMouseCapture_EndsTheScrub()
+	{
+		NumericUpDown field = Realized(new NumericUpDown());
+		int completed = 0;
+
+		field.ScrubCompleted += (_, _) => completed++;
+
+		Scrub(field, from: 100.0, to: 120.0, ModifierKeys.None, end: false);
+
+		Assert.IsTrue(field.IsScrubbing);
+
+		field.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, timestamp: 0) { RoutedEvent = Mouse.LostMouseCaptureEvent, Source = field });
+
+		Assert.IsFalse(field.IsScrubbing);
+		Assert.AreEqual(1, completed);
+	}
 	[TestMethod]
 	public void MoveTo_BeforeAPressDoesNothing()
 	{
@@ -205,14 +340,14 @@ public sealed class NumericUpDownScrubTests
 
 		Assert.HasCount(1, warps);
 		Assert.AreEqual(field.PointToScreen(new Point(Width - 2.0, 10.0)), warps[0]);
-		Assert.AreEqual(50.0 - 109.5, field.Value, 1e-9);
+		Assert.AreEqual(50.0 - 109.0, field.Value, 1e-9);
 
 		// A position that was reported before the wrap is ignored, and one after it counts from the wrapped position.
 		field.MoveTo(new Point(0.0, 10.0), ModifierKeys.None);
-		Assert.AreEqual(50.0 - 109.5, field.Value, 1e-9);
+		Assert.AreEqual(50.0 - 109.0, field.Value, 1e-9);
 
 		field.MoveTo(new Point(Width - 5.0, 10.0), ModifierKeys.None);
-		Assert.AreEqual(50.0 - 109.5 - 3.0, field.Value, 1e-9);
+		Assert.AreEqual(50.0 - 109.0 - 3.0, field.Value, 1e-9);
 
 		_ = field.EndPress();
 	}
