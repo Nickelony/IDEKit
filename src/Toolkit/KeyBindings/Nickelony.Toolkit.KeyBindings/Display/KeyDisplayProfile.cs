@@ -373,15 +373,22 @@ public sealed record KeyDisplayProfile
 	/// <summary>Returns the text a single modifier renders as in this profile.</summary>
 	/// <param name="modifier">The modifier to render; exactly one defined flag.</param>
 	/// <returns>
-	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the label of the modifier,
-	/// or an empty string for a value that is no single defined modifier.
+	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the name of <see cref="Names"/>
+	/// when the label of the modifier is a neutral word (<c>Control</c>, <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>,
+	/// <c>Meta</c>, <c>Win</c> or <c>Super</c>), otherwise the label of the modifier, or an empty string for a value
+	/// that is no single defined modifier.
 	/// </returns>
+	/// <remarks>
+	/// The formatter and the parser write and read this text, so the answer is the text of the modifier in a stroke.
+	/// </remarks>
 	public string GetModifierLabel(KeyModifiers modifier)
 	{
 		if (ModifierLabelOverride?.Invoke(modifier) is { } localized)
 			return localized;
 
-		return GetBuiltInModifierLabel(modifier);
+		string label = GetBuiltInModifierLabel(modifier);
+
+		return Names.ModifierNames.TryGetValue(modifier, out string? name) && KeyModifierRules.IsNeutralWord(modifier, label) ? name : label;
 	}
 
 	/// <summary>Returns the label of a modifier that the profile spells itself, whatever its override answers.</summary>
@@ -518,7 +525,8 @@ public sealed record KeyDisplayProfile
 		return $"KeyDisplayProfile {{ ControlLabel = {ControlLabel}, ShiftLabel = {ShiftLabel}, "
 			+ $"AltLabel = {AltLabel}, MetaLabel = {MetaLabel}, ModifierOrder = [{string.Join(", ", ModifierOrder)}], "
 			+ $"ModifierSeparator = {ModifierSeparator}, StrokeSeparator = {StrokeSeparator}, "
-			+ $"NumPadPrefix = {NumPadPrefix}, KeyTextOverrides = {KeyTextOverrides.Count} }}";
+			+ $"NumPadPrefix = {NumPadPrefix}, KeyTextOverrides = {KeyTextOverrides.Count}, "
+			+ $"Names = {Names.ModifierNames.Count} modifiers and {Names.KeyNames.Count} keys }}";
 	}
 
 	private static KeyModifiers[] ValidateModifierOrder(IReadOnlyList<KeyModifiers> value)

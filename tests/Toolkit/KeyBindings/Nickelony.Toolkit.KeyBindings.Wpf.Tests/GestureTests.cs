@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Windows.Input;
 using Nickelony.Toolkit.KeyBindings.Testing;
@@ -145,7 +146,7 @@ public sealed class GestureTests
 	[TestMethod]
 	public void TheGestureDisplayFormatter_RendersAGestureWithTheWindowsText()
 	{
-		var formatter = new KeyGestureDisplayTextFormatter(System.Globalization.CultureInfo.InvariantCulture);
+		var formatter = new KeyGestureDisplayTextFormatter(CultureInfo.InvariantCulture);
 
 		Assert.AreEqual("Ctrl+Click", formatter.GetDisplayText(new KeyStroke(KeyCode.MouseLeft, KeyModifiers.Control)));
 		Assert.AreEqual("Double Shift", formatter.GetDisplayText(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None)));

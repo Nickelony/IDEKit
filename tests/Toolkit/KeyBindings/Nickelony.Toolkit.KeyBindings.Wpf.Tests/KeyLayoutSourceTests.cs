@@ -188,7 +188,7 @@ public sealed class KeyLayoutSourceTests
 
 	/// <summary>Windows names a key for the layout of the calling thread, so another thread would read the wrong layout.</summary>
 	[TestMethod]
-	public void ReadKeyNames_OnAnotherThread_GivesNoNames()
+	public void ReadKeyNames_OnAnotherThread_Throws()
 	{
 		FakeWindowsKeyboard keyboard = CreateNamedKeyboard();
 		uint caller = keyboard.ThreadId;
@@ -197,7 +197,7 @@ public sealed class KeyLayoutSourceTests
 
 		caller = keyboard.ThreadId + 1;
 
-		Assert.AreSame(KeyNameProfile.Neutral, source.ReadKeyNames());
+		Assert.ThrowsExactly<InvalidOperationException>(() => source.ReadKeyNames());
 	}
 
 	[TestMethod]

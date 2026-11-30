@@ -76,20 +76,10 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The <see cref="KeyDisplayProfile.ModifierLabelOverride"/> wins. Otherwise, the name of
-	/// <see cref="KeyDisplayProfile.Names"/> replaces a label that the profile spells as a neutral word (<c>Control</c>, <c>Ctrl</c>, <c>Shift</c>,
-	/// <c>Alt</c>, <c>Meta</c>, <c>Win</c> or <c>Super</c>), and any other label stays, so a glyph such as the macOS
-	/// <c>⌘</c> and a word that the host chose are kept.
+	/// The text is <see cref="KeyDisplayProfile.GetModifierLabel"/>, which says how the override, the name and the label
+	/// settle it, so a glyph such as the macOS <c>⌘</c> and a word that the host chose are kept.
 	/// </remarks>
-	protected override string GetModifierText(KeyModifiers modifier)
-	{
-		if (Profile.ModifierLabelOverride?.Invoke(modifier) is { } localized)
-			return localized;
-
-		string label = Profile.GetBuiltInModifierLabel(modifier);
-
-		return Profile.Names.ModifierNames.TryGetValue(modifier, out string? name) && KeyModifierRules.IsNeutralWord(modifier, label) ? name : label;
-	}
+	protected override string GetModifierText(KeyModifiers modifier) => Profile.GetModifierLabel(modifier);
 
 	/// <summary>Returns the text a single modifier renders as, for the parser that reads it back.</summary>
 	/// <param name="modifier">The single modifier flag to render.</param>

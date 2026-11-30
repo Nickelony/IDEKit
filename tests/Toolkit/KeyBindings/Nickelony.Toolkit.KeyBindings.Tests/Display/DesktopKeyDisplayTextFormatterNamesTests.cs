@@ -217,6 +217,36 @@ public sealed class DesktopKeyDisplayTextFormatterNamesTests
 		Assert.AreEqual("Control+Maj+S", Render(french, KeyCode.S, KeyModifiers.Control | KeyModifiers.Shift));
 	}
 
+	/// <summary>The profile answers what its formatter writes, so a legend built from it agrees with the shortcut text.</summary>
+	[TestMethod]
+	public void GetModifierLabel_ANamedModifier_IsTheTextTheFormatterWrites()
+	{
+		KeyDisplayProfile german = KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(s_german) };
+
+		Assert.AreEqual("Strg", german.GetModifierLabel(KeyModifiers.Control));
+		Assert.AreEqual("Umschalt", german.GetModifierLabel(KeyModifiers.Shift));
+		Assert.AreEqual("Win", german.GetModifierLabel(KeyModifiers.Meta), "A modifier the language does not name keeps the label.");
+		Assert.AreEqual("Ctrl", KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Control));
+
+		var formatter = new DesktopKeyDisplayTextFormatter(german);
+
+		Assert.AreEqual($"{german.GetModifierLabel(KeyModifiers.Control)}+S", Render(formatter, KeyCode.S, KeyModifiers.Control));
+	}
+
+	[TestMethod]
+	public void GetModifierLabel_MacOsWithNames_KeepsTheGlyphAndAnOverrideWins()
+	{
+		KeyDisplayProfile mac = KeyDisplayProfile.MacOS with { Names = KeyNameProfile.ForCulture(s_german) };
+
+		Assert.AreEqual("⌃", mac.GetModifierLabel(KeyModifiers.Control));
+		Assert.AreEqual("⇧", mac.GetModifierLabel(KeyModifiers.Shift));
+		Assert.AreEqual("Ctl", (mac with { ModifierLabelOverride = modifier => modifier == KeyModifiers.Control ? "Ctl" : null }).GetModifierLabel(KeyModifiers.Control));
+	}
+
+	[TestMethod]
+	public void ToString_OfProfilesThatDifferOnlyInTheirNames_DiffersToo() =>
+		Assert.AreNotEqual(KeyDisplayProfile.Windows.ToString(), (KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(s_german) }).ToString());
+
 	[TestMethod]
 	public void Profile_Names_DefaultToNeutralAndRefuseNull()
 	{

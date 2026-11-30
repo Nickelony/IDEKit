@@ -283,7 +283,7 @@ public sealed class KeyLayoutSourceTests
 	}
 
 	[TestMethod]
-	public void ReadKeyNames_OnAnotherThread_GivesNoNames()
+	public void ReadKeyNames_OnAnotherThread_Throws()
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
@@ -295,7 +295,7 @@ public sealed class KeyLayoutSourceTests
 
 			caller = keyboard.ThreadId + 1;
 
-			Assert.AreSame(KeyNameProfile.Neutral, source.ReadKeyNames());
+			Assert.ThrowsExactly<InvalidOperationException>(() => source.ReadKeyNames());
 
 			window.Close();
 		});
@@ -311,6 +311,7 @@ public sealed class KeyLayoutSourceTests
 			using var source = new KeyLayoutSource(window, primitives: null);
 
 			Assert.AreSame(KeyNameProfile.Neutral, source.ReadKeyNames());
+			Assert.AreSame(KeyNameProfile.Neutral, Task.Run(source.ReadKeyNames).GetAwaiter().GetResult(), "It reads no layout, so no thread is wrong.");
 
 			window.Close();
 		});

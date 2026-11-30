@@ -127,8 +127,9 @@ public sealed class KeyTextParser
 	/// <see cref="KeyChord.TryParse(string?, KeyNameProfile, out KeyChord)"/> use.
 	/// </summary>
 	/// <remarks>
-	/// A profile builds its parser once and the table drops it with the profile, so a language that a host passes on
-	/// each call costs one build and a host that reads the layout again leaves nothing behind.
+	/// The table keys a parser by the instance of the profile and drops it with the profile, so the shared profile of a
+	/// language builds its parser once, and a profile that a host builds again on each call builds a parser each time
+	/// and leaves nothing behind.
 	/// </remarks>
 	internal static KeyTextParser ForNames(KeyNameProfile names) => s_nameParsers.GetValue(names, static key => Canonical.WithNames(key));
 
