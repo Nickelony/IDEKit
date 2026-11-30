@@ -293,8 +293,8 @@ The diff window, the merge window, the review window and the **Chat** tab are lo
 keys. **View > Toggle theme** restyles every window that is open between Light and Dark with no render of a
 block or a diff.
 
-The Avalonia head includes the theme of `Nickelony.CodeKit.Documents.Views.Avalonia` once beside the editor
-and Markdown themes, and it selects the variant with the rule of the message boxes. The WPF head merges the
+The Avalonia head includes the theme of `Nickelony.CodeKit.Documents.Views.Avalonia` once beside the editor,
+Markdown and chat themes, and it selects the variant with the rule of the message boxes. The WPF head merges the
 Dark dictionary of each of those packages for the dark theme, and `NICKELONY_SAMPLE_HIGH_CONTRAST` merges the
 Classic dictionary, which reads the system colors in force.
 

@@ -160,6 +160,8 @@
           href: EditorLanguageFeaturesActionsGuide.md
     - name: Markdown
       href: MarkdownGuide.md
+    - name: Chat
+      href: ChatGuide.md
     - name: TextMate
       href: TextMateGuide.md
     - name: Provider authoring

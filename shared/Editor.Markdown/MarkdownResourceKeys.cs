@@ -41,35 +41,6 @@ public static class MarkdownResourceKeys
 	/// <summary>The color of the text that reads as secondary, such as the placeholder of an image.</summary>
 	public static ResourceKey MarkdownRendererMutedForeground { get; } = Create(typeof(MarkdownRenderer), nameof(MarkdownRendererMutedForeground));
 
-	/// <summary>The background of the chat transcript view, which shows behind the messages.</summary>
-	public static ResourceKey ChatTranscriptViewBackground { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewBackground));
-
-	/// <summary>The border brush of the frame of a message.</summary>
-	public static ResourceKey ChatTranscriptViewMessageBorderBrush { get; } =
-		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderBrush));
-
-	/// <summary>The background of the frame of a message that the user wrote.</summary>
-	public static ResourceKey ChatTranscriptViewUserMessageBackground { get; } =
-		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewUserMessageBackground));
-
-	/// <summary>The background of the frame of a notice that the system wrote.</summary>
-	public static ResourceKey ChatTranscriptViewSystemMessageBackground { get; } =
-		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewSystemMessageBackground));
-
-	/// <summary>The thickness of the border of the frame of a message, as a <c>Thickness</c>.</summary>
-	public static ResourceKey ChatTranscriptViewMessageBorderThickness { get; } =
-		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderThickness));
-
-	/// <summary>
-	/// The space between the border of the frame of a message and its content, as a <c>Thickness</c>.
-	/// </summary>
-	public static ResourceKey ChatTranscriptViewMessagePadding { get; } =
-		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessagePadding));
-
-	/// <summary>The corner radius of the frame of a message, as a <c>CornerRadius</c>.</summary>
-	public static ResourceKey ChatTranscriptViewMessageCornerRadius { get; } =
-		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageCornerRadius));
-
 #if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Markdown.Avalonia/Themes/Generic.axaml");

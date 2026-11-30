@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this binding targets net8.0, not net8.0-windows. -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>A chat transcript view for Avalonia: a lookless control that shows the messages of a conversation, renders the Markdown of a streamed answer block by block with embedded AvaloniaEdit code blocks, and offers the actions of a code block and of a tool call.</Description>
+		<PackageTags>text-editor;editor;avaloniaedit;avalonia;chat;transcript;streaming;markdown;agent;nickelony</PackageTags>
+		<EditorEngine>Avalonia</EditorEngine>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Markdown\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
+		<ProjectReference Include="..\..\Markdown\Nickelony.CodeKit.Markdown.Avalonia\Nickelony.CodeKit.Markdown.Avalonia.csproj" />
+		<ProjectReference Include="..\Nickelony.CodeKit.Chat\Nickelony.CodeKit.Chat.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared source: the wildcard links every file below shared/Editor.Chat and keeps the folder, and the engine halves of the view and the element are own files of this project (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Editor.Chat\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.CodeKit.Chat.Avalonia.Tests" />
+	</ItemGroup>
+</Project>

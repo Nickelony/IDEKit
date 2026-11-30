@@ -1,5 +1,5 @@
+using Nickelony.CodeKit.Chat;
 using Nickelony.CodeKit.Markdown;
-using Nickelony.CodeKit.Markdown.Transcripts;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;

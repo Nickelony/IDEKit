@@ -1,11 +1,13 @@
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
+using Avalonia.Controls;
 using Avalonia.Media;
 using MarkdownBrush = Avalonia.Media.ISolidColorBrush;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
 #else
+using System.Windows.Controls;
 using System.Windows.Media;
 using MarkdownBrush = System.Windows.Media.SolidColorBrush;
 
@@ -18,7 +20,7 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 /// are blended from the theme's surface, and the muted foreground from its body foreground, so each must stay distinct
 /// from the input it is derived from and keep its alpha.
 /// </summary>
-[TestClass]
+[STATestClass]
 public sealed class MarkdownThemeResourcesTests
 {
 	private static readonly MarkdownRenderTheme s_light = MarkdownRenderTheme.Default;
@@ -123,6 +125,34 @@ public sealed class MarkdownThemeResourcesTests
 		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.Border));
 		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.MutedForeground));
 		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.LinkForeground));
+	}
+
+	[TestMethod]
+	public void Resolve_ANullTheme_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => MarkdownThemeResources.Resolve(null!));
+
+	[TestMethod]
+	public void Apply_ANullElement_Throws()
+	{
+		var resources = MarkdownThemeResources.Resolve(s_light);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => resources.Apply<TextBlock>(null!, TextBlock.ForegroundProperty, MarkdownColorKind.Foreground));
+	}
+
+	[TestMethod]
+	public void Apply_ANullProperty_Throws()
+	{
+		var resources = MarkdownThemeResources.Resolve(s_light);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => resources.Apply(new TextBlock(), null!, MarkdownColorKind.Foreground));
+	}
+
+	[TestMethod]
+	public void Apply_AnUndefinedKind_Throws()
+	{
+		var resources = MarkdownThemeResources.Resolve(s_light);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => resources.Apply(new TextBlock(), TextBlock.ForegroundProperty, (MarkdownColorKind)99));
 	}
 
 	private static void AssertDerived(MarkdownBrush brush, Color input, string name)

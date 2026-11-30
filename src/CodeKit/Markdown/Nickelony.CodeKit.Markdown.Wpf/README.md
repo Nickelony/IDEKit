@@ -61,9 +61,9 @@ activation into the host.
 - A theme that sets no color makes the content refer to the keys of `MarkdownResourceKeys`, so it follows the
   theme variant of whatever shows it without a new render. The Light theme needs no include, a WPF host merges
   `MarkdownResourceKeys.DarkThemeUri` for Dark, and a color that the theme sets is an explicit override.
-- `ChatTranscriptView` is a lookless control whose messages refer to the same keys and to the keys that start
-  with `ChatTranscriptView`, so a switch of the variant restyles every message on show without a new render.
-  Under high contrast WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`.
+- Under high contrast WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`.
+- `MarkdownThemeResources` hands a host the fonts of a theme and `Apply`, which colors an element of the host like the
+  rendered Markdown, so it follows the same keys and the same explicit colors.
 - Rendering is passive by default; `AllowContentInteraction` opts content into text selection and
   keyboard-reachable hyperlinks, and `AllowCodeBlockSelection` opts code blocks into mouse selection.
 - Markdig is confined to the Markdown packages, so a host that does not use Markdown rendering never

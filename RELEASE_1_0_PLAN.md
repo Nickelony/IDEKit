@@ -1143,8 +1143,14 @@ renamed or moved public member joins the break list of 10.4.
   `Nickelony.Toolkit.NativeIcons.Host`, with the namespace unchanged, after 9.36. Status: dropped by the owner on
   2026-11-30 before it started, and set aside in EXTRACTIONS.md: the host half needs the icon decoding of the
   main package, so no host takes it alone, and a host that only writes icons saves only Subprocess.
-- [ ] **9.45 new (D31)** The chat transcript of `Nickelony.CodeKit.Markdown` becomes a package of its own, with
-  its WPF and Avalonia views.
+- [x] **9.45 new (D31)** The chat transcript of `Nickelony.CodeKit.Markdown` becomes a package of its own, with
+  its WPF and Avalonia views. Status: `fce273051`; `Nickelony.CodeKit.Chat` holds the model and references no package,
+  `Nickelony.CodeKit.Chat.Wpf` and `Nickelony.CodeKit.Chat.Avalonia` hold the views and the chat keys
+  (`ChatResourceKeys`), and the Markdown packages reference none of them. `MarkdownThemeResources` and
+  `MarkdownColorKind` became public for the views. The fixes of its two reviews and their follow-up
+  (`a85fbab43`..`b1c96073e`): the mutators of `StreamedMarkdown` are internal, the enums that the agent features
+  grow say they can grow, the chat theme includes the Markdown theme so a host adds one theme, and the public
+  contract of `MarkdownThemeResources` is documented.
 - [ ] **9.46 new (D23)** One word for "has unsaved changes" across the public surface, chosen by the owner and
   applied in one lane before 10.3: today `IsDirty` (eight types), `IsModifiedOf` (the docking presenter hooks),
   `IsUnsaved` (`OpenTabDescriptor`), `HasUnsavedWork` (`WindowCloseGateOptions`) and `HasUnsavedChanges` (the

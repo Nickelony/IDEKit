@@ -1,0 +1,24 @@
+#nullable enable
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.ChatTranscriptView() -> void
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.CodeBlockHooks.get -> Nickelony.CodeKit.Chat.ChatCodeBlockHooks!
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.CodeBlockHooks.set -> void
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.IsFollowingTail.get -> bool
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Labels.get -> Nickelony.CodeKit.Chat.ChatTranscriptLabels!
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Labels.set -> void
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.RenderOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.RenderOptions.set -> void
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.ScrollToEnd() -> void
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Transcript.get -> Nickelony.CodeKit.Chat.ChatTranscript?
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Transcript.set -> void
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.MarkdownTheme.set -> void
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ChatTranscriptViewBackground.get -> string!
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ChatTranscriptViewSystemMessageBackground.get -> string!
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ChatTranscriptViewUserMessageBackground.get -> string!
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ChatTranscriptViewMessageBorderBrush.get -> string!
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ChatTranscriptViewMessageBorderThickness.get -> string!
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ChatTranscriptViewMessageCornerRadius.get -> string!
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ChatTranscriptViewMessagePadding.get -> string!
+Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys
+static Nickelony.CodeKit.Chat.Avalonia.ChatResourceKeys.ThemeUri.get -> System.Uri!

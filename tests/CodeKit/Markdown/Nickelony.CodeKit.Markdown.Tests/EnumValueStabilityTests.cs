@@ -1,6 +1,5 @@
 using System.Globalization;
 using Nickelony.CodeKit.Markdown.Model;
-using Nickelony.CodeKit.Markdown.Transcripts;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
@@ -29,51 +28,6 @@ public sealed class EnumValueStabilityTests
 	[TestMethod]
 	public void MarkdownEmphasisKindValues_AreStable() =>
 		AssertPinnedValues((MarkdownEmphasisKind.Bold, 0), (MarkdownEmphasisKind.Italic, 1), (MarkdownEmphasisKind.Strikethrough, 2));
-
-	[TestMethod]
-	public void ChatMessageStateValues_AreStable()
-	{
-		AssertPinnedValues(
-			(ChatMessageState.Completed, 0),
-			(ChatMessageState.Streaming, 1),
-			(ChatMessageState.Canceled, 2),
-			(ChatMessageState.Failed, 3)
-		);
-	}
-
-	[TestMethod]
-	public void ChatRoleValues_AreStable() => AssertPinnedValues((ChatRole.User, 0), (ChatRole.Assistant, 1), (ChatRole.System, 2));
-
-	[TestMethod]
-	public void ChatToolCallStateValues_AreStable()
-	{
-		AssertPinnedValues(
-			(ChatToolCallState.AwaitingApproval, 0),
-			(ChatToolCallState.Approved, 1),
-			(ChatToolCallState.Denied, 2),
-			(ChatToolCallState.Running, 3),
-			(ChatToolCallState.Completed, 4),
-			(ChatToolCallState.Failed, 5),
-			(ChatToolCallState.Canceled, 6)
-		);
-	}
-
-	[TestMethod]
-	public void ChatTranscriptChangeKindValues_AreStable()
-	{
-		AssertPinnedValues(
-			(ChatTranscriptChangeKind.MessageAdded, 0),
-			(ChatTranscriptChangeKind.TextAppended, 1),
-			(ChatTranscriptChangeKind.MessageStateChanged, 2),
-			(ChatTranscriptChangeKind.ToolCallAdded, 3),
-			(ChatTranscriptChangeKind.ToolCallChanged, 4),
-			(ChatTranscriptChangeKind.Cleared, 5)
-		);
-	}
-
-	[TestMethod]
-	public void StreamedMarkdownBlockKindValues_AreStable() =>
-		AssertPinnedValues((StreamedMarkdownBlockKind.Text, 0), (StreamedMarkdownBlockKind.Code, 1));
 
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,

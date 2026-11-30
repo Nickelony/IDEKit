@@ -12,25 +12,15 @@ static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRenderer
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererMutedForeground.get -> string!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ThemeUri.get -> System.Uri!
 virtual Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller.Invoke(AvaloniaEdit.TextEditor! editor, string? language) -> bool
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.ChatTranscriptView() -> void
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.CodeBlockHooks.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlockHooks!
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.CodeBlockHooks.set -> void
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.IsFollowingTail.get -> bool
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.Labels.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatTranscriptLabels!
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.Labels.set -> void
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.RenderOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.RenderOptions.set -> void
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.ScrollToEnd() -> void
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.Transcript.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatTranscript?
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.Transcript.set -> void
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
-Nickelony.CodeKit.Markdown.Avalonia.ChatTranscriptView.MarkdownTheme.set -> void
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewBackground.get -> string!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewSystemMessageBackground.get -> string!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewUserMessageBackground.get -> string!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageBorderBrush.get -> string!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageBorderThickness.get -> string!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessageCornerRadius.get -> string!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ChatTranscriptViewMessagePadding.get -> string!
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.Border = 2 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.CodeBackground = 3 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.Foreground = 0 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.LinkForeground = 1 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.MutedForeground = 4 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownThemeResources
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownThemeResources.Apply<TElement>(TElement! element, Avalonia.AvaloniaProperty! property, Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind kind) -> TElement!
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownThemeResources.BodyFontFamily.get -> Avalonia.Media.FontFamily!
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownThemeResources.CodeFontFamily.get -> Avalonia.Media.FontFamily!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownThemeResources.Resolve(Nickelony.CodeKit.Markdown.MarkdownRenderTheme! theme) -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownThemeResources!

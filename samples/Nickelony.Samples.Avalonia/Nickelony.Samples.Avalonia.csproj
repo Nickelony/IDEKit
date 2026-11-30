@@ -29,6 +29,7 @@
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.WorkspaceState\Nickelony.Toolkit.WorkspaceState.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Chat\Nickelony.CodeKit.Chat\Nickelony.CodeKit.Chat.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\TextMate\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Themes\Nickelony.CodeKit.Themes\Nickelony.CodeKit.Themes.csproj" />
@@ -67,6 +68,7 @@
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Roslyn\Nickelony.Lsp.Roslyn.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Editor\Nickelony.CodeKit.Editor.Avalonia\Nickelony.CodeKit.Editor.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.Avalonia\Nickelony.CodeKit.LanguageFeatures.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Chat\Nickelony.CodeKit.Chat.Avalonia\Nickelony.CodeKit.Chat.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown.Avalonia\Nickelony.CodeKit.Markdown.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\TextMate\Nickelony.CodeKit.TextMate.Avalonia\Nickelony.CodeKit.TextMate.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings.Avalonia\Nickelony.Toolkit.KeyBindings.Avalonia.csproj" />

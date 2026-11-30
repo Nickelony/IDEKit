@@ -9,7 +9,10 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 #endif
 
 /// <summary>The kinds of color that a Markdown render takes from a theme key when its theme sets no color.</summary>
-internal enum MarkdownColorKind
+/// <remarks>
+/// The enum can grow as the renderer gains another themed color, so a host that switches over it keeps a default branch.
+/// </remarks>
+public enum MarkdownColorKind
 {
 	/// <summary>The text of a paragraph, a heading, a list and code.</summary>
 	Foreground,

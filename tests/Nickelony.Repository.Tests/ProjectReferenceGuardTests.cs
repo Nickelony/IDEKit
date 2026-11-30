@@ -68,6 +68,7 @@ public sealed class ProjectReferenceGuardTests
 			]
 		),
 
+		("CodeKit.Chat", []),
 		("CodeKit.Markdown", ["CodeKit.Text", "Toolkit.ColorSpaces", "Toolkit.TextFiles"]),
 		("CodeKit.TextMate", ["Toolkit.ColorSpaces"]),
 		("CodeKit.Themes", ["CodeKit.TextMate", "Toolkit.ColorSpaces"]),
@@ -184,6 +185,11 @@ public sealed class ProjectReferenceGuardTests
 		(
 			"CodeKit.Markdown.{Engine}",
 			["CodeKit.Text", "CodeKit.Editor.{Engine}", "CodeKit.Markdown", "Toolkit.ColorSpaces", "Toolkit.Theming.Avalonia"]
+		),
+
+		(
+			"CodeKit.Chat.{Engine}",
+			["CodeKit.Chat", "CodeKit.Markdown", "CodeKit.Markdown.{Engine}", "Toolkit.Theming.Avalonia"]
 		),
 
 		(

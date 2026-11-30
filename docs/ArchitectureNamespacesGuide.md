@@ -34,7 +34,6 @@ import the others' types. `PublicTypeBoundGuardTests` counts the public types of
 | `Nickelony.CodeKit.Markdown` | the host-facing options, theme and pipeline |
 | `Nickelony.CodeKit.Markdown.Model` | the content model |
 | `Nickelony.CodeKit.Markdown.Planning` | the render plan that the emitters read |
-| `Nickelony.CodeKit.Markdown.Transcripts` | the chat transcript with its streamed blocks |
 
 A folder of a `CodeKit` package, or of a shared editor home, whose files declare only internal types keeps the
 namespace of its parent folder. Otherwise, folder-derived namespaces would give the machinery behind a slice a

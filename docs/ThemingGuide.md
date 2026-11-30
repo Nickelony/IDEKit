@@ -24,7 +24,8 @@ reasons.
 | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the editor surface and its drawn surfaces, which the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) lists, plus the find matches and the tints and icons of a diff, a merge and an inline review | `EditorResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
 | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion popup, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces that the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) lists | `LanguageFeaturesResourceKeys` |
-| `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `ChatTranscriptView` and the colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |
+| `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | The colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |
+| `Nickelony.CodeKit.Chat.Wpf`, `Nickelony.CodeKit.Chat.Avalonia` | `ChatTranscriptView` | `ChatResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` (WPF only) | The tab strip, the tabs and the menu button of a document pane | `EditorAvalonDockResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys`
@@ -34,8 +35,9 @@ and `string` in Avalonia. Its `Uri` properties name the theme files, so a host s
 
 A key that is the same in every variant, such as a glyph geometry, is defined once in the file of the control.
 A key that a host defines, such as the style of the message box buttons, is declared and left undefined by the
-theme. The theme of the message box includes the theme of the modal that shows it as an overlay, so a host that includes
-the one needs no second include.
+theme. The theme of the message box includes the theme of the modal that shows it as an overlay, and the theme of the
+chat transcript includes the theme of the Markdown renderer that draws its messages (the Dark file on WPF, the whole theme
+on Avalonia), so a host that includes the one needs no second include. A host that includes both does no harm.
 
 ## Include a theme
 
@@ -98,7 +100,7 @@ its own, and any other part logs nothing.
 | Level | WPF | Avalonia | Reaches |
 | --- | --- | --- | --- |
 | One key, every variant | `Application.Current.Resources[Keys.Key] = brush` | `Application.Current.Resources[Keys.Key] = brush` | Every control of the application |
-| One key, one variant | The key in a dictionary of the host's own, merged after ours | The key in the host's `Dark` entry of `ThemeDictionaries` | That variant |
+| One key, one variant | The key in a dictionary of the host's own, merged after every package theme file, including a file that includes another package's | The key in the host's `Dark` entry of `ThemeDictionaries` | That variant |
 | One subtree | The key in the `Resources` of an ancestor | The key in the `Resources` of an ancestor, or a `ThemeVariantScope` | The controls below it |
 | One property | A `Style` for the control type | A `Style` that selects the control type | The controls the selector matches |
 | One control | A local value, or a `Template` | A local value, or `Theme` | That control |

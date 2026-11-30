@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Markdown.Transcripts;
+using Nickelony.CodeKit.Chat;
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 

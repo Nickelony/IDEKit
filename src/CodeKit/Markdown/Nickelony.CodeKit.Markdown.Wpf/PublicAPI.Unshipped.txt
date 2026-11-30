@@ -13,26 +13,15 @@ static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererForeg
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererLinkForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererMutedForeground.get -> System.Windows.ComponentResourceKey!
 virtual Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller.Invoke(ICSharpCode.AvalonEdit.TextEditor! editor, string? language) -> bool
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.ChatTranscriptView() -> void
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.CodeBlockHooks.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlockHooks!
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.CodeBlockHooks.set -> void
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.IsFollowingTail.get -> bool
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Labels.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatTranscriptLabels!
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Labels.set -> void
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.RenderOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.RenderOptions.set -> void
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.ScrollToEnd() -> void
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Transcript.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatTranscript?
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Transcript.set -> void
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
-Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.MarkdownTheme.set -> void
 Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys
-override Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.OnApplyTemplate() -> void
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewSystemMessageBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewUserMessageBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageBorderBrush.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageBorderThickness.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageCornerRadius.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessagePadding.get -> System.Windows.ComponentResourceKey!
+Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.Border = 2 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.CodeBackground = 3 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.Foreground = 0 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.LinkForeground = 1 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.MutedForeground = 4 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources
+Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.Apply<TElement>(TElement! element, System.Windows.DependencyProperty! property, Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind kind) -> TElement!
+Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.BodyFontFamily.get -> System.Windows.Media.FontFamily!
+Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.CodeFontFamily.get -> System.Windows.Media.FontFamily!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.Resolve(Nickelony.CodeKit.Markdown.MarkdownRenderTheme! theme) -> Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources!
