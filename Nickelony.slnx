@@ -58,6 +58,7 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/">
+		<Project Path="src/Toolkit/Nickelony.Toolkit.ArchiveExtraction/Nickelony.Toolkit.ArchiveExtraction.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.AtomicFiles/Nickelony.Toolkit.AtomicFiles.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.ColorSpaces/Nickelony.Toolkit.ColorSpaces.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileAssociation/Nickelony.Toolkit.FileAssociation.csproj" />
@@ -70,6 +71,7 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.NativeIcons/Nickelony.Toolkit.NativeIcons.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.NumericUpDown.Wpf/Nickelony.Toolkit.NumericUpDown.Wpf.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Operations/Nickelony.Toolkit.Operations.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.RecycleBin/Nickelony.Toolkit.RecycleBin.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SingleInstance/Nickelony.Toolkit.SingleInstance.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/Nickelony.Toolkit.SpacedPanels.Wpf.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Tasks/Nickelony.Toolkit.Tasks.csproj" />
@@ -252,6 +254,7 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/">
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.ArchiveExtraction.Tests/Nickelony.Toolkit.ArchiveExtraction.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests/Nickelony.Toolkit.AtomicFiles.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests/Nickelony.Toolkit.ColorSpaces.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests/Nickelony.Toolkit.FileAssociation.Tests.csproj" />
@@ -264,6 +267,7 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests/Nickelony.Toolkit.NativeIcons.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.NumericUpDown.Wpf.Tests/Nickelony.Toolkit.NumericUpDown.Wpf.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Operations.Tests/Nickelony.Toolkit.Operations.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.RecycleBin.Tests/Nickelony.Toolkit.RecycleBin.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests/Nickelony.Toolkit.SingleInstance.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf.Tests/Nickelony.Toolkit.SpacedPanels.Wpf.Tests.csproj" />

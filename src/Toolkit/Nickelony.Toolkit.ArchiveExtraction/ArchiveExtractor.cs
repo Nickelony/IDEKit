@@ -1,10 +1,12 @@
 using System.IO.Compression;
 using Nickelony.Toolkit.AtomicFiles;
+using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.Toolkit.FileOperations;
+namespace Nickelony.Toolkit.ArchiveExtraction;
 
 /// <summary>
-/// Extracts zip entries into a folder, confined to that folder, asynchronously, with progress and cancellation.
+/// Reads zip archives (the one format of this version) and extracts their entries into a folder, confined to that folder,
+/// asynchronously, with progress and cancellation.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -113,14 +115,16 @@ public sealed class ArchiveExtractor
 		return new ArchiveExtractionResult(written, skipped, folders);
 	}
 
-	/// <summary>Opens zip files, extracts all their entries into a folder, and disposes them.</summary>
-	/// <param name="archivePaths">The zip files, extracted in order, so an entry of a later file replaces one of an earlier file.</param>
+	/// <summary>Opens the archives, which are zip files in this version, extracts all their entries into a folder, and disposes them.</summary>
+	/// <param name="archivePaths">The archives, extracted in order, so an entry of a later file replaces one of an earlier file.</param>
 	/// <param name="targetDirectory">The folder to extract into, which is created when it is absent.</param>
 	/// <param name="options">How to write the entries, or <see langword="null"/> for <see cref="ArchiveExtractionOptions.Default"/>.</param>
 	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
 	/// <returns>What was written.</returns>
-	/// <exception cref="InvalidDataException">A file is not a valid zip file, or an entry is refused as <see cref="ExtractAsync"/> says.</exception>
+	/// <exception cref="InvalidDataException">
+	/// A file is not an archive of a format this version reads, or an entry is refused as <see cref="ExtractAsync"/> says.
+	/// </exception>
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
 	public async Task<ArchiveExtractionResult> ExtractArchivesAsync(
 		IReadOnlyList<string> archivePaths,

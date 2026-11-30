@@ -1127,9 +1127,15 @@ renamed or moved public member joins the break list of 10.4.
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
   backlog. Status: `a53505b0f`..`0e364fafb`, with the fixes of its two reviews and their follow-up, which cleared it
   for 1.0; lookless with the default operating-system looks only, and the rest of its review suggestions is CONTROLS-4.
-- [ ] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
+- [x] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
   extraction options and results) and `Nickelony.Toolkit.RecycleBin` (`ShellRecycleBin`) leave
-  `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service.
+  `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service. Status: `d770ae89e` and
+  `dc544312b`; ArchiveExtraction references `AtomicFiles` and `LocalPaths`, RecycleBin references nothing, and
+  `FileNamePolicy` stays in FileOperations, whose planner and service are its only consumers in the library; FILES-4
+  files the tar formats. The fixes of its two reviews and their follow-up (`654da1afd`..`a1a7cd331`): `Recycle`
+  returns the place of the item in the bin, the token that `IFileTrash` needs; the platform attribute sits on the
+  recycle calls with `CanRecycle` as the guard; the zip-only contract is worded for this version; and a colon in an
+  entry name is refused on Windows only (owner decision of 2026-11-30).
 - [ ] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
   the package `Nickelony.CodeKit.Documents.Views.Layout`, with the namespace unchanged, and the docking adapters
   reference it alone.

@@ -99,6 +99,10 @@ command and a runnable example.
   [file watching guide](FileWatchingGuide.md).
 - To create, rename, move, copy and delete files with a plan first, a conflict question, a trash and undo, read the
   [file operations guide](FileOperationsGuide.md).
+- To read zip archives and write their entries into a folder without letting an entry land outside it, read the
+  [archive extraction guide](ArchiveExtractionGuide.md).
+- To send a file or a folder to the recycle bin of Windows and never delete it permanently, read the
+  [recycle bin guide](RecycleBinGuide.md).
 - To run an external process to completion and capture its output, read the [subprocess guide](SubprocessGuide.md).
 - To keep asynchronous work consistent with latest-request gates, a debouncer and a UI-dispatcher contract, read the
   [async coordination guide](AsyncCoordinationGuide.md).

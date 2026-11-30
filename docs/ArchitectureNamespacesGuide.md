@@ -310,6 +310,10 @@ nothing:
   copy and delete of files are in `Nickelony.Toolkit.FileOperations`. It takes the file enumeration, the
   local-path rules and `Nickelony.Toolkit.Undo`, and references no tree list and no drag and drop. A host with
   a menu command and no tree takes it alone.
+- A zip extraction that stays inside its folder is `Nickelony.Toolkit.ArchiveExtraction`, over the atomic files
+  and the local-path rules, and the send to the recycle bin of Windows is `Nickelony.Toolkit.RecycleBin`, which
+  references no package. The planning package takes neither: a host implements `IFileTrash` over the recycle bin
+  itself, and an extraction has no plan, no undo and no trash.
 - A document store joins an operation through a participant contract, so the package takes no `CodeKit`
   package. `Nickelony.CodeKit.Documents.Views.FileOperations` is the home of the join for a host with a
   document store: a file system that moves and deletes through the view coordinator, so open documents are

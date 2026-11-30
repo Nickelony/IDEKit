@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.FileOperations;
+namespace Nickelony.Toolkit.ArchiveExtraction;
 
 /// <summary>Sets how the entries of an archive are written.</summary>
 public sealed record ArchiveExtractionOptions

@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 
-namespace Nickelony.Toolkit.FileOperations.Tests;
+namespace Nickelony.Toolkit.ArchiveExtraction.Tests;
 
 /// <summary>
 /// Covers the confined extraction: every entry stays below the target folder, an archive with an escaping entry writes
@@ -80,9 +80,8 @@ public sealed class ArchiveExtractorTests
 	[DataRow("../escape.txt")]
 	[DataRow("dir/../../escape.txt")]
 	[DataRow("/rooted.txt")]
-	[DataRow("C:rel.txt")]
-	[DataRow("C:/abs.txt")]
-	[DataRow("file.txt:stream")]
+	[DataRow("C:/../../escape.txt")]
+	[DataRow("a:b/../../escape.txt")]
 	public async Task ExtractAsync_OfAnEscapingEntry_ThrowsAndWritesNothing(string name)
 	{
 		using var temp = new TemporaryFolder();
@@ -92,6 +91,36 @@ public sealed class ArchiveExtractorTests
 
 		Assert.IsFalse(Directory.Exists(target), "Not even the target folder is created for an archive with an escaping entry.");
 		Assert.IsFalse(File.Exists(temp.GetFilePath("escape.txt")));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("C:rel.txt")]
+	[DataRow("C:/abs.txt")]
+	[DataRow("file.txt:stream")]
+	public async Task ExtractAsync_OfAColonOrADriveEntryOnWindows_ThrowsAndWritesNothing(string name)
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => ExtractAsync(Zip(("good.txt", "x"), (name, "evil")), target));
+
+		Assert.IsFalse(Directory.Exists(target), "Not even the target folder is created for an archive with an alternate stream.");
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public async Task ExtractAsync_OfAColonInAName_OffWindows_WritesItAsAnOrdinaryFileInsideTheFolder()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		ArchiveExtractionResult result = await ExtractAsync(Zip(("file.txt:stream", "a"), ("C:rel.txt", "b"), ("C:/abs.txt", "c")), target);
+
+		Assert.AreEqual(3, result.FilesWritten);
+		Assert.AreEqual("a", await File.ReadAllTextAsync(Path.Combine(target, "file.txt:stream"), Token));
+		Assert.AreEqual("b", await File.ReadAllTextAsync(Path.Combine(target, "C:rel.txt"), Token));
+		Assert.AreEqual("c", await File.ReadAllTextAsync(Path.Combine(target, "C:", "abs.txt"), Token));
 	}
 
 	[TestMethod]
@@ -266,6 +295,31 @@ public sealed class ArchiveExtractorTests
 		string target = temp.GetFilePath("out");
 
 		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(target, "../out-sibling/file.txt"));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file.txt:stream")]
+	[DataRow("C:rel.txt")]
+	[DataRow("C:/abs.txt")]
+	public void ConfinedPath_Resolve_OfAColonOrADrivePathOnWindows_Throws(string name)
+	{
+		using var temp = new TemporaryFolder();
+
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(temp.GetFilePath("out"), name));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public void ConfinedPath_Resolve_OfAColonInANameOffWindows_StaysInsideTheFolder()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		Assert.AreEqual(Path.Combine(target, "a:b.txt"), ConfinedPath.Resolve(target, "a:b.txt"));
+		Assert.AreEqual(Path.Combine(target, "C:", "x.txt"), ConfinedPath.Resolve(target, "C:/x.txt"));
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(target, "C:/../../x.txt"));
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(target, "a:b/../../out-sibling/x.txt"));
 	}
 
 	[TestMethod]

@@ -1070,18 +1070,51 @@ Done when both samples open each dialog from their page, the agent bridge drives
 guide links the page.
 
 ### FILES-2 - Refuse a link in the target folder of an archive extraction and bound its size
-**Value 45 · S · feature · Nickelony.Toolkit.FileOperations**
+**Value 45 · S · feature · Nickelony.Toolkit.ArchiveExtraction**
 
 `ArchiveExtractor` confines every entry name to the target folder, and it checks the name only. A symbolic link or a
 junction that already sits in the target folder is followed, because the atomic writer publishes onto the target of
 the link, so an archive can write outside the folder through a link that the folder holds. An archive that expands
-to far more than its own size fills the disk, because nothing bounds the bytes an extraction writes. The trimming
-of a sub-path also reads a name with backslashes through `Path.GetFileName`, which splits on backslashes on Windows
-only.
+to far more than its own size fills the disk, because nothing bounds the bytes an extraction writes. The path of an entry
+and the trimming of a sub-path also read a name with backslashes through `Path.Combine` and `Path.GetFileName`, which
+split on backslashes on Windows only, so an entry `a\b.txt` is one file on Linux and macOS and a file in a folder on
+Windows.
 
 Done when an extraction refuses an entry whose folder or file in the target is a link, an option bounds the total
-bytes and the entry count with a clear refusal, a name with backslashes trims the same on each platform, and a test
-pins each.
+bytes and the entry count with a clear refusal, an entry path and a trim with backslashes read the same on each
+platform, and a test pins each.
+
+### FILES-4 - Tar and compressed tar in the archive extractor
+**Value 40 · M · feature · Nickelony.Toolkit.ArchiveExtraction**
+
+Depends on: FILES-2, because the "huge size claim" test needs the bound on the bytes of an extraction that FILES-2 adds.
+
+`ArchiveExtractor` reads zip files in this version, and a host that unpacks a download from a system with another habit
+meets tar, `.tar.gz` and `.tgz`, or `.tar.br`. The formats are the ones that .NET 8 has built in: `System.Formats.Tar`,
+`GZipStream` and `BrotliStream`. Zstandard is not built in, so it stays out. A raw zlib, gzip or Brotli stream is no
+archive, because it holds one stream and no tree of names, so it is out of scope, apart from a gzip or Brotli wrapper
+around a tar.
+
+- **Detection.** `ExtractArchivesAsync` recognizes zip and gzip by their leading bytes (`PK\x03\x04` or `PK\x05\x06`, and
+  `1F 8B`), a tar by `ustar` at offset 257 or a valid header checksum, which also names a tar from before POSIX, and a
+  Brotli stream by the `.br` extension or an explicit format option, because Brotli has no magic number. A file that none of
+  these names stays a zip, because `ZipArchive` reads from the end and a zip with a prefix, such as a self-extracting
+  executable, extracts today and keeps doing so. The zip-only wording of the type is "in this version", so the detection
+  is additive.
+- **Entry point.** The `TarEntry` sibling of the `ZipArchiveEntry` overload of `ExtractAsync` cannot keep the two passes
+  below, because `TarReader` is forward-only and the data of an entry is valid until the reader advances, unless the entries
+  are read with `copyData: true`, which buffers the whole archive in memory and defeats the size bound. The tar entry point
+  is therefore a reopenable source, a `Func<CancellationToken, Stream>` that the extractor opens twice, or tar stays on
+  the path overload of `ExtractArchivesAsync` alone.
+- **Two passes.** The guarantee that an escaping entry extracts nothing needs a planning pass and a writing pass over a
+  tar stream, so a compressed tar is decompressed twice.
+- **Links.** A symbolic or hard link entry is refused by default, and an option allows a link whose target stays inside
+  the folder. A Unix symlink stored in a zip is written as a regular file in this version, and the guide says so.
+- **Tests.** Hostile archives pin the escape of a path, the escape of a link, a huge size claim and the long names of
+  the PAX and GNU extensions.
+
+Done when a `.tar.gz` with nested folders extracts atomically with progress, every hostile case extracts nothing, and
+the guide lists the formats.
 
 ### EDITOR-294 - A sample host of the find bar
 **Value 40 · M · feature · samples**
@@ -1149,7 +1182,7 @@ Done when the members read a missing list the same way, or an additive overload 
 a test pin the rule.
 
 ### FILES-3 - Keep the recycle bin tests out of the recycle bin of the user
-**Value 20 · S · test · Nickelony.Toolkit.FileOperations**
+**Value 20 · S · test · Nickelony.Toolkit.RecycleBin**
 
 The tests of `ShellRecycleBin` recycle real files, which stay in the recycle bin of the user who runs them. A test
 that empties only the items it recycled, or a recycle bin seam that the tests observe, keeps the bin of the user as

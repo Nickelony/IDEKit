@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace Nickelony.Toolkit.FileOperations;
+namespace Nickelony.Toolkit.RecycleBin;
 
 /// <summary>Runs one delete through the <c>IFileOperation</c> object of the Windows shell, allowing undo and no user interface.</summary>
 [SupportedOSPlatform("windows")]
@@ -17,10 +17,18 @@ internal static class ShellRecycleBinInterop
 
 	private const int Aborted = unchecked((int)0x80004004);
 
+	// SIGDN_FILESYSPATH: the display name of a shell item as its path in the file system.
+	private const uint FileSystemPath = 0x80058000;
+
 	/// <summary>Moves an existing file or folder to the recycle bin, on the calling thread, which has to be a single-threaded apartment.</summary>
 	/// <param name="path">The full path of the item.</param>
-	/// <exception cref="IOException">The shell would delete the item for good, or the operation failed.</exception>
-	internal static void MoveToRecycleBin(string path)
+	/// <returns>The full path of the item inside the recycle bin, as the shell reports it.</returns>
+	/// <exception cref="IOException">
+	/// The shell would delete the item for good, the operation failed, the item is still in its place, or the item left its place
+	/// and the shell gave no readable place for it in the recycle bin, which the message tells apart from a shell that reported
+	/// the item as deleted without one.
+	/// </exception>
+	internal static string MoveToRecycleBin(string path)
 	{
 		var operation = (IFileOperation)new FileOperation();
 		var observer = new RecycleOnlyObserver();
@@ -68,18 +76,41 @@ internal static class ShellRecycleBinInterop
 
 		if (File.Exists(path) || Directory.Exists(path))
 			throw new IOException($"The item '{path}' is still there after it was moved into the recycle bin.");
+
+		if (!string.IsNullOrEmpty(observer.RecycledPath))
+			return observer.RecycledPath;
+
+		if (observer.ReportedDeletedWithoutLocation)
+		{
+			throw new IOException(
+				$"The item '{path}' left its place and the shell reported it as deleted without a place in the recycle bin, so it may have been deleted for good."
+			);
+		}
+
+		throw new IOException(
+			$"The item '{path}' left its place, but the shell gave no readable place for it in the recycle bin, so where it is cannot be told.",
+			observer.LocationFailure
+		);
 	}
 
 	[DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
 	private static extern void SHCreateItemFromParsingName(string path, nint bindContext, ref Guid interfaceId, out IShellItem item);
 
-	// Stops the operation before the shell deletes an item that it cannot recycle, and keeps the error of a delete that failed.
+	// Stops the operation before the shell deletes an item that it cannot recycle, keeps the error of a delete that failed, and keeps
+	// where the shell put an item that it recycled.
 	[ComVisible(true)]
 	private sealed class RecycleOnlyObserver : IFileOperationProgressObserver
 	{
 		internal bool WouldDeletePermanently { get; private set; }
 
 		internal int DeleteResult { get; private set; }
+
+		internal string? RecycledPath { get; private set; }
+
+		internal Exception? LocationFailure { get; private set; }
+
+		// The shell passed no new item with a success result, which it documents as an item that was fully deleted.
+		internal bool ReportedDeletedWithoutLocation { get; private set; }
 
 		public int PreDeleteItem(uint flags, nint item)
 		{
@@ -95,8 +126,45 @@ internal static class ShellRecycleBinInterop
 		{
 			if (result < 0 && result != Aborted)
 				DeleteResult = result;
+			else if (result >= 0 && newlyCreated == 0)
+				ReportedDeletedWithoutLocation = true;
+			else if (result >= 0)
+				ReadRecycledPath(newlyCreated);
 
 			return 0;
+		}
+
+		// The shell owns the pointer for the duration of the call, so the item is wrapped for a moment and released again. A failure is
+		// kept and not thrown: nothing may cross back into the shell, because an exception there only becomes an error code of an
+		// operation that already recycled the item.
+		private void ReadRecycledPath(nint newlyCreated)
+		{
+			IShellItem? recycled = null;
+			nint name = 0;
+
+			try
+			{
+				recycled = (IShellItem)Marshal.GetObjectForIUnknown(newlyCreated);
+
+				int hr = recycled.GetDisplayName(FileSystemPath, out name);
+
+				if (hr < 0)
+					LocationFailure = Marshal.GetExceptionForHR(hr) ?? new IOException($"The shell could not name the recycled item (0x{hr:X8}).", hr);
+				else
+					RecycledPath = Marshal.PtrToStringUni(name);
+			}
+			catch (Exception exception)
+			{
+				LocationFailure = exception;
+			}
+			finally
+			{
+				if (name != 0)
+					Marshal.FreeCoTaskMem(name);
+
+				if (recycled is not null)
+					_ = Marshal.ReleaseComObject(recycled);
+			}
 		}
 
 		public int StartOperations() => 0;
@@ -132,10 +200,24 @@ internal static class ShellRecycleBinInterop
 	[Guid("3ad05575-8857-4850-9277-11b85bdb8e09")]
 	private class FileOperation;
 
+	// The members are in the order of the interface table in shobjidl_core.h; only GetDisplayName is called.
 	[ComImport]
 	[Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe")]
 	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-	private interface IShellItem;
+	private interface IShellItem
+	{
+		void BindToHandler(nint bindContext, ref Guid handlerId, ref Guid interfaceId, out nint result);
+
+		void GetParent(out IShellItem parent);
+
+		// The name is a string that the caller frees with CoTaskMemFree, so it is read by hand and a failure is a result and not an exception.
+		[PreserveSig]
+		int GetDisplayName(uint nameType, out nint name);
+
+		void GetAttributes(uint mask, out uint attributes);
+
+		void Compare(IShellItem other, uint hint, out int order);
+	}
 
 	// The members are in the order of the interface table in shobjidl_core.h; the ones that are not called keep their slots.
 	[ComImport]
