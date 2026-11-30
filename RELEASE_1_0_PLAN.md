@@ -1428,6 +1428,25 @@ renamed or moved public member joins the break list of 10.4.
   same commit, every XML doc, code comment, guide, README, sample and CONVENTIONS row that names or describes it,
   and its reviews check that before anything else.
 
+  Rules for applying the changes (owner's word of 2026-11-30):
+  - Breaking changes are welcome: nothing has shipped, so this is the one free chance. No compatibility shims,
+    no `[Obsolete]` aliases, no forwarding members; TombIDE and Tomb Editor adapt to the new names and shape, and
+    compatibility with them is no reason to keep a name.
+  - A name that is stored or matched by its text does not fail the build when it is missed: a JSON property of a
+    settings or state file, a command id, an MCP tool name, a localization or resource key, or a member that a
+    host reads by reflection (TombIDE's `ControlStrings` fills Toolkit text records by property name). Scanners
+    mark such a candidate as a stored name, and its lane updates the data files, keys and string lookups with the
+    code. Protocol names of LSP stay as the specification spells them.
+  - The merger writes the decisions the owner accepts into one machine-readable file (old name, new name, kind,
+    package, stored name or not); lanes take their work from it, and audit step 1 checks against it.
+  - Before the owner sees the list, the merger groups it: consistency renames with little risk, which the owner can
+    accept as a group, and the items that need a decision each (a move, a change of shape, a stored name, or a
+    change that breaks many call sites), each with a call site before and after.
+  - A file moves with `git mv` in a commit of its own, apart from its content edits, so history and blame follow it.
+  - No other lane merges into the library while a pass applies its changes, so the sweep does not chase new code
+    under old names.
+  - Test class and method names count as docs: a test named after an old concept is renamed with it.
+
   A closing audit runs after the last lane of each pass, before the owner is told the pass is done:
   1. A script compares the approved decisions, as an exact old-to-new map, with the change to every `PublicAPI`
      file: each approved change is there, and nothing that was not approved.
