@@ -83,6 +83,8 @@ command and a runnable example.
   through such an update.
 - To associate a file extension with an application, to write the icon of an application for Windows, macOS and Linux, or to
   look up the icon of a file, read the [shell integration guide](ShellIntegrationGuide.md).
+- To read and write PNG and BMP files as 8-bit RGBA pixels in managed code, and to pick the format of a file among the ones
+  a host supports, read the [imaging guide](ImagingGuide.md).
 - To keep the settings of an application in a JSON file that is never overwritten when it cannot be read, read the
   [settings guide](SettingsGuide.md).
 - To track documents and their files without an editor, read the [document store guide](DocumentStoreGuide.md) and the

@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Nickelony.Toolkit.Imaging;
 using Nickelony.Toolkit.NativeIcons;
 
 namespace Nickelony.Toolkit.FileAssociation.Tests;

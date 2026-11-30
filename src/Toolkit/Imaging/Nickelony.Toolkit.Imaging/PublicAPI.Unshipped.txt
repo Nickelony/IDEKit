@@ -1,0 +1,26 @@
+#nullable enable
+Nickelony.Toolkit.Imaging.IImageCodec
+Nickelony.Toolkit.Imaging.IImageCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
+Nickelony.Toolkit.Imaging.IImageReader
+Nickelony.Toolkit.Imaging.IImageReader.CanRead(System.ReadOnlySpan<byte> data) -> bool
+Nickelony.Toolkit.Imaging.IImageReader.Decode(System.ReadOnlySpan<byte> data, int maxPixels) -> Nickelony.Toolkit.Imaging.RasterImage!
+Nickelony.Toolkit.Imaging.IImageReader.MinHeaderLength.get -> int
+Nickelony.Toolkit.Imaging.ImageReaderOperations
+Nickelony.Toolkit.Imaging.PixelOperations
+Nickelony.Toolkit.Imaging.RasterImage
+Nickelony.Toolkit.Imaging.RasterImage.Height.get -> int
+Nickelony.Toolkit.Imaging.RasterImage.Pixels.get -> System.ReadOnlyMemory<byte>
+Nickelony.Toolkit.Imaging.RasterImage.RasterImage(int width, int height, System.ReadOnlyMemory<byte> pixels) -> void
+Nickelony.Toolkit.Imaging.RasterImage.Resize(int width, int height) -> Nickelony.Toolkit.Imaging.RasterImage!
+Nickelony.Toolkit.Imaging.RasterImage.Width.get -> int
+static Nickelony.Toolkit.Imaging.ImageReaderOperations.Decode(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Imaging.IImageReader!>! readers, System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.RasterImage!
+static Nickelony.Toolkit.Imaging.ImageReaderOperations.Decode(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Imaging.IImageReader!>! readers, System.ReadOnlySpan<byte> data, int maxPixels) -> Nickelony.Toolkit.Imaging.RasterImage!
+static Nickelony.Toolkit.Imaging.ImageReaderOperations.Find(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Imaging.IImageReader!>! readers, System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.IImageReader?
+static Nickelony.Toolkit.Imaging.ImageReaderOperations.GetMinHeaderLength(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Imaging.IImageReader!>! readers) -> int
+static Nickelony.Toolkit.Imaging.PixelOperations.ExpandBgr(System.ReadOnlySpan<byte> bgr, System.Span<byte> rgba) -> void
+static Nickelony.Toolkit.Imaging.PixelOperations.ExpandPalette(System.ReadOnlySpan<byte> indices, System.ReadOnlySpan<byte> palette, System.Span<byte> rgba) -> void
+static Nickelony.Toolkit.Imaging.PixelOperations.ExpandRgb(System.ReadOnlySpan<byte> rgb, System.Span<byte> rgba) -> void
+static Nickelony.Toolkit.Imaging.PixelOperations.IsOpaque(System.ReadOnlySpan<byte> rgba) -> bool
+static Nickelony.Toolkit.Imaging.PixelOperations.SwapRedBlue(System.ReadOnlySpan<byte> source, System.Span<byte> destination) -> void
+static Nickelony.Toolkit.Imaging.RasterImage.DefaultMaxPixels.get -> int
+static Nickelony.Toolkit.Imaging.RasterImage.MaxSize.get -> int

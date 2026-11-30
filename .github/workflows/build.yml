@@ -110,6 +110,9 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.UserPipes.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests
+          dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tests
+          dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png.Tests
+          dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
@@ -326,6 +329,18 @@ jobs:
       - name: Test FileAssociation
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Imaging
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Imaging.Png
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Imaging.Bmp
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Icons
         if: success() || failure()

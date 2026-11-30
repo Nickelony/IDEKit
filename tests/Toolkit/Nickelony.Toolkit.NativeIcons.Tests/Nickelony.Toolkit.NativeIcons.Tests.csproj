@@ -17,11 +17,16 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
+		<Compile Include="..\TestSupport\PngTestHelpers.cs" Link="TestSupport\PngTestHelpers.cs" />
 		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.Imaging" />
+		<Using Include="Nickelony.Toolkit.Imaging.Bmp" />
+		<Using Include="Nickelony.Toolkit.Imaging.Png" />
+		<Using Include="Nickelony.Toolkit.Testing" />
 	</ItemGroup>
 </Project>

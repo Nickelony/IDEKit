@@ -128,6 +128,8 @@
       href: ApplicationUpdatesGuide.md
     - name: Shell integration
       href: ShellIntegrationGuide.md
+    - name: Imaging
+      href: ImagingGuide.md
     - name: Settings
       href: SettingsGuide.md
     - name: Editor usage

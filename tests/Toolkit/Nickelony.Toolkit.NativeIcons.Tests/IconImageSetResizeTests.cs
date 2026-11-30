@@ -126,7 +126,7 @@ public sealed class IconImageSetResizeTests
 
 	[TestMethod]
 	[DataRow(0)]
-	[DataRow(8193)]
+	[DataRow(16385)]
 	public void ResizeTo_ASizeOutsideTheRange_ThrowsArgumentOutOfRange(int size) =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Icon(16).ResizeTo([size]));
 }

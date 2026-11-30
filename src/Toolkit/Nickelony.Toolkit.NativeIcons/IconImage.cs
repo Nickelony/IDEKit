@@ -14,8 +14,6 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// </remarks>
 public sealed class IconImage
 {
-	private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-
 	/// <summary>Creates an image of the given size and stored data.</summary>
 	/// <param name="width">The width in pixels, from 1 to <see cref="RasterImage.MaxSize"/>.</param>
 	/// <param name="height">The height in pixels, from 1 to <see cref="RasterImage.MaxSize"/>.</param>
@@ -54,7 +52,7 @@ public sealed class IconImage
 	public ReadOnlyMemory<byte> Data { get; }
 
 	/// <summary>Whether <see cref="Data"/> is a PNG file and not a bitmap.</summary>
-	public bool IsPng => Data.Span.StartsWith(PngSignature);
+	public bool IsPng => PngCodec.CanRead(Data.Span);
 
 	/// <summary>Stores pixels as a PNG file.</summary>
 	/// <param name="image">The pixels to store.</param>
@@ -89,9 +87,9 @@ public sealed class IconImage
 	public RasterImage Decode()
 	{
 		if (!IsPng)
-			return DibDecoder.Decode(Data.Span, Width, Height);
+			return IconBitmapDecoder.Decode(Data.Span, Width, Height);
 
-		(int width, int height) = PngDecoder.ReadSize(Data.Span);
+		(int width, int height) = PngCodec.ReadSize(Data.Span);
 
 		return width == Width && height == Height
 			? PngCodec.Decode(Data.Span, maxPixels: Width * Height)

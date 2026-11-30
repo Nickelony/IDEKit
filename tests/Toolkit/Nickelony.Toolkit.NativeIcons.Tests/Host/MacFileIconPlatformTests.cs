@@ -70,7 +70,7 @@ public sealed class MacFileIconPlatformTests
 	{
 		byte[] straight = new byte[4];
 
-		PixelOperations.Unpremultiply([100, 50, 25, 200], straight);
+		ShellPixelOperations.Unpremultiply([100, 50, 25, 200], straight);
 
 		Assert.AreSequenceEqual(new byte[] { 128, 64, 32, 200 }, straight);
 	}
@@ -80,7 +80,7 @@ public sealed class MacFileIconPlatformTests
 	{
 		byte[] straight = [9, 9, 9, 9];
 
-		PixelOperations.Unpremultiply([0, 0, 0, 0], straight);
+		ShellPixelOperations.Unpremultiply([0, 0, 0, 0], straight);
 
 		Assert.AreSequenceEqual(new byte[] { 0, 0, 0, 0 }, straight);
 	}
@@ -90,7 +90,7 @@ public sealed class MacFileIconPlatformTests
 	{
 		byte[] straight = new byte[4];
 
-		PixelOperations.Unpremultiply([1, 2, 3, 255], straight);
+		ShellPixelOperations.Unpremultiply([1, 2, 3, 255], straight);
 
 		Assert.AreSequenceEqual(new byte[] { 1, 2, 3, 255 }, straight);
 	}

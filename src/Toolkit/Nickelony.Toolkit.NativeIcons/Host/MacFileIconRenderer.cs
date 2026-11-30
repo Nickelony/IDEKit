@@ -105,7 +105,7 @@ internal sealed class MacFileIconRenderer : IMacFileIconRenderer
 			Marshal.Copy(source: data + (y * bytesPerRow), destination: row, startIndex: 0, length: bytesPerRow);
 
 			for (int x = 0; x < pixelSize; x++)
-				PixelOperations.Unpremultiply(row.AsSpan(x * 4, 4), pixels.AsSpan(((y * pixelSize) + x) * 4, 4));
+				ShellPixelOperations.Unpremultiply(row.AsSpan(x * 4, 4), pixels.AsSpan(((y * pixelSize) + x) * 4, 4));
 		}
 
 		return new RasterImage(pixelSize, pixelSize, pixels);

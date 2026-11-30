@@ -349,13 +349,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.NativeIcons: RasterImage",
-			"scenario: A host reads the pixels of an icon image for its own imaging library, or scales one large image to the sizes a platform wants (ShellIntegrationGuide)."
-		),
-
-		(
-			"Toolkit.NativeIcons: PngCodec",
-			"scenario: A build tool reads or writes the PNG files of an icon without an imaging library (ShellIntegrationGuide)."
+			"Toolkit.Imaging: ImageReaderOperations",
+			"scenario: A host that reads textures in several formats lists the codecs it supports and decodes each file with the first that recognizes it (ImagingGuide)."
 		),
 
 		(

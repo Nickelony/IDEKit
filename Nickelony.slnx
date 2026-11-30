@@ -112,6 +112,12 @@
 		<Project Path="src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop/Nickelony.Toolkit.DragAndDrop.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/Imaging/">
+		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp/Nickelony.Toolkit.Imaging.Bmp.csproj" />
+		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png/Nickelony.Toolkit.Imaging.Png.csproj" />
+		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging/Nickelony.Toolkit.Imaging.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/KeyBindings/">
 		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/Nickelony.Toolkit.KeyBindings.Avalonia.csproj" />
 		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/Nickelony.Toolkit.KeyBindings.Wpf.csproj" />
@@ -304,6 +310,12 @@
 		<Project Path="tests/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Avalonia.Tests/Nickelony.Toolkit.DragAndDrop.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Tests/Nickelony.Toolkit.DragAndDrop.Tests.csproj" />
 		<Project Path="tests/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Wpf.Tests/Nickelony.Toolkit.DragAndDrop.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Imaging/">
+		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp.Tests/Nickelony.Toolkit.Imaging.Bmp.Tests.csproj" />
+		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png.Tests/Nickelony.Toolkit.Imaging.Png.Tests.csproj" />
+		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tests/Nickelony.Toolkit.Imaging.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/KeyBindings/">

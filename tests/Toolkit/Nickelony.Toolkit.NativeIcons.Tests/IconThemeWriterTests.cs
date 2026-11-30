@@ -330,7 +330,7 @@ public sealed class IconThemeWriterTests
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new IconThemeOptions { Context = "" });
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new IconThemeOptions { Sizes = [] });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new IconThemeOptions { Sizes = [0] });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new IconThemeOptions { Sizes = [9000] });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new IconThemeOptions { Sizes = [16385] });
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new IconThemeOptions { Svg = "not an svg"u8.ToArray() });
 	}
 }

@@ -267,6 +267,7 @@ names the package a common host references. Each package name links to its folde
 | **Operations** (UI-framework-neutral) | [`Nickelony.Toolkit.Operations`](src/Toolkit/Nickelony.Toolkit.Operations/) | A tracker for the long operations an application runs: a handle with a title, a progress value and a cancel request, a snapshot of the running operations, and a change event marshaled to the UI thread, which the command runner can feed. |
 | **Single instance** (UI-framework-neutral) | [`Nickelony.Toolkit.SingleInstance`](src/Toolkit/Nickelony.Toolkit.SingleInstance/), [`Nickelony.Toolkit.UserPipes`](src/Toolkit/Nickelony.Toolkit.UserPipes/) | A gate that lets the first instance of a desktop application own its name, lets a later instance hand its command line to the owner on Windows, Linux and macOS, and lets an updater ask every running executable of an install to save and exit, and the per-user named pipes that it and the agent bridge are built on. |
 | **Shell integration** (no editor) | [`Nickelony.Toolkit.FileAssociation`](src/Toolkit/Nickelony.Toolkit.FileAssociation/), [`Nickelony.Toolkit.NativeIcons`](src/Toolkit/Nickelony.Toolkit.NativeIcons/) | The association of a file extension with an application for the current user on Windows and Linux, with the `Info.plist` entries that macOS declares at build time instead, and the icons of an application on Windows, macOS and Linux, written from one image on any host, with the icon that the operating system shows for a file. |
+| **Image files** (no editor) | [`Nickelony.Toolkit.Imaging`](src/Toolkit/Imaging/Nickelony.Toolkit.Imaging/), [`Nickelony.Toolkit.Imaging.Png`](src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png/), [`Nickelony.Toolkit.Imaging.Bmp`](src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp/) | An image of 8-bit red, green, blue and alpha pixels with a resize, and a package for each image file format that reads and writes it in managed code on every platform, so a host takes the formats it reads and nothing else. |
 | **Windowing** (UI-framework-neutral) | [`Nickelony.Toolkit.Windowing`](src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/), [`Nickelony.Toolkit.Windowing.Wpf`](src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf/), [`Nickelony.Toolkit.Windowing.Avalonia`](src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia/), [`Nickelony.Toolkit.Windowing.Operations`](src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations/) | Where a window opens, how it asks for attention and what its taskbar button shows: a plan that fits saved window bounds to the screens that exist now, a request that flashes the taskbar button, bounces the Dock icon or sets the urgency hint, and the progress of the taskbar button on Windows, with the adapters that apply them to a WPF or Avalonia window, and the package that mirrors an operation tracker onto the progress. |
 | **Theming** (UI-framework-neutral, WPF and Avalonia) | [`Nickelony.Toolkit.Theming`](src/Toolkit/Theming/Nickelony.Toolkit.Theming/), [`Nickelony.Toolkit.Theming.Wpf`](src/Toolkit/Theming/Nickelony.Toolkit.Theming.Wpf/), [`Nickelony.Toolkit.Theming.Avalonia`](src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/) | A catalog that resolves the named themes of a host by name or alias, and what the lookless controls and the drawn surfaces of the Toolkit share: a source that resolves a theme resource for an object that is no element and raises one event when it changes, in every engine, the warning that names a part that a template lacks, and in Avalonia the warning that names the theme to include when a control has no template and the HighContrast theme variant that follows the contrast preference of the platform. |
 | **Settings** (UI-framework-neutral) | [`Nickelony.Toolkit.Settings`](src/Toolkit/Settings/Nickelony.Toolkit.Settings/), [`Nickelony.Toolkit.Settings.KeyBindings`](src/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings/), [`Nickelony.Toolkit.Settings.QuickPick`](src/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick/) | A JSON settings file with defaults, a normalize step, upgrade steps per version, an atomic save that can merge with another process and a reload event, which never overwrites a file it cannot read, and the stores that keep the key-binding overrides and the quick-pick recent items in such a file. |
@@ -374,7 +375,7 @@ Toolkit packages:
   Toolkit.UserPipes                     no references
   Toolkit.SingleInstance                -> Toolkit.AsyncCoordination, Toolkit.UserPipes
   Toolkit.FileAssociation               -> Toolkit.Subprocess
-  Toolkit.NativeIcons                   -> Toolkit.AtomicFiles, Toolkit.Subprocess
+  Toolkit.NativeIcons                   -> Toolkit.AtomicFiles, Toolkit.Imaging, Toolkit.Imaging.Bmp, Toolkit.Imaging.Png, Toolkit.Subprocess
 
 Toolkit command surface packages:
   Toolkit.Commands.Surface              -> Toolkit.Commands (UI-framework-neutral)
@@ -447,6 +448,11 @@ Toolkit settings packages:
   Toolkit.Settings                      -> Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.LocalPaths
   Toolkit.Settings.KeyBindings          -> Toolkit.KeyBindings, Toolkit.Settings
   Toolkit.Settings.QuickPick            -> Toolkit.QuickPick, Toolkit.Settings
+
+Toolkit image packages:
+  Toolkit.Imaging                       no references (UI-framework-neutral)
+  Toolkit.Imaging.Png                   -> Toolkit.Imaging (UI-framework-neutral)
+  Toolkit.Imaging.Bmp                   -> Toolkit.Imaging (UI-framework-neutral)
 
 Toolkit quick-pick packages:
   Toolkit.QuickPick                     -> Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Toolkit.LocalPaths (UI-framework-neutral)

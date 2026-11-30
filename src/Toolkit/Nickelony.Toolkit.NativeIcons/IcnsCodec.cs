@@ -159,7 +159,7 @@ public static class IcnsCodec
 			if (!image.IsPng)
 				return PngCodec.Encode(image.Decode());
 
-			(int width, int height) = PngDecoder.ReadSize(image.Data.Span);
+			(int width, int height) = PngCodec.ReadSize(image.Data.Span);
 
 			if (width != size || height != size)
 				throw new InvalidDataException($"its PNG data is {width} by {height} pixels");
@@ -184,7 +184,7 @@ public static class IcnsCodec
 		{
 			if (IcnsTypeTable.PngTypes.FirstOrDefault(entry => entry.Type == type) is { Type: not null } png)
 			{
-				(int width, int height) = PngDecoder.ReadSize(data);
+				(int width, int height) = PngCodec.ReadSize(data);
 
 				if (width != png.Size || height != png.Size)
 					return Skip(type, skipped);
