@@ -94,6 +94,21 @@ internal sealed class LinkedFolder : IDisposable
 		return link;
 	}
 
+	/// <summary>Creates a junction under a name that a shell would change, such as one with a trailing dot or space.</summary>
+	/// <param name="folder">The full path of the folder that holds the junction.</param>
+	/// <param name="name">The name of the junction.</param>
+	/// <param name="target">The full path of the folder that the junction names.</param>
+	/// <returns>The path of the junction in the extended-length form, which names the entry exactly.</returns>
+	public string CreateJunctionNamed(string folder, string name, string target)
+	{
+		if (!TestLinks.TryCreateJunctionNamed(folder, name, target, out string link))
+			Assert.Inconclusive("The session may not create a junction.");
+
+		_links.Add(link);
+
+		return link;
+	}
+
 	/// <summary>Removes every link of the folder, the last one first, and then the folder.</summary>
 	public void Dispose()
 	{

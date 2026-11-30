@@ -407,11 +407,19 @@ public sealed class WorkspaceStateStoreFileTests
 
 		StateFileTestHelpers.CreateFolderLinkOrSkip(store.StateFolderPath, elsewhere);
 
-		WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
+		try
+		{
+			WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
 
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
-		Assert.IsInstanceOfType<IOException>(written.Exception);
-		Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+			Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
+			Assert.IsInstanceOfType<IOException>(written.Exception);
+			Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+		}
+		finally
+		{
+			// The link goes before the folder, so a recursive delete never has to cross it.
+			TestLinks.Remove(store.StateFolderPath);
+		}
 	}
 
 	[TestMethod]
@@ -424,16 +432,24 @@ public sealed class WorkspaceStateStoreFileTests
 
 		StateFileTestHelpers.CreateFolderLinkOrSkip(store.StateFolderPath, elsewhere);
 
-		WorkspaceStateWriteResult written = await store.UpdateAsync(
-			fileName: "notes.json",
-			typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
-			update: current => current ?? new FakeEntriesDocument(),
-			cancellationToken: Token
-		);
+		try
+		{
+			WorkspaceStateWriteResult written = await store.UpdateAsync(
+				fileName: "notes.json",
+				typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
+				update: current => current ?? new FakeEntriesDocument(),
+				cancellationToken: Token
+			);
 
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
-		Assert.IsInstanceOfType<IOException>(written.Exception);
-		Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+			Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
+			Assert.IsInstanceOfType<IOException>(written.Exception);
+			Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+		}
+		finally
+		{
+			// The link goes before the folder, so a recursive delete never has to cross it.
+			TestLinks.Remove(store.StateFolderPath);
+		}
 	}
 
 	[TestMethod]
@@ -470,10 +486,52 @@ public sealed class WorkspaceStateStoreFileTests
 		Directory.Delete(store.StateFolderPath, recursive: true);
 		StateFileTestHelpers.CreateFolderLinkOrSkip(store.StateFolderPath, elsewhere);
 
-		WorkspaceStateWriteResult second = await store.WriteAsync("tabs.bin", new byte[] { 2 }, Token);
+		try
+		{
+			WorkspaceStateWriteResult second = await store.WriteAsync("tabs.bin", new byte[] { 2 }, Token);
 
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, second.Outcome);
-		Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+			Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, second.Outcome);
+			Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+		}
+		finally
+		{
+			// The link goes before the folder, so a recursive delete never has to cross it.
+			TestLinks.Remove(store.StateFolderPath);
+		}
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_WhenTheStateFolderIsAJunctionWhoseReparseDataCannotBeRead_FailsAndWritesNothingBehindTheLink()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows has a junction.");
+
+		using var temp = new TemporaryFolder();
+
+		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
+		WorkspaceStateStore store = Create(temp);
+
+		if (!TestLinks.TryCreateJunction(store.StateFolderPath, elsewhere))
+			Assert.Inconclusive("The session may not create a junction.");
+
+		try
+		{
+			if (!TestLinks.TryDenyAccess(store.StateFolderPath))
+				Assert.Inconclusive("The session may not deny access to a junction with icacls.");
+
+			// The framework reports such a junction with no link target, as it does a folder, so only the reparse tag shows it.
+			WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
+
+			Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
+			Assert.IsInstanceOfType<IOException>(written.Exception);
+			Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+		}
+		finally
+		{
+			// The deny entry denies the delete too, so it goes before the junction does.
+			TestLinks.RestoreAccess(store.StateFolderPath);
+			TestLinks.Remove(store.StateFolderPath);
+		}
 	}
 
 	[TestMethod]

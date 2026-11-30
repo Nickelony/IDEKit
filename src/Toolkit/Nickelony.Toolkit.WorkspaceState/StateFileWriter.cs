@@ -194,10 +194,10 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 	// appear after the store was created.
 	private static IOException? FindLinkRefusal(string stateFolderPath, string filePath)
 	{
-		if (new DirectoryInfo(stateFolderPath).LinkTarget is not null)
+		if (StateLinkCheck.IsLink(stateFolderPath))
 			return new IOException($"The state folder '{stateFolderPath}' is a symbolic link or a junction, so nothing is written through it.");
 
-		return new FileInfo(filePath).LinkTarget is not null
+		return StateLinkCheck.IsLink(filePath)
 			? new IOException($"The state file '{filePath}' is a link, so nothing is written through it.")
 			: null;
 	}
