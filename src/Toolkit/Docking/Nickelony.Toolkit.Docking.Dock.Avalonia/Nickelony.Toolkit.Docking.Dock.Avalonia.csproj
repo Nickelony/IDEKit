@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<!-- Avalonia is cross-platform, so this binding targets net8.0, not net8.0-windows. -->
 		<TargetFramework>net8.0</TargetFramework>
-		<Description>A Dock adapter for the Nickelony.CodeKit.Documents.Views editor layout: it shows the editor groups of the layout as document docks of Dock.Avalonia with floating windows and drop overlays, keeps the layout and the library in step in both directions so the rules of pinned tabs, the preview tab and the question before unsaved text go on holding, and hosts the panels of an application as tool docks.</Description>
+		<Description>A Dock adapter for the Nickelony.Toolkit.EditorGroups editor layout: it shows the editor groups of the layout as document docks of Dock.Avalonia with floating windows and drop overlays, keeps the layout and the library in step in both directions so the rules of pinned tabs, the preview tab and the question before unsaved text go on holding, and hosts the panels of an application as tool docks.</Description>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 		<PackageTags>docking;dock;floating-windows;editor-layout;avalonia;nickelony</PackageTags>
 		<AdapterEngine>Avalonia</AdapterEngine>

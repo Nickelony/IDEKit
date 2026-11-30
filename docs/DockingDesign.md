@@ -1,7 +1,7 @@
 # Docking - design rationale
 
 A host that wants floating editor windows, drop overlays on every pane edge and tool panels takes AvalonDock
-in WPF or Dock in Avalonia. This note decides how the editor layout of `Nickelony.CodeKit.Documents.Views`
+in WPF or Dock in Avalonia. This note decides how the editor layout of `Nickelony.Toolkit.EditorGroups`
 reaches those libraries. It rests on the source of both libraries and on processes that drove each library in
 its own window.
 

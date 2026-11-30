@@ -11,9 +11,10 @@ outcomes:
 - A `CodeKit` package that holds several features has one namespace per slice, and each namespace mirrors a
   folder. The slice name is the same in every tier, so a host imports a feature's namespaces from each package
   it takes. `Nickelony.Toolkit.AsyncCoordination` does the same for its features.
-- An `Lsp` package, a `Toolkit` key-binding, quick-pick or dispatcher-adapter package, and a `Toolkit` package
-  that holds one feature (`FuzzyMatching`, `LocalPaths`) have one namespace, because a host uses each as a
-  whole. Their folders express slice ownership and layering only, except for the second namespace named below.
+- An `Lsp` package, a `Toolkit` key-binding, quick-pick, docking or dispatcher-adapter package, and a
+  `Toolkit` package that holds one feature (`EditorGroups`, `FuzzyMatching`, `LocalPaths`) have one namespace,
+  because a host uses each as a whole. Their folders express slice ownership and layering only, except for the
+  second namespace named below.
 
 A narrow package with one concept, such as `Nickelony.CodeKit.TextMate` or `Nickelony.Toolkit.Subprocess`,
 keeps all its files in one folder, so its folder and namespace agree. It takes feature namespaces instead when
@@ -29,7 +30,6 @@ import the others' types. `PublicTypeBoundGuardTests` counts the public types of
 | `Nickelony.CodeKit.Documents.Views.Editing` | the language-server workspace edit applier |
 | `Nickelony.CodeKit.Documents.Views.History` | the undo history of the documents |
 | `Nickelony.CodeKit.Documents.Views.Synchronization` | the mirror to a language server |
-| `Nickelony.Toolkit.EditorGroups` | the editor layout of areas, groups and tabs, in its own package |
 | `Nickelony.CodeKit.Documents.Views.Review` | the review of a change |
 | `Nickelony.CodeKit.Markdown` | the host-facing options, theme and pipeline |
 | `Nickelony.CodeKit.Markdown.Model` | the content model |

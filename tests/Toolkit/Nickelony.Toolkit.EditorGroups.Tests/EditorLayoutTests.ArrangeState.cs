@@ -1,4 +1,3 @@
-using Nickelony.Toolkit.EditorGroups;
 using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.Toolkit.EditorGroups.Tests;

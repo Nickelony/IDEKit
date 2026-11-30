@@ -3,7 +3,7 @@
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
 		<AdapterEngine>Wpf</AdapterEngine>
-		<Description>An AvalonDock adapter for the Nickelony.CodeKit.Documents.Views editor layout: it shows the editor groups of the layout as document panes of AvalonDock with floating windows and drop overlays, keeps the layout and the library in step in both directions so the rules of pinned tabs, the preview tab and the question before unsaved text go on holding, and hosts the panels of an application as anchorables that the library saves and restores.</Description>
+		<Description>An AvalonDock adapter for the Nickelony.Toolkit.EditorGroups editor layout: it shows the editor groups of the layout as document panes of AvalonDock with floating windows and drop overlays, keeps the layout and the library in step in both directions so the rules of pinned tabs, the preview tab and the question before unsaved text go on holding, and hosts the panels of an application as anchorables that the library saves and restores.</Description>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 		<PackageTags>docking;avalondock;floating-windows;editor-layout;wpf;nickelony</PackageTags>
 		<!-- CA1848 is not enforced: this package logs direct diagnostics through the ILogger extension methods (CONVENTIONS.md, rule L1). -->

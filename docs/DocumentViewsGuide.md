@@ -16,18 +16,20 @@ imports the first namespace, and a host that runs the coordinator imports both. 
 
 The package is UI-framework-neutral. It references `Nickelony.CodeKit.Documents`,
 `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.CodeKit.Text`, and the `Nickelony.Toolkit` packages
-`Nickelony.Toolkit.LocalPaths`, `Nickelony.Toolkit.AsyncCoordination`, `Nickelony.Toolkit.TextDiff`,
-`Nickelony.Toolkit.TextFiles`, `Nickelony.Toolkit.Undo` and `Nickelony.Toolkit.Windowing`. It does not
+`Nickelony.Toolkit.LocalPaths`, `Nickelony.Toolkit.AsyncCoordination`, `Nickelony.Toolkit.Localization`,
+`Nickelony.Toolkit.TextDiff`, `Nickelony.Toolkit.TextFiles` and `Nickelony.Toolkit.Undo`. It does not
 reference `Nickelony.CodeKit.Editor`. A view reaches an editor through host code, such as a class derived from
 `DocumentTextViewBase`. The package is optional: a host that needs only a document store (a headless server, a
 tool, a service) adopts `Nickelony.CodeKit.Documents` without it.
 
-Four parts have their own pages:
+Three parts have their own pages:
 
 - [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md) owns the held-back edits, the concurrent operations, the views that complete later or run on their own dispatcher, reuse and closure, reading and releasing documents, and the coordinator internals.
 - [Language-server edits and mirroring](DocumentViewsEditsGuide.md) owns the edits that a language server asks a view to apply, and the mirroring of documents to a language server.
 - [Undo, review and autosave](DocumentViewsHistoryGuide.md) owns the undo and redo of a document, the review of a change, and autosave with drafts.
-- [Editor tabs and groups](DocumentViewsTabsGuide.md) owns the tabs and editor groups that show the views.
+
+The tabs and editor groups that show the views are the separate package `Nickelony.Toolkit.EditorGroups`,
+which names no document store, and the [editor tabs and groups guide](EditorGroupsGuide.md) owns them.
 
 The packages `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` ship
 `EditorDocumentView`, the editor view over a `TextEditor` of their engine, and it derives from the base that

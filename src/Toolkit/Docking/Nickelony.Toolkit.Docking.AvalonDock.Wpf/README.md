@@ -6,15 +6,17 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A WPF host that keeps its tabs in an `EditorLayout` and wants the floating windows of an IDE takes this package. It references [`Nickelony.Toolkit.Docking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Docking/Nickelony.Toolkit.Docking/README.md), `Nickelony.Toolkit.EditorGroups`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing.Wpf`, and `Dirkster.AvalonDock` 5.x with its XML serializer, whose types appear in its surface.
+A WPF host that keeps its tabs in an `EditorLayout` and wants the floating windows of an IDE takes this package. It references [`Nickelony.Toolkit.Docking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Docking/Nickelony.Toolkit.Docking/README.md), `Nickelony.Toolkit.EditorGroups`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing.Wpf`, and `Dirkster.AvalonDock` 5.x with its XML serializer, whose types appear in its surface. The `UiDispatcher` of the snippet is in `Nickelony.Toolkit.AsyncCoordination.Wpf`, which the package does not bring, so a host adds that package or passes its own `IUiDispatcher`.
 
 ## Getting started
 
 ```sh
 dotnet add package Nickelony.Toolkit.Docking.AvalonDock.Wpf --prerelease
+dotnet add package Nickelony.Toolkit.AsyncCoordination.Wpf --prerelease
 ```
 
 ```csharp
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using Nickelony.Toolkit.Docking;
 using Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 

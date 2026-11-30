@@ -1,4 +1,3 @@
-using Nickelony.Toolkit.EditorGroups;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.EditorGroups.Tests;

@@ -48,4 +48,4 @@ The [tabs and editor groups guide](https://github.com/Nickelony/Toolkit/blob/mai
 
 ## License
 
-MIT © 2018-2026 Kewin Kupilas.
+MIT Â© 2018-2026 Kewin Kupilas.

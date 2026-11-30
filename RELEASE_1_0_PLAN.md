@@ -1130,11 +1130,19 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
   extraction options and results) and `Nickelony.Toolkit.RecycleBin` (`ShellRecycleBin`) leave
   `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service.
-- [x] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.Toolkit.EditorGroups`) becomes
-  the package `Nickelony.Toolkit.EditorGroups`, with the namespace unchanged, and the docking adapters
-  reference it alone. Status: `1a62f9514` (the package, its baseline and tests, and the docking adapters and their
-  tests on the new reference) and `6dc201ed4` (readmes, guides, the import map, the catalog and diagram, and the
-  build workflow). The package references `LocalPaths`, `Windowing` and `AsyncCoordination` only. The one tie to the
+- [x] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
+  a package of its own, with its types unchanged, and the docking adapters reference it alone. The owner then
+  moved the layout and the docking stack to the `Toolkit` family: the package is `Nickelony.Toolkit.EditorGroups`
+  and the docking packages are `Nickelony.Toolkit.Docking`, `Nickelony.Toolkit.Docking.AvalonDock.Wpf` and
+  `Nickelony.Toolkit.Docking.Dock.Avalonia`, each with one flat namespace equal to its id. After the split they
+  reference no `CodeKit` package, and a host that docks the panes of an application with no code editor uses them.
+  Status: `1a62f9514` (the package under the id `Nickelony.CodeKit.Documents.Views.Layout`, its baseline and tests,
+  and the docking adapters and their tests on the new reference), `6dc201ed4` (readmes, guides, the import map, the
+  catalog and diagram, and the build workflow), and `1f78f2651` (the rename: the packages and their test
+  projects, the folders `src/Toolkit/Nickelony.Toolkit.EditorGroups` and `src/Toolkit/Docking`, the namespaces, the
+  PublicAPI baselines by their prefix, the pack URIs of the AvalonDock adapter, the guards, the catalog, the diagram,
+  the guides, and `EditorGroupsGuide.md` in the place of `DocumentViewsTabsGuide.md`). The package references
+  `LocalPaths`, `Windowing` and `AsyncCoordination` only. The one tie to the
   document stack, `EditorTabCloser` asking the coordinator whether a document is unsaved, became a
   `hasUnsavedChanges` hook (`Func<DocumentUri, bool>`) in the place of the coordinator parameter, as the
   `confirmCloseAsync` hook is, so the layout names no store and `Documents.Views` does not reference the layout;

@@ -204,11 +204,13 @@ library owns.
 
 ## 9. Packages and verification
 
-The adapters belong to the `CodeKit` family because they need `EditorLayout`, which the package
-`Nickelony.Toolkit.EditorGroups` holds. The id of an adapter names the
-library and then the engine, because the guard that tells the engine of a library reads the last word of its
-name. The neutral package takes the plain name `Docking`, because that leaves the names `Docking.Wpf` and
-`Docking.Avalonia` free for a docking view of our own.
+The adapters belong to the `Toolkit` family, as does the package `Nickelony.Toolkit.EditorGroups` that holds
+`EditorLayout`, because none of them names a document store or a code editor, and a host that docks the panes
+of an application with no code editor takes them. The family guard keeps this, because it fails a `Toolkit`
+package that references a `CodeKit` package. The id of an adapter names the library and then the engine,
+because the guard that tells the engine of a library reads the last word of its name. The neutral package
+takes the plain name `Docking`, because that leaves the names `Docking.Wpf` and `Docking.Avalonia` free for a
+docking view of our own.
 
 | Package | Holds | References |
 | --- | --- | --- |

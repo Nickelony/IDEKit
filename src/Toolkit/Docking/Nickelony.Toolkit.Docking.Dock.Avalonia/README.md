@@ -6,16 +6,18 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A host that keeps its tabs in an `EditorLayout` and wants the layouts of an IDE takes this package. It references [`Nickelony.Toolkit.Docking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Docking/Nickelony.Toolkit.Docking/README.md), `Nickelony.Toolkit.EditorGroups`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing.Avalonia`, and `Dock.Avalonia` and `Dock.Model.Avalonia`, whose types appear in its surface.
+A host that keeps its tabs in an `EditorLayout` and wants the layouts of an IDE takes this package. It references [`Nickelony.Toolkit.Docking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Docking/Nickelony.Toolkit.Docking/README.md), `Nickelony.Toolkit.EditorGroups`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing.Avalonia`, and `Dock.Avalonia` and `Dock.Model.Avalonia`, whose types appear in its surface. The `UiDispatcher` of the snippet is in `Nickelony.Toolkit.AsyncCoordination.Avalonia`, which the package does not bring, so a host adds that package or passes its own `IUiDispatcher`.
 
 ## Getting started
 
 ```sh
 dotnet add package Nickelony.Toolkit.Docking.Dock.Avalonia --prerelease
+dotnet add package Nickelony.Toolkit.AsyncCoordination.Avalonia --prerelease
 dotnet add package Dock.Avalonia.Themes.Fluent
 ```
 
 ```csharp
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using Nickelony.Toolkit.Docking;
 using Nickelony.Toolkit.Docking.Dock.Avalonia;
 

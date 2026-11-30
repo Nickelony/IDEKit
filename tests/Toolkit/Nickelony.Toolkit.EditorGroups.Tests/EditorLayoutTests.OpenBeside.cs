@@ -1,5 +1,3 @@
-using Nickelony.Toolkit.EditorGroups;
-
 namespace Nickelony.Toolkit.EditorGroups.Tests;
 
 public sealed partial class EditorLayoutTests
