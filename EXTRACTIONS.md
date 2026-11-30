@@ -315,6 +315,10 @@ only if the library serves 3D tools.
   forbidden assembly. The library already refuses a UI-framework package in a neutral project at build time
   (`Directory.Build.targets`) and checks packed dependencies in `PackedDependencyGuardTests`, so it adds a check
   of the built output that no rule here needs.
+- **A `Nickelony.Toolkit.NativeIcons.Host` package** for the operating-system lookup and install of icons
+  (`FileIconService`, `IconInstaller`) would serve no host alone, because it needs the icon decoding of
+  `Nickelony.Toolkit.NativeIcons`, and a host that only writes icon files would save only the reference to
+  `Nickelony.Toolkit.Subprocess` (owner, 2026-11-30).
 - **`RectPacker` and `RectPackerTree`** pack rectangles into a texture atlas, which only an atlas tool needs.
 - **`ImageQuantizer`** reduces an image to a palette, which is image processing, and the library plans none; the
   `Imaging` group under Leaning yes holds file formats only.
