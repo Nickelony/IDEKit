@@ -1,0 +1,445 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+
+namespace Nickelony.Toolkit.NumericUpDown.Wpf.Tests;
+
+/// <summary>
+/// Verifies the text, the keys, the wheel and the spinner buttons of a realized field, by calling the same members that the
+/// events of the keyboard and the mouse call.
+/// </summary>
+[STATestClass]
+public sealed class NumericUpDownEditingTests
+{
+	private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
+
+	[TestMethod]
+	public void Realize_FindsEveryPartOfTheDefaultTemplate()
+	{
+		var field = new NumericUpDown();
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsNotNull(field.InputPart);
+		Assert.IsNotNull(field.IncreasePart);
+		Assert.IsNotNull(field.DecreasePart);
+	}
+
+	[TestMethod]
+	public void ATemplateWithoutTheInput_LeavesTheFieldWorkingAndWritesNoText()
+	{
+		var field = new NumericUpDown { Template = new ControlTemplate(typeof(NumericUpDown)) { VisualTree = new FrameworkElementFactory(typeof(Border)) } };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsNull(field.InputPart);
+
+		field.Value = 4.0;
+
+		Assert.IsFalse(field.HandleKey(Key.Enter, ModifierKeys.None));
+		Assert.IsTrue(field.HandleKey(Key.Up, ModifierKeys.None));
+		Assert.AreEqual(5.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheText_ShowsTheValueInTheCultureOfTheField()
+	{
+		var field = new NumericUpDown { Culture = s_german, DecimalPlaces = 2, Value = 1.5 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.AreEqual("1,50", field.InputPart!.Text);
+
+		field.Culture = CultureInfo.GetCultureInfo("en-US");
+
+		Assert.AreEqual("1.50", field.InputPart.Text);
+	}
+
+	[TestMethod]
+	public void TheText_FollowsTheValueTheFormatStringAndTheDecimalPlaces()
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.Value = 2.5;
+		Assert.AreEqual("2.5", field.InputPart!.Text);
+
+		field.DecimalPlaces = 2;
+		Assert.AreEqual("2.50", field.InputPart.Text);
+
+		field.FormatString = "0.0";
+		Assert.AreEqual("2.5", field.InputPart.Text);
+
+		field.FormatString = null;
+		field.Value = 7.0;
+		Assert.AreEqual("7.00", field.InputPart.Text);
+	}
+
+	[TestMethod]
+	public void Enter_ReadsTheTypedNumberInTheCultureAndStaysUnhandled()
+	{
+		var field = new NumericUpDown { Culture = s_german };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = "12,5";
+
+		Assert.IsFalse(field.HandleKey(Key.Enter, ModifierKeys.None));
+		Assert.AreEqual(12.5, field.Value);
+		Assert.AreEqual("12,5", field.InputPart.Text);
+	}
+
+	[TestMethod]
+	public void Enter_PutsBackTextThatIsNoNumber()
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture, Value = 3.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = "abc";
+		_ = field.HandleKey(Key.Enter, ModifierKeys.None);
+
+		Assert.AreEqual(3.0, field.Value);
+		Assert.AreEqual("3", field.InputPart.Text);
+	}
+
+	[TestMethod]
+	public void Enter_KeepsATypedNumberInsideTheRangeAndRoundsIt()
+	{
+		var field = new NumericUpDown
+		{
+			Culture = CultureInfo.InvariantCulture,
+			Minimum = 0.0,
+			Maximum = 10.0,
+			DecimalPlaces = 1,
+		};
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = "50";
+		_ = field.HandleKey(Key.Enter, ModifierKeys.None);
+
+		Assert.AreEqual(10.0, field.Value);
+		Assert.AreEqual("10.0", field.InputPart.Text);
+
+		field.InputPart.Text = "2.26";
+		_ = field.HandleKey(Key.Enter, ModifierKeys.None);
+
+		Assert.AreEqual(2.3, field.Value);
+	}
+
+	[TestMethod]
+	public void LeavingTheField_ReadsTheTypedNumberToo()
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = "8";
+		field.InputPart.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
+
+		Assert.AreEqual(8.0, field.Value);
+	}
+
+	[TestMethod]
+	public void Escape_PutsBackAnEditAndIsUsedUpOnlyThen()
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture, Value = 3.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsFalse(field.HandleKey(Key.Escape, ModifierKeys.None));
+
+		field.InputPart!.Text = "99";
+
+		Assert.IsTrue(field.HandleKey(Key.Escape, ModifierKeys.None));
+		Assert.AreEqual("3", field.InputPart.Text);
+		Assert.AreEqual(3.0, field.Value);
+		Assert.IsFalse(field.HandleKey(Key.Escape, ModifierKeys.None));
+	}
+
+	[TestMethod]
+	public void TheArrowKeys_StepByTheIncrementAndTheLargeStepWithShift()
+	{
+		var field = new NumericUpDown { Value = 50.0, Increment = 2.0, LargeIncrement = 25.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsTrue(field.HandleKey(Key.Up, ModifierKeys.None));
+		Assert.AreEqual(52.0, field.Value);
+
+		Assert.IsTrue(field.HandleKey(Key.Down, ModifierKeys.None));
+		Assert.IsTrue(field.HandleKey(Key.Down, ModifierKeys.None));
+		Assert.AreEqual(48.0, field.Value);
+
+		Assert.IsTrue(field.HandleKey(Key.Up, ModifierKeys.Shift));
+		Assert.AreEqual(73.0, field.Value);
+	}
+
+	[TestMethod]
+	public void ThePageKeys_StepByTheLargeStepAndTenIncrementsWhenItIsNotSet()
+	{
+		var field = new NumericUpDown { Value = 50.0, LargeIncrement = 5.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsTrue(field.HandleKey(Key.PageUp, ModifierKeys.None));
+		Assert.AreEqual(55.0, field.Value);
+
+		field.LargeIncrement = 0.0;
+
+		Assert.IsTrue(field.HandleKey(Key.PageDown, ModifierKeys.None));
+		Assert.AreEqual(45.0, field.Value);
+	}
+
+	[TestMethod]
+	public void ControlHomeAndControlEnd_GoToTheLimitsAndPlainHomeAndEndAreLeftToTheTextBox()
+	{
+		var field = new NumericUpDown { Minimum = -5.0, Maximum = 5.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsTrue(field.HandleKey(Key.End, ModifierKeys.Control));
+		Assert.AreEqual(5.0, field.Value);
+
+		Assert.IsTrue(field.HandleKey(Key.Home, ModifierKeys.Control));
+		Assert.AreEqual(-5.0, field.Value);
+
+		Assert.IsFalse(field.HandleKey(Key.Home, ModifierKeys.None));
+		Assert.IsFalse(field.HandleKey(Key.End, ModifierKeys.None));
+		Assert.IsFalse(field.HandleKey(Key.A, ModifierKeys.None));
+	}
+
+	[TestMethod]
+	public void AKeyStep_ReadsATypedNumberFirst()
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = "20";
+
+		Assert.IsTrue(field.HandleKey(Key.Up, ModifierKeys.None));
+		Assert.AreEqual(21.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheKeys_StopAtALimitWithoutAWrapAroundAndLandOnTheOtherOneWithIt()
+	{
+		var field = new NumericUpDown { Minimum = 0.0, Maximum = 10.0, Value = 10.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		_ = field.HandleKey(Key.Up, ModifierKeys.None);
+		Assert.AreEqual(10.0, field.Value);
+
+		field.WrapAround = true;
+
+		_ = field.HandleKey(Key.Up, ModifierKeys.None);
+		Assert.AreEqual(0.0, field.Value);
+
+		_ = field.HandleKey(Key.Down, ModifierKeys.None);
+		Assert.AreEqual(10.0, field.Value);
+	}
+
+	[TestMethod]
+	public void AStep_KeepsABindingOfTheValue()
+	{
+		var source = new ValueSource { Number = 4.0 };
+		var field = new NumericUpDown();
+
+		BindingOperations.SetBinding(field, NumericUpDown.ValueProperty, new Binding(nameof(ValueSource.Number)) { Source = source });
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		_ = field.HandleKey(Key.Up, ModifierKeys.None);
+
+		Assert.AreEqual(5.0, source.Number);
+		Assert.IsTrue(BindingOperations.IsDataBound(field, NumericUpDown.ValueProperty));
+	}
+
+	[TestMethod]
+	public void TheWheel_StepsOnceForEachNotchAndAddsUpASmoothWheel()
+	{
+		var field = new NumericUpDown { Value = 10.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsTrue(field.HandleWheel(120, ModifierKeys.None));
+		Assert.AreEqual(11.0, field.Value);
+
+		Assert.IsTrue(field.HandleWheel(-240, ModifierKeys.None));
+		Assert.AreEqual(9.0, field.Value);
+
+		Assert.IsTrue(field.HandleWheel(60, ModifierKeys.None));
+		Assert.AreEqual(9.0, field.Value);
+
+		Assert.IsTrue(field.HandleWheel(60, ModifierKeys.None));
+		Assert.AreEqual(10.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheWheelWithShift_TakesTheLargeStep()
+	{
+		var field = new NumericUpDown { Value = 10.0, LargeIncrement = 4.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		_ = field.HandleWheel(120, ModifierKeys.Shift);
+
+		Assert.AreEqual(14.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheWheel_IsLeftToTheParentWhenTheFieldDoesNotTakeIt()
+	{
+		var field = new NumericUpDown { Value = 10.0, AllowMouseWheel = false };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsFalse(field.HandleWheel(120, ModifierKeys.None));
+		Assert.IsFalse(new NumericUpDown().HandleWheel(0, ModifierKeys.None));
+		Assert.AreEqual(10.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheWheel_CanRequireTheKeyboardFocus()
+	{
+		var field = new NumericUpDown { Value = 10.0, RequireFocusForMouseWheel = true };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsFalse(field.IsKeyboardFocusWithin);
+		Assert.IsFalse(field.HandleWheel(120, ModifierKeys.None));
+		Assert.AreEqual(10.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheSpinnerButtons_StepOnClick()
+	{
+		var field = new NumericUpDown { Value = 10.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Click(field.IncreasePart!);
+		Assert.AreEqual(11.0, field.Value);
+
+		Click(field.DecreasePart!);
+		Click(field.DecreasePart!);
+		Assert.AreEqual(9.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheSpinnerButtons_ArePassedTheRepeatTiming()
+	{
+		var field = new NumericUpDown { RepeatDelay = 123, RepeatInterval = 45 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		var increase = (RepeatButton)field.IncreasePart!;
+
+		Assert.AreEqual(123, increase.Delay);
+		Assert.AreEqual(45, increase.Interval);
+
+		field.RepeatDelay = 200;
+
+		Assert.AreEqual(200, increase.Delay);
+	}
+
+	[TestMethod]
+	public void ASpinnerButton_IsDisabledAtItsLimitUnlessTheFieldWraps()
+	{
+		var field = new NumericUpDown { Minimum = 0.0, Maximum = 10.0, Value = 10.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsFalse(field.IncreasePart!.IsEnabled);
+		Assert.IsTrue(field.DecreasePart!.IsEnabled);
+
+		field.WrapAround = true;
+
+		Assert.IsTrue(field.IncreasePart.IsEnabled);
+
+		field.WrapAround = false;
+		field.Value = 0.0;
+
+		Assert.IsTrue(field.IncreasePart.IsEnabled);
+		Assert.IsFalse(field.DecreasePart.IsEnabled);
+	}
+
+	[TestMethod]
+	public void ADisabledField_DisablesBothButtons()
+	{
+		var field = new NumericUpDown { Minimum = 0.0, Maximum = 10.0, Value = 5.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.IsEnabled = false;
+
+		Assert.IsFalse(field.IncreasePart!.IsEnabled);
+		Assert.IsFalse(field.DecreasePart!.IsEnabled);
+
+		field.IsEnabled = true;
+
+		Assert.IsTrue(field.IncreasePart.IsEnabled);
+		Assert.IsTrue(field.DecreasePart.IsEnabled);
+	}
+
+	[TestMethod]
+	[DataRow("5", true)]
+	[DataRow("5.", true)]
+	[DataRow("a", false)]
+	[DataRow("5,", false)]
+	public void TypingACharacter_IsRefusedWhenTheTextCouldNotBecomeANumber(string typed, bool accepted)
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = string.Empty;
+
+		var composition = new TextComposition(InputManager.Current, field.InputPart, typed);
+
+		var args = new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition) { RoutedEvent = TextCompositionManager.PreviewTextInputEvent };
+
+		field.InputPart.RaiseEvent(args);
+
+		Assert.AreEqual(!accepted, args.Handled);
+	}
+
+	[TestMethod]
+	public void Pasting_IsCancelledForTextThatIsNoNumber()
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.InputPart!.Text = string.Empty;
+
+		Assert.IsTrue(Paste(field.InputPart, "abc").CommandCancelled);
+		Assert.IsFalse(Paste(field.InputPart, "12.5").CommandCancelled);
+	}
+
+	private static DataObjectPastingEventArgs Paste(TextBox box, string text)
+	{
+		var args = new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, text), isDragDrop: false, DataFormats.UnicodeText)
+		{
+			RoutedEvent = DataObject.PastingEvent,
+		};
+
+		box.RaiseEvent(args);
+
+		return args;
+	}
+
+	private static void Click(ButtonBase button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+	private sealed class ValueSource
+	{
+		public double Number { get; set; }
+	}
+}
