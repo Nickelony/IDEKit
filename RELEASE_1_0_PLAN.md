@@ -1126,9 +1126,12 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
   backlog.
-- [ ] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
+- [x] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
   extraction options and results) and `Nickelony.Toolkit.RecycleBin` (`ShellRecycleBin`) leave
-  `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service.
+  `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service. Status: `d770ae89e` and
+  `dc544312b`; ArchiveExtraction references `AtomicFiles` and `LocalPaths`, RecycleBin references nothing, and
+  `FileNamePolicy` stays in FileOperations, whose planner and service are its only consumers in the library; FILES-4
+  files the tar formats.
 - [ ] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
   the package `Nickelony.CodeKit.Documents.Views.Layout`, with the namespace unchanged, and the docking adapters
   reference it alone.
