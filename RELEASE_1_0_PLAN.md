@@ -1365,14 +1365,20 @@ renamed or moved public member joins the break list of 10.4.
   rejected with its reason as D23 says; churn is accepted when it is truly justified. The merger grades each
   proposal on that bar and lists the rejected ones with their reasons, so the owner sees both.
 
-  Shape (about 22,300 lines of public surface over 118 packages at preview.81.6):
-  - about 12 regional Opus reviewers, sized by public API lines (about 1,500 to 2,000 each), not by package
-    count; `Lsp.Protocol` mirrors the protocol, so one reviewer checks it against the specification;
-  - 2 cross-cutting Opus reviewers: naming consistency across the families, and namespace and file organization;
-  - a second, blind Opus reviewer on the four areas hosts use most (Editor, Documents, KeyBindings, Commands);
-  - a verify step: a separate agent checks each proposal against the real call sites and the precedent it
-    cites, rejects what does not hold, and lists the call sites it would break in TombIDE and Tomb Editor;
-  - one Opus merger, which dedupes and drafts the owner's decisions;
+  Shape (about 22,300 lines of public surface over 118 packages at preview.81.6), a funnel (owner's word of
+  2026-11-30):
+  - Sonnet scanners, about one per 500 to 1,000 lines of public API, make a narrow, exhaustive pass over their
+    slice and list candidates with evidence, not verdicts: the name, the rule or concept it touches, a conflicting
+    name elsewhere, real call sites, and a precedent if known. They are told to be greedy (when in doubt, list it),
+    because the judges filter. Every scanner starts from the same reference: the W rows of CONVENTIONS, the
+    vocabulary table and a short glossary of concepts across the families;
+  - Opus judges: 2 cross-cutting reviewers (naming consistency across the families, and namespace and file
+    organization), who read the surface itself as well as the scanners' lists; a second, blind reviewer on the four
+    areas hosts use most (Editor, Documents, KeyBindings, Commands); a recall check, in which a judge reviews one or
+    two slices blind and compares with their scanner, and a slice that missed real findings is scanned again or
+    made smaller; a verify step that weighs each candidate against the bar, the real call sites and the precedent
+    it cites, and lists the call sites it would break in TombIDE and Tomb Editor; and one merger, which dedupes and
+    drafts the owner's decisions;
   - Sonnet lanes apply what the owner accepts, each with the usual reviews.
 
   Real use is evidence: the sample, TombIDE, TombLib.Workbench and the Tomb Editor spike. A name that reads well
