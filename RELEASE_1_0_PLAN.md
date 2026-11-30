@@ -1379,7 +1379,15 @@ renamed or moved public member joins the break list of 10.4.
     made smaller; a verify step that weighs each candidate against the bar, the real call sites and the precedent
     it cites, and lists the call sites it would break in TombIDE and Tomb Editor; and one merger, which dedupes and
     drafts the owner's decisions;
+  - one fresh Opus agent, which never saw the judges' reasoning, reads the merged list against the bar and argues
+    against churn before the owner sees it. It looks for a gain too small for what it breaks, two accepted
+    proposals that pull against each other, a cluster of renames that is one reviewer's taste, and a rename in
+    one family whose twin in another was left alone. It spot-checks the code only where an item looks doubtful;
   - Sonnet lanes apply what the owner accepts, each with the usual reviews.
+
+  Effort (owner's word of 2026-11-30): Sonnet scanners and lanes at medium; the Opus regional judges and the
+  verify step at high; the Opus cross-cutting reviewers, the recall check, the merger and the anti-churn check at
+  xhigh. Neither pass uses max.
 
   Real use is evidence: the sample, TombIDE, TombLib.Workbench and the Tomb Editor spike. A name that reads well
   at real call sites stays, and a wrapper or boilerplate that a host wrote around the API is evidence of a shape
