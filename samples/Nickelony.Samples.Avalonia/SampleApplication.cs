@@ -46,7 +46,7 @@ internal sealed class SampleApplication : Application
 		Uri markdownThemeUri = MarkdownResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(markdownThemeUri) { Source = markdownThemeUri });
 
-		// The chat transcript is a lookless control too.
+		// The chat transcript is a lookless control too, and its theme includes the Markdown theme that draws its messages.
 		Uri chatThemeUri = ChatResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(chatThemeUri) { Source = chatThemeUri });
 

@@ -1,4 +1,7 @@
-<!-- The theme of the package: a host adds this file once to the styles of its application. It merges the file of each owner of keys. -->
+<!--
+	The theme of the package: a host adds this file once to the styles of its application. It merges the file of each owner of keys and the theme of
+	the Markdown renderer that draws the messages, so a host needs no second include.
+-->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 	<Styles.Resources>
 		<ResourceDictionary>
@@ -8,4 +11,6 @@
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>
+
+	<StyleInclude Source="avares://Nickelony.CodeKit.Markdown.Avalonia/Themes/Generic.axaml" />
 </Styles>

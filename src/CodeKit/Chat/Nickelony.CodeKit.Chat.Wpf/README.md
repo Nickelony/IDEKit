@@ -42,9 +42,9 @@ transcript.Complete(answer);
 - The view keeps the end in view while the answer grows, until the user scrolls up.
 - `ChatTranscriptView` is a lookless control whose messages refer to the keys of `ChatResourceKeys` and to the keys of
   `MarkdownResourceKeys`, so a switch of the variant restyles every message on show without a new render. The Light
-  theme needs no include, and a WPF host merges `ChatResourceKeys.DarkThemeUri` beside
-  `MarkdownResourceKeys.DarkThemeUri` for Dark. Under high contrast WPF loads `Themes/Classic.xaml`, which reads every key
-  from `SystemColors`.
+  theme needs no include, and a WPF host merges `ChatResourceKeys.DarkThemeUri` for Dark, which includes the Dark file of
+  `MarkdownResourceKeys`, so one merge themes both. A host that merges the Markdown file too does no harm. Under high
+  contrast WPF loads `Themes/Classic.xaml` of each package, which reads every key from `SystemColors`.
 - The [chat guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ChatGuide.md) owns the behavior of the view, the
   actions of a code block and the theme keys.
 

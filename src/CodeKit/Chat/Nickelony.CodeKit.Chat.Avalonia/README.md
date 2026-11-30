@@ -41,7 +41,8 @@ transcript.Complete(answer);
 - The view keeps the end in view while the answer grows, until the user scrolls up.
 - `ChatTranscriptView` is a lookless control whose messages refer to the keys of `ChatResourceKeys` and to the keys of
   `MarkdownResourceKeys`, so a switch of the variant restyles every message on show without a new render. An Avalonia
-  host adds `ChatResourceKeys.ThemeUri` to the styles of its application once, beside `MarkdownResourceKeys.ThemeUri`. A
+  host adds `ChatResourceKeys.ThemeUri` to the styles of its application once, and that theme includes
+  `MarkdownResourceKeys.ThemeUri`, so one include themes both. A host that adds the Markdown theme too does no harm. A
   transcript without the include draws no look and logs one warning that names the address to include.
 - The package needs the Avalonia major that the
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.

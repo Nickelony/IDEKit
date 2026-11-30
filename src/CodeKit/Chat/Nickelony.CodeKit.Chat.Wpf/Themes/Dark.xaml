@@ -1,9 +1,15 @@
-<!-- Every key of the package with its Dark value. A section heads each owner. -->
+<!--
+	Every key of the package with its Dark value, and the Dark values of the Markdown renderer that draws the messages. A section heads each owner.
+-->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="clr-namespace:Nickelony.CodeKit.Chat.Wpf"
 >
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceDictionary Source="pack://application:,,,/Nickelony.CodeKit.Markdown.Wpf;component/Themes/Dark.xaml" />
+	</ResourceDictionary.MergedDictionaries>
+
 	<!-- ChatTranscriptView -->
 	<SolidColorBrush x:Key="{x:Static local:ChatResourceKeys.ChatTranscriptViewBackground}" Color="#1E1E1E" />
 	<SolidColorBrush x:Key="{x:Static local:ChatResourceKeys.ChatTranscriptViewMessageBorderBrush}" Color="#454545" />

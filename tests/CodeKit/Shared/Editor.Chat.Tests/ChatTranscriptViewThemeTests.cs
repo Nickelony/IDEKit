@@ -1,9 +1,11 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Nickelony.CodeKit.Markdown.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.Chat.Avalonia.Tests;
@@ -48,7 +50,6 @@ public sealed class ChatTranscriptViewThemeTests
 		window.RequestedThemeVariant = ThemeVariant.Dark;
 #else
 		window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = ChatResourceKeys.DarkThemeUri });
-		window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = MarkdownResourceKeys.DarkThemeUri });
 #endif
 		Settle(window);
 	}
@@ -67,6 +68,34 @@ public sealed class ChatTranscriptViewThemeTests
 		Settle(window);
 
 		return (view, window);
+	}
+
+	[TestMethod]
+	public void TheChatTheme_BringsTheDarkKeysOfTheMarkdownTheme_ToAHostThatIncludesOnlyTheChatTheme()
+	{
+#if AVALONIA
+		var styles = new Styles();
+		Uri chatTheme = ChatResourceKeys.ThemeUri;
+
+		styles.Add(new StyleInclude(chatTheme) { Source = chatTheme });
+
+		Assert.IsTrue(styles.TryGetResource(MarkdownResourceKeys.MarkdownRendererForeground, ThemeVariant.Dark, out object? foreground));
+		Assert.IsTrue(styles.TryGetResource(MarkdownResourceKeys.MarkdownRendererCodeBackground, ThemeVariant.Dark, out object? codeBackground));
+
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf((Brush?)foreground));
+		Assert.AreEqual(Color.FromRgb(0x2D, 0x2D, 0x30), ColorOf((Brush?)codeBackground));
+#else
+		(ChatTranscriptView view, HostWindow window) = Show(new ChatTranscript());
+		using HostWindow _ = window;
+
+		Assert.IsNotNull(view.MessagesHostPart);
+
+		// SwitchToDark merges the Dark file of the chat package alone.
+		SwitchToDark(window);
+
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf((Brush?)window.FindResource(MarkdownResourceKeys.MarkdownRendererForeground)));
+		Assert.AreEqual(Color.FromRgb(0x2D, 0x2D, 0x30), ColorOf((Brush?)window.FindResource(MarkdownResourceKeys.MarkdownRendererCodeBackground)));
+#endif // AVALONIA
 	}
 
 	[TestMethod]

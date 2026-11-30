@@ -65,8 +65,16 @@ transcript.Complete(answer);
 
 ## Theme files
 
-A WPF host merges `ChatResourceKeys.DarkThemeUri` into its application resources for a dark look, beside
-`MarkdownResourceKeys.DarkThemeUri`, because the frame of a message reads the chat keys and the Markdown inside it reads the
-Markdown keys. An Avalonia host adds `ChatResourceKeys.ThemeUri` to the styles of its application once, beside the theme
-of the Markdown package. A view whose theme the host never added draws no look, and the Avalonia view logs one warning that
-names the address to include.
+The frame of a message reads the chat keys, and the Markdown inside it reads the Markdown keys, so the theme of the chat
+package includes the theme of the Markdown package, and a host takes one step for both:
+
+- A WPF host merges `ChatResourceKeys.DarkThemeUri` into its application resources for a dark look. That file merges the
+  Dark file of the Markdown package. Light needs no include, and under high contrast WPF loads the `Themes/Classic.xaml`
+  of each package by itself.
+- An Avalonia host adds `ChatResourceKeys.ThemeUri` to the styles of its application once. That file includes the theme
+  of the Markdown package.
+- A host that also adds the Markdown theme, as it does when it renders Markdown beside the chat, does no harm: the second
+  include defines the same keys with the same values.
+
+An Avalonia view whose theme the host never added draws no look and logs one warning that names the address to include;
+a WPF host includes nothing for Light.

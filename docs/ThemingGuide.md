@@ -34,8 +34,9 @@ and `string` in Avalonia. Its `Uri` properties name the theme files, so a host s
 
 A key that is the same in every variant, such as a glyph geometry, is defined once in the file of the control.
 A key that a host defines, such as the style of the message box buttons, is declared and left undefined by the
-theme. The theme of the message box includes the theme of the modal that shows it as an overlay, so a host that includes
-the one needs no second include.
+theme. The theme of the message box includes the theme of the modal that shows it as an overlay, and the theme of the
+chat transcript includes the theme of the Markdown renderer that draws its messages (the Dark file on WPF, the whole theme
+on Avalonia), so a host that includes the one needs no second include. A host that includes both does no harm.
 
 ## Include a theme
 
