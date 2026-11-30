@@ -11,6 +11,7 @@ public sealed class FinalPathResolverWalkTests
 
 	private readonly Dictionary<string, string> _links = new(StringComparer.Ordinal);
 	private readonly HashSet<string> _entries = new(StringComparer.Ordinal) { s_root };
+	private readonly HashSet<string> _unsearchable = new(StringComparer.Ordinal);
 
 	private static string P(params string[] segments) => Path.Combine([s_root, .. segments]);
 
@@ -39,6 +40,7 @@ public sealed class FinalPathResolverWalkTests
 			path,
 			link => _links.TryGetValue(link, out string? target) ? target : null,
 			_entries.Contains,
+			path => !_entries.Contains(path) && !_unsearchable.Contains(Path.GetDirectoryName(path)!),
 			out finalPath
 		);
 
@@ -254,11 +256,91 @@ public sealed class FinalPathResolverWalkTests
 				P("a", "b"),
 				_ => throw new IOException("The reparse data is unreadable."),
 				_ => true,
+				_ => true,
 				out string ioPath
 			)
 		);
 		Assert.AreEqual(string.Empty, ioPath);
 
-		Assert.IsFalse(FinalPathResolver.TryResolveByLinks(P("a", "b"), _ => throw new UnauthorizedAccessException(), _ => true, out _));
+		Assert.IsFalse(FinalPathResolver.TryResolveByLinks(P("a", "b"), _ => throw new UnauthorizedAccessException(), _ => true, _ => true, out _));
+	}
+
+	[TestMethod]
+	public void TryResolveByLinks_OfARawParentSegmentAfterALink_LeavesThePlaceTheLinkLeadsTo()
+	{
+		// The text /work/link/../secret names /work/secret, and the system reads it as the parent of the link target, which is /etc/secret.
+		string linked = Entry("etc", "x");
+		string secret = Entry("etc", "secret");
+		Entry("work", "secret");
+		string link = Link(P("work", "link"), linked);
+
+		Assert.IsTrue(TryResolve(Path.Combine(link, "..", "secret"), out string finalPath));
+		Assert.AreEqual(secret, finalPath);
+	}
+
+	[TestMethod]
+	public void TryResolveByLinks_OfARawParentSegmentAfterALinkAndAMissingTail_AppendsTheTailToTheParentOfTheTarget()
+	{
+		string linked = Entry("etc", "x");
+		string link = Link(P("work", "link"), linked);
+
+		Assert.IsTrue(TryResolve(Path.Combine(link, "..", "new", "file.txt"), out string finalPath));
+		Assert.AreEqual(P("etc", "new", "file.txt"), finalPath);
+	}
+
+	[TestMethod]
+	public void TryResolveByLinks_OfARawParentSegmentThatLeavesAMissingName_ReadsTheLinksAfterItAgain()
+	{
+		string real = Entry("real", "a.txt");
+		Link(P("work", "link"), P("real"));
+
+		// "work/new" is not there, so the walk is in a missing tail when it reads "..", and it must read the link that follows.
+		Assert.IsTrue(TryResolve(Path.Combine(P("work"), "new", "..", "link", "a.txt"), out string finalPath));
+		Assert.AreEqual(real, finalPath);
+	}
+
+	[TestMethod]
+	public void TryResolveByLinks_OfDotSegmentsAndRepeatedSeparators_ReadsThemAsTheSystemDoes()
+	{
+		string real = Entry("a", "b.txt");
+
+		Assert.IsTrue(
+			TryResolve(
+				P("a") + Path.DirectorySeparatorChar + Path.DirectorySeparatorChar + "." + Path.DirectorySeparatorChar + "b.txt",
+				out string finalPath
+			)
+		);
+		Assert.AreEqual(real, finalPath);
+	}
+
+	[TestMethod]
+	public void TryResolveByLinks_OfAPartInAFolderThatCannotBeSearched_ReturnsFalse()
+	{
+		string locked = Entry("locked");
+
+		_unsearchable.Add(locked);
+
+		Assert.IsFalse(TryResolve(Path.Combine(locked, "link-or-file.txt"), out string finalPath));
+		Assert.AreEqual(string.Empty, finalPath);
+	}
+
+	[TestMethod]
+	public void TryResolveByLinks_OfAPartThatIsShownToBeAbsent_AppendsIt()
+	{
+		string folder = Entry("open");
+
+		Assert.IsTrue(TryResolve(Path.Combine(folder, "later.txt"), out string finalPath));
+		Assert.AreEqual(Path.Combine(folder, "later.txt"), finalPath);
+	}
+
+	[TestMethod]
+	public void TryResolveByLinks_OfALinkThatCannotBeExaminedBecauseItsFolderIsLocked_ReturnsFalseAndNeverAppendsTheTail()
+	{
+		string locked = Entry("locked");
+
+		_unsearchable.Add(locked);
+
+		// The framework of a Unix-like system answers "no link" for a name in such a folder, and the walk must not read that as a part to be created.
+		Assert.IsFalse(TryResolve(Path.Combine(locked, "inside", "deeper", "file.txt"), out _));
 	}
 }

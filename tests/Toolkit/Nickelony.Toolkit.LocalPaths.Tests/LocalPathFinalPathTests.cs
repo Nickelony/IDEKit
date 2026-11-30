@@ -294,4 +294,15 @@ public sealed class LocalPathFinalPathTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.IsFolderOrDescendantThroughLinks(null!, "folder", s_policy));
 		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.IsFolderOrDescendantThroughLinks("path", null!, s_policy));
 	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("   ")]
+	[DataRow("relative")]
+	public void IsFolderOrDescendantThroughLinks_OfABlankOrRelativeFolder_IsFalse(string folder)
+	{
+		using var linked = new LinkedFolder();
+
+		Assert.IsFalse(LocalPath.IsFolderOrDescendantThroughLinks(Path.Combine(linked.Root, "a.txt"), folder, s_policy));
+	}
 }

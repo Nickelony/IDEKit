@@ -122,12 +122,12 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
 - **A path form uses the attributes the caller read.** `IsLink(path, attributes)` serves a caller that read them to
   tell a folder from a file, so the probe reads none again.
 
-## Final targets
+## Final paths
 
 `IsFolderOrDescendant` compares text, so a path inside a folder reaches whatever a symbolic link, a junction or a mount
 point inside the folder points to, even outside it. `LocalPath.TryGetFinalPath` finds where a path finally leads, and
-`IsFolderOrDescendantThroughLinks` compares the final target of a path with the final target of a folder. Here `folder`
-is a folder that may hold links, and `requested` is a path that a caller supplied:
+`IsFolderOrDescendantThroughLinks` compares the final path of a path with the final path of a folder. Here `folder` is a
+folder that may hold links, and `requested` is a path that a caller supplied:
 
 ```csharp
 LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.ForCurrentPlatform;
@@ -137,30 +137,55 @@ bool inside = LocalPath.IsFolderOrDescendantThroughLinks(requested, folder, poli
 if (LocalPath.TryGetFinalPath(requested, out string finalPath))
 {
     // finalPath is where the path leads now; a part that does not exist yet is appended to the part that does.
+    // A caller that opens the file opens finalPath, and not the text it was given.
 }
 ```
 
 - **The nearest existing part is resolved and the rest is appended.** So a file about to be created has a final path, and
   nothing below a missing part is read as a link.
 - **Whatever cannot be resolved has no final path.** A dangling link, a loop of links, a part that the process may not
-  open, a missing drive and a relative path return `false`, and the confinement test counts them as outside. They are
-  never read as "no link".
-- **A folder that is itself a link still holds its files.** The test resolves both sides, so
-  a link `work` to `D:\Projects\Work` holds `work\a.map`, and `work\out` that leads to `C:\Windows` is outside.
+  open or search, a missing drive and a relative path return `false`, and the confinement test counts them as outside.
+  They are never read as "no link". `IsFolderOrDescendantThroughLinks` also returns `false` for a relative or blank
+  folder.
+- **A folder that is itself a link still holds its files.** The test resolves both sides, so a link `work` to
+  `D:\Projects\Work` holds `work\a.map`, and `work\out` that leads to `C:\Windows` is outside.
+- **A path is opened only on the volume of the folder.** Opening a path on another machine makes the process connect to
+  it, and on Windows the connection can authenticate with the credentials of the user, so a path such as
+  `\\attacker\share\x` must never reach the disk. `IsFolderOrDescendantThroughLinks` resolves the folder first and opens
+  the path only when it is on the drive, or on the server and share, that the folder is written on or leads to.
+  Otherwise the path is outside without a call, even when a junction on that drive leads into the folder. A pipe
+  (`\\host\pipe\name`), the `IPC$` share and a WebDAV host (`\\host@SSL\share`, `\\host@8080\share`) are refused by both
+  members, because they name no file. `TryGetFinalPath` opens any other path it is given, a UNC path included, so a
+  caller that checks a path it does not trust uses the confinement member.
 - **Windows asks the file system.** One open of the existing part reads the final path of the handle, so a symbolic link,
   a junction, a mount point and a junction whose reparse data the process cannot read are all followed, and the
-  extended-length (`\\?\`) and UNC spellings come back as the standard path. A volume with no drive letter, mounted at
-  a folder, comes back as `\\?\Volume{...}`. An existing part is spelled as the disk spells it, so compare with a policy.
-- **Linux and macOS follow every link of the path.** The walk reads each segment with the framework, as `realpath` does,
-  so a link in the middle of the path counts and not only the last segment. A link target is read from the folder that
-  holds the link, and a loop of more than 40 links is unresolved. On macOS a temporary folder resolves below `/private`.
+  extended-length (`\\?\`) and UNC spellings come back as the standard path. The path is normalized first, so a `..`
+  after a link is collapsed as text, as Win32 does. An existing part is spelled as the disk spells it, so compare with a
+  policy.
+- **Some final paths are not normalized.** A volume with no drive letter, such as one that is mounted at a folder,
+  comes back as `\\?\Volume{...}`, which `Normalize` and `DocumentUri` refuse, so a mount point below a root counts as
+  outside it. A mapped or `subst` drive comes back as the share or the folder it stands for.
+- **Linux and macOS follow every link of the path.** The walk reads each segment of the path as written, as `realpath`
+  does, so a link in the middle of the path counts and not only the last segment, and a `..` after a link leaves the place
+  the link leads to: `/work/link/../secret` is the parent of the target of `link`, and not `/work/secret`. A link target
+  is read from the folder that holds the link, and a loop of more than 40 links is unresolved. On macOS a temporary
+  folder resolves below `/private`.
 - **The answer is one moment.** The check stops the links that arrive with content, such as a project in an archive. A
   process that swaps a link between the check and the open of the file is outside what it claims; a host that must
-  resist one opens the file without following links.
-- **`DocumentUriComparer` has the same test.** Its `IsFolderOrDescendantThroughLinks(path, folder)` reads the case rule of
-  the volume that holds each part, and the agent tools of the editor use it for their workspace folders.
-- **`SymbolicLinkResolver` of `AtomicFiles` answers another question.** It names the file that a write through a link lands
-  on, and it follows the last segment only, which is not a confinement test.
+  resist one opens the file without following links. A hard link and a bind mount of Linux are no links that the check
+  can see, so it does not tell where they lead.
+- **The calls read the disk and block.** They take no cancellation token, keep no state and are safe from any thread, and
+  a path on an offline share can block them until the network times out. Each call to `IsFolderOrDescendantThroughLinks`
+  resolves the folder again, so a caller that tests many paths against one folder resolves the folder once with
+  `TryGetFinalPath` and calls `IsFolderOrDescendant` on the final paths. That suits paths from a source it trusts, because
+  only the confinement member keeps a path off the volumes that the folder does not name.
+- **A comparer reads the spelling of the final paths.** The overload that takes a `DocumentUriComparer` applies the case
+  rule of the volume that the final path names, so a volume that a policy declares by the spelling of a link, or of a
+  `subst` drive, does not apply to a path that is reached through it. The agent tools of the editor use that overload for
+  their workspace folders.
+- **`SymbolicLinkResolver` of `AtomicFiles` answers another question.** It names the file that a write through a link
+  lands on, follows the last segment only, and returns the missing target of a dangling link, which is not a
+  confinement test.
 
 ## File URIs
 
