@@ -117,7 +117,7 @@ internal static class SampleCommandIds
 	internal const string ColorPicker = "view.colorPicker";
 #if !AVALONIA
 	internal const string NumericUpDown = "view.numericUpDown";
-#endif // AVALONIA
+#endif // !AVALONIA
 	internal const string MessageBoxInWindow = "view.messageBoxInWindow";
 	internal const string MessageBoxAsOverlay = "view.messageBoxAsOverlay";
 	internal const string MessageBoxWithPrompt = "view.messageBoxWithPrompt";

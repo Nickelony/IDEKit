@@ -1200,6 +1200,28 @@ Done when each control has tests over its value rules and runs in the WPF sample
 high-contrast themes with keyboard alone, and a Tomb Editor branch replaces the DarkUI versions with them, the
 `NumericUpDown` of `Nickelony.Toolkit.NumericUpDown.Wpf` included.
 
+### CONTROLS-4 - Finish the gestures of the numeric up-down
+**Value 30 · S · feature · Nickelony.Toolkit.NumericUpDown.Wpf**
+
+The numeric up-down covers the keyboard, the wheel and a drag to scrub, and five gestures around them are left:
+
+- **Escape or a right click during a scrub** restores the value that the scrub began with, as Blender does, and ends the
+  scrub with a cancel that a host can tell from a completed one. `ScrubSession.StartValue` already holds the value to
+  restore.
+- **The numpad decimal key** writes the decimal separator of the culture of the field, so a field in a culture that writes
+  a comma accepts the numpad on a keyboard layout that sends a period.
+- **A format string that writes group separators**, such as `N2`, refuses every keystroke typed into the text until the user
+  deletes the separators. The field strips the group separator of its culture before it reads the text when the format
+  writes one, or the guide says plainly that the field reads plain numbers only.
+- **The leftover delta of a smooth wheel** is dropped after a pause of about 300 ms, so half a notch that one gesture left
+  does not step the value on the next.
+- **The automation peer** raises property-changed events for the minimum, the maximum and the read-only state of the range
+  value pattern as well as for the value.
+
+Done when a scrub canceled by Escape leaves the value it began with and raises a cancel, a de-DE field with a period on
+its numpad accepts `1,5`, an `N2` field accepts an edit of its own text, a pause drops the half notch, and a test reads the
+three property-changed events of the peer.
+
 ### EDITOR-209 - Preview a workspace edit before it applies
 **Value 68 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 

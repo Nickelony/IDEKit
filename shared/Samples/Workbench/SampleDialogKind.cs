@@ -41,7 +41,7 @@ internal enum SampleDialogKind
 #if !AVALONIA
 	/// <summary>A window that shows the numeric up-down field with several ranges, formats and cultures.</summary>
 	NumericUpDown,
-#endif // AVALONIA
+#endif // !AVALONIA
 
 	/// <summary>A message box that shows in a window of its own.</summary>
 	MessageBoxInWindow,

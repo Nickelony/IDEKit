@@ -1810,7 +1810,7 @@ internal sealed partial class SampleCommands : IDisposable
 				runsAnywhere: true
 			),
 
-#endif // AVALONIA
+#endif // !AVALONIA
 			Command(
 				id: SampleCommandIds.MessageBoxInWindow,
 				caption: "Message box in a _window",
