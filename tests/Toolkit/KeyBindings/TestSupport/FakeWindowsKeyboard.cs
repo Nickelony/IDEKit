@@ -12,12 +12,16 @@ namespace Nickelony.Toolkit.KeyBindings.Testing;
 /// </summary>
 /// <remarks>
 /// Each layout maps the scan code of each place of the position set to a virtual key and each virtual key to the label
-/// of its cap. A layout starts as US QWERTY and the test overrides the places that differ.
+/// of its cap. A layout starts as US QWERTY and the test overrides the places that differ. A layout also names keys:
+/// the test gives a virtual key a scan code and a name, and the name is what <c>GetKeyNameText</c> answers
+/// for that scan code under the active layout.
 /// </remarks>
 internal sealed class FakeWindowsKeyboard
 {
 	private readonly Dictionary<nint, Dictionary<uint, uint>> _virtualKeys = [];
 	private readonly Dictionary<nint, Dictionary<uint, string>> _labels = [];
+	private readonly Dictionary<(nint Layout, uint VirtualKey), uint> _namedScanCodes = [];
+	private readonly Dictionary<(nint Layout, int Flags), string> _keyNames = [];
 
 	internal FakeWindowsKeyboard(nint activeLayout)
 	{
@@ -43,7 +47,8 @@ internal sealed class FakeWindowsKeyboard
 			GetLayout: threadId => threadId == 0 || threadId == ThreadId ? Active : 0,
 			GetVirtualKey,
 			GetScanCode,
-			GetCapLabel
+			GetCapLabel,
+			GetKeyName
 		);
 
 	/// <summary>Adds a layout that starts as US QWERTY.</summary>
@@ -81,6 +86,33 @@ internal sealed class FakeWindowsKeyboard
 		return this;
 	}
 
+	/// <summary>
+	/// Names a key under a layout: the virtual key maps to the scan code, as <c>MapVirtualKeyEx</c> reports it, and the
+	/// flags of that scan code answer the name. A navigation key reports the scan code of its keypad twin, so the name
+	/// is the one of the flags that mark it as extended.
+	/// </summary>
+	internal FakeWindowsKeyboard SetKeyName(
+		nint handle,
+		uint virtualKey,
+		uint scanCode,
+		string name,
+		bool isExtended = false,
+		bool sideBlind = false
+	)
+	{
+		const int ExtendedKeyFlag = 1 << 24;
+		const int SideBlindFlag = 1 << 25;
+
+		int flags = ((int)(scanCode & 0xFF) << 16) | (isExtended || (scanCode & 0xFF00) != 0 ? ExtendedKeyFlag : 0) | (sideBlind ? SideBlindFlag : 0);
+
+		_namedScanCodes[(handle, virtualKey)] = scanCode;
+		_keyNames[(handle, flags)] = name;
+
+		return this;
+	}
+
+	private string? GetKeyName(int flags) => _keyNames.TryGetValue((Active, flags), out string? name) ? name : null;
+
 	private uint GetVirtualKey(uint scanCode, nint layout)
 	{
 		VirtualKeyReads++;
@@ -89,6 +121,9 @@ internal sealed class FakeWindowsKeyboard
 
 	private uint GetScanCode(uint virtualKey, nint layout)
 	{
+		if (_namedScanCodes.TryGetValue((layout, virtualKey), out uint namedScanCode))
+			return namedScanCode;
+
 		if (!_virtualKeys.TryGetValue(layout, out Dictionary<uint, uint>? keys))
 			return 0;
 

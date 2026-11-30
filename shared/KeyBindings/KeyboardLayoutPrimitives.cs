@@ -24,12 +24,17 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// <param name="GetCapLabel">
 /// The label of the cap of a virtual key under a layout, or <see langword="null"/> when the key types none.
 /// </param>
+/// <param name="GetKeyName">
+/// The name that the layout of the calling thread gives a key, as <c>GetKeyNameText</c> answers it for a scan code
+/// and its flags, or <see langword="null"/> when none.
+/// </param>
 internal sealed record KeyboardLayoutPrimitives(
 	Func<uint> GetCurrentThreadId,
 	Func<uint, nint> GetLayout,
 	Func<uint, nint, uint> GetVirtualKey,
 	Func<uint, nint, uint> GetScanCode,
-	Func<uint, uint, nint, string?> GetCapLabel
+	Func<uint, uint, nint, string?> GetCapLabel,
+	Func<int, string?> GetKeyName
 )
 {
 	/// <summary>The primitives that call the keyboard of the machine; they work on Windows only.</summary>
@@ -40,6 +45,7 @@ internal sealed record KeyboardLayoutPrimitives(
 			GetLayout: static threadId => KeyboardLayoutInterop.GetKeyboardLayout(threadId),
 			GetVirtualKey: static (scanCode, layout) => KeyboardLayoutInterop.MapScanCodeToVirtualKey(scanCode, layout),
 			GetScanCode: static (virtualKey, layout) => KeyboardLayoutInterop.MapVirtualKeyToScanCode(virtualKey, layout),
-			GetCapLabel: static (virtualKey, scanCode, layout) => KeyboardLayoutInterop.GetCapLabel(virtualKey, scanCode, layout)
+			GetCapLabel: static (virtualKey, scanCode, layout) => KeyboardLayoutInterop.GetCapLabel(virtualKey, scanCode, layout),
+			GetKeyName: static flags => KeyboardLayoutInterop.GetKeyName(flags)
 		);
 }

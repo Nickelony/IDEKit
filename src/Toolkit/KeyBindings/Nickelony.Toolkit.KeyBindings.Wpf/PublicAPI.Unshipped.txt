@@ -15,6 +15,7 @@ Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.KeyDownHandlingOptions(
 Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions
 Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter
 Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter.KeyGestureDisplayTextFormatter(System.Globalization.CultureInfo? culture = null) -> void
+Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter.WithNames(Nickelony.Toolkit.KeyBindings.KeyNameProfile! names) -> Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter!
 Nickelony.Toolkit.KeyBindings.Wpf.KeyLayoutSource
 Nickelony.Toolkit.KeyBindings.Wpf.KeyLayoutSource.Changed -> System.EventHandler?
 Nickelony.Toolkit.KeyBindings.Wpf.KeyLayoutSource.Current.get -> Nickelony.Toolkit.KeyBindings.KeyLayout!
@@ -42,6 +43,7 @@ static Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions.ToKeyStroke(this
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter.CurrentCulture.get -> Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter!
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss(this Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher! dispatcher, System.Windows.FrameworkElement! scope) -> System.IDisposable!
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions.ToKeyPress(this System.Windows.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyPress?
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyLayoutSource.ReadKeyNames() -> Nickelony.Toolkit.KeyBindings.KeyNameProfile!
 static Nickelony.Toolkit.KeyBindings.Wpf.ModifierDoubleTapDetectorExtensions.HandleKeyDown(this Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector! detector, System.Windows.Input.KeyEventArgs! e) -> void
 static Nickelony.Toolkit.KeyBindings.Wpf.ModifierDoubleTapDetectorExtensions.HandleKeyUp(this Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector! detector, System.Windows.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?
 static Nickelony.Toolkit.KeyBindings.Wpf.MouseButtonEventArgsExtensions.ToKeyStroke(this System.Windows.Input.MouseButtonEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?

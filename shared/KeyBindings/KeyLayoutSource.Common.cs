@@ -71,6 +71,29 @@ public sealed partial class KeyLayoutSource
 		RaiseChanged();
 	}
 
+	/// <summary>
+	/// Reads the names that the keyboard layout of the calling thread gives the modifiers and the named keys,
+	/// such as <c>Strg</c> and <c>Entf</c> on a German layout.
+	/// </summary>
+	/// <returns>
+	/// The names of the layout, which a formatter takes through <see cref="DesktopKeyDisplayTextFormatter"/> and
+	/// <see cref="KeyDisplayProfile.CreateParser(KeyNameProfile)"/>. It is <see cref="KeyNameProfile.Neutral"/>
+	/// off Windows and when the system gives no names, so the display profile spells every word.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// A host takes these names to write the words of the keyboard instead of the words of its interface language,
+	/// which <see cref="KeyNameProfile.ForCulture(System.Globalization.CultureInfo)"/> gives. Windows answers for the
+	/// layout of the calling thread, so call this on the UI thread.
+	/// </para>
+	/// <para>
+	/// The result is a snapshot. A host that follows a layout switch reads it again on <see cref="Changed"/>
+	/// and builds a new formatter.
+	/// </para>
+	/// </remarks>
+	public static KeyNameProfile ReadKeyNames() =>
+		OperatingSystem.IsWindows() ? WindowsKeyNameReader.Read(KeyboardLayoutPrimitives.Windows) : KeyNameProfile.Neutral;
+
 	private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
 	private void Swap(nint handle, KeyLayout layout)
