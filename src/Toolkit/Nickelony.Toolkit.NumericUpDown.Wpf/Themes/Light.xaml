@@ -10,7 +10,7 @@
 	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrush}" Color="#A0A0A0" />
 	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushHover}" Color="#606060" />
 	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushFocused}" Color="#0078D4" />
-	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushActive}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushScrubbing}" Color="#0078D4" />
 	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBackgroundDisabled}" Color="#F3F3F3" />
 	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownForegroundDisabled}" Color="#767676" />
 	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushDisabled}" Color="#C8C8C8" />

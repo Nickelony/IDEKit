@@ -107,6 +107,8 @@ internal sealed class SampleNumericUpDownWindow : Window
 		_status.Text = "Change a field to see its value here.";
 	}
 
+	private void ShowChange(string caption, ValueChangedEventArgs change) => _status.Text = $"{caption}: {change.OldValue} to {change.NewValue}";
+
 	private void AddField(Grid grid, string caption, NumericUpDown field)
 	{
 		grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -127,7 +129,7 @@ internal sealed class SampleNumericUpDownWindow : Window
 		Grid.SetRow(field, _row);
 		Grid.SetColumn(field, 1);
 
-		field.ValueChanged += (_, _) => _status.Text = $"{caption}: {field.Value}";
+		field.ValueChanged += (_, e) => ShowChange(caption, e);
 		field.ScrubStarted += (_, _) => _status.Text = $"{caption}: scrub started at {field.Value}";
 		field.ScrubCompleted += (_, _) => _status.Text = $"{caption}: scrub ended at {field.Value}";
 

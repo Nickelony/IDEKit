@@ -245,7 +245,7 @@ the Classic dictionary, which reads the system colors in force.
 
 **View > Numeric field...** opens a window with six lookless `NumericUpDown` fields in the WPF head: a count, an opacity
 in steps of 0.05, an angle that wraps from 359 to 0, a price written in German, a field whose wheel needs the focus, and a
-disabled one. A line below the fields reports each change and each scrub.
+disabled one. A line below the fields reports each change with its old and new value, and each scrub.
 
 A press on a field that is not focused and a drag scrubs its value, and the cursor wraps at the edge of the field. Shift
 scrubs by the large step and Ctrl by a tenth of the step. Tab reaches each field, Up and Down step, PageUp and PageDown

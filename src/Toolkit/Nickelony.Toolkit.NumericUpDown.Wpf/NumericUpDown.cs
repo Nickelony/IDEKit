@@ -148,19 +148,19 @@ public sealed class NumericUpDown : Control
 	/// <summary>Identifies the <see cref="RepeatDelay"/> dependency property.</summary>
 	public static readonly DependencyProperty RepeatDelayProperty = DependencyProperty.Register(
 		name: nameof(RepeatDelay),
-		propertyType: typeof(int),
+		propertyType: typeof(TimeSpan),
 		ownerType: typeof(NumericUpDown),
-		typeMetadata: new FrameworkPropertyMetadata(400),
-		validateValueCallback: value => value is int delay && delay >= 0
+		typeMetadata: new FrameworkPropertyMetadata(TimeSpan.FromMilliseconds(400), (sender, _) => ((NumericUpDown)sender).ApplyRepeatTiming()),
+		validateValueCallback: value => value is TimeSpan delay && delay >= TimeSpan.Zero && delay.TotalMilliseconds <= int.MaxValue
 	);
 
 	/// <summary>Identifies the <see cref="RepeatInterval"/> dependency property.</summary>
 	public static readonly DependencyProperty RepeatIntervalProperty = DependencyProperty.Register(
 		name: nameof(RepeatInterval),
-		propertyType: typeof(int),
+		propertyType: typeof(TimeSpan),
 		ownerType: typeof(NumericUpDown),
-		typeMetadata: new FrameworkPropertyMetadata(60),
-		validateValueCallback: value => value is int interval && interval > 0
+		typeMetadata: new FrameworkPropertyMetadata(TimeSpan.FromMilliseconds(60), (sender, _) => ((NumericUpDown)sender).ApplyRepeatTiming()),
+		validateValueCallback: value => value is TimeSpan interval && interval > TimeSpan.Zero && interval.TotalMilliseconds <= int.MaxValue
 	);
 
 	/// <summary>Identifies the <see cref="AllowScrubbing"/> dependency property.</summary>
@@ -226,7 +226,7 @@ public sealed class NumericUpDown : Control
 	}
 
 	/// <summary>Raised after <see cref="Value"/> changed, whether the user, a binding or the code changed it.</summary>
-	public event EventHandler? ValueChanged;
+	public event EventHandler<ValueChangedEventArgs>? ValueChanged;
 
 	/// <summary>Raised when a drag to scrub starts to change the number, once the pointer has moved past the drag distance of the system.</summary>
 	public event EventHandler? ScrubStarted;
@@ -358,22 +358,25 @@ public sealed class NumericUpDown : Control
 	}
 
 	/// <summary>
-	/// The time in milliseconds that a spinner button waits before it repeats while held; defaults to <c>400</c>.
+	/// The time that a spinner button waits before it repeats while held; defaults to 400 milliseconds.
 	/// </summary>
-	/// <exception cref="ArgumentException">The assigned value is negative.</exception>
-	public int RepeatDelay
+	/// <remarks>
+	/// The control gives the time, in whole milliseconds, to each spinner button of the template that is a <see cref="RepeatButton"/>.
+	/// </remarks>
+	/// <exception cref="ArgumentException">The assigned value is negative or longer than <see cref="int.MaxValue"/> milliseconds.</exception>
+	public TimeSpan RepeatDelay
 	{
-		get => (int)GetValue(RepeatDelayProperty);
+		get => (TimeSpan)GetValue(RepeatDelayProperty);
 		set => SetValue(RepeatDelayProperty, value);
 	}
 
 	/// <summary>
-	/// The time in milliseconds between two repeats of a held spinner button; defaults to <c>60</c>.
+	/// The time between two repeats of a held spinner button; defaults to 60 milliseconds.
 	/// </summary>
-	/// <exception cref="ArgumentException">The assigned value is not above <c>0</c>.</exception>
-	public int RepeatInterval
+	/// <exception cref="ArgumentException">The assigned value is not above zero, or is longer than <see cref="int.MaxValue"/> milliseconds.</exception>
+	public TimeSpan RepeatInterval
 	{
-		get => (int)GetValue(RepeatIntervalProperty);
+		get => (TimeSpan)GetValue(RepeatIntervalProperty);
 		set => SetValue(RepeatIntervalProperty, value);
 	}
 
@@ -681,7 +684,7 @@ public sealed class NumericUpDown : Control
 		UpdateText();
 		UpdateSpinnerState();
 
-		ValueChanged?.Invoke(this, EventArgs.Empty);
+		ValueChanged?.Invoke(this, new ValueChangedEventArgs(oldValue, newValue));
 
 		(UIElementAutomationPeer.FromElement(this) as NumericUpDownAutomationPeer)?.RaiseValueChanged(oldValue, newValue);
 	}
@@ -770,6 +773,19 @@ public sealed class NumericUpDown : Control
 			_input.Text = text;
 	}
 
+	// The repeat timing is the whole milliseconds of the two properties, given to each spinner button that is a RepeatButton.
+	private void ApplyRepeatTiming()
+	{
+		foreach (ButtonBase? button in new[] { _increaseButton, _decreaseButton })
+		{
+			if (button is not RepeatButton repeat)
+				continue;
+
+			repeat.Delay = (int)RepeatDelay.TotalMilliseconds;
+			repeat.Interval = (int)RepeatInterval.TotalMilliseconds;
+		}
+	}
+
 	private void UpdateSpinnerState()
 	{
 		if (_increaseButton is not null)
@@ -808,6 +824,7 @@ public sealed class NumericUpDown : Control
 		if (_decreaseButton is not null)
 			_decreaseButton.Click += HandleDecreaseClick;
 
+		ApplyRepeatTiming();
 		UpdateSpinnerState();
 	}
 

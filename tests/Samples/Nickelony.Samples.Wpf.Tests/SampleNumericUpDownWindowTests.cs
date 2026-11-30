@@ -45,7 +45,7 @@ public sealed class SampleNumericUpDownWindowTests
 
 		TextBlock status = ((StackPanel)window.Content).Children.OfType<TextBlock>().Last();
 
-		Assert.AreEqual("Count, 0 to 100: 42", status.Text);
+		Assert.AreEqual("Count, 0 to 100: 25 to 42", status.Text);
 	}
 
 	private static NumericUpDown[] FieldsOf(SampleNumericUpDownWindow window) =>

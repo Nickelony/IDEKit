@@ -16,7 +16,7 @@
 		x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushFocused}"
 		Color="{x:Static SystemColors.HighlightColor}"
 	/>
-	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushActive}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushScrubbing}" Color="{x:Static SystemColors.HighlightColor}" />
 	<SolidColorBrush
 		x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBackgroundDisabled}"
 		Color="{x:Static SystemColors.ControlColor}"

@@ -22,8 +22,8 @@ public sealed class NumericUpDownValueTests
 		Assert.IsFalse(field.WrapAround);
 		Assert.IsTrue(field.AllowMouseWheel);
 		Assert.IsFalse(field.RequireFocusForMouseWheel);
-		Assert.AreEqual(400, field.RepeatDelay);
-		Assert.AreEqual(60, field.RepeatInterval);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(400), field.RepeatDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(60), field.RepeatInterval);
 		Assert.IsTrue(field.AllowScrubbing);
 		Assert.AreEqual(1.0, field.ScrubSensitivity);
 		Assert.IsFalse(field.IsScrubbing);
@@ -123,8 +123,6 @@ public sealed class NumericUpDownValueTests
 	[TestMethod]
 	[DataRow(nameof(NumericUpDown.DecimalPlaces), -2)]
 	[DataRow(nameof(NumericUpDown.DecimalPlaces), 16)]
-	[DataRow(nameof(NumericUpDown.RepeatDelay), -1)]
-	[DataRow(nameof(NumericUpDown.RepeatInterval), 0)]
 	public void AnIntegerProperty_RefusesANumberThatItsRuleRejects(string property, int value)
 	{
 		var field = new NumericUpDown();
@@ -132,6 +130,44 @@ public sealed class NumericUpDownValueTests
 		Assert.Throws<ArgumentException>(() => field.SetValue(DependencyPropertyOf(property), value));
 	}
 
+
+	[TestMethod]
+	public void TheRepeatTiming_RefusesATimeThatItsRuleRejects()
+	{
+		var field = new NumericUpDown();
+
+		Assert.Throws<ArgumentException>(() => field.RepeatDelay = TimeSpan.FromMilliseconds(-1));
+		Assert.Throws<ArgumentException>(() => field.RepeatDelay = TimeSpan.FromDays(60));
+		Assert.Throws<ArgumentException>(() => field.RepeatInterval = TimeSpan.Zero);
+		Assert.Throws<ArgumentException>(() => field.RepeatInterval = TimeSpan.FromDays(60));
+
+		field.RepeatDelay = TimeSpan.Zero;
+		field.RepeatInterval = TimeSpan.FromMilliseconds(1);
+	}
+
+	[TestMethod]
+	public void AChangeOfTheValue_ReportsTheOldAndTheNewValue()
+	{
+		var field = new NumericUpDown { Minimum = 0.0, Maximum = 10.0, Value = 2.0 };
+		List<(double Old, double New)> reported = [];
+
+		field.ValueChanged += (_, e) => reported.Add((e.OldValue, e.NewValue));
+
+		field.Value = 5.0;
+		field.Value = 50.0;
+		field.Minimum = 6.0;
+
+		CollectionAssert.AreEqual(new[] { (2.0, 5.0), (5.0, 10.0) }, reported);
+	}
+
+	[TestMethod]
+	public void TheEventArgs_HoldTheTwoValues()
+	{
+		var args = new ValueChangedEventArgs(oldValue: 1.5, newValue: 2.5);
+
+		Assert.AreEqual(1.5, args.OldValue);
+		Assert.AreEqual(2.5, args.NewValue);
+	}
 	[TestMethod]
 	public void TheFormatString_RefusesAFormatThatADoubleCannotUse()
 	{
@@ -146,7 +182,6 @@ public sealed class NumericUpDownValueTests
 	[TestMethod]
 	[DataRow(nameof(NumericUpDown.DecimalPlaces), 0)]
 	[DataRow(nameof(NumericUpDown.DecimalPlaces), 15)]
-	[DataRow(nameof(NumericUpDown.RepeatDelay), 0)]
 	public void AnIntegerProperty_AcceptsItsBoundaries(string property, int value)
 	{
 		var field = new NumericUpDown();

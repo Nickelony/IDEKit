@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Nickelony.Toolkit.NumericUpDown.Wpf.Tests;
 
@@ -271,6 +272,23 @@ public sealed class NumericUpDownScrubTests
 
 		Assert.IsFalse(field.IsScrubbing);
 		Assert.AreEqual(1, completed);
+	}
+
+	[TestMethod]
+	public void AScrub_PaintsTheBorderWithTheScrubbingKeyAndTheCursorOfAResize()
+	{
+		NumericUpDown field = Realized(new NumericUpDown());
+		Brush resting = field.BorderBrush;
+
+		Scrub(field, from: 100.0, to: 120.0, ModifierKeys.None, end: false);
+
+		Assert.AreNotSame(resting, field.BorderBrush);
+		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), ((SolidColorBrush)field.BorderBrush).Color);
+		Assert.AreEqual(Cursors.SizeWE, field.Cursor);
+
+		_ = field.EndPress();
+
+		Assert.AreSame(resting, field.BorderBrush);
 	}
 	[TestMethod]
 	public void MoveTo_BeforeAPressDoesNothing()

@@ -424,7 +424,7 @@ public sealed class NumericUpDownEditingTests
 	[TestMethod]
 	public void TheSpinnerButtons_ArePassedTheRepeatTiming()
 	{
-		var field = new NumericUpDown { RepeatDelay = 123, RepeatInterval = 45 };
+		var field = new NumericUpDown { RepeatDelay = TimeSpan.FromMilliseconds(123), RepeatInterval = TimeSpan.FromMilliseconds(45) };
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
@@ -433,11 +433,37 @@ public sealed class NumericUpDownEditingTests
 		Assert.AreEqual(123, increase.Delay);
 		Assert.AreEqual(45, increase.Interval);
 
-		field.RepeatDelay = 200;
+		field.RepeatDelay = TimeSpan.FromMilliseconds(200);
 
 		Assert.AreEqual(200, increase.Delay);
 	}
 
+
+	[TestMethod]
+	public void ASpinnerThatIsNoRepeatButton_LeavesTheRepeatTimingAlone()
+	{
+		var template = new ControlTemplate(typeof(NumericUpDown));
+		var panel = new FrameworkElementFactory(typeof(StackPanel));
+
+		foreach (string name in new[] { "PART_Increase", "PART_Decrease" })
+		{
+			var button = new FrameworkElementFactory(typeof(Button));
+
+			button.Name = name;
+			panel.AppendChild(button);
+		}
+
+		template.VisualTree = panel;
+
+		var field = new NumericUpDown { Template = template };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.RepeatDelay = TimeSpan.FromMilliseconds(100);
+
+		Assert.IsInstanceOfType<Button>(field.IncreasePart);
+		Assert.IsFalse(field.IncreasePart is RepeatButton);
+	}
 	[TestMethod]
 	public void ASpinnerButton_IsDisabledAtItsLimitUnlessTheFieldWraps()
 	{

@@ -26,7 +26,7 @@ public static class NumericUpDownResourceKeys
 	public static ResourceKey NumericUpDownBorderBrushFocused { get; } = Create(typeof(NumericUpDown), nameof(NumericUpDownBorderBrushFocused));
 
 	/// <summary>The border of the field while a drag to scrub is in progress.</summary>
-	public static ResourceKey NumericUpDownBorderBrushActive { get; } = Create(typeof(NumericUpDown), nameof(NumericUpDownBorderBrushActive));
+	public static ResourceKey NumericUpDownBorderBrushScrubbing { get; } = Create(typeof(NumericUpDown), nameof(NumericUpDownBorderBrushScrubbing));
 
 	/// <summary>The background of a disabled field.</summary>
 	public static ResourceKey NumericUpDownBackgroundDisabled { get; } = Create(typeof(NumericUpDown), nameof(NumericUpDownBackgroundDisabled));

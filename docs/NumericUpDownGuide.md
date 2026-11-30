@@ -77,7 +77,8 @@ and pasted text that is no number is refused.
 
 The wheel steps once for each notch, and a wheel that reports less than a notch at a time adds up to one. `AllowMouseWheel`
 turns the wheel off, and `RequireFocusForMouseWheel` leaves a wheel over an unfocused field to the page that scrolls. A held
-spinner button repeats after `RepeatDelay` milliseconds, every `RepeatInterval` milliseconds. The field gives its focus to
+spinner button repeats after `RepeatDelay` and then every `RepeatInterval`; both are a `TimeSpan`, so XAML writes
+`RepeatDelay="0:0:0.4"`. The field gives its focus to
 its text box, so a label with an access key can target it and Tab visits it once.
 
 ## Drag to scrub
@@ -100,7 +101,8 @@ text box. `AllowScrubbing` turns the drag off.
 **The cursor wraps at the edge of the field.** While the button is held, a pointer that reaches the left or the right edge
 moves to the other edge, so the drag never runs out of room. Pointer events that were queued before the move report
 the old edge, and the field ignores them, so the jump is never counted as travel. A host that makes an undo step of a
-scrub starts it at `ScrubStarted` and ends it at `ScrubCompleted`, because each pixel raises `ValueChanged`.
+scrub starts it at `ScrubStarted` and ends it at `ScrubCompleted`, because each step raises `ValueChanged`, whose
+`OldValue` and `NewValue` hold the two numbers of the change.
 
 ## Screen readers
 

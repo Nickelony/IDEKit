@@ -132,8 +132,6 @@
 
 								<RepeatButton
 									x:Name="PART_Increase"
-									Delay="{TemplateBinding RepeatDelay}"
-									Interval="{TemplateBinding RepeatInterval}"
 									BorderThickness="1,0,0,0"
 								>
 									<Path
@@ -147,8 +145,6 @@
 								<RepeatButton
 									x:Name="PART_Decrease"
 									Grid.Row="1"
-									Delay="{TemplateBinding RepeatDelay}"
-									Interval="{TemplateBinding RepeatInterval}"
 									BorderThickness="1,1,0,0"
 								>
 									<Path
@@ -173,7 +169,7 @@
 				<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushFocused}}" />
 			</Trigger>
 			<Trigger Property="IsScrubbing" Value="True">
-				<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushActive}}" />
+				<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushScrubbing}}" />
 				<Setter Property="Cursor" Value="SizeWE" />
 			</Trigger>
 			<Trigger Property="IsEnabled" Value="False">
