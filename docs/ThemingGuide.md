@@ -98,7 +98,7 @@ its own, and any other part logs nothing.
 | Level | WPF | Avalonia | Reaches |
 | --- | --- | --- | --- |
 | One key, every variant | `Application.Current.Resources[Keys.Key] = brush` | `Application.Current.Resources[Keys.Key] = brush` | Every control of the application |
-| One key, one variant | The key in a dictionary of the host's own, merged after ours | The key in the host's `Dark` entry of `ThemeDictionaries` | That variant |
+| One key, one variant | The key in a dictionary of the host's own, merged after every package theme file, including a file that includes another package's | The key in the host's `Dark` entry of `ThemeDictionaries` | That variant |
 | One subtree | The key in the `Resources` of an ancestor | The key in the `Resources` of an ancestor, or a `ThemeVariantScope` | The controls below it |
 | One property | A `Style` for the control type | A `Style` that selects the control type | The controls the selector matches |
 | One control | A local value, or a `Template` | A local value, or `Theme` | That control |

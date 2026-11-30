@@ -96,7 +96,7 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
 | Level | WPF | Avalonia | Reaches |
 | --- | --- | --- | --- |
 | One key, all variants | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected] = brush` | `Application.Resources[QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected] = brush` | Every control of the application |
-| One key, one variant | The key in a dictionary of the host's own, merged after ours | The key in the host's `Dark` entry of `ThemeDictionaries` | The variant |
+| One key, one variant | The key in a dictionary of the host's own, merged after every package theme file, including a file that includes another package's | The key in the host's `Dark` entry of `ThemeDictionaries` | The variant |
 | One subtree | The key in the `Resources` of an ancestor | The key in the `Resources` of an ancestor, or a `ThemeVariantScope` | The controls below it |
 | One property | A `Style` for the type in the host's resources | A `Style` that selects the type | The controls the selector matches |
 | One control | A local value, or a `Template` | A local value, or `Theme` | That control |

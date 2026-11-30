@@ -36,10 +36,11 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// <item>
 /// <description>
 /// <see cref="Apply"/> sets a brush property of an element to the color of a <see cref="MarkdownColorKind"/>. While the
-/// theme sets none of the colors that the kind derives from, the element refers to the key of the kind in
+/// theme leaves unset any color that the kind derives from, the element refers to the key of the kind in
 /// <see cref="MarkdownResourceKeys"/>, so it follows the theme variant of whatever shows it without a new render. Once the
-/// theme sets one of those colors, the element gets a brush with the color that the theme resolves to, and it does not
-/// follow the variant.
+/// theme sets every one of those colors, the element gets a brush with the color that the theme resolves to, and it does
+/// not follow the variant. The muted foreground derives from the foreground and the surface background, so a theme that
+/// sets only the foreground keeps the key of the muted foreground.
 /// </description>
 /// </item>
 /// <item>
@@ -162,7 +163,7 @@ public sealed class MarkdownThemeResources
 	}
 
 	/// <summary>
-	/// Whether the color of a kind follows a key of the Markdown theme, because the theme sets none of the colors
+	/// Whether the color of a kind follows a key of the Markdown theme, because the theme leaves unset any of the colors
 	/// the kind depends on.
 	/// </summary>
 	/// <param name="kind">The kind of the color.</param>
