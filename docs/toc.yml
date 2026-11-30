@@ -64,6 +64,8 @@
       href: SubprocessGuide.md
     - name: Text files
       href: TextFilesGuide.md
+    - name: EditorConfig
+      href: EditorConfigGuide.md
     - name: Commands
       href: CommandsGuide.md
       items:

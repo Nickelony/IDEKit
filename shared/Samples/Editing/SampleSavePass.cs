@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Editor.Formatting;
+using Nickelony.Toolkit.EditorConfig;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;

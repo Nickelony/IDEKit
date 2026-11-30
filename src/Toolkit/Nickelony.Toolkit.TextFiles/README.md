@@ -3,7 +3,7 @@
 **Strict text-file encoding and line terminators** for any application: a byte-order mark decides the encoding, an
 ordered list of candidates such as UTF-8 and then an ANSI code page decides the rest, a write reproduces the bytes that
 were read for UTF-8, UTF-16 and the Windows code pages, and one enum names the line terminator of a text, of a file and
-of an `.editorconfig`.
+of an `.editorconfig` file.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TextFiles.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TextFiles)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -45,26 +45,10 @@ LineTerminatorStyle style = LineTerminatorDetector.Detect(text);   // CrLf, Lf, 
 var format = new TextFileFormat(encoding, hasBom, style);
 ```
 
-`Mixed` and `None` describe a text that was read, so a setting that names the terminator to write, such as
-`EditorConfigSettings.EndOfLine`, rejects them. `LineTerminatorOperations` holds the scanning rules (`IsTerminator`,
+`Mixed` and `None` describe a text that was read, so a setting that names the terminator to write, such as the
+`end_of_line` that `Nickelony.Toolkit.EditorConfig` reads, rejects them. `LineTerminatorOperations` holds the scanning rules (`IsTerminator`,
 `IsCrLfPair`, `GetTerminatorLength` and `IndexOfTerminator`) that the line maps of an editor share, and a
 `LineTerminatorMode` makes them count the Unicode line and paragraph separators too.
-
-## Reading `.editorconfig`
-
-`EditorConfigReader.Read` gives the indentation, line ending, charset, final-newline and trailing-whitespace
-settings that the `.editorconfig` files above a file set for it:
-
-```csharp
-EditorConfigSettings settings = EditorConfigReader.Read(path);
-
-// settings.IndentStyle, IndentSize, TabWidth, EndOfLine, Charset, InsertFinalNewline and
-// TrimTrailingWhitespace are null where no file sets them.
-```
-
-The reader walks up from the folder of the file to the first file with `root = true`, and it applies the files from the
-farthest to the nearest, so a nearer file wins. The [text files guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextFilesGuide.md)
-owns the rules of the glob syntax and of the lookup, and the deliberate differences from the official test suite.
 
 ## Remarks
 

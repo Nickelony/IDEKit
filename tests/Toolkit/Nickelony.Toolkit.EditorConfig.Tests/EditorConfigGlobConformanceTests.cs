@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.TextFiles.Tests;
+namespace Nickelony.Toolkit.EditorConfig.Tests;
 
 /// <summary>
 /// Pins the glob of a section header to the behavior that the EditorConfig specification and the glob cases of the

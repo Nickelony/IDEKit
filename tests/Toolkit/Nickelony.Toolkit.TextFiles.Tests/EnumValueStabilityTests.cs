@@ -21,9 +21,6 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void IndentStyleValues_AreStable() => AssertPinnedValues((IndentStyle.Spaces, 0), (IndentStyle.Tabs, 1));
-
-	[TestMethod]
 	public void LineTerminatorStyleValues_AreStable()
 	{
 		AssertPinnedValues(

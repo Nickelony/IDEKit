@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>
 /// The parsed text of one <c>.editorconfig</c> file: whether it ends the search upward, and its sections in file order.

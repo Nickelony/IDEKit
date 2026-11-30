@@ -1089,21 +1089,39 @@ renamed or moved public member joins the break list of 10.4.
 
   Streaming output and piping are additive and wait in PROC-10.
   Status: `IProcessHandle.TryRequestStop`, `StopGracePeriod` on the options (two seconds) and the request, and
-  `ProcessRunResult.StoppedGracefully`; a fake child and a console-less fake host run the three cases on real
-  processes. A console host cannot send Ctrl+C safely, so its runs terminate at once (see the Subprocess guide). The
-  POSIX path was written and not run, because the machine has no Linux or macOS.
+  `ProcessRunResult.StoppedGracefully`. By the owner's decision of 2026-11-30 a timeout stops gracefully too, and after the
+  stop the run still ends the descendants (the process API on Windows, a snapshot taken before SIGTERM on Linux and
+  macOS). `TerminationGracePeriod` became `TerminationConfirmationGracePeriod`. A fake child and a console-less fake host
+  run the cases on real processes. A console host cannot send Ctrl+C safely, so its runs terminate at once (see the
+  Subprocess guide). The Linux and macOS path was written and not run, because the machine has neither.
 - [x] **9.33 new (D29)** Run the official editorconfig-core test cases against the `.editorconfig` reader of
-  `Nickelony.Toolkit.TextFiles`, and fix every difference. Check the license of the test suite first. Vendor its
+  `Nickelony.Toolkit.TextFiles` (now `Nickelony.Toolkit.EditorConfig`, see 9.41), and fix every difference. Check the license of the test suite first. Vendor its
   cases as test data with their notice, or write equivalent cases from its documented behavior. Done when:
   - every case passes, or is listed in the guide as a deliberate difference with its reason;
   - the reader still depends on no file-system abstraction.
-  Status: the license is BSD-2-Clause, so the cases are written from the documented behavior and none is vendored. 147 cases, in `EditorConfigGlobConformanceTests` and `EditorConfigReaderConformanceTests`, found five differences that are fixed: `d/**/z.c` did not match `d/z.c`, `{3..120}` accepted `060`, `{3..1}` was a range, a `:` separated a key, and an `unset` indent size still defaulted from tabs. A backslash in a name on Linux or macOS is fixed too, and not run here. The `TextFilesGuide` lists the deliberate differences.
+  Status: the license is BSD-2-Clause, so the cases are written from the documented behavior and none is vendored. 160
+  cases, in `EditorConfigGlobConformanceTests` and `EditorConfigReaderConformanceTests`, found five differences that
+  are fixed: `d/**/z.c` did not match `d/z.c`, `{3..120}` accepted `060`, `{3..1}` was a range, a `:` separated a key,
+  and an `unset` indent size still defaulted from tabs. A leading `**/`, a backslash in a name on Linux and macOS, and a
+  backtracking glob are fixed too. The `EditorConfigGuide` lists the deliberate differences.
 - [ ] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
   variant) will take in the language files of `Nickelony.Toolkit.Localization`. Today a plural is an object
   keyed by the CLDR cardinal forms. The design must let the reader tell a plural object from an ordinal one
   and from a select one without breaking a file written for 1.0. Done when the localization guide states the
   shape, and the reader rejects or ignores the reserved markers today in the way the design says. Building the
   forms waits in LOC-3, and the design also settles the record question of LOC-1.
+- [x] **9.41 new (owner, 2026-11-30)** Split the `.editorconfig` reader out of `Nickelony.Toolkit.TextFiles` into
+  `Nickelony.Toolkit.EditorConfig`, before 1.0. The owner decided to keep our own reader instead of taking the official
+  core, for zero dependencies and typed settings. The package has its own flat namespace, references `TextFiles` for
+  `LineTerminatorStyle` and `CharsetKind`, and `TextFiles` does not reference it back. Done when:
+  - the reader, its settings, its glob and `IndentStyle` live in the new package with their tests and their guide;
+  - every consumer, the solution, the CI lists, the import map, the catalog and the repository guards name the new
+    package, and both `PublicAPI.Unshipped.txt` files agree.
+
+  Status: moved with `FolderCaseProbe`; `docs/EditorConfigGuide.md` owns the reader, `docs/TextFilesGuide.md` the
+  encoding and line terminators; the samples reference the new package for their save pass. tomb-gate4 needs the package
+  reference and the namespace in `SavePassService.cs` and `IndentationStatusContributor.cs` of TombIDE and in
+  `ScriptIndentation.cs` and `ScriptIndentationSource.cs` of TombLib.Scripting.Wpf.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio

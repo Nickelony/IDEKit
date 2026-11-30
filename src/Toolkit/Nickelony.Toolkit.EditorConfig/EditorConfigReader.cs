@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.Toolkit.TextFiles;
 
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>
 /// Reads the indentation, line ending, charset and final-newline settings that the <c>.editorconfig</c> files of a path

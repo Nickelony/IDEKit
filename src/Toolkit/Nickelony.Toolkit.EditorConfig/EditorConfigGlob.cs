@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>Matches the path of a file against the glob of an <c>.editorconfig</c> section.</summary>
 /// <remarks>

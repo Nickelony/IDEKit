@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>One section of an <c>.editorconfig</c> file: its glob and its properties in file order.</summary>
 /// <param name="Glob">The matcher of the section header.</param>

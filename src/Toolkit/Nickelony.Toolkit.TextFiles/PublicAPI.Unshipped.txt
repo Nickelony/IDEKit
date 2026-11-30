@@ -5,29 +5,7 @@ Nickelony.Toolkit.TextFiles.CharsetKind.Utf16BigEndian = 3 -> Nickelony.Toolkit.
 Nickelony.Toolkit.TextFiles.CharsetKind.Utf16LittleEndian = 4 -> Nickelony.Toolkit.TextFiles.CharsetKind
 Nickelony.Toolkit.TextFiles.CharsetKind.Utf8 = 1 -> Nickelony.Toolkit.TextFiles.CharsetKind
 Nickelony.Toolkit.TextFiles.CharsetKind.Utf8Bom = 2 -> Nickelony.Toolkit.TextFiles.CharsetKind
-Nickelony.Toolkit.TextFiles.EditorConfigReader
-Nickelony.Toolkit.TextFiles.EditorConfigSettings
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.<Clone>$() -> Nickelony.Toolkit.TextFiles.EditorConfigSettings!
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.Charset.get -> Nickelony.Toolkit.TextFiles.CharsetKind?
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.Charset.init -> void
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.EditorConfigSettings() -> void
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.EndOfLine.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.EndOfLine.init -> void
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.Equals(Nickelony.Toolkit.TextFiles.EditorConfigSettings? other) -> bool
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentSize.get -> int?
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentSize.init -> void
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentStyle.get -> Nickelony.Toolkit.TextFiles.IndentStyle?
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.IndentStyle.init -> void
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.InsertFinalNewline.get -> bool?
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.InsertFinalNewline.init -> void
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.TabWidth.get -> int?
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.TabWidth.init -> void
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.TrimTrailingWhitespace.get -> bool?
-Nickelony.Toolkit.TextFiles.EditorConfigSettings.TrimTrailingWhitespace.init -> void
 Nickelony.Toolkit.TextFiles.EncodingUnavailableException
-Nickelony.Toolkit.TextFiles.IndentStyle
-Nickelony.Toolkit.TextFiles.IndentStyle.Spaces = 0 -> Nickelony.Toolkit.TextFiles.IndentStyle
-Nickelony.Toolkit.TextFiles.IndentStyle.Tabs = 1 -> Nickelony.Toolkit.TextFiles.IndentStyle
 Nickelony.Toolkit.TextFiles.LineTerminatorDetector
 Nickelony.Toolkit.TextFiles.LineTerminatorMode
 Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard = 0 -> Nickelony.Toolkit.TextFiles.LineTerminatorMode
@@ -60,18 +38,10 @@ Nickelony.Toolkit.TextFiles.TextFileFormat.LineTerminatorStyle.get -> Nickelony.
 Nickelony.Toolkit.TextFiles.TextFileFormat.LineTerminatorStyle.init -> void
 Nickelony.Toolkit.TextFiles.TextFileFormat.TextFileFormat() -> void
 Nickelony.Toolkit.TextFiles.TextFileFormat.TextFileFormat(Nickelony.Toolkit.TextFiles.TextEncoding Encoding, bool HasBom, Nickelony.Toolkit.TextFiles.LineTerminatorStyle LineTerminatorStyle) -> void
-override Nickelony.Toolkit.TextFiles.EditorConfigSettings.Equals(object? obj) -> bool
-override Nickelony.Toolkit.TextFiles.EditorConfigSettings.GetHashCode() -> int
-override Nickelony.Toolkit.TextFiles.EditorConfigSettings.ToString() -> string!
 override Nickelony.Toolkit.TextFiles.TextEncoding.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TextFiles.TextEncoding.GetHashCode() -> int
 override Nickelony.Toolkit.TextFiles.TextEncoding.ToString() -> string!
 override Nickelony.Toolkit.TextFiles.TextFileFormat.GetHashCode() -> int
-static Nickelony.Toolkit.TextFiles.EditorConfigReader.FileName.get -> string!
-static Nickelony.Toolkit.TextFiles.EditorConfigReader.Read(string! filePath) -> Nickelony.Toolkit.TextFiles.EditorConfigSettings!
-static Nickelony.Toolkit.TextFiles.EditorConfigSettings.Empty.get -> Nickelony.Toolkit.TextFiles.EditorConfigSettings!
-static Nickelony.Toolkit.TextFiles.EditorConfigSettings.operator !=(Nickelony.Toolkit.TextFiles.EditorConfigSettings? left, Nickelony.Toolkit.TextFiles.EditorConfigSettings? right) -> bool
-static Nickelony.Toolkit.TextFiles.EditorConfigSettings.operator ==(Nickelony.Toolkit.TextFiles.EditorConfigSettings? left, Nickelony.Toolkit.TextFiles.EditorConfigSettings? right) -> bool
 static Nickelony.Toolkit.TextFiles.LineTerminatorDetector.Detect(string! text) -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle
 static Nickelony.Toolkit.TextFiles.LineTerminatorNormalizer.NormalizeToLineFeeds(string! text) -> string!
 static Nickelony.Toolkit.TextFiles.LineTerminatorStyleExtensions.GetDisplayName(this Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> string!

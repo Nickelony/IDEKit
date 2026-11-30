@@ -118,7 +118,9 @@ page. The presets, such as `TextEncoding.Utf8`, need no factory. `TextEncoding.F
 other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. `FromCodePage` rejects UTF-32 and UTF-7.
 
 A host that wants the encoding, the line ending, the indentation and the final newline that a project asks for
-reads them with `EditorConfigReader.Read` of the same package. It returns an `EditorConfigSettings` with
+reads them with `EditorConfigReader.Read` of the
+[`Nickelony.Toolkit.EditorConfig`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.EditorConfig/README.md)
+package, which brings `Nickelony.Toolkit.TextFiles`. It returns an `EditorConfigSettings` with
 `IndentStyle`, `EndOfLine` (a `LineTerminatorStyle`) and `Charset` (a `CharsetKind`) properties, and it leaves
 a setting `null` where no `.editorconfig` file sets it.
 

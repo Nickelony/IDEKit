@@ -60,6 +60,7 @@
 	<Folder Name="/src/Toolkit/">
 		<Project Path="src/Toolkit/Nickelony.Toolkit.AtomicFiles/Nickelony.Toolkit.AtomicFiles.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.ColorSpaces/Nickelony.Toolkit.ColorSpaces.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.EditorConfig/Nickelony.Toolkit.EditorConfig.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileAssociation/Nickelony.Toolkit.FileAssociation.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileEnumeration/Nickelony.Toolkit.FileEnumeration.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileOperations/Nickelony.Toolkit.FileOperations.csproj" />
@@ -253,6 +254,7 @@
 	<Folder Name="/tests/Toolkit/">
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests/Nickelony.Toolkit.AtomicFiles.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests/Nickelony.Toolkit.ColorSpaces.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.EditorConfig.Tests/Nickelony.Toolkit.EditorConfig.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests/Nickelony.Toolkit.FileAssociation.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests/Nickelony.Toolkit.FileEnumeration.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileOperations.Tests/Nickelony.Toolkit.FileOperations.Tests.csproj" />

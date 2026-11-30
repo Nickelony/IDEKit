@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
 
-namespace Nickelony.Toolkit.TextFiles.Tests;
+namespace Nickelony.Toolkit.EditorConfig.Tests;
 
 /// <summary>
 /// Pins how a folder that holds an <c>.editorconfig</c> file is judged to ignore the case of names, against folders that Windows switches to

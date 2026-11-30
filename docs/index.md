@@ -98,8 +98,10 @@ command and a runnable example.
 - To create, rename, move, copy and delete files with a plan first, a conflict question, a trash and undo, read the
   [file operations guide](FileOperationsGuide.md).
 - To run an external process to completion and capture its output, read the [subprocess guide](SubprocessGuide.md).
-- To read the `.editorconfig` settings of a file, and to see how the reader follows the specification, read the
+- To read and write a text file in the encoding it had, and to tell its line terminators, read the
   [text files guide](TextFilesGuide.md).
+- To read the `.editorconfig` settings of a file as typed values, and to see how the reader follows the specification, read
+  the [editorconfig guide](EditorConfigGuide.md).
 - To keep asynchronous work consistent with latest-request gates, a debouncer and a UI-dispatcher contract, read the
   [async coordination guide](AsyncCoordinationGuide.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the

@@ -1,6 +1,7 @@
 using System.Text;
+using Nickelony.Toolkit.TextFiles;
 
-namespace Nickelony.Toolkit.TextFiles.Tests;
+namespace Nickelony.Toolkit.EditorConfig.Tests;
 
 /// <summary>
 /// Pins the parser, the lookup and the property rules of the reader to the behavior that the EditorConfig specification and
