@@ -1139,6 +1139,12 @@ renamed or moved public member joins the break list of 10.4.
   main package, so no host takes it alone, and a host that only writes icons saves only Subprocess.
 - [ ] **9.45 new (D31)** The chat transcript of `Nickelony.CodeKit.Markdown` becomes a package of its own, with
   its WPF and Avalonia views.
+- [ ] **9.46 new (D23)** One word for "has unsaved changes" across the public surface, chosen by the owner and
+  applied in one lane before 10.3: today `IsDirty` (eight types), `IsModifiedOf` (the docking presenter hooks),
+  `IsUnsaved` (`OpenTabDescriptor`), `HasUnsavedWork` (`WindowCloseGateOptions`) and `HasUnsavedChanges` (the
+  document view coordinator extension of 9.43) name one concept, which D23 counts as an objective rename, and
+  the parameter and member names freeze at 1.0 because named arguments bind to them (owner decision of
+  2026-11-30, from the API review of 9.43).
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
