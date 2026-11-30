@@ -255,6 +255,17 @@ Done when:
 - the Subprocess guide shows both;
 - canceling a streamed or piped run stops it as the Subprocess guide says for a canceled run.
 
+### EDITORCONFIG-1 - Measure the cost of building the globs of a read
+**Value 30 · S · perf · Nickelony.Toolkit.EditorConfig**
+
+`EditorConfigReader.Read` caches nothing, so each call parses every `.editorconfig` file up the tree and builds a
+non-backtracking regex for every section of every file. A save pass over many files, or a format of a folder, repeats
+that for each file. The construction of that engine costs more than a backtracking regex, and nothing has measured it.
+
+Done when a benchmark reads a deep tree of files with a few dozen sections, a cache that is keyed by the folder, the
+file stamp and the case rule is built only if the measurement misses a budget that the entry sets, and the numbers
+are recorded in the editorconfig guide.
+
 ### DIFF-1 - Write and apply a unified diff, and diff by character
 **Value 55 · M · feature · Nickelony.Toolkit.TextDiff**
 

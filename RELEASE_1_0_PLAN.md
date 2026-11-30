@@ -1113,15 +1113,15 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.41 new (owner, 2026-11-30)** Split the `.editorconfig` reader out of `Nickelony.Toolkit.TextFiles` into
   `Nickelony.Toolkit.EditorConfig`, before 1.0. The owner decided to keep our own reader instead of taking the official
   core, for zero dependencies and typed settings. The package has its own flat namespace, references `TextFiles` for
-  `LineTerminatorStyle` and `CharsetKind`, and `TextFiles` does not reference it back. Done when:
+  `LineTerminatorStyle`, and `TextFiles` does not reference it back. Done when:
   - the reader, its settings, its glob and `IndentStyle` live in the new package with their tests and their guide;
   - every consumer, the solution, the CI lists, the import map, the catalog and the repository guards name the new
     package, and both `PublicAPI.Unshipped.txt` files agree.
 
-  Status: moved with `FolderCaseProbe`; `docs/EditorConfigGuide.md` owns the reader, `docs/TextFilesGuide.md` the
-  encoding and line terminators; the samples reference the new package for their save pass. tomb-gate4 needs the package
-  reference and the namespace in `SavePassService.cs` and `IndentationStatusContributor.cs` of TombIDE and in
-  `ScriptIndentation.cs` and `ScriptIndentationSource.cs` of TombLib.Scripting.Wpf.
+  Status: moved with `FolderCaseProbe` and `CharsetKind`, which only the reader uses; `docs/EditorConfigGuide.md` owns
+  the reader, `docs/TextFilesGuide.md` the encoding and line terminators; the samples reference the new package for their
+  save pass. tomb-gate4 needs the package reference and the namespace in `TombIDE.ScriptingStudio/Editing/SavePassService.cs`
+  and `TombLib.Scripting.Wpf/Editing/ScriptIndentation.cs`, and the package reference in their two projects.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
