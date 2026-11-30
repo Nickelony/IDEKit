@@ -945,7 +945,7 @@ public sealed class FileQuickPickProviderTests
 			rootPaths: [folder.Path],
 			pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 			openFileAsync: (_, _) => Task.CompletedTask,
-			listOpenTabs: () => [new OpenTabDescriptor("A.TXT", DocumentUri.FromLocalPath(Path.Combine(folder.Path, "A.TXT")), isUnsaved: false)]
+			listOpenTabs: () => [new OpenTabDescriptor("A.TXT", DocumentUri.FromLocalPath(Path.Combine(folder.Path, "A.TXT")), isDirty: false)]
 		);
 
 		Assert.HasCount(expectedRowCount, await ItemsAsync(provider, "", path));

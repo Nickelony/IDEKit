@@ -56,7 +56,7 @@ public sealed class WindowCloseGate
 
 		// The system does not wait for an asynchronous stop, and a question would hold up the logoff. With nothing unsaved the
 		// window closes at once.
-		if (reason == WindowCloseReason.SessionEnding && _options.HasUnsavedWork is { } hasUnsavedWork && !hasUnsavedWork())
+		if (reason == WindowCloseReason.SessionEnding && _options.IsDirty is { } isDirty && !isDirty())
 		{
 			_isStopped = true;
 

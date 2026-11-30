@@ -49,8 +49,8 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContextM
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.EditorAvalonDockPresenterHooks() -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.FocusTargetOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, System.Windows.IInputElement?>?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.FocusTargetOf.init -> void
-Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsModifiedOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, bool>?
-Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsModifiedOf.init -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirtyOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, bool>?
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirtyOf.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.TitleOf.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, string!>!
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.TitleOf.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys

@@ -50,7 +50,7 @@ public sealed class EditorTabCloser : IDisposable
 		"The overload takes a list where the other takes one tab, so a call with a tab or a list never binds to the wrong one.";
 
 	private readonly EditorLayout _layout;
-	private readonly Func<DocumentUri, bool> _hasUnsavedChanges;
+	private readonly Func<DocumentUri, bool> _isDirty;
 	private readonly Func<EditorTab, CancellationToken, Task<EditorTabCloseDecision>> _confirmCloseAsync;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly SemaphoreSlim _gate = new(1, 1);
@@ -59,10 +59,10 @@ public sealed class EditorTabCloser : IDisposable
 	private volatile bool _isDisposed;
 
 	/// <param name="layout">The layout whose tabs the closer closes.</param>
-	/// <param name="hasUnsavedChanges">
+	/// <param name="isDirty">
 	/// Says whether the document of a URI has unsaved changes. The closer calls it on the dispatcher thread, and it must
 	/// answer without waiting. A host that keeps its documents in a <c>DocumentViewCoordinator</c> passes the
-	/// <c>HasUnsavedChanges</c> extension method of its coordinator.
+	/// <c>IsDirty</c> extension method of its coordinator.
 	/// </param>
 	/// <param name="confirmCloseAsync">
 	/// Asks the host what to do with the unsaved changes of a tab's document that is about to close:
@@ -74,23 +74,23 @@ public sealed class EditorTabCloser : IDisposable
 	/// The dispatcher of the thread that owns the layout, on which every layout change and every call of the hook runs.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="layout"/>, <paramref name="hasUnsavedChanges"/>,
+	/// <paramref name="layout"/>, <paramref name="isDirty"/>,
 	/// <paramref name="confirmCloseAsync"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
 	public EditorTabCloser(
 		EditorLayout layout,
-		Func<DocumentUri, bool> hasUnsavedChanges,
+		Func<DocumentUri, bool> isDirty,
 		Func<EditorTab, CancellationToken, Task<EditorTabCloseDecision>> confirmCloseAsync,
 		IUiDispatcher dispatcher
 	)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
-		ArgumentNullException.ThrowIfNull(hasUnsavedChanges);
+		ArgumentNullException.ThrowIfNull(isDirty);
 		ArgumentNullException.ThrowIfNull(confirmCloseAsync);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 
 		_layout = layout;
-		_hasUnsavedChanges = hasUnsavedChanges;
+		_isDirty = isDirty;
 		_confirmCloseAsync = confirmCloseAsync;
 		_dispatcher = dispatcher;
 	}
@@ -192,7 +192,7 @@ public sealed class EditorTabCloser : IDisposable
 	/// <returns>How the close ended.</returns>
 	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
 	public Task<EditorTabCloseResult> CloseSavedAsync(EditorGroup? group = null, CancellationToken cancellationToken = default) =>
-		RunAsync(() => ChooseTabs(TabsOf(group).Where(tab => !_hasUnsavedChanges(tab.DocumentUri)), includePinned: false), cancellationToken);
+		RunAsync(() => ChooseTabs(TabsOf(group).Where(tab => !_isDirty(tab.DocumentUri)), includePinned: false), cancellationToken);
 
 	/// <summary>Closes every tab of a group, or of every group.</summary>
 	/// <param name="group">The group whose tabs close, or <see langword="null"/> for every group.</param>
@@ -238,7 +238,7 @@ public sealed class EditorTabCloser : IDisposable
 
 	// The tab that goes last is the one that carries the document away, so it is the one the host is asked about.
 	private bool NeedsAnswer(EditorTab tab) =>
-		tab.IsOpen && _hasUnsavedChanges(tab.DocumentUri) && !_layout.FindTabs(tab.DocumentUri).Any(other => other != tab);
+		tab.IsOpen && _isDirty(tab.DocumentUri) && !_layout.FindTabs(tab.DocumentUri).Any(other => other != tab);
 
 	private async Task<EditorTabCloseResult> RunAsync(Func<IReadOnlyList<EditorTab>> choose, CancellationToken cancellationToken)
 	{

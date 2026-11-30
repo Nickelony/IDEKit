@@ -470,19 +470,19 @@ public sealed class EditorTabCloserTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseToTheRightAsync(null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: null!, hasUnsavedChanges: scene.HasUnsavedChanges, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: null!, isDirty: scene.IsDirty, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, hasUnsavedChanges: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: scene.Layout, isDirty: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, hasUnsavedChanges: scene.HasUnsavedChanges, confirmCloseAsync: null!, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: scene.Layout, isDirty: scene.IsDirty, confirmCloseAsync: null!, dispatcher: scene.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, hasUnsavedChanges: scene.HasUnsavedChanges, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!)
+			new EditorTabCloser(layout: scene.Layout, isDirty: scene.IsDirty, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!)
 		);
 
 		Assert.IsTrue(a.IsOpen);
@@ -680,7 +680,7 @@ public sealed class EditorTabCloserTests
 		{
 			Layout = new EditorLayout();
 			Dispatcher = new FakeUiDispatcher();
-			Closer = new EditorTabCloser(Layout, hasUnsavedChanges: HasUnsavedChanges, confirmCloseAsync: AskAsync, Dispatcher);
+			Closer = new EditorTabCloser(Layout, isDirty: IsDirty, confirmCloseAsync: AskAsync, Dispatcher);
 		}
 
 		public EditorLayout Layout { get; }
@@ -702,7 +702,7 @@ public sealed class EditorTabCloserTests
 		public static Task<EditorTabCloseDecision> NeverAsked(EditorTab tab, CancellationToken cancellationToken) =>
 			throw new InvalidOperationException("The host was asked.");
 
-		public bool HasUnsavedChanges(DocumentUri documentUri)
+		public bool IsDirty(DocumentUri documentUri)
 		{
 			Probed.Add(documentUri);
 

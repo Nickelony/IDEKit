@@ -2,10 +2,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Answers questions about the unsaved text of the documents that a view coordinator coordinates.</summary>
+/// <summary>Answers whether the documents that a view coordinator coordinates have unsaved changes.</summary>
 public static class DocumentViewCoordinatorExtensions
 {
-	/// <summary>Determines whether a document has unsaved changes, in its tracked snapshot or in an attached view.</summary>
+	/// <summary>Whether a document has unsaved changes, in its tracked snapshot or in an attached view.</summary>
 	/// <param name="coordinator">The coordinator that tracks the document and its views.</param>
 	/// <param name="documentUri">The URI of the document; an untracked document has no unsaved changes.</param>
 	/// <returns>
@@ -15,10 +15,10 @@ public static class DocumentViewCoordinatorExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The method waits for nothing and reads no view member except <see cref="IDocumentView.HasPendingEdits"/>, so it is
-	/// the <c>hasUnsavedChanges</c> hook of the <c>EditorTabCloser</c> in <c>Nickelony.Toolkit.EditorGroups</c>:
-	/// <c>new EditorTabCloser(layout, coordinator.HasUnsavedChanges, confirmCloseAsync, dispatcher)</c>.
+	/// the <c>isDirty</c> hook of the <c>EditorTabCloser</c> in <c>Nickelony.Toolkit.EditorGroups</c>:
+	/// <c>new EditorTabCloser(layout, coordinator.IsDirty, confirmCloseAsync, dispatcher)</c>.
 	/// </remarks>
-	public static bool HasUnsavedChanges(this IDocumentViewCoordinator coordinator, DocumentUri documentUri)
+	public static bool IsDirty(this IDocumentViewCoordinator coordinator, DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 

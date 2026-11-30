@@ -20,7 +20,9 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="PersistedVersion">
 /// The logical version whose content and format the persisted baseline represents.
 /// </param>
-/// <param name="IsDirty">Whether the current logical content and format differ from the persisted baseline.</param>
+/// <param name="IsDirty">
+/// Whether the document has unsaved changes: its logical content or format differs from the persisted baseline.
+/// </param>
 /// <param name="Text">The logical document content.</param>
 /// <param name="FileFormat">The format associated with the current logical content.</param>
 /// <param name="OnDiskStamp">The last observed on-disk stamp of the document's file.</param>

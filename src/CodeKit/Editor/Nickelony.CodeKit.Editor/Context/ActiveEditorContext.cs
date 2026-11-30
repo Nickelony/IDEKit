@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <summary>What the user sees and has selected in the active document.</summary>
 /// <param name="DocumentUri">The URI the host opened the document with.</param>
 /// <param name="LanguageId">The language of the document, or <see langword="null"/> when the host names none.</param>
-/// <param name="IsDirty">Whether the document has changes that are not saved to its file.</param>
+/// <param name="IsDirty">Whether the document has unsaved changes.</param>
 /// <param name="LineCount">The number of lines of the document, which is at least one.</param>
 /// <param name="CaretOffset">
 /// The zero-based offset of the caret, which is the start or the end of the selection.

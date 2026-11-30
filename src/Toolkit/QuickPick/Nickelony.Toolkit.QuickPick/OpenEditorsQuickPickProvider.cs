@@ -96,8 +96,8 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 				new QuickPickItem(occurrence == 0 ? key : $"{key}#{occurrence}", tab.Title)
 				{
 					Description = tab.DocumentUri.LocalPath is { } filePath ? DescribeFolder(filePath) : null,
-					TrailingText = tab.IsUnsaved ? _options.UnsavedText : null,
-					IconKey = tab.IsUnsaved ? OpenTabDescriptor.UnsavedIconKey : null,
+					TrailingText = tab.IsDirty ? _options.UnsavedText : null,
+					IconKey = tab.IsDirty ? OpenTabDescriptor.UnsavedIconKey : null,
 					Tag = tab,
 				}
 			);

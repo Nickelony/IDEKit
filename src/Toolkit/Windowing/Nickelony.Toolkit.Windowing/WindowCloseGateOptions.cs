@@ -30,10 +30,10 @@ public sealed record WindowCloseGateOptions
 	public Func<Task>? StopAsync { get; init; }
 
 	/// <summary>
-	/// Tells whether closing would lose work, which decides whether the end of the session of the system may skip the
-	/// question; <see langword="null"/> counts as <see langword="true"/>.
+	/// Answers whether the window has unsaved changes, which decides whether the end of the session of the system
+	/// may skip the question; <see langword="null"/> counts as <see langword="true"/>.
 	/// </summary>
-	public Func<bool>? HasUnsavedWork { get; init; }
+	public Func<bool>? IsDirty { get; init; }
 
 	/// <summary>Receives a failure of the question or of the stop, or <see langword="null"/> to ignore it.</summary>
 	public Action<Exception>? ReportFault { get; init; }

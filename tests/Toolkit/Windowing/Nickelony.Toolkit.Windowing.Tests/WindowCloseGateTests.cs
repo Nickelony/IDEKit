@@ -44,7 +44,7 @@ public sealed class WindowCloseGateTests
 
 							return Task.CompletedTask;
 						}),
-					HasUnsavedWork = () => Unsaved,
+					IsDirty = () => Unsaved,
 					ReportFault = Faults.Add,
 					Post = Posted.Add,
 					Close = () => Closes++,

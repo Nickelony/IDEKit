@@ -447,7 +447,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	private void ShowState(LayoutDocument document, EditorTab tab)
 	{
 		document.Title = hooks.TitleOf(tab);
-		DocumentTabHeader.Set(document, isPinned: tab.IsPinned, isPreview: tab.IsPreview, isModified: hooks.IsModifiedOf?.Invoke(tab) ?? false);
+		DocumentTabHeader.Set(document, isPinned: tab.IsPinned, isPreview: tab.IsPreview, isDirty: hooks.IsDirtyOf?.Invoke(tab) ?? false);
 	}
 
 	// Brings the windows of the library to the floating areas of the layout: a window that no area wants is emptied, which closes it, a window that an

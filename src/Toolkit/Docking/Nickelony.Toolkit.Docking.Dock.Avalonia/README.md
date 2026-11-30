@@ -26,7 +26,7 @@ var dock = new EditorDockPresenter(
 	layout,
 	closer,
 	UiDispatcher.FromCurrent(),
-	new EditorDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], IsModifiedOf = tab => IsDirty(tab) }
+	new EditorDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], IsDirtyOf = tab => IsDirty(tab) }
 );
 
 dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });

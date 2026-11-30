@@ -25,7 +25,7 @@ var dock = new EditorAvalonDockPresenter(
 	layout,
 	closer,
 	UiDispatcher.FromCurrent(),
-	new EditorAvalonDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], IsModifiedOf = tab => IsDirty(tab) }
+	new EditorAvalonDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], IsDirtyOf = tab => IsDirty(tab) }
 );
 
 dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });

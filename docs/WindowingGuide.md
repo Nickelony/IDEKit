@@ -101,7 +101,7 @@ user from the end of the system session.
 WindowCloseGate gate = window.AttachCloseGate(
     confirmAsync: ReviewUnsavedWorkAsync,   // false keeps the window open
     stopAsync: StopSessionsAsync,
-    hasUnsavedWork: () => documents.Any(document => document.IsDirty));
+    isDirty: () => documents.Any(document => document.IsDirty));
 ```
 
 - **The first close is canceled.** The gate awaits the question without a nested message pump, runs the stop when the
@@ -112,8 +112,8 @@ WindowCloseGate gate = window.AttachCloseGate(
   closing handler.
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
 - **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
-  asynchronous question, so `hasUnsavedWork` returning `false` lets the window close at once; with unsaved work, or
-  without a `hasUnsavedWork`, the gate still asks, and the window holds up the end of the session until the user
+  asynchronous question, so `isDirty` returning `false` lets the window close at once; with unsaved work, or
+  without an `isDirty`, the gate still asks, and the window holds up the end of the session until the user
   answers. A WPF application closes its windows at the end of the session whatever their closing handlers say, so the
   WPF adapter cancels the end of the session itself while it asks, and the user ends the session again afterwards.
 - **A fault is a refusal or a finished stop.** A question that throws keeps the window open and a stop that throws counts as

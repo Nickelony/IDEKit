@@ -108,7 +108,7 @@ var controller = new QuickPickController(
 files.FilesChanged += (_, _) => controller.RequestRefresh();
 
 IReadOnlyList<OpenTabDescriptor> ListTabs() =>
-    [.. tabs.Select(tab => new OpenTabDescriptor(tab.Title, tab.DocumentUri, tab.HasUnsavedChanges) { Tag = tab })];
+    [.. tabs.Select(tab => new OpenTabDescriptor(tab.Title, tab.DocumentUri, tab.IsDirty) { Tag = tab })];
 ```
 
 The host opens the files mode with Ctrl+P and the go to line mode with Ctrl+G by calling `controller.Open()` and

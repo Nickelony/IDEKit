@@ -21,8 +21,8 @@ public sealed class OpenEditorsQuickPickProviderTests
 		return new(listOpenTabs, activate, identity: identity ?? new DocumentIdentityPolicy(), options);
 	}
 
-	private static OpenTabDescriptor Editor(string name, bool isUnsaved = false, string? title = null) =>
-		new(title ?? name, DocumentUri.FromLocalPath(Path.Combine(s_folder, name)), isUnsaved);
+	private static OpenTabDescriptor Editor(string name, bool isDirty = false, string? title = null) =>
+		new(title ?? name, DocumentUri.FromLocalPath(Path.Combine(s_folder, name)), isDirty);
 
 	[TestMethod]
 	public void Constructor_NullCallbacks_Throw()
@@ -54,7 +54,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_ShowsTheFolderOfTheDocumentAsTheDescriptionAndMarksAnUnsavedOne()
 	{
-		OpenTabDescriptor[] editors = [Editor("a.cs"), Editor("b.cs", isUnsaved: true)];
+		OpenTabDescriptor[] editors = [Editor("a.cs"), Editor("b.cs", isDirty: true)];
 		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
@@ -106,7 +106,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_TheUnsavedTextOfTheOptions_ReplacesTheDefaultAndNullHidesIt()
 	{
-		OpenTabDescriptor[] editors = [Editor("b.cs", isUnsaved: true)];
+		OpenTabDescriptor[] editors = [Editor("b.cs", isDirty: true)];
 
 		using (
 			var localized = new QuickPickTestHost(
