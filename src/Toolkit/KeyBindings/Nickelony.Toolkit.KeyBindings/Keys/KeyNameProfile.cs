@@ -9,8 +9,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// <para>
 /// A <c>KeyDisplayProfile</c> says how a platform writes a stroke, and a name profile says in which language
-/// its words are spelled, so the two combine: <c>new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows,
-/// culture)</c> renders <c>Strg+Entf</c> for a German culture, and the macOS glyphs stay glyphs.
+/// its words are spelled, so the two combine through the <c>Names</c> member of the display profile:
+/// <c>KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(culture) }</c> renders <c>Strg+Entf</c>
+/// for a German culture. The formatter and the parser read the same profile, so they agree.
 /// </para>
 /// <para>
 /// A profile names only what its language spells differently from the neutral text, so a key or a modifier it lacks
@@ -22,8 +23,20 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// The names are for display and for typed input. The override codec, <see cref="KeyStroke.ToString"/>
 /// and every saved form write the canonical names, whatever the language.
 /// </para>
+/// <para>
+/// The words of the built-in languages are Windows words, so they suit the Windows and Linux presets. A name wins
+/// over the canonical member name and over a neutral English word of the display profile, which are the member name
+/// of the key (ignoring spaces and case), <c>Esc</c>, <c>Return</c>, <c>Del</c> and <c>Forward Delete</c> for a key,
+/// and <c>Control</c>, <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Meta</c>, <c>Win</c> and <c>Super</c> for
+/// a modifier. That word list is part of the contract, so adding a word changes the output of a host. The display
+/// profile keeps everything else, as <c>KeyDisplayProfile.Names</c> says in full.
+/// </para>
+/// <para>
+/// Two profiles are equal when both maps hold the same names, compared ordinally, so a host can compare two reads
+/// of the keyboard layout to see whether the names changed.
+/// </para>
 /// </remarks>
-public sealed class KeyNameProfile
+public sealed class KeyNameProfile : IEquatable<KeyNameProfile>
 {
 	private static readonly FrozenDictionary<KeyModifiers, string> s_noModifierNames = FrozenDictionary<KeyModifiers, string>.Empty;
 	private static readonly FrozenDictionary<KeyCode, string> s_noKeyNames = FrozenDictionary<KeyCode, string>.Empty;
@@ -36,6 +49,8 @@ public sealed class KeyNameProfile
 	public static KeyNameProfile Neutral { get; } = new(s_noModifierNames, s_noKeyNames);
 
 	private static readonly FrozenDictionary<string, KeyNameProfile> s_languages = CreateLanguages();
+
+	private readonly int _hashCode;
 
 	/// <summary>Creates a profile from the words a host or a keyboard layout supplies.</summary>
 	/// <param name="modifierNames">
@@ -78,6 +93,8 @@ public sealed class KeyNameProfile
 
 		ModifierNames = modifierNames.ToFrozenDictionary();
 		KeyNames = keyNames.ToFrozenDictionary();
+
+		_hashCode = ComputeHashCode(ModifierNames, KeyNames);
 	}
 
 	/// <summary>The modifiers that the profile spells, with their names.</summary>
@@ -96,14 +113,90 @@ public sealed class KeyNameProfile
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="culture"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// The package has names for German, French, Spanish, Italian and Polish. A profile is one shared instance
 	/// for its language.
+	/// </para>
+	/// <para>
+	/// A minor release may add a language, which changes the output of a host that passes a culture of that language.
+	/// A host that wants fixed words builds its own profile.
+	/// </para>
 	/// </remarks>
 	public static KeyNameProfile ForCulture(CultureInfo culture)
 	{
 		ArgumentNullException.ThrowIfNull(culture);
 
-		return s_languages.GetValueOrDefault(culture.TwoLetterISOLanguageName, Neutral);
+		return ForLanguage(culture.TwoLetterISOLanguageName);
+	}
+
+	/// <summary>Returns the profile of the language that a language tag names.</summary>
+	/// <param name="languageTag">
+	/// The tag of a language or a culture, such as <c>de</c>, <c>de-AT</c> or <c>pl_PL</c>; only the part before the
+	/// first hyphen or underscore counts, and case does not.
+	/// </param>
+	/// <returns>
+	/// The profile of the language, or <see cref="Neutral"/> when the package has no names for it or the tag is empty.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="languageTag"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A host that localizes through a language tag, as <c>Nickelony.Toolkit.Localization</c> does, passes it here.
+	/// It is the same lookup as <see cref="ForCulture"/>, which may learn languages in a minor release.
+	/// </remarks>
+	public static KeyNameProfile ForLanguage(string languageTag)
+	{
+		ArgumentNullException.ThrowIfNull(languageTag);
+
+		int end = languageTag.AsSpan().IndexOfAny('-', '_');
+		string language = end < 0 ? languageTag : languageTag[..end];
+
+		return s_languages.GetValueOrDefault(language, Neutral);
+	}
+
+	/// <inheritdoc/>
+	public bool Equals(KeyNameProfile? other)
+	{
+		if (other is null)
+			return false;
+
+		if (ReferenceEquals(this, other))
+			return true;
+
+		return _hashCode == other._hashCode && AreEqual(ModifierNames, other.ModifierNames) && AreEqual(KeyNames, other.KeyNames);
+	}
+
+	/// <inheritdoc/>
+	public override bool Equals(object? obj) => obj is KeyNameProfile other && Equals(other);
+
+	/// <inheritdoc/>
+	public override int GetHashCode() => _hashCode;
+
+	private static bool AreEqual<TKey>(IReadOnlyDictionary<TKey, string> left, IReadOnlyDictionary<TKey, string> right)
+		where TKey : notnull
+	{
+		if (left.Count != right.Count)
+			return false;
+
+		foreach ((TKey key, string name) in left)
+		{
+			if (!right.TryGetValue(key, out string? other) || !string.Equals(name, other, StringComparison.Ordinal))
+				return false;
+		}
+
+		return true;
+	}
+
+	// The entries compare without regard to order, so their hash contribution is order-independent as well.
+	private static int ComputeHashCode(IReadOnlyDictionary<KeyModifiers, string> modifierNames, IReadOnlyDictionary<KeyCode, string> keyNames)
+	{
+		int hash = 0;
+
+		foreach ((KeyModifiers modifier, string name) in modifierNames)
+			hash ^= HashCode.Combine(modifier, name);
+
+		foreach ((KeyCode key, string name) in keyNames)
+			hash ^= HashCode.Combine(key, name);
+
+		return hash;
 	}
 
 	private static void ValidateName(string? name, string parameterName)
@@ -125,14 +218,13 @@ public sealed class KeyNameProfile
 
 	private static FrozenDictionary<string, KeyNameProfile> CreateLanguages()
 	{
-		return new Dictionary<string, KeyNameProfile>
+		return new Dictionary<string, KeyNameProfile>(StringComparer.OrdinalIgnoreCase)
 		{
 			["de"] = new(
 				new Dictionary<KeyModifiers, string>
 				{
 					[KeyModifiers.Control] = "Strg",
 					[KeyModifiers.Shift] = "Umschalt",
-					[KeyModifiers.Alt] = "Alt",
 				},
 				new Dictionary<KeyCode, string>
 				{
@@ -151,9 +243,7 @@ public sealed class KeyNameProfile
 			["fr"] = new(
 				new Dictionary<KeyModifiers, string>
 				{
-					[KeyModifiers.Control] = "Ctrl",
 					[KeyModifiers.Shift] = "Maj",
-					[KeyModifiers.Alt] = "Alt",
 				},
 				new Dictionary<KeyCode, string>
 				{
@@ -168,9 +258,7 @@ public sealed class KeyNameProfile
 			["es"] = new(
 				new Dictionary<KeyModifiers, string>
 				{
-					[KeyModifiers.Control] = "Ctrl",
 					[KeyModifiers.Shift] = "Mayús",
-					[KeyModifiers.Alt] = "Alt",
 				},
 				new Dictionary<KeyCode, string>
 				{
@@ -185,9 +273,7 @@ public sealed class KeyNameProfile
 			["it"] = new(
 				new Dictionary<KeyModifiers, string>
 				{
-					[KeyModifiers.Control] = "Ctrl",
 					[KeyModifiers.Shift] = "Maiusc",
-					[KeyModifiers.Alt] = "Alt",
 				},
 				new Dictionary<KeyCode, string>
 				{
@@ -198,12 +284,7 @@ public sealed class KeyNameProfile
 				}
 			),
 			["pl"] = new(
-				new Dictionary<KeyModifiers, string>
-				{
-					[KeyModifiers.Control] = "Ctrl",
-					[KeyModifiers.Shift] = "Shift",
-					[KeyModifiers.Alt] = "Alt",
-				},
+				new Dictionary<KeyModifiers, string>(),
 				new Dictionary<KeyCode, string>
 				{
 					[KeyCode.Space] = "Spacja",
@@ -211,6 +292,6 @@ public sealed class KeyNameProfile
 					[KeyCode.PageDown] = "Page Down",
 				}
 			),
-		}.ToFrozenDictionary();
+		}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 	}
 }

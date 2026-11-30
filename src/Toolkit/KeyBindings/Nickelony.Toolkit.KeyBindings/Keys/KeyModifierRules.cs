@@ -47,5 +47,31 @@ internal static class KeyModifierRules
 		};
 	}
 
+	/// <summary>
+	/// Determines whether a text is one of the neutral English words that the display presets write for a key.
+	/// </summary>
+	/// <param name="key">The key the text names.</param>
+	/// <param name="text">The text to test.</param>
+	/// <returns>
+	/// <see langword="true"/> when the text is the member name of the key, ignoring spaces and case, or <c>Esc</c>,
+	/// <c>Return</c>, <c>Del</c> or <c>Forward Delete</c> for the key that the word names; otherwise,
+	/// <see langword="false"/>, as for a glyph or a word that a host chose.
+	/// </returns>
+	internal static bool IsNeutralKeyWord(KeyCode key, string text)
+	{
+		string compact = text.Replace(" ", string.Empty, StringComparison.Ordinal);
+
+		if (string.Equals(compact, key.ToString(), StringComparison.OrdinalIgnoreCase))
+			return true;
+
+		return key switch
+		{
+			KeyCode.Escape => IsWord(text, "Esc"),
+			KeyCode.Enter => IsWord(text, "Return"),
+			KeyCode.Delete => IsWord(text, "Del") || IsWord(text, "Forward Delete"),
+			_ => false,
+		};
+	}
+
 	private static bool IsWord(string label, string word) => string.Equals(label, word, StringComparison.OrdinalIgnoreCase);
 }

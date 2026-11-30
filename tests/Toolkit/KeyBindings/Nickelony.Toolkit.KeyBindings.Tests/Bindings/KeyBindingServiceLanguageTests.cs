@@ -14,7 +14,7 @@ public sealed class KeyBindingServiceLanguageTests
 	private static readonly KeyStroke s_controlShiftDelete = new(KeyCode.Delete, KeyModifiers.Control | KeyModifiers.Shift);
 
 	private static IKeyDisplayTextFormatter FormatterFor(string culture) =>
-		new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows, new CultureInfo(culture));
+		new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(new CultureInfo(culture)) });
 
 	[TestMethod]
 	public async Task Apply_UnderAGermanFormatter_ShowsGermanTextAndSavesCanonicalNames()

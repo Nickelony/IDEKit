@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
@@ -17,54 +15,27 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// over a display profile to <c>KeyBindingServiceOptions.DisplayTextFormatter</c>.
 /// </para>
 /// <para>
-/// A formatter that is given a culture or a <see cref="KeyNameProfile"/> writes the words of that language,
-/// where the display profile does not set them itself, as <see cref="GetKeyText"/> and <see cref="GetModifierText"/>
-/// say. Without either argument it writes the words of the display profile.
+/// The <see cref="KeyDisplayProfile.Names"/> of the profile give the words of a language, in the order that member
+/// documents, and a profile with no names writes its own words. The formatter reads no ambient culture.
 /// </para>
 /// </remarks>
 public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 {
-	/// <summary>Creates a formatter that writes the words of the display profile.</summary>
-	/// <param name="profile">The display profile whose text conventions the formatter renders.</param>
+	/// <summary>Creates a formatter that writes the text of a display profile.</summary>
+	/// <param name="profile">
+	/// The display profile whose text conventions the formatter renders, with the words of its
+	/// <see cref="KeyDisplayProfile.Names"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="profile"/> is <see langword="null"/>.</exception>
 	public DesktopKeyDisplayTextFormatter(KeyDisplayProfile profile)
-		: this(profile, KeyNameProfile.Neutral) { }
-
-	/// <summary>Creates a formatter that writes the words of the language of a culture.</summary>
-	/// <param name="profile">The display profile whose text conventions the formatter renders.</param>
-	/// <param name="culture">
-	/// The culture whose language selects the <see cref="KeyNameProfile"/>; a culture the package has no names for
-	/// leaves the words of <paramref name="profile"/>.
-	/// </param>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="profile"/> or <paramref name="culture"/> is <see langword="null"/>.
-	/// </exception>
-	public DesktopKeyDisplayTextFormatter(KeyDisplayProfile profile, CultureInfo culture)
-		: this(profile, KeyNameProfile.ForCulture(culture ?? throw new ArgumentNullException(nameof(culture)))) { }
-
-	/// <summary>Creates a formatter that writes the words of a name profile.</summary>
-	/// <param name="profile">The display profile whose text conventions the formatter renders.</param>
-	/// <param name="names">
-	/// The words to write for the modifiers and the named keys, such as the names that the keyboard layout gives
-	/// them.
-	/// </param>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="profile"/> or <paramref name="names"/> is <see langword="null"/>.
-	/// </exception>
-	public DesktopKeyDisplayTextFormatter(KeyDisplayProfile profile, KeyNameProfile names)
 	{
 		ArgumentNullException.ThrowIfNull(profile);
-		ArgumentNullException.ThrowIfNull(names);
 
 		Profile = profile;
-		Names = names;
 	}
 
 	/// <summary>The display profile whose text conventions the formatter renders.</summary>
 	public KeyDisplayProfile Profile { get; }
-
-	/// <summary>The words of a language that the formatter writes for the modifiers and the named keys.</summary>
-	public KeyNameProfile Names { get; }
 
 	/// <inheritdoc/>
 	protected override IReadOnlyList<KeyModifiers> GetModifierOrder() => Profile.ModifierOrder;
@@ -77,9 +48,10 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A label of <see cref="KeyDisplayProfile.KeyLabelOverride"/> wins over the label of the layout,
-	/// which wins over the text of the profile, which wins over the name of <see cref="Names"/>. A letter and
-	/// a main-row digit show their key name under every layout, so only a punctuation key shows a label of the layout.
+	/// A label of <see cref="KeyDisplayProfile.KeyLabelOverride"/> wins over the label of the layout, which wins over
+	/// a text of the profile, which wins over the keypad prefix and the name. A text of the profile that is a neutral
+	/// English word gives way to the name, as <see cref="KeyDisplayProfile.Names"/> says. A letter and a main-row digit
+	/// show their key name under every layout, so only a punctuation key shows a label of the layout.
 	/// </remarks>
 	protected override string GetKeyText(KeyCode key, KeyLayout? layout)
 	{
@@ -89,21 +61,23 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 		if (KeyCodeRules.IsPunctuation(key) && layout?.GetLabel(key) is { } label)
 			return label;
 
+		string? name = Profile.Names.KeyNames.GetValueOrDefault(key);
+
 		if (Profile.KeyTextOverrides.TryGetValue(key, out string? text))
-			return text;
+			return name is not null && KeyModifierRules.IsNeutralKeyWord(key, text) ? name : text;
 
 		// A numeric keypad key without its own override renders as the convention's NumPadPrefix plus its symbol,
 		// so one prefix value relabels them all.
 		if (GetNumPadSymbol(key) is { } symbol)
 			return Profile.NumPadPrefix + symbol;
 
-		return Names.KeyNames.TryGetValue(key, out string? name) ? name : base.GetKeyText(key, layout);
+		return name ?? base.GetKeyText(key, layout);
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The <see cref="KeyDisplayProfile.ModifierLabelOverride"/> wins. Otherwise, the name of <see cref="Names"/>
-	/// replaces a label that the profile spells as a neutral word (<c>Control</c>, <c>Ctrl</c>, <c>Shift</c>,
+	/// The <see cref="KeyDisplayProfile.ModifierLabelOverride"/> wins. Otherwise, the name of
+	/// <see cref="KeyDisplayProfile.Names"/> replaces a label that the profile spells as a neutral word (<c>Control</c>, <c>Ctrl</c>, <c>Shift</c>,
 	/// <c>Alt</c>, <c>Meta</c>, <c>Win</c> or <c>Super</c>), and any other label stays, so a glyph such as the macOS
 	/// <c>⌘</c> and a word that the host chose are kept.
 	/// </remarks>
@@ -114,7 +88,7 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 
 		string label = Profile.GetBuiltInModifierLabel(modifier);
 
-		return Names.ModifierNames.TryGetValue(modifier, out string? name) && KeyModifierRules.IsNeutralWord(modifier, label) ? name : label;
+		return Profile.Names.ModifierNames.TryGetValue(modifier, out string? name) && KeyModifierRules.IsNeutralWord(modifier, label) ? name : label;
 	}
 
 	/// <summary>Returns the text a single modifier renders as, for the parser that reads it back.</summary>

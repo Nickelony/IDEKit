@@ -1,6 +1,5 @@
-using System.Collections.Concurrent;
 using System.Collections.Frozen;
-using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
@@ -24,8 +23,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <item>
 /// <description>
 /// <see cref="WithNames"/> adds the words of a language or a keyboard layout, such as the German <c>Strg</c>
-/// and <c>Entf</c>, to the names the parser reads. <see cref="KeyStroke.TryParse(string?, CultureInfo, out KeyStroke)"/>
-/// and <see cref="KeyChord.TryParse(string?, CultureInfo, out KeyChord)"/> read the words of a culture.
+/// and <c>Entf</c>, to the names the parser reads. <see cref="KeyStroke.TryParse(string?, KeyNameProfile, out KeyStroke)"/>
+/// and <see cref="KeyChord.TryParse(string?, KeyNameProfile, out KeyChord)"/> read the words of a language.
 /// </description>
 /// </item>
 /// <item>
@@ -120,18 +119,18 @@ public sealed class KeyTextParser
 	/// </summary>
 	public static KeyTextParser Canonical { get; } = CreateCanonical();
 
-	private static readonly ConcurrentDictionary<KeyNameProfile, KeyTextParser> s_languageParsers = new();
+	private static readonly ConditionalWeakTable<KeyNameProfile, KeyTextParser> s_nameParsers = new();
 
 	/// <summary>
-	/// Returns the parser of the canonical names and the names of the language of a culture, which
-	/// <see cref="KeyStroke.TryParse(string?, CultureInfo, out KeyStroke)"/> and
-	/// <see cref="KeyChord.TryParse(string?, CultureInfo, out KeyChord)"/> use.
+	/// Returns the parser of the canonical names and the names of a profile, which
+	/// <see cref="KeyStroke.TryParse(string?, KeyNameProfile, out KeyStroke)"/> and
+	/// <see cref="KeyChord.TryParse(string?, KeyNameProfile, out KeyChord)"/> use.
 	/// </summary>
 	/// <remarks>
-	/// A profile is one shared instance for its language, so each language builds its parser once.
+	/// A profile builds its parser once and the table drops it with the profile, so a language that a host passes on
+	/// each call costs one build and a host that reads the layout again leaves nothing behind.
 	/// </remarks>
-	internal static KeyTextParser ForCulture(CultureInfo culture) =>
-		s_languageParsers.GetOrAdd(KeyNameProfile.ForCulture(culture), static names => Canonical.WithNames(names));
+	internal static KeyTextParser ForNames(KeyNameProfile names) => s_nameParsers.GetValue(names, static key => Canonical.WithNames(key));
 
 	/// <summary>
 	/// Returns a parser that reads the given labels and the names this parser reads, and joins text

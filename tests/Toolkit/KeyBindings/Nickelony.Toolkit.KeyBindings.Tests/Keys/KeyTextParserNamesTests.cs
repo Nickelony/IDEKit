@@ -4,14 +4,14 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
 /// Covers the reading of typed and displayed text in the words of a language, through the culture overloads of
-/// <see cref="KeyStroke.TryParse(string?, CultureInfo, out KeyStroke)"/> and
-/// <see cref="KeyChord.TryParse(string?, CultureInfo, out KeyChord)"/>, and through <see cref="KeyTextParser"/>.
+/// <see cref="KeyStroke.TryParse(string?, KeyNameProfile, out KeyStroke)"/> and
+/// <see cref="KeyChord.TryParse(string?, KeyNameProfile, out KeyChord)"/>, and through <see cref="KeyTextParser"/>.
 /// </summary>
 [TestClass]
 public sealed class KeyTextParserNamesTests
 {
-	private static readonly CultureInfo s_german = new("de-DE");
-	private static readonly CultureInfo s_french = new("fr-FR");
+	private static readonly KeyNameProfile s_german = KeyNameProfile.ForCulture(new CultureInfo("de-DE"));
+	private static readonly KeyNameProfile s_french = KeyNameProfile.ForCulture(new CultureInfo("fr-FR"));
 
 	private static readonly KeyModifiers[] s_modifierSets =
 	[
@@ -77,7 +77,7 @@ public sealed class KeyTextParserNamesTests
 	[DataRow("pl-PL", "Shift+Page Down", KeyCode.PageDown, KeyModifiers.Shift)]
 	public void TryParse_OtherLanguages_ReadTheWordsOfTheLanguage(string culture, string text, KeyCode key, KeyModifiers modifiers)
 	{
-		Assert.IsTrue(KeyStroke.TryParse(text, new CultureInfo(culture), out KeyStroke stroke), text);
+		Assert.IsTrue(KeyStroke.TryParse(text, KeyNameProfile.ForCulture(new CultureInfo(culture)), out KeyStroke stroke), text);
 		Assert.AreEqual(new KeyStroke(key, modifiers), stroke);
 	}
 
@@ -85,7 +85,7 @@ public sealed class KeyTextParserNamesTests
 	public void TryParse_TheWordsOfAnotherLanguage_AreNotRead()
 	{
 		Assert.IsFalse(KeyStroke.TryParse("Strg+S", s_french, out _));
-		Assert.IsFalse(KeyStroke.TryParse("Strg+S", CultureInfo.InvariantCulture, out _));
+		Assert.IsFalse(KeyStroke.TryParse("Strg+S", KeyNameProfile.Neutral, out _));
 		Assert.IsFalse(KeyStroke.TryParse("Maj+Suppr", s_german, out _));
 	}
 
@@ -95,7 +95,7 @@ public sealed class KeyTextParserNamesTests
 	[DataRow("")]
 	public void TryParse_AnUnlistedCulture_ReadsTheCanonicalNamesOnly(string culture)
 	{
-		var info = new CultureInfo(culture);
+		KeyNameProfile info = KeyNameProfile.ForCulture(new CultureInfo(culture));
 
 		Assert.IsTrue(KeyStroke.TryParse("Ctrl+Shift+Delete", info, out KeyStroke stroke));
 		Assert.AreEqual(new KeyStroke(KeyCode.Delete, KeyModifiers.Control | KeyModifiers.Shift), stroke);
@@ -122,10 +122,10 @@ public sealed class KeyTextParserNamesTests
 	}
 
 	[TestMethod]
-	public void TryParse_NullCulture_Throws()
+	public void TryParse_NullNames_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => KeyStroke.TryParse("Ctrl+S", null!, out _));
-		Assert.ThrowsExactly<ArgumentNullException>(() => KeyChord.TryParse("Ctrl+S", null!, out _));
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyStroke.TryParse("Ctrl+S", (KeyNameProfile)null!, out _));
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyChord.TryParse("Ctrl+S", (KeyNameProfile)null!, out _));
 	}
 
 	/// <summary>
@@ -140,9 +140,9 @@ public sealed class KeyTextParserNamesTests
 
 		foreach (object[] preset in Presets)
 		{
-			var profile = (KeyDisplayProfile)preset[1];
-			var formatter = new DesktopKeyDisplayTextFormatter(profile, info);
-			KeyTextParser parser = profile.CreateParser(KeyNameProfile.ForCulture(info));
+			var profile = (KeyDisplayProfile)preset[1] with { Names = KeyNameProfile.ForCulture(info) };
+			var formatter = new DesktopKeyDisplayTextFormatter(profile);
+			KeyTextParser parser = profile.CreateParser();
 
 			foreach (KeyCode key in Enum.GetValues<KeyCode>())
 			{
@@ -172,9 +172,10 @@ public sealed class KeyTextParserNamesTests
 
 		foreach (object[] preset in Presets)
 		{
-			var profile = (KeyDisplayProfile)preset[1];
-			var formatter = new DesktopKeyDisplayTextFormatter(profile);
-			KeyTextParser parser = profile.CreateParser(KeyNameProfile.ForCulture(info));
+			var plain = (KeyDisplayProfile)preset[1];
+			var profile = plain with { Names = KeyNameProfile.ForCulture(info) };
+			var formatter = new DesktopKeyDisplayTextFormatter(plain);
+			KeyTextParser parser = profile.CreateParser();
 
 			foreach (KeyCode key in Enum.GetValues<KeyCode>())
 			{
@@ -201,8 +202,9 @@ public sealed class KeyTextParserNamesTests
 		{
 			var info = new CultureInfo((string)language[0]);
 
-			var formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows, info);
-			KeyTextParser parser = KeyDisplayProfile.Windows.CreateParser(KeyNameProfile.ForCulture(info));
+			KeyDisplayProfile profile = KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(info) };
+			var formatter = new DesktopKeyDisplayTextFormatter(profile);
+			KeyTextParser parser = profile.CreateParser();
 
 			foreach (KeyCode first in tricky)
 			{
@@ -221,7 +223,7 @@ public sealed class KeyTextParserNamesTests
 	[TestMethod]
 	public void WithNames_AddsTheNamesAndKeepsTheCanonicalOnes()
 	{
-		KeyTextParser parser = KeyTextParser.Canonical.WithNames(KeyNameProfile.ForCulture(s_german));
+		KeyTextParser parser = KeyTextParser.Canonical.WithNames(s_german);
 
 		Assert.IsTrue(parser.TryParseStroke("Strg+Entf", out KeyStroke german));
 		Assert.IsTrue(parser.TryParseStroke("Ctrl+Delete", out KeyStroke canonical));
@@ -249,9 +251,14 @@ public sealed class KeyTextParserNamesTests
 	public void WithNames_NullNames_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => KeyTextParser.Canonical.WithNames(null!));
 
 	[TestMethod]
-	public void CreateParser_NullArgument_Throws()
+	public void CreateParser_NamesOfTheProfile_AreReadAlongsideItsOwnText()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Windows.CreateParser((KeyNameProfile)null!));
+		KeyTextParser parser = (KeyDisplayProfile.Windows with { Names = s_german }).CreateParser();
+
+		Assert.IsTrue(parser.TryParseStroke("Strg+Entf", out KeyStroke german));
+		Assert.IsTrue(parser.TryParseStroke("Ctrl+Delete", out KeyStroke english));
+		Assert.AreEqual(german, english);
+		Assert.IsFalse(KeyDisplayProfile.Windows.CreateParser().TryParseStroke("Strg+Entf", out _), "A profile without names reads no German.");
 	}
 
 	[TestMethod]
@@ -259,6 +266,6 @@ public sealed class KeyTextParserNamesTests
 	{
 		var names = new KeyNameProfile(new Dictionary<KeyModifiers, string>(), new Dictionary<KeyCode, string> { [KeyCode.Delete] = "Home" });
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => KeyDisplayProfile.Windows.CreateParser(names));
+		Assert.ThrowsExactly<InvalidOperationException>((KeyDisplayProfile.Windows with { Names = names }).CreateParser);
 	}
 }

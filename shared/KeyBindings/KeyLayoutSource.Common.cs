@@ -72,27 +72,35 @@ public sealed partial class KeyLayoutSource
 	}
 
 	/// <summary>
-	/// Reads the names that the keyboard layout of the calling thread gives the modifiers and the named keys,
-	/// such as <c>Strg</c> and <c>Entf</c> on a German layout.
+	/// Reads the names that the keyboard layout of the source gives the modifiers and the named keys, as the layout
+	/// spells them, such as <c>STRG</c> and <c>ENTF</c> on a German layout.
 	/// </summary>
 	/// <returns>
-	/// The names of the layout, which a formatter takes through <see cref="DesktopKeyDisplayTextFormatter"/> and
-	/// <see cref="KeyDisplayProfile.CreateParser(KeyNameProfile)"/>. It is <see cref="KeyNameProfile.Neutral"/>
-	/// off Windows and when the system gives no names, so the display profile spells every word.
+	/// The names of the layout, which a host sets as the <c>Names</c> of a <see cref="KeyDisplayProfile"/>. It is
+	/// <see cref="KeyNameProfile.Neutral"/> where the source reads no layout of the operating system, such as off
+	/// Windows, when the call is not on the thread that created the source, and when the system gives no names, so
+	/// the display profile spells every word.
 	/// </returns>
 	/// <remarks>
 	/// <para>
 	/// A host takes these names to write the words of the keyboard instead of the words of its interface language,
-	/// which <see cref="KeyNameProfile.ForCulture(System.Globalization.CultureInfo)"/> gives. Windows answers for the
-	/// layout of the calling thread, so call this on the UI thread.
+	/// which <see cref="KeyNameProfile.ForCulture(System.Globalization.CultureInfo)"/> gives. The names are verbatim:
+	/// Windows answers each key in the case and the spelling its layout has, which is often capitals, sometimes
+	/// without accents, and not always the word of the key cap (<c>BILD-NACH-OBEN</c> for Page Up on a German layout).
 	/// </para>
 	/// <para>
-	/// The result is a snapshot. A host that follows a layout switch reads it again on <see cref="Changed"/>
-	/// and builds a new formatter.
+	/// Windows names a key for the layout of the calling thread, so the call answers on the thread that created the
+	/// source and no other. The result is a snapshot; a host that follows a layout switch reads it again after
+	/// <see cref="Changed"/>, on that thread.
 	/// </para>
 	/// </remarks>
-	public static KeyNameProfile ReadKeyNames() =>
-		OperatingSystem.IsWindows() ? WindowsKeyNameReader.Read(KeyboardLayoutPrimitives.Windows) : KeyNameProfile.Neutral;
+	public KeyNameProfile ReadKeyNames()
+	{
+		if (_primitives is null || _primitives.GetCurrentThreadId() != _threadId)
+			return KeyNameProfile.Neutral;
+
+		return WindowsKeyNameReader.Read(_primitives, _threadId);
+	}
 
 	private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 

@@ -33,7 +33,7 @@ public sealed class KeyGestureDisplayTextFormatterTests
 
 	/// <summary>
 	/// Pins that <see cref="KeyGestureDisplayTextFormatter.CurrentCulture"/> renders through the WPF gesture path
-	/// (<c>Ctrl</c> rather than the base formatter's <c>Control</c>), under a culture the package has no names for.
+	/// (<c>Ctrl</c> rather than the base formatter's <c>Control</c>).
 	/// </summary>
 	/// <remarks>
 	/// The test mutates process-global state, so it carries <c>[DoNotParallelize]</c>.

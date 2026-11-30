@@ -9,9 +9,17 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 [STATestClass]
 public sealed class KeyGestureDisplayTextFormatterNamesTests
 {
-	private static readonly KeyGestureDisplayTextFormatter s_german = new(new CultureInfo("de-DE"));
-	private static readonly KeyGestureDisplayTextFormatter s_french = new(new CultureInfo("fr-FR"));
-	private static readonly KeyGestureDisplayTextFormatter s_unlisted = new(new CultureInfo("ja-JP"));
+	private static readonly KeyGestureDisplayTextFormatter s_german = new KeyGestureDisplayTextFormatter().WithNames(
+		KeyNameProfile.ForCulture(new CultureInfo("de-DE"))
+	);
+
+	private static readonly KeyGestureDisplayTextFormatter s_french = new KeyGestureDisplayTextFormatter().WithNames(
+		KeyNameProfile.ForCulture(new CultureInfo("fr-FR"))
+	);
+
+	private static readonly KeyGestureDisplayTextFormatter s_unlisted = new KeyGestureDisplayTextFormatter().WithNames(
+		KeyNameProfile.ForCulture(new CultureInfo("ja-JP"))
+	);
 
 	private static string Render(KeyGestureDisplayTextFormatter formatter, KeyCode key, KeyModifiers modifiers) =>
 		formatter.GetDisplayText(new KeyStroke(key, modifiers));
@@ -23,6 +31,8 @@ public sealed class KeyGestureDisplayTextFormatterNamesTests
 	[DataRow(KeyCode.Delete, KeyModifiers.None, "Entf")]
 	[DataRow(KeyCode.Home, KeyModifiers.Control, "Strg+Pos1")]
 	[DataRow(KeyCode.PageUp, KeyModifiers.None, "Bild auf")]
+	[DataRow(KeyCode.S, KeyModifiers.Meta | KeyModifiers.Shift, "Windows+Umschalt+S")]
+	[DataRow(KeyCode.S, KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta | KeyModifiers.Shift, "Strg+Alt+Windows+Umschalt+S")]
 	public void GetDisplayText_German_WritesTheWordsOfTheLanguage(KeyCode key, KeyModifiers modifiers, string expected) =>
 		Assert.AreEqual(expected, Render(s_german, key, modifiers));
 
@@ -36,6 +46,13 @@ public sealed class KeyGestureDisplayTextFormatterNamesTests
 	/// A key or a modifier that the language does not name keeps WPF's text, and so does a culture the package has no
 	/// names for.
 	/// </summary>
+	[TestMethod]
+	public void GetDisplayText_TheModifiersOfANamelessLanguage_FollowTheOrderOfWpf()
+	{
+		Assert.AreEqual("Windows+Shift+S", Render(s_unlisted, KeyCode.S, KeyModifiers.Meta | KeyModifiers.Shift));
+		Assert.AreEqual("Ctrl+Alt+Windows+Shift+S", Render(s_unlisted, KeyCode.S, KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta | KeyModifiers.Shift));
+	}
+
 	[TestMethod]
 	public void GetDisplayText_WhatTheLanguageDoesNotName_KeepsTheTextOfWpf()
 	{
@@ -91,75 +108,87 @@ public sealed class KeyGestureDisplayTextFormatterNamesTests
 	}
 
 	/// <summary>
-	/// The formatter given names plays no part of the culture, so a German current culture leaves the text
-	/// of the names.
+	/// The formatting culture is no interface language: a German regional format under an English interface leaves
+	/// the text of WPF, for a formatter that is given no names.
 	/// </summary>
 	[TestMethod]
 	[DoNotParallelize]
-	public void GetDisplayText_NamesGiven_IgnoreTheCurrentCulture()
+	public void CurrentCulture_AGermanFormattingCultureUnderAnEnglishInterface_WritesWpfText()
 	{
 		CultureInfo original = CultureInfo.CurrentCulture;
+		CultureInfo originalUi = CultureInfo.CurrentUICulture;
 
 		try
 		{
 			CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+			CultureInfo.CurrentUICulture = new CultureInfo("en-US");
 
-			Assert.AreEqual("Ctrl+S", new KeyGestureDisplayTextFormatter().WithNames(KeyNameProfile.Neutral).GetDisplayText(new KeyStroke(KeyCode.S, KeyModifiers.Control)));
+			var stroke = new KeyStroke(KeyCode.Delete, KeyModifiers.Control | KeyModifiers.Shift);
+
+			Assert.AreEqual("Ctrl+Shift+Delete", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(stroke));
+			Assert.AreEqual("Ctrl+Shift+Delete", new KeyGestureDisplayTextFormatter().GetDisplayText(stroke));
+			Assert.AreEqual("Ctrl+Shift+Delete", new KeyGestureDisplayTextFormatter(new CultureInfo("de-DE")).GetDisplayText(stroke));
 		}
 		finally
 		{
 			CultureInfo.CurrentCulture = original;
+			CultureInfo.CurrentUICulture = originalUi;
 		}
 	}
 
-	/// <summary>The formatter without a fixed culture follows the current culture at each call.</summary>
+	/// <summary>A formatter given names keeps them whatever the thread's cultures say.</summary>
 	[TestMethod]
 	[DoNotParallelize]
-	public void CurrentCulture_FollowsTheCultureOfEachCall()
+	public void GetDisplayText_NamesGiven_IgnoreEveryCultureOfTheThread()
 	{
 		CultureInfo original = CultureInfo.CurrentCulture;
+		CultureInfo originalUi = CultureInfo.CurrentUICulture;
 
 		try
 		{
-			var stroke = new KeyStroke(KeyCode.Delete, KeyModifiers.Control);
-
-			CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-			Assert.AreEqual("Strg+Entf", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(stroke));
-
 			CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
-			Assert.AreEqual("Ctrl+Suppr", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(stroke));
+			CultureInfo.CurrentUICulture = new CultureInfo("fr-FR");
 
-			CultureInfo.CurrentCulture = new CultureInfo("en-US");
-			Assert.AreEqual("Ctrl+Delete", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(stroke));
+			Assert.AreEqual("Strg+Entf", Render(s_german, KeyCode.Delete, KeyModifiers.Control));
+			Assert.AreEqual("Ctrl+Delete", Render(s_unlisted, KeyCode.Delete, KeyModifiers.Control));
 		}
 		finally
 		{
 			CultureInfo.CurrentCulture = original;
+			CultureInfo.CurrentUICulture = originalUi;
 		}
 	}
 
 	[TestMethod]
-	public void GetDisplayText_TheTextOfALanguage_ReadsBackThroughTheCultureOverloads()
+	public void GetDisplayText_TheTypedWordsOfALanguage_ReadBackThroughTheNamesOverloads()
 	{
 		var chord = new KeyChord(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control | KeyModifiers.Shift),
 			new KeyStroke(KeyCode.Delete, KeyModifiers.Control)
 		);
 
-		foreach ((KeyGestureDisplayTextFormatter formatter, string culture) in new[] { (s_german, "de-DE"), (s_french, "fr-FR") })
+		foreach (KeyGestureDisplayTextFormatter formatter in new[] { s_german, s_french })
 		{
 			string text = formatter.GetDisplayText(chord);
 
-			Assert.IsTrue(KeyChord.TryParse(text, new CultureInfo(culture), out KeyChord readBack), $"{culture}: '{text}' does not parse.");
-			Assert.AreEqual(chord, readBack, $"{culture}: '{text}'");
+			Assert.IsTrue(KeyChord.TryParse(text, formatter.Names, out KeyChord readBack), $"'{text}' does not parse.");
+			Assert.AreEqual(chord, readBack, $"'{text}'");
 		}
+	}
+
+	[TestMethod]
+	public void Names_AreTheProfileOfWithNamesAndNeutralBefore()
+	{
+		Assert.AreSame(KeyNameProfile.Neutral, new KeyGestureDisplayTextFormatter().Names);
+		Assert.AreSame(KeyNameProfile.Neutral, KeyGestureDisplayTextFormatter.CurrentCulture.Names);
+		Assert.AreEqual(KeyNameProfile.ForCulture(new CultureInfo("de-DE")), s_german.Names);
 	}
 
 	[TestMethod]
 	public void WithNames_NullNames_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => s_german.WithNames(null!));
 
 	[TestMethod]
-	public void WithNames_ReplacesTheNamesOfTheCultureAndLeavesTheFormatterItWasCalledOnAlone()
+	public void WithNames_ReplacesTheNamesAndLeavesTheFormatterItWasCalledOnAlone()
 	{
 		KeyGestureDisplayTextFormatter named = s_german.WithNames(KeyNameProfile.Neutral);
 

@@ -145,15 +145,10 @@ public sealed class GestureTests
 	[TestMethod]
 	public void TheGestureDisplayFormatter_RendersAGestureWithTheWindowsText()
 	{
-		Assert.AreEqual(
-			"Ctrl+Click",
-			KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.MouseLeft, KeyModifiers.Control))
-		);
+		var formatter = new KeyGestureDisplayTextFormatter(System.Globalization.CultureInfo.InvariantCulture);
 
-		Assert.AreEqual(
-			"Double Shift",
-			KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None))
-		);
+		Assert.AreEqual("Ctrl+Click", formatter.GetDisplayText(new KeyStroke(KeyCode.MouseLeft, KeyModifiers.Control)));
+		Assert.AreEqual("Double Shift", formatter.GetDisplayText(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None)));
 	}
 
 	[TestMethod]

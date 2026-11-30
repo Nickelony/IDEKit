@@ -23,8 +23,6 @@ public sealed class KeyNameProfileTests
 
 		Assert.AreNotSame(KeyNameProfile.Neutral, profile);
 
-		// Every listed language spells Control, Shift and Alt, because a shortcut shows them first.
-		Assert.HasCount(3, profile.ModifierNames);
 		Assert.IsNotEmpty(profile.KeyNames);
 	}
 
@@ -54,6 +52,64 @@ public sealed class KeyNameProfileTests
 	{
 		Assert.IsEmpty(KeyNameProfile.Neutral.ModifierNames);
 		Assert.IsEmpty(KeyNameProfile.Neutral.KeyNames);
+	}
+
+	[TestMethod]
+	[DataRow("fr", KeyModifiers.Control)]
+	[DataRow("es", KeyModifiers.Control)]
+	[DataRow("it", KeyModifiers.Control)]
+	[DataRow("pl", KeyModifiers.Control)]
+	[DataRow("de", KeyModifiers.Alt)]
+	public void ForCulture_AModifierThatTheLanguageSpellsLikeTheNeutralWord_IsNotNamed(string language, KeyModifiers modifier) =>
+		Assert.DoesNotContain(modifier, KeyNameProfile.ForCulture(new CultureInfo(language)).ModifierNames.Keys);
+
+	[TestMethod]
+	[DataRow("de", "de")]
+	[DataRow("de-AT", "de")]
+	[DataRow("PL_pl", "pl")]
+	[DataRow("fr-CA", "fr")]
+	public void ForLanguage_ATag_PicksTheLanguageBeforeTheFirstSeparator(string tag, string language) =>
+		Assert.AreSame(KeyNameProfile.ForCulture(new CultureInfo(language)), KeyNameProfile.ForLanguage(tag));
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("en-US")]
+	[DataRow("xx")]
+	[DataRow("-de")]
+	public void ForLanguage_AnUnlistedOrEmptyTag_ReturnsTheNeutralProfile(string tag) =>
+		Assert.AreSame(KeyNameProfile.Neutral, KeyNameProfile.ForLanguage(tag));
+
+	[TestMethod]
+	public void ForLanguage_NullTag_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => KeyNameProfile.ForLanguage(null!));
+
+	[TestMethod]
+	public void Equals_TwoProfilesWithTheSameNamesInAnyOrder_AreEqualWithOneHashCode()
+	{
+		var first = new KeyNameProfile(
+			new Dictionary<KeyModifiers, string> { [KeyModifiers.Control] = "Strg", [KeyModifiers.Shift] = "Umschalt" },
+			new Dictionary<KeyCode, string> { [KeyCode.Delete] = "Entf", [KeyCode.Insert] = "Einfg" }
+		);
+
+		var second = new KeyNameProfile(
+			new Dictionary<KeyModifiers, string> { [KeyModifiers.Shift] = "Umschalt", [KeyModifiers.Control] = "Strg" },
+			new Dictionary<KeyCode, string> { [KeyCode.Insert] = "Einfg", [KeyCode.Delete] = "Entf" }
+		);
+
+		Assert.AreEqual(first, second);
+		Assert.IsTrue(first.Equals((object)second));
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+	}
+
+	[TestMethod]
+	public void Equals_ANameThatDiffersInCase_IsAnotherProfile()
+	{
+		var upper = new KeyNameProfile(new Dictionary<KeyModifiers, string>(), new Dictionary<KeyCode, string> { [KeyCode.Delete] = "ENTF" });
+		var title = new KeyNameProfile(new Dictionary<KeyModifiers, string>(), new Dictionary<KeyCode, string> { [KeyCode.Delete] = "Entf" });
+
+		Assert.AreNotEqual(upper, title);
+		Assert.AreNotEqual(KeyNameProfile.Neutral, title);
+		Assert.IsFalse(title.Equals(null));
+		Assert.AreEqual(KeyNameProfile.Neutral, new KeyNameProfile(new Dictionary<KeyModifiers, string>(), new Dictionary<KeyCode, string>()));
 	}
 
 	[TestMethod]

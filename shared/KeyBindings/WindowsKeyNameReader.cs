@@ -47,15 +47,19 @@ internal static class WindowsKeyNameReader
 		(KeyCode.Delete, 0x2E, true),
 	];
 
-	/// <summary>Reads the names of the layout of the calling thread through the primitives.</summary>
+	/// <summary>Reads the names of the layout of a thread through the primitives.</summary>
 	/// <param name="primitives">The calls of the keyboard.</param>
+	/// <param name="threadId">
+	/// The thread whose layout gives the scan codes; Windows names the keys for the layout of the calling thread,
+	/// which has to be that thread.
+	/// </param>
 	/// <returns>
 	/// The names that the layout gives the modifiers and the named keys, which leaves out each key that the layout names
 	/// with no text or with the text of another key, so the display profile spells it.
 	/// </returns>
-	internal static KeyNameProfile Read(KeyboardLayoutPrimitives primitives)
+	internal static KeyNameProfile Read(KeyboardLayoutPrimitives primitives, uint threadId)
 	{
-		nint layout = primitives.GetLayout(0);
+		nint layout = primitives.GetLayout(threadId);
 
 		var modifierNames = new Dictionary<KeyModifiers, string>();
 		var keyNames = new Dictionary<KeyCode, string>();

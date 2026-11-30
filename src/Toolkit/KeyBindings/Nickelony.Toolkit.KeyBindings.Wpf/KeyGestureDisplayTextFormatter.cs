@@ -22,12 +22,11 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// WPF's key and modifier converters return the same text for every culture, so the formatter writes the words of
-/// the culture itself: the <see cref="KeyNameProfile"/> of the configured culture, or the one that
-/// <see cref="WithNames"/> gives, replaces the modifier and the key text of WPF, and WPF's text stays for a key or
-/// a modifier the profile does not name.
-/// <c>Ctrl+Delete</c> reads <c>Strg+Entf</c> for a German culture. A culture the package has no names for, such as
-/// English, leaves the text of WPF.
+/// WPF's key and modifier converters return the same text for every culture, so a formatter writes WPF's text, and
+/// the culture only reaches the converters. The words of a language come from the <see cref="KeyNameProfile"/> that
+/// <see cref="WithNames"/> gives: it replaces the modifier and the key text of WPF, and WPF's text stays for a key
+/// or a modifier the profile does not name. <c>Ctrl+Delete</c> reads <c>Strg+Entf</c> with the German names. No
+/// ambient culture selects a language, because the formatting culture of a thread is no interface language.
 /// </description>
 /// </item>
 /// <item>
@@ -56,49 +55,55 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 	[
 		(ModifierKeys.Control, KeyModifiers.Control),
 		(ModifierKeys.Alt, KeyModifiers.Alt),
-		(ModifierKeys.Shift, KeyModifiers.Shift),
 		(ModifierKeys.Windows, KeyModifiers.Meta),
+		(ModifierKeys.Shift, KeyModifiers.Shift),
 	];
-	private static readonly ConcurrentDictionary<KeyNameProfile, DesktopKeyDisplayTextFormatter> s_gestureFormatters = new();
 
-	// The rendered text of a gesture, keyed by key, modifiers, culture, names, and the label of the cap. Formatting allocates a
-	// KeyGesture and, for a stroke WPF rejects, costs an exception, so the memo keeps one render per key/modifier/culture/names/label.
+	// The rendered text of a gesture, keyed by key, modifiers, culture, and the label of the cap. Formatting allocates a
+	// KeyGesture and, for a stroke WPF rejects, costs an exception, so the memo keeps one render per key/modifier/culture/label.
+	// The names of the instance never change, so they are no part of the key, and a formatter that a host drops takes its memo along.
 
 	// The label belongs to the key, because a memo keyed by the key alone would serve the text of an earlier layout. The key space
-	// is bounded, so the cache needs no eviction; equal-named cultures dedup by value, and a language has one shared profile.
-	private readonly ConcurrentDictionary<(KeyCode Key, KeyModifiers Modifiers, CultureInfo Culture, KeyNameProfile Names, string? Label), string> _displayTextCache =
-		new();
+	// is bounded, so the cache needs no eviction; equal-named cultures dedup by value.
+	private readonly ConcurrentDictionary<(KeyCode Key, KeyModifiers Modifiers, CultureInfo Culture, string? Label), string> _displayTextCache = new();
 
 	private readonly CultureInfo? _culture;
-	private readonly KeyNameProfile? _names;
+	private readonly KeyNameProfile _names;
 
-	/// <summary>Creates a formatter that writes the words of the language of a culture.</summary>
+	// Writes the text of a gesture, with the words of the names; it belongs to the instance, so a host that reads the layout again
+	// and builds a new formatter leaves nothing behind.
+	private readonly DesktopKeyDisplayTextFormatter _gestureFormatter;
+
+	/// <summary>Creates a formatter that writes WPF's text, with the words of no language.</summary>
 	/// <param name="culture">
-	/// The culture that renders the gesture and selects the <see cref="KeyNameProfile"/>; when <see langword="null"/>,
-	/// the current culture is used at each call.
+	/// The culture handed to WPF's converters; when <see langword="null"/>, the current culture is used at each call.
+	/// It selects no language: <see cref="WithNames"/> does.
 	/// </param>
-	public KeyGestureDisplayTextFormatter(CultureInfo? culture = null) => _culture = culture;
+	public KeyGestureDisplayTextFormatter(CultureInfo? culture = null)
+		: this(culture, KeyNameProfile.Neutral) { }
 
 	private KeyGestureDisplayTextFormatter(CultureInfo? culture, KeyNameProfile names)
 	{
 		_culture = culture;
 		_names = names;
+		_gestureFormatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows with { Names = names });
 	}
 
 	/// <summary>
-	/// A formatter that renders each stroke with the words of the culture that is current at the time of the call.
+	/// A formatter that hands the culture that is current at the time of each call to WPF's converters, and writes
+	/// the words of no language.
 	/// </summary>
 	public static KeyGestureDisplayTextFormatter CurrentCulture { get; } = new();
 
-	/// <summary>Returns a formatter that writes the words of a name profile instead of the words of a culture.</summary>
+	/// <summary>The words of a language that the formatter writes over WPF's text; the neutral profile names nothing.</summary>
+	public KeyNameProfile Names => _names;
+
+	/// <summary>Returns a formatter that writes the words of a name profile over WPF's text.</summary>
 	/// <param name="names">
-	/// The words to write for the modifiers and the named keys, such as the names that
-	/// <see cref="KeyLayoutSource.ReadKeyNames"/> reads from the keyboard layout.
+	/// The words to write for the modifiers and the named keys, such as <c>KeyNameProfile.ForCulture(culture)</c>
+	/// or the names that <see cref="KeyLayoutSource.ReadKeyNames"/> reads from the keyboard layout.
 	/// </param>
-	/// <returns>
-	/// A formatter that renders as this one does, with <paramref name="names"/> in place of the names of the culture, so
-	/// the current culture plays no part in which words it writes.
-	/// </returns>
+	/// <returns>A formatter that renders as this one does, with <paramref name="names"/> as its words.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
 	public KeyGestureDisplayTextFormatter WithNames(KeyNameProfile names)
 	{
@@ -111,24 +116,21 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 	protected override string GetStrokeText(KeyStroke keyStroke, KeyLayout? layout)
 	{
 		CultureInfo culture = _culture ?? CultureInfo.CurrentCulture;
-		KeyNameProfile names = _names ?? KeyNameProfile.ForCulture(culture);
 
 		// A gesture has no WPF key, so the Windows text of the desktop formatter names it, with the words of the names.
 		if (keyStroke.IsGesture)
-			return s_gestureFormatters.GetOrAdd(names, static names => new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows, names))
-				.GetDisplayText(keyStroke, layout);
+			return _gestureFormatter.GetDisplayText(keyStroke, layout);
 
 		string? label = IsPunctuation(keyStroke.Key) ? layout?.GetLabel(keyStroke.Key) : null;
 
 		// The read and the store are separate instead of GetOrAdd so the common hit costs no closure
 		// allocation; a lost race only recomputes the same text.
-		(KeyCode Key, KeyModifiers Modifiers, CultureInfo Culture, KeyNameProfile Names, string? Label) cacheKey =
-			(keyStroke.Key, keyStroke.Modifiers, culture, names, label);
+		(KeyCode Key, KeyModifiers Modifiers, CultureInfo Culture, string? Label) cacheKey = (keyStroke.Key, keyStroke.Modifiers, culture, label);
 
 		if (_displayTextCache.TryGetValue(cacheKey, out string? displayText))
 			return displayText;
 
-		displayText = Format(keyStroke, culture, names, label);
+		displayText = Format(keyStroke, culture, _names, label);
 
 		_displayTextCache.TryAdd(cacheKey, displayText);
 

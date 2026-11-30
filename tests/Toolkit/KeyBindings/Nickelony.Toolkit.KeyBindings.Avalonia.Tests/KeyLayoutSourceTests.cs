@@ -259,4 +259,89 @@ public sealed class KeyLayoutSourceTests
 
 	[TestMethod]
 	public void Constructor_NullScope_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new KeyLayoutSource(null!));
+
+	private static FakeWindowsKeyboard CreateNamedKeyboard() =>
+		new FakeWindowsKeyboard(UsLayout)
+			.SetKeyName(UsLayout, virtualKey: 0x11, scanCode: 0x1D, "STRG", sideBlind: true)
+			.SetKeyName(UsLayout, virtualKey: 0x2E, scanCode: 0x53, "ENTF", isExtended: true);
+
+	[TestMethod]
+	public void ReadKeyNames_OnTheThreadOfTheSource_GivesTheNamesOfItsLayoutVerbatim()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			Window window = CreateWindow();
+			using var source = new KeyLayoutSource(window, CreateNamedKeyboard().Primitives);
+
+			KeyNameProfile names = source.ReadKeyNames();
+
+			Assert.AreEqual("STRG", names.ModifierNames[KeyModifiers.Control]);
+			Assert.AreEqual("ENTF", names.KeyNames[KeyCode.Delete]);
+
+			window.Close();
+		});
+	}
+
+	[TestMethod]
+	public void ReadKeyNames_OnAnotherThread_GivesNoNames()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			Window window = CreateWindow();
+			FakeWindowsKeyboard keyboard = CreateNamedKeyboard();
+			uint caller = keyboard.ThreadId;
+
+			using var source = new KeyLayoutSource(window, keyboard.Primitives with { GetCurrentThreadId = () => caller });
+
+			caller = keyboard.ThreadId + 1;
+
+			Assert.AreSame(KeyNameProfile.Neutral, source.ReadKeyNames());
+
+			window.Close();
+		});
+	}
+
+	/// <summary>A source that learns its layout from presses reads no layout of the operating system, so it has no names.</summary>
+	[TestMethod]
+	public void ReadKeyNames_ASourceThatReadsNoLayoutOfTheSystem_GivesNoNames()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			Window window = CreateWindow();
+			using var source = new KeyLayoutSource(window, primitives: null);
+
+			Assert.AreSame(KeyNameProfile.Neutral, source.ReadKeyNames());
+
+			window.Close();
+		});
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void ReadKeyNames_OnWindows_NamesTheModifiersAndKeysOfTheActiveLayout()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			Window window = CreateWindow();
+			using var source = new KeyLayoutSource(window);
+
+			KeyNameProfile names = source.ReadKeyNames();
+
+			foreach (KeyModifiers modifier in new[] { KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt })
+				Assert.IsFalse(string.IsNullOrWhiteSpace(names.ModifierNames.GetValueOrDefault(modifier)), $"The layout names {modifier}.");
+
+			foreach (KeyCode key in new[] { KeyCode.Delete, KeyCode.Enter, KeyCode.Space, KeyCode.Backspace, KeyCode.PageUp })
+				Assert.IsFalse(string.IsNullOrWhiteSpace(names.KeyNames.GetValueOrDefault(key)), $"The layout names {key}.");
+
+			var stroke = new KeyStroke(KeyCode.Delete, KeyModifiers.Control | KeyModifiers.Shift);
+			KeyDisplayProfile profile = KeyDisplayProfile.Windows with { Names = names };
+			string text = new DesktopKeyDisplayTextFormatter(profile).GetDisplayText(stroke);
+
+			Assert.AreEqual($"{names.ModifierNames[KeyModifiers.Control]}+{names.ModifierNames[KeyModifiers.Shift]}+{names.KeyNames[KeyCode.Delete]}", text);
+			Assert.IsTrue(profile.CreateParser().TryParseStroke(text, out KeyStroke readBack), text);
+			Assert.AreEqual(stroke, readBack);
+
+			window.Close();
+		});
+	}
 }
