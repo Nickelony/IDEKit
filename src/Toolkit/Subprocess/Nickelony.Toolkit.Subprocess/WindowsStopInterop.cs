@@ -87,7 +87,7 @@ internal static class WindowsStopInterop
 
 	/// <summary>
 	/// The lock that serializes the attach and the detach, which change the console and the standard handles of the whole host
-	/// process. A process that starts while the host is attached takes it too, so the child does not join the console of another.
+	/// process. Every start of the runner except a shell launch takes it too, so the child does not join the console of another.
 	/// </summary>
 	internal static object ConsoleLock { get; } = new();
 
@@ -111,7 +111,7 @@ internal static class WindowsStopInterop
 	{
 		// A debugger intercepts a control event before the handlers of the process, so the event may never reach the handler that the
 		// host waits for, and nothing is sent.
-		if (IsDebuggerPresent())
+		if (Debugger.IsAttached || IsDebuggerPresent())
 			return false;
 
 		lock (ConsoleLock)

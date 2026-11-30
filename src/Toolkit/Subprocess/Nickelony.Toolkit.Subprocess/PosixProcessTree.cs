@@ -70,23 +70,30 @@ internal static class PosixProcessTree
 		{
 			Dictionary<int, TableRow> table = ReadTable().ToDictionary(row => row.ProcessId);
 
-			targets.AddRange(entries.Where(entry => table.TryGetValue(entry.ProcessId, out TableRow row) && row.StartToken == entry.StartToken));
-
-			foreach (DescendantEntry entry in targets)
-				_ = PosixStopInterop.TryPause(entry.ProcessId);
+			// Only a process that took the stop is ended later: a stop that failed means the process has gone, or that its identifier is
+			// another process now.
+			foreach (DescendantEntry entry in entries.Where(candidate => table.TryGetValue(candidate.ProcessId, out TableRow row) && row.StartToken == candidate.StartToken))
+			{
+				if (PosixStopInterop.TryPause(entry.ProcessId))
+					targets.Add(entry);
+			}
 
 			for (int round = 0; round < MaxRelistRounds; round++)
 			{
 				HashSet<int> known = [.. targets.Select(entry => entry.ProcessId)];
-				List<DescendantEntry> added = Descendants(ReadTable(), known, [.. known], minimumStart: null);
+				bool pausedAny = false;
 
-				if (added.Count == 0)
+				foreach (DescendantEntry entry in Descendants(ReadTable(), known, [.. known], minimumStart: null))
+				{
+					if (!PosixStopInterop.TryPause(entry.ProcessId))
+						continue;
+
+					targets.Add(entry);
+					pausedAny = true;
+				}
+
+				if (!pausedAny)
 					break;
-
-				targets.AddRange(added);
-
-				foreach (DescendantEntry entry in added)
-					_ = PosixStopInterop.TryPause(entry.ProcessId);
 			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or Win32Exception)

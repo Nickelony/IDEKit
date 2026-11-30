@@ -377,7 +377,7 @@ it.
 
 - **Set `CreateNoWindow = true` for a graceful stop.** A console child with a visible console window gets no Ctrl+C, because
   closing that window ends the host whatever a handler answers, and the runner terminates it after it tried the window of
-  the process. The check sees an ordinary console window. It may not see a tab of a terminal application, and the guide
+  the process. The check sees an ordinary console window. It may not see a tab of a terminal application, and the runner
   does not try to detect one.
 - A child that the host started with `CreateNoWindow` has a console of its own with no window, so the event reaches that
   child and its descendants only.
