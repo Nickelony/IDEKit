@@ -1337,6 +1337,17 @@ renamed or moved public member joins the break list of 10.4.
   checks that rather than looking for work. The same shape of reviewers, merger and lanes as 10.8, with the same
   bar; a finding that
   would only rename is sent back to the 10.8 list instead. Every break joins the 10.4 break list.
+- [ ] **10.10 new (owner decision of 2026-11-30)** A catalog of the packages, for people and agents, after 10.9 so
+  that it reads settled names. One page per repository, grouped by domain (files and paths, commands and keys,
+  controls, state and settings, processes, imaging and so on), with a row per package: what it is, use it when,
+  do not use it when and what to use instead (the BCL, another package or a mainstream library), the engine
+  (neutral, WPF or Avalonia), what it depends on, and its guide. One source per package (purpose, use when, avoid
+  when, alternatives) generates the catalog page, an `llms.txt` at the root for agents, a short "When not to use
+  it" section in each README, and the NuGet description and tags. A guard checks that every packable project has
+  an entry, that every link resolves and that no entry names a missing package. Sonnet workers draft the entries
+  per package group from the README and the guide; an Opus reviewer checks every "avoid when" claim against the
+  code. It lands with the planned split of the repository (Toolkit alone; CodeKit and Lsp together), which moves
+  every repository link anyway: each repository gets its own catalog and one link to the other.
 - [ ] **10.3** The owner's format pass over the whole tree.
 - [ ] **10.4** The tomb-gate4 migration from the break list. Status: tomb-gate4 builds against
   preview.51, and its changes wait uncommitted for the owner (TombLib.Tests 937 and TombEditor.Tests 368
